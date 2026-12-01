@@ -36,7 +36,7 @@ def hypotheses(errors):
                 errors.append(f"{path.name}: доказательство без ссылки: {line.strip()[:60]}")
         rows.append(f"| [{meta.get('id')}](hypotheses/{path.name}) | {meta.get('title')} | {meta.get('kind')} | {meta.get('status')} | {len(lines)} |")
     head = "| id | Гипотеза | Тип | Статус | Доказательств |\n|---|---|---|---|---|"
-    return head + "\n" + "\n".join(rows)
+    return head + "".join("\n" + r for r in rows)
 
 
 def pairs(errors):
@@ -83,7 +83,7 @@ def main():
         errors.append("таблица гипотез на доске устарела: запусти scripts/board.py")
     if not check:
         board.write_text(new)
-    print(f"гипотез: {table.count(chr(10)) - 1}, пар: {n}, ошибок: {len(errors)}")
+    print(f"гипотез: {table.count(chr(10)) - 1 if '](hypotheses/' in table else 0}, пар: {n}, ошибок: {len(errors)}")
     for e in errors:
         print(" -", e)
     sys.exit(1 if errors else 0)
