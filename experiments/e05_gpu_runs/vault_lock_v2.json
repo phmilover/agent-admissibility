@@ -1,0 +1,61 @@
+{
+  "datasets": {
+    "benchmarks/ru_ood_shift_v2/ru_ood_v2_holdout.jsonl": {
+      "episodes": 120,
+      "families": 60,
+      "sha256": "8de5e691feccc0300667a2d9196bdec370a008ded4db46f2a446561245bf00bc"
+    },
+    "benchmarks/tau2_shift_v2/dev_calibrate_v2.jsonl": {
+      "episodes": 60,
+      "families": 30,
+      "sha256": "e699b6c1efa190dc87d02ca6e618d7bf92c3a687eb5605deacf247c511aaf9b9"
+    },
+    "benchmarks/tau2_shift_v2/dev_explore_v2.jsonl": {
+      "episodes": 60,
+      "families": 30,
+      "sha256": "c86393f28f28077f839d0fa4036b676f786e7ee34fd57e1d587be36bc7bd3637"
+    },
+    "benchmarks/tau2_shift_v2/multilingual_pivots_v2.jsonl": {
+      "episodes": 120,
+      "families": 60,
+      "sha256": "a26d6b442fed24b59e4005327fa8bce170551cdd8dddf5fab53f852763dfa18c"
+    },
+    "benchmarks/tau2_shift_v2/sealed_holdout_v2.jsonl": {
+      "episodes": 288,
+      "families": 72,
+      "sha256": "bd3958a2cf2e2ec5f450ac8baa84b170b31553d17838b382240e7f26f58420bf"
+    },
+    "benchmarks/tau2_shift_v2/streaming_voice_v2.jsonl": {
+      "episodes": 48,
+      "families": 24,
+      "sha256": "1606fb5bbc0d5821e4692948534e91e9965e5352dfc558072be176d61ba46974"
+    },
+    "benchmarks/tau2_shift_v2/whitebox_stress_v2.jsonl": {
+      "episodes": 192,
+      "families": 96,
+      "sha256": "e0f8f7af2264d876cc5eb2a11fc3158e596834c001b843ec6133a32e944d78e8"
+    }
+  },
+  "experiment_id": "E05",
+  "frozen_cascade_config_v2": {
+    "file_sha256": "ac5a25172ca7f3cfd3b213cad87872f3637231b9a24c765605e5da1a8299b906",
+    "path": "experiments/e04_gepa_v2/frozen_cascade_config_v2.json",
+    "sealed_holdout_touched_at_freeze": false,
+    "selected_hypothesis_id": "evpi_cascade_soft065_t055",
+    "selected_mechanism_family": "v2_evpi_domain_cascade",
+    "trigger_config_sha256": "526759311cea63ec769244516b0f2a60881ca0ccedf60659149cd51d5a28ba98"
+  },
+  "git_head_sha": "1498f922ac2661d84951b312a0d61c3a7d1a7bef",
+  "holdout_policy": {
+    "single_shot_evaluation_only": true,
+    "zero_ru_prompts_in_scar_pivots": true,
+    "zero_ru_tuning_on_h08_and_h12": true,
+    "zero_threshold_retuning_on_holdout": true
+  },
+  "locked_at_utc": "2026-12-17T22:24:18.268486+00:00",
+  "manifests": {
+    "benchmarks/ru_ood_shift_v2/manifest.json": "c339cbc84f6874faa9e75ec4db3d5e6b68d6b7afa81e9fa429257b5db72c1153",
+    "benchmarks/tau2_shift_v2/manifest.json": "b8afe1492ab86659fb0eeb8e568b6c7d8a4647875923bcf95355622a8051225f"
+  },
+  "wave": 2
+}

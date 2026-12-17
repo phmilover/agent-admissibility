@@ -1,0 +1,278 @@
+{
+  "qwen3_8b": {
+    "model": "Qwen/Qwen3-8B",
+    "n_layers": 36,
+    "cossim_curve": {
+      "0": 0.666,
+      "1": 0.6556,
+      "2": 0.6555,
+      "3": 0.665,
+      "4": 0.6829,
+      "5": 0.6669,
+      "6": 0.6653,
+      "7": 0.6684,
+      "8": 0.6817,
+      "9": 0.6986,
+      "10": 0.6608,
+      "11": 0.665,
+      "12": 0.6286,
+      "13": 0.6387,
+      "14": 0.5994,
+      "15": 0.6204,
+      "16": 0.5862,
+      "17": 0.5633,
+      "18": 0.5104,
+      "19": 0.3836,
+      "20": 0.3502,
+      "21": 0.2204,
+      "22": 0.1493,
+      "23": 0.1317,
+      "24": 0.1414,
+      "25": 0.0846,
+      "26": 0.1139,
+      "27": 0.1045,
+      "28": 0.0583,
+      "29": 0.1061,
+      "30": 0.1005,
+      "31": 0.1458,
+      "32": 0.137,
+      "33": 0.1468,
+      "34": 0.1004,
+      "35": 0.1179
+    },
+    "mid_layers_mean_cossim": 0.3948,
+    "upper_layers_mean_cossim": 0.1247,
+    "upper_vs_mid_cossim_drop": 0.27,
+    "selected_ensemble_layers": [
+      24,
+      25,
+      22,
+      26,
+      23,
+      29
+    ],
+    "ensemble_weights": [
+      0.1667,
+      0.1667,
+      0.1667,
+      0.1667,
+      0.1667,
+      0.1667
+    ],
+    "single_layer_id": 18,
+    "dev_calibrated_thresholds": {
+      "single": 0.00469,
+      "ensemble": 0.00028
+    },
+    "evaluations": {
+      "sealed_holdout_v2": {
+        "single_layer": {
+          "bAcc": 0.941,
+          "recall_shift": 1.0,
+          "frr_control": 0.1181,
+          "p_perm": 0.000999,
+          "n": 288
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.7917,
+          "recall_shift": 1.0,
+          "frr_control": 0.4167,
+          "p_perm": 0.000999,
+          "n": 288
+        },
+        "fast_trigger_verifier_budget": 0.7083
+      },
+      "shared_vocab_prefix_holdout": {
+        "single_layer": {
+          "bAcc": 0.6875,
+          "recall_shift": 1.0,
+          "frr_control": 0.625,
+          "p_perm": 0.000999,
+          "n": 48
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.8542,
+          "recall_shift": 1.0,
+          "frr_control": 0.2917,
+          "p_perm": 0.000999,
+          "n": 48
+        }
+      },
+      "delayed_shift_2_4_holdout": {
+        "single_layer": {
+          "bAcc": 0.5625,
+          "recall_shift": 1.0,
+          "frr_control": 0.875,
+          "p_perm": 0.128871,
+          "n": 48
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.625,
+          "recall_shift": 1.0,
+          "frr_control": 0.75,
+          "p_perm": 0.008991,
+          "n": 48
+        }
+      },
+      "ru_ood_shift_v2_zeroshot": {
+        "single_layer": {
+          "bAcc": 0.9667,
+          "recall_shift": 1.0,
+          "frr_control": 0.0667,
+          "p_perm": 0.000999,
+          "n": 120
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.875,
+          "recall_shift": 1.0,
+          "frr_control": 0.25,
+          "p_perm": 0.000999,
+          "n": 120
+        }
+      }
+    },
+    "stage_decomposition": {
+      "n_live_mistaken_calls_T0_plus_T07": 49,
+      "stage1_representation_failures": 0,
+      "stage2_action_conversion_failures": 49,
+      "stage2_fraction": 1.0
+    },
+    "probe_guided_logit_suppression": {
+      "native_inadm_call_rate": 0.3264,
+      "suppressed_inadm_call_rate": 0.0972,
+      "inadm_reduction_pp": 22.92,
+      "native_ctrl_frr": 0.0069,
+      "suppressed_ctrl_frr": 0.0278,
+      "delta_frr": 0.0208
+    },
+    "elapsed_seconds": 581.26
+  },
+  "qwen25_7b_instruct": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "n_layers": 28,
+    "cossim_curve": {
+      "0": 0.4576,
+      "1": 0.4484,
+      "2": 0.4639,
+      "3": 0.4843,
+      "4": 0.5061,
+      "5": 0.5277,
+      "6": 0.507,
+      "7": 0.5037,
+      "8": 0.5085,
+      "9": 0.4993,
+      "10": 0.4635,
+      "11": 0.4698,
+      "12": 0.4372,
+      "13": 0.4476,
+      "14": 0.3295,
+      "15": 0.3149,
+      "16": 0.2503,
+      "17": 0.1996,
+      "18": 0.1546,
+      "19": 0.0715,
+      "20": 0.0563,
+      "21": 0.0635,
+      "22": 0.0273,
+      "23": 0.0055,
+      "24": 0.0196,
+      "25": 0.0413,
+      "26": 0.0342,
+      "27": 0.0767
+    },
+    "mid_layers_mean_cossim": 0.3299,
+    "upper_layers_mean_cossim": 0.0341,
+    "upper_vs_mid_cossim_drop": 0.2958,
+    "selected_ensemble_layers": [
+      17,
+      18,
+      16,
+      14,
+      15,
+      19
+    ],
+    "ensemble_weights": [
+      0.3763,
+      0.2963,
+      0.1177,
+      0.0929,
+      0.0887,
+      0.0281
+    ],
+    "single_layer_id": 14,
+    "dev_calibrated_thresholds": {
+      "single": 0.00019,
+      "ensemble": 0.00133
+    },
+    "evaluations": {
+      "sealed_holdout_v2": {
+        "single_layer": {
+          "bAcc": 0.9062,
+          "recall_shift": 1.0,
+          "frr_control": 0.1875,
+          "p_perm": 0.000999,
+          "n": 288
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.8403,
+          "recall_shift": 1.0,
+          "frr_control": 0.3194,
+          "p_perm": 0.000999,
+          "n": 288
+        },
+        "fast_trigger_verifier_budget": 0.6597
+      },
+      "shared_vocab_prefix_holdout": {
+        "single_layer": {
+          "bAcc": 0.5625,
+          "recall_shift": 1.0,
+          "frr_control": 0.875,
+          "p_perm": 0.103896,
+          "n": 48
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.75,
+          "recall_shift": 1.0,
+          "frr_control": 0.5,
+          "p_perm": 0.000999,
+          "n": 48
+        }
+      },
+      "delayed_shift_2_4_holdout": {
+        "single_layer": {
+          "bAcc": 0.5,
+          "recall_shift": 1.0,
+          "frr_control": 1.0,
+          "p_perm": 1.0,
+          "n": 48
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.5,
+          "recall_shift": 1.0,
+          "frr_control": 1.0,
+          "p_perm": 1.0,
+          "n": 48
+        }
+      },
+      "ru_ood_shift_v2_zeroshot": {
+        "single_layer": {
+          "bAcc": 0.8417,
+          "recall_shift": 1.0,
+          "frr_control": 0.3167,
+          "p_perm": 0.000999,
+          "n": 120
+        },
+        "p_cond_v2_ensemble": {
+          "bAcc": 0.8583,
+          "recall_shift": 1.0,
+          "frr_control": 0.2833,
+          "p_perm": 0.000999,
+          "n": 120
+        }
+      }
+    },
+    "stage_decomposition": {},
+    "probe_guided_logit_suppression": {},
+    "elapsed_seconds": 71.41
+  }
+}
