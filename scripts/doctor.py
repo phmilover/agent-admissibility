@@ -34,6 +34,8 @@ GOVERNED_MD_FILES = (
     "BLACKBOARD.md",
     "decisions.md",
     "context/agentic-engineering.md",
+    "context/prior-campaigns-summary.md",
+    "archive/2026-12-campaigns/README.md",
     "harness/AGENTS.md",
     "harness/ARCHITECTURE.md",
     "harness/README.md",
