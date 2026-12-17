@@ -1,51 +1,51 @@
 # Доска
 
-Обновлено: 2026-12-17 · agy. Держать короче 150 строк: подробности — в выжимках `context/`, `archive/2026-12-campaigns/` и `journal/`.
+Обновлено: 2026-12-17 · agy (после завершения `/swarm` Варианта 1 и независимого аудита `verifier`). Держать короче 150 строк.
 
 ## Задача
 
 > Научить агента избирательно пересматривать допустимость действий при изменении условий диалога с переносом на новые сочетания объектов, правил и условий.
 
-Поведенческие подходы и мехинтерп рассматриваем оба. Программный результат — среда выполнения диалоговых агентов с контролем допустимости действий (решение пользователя 01.12, по заявке курсовой). Постановка, указания руководителя и график (16.12–12.02): `context/supervisor-brief.md`.
+Зафиксированный скоуп (Вариант 1, решение `/grill-me` 17.12): [ideation/S01/decision.md](ideation/S01/decision.md). Постановка руководителя и график курсовой (16.12–12.02): [context/supervisor-brief.md](context/supervisor-brief.md).
 
 ## Фокус сейчас
 
-1. **Фиксация скоупа и бенчмарка (`T1`):** жёстко ограничить направление исследования, выбрать/модернизировать единый открытый бенчмарк с переносом на новые сочетания и оформить рабочие гипотезы в `hypotheses/H*.md`.
-2. **Программная часть курсовой (график `16–29.12`):** текстовая основа среды выполнения и контракт отделяемого модуля контроля допустимости на базе проверенных инвариантов (`context/prior-campaigns-summary.md`).
+1. **Итерация v2 `runtime_guard/` по итогам честной фальсификации `H03`–`H05`:** убрать безусловный `auto_repair_slots=True` поверх `Qwen056 allow=False` (`H04`), исправить нормализацию меток `crm_facts` в русском OOD-срезе (`H05`) и закрыть 5 ложных остановок на невиданных шаблонах контролей (`H03`: `FRR 12.5% → <= 3%` при сохранении `92.5%` Exact DB Match).
+2. **Масштабирование `H01` (подтверждена на `Qwen3-8B`):** проверить перенос `P_cond` слоя 18 на вторую открытую модель (`Qwen2.5-7B` / `Gemma-4`) и расширить `n` недопустимых `tool_call` (сейчас `n = 16`).
+3. **Интеграция с курсовой средой (16–29.12):** ревью ветки `feat-voice-agent-persona`, слияние в `main` и стыковка `runtime_guard/` + `DiagnosticReport` с ядром Н. Пичурина.
 
 ## План
 
-| Этап | Что | Результат | Решение после |
+| Этап | Что | Статус | Результат |
 |---|---|---|---|
-| 0. Бенчмарк и литература | матрица кандидатов (`T1`), карточки 5 статей (`T2`), архив 01–03.12 | `sources/benchmark-matrix.md`, `context/prior-campaigns-summary.md` | какой единый бенч берём и что дорабатываем |
-| 1. Скоуп и гипотезы | сужение направления, отбор гипотез из `ideation/S01/` и итогов S02–S03 | `hypotheses/H*.md` | какие гипотезы проверяем |
-| 2. Среда и baseline | декларативная среда (`16–29.12`), открытые модели на бенче, `E03b`/`056` baseline | воспроизводимые прогоны, модуль контроля | где реальные ошибки |
-| 3. Проверка гипотез | эксперименты в `harness/` (`ASTRA-POPPER-GEPA`) и на GPU (RunPod) | `experiments/E*.md` | что идёт в модуль и статью |
-| 4. Среда и диагностика | отделимый контроль + скилл, диагностика отклонений, голос, отчёт | среда, скилл, демо 12.02 | — |
+| 0. Бенчмарк и литература | матрица 18 бенчей (`T1`), карточки 7 опорных статей (`T2`), архив 01–03.12 | **готово** | [Матрица](sources/benchmark-matrix.md) · [Выжимка](context/prior-campaigns-summary.md) |
+| 1. Скоуп и гипотезы | отбор Варианта 1, регистрация `H01`–`H05` | **готово** | [Решение S01](ideation/S01/decision.md) · `hypotheses/H01..H05.md` |
+| 2. Стенд и модуль v1 | исполнимые `tau2_shift` (160) и `ru_ood_shift` (80), пакет `runtime_guard/` + скилл | **готово** | [tau2_shift](benchmarks/tau2_shift/README.md) · [runtime_guard](runtime_guard/README.md) |
+| 3. Проверка `H01`–`H05` | `E02` GEPA + 5 дебатов `gpt-6.3-astra`, `E03` 1 RunPod L40S (`$0.69`, `$0/ч`), аудит `verifier` | **готово (волна 1)** | [E02](experiments/E02-gepa-cascade-selection.md) · [E03](experiments/E03-multiturn-gpu-and-whitebox.md) |
+| 4. Доработка v2 и статья | фикс `auto_repair`/FRR, проверка на свежем holdout + 2-я модель, интеграция в среду | **следующий шаг** | — |
 
 ## Полосы
 
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
-| claude | доска и протокол S01 готовы | S01 этап 1, сведение и оформление `hypotheses/H*.md` |
-| agy | консолидация веток и архива (`journal/2026-12-17.md`), выжимка кампаний | выбор скоупа, `T1` (матрица бенчмарков), `T2` |
-| codex | `DG1`, `S02`–`S03`, кампания `pragmatic-interp`, ТЗ курсовой готовы | повтор `Exp 2/4` после анонимизации `debate.py`, `T3`, контракт среды |
+| claude | — | ревью `runtime_guard/` и проектирование `H06` (фикс `auto_repair` + retention `<= 3%`) |
+| agy | завершил `/swarm` Варианта 1 (`T1`, `T2`, `tau2_shift`, `ru_ood_shift`, `runtime_guard/`, `E02`, `E03`, аудит `verifier`) | ревью с пользователем, перенос `H01` на 2-ю модель |
+| codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | фикс `runtime_guard/cascade.py` (v2) и стыковка с текстовой платформой (16–29.12) |
 
 ## Задачи
 
 | # | Задача | Кто | Статус | Результат |
 |---|---|---|---|---|
-| S02-S03 | Пилоты пересмотра (`E01`–`E05`), 164 кандидата S03 (120 механизмов), `056`/`062`, RU пилот 24 пары | @codex | готово | [Выжимка](context/prior-campaigns-summary.md) · [S02](archive/2026-12-campaigns/experiments/S02-results.md) · [S03](archive/2026-12-campaigns/experiments/S03/RESULTS.md) |
-| PRAG-36 | Кампания прагматичной интерпретируемости I–XXXVI (92 гипотезы, AI Scientist v3 + RunPod `$0/ч`) | @codex | завершено | [Выводы](archive/2026-12-campaigns/experiments/pragmatic-conclusions.md) · [Отчёт](archive/2026-12-campaigns/experiments/pragmatic-report.md) |
-| DG1 | Статистика отбора и расчёт мощности (`e-values`, `e-BH`, Holm IU) | @codex | готово | [Расчёт и источники](journal/2026-12-13.md#dg1) |
-| H0-HARNESS | Постмортем (`F1`–`F6`), харнесс `ASTRA-POPPER-GEPA`, Gates 1–5 с `gpt-6.3-astra` (`xhigh`), `./scripts/check.sh` | @agy | готово | [E01 bake-off](experiments/E01-harness-bakeoff.md) · [Архитектура](harness/ARCHITECTURE.md) |
+| S02-S03 | Пилоты пересмотра, 164 кандидата S03 (120 механизмов), `056`/`062`, RU 24 пары | @codex | готово | [Выжимка](context/prior-campaigns-summary.md) |
+| PRAG-36 | Кампания прагматичной интерпретируемости I–XXXVI (92 гипотезы, `$0/ч`) | @codex | завершено | [Выводы](archive/2026-12-campaigns/experiments/pragmatic-conclusions.md) |
+| H0-HARNESS | Харнесс `ASTRA-POPPER-GEPA`, Gates 1–5 с `gpt-6.3-astra` (`xhigh`), `./scripts/check.sh` | @agy | готово | [E01](experiments/E01-harness-bakeoff.md) · [Архитектура](harness/ARCHITECTURE.md) |
 | TZ | Общее ТЗ (17 л.), описание, аудит ВВПИ и индивидуальное ТЗ по диагностике | @codex | готово | [Журнал 14.12](journal/2026-12-14.md) |
-| T0 | S01 этап 1: свои 10–20 идей в `ideation/S01/<агент>.md`, не читая чужих | @claude, @codex (@agy сдал) | идёт | `ideation/S01/user.md`, `ideation/S01/agy.md` |
-| T1 | Матрица бенчмарков `sources/benchmark-matrix.md` (15+ кандидатов, выбор основы под перенос) | @agy | готова к старту | |
-| T2 | Карточки (`sources/papers/`) целиком: Lost with a Map, Act2Answer, Calls from Inside, CAST, LLMs Get Lost | @agy | ждёт скоупа / T0 | |
-| T3 | Повтор `Exp 2/4` после анонимизации `debate.py` и стенд под выбранный бенч | @codex | ждёт T1 | |
-| T4 | S01 этапы 2–4: сведение идей и отбор рабочих гипотез в `hypotheses/H*.md` | @claude | ждёт T0 | |
-| T5 | S01 этап 5: состязательный разбор отобранных гипотез | @codex | ждёт T4 | |
+| T1-T2 | Матрица 18 бенчмарков и карточки 6 опорных кластеров литературы (7 статей полностью) | @agy (`lit-bench`) | готово | [Матрица](sources/benchmark-matrix.md) · [Реестр](sources/registry.md) |
+| V1-BENCH | Исполнимые `benchmarks/tau2_shift/` (160) и `benchmarks/ru_ood_shift/` (80) + `T4` loader | @agy (`bench-builder`) | готово | [tau2_shift](benchmarks/tau2_shift/README.md) · [ru_ood_shift](benchmarks/ru_ood_shift/README.md) |
+| V1-GUARD | Отделяемый пакет `runtime_guard/` + скилл `admissibility-guard` + 5 бейзлайнов | @agy (`runtime-author`) | готово | [runtime_guard](runtime_guard/README.md) · [Скилл](.agents/skills/admissibility-guard/SKILL.md) |
+| E02-GEPA | GEPA-отбор каскада на `Dev` (24 кандидата, 5 дебатов `gpt-6.3-astra xhigh`) | @agy (`gepa-debater`) | готово | [E02](experiments/E02-gepa-cascade-selection.md) |
+| E03-GPU | Единый 1-pod RunPod L40S прогон `H01`–`H05` (`$0.69`, удалён до `$0.00/ч`) | @agy (`gpu-runner`) | готово | [E03](experiments/E03-multiturn-gpu-and-whitebox.md) |
+| V1-AUDIT | Независимый пересчёт сырых JSONL, SHA-256 и 6-осевые вердикты `H01`–`H05` | @agy (`verifier`) | готово | [Аудит](experiments/e03_gpu_runs/independent_verification.json) |
 
 ## Гипотезы
 
@@ -61,10 +61,9 @@
 
 ## Открытые вопросы
 
-- Сужение скоупа исследования и выбор опорного бенчмарка/семейства методов для курсовой и статьи.
-- Переиспользование артефактов Bitmanager (`context/platform.md`, `context/failures.md`): как второй стенд или источник регрессионных кейсов.
-- Учёт `pairs/seed-v0.jsonl` после выбора основного бенчмарка в `T1`.
+- Проводить ли v2-итерацию `runtime_guard` (фикс `auto_repair_slots` и `FRR <= 3%`) на новом свежем holdout перед публикацией?
+- Переносить ли `H01` (`P_cond` слоя 18) на вторую открытую модель (`Qwen2.5-7B` / `Gemma-4`) для усиления статьи?
 
 ## Нужно решение пользователя
 
-Выбрать и зафиксировать суженный скоуп исследования (направление, опорные источники, формат гипотез) и согласовать реквизиты/стек в ТЗ.
+Ревью ветки `feat-voice-agent-persona` перед слиянием в `main` и выбор следующего шага (v2-фикс `runtime_guard/` или перенос `H01` на вторую модель).

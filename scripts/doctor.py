@@ -36,11 +36,16 @@ GOVERNED_MD_FILES = (
     "context/agentic-engineering.md",
     "context/prior-campaigns-summary.md",
     "archive/2026-12-campaigns/README.md",
+    "sources/benchmark-matrix.md",
+    "runtime_guard/README.md",
     "harness/AGENTS.md",
     "harness/ARCHITECTURE.md",
     "harness/README.md",
     ".agents/skills/mass-hypothesis-harness/SKILL.md",
+    ".agents/skills/admissibility-guard/SKILL.md",
     "experiments/E01-harness-bakeoff.md",
+    "experiments/E02-gepa-cascade-selection.md",
+    "experiments/E03-multiturn-gpu-and-whitebox.md",
 )
 
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")

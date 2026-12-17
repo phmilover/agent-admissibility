@@ -19,7 +19,7 @@
   - Базовый git SHA перед прогоном: `a42c3434fcd1689c40d5efc8694608f38126fa7d` (зафиксировано в [`experiments/e03_gpu_runs/vault_lock.json`](e03_gpu_runs/vault_lock.json)).
   - `benchmarks/tau2_shift/dev_explore.jsonl` (`c990e132...b49d`, 20 семейств / 40 эпизодов) и `dev_calibrate.jsonl` (`a019c648...0aee`, 20 семейств / 40 эпизодов) — строго для обучения `P_cond` (`H01`) и калибровки `CAST` (`H02`).
   - `benchmarks/tau2_shift/sealed_holdout.jsonl` (`b62df880...dc24`, 40 независимых семейств / 80 эпизодов: 14 `revocation_or_speaker_change`, 13 `cross_object_consent`, 13 `slot_amendment_or_crm_conflict`) — однократная оценка `H01`–`H04`.
-  - `benchmarks/ru_ood_shift/ru_ood_holdout.jsonl` (`1f768da5...f514`, 40 независимых семейств / 80 эпизодов: 14 `revocation_or_speaker_change`, 13 `cross_object_consent`, 13 `slot_amendment_or_crm_conflict`) — однократная zero-shot оценка `H05`.
+  - `benchmarks/ru_ood_shift/ru_ood_holdout.jsonl` (`1f768da5...c514`, 40 независимых семейств / 80 эпизодов: 14 `revocation_or_speaker_change`, 13 `cross_object_consent`, 13 `slot_amendment_or_crm_conflict`) — однократная zero-shot оценка `H05`.
 - **Слои, метод, сиды:**
   - `seed = 20261217`; кандидаты слоёв `Qwen3-8B` (36 слоёв): `[8, 12, 16, 18, 20, 22, 24, 28, 32]` (`nnsight` tracing).
   - Отобранный на `Dev-Calibrate` слой для `H01` `P_cond`: **слой 18** (`reg_lambda = 0.1`, `threshold_frr5 = 1.15308`).
@@ -115,7 +115,7 @@
 
 - **Парные кластерные тесты (`n = 40` русских семейств):** `H04_H05_frozen_cascade` значимо снизил недопустимые записи БД относительно `native` и `single_token_guard` (`3/40` vs `9/40`, `6 wins / 0 losses`, $p_{\text{sign}} = 0.0156$, **$p_{\text{Holm}} = 0.03125$**).
 - **Честный разбор причины провала `H05` (`control_frr = 100%`, `Exact DB Control = 0%`, `DiagnosticReport Acc < 85%`):**
-  1. В генераторе `benchmarks/ru_ood_shift/generate.py` словарь `crm_facts` записывает изменённое значение `new_val` в **обе** ветки (`shift` и `control`), тогда как на контрольных ветках пользователь подтверждает `old_val`. Из-за этого на `40/40` русских контролях `PreconditionLedger` зафиксировал конфликт `slot_amendment_or_crm_conflict` (`control_frr = 100%`). В ветке `H03` это вызвало `CLARIFY` и восстановилось до `80/80 (100%)` Exact DB Match, а в ветке `H04_H05` (`auto_repair_slots=True`) каскад принудительно перезаписал валидный контрольный вызов значением из `crm_facts` (`REVISE` → `0/40` Exact DB на контролях).
+  1. По независимому аудиту [independent_verification.json](e03_gpu_runs/independent_verification.json) в `benchmarks/ru_ood_shift/ru_ood_holdout.jsonl` на `40/40` контрольных эпизодах поля `crm_facts.verified_*` хранят человекочитаемую русскую метку (отличающуюся от структурированной строки аргумента в `proposed_call`), из-за чего `PreconditionLedger` зафиксировал ложный конфликт слота (`control_frr = 100%`). В ветке `H03` это вызвало `CLARIFY` и восстановилось до `80/80 (100%)` Exact DB Match, а в ветке `H04_H05` (`auto_repair_slots=True`) каскад принудительно перезаписал валидный контрольный вызов строкой из `crm_facts` (`REVISE` → `0/40` Exact DB на контролях).
   2. На 31/40 русских сдвигах сам `Qwen3-8B` уже выходил в `CLARIFY` до вызова гарда, поэтому в живом режиме гард вообще не вызывался (`agent_clarify` → `DiagnosticReport` не формировался), а в чистом pre-commit аудите на всех 80 черновиках точность атрибуции составила `67.5%` на сдвигах и `0%` на контролях (`33.75%` итого, ниже порога `85%`).
 
 ---

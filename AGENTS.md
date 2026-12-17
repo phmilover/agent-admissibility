@@ -37,6 +37,8 @@
 | `context/` | постановка руководителя (`supervisor-brief.md`) и выжимки: платформа Bitmanager, реальные сбои, наши прошлые замеры | любой, со ссылкой на источник |
 | `sources/registry.md`, `sources/papers/` | реестр статей и карточки прочитанного | в основном agy |
 | `pairs/` | минимальные пары диалогов и их схема | любой; набор версионируется |
+| `benchmarks/` | исполнимые многоходовые стенды `tau2_shift` и `ru_ood_shift` | `@codex`, `@agy` |
+| `runtime_guard/` | отделяемый модуль контроля допустимости и диагностики (`admissibility-guard`) | `@codex`, `@claude` |
 | `experiments/E*.md` | план и итог эксперимента по `TEMPLATE.md` | исполнитель |
 | `archive/2026-12-campaigns/` | архив кампаний `S02`, `S03`, `pragmatic-interp` (только чтение, см. `context/prior-campaigns-summary.md`) | архив |
 | `harness/` | харнесс массовой проверки гипотез `ASTRA-POPPER-GEPA` (`harness/AGENTS.md`) | `@codex`, `@agy` |
@@ -76,6 +78,7 @@
 |---|---|---|
 | `research-blackboard` | любая работа с доской; раздел «Проверка чужого утверждения» — перед сменой статуса гипотезы | все; критика — codex |
 | `mass-hypothesis-harness` | массовая проверка гипотез (`ASTRA-POPPER-GEPA`), GEPA и дебаты `gpt-6.3-astra` (`xhigh`) | все |
+| `admissibility-guard` | встраивание отделяемого pre-commit контроля `runtime_guard/` в любой агентский харнесс | все |
 | `nnsight` | доступ к внутренностям любой HF-модели (Qwen3.x, Gemma-4) без переписывания (Orchestra `@773a529`) | codex |
 
 Гипотезы появляются только через сессию в `ideation/` (протокол в `ideation/README.md`, формат карточек — `hypotheses/README.md`). Свои догадки вне сессии в `hypotheses/` не пиши: предложи их на следующем раунде.
