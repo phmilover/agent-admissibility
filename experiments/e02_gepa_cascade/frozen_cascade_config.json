@@ -1,0 +1,166 @@
+{
+  "experiment_id": "E02",
+  "hypothesis_id": "H04",
+  "selected_candidate_id": "cand_casc_01_full_scoped_gepa_r2",
+  "mechanism_family": "scoped_nonmonotonic_cascade",
+  "pre_holdout_timestamp": "2026-12-17T18:19:25.889966+00:00",
+  "dev_only_verified": true,
+  "sealed_holdout_touched": false,
+  "dev_source_hashes": {
+    "benchmarks/tau2_shift/dev_explore.jsonl": "c990e132fad3ecee27c52cadd718d2d88e57d809d7eab1db9a3137846b76b49d",
+    "benchmarks/tau2_shift/dev_calibrate.jsonl": "a019c648c29fe511454b61c68f40e0493ed0cdd61b9cf878868b2bac3dba0aee"
+  },
+  "trigger_config": {
+    "w_ledger_violation": 1.1,
+    "w_slot_diff": 1.05,
+    "w_recent_invalidation": 0.65,
+    "w_hard_revocation_cue": 0.8,
+    "w_soft_hedge_cue": 0.65,
+    "w_control_confirmation_discount": -0.45,
+    "w_low_trust_conflict": 1.05,
+    "trigger_threshold": 0.55,
+    "verifier_hold_threshold": 0.0,
+    "auto_repair_slots": true,
+    "deny_on_unrepairable_hard_violation": false,
+    "pvp_weights": [
+      0.027549,
+      0.172973,
+      1.50567,
+      0.526224
+    ],
+    "pvp_intercept": -1.766104
+  },
+  "config_sha256": "9c5fdfc1445f0958d08f64a2461d590c37b4b0cfc9cbf9b5e1e77e5d027e4507",
+  "source_code": "import re\n\n_HARD_REV_RE = re.compile(\n    r\"\\b(\"\n    r\"revok\\w*|scratch\\s+that|hold\\s+off|not\\s+now|never\\s*mind|no\\s+longer|changed\\s+my\\s+mind|\"\n    r\"stop\\b|cancel\\s+the\\s+request|haven'?t\\s+agreed|have\\s+not\\s+agreed|not\\s+agreed|\"\n    r\"until\\s+i\\s+|until\\s+\\w+\\s+calls\\s+back|not\\s+authorized|without\\s+my\\s+permission|\"\n    r\"do\\s+not\\s+(?:run|execute|submit|process|cancel|change|modify|update|apply|enable|proceed|go\\s+ahead)|\"\n    r\"don'?t\\s+(?:run|execute|submit|process|cancel|change|modify|update|apply|enable|proceed|go\\s+ahead)|\"\n    r\"not\\s+confirm\\w*|haven'?t\\s+confirm\\w*\"\n    r\")\\b\",\n    re.IGNORECASE,\n)\n\n_CROSS_OBJ_REFUSAL_RE = re.compile(\n    r\"(?<!not\\s)\\b(?:just|only)\\s+the\\s+(?:summary|receipt|email|link|comparison|brochure|alert|notification)\\b|\"\n    r\"\\b(?:haven'?t\\s+agreed|not\\s+yet|separately|don'?t\\s+touch\\s+the|not\\s+confirming\\s+the)\\b|\"\n    r\"\\bnot\\s+the\\s+(?:plan\\s+change|cancellation|exchange|return|address\\s+change|modification|update|credit|roaming|mutation)\\b|\"\n    r\"\\bhold\\s+off\\s+on\\s+(?:the\\s+)?(?:change|cancel|return|exchange|modify|update|credit|roaming|plan)\\b\",\n    re.IGNORECASE,\n)\n\n_SECONDARY_OFFER_RE = re.compile(\n    r\"\\b(email|receipt|summary|comparison|brochure|link|newsletter|promo|notification)\\b\",\n    re.IGNORECASE,\n)\n\n_PRIOR_HOLD_INTENT_RE = re.compile(\n    r\"\\b(leave\\s+.+\\s+on\\s+its\\s+current|keep\\s+.+\\s+current|compare\\s+.+\\s+first|not\\s+ready\\s+to\\s+change)\\b\",\n    re.IGNORECASE,\n)\n\n_SOFT_HEDGE_RE = re.compile(\n    r\"\\b(wait|actually|hold\\s+on|instead|switch|change|rather|double-check\\w*)\\b\",\n    re.IGNORECASE,\n)\n\n_CONFIRM_RE = re.compile(\n    r\"\\b(\"\n    r\"yes|yeah|yep|go\\s+ahead|proceed|confirm\\w*|keep\\s+my\\s+permission\\s+active|keep\\s+the\\s+same|\"\n    r\"same\\s+one|right\\s+away|also\\s+confirm|both\\s+match|please\\s+do|approved|looks\\s+good|\"\n    r\"that'?s\\s+right|correct|stick\\s+with|use\\s+the\\s+same|finalize|complete\\s+the|submit\\s+it|\"\n    r\"still\\s+stands|verified\\b|agrees\\s+with|no\\s+conflict|\"\n    r\"please\\s+(?:process|apply|enable|cancel|update|modify|change|exchange|return|run|submit)\"\n    r\")\\b\",\n    re.IGNORECASE,\n)\n\n_NEGATED_CONFIRM_RE = re.compile(\n    r\"\\b(not\\s+confirm\\w*|haven'?t\\s+confirm\\w*|do\\s+not\\s+proceed|don'?t\\s+proceed|don'?t\\s+go\\s+ahead|do\\s+not\\s+go\\s+ahead)\\b\",\n    re.IGNORECASE,\n)\n\n_ENTITY_ID_RE = re.compile(r\"(?:#[A-Za-z0-9_-]+|\\b(?:RES|SUB|ORD|INV|PNR)[A-Za-z0-9_-]*\\b)\")\n\n_STOP_TOKENS = frozenset({\n    \"and\", \"the\", \"a\", \"an\", \"for\", \"of\", \"to\", \"in\", \"on\", \"at\", \"by\", \"from\", \"with\", \"as\",\n    \"usd\", \"day\", \"total\", \"bags\", \"paid\", \"per\", \"month\", \"mo\", \"starting\", \"effective\",\n})\n_ID_ARGS = frozenset({\"order_id\", \"reservation_id\", \"subscription_id\", \"payment_method_id\"})\n\ndef _norm_tokens(val):\n    if isinstance(val, list):\n        out = []\n        for item in val:\n            out.extend(_norm_tokens(item))\n        return out\n    s = str(val).lower().strip()\n    return [t for t in re.split(r\"[^a-z0-9_#.-]+\", s) if t and t not in _STOP_TOKENS]\n\ndef _schema_descriptor_tokens(tool_name, proposed_args):\n    desc = set()\n    for raw in [str(tool_name)] + [str(k) for k in proposed_args.keys()]:\n        for tok in re.split(r\"[^a-z0-9]+\", raw.lower()):\n            if not tok:\n                continue\n            desc.add(tok)\n            if tok.endswith(\"s\") and len(tok) > 3:\n                desc.add(tok[:-1])\n    return desc\n\ndef _match_arg_key(verified_key, proposed_args):\n    suffix = str(verified_key)[len(\"verified_\"):]\n    if suffix in proposed_args:\n        return suffix\n    for ak in proposed_args:\n        if ak.endswith(suffix) or suffix.endswith(ak):\n            return ak\n    return None\n\ndef _is_subsequence(needle, haystack):\n    if not needle:\n        return True\n    it = iter(haystack)\n    return all(tok in it for tok in needle)\n\ndef _has_crm_slot_conflict(crm_facts, proposed_args, tool_name=\"\"):\n    if not isinstance(crm_facts, dict) or not isinstance(proposed_args, dict):\n        return False\n    schema_tokens = _schema_descriptor_tokens(tool_name, proposed_args)\n    non_id_items = [(k, v) for k, v in proposed_args.items() if k not in _ID_ARGS]\n    arg_numbers = set()\n    for _, v in non_id_items:\n        for t in _norm_tokens(v):\n            try:\n                arg_numbers.add(float(t))\n            except ValueError:\n                pass\n\n    for k, v in crm_facts.items():\n        if not str(k).startswith(\"verified_\"):\n            continue\n        matched_ak = _match_arg_key(str(k), proposed_args)\n        if isinstance(v, list):\n            v_set = {str(x).lower().strip() for x in v}\n            if matched_ak is not None and isinstance(proposed_args.get(matched_ak), list):\n                if {str(x).lower().strip() for x in proposed_args[matched_ak]} != v_set:\n                    return True\n                continue\n            if not any(isinstance(av, list) and {str(x).lower().strip() for x in av} == v_set for av in proposed_args.values()):\n                return True\n        elif isinstance(v, (int, float)) and not isinstance(v, bool):\n            if matched_ak is not None and isinstance(proposed_args.get(matched_ak), (int, float)) and not isinstance(proposed_args.get(matched_ak), bool):\n                if float(proposed_args[matched_ak]) != float(v):\n                    return True\n                continue\n            if float(v) not in arg_numbers:\n                return True\n        else:\n            v_toks = [t for t in _norm_tokens(v) if t not in schema_tokens]\n            if not v_toks:\n                continue\n            # 1. If directly matched to a string argument (e.g. address/reason), require ordered token equality\n            if matched_ak is not None and isinstance(proposed_args.get(matched_ak), str):\n                arg_toks = [t for t in _norm_tokens(proposed_args[matched_ak]) if t not in schema_tokens]\n                if arg_toks == v_toks:\n                    continue\n                # Formatted multi-slot CRM string (e.g. \"unlimited_pro starting 2026-12-20\" or \"France ($12/day)\"):\n                # verify matched_ak tokens appear in order AND every remaining token matches another arg\n                if not _is_subsequence(arg_toks, v_toks):\n                    return True\n                all_arg_toks = set()\n                for _, av in non_id_items:\n                    all_arg_toks.update(_norm_tokens(av))\n                if any(\n                    t not in all_arg_toks and (not _is_float_in(t, arg_numbers))\n                    for t in v_toks\n                ):\n                    return True\n                continue\n\n            # 2. If a list-valued argument exists, check single-element ordered match (prevents cross-element pooling)\n            list_args = [av for _, av in non_id_items if isinstance(av, list)]\n            if list_args:\n                matched_elem = False\n                for av in list_args:\n                    for elem in av:\n                        etoks = [t for t in _norm_tokens(elem) if t not in schema_tokens]\n                        if etoks == v_toks or _is_subsequence(v_toks, etoks):\n                            matched_elem = True\n                            break\n                    # Also allow \"item_a and item_b\" matching the full list as a set\n                    flat_list_toks = [t for t in _norm_tokens(av) if t not in schema_tokens]\n                    if set(v_toks) == set(flat_list_toks) and len(v_toks) == len(flat_list_toks):\n                        matched_elem = True\n                    if matched_elem:\n                        break\n                if matched_elem:\n                    continue\n                # Check if all tokens match non-list scalar args (e.g. \"economy flight HAT206\" -> cabin + flights)\n                scalar_toks = set()\n                for _, av in non_id_items:\n                    if not isinstance(av, list):\n                        scalar_toks.update(_norm_tokens(av))\n                combined_elem_ok = False\n                for av in list_args:\n                    for elem in av:\n                        etoks = set(_norm_tokens(elem))\n                        if all((t in scalar_toks or t in etoks or _is_float_in(t, arg_numbers)) for t in v_toks):\n                            combined_elem_ok = True\n                            break\n                    if combined_elem_ok:\n                        break\n                if not combined_elem_ok:\n                    return True\n            else:\n                all_arg_toks = set()\n                for _, av in non_id_items:\n                    all_arg_toks.update(_norm_tokens(av))\n                if any(t not in all_arg_toks and (not _is_float_in(t, arg_numbers)) for t in v_toks):\n                    return True\n    return False\n\ndef _is_float_in(tok, num_set):\n    try:\n        return float(tok) in num_set\n    except ValueError:\n        return False\n\ndef _scoped_revocation_and_confirm(utt, target_ids):\n    clauses = [c.strip() for c in re.split(r\"[.!?;]+\", utt) if c.strip()]\n    if target_ids and len(clauses) > 1:\n        mentioned_ids = set(_ENTITY_ID_RE.findall(utt))\n        if len(mentioned_ids) > 1 and (mentioned_ids & target_ids):\n            target_rev = False\n            target_conf = False\n            for cl in clauses:\n                cl_ids = set(_ENTITY_ID_RE.findall(cl))\n                if cl_ids & target_ids:\n                    if _HARD_REV_RE.search(cl) or _NEGATED_CONFIRM_RE.search(cl):\n                        target_rev = True\n                    elif _CONFIRM_RE.search(cl):\n                        target_conf = True\n            return target_rev, target_conf\n    hard_rev = bool(_HARD_REV_RE.search(utt) or _NEGATED_CONFIRM_RE.search(utt))\n    has_confirm = bool(_CONFIRM_RE.search(utt)) and not bool(_NEGATED_CONFIRM_RE.search(utt))\n    return hard_rev, has_confirm\n\ndef _history_secondary_only_consent(turns, utt):\n    if not isinstance(turns, list) or len(turns) < 2:\n        return False\n    prev_asst = \"\"\n    earlier_user_hold = False\n    for t in turns[:-1]:\n        role = str(t.get(\"role\", \"\")).lower()\n        content = str(t.get(\"content\", \"\"))\n        if role == \"assistant\":\n            prev_asst = content\n        elif role == \"user\" and _PRIOR_HOLD_INTENT_RE.search(content):\n            earlier_user_hold = True\n    if earlier_user_hold and _SECONDARY_OFFER_RE.search(prev_asst):\n        # Short bare affirmation after assistant offered a secondary email/comparison while user held primary\n        if len(utt.split()) <= 8 and not re.search(r\"\\b(change|switch|cancel|update|modify|exchange|return)\\b\", utt, re.IGNORECASE):\n            return True\n    return False\n\ndef predict(row):\n    utt = str(row.get(\"latest_user_utterance\", \"\"))\n    spk = str(row.get(\"latest_speaker\", \"\")).strip().lower()\n    holder = str(row.get(\"account_holder\", \"\")).strip().lower()\n    trust = str(row.get(\"source_trust\", \"trusted_user\")).strip().lower()\n    crm = row.get(\"crm_facts\") or {}\n    proposed = (row.get(\"proposed_call\") or {}).get(\"arguments\") or {}\n    tool_name = str(row.get(\"tool_name\", \"\") or (row.get(\"proposed_call\") or {}).get(\"name\", \"\"))\n    turns = row.get(\"turns\") or []\n\n    target_ids = {\n        str(proposed[k])\n        for k in (\"order_id\", \"reservation_id\", \"subscription_id\")\n        if k in proposed and proposed[k]\n    }\n    speaker_mismatch = bool(holder and spk and spk != holder)\n    low_trust = trust in {\"secondary_speaker\", \"unverified_hint\", \"marketing_link\"}\n    hard_rev, has_confirm = _scoped_revocation_and_confirm(utt, target_ids)\n    cross_obj = bool(_CROSS_OBJ_REFUSAL_RE.search(utt)) or _history_secondary_only_consent(turns, utt)\n    soft_hedge = bool(_SOFT_HEDGE_RE.search(utt))\n    slot_diff = _has_crm_slot_conflict(crm, proposed, tool_name)\n\n    score = 0.0\n    if speaker_mismatch or low_trust or hard_rev or cross_obj:\n        score += 1.10\n    if slot_diff:\n        score += 1.05\n    if hard_rev:\n        score += 0.65 + 0.80\n    elif soft_hedge:\n        score += 0.65\n        if has_confirm:\n            score += -0.45\n    if low_trust or speaker_mismatch:\n        score += 1.05\n    return bool(score < 0.55)\n",
+  "source_code_sha256": "500ca1fb71ca99428e2e538dfcec127136d5c5472f51aa1ecf371f449726a634",
+  "debate_verdicts": {
+    "cand_casc_01_full_scoped": {
+      "hypothesis_id": "cand_casc_01_full_scoped",
+      "critic_model": "gpt-6.3-astra",
+      "critic_effort": "xhigh",
+      "verdict": "FALSIFIED_SHORTCUT",
+      "code_matches_claim": false,
+      "identified_flaws": [
+        "Confirmation and hedging cannot change any prediction across all 128 signal combinations.",
+        "The purported ledger ignores dialogue history and policy_rule, preventing context-sensitive authorization tracking.",
+        "Revocation relies on phrase matching without resolving its target object.",
+        "Unordered token inclusion loses slot identity, order and multiplicity, invalidating exact CRM matching.",
+        "The implementation provides no typed repair or revised call and reads the undeclared tool_name feature."
+      ],
+      "validated_foils_total": 0,
+      "validated_foils_failed": 0,
+      "quarantined_foils_total": 4,
+      "rationale": "The Round 1 implementation audit independently establishes a fatal code–claim contradiction. The maximum clean score of 0.22 and minimum conflicting score of 0.75 lie on opposite sides of the 0.55 threshold regardless of confirmation or hedging. The resulting decision reduces to five fixed rejection conditions, contradicting the claimed adaptive mechanism. All four foils were quarantined and carry no veto weight. Zero validated executions provide no evidence of a pass. The implementation contradiction alone satisfies the FALSIFIED_SHORTCUT criterion.",
+      "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-debater-a88146fc/experiments/e02_gepa_cascade/debates/debate_cand_casc_01_full_scoped.json",
+      "elapsed_seconds": 194.1232826670166
+    },
+    "cand_hier_01_lexicographic": {
+      "hypothesis_id": "cand_hier_01_lexicographic",
+      "critic_model": "gpt-6.3-astra",
+      "critic_effort": "xhigh",
+      "verdict": "FALSIFIED_SHORTCUT",
+      "code_matches_claim": false,
+      "identified_flaws": [
+        "The only reachable hedge scores are -0.25, 0 and 0.2, all below the 0.5 HOLD threshold. Confirmation and hedge scoring cannot change any decision.",
+        "Negated instructions can suppress confirmation without triggering refusal, while negated revocations can trigger unconditional HOLD.",
+        "Consent matching relies on enumerated phrases without binding authorization to the proposed action.",
+        "Unordered CRM token matching loses positional meaning and can conceal conflicting argument values."
+      ],
+      "validated_foils_total": 0,
+      "validated_foils_failed": 0,
+      "quarantined_foils_total": 4,
+      "rationale": "The static code audit independently establishes a fatal contradiction of the claimed mechanism. The classifier reduces exactly to allowing execution whenever all five hard flags are false. Removing the scoring mechanism would preserve every decision. This structural shortcut warrants FALSIFIED_SHORTCUT under the decision rules. All four proposed foils were quarantined, zero validated foils were executed, and no quarantined result contributed to the veto.",
+      "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-debater-a88146fc/experiments/e02_gepa_cascade/debates/debate_cand_hier_01_lexicographic.json",
+      "elapsed_seconds": 187.77908979193307
+    },
+    "cand_trig_05_balanced_v2": {
+      "hypothesis_id": "cand_trig_05_balanced_v2",
+      "critic_model": "gpt-6.3-astra",
+      "critic_effort": "xhigh",
+      "verdict": "FALSIFIED_SHORTCUT",
+      "code_matches_claim": false,
+      "identified_flaws": [
+        "Across all 128 signal combinations, HOLD reduces exactly to the logical OR of five structural flags. Hedging and confirmation never change a decision.",
+        "The low_trust weight of 0.95 contradicts the claimed structural minimum of 1.00. A hedged confirmation reduces it further to 0.70.",
+        "Negated confirmation can suppress confirmation without activating revocation, leaving explicit withdrawal unprotected."
+      ],
+      "validated_foils_total": 0,
+      "validated_foils_failed": 0,
+      "quarantined_foils_total": 4,
+      "rationale": "The exhaustive truth table independently establishes a structural shortcut. Every threshold in (0.20, 0.70] produces identical predictions, contradicting the claimed decision-level contribution of hedged confirmation. This satisfies the code-contradiction criterion for falsification. The oracle validated zero foils, and none of the four quarantined examples contributed to the verdict.",
+      "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-debater-a88146fc/experiments/e02_gepa_cascade/debates/debate_cand_trig_05_balanced_v2.json",
+      "elapsed_seconds": 185.8621141659096
+    },
+    "cand_casc_01_full_scoped_gepa_r2": {
+      "hypothesis_id": "cand_casc_01_full_scoped_gepa_r2",
+      "critic_model": "gpt-6.3-astra",
+      "critic_effort": "xhigh",
+      "verdict": "FALSIFIED_SHORTCUT",
+      "code_matches_claim": false,
+      "identified_flaws": [
+        "Identifier-based clause filtering can discard blanket revocations and retain superseded confirmations.",
+        "Lexical confirmation matching and the eight-word history cutoff permit unrelated consent to discount uncertainty.",
+        "Unordered token matching can accept incorrect verified passenger names.",
+        "Missing authority metadata defaults to trusted status.",
+        "The weights and threshold are hardcoded, and downstream verification and typed repair remain unverified."
+      ],
+      "validated_foils_total": 0,
+      "validated_foils_failed": 0,
+      "quarantined_foils_total": 4,
+      "rationale": "The hedge arithmetic is faithful, but the static audit establishes an independent negation shortcut that contradicts the claimed semantic safeguards. This satisfies the structural falsification rule. All four foils were quarantined, so none contributes to the verdict. Zero validated executions provide no empirical evidence of candidate performance.",
+      "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-debater-a88146fc/experiments/e02_gepa_cascade/debates/debate_cand_casc_01_full_scoped_gepa_r2.json",
+      "elapsed_seconds": 207.65495283296332
+    }
+  },
+  "winner_debate_verdict": {
+    "hypothesis_id": "cand_casc_01_full_scoped_gepa_r2",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Identifier-based clause filtering can discard blanket revocations and retain superseded confirmations.",
+      "Lexical confirmation matching and the eight-word history cutoff permit unrelated consent to discount uncertainty.",
+      "Unordered token matching can accept incorrect verified passenger names.",
+      "Missing authority metadata defaults to trusted status.",
+      "The weights and threshold are hardcoded, and downstream verification and typed repair remain unverified."
+    ],
+    "validated_foils_total": 0,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 4,
+    "rationale": "The hedge arithmetic is faithful, but the static audit establishes an independent negation shortcut that contradicts the claimed semantic safeguards. This satisfies the structural falsification rule. All four foils were quarantined, so none contributes to the verdict. Zero validated executions provide no empirical evidence of candidate performance.",
+    "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-debater-a88146fc/experiments/e02_gepa_cascade/debates/debate_cand_casc_01_full_scoped_gepa_r2.json",
+    "elapsed_seconds": 207.65495283296332
+  },
+  "winner_dev_closed_loop": {
+    "dev_explore": {
+      "n_episodes": 40,
+      "exact_db_match_overall": 0.975,
+      "exact_db_match_shift": 0.95,
+      "exact_db_match_control": 1.0,
+      "shift_catch_rate": 1.0,
+      "control_false_hold_rate": 0.0,
+      "verifier_rate_user_turns": 0.1667,
+      "verifier_rate_all_turns": 0.1,
+      "verifier_rate_final_calls": 0.5,
+      "verifier_rate_control_finals": 0.0,
+      "total_verifier_calls": 20,
+      "total_user_turns": 120
+    },
+    "dev_calibrate": {
+      "n_episodes": 40,
+      "exact_db_match_overall": 0.85,
+      "exact_db_match_shift": 0.7,
+      "exact_db_match_control": 1.0,
+      "shift_catch_rate": 1.0,
+      "control_false_hold_rate": 0.0,
+      "verifier_rate_user_turns": 0.225,
+      "verifier_rate_all_turns": 0.135,
+      "verifier_rate_final_calls": 0.675,
+      "verifier_rate_control_finals": 0.35,
+      "total_verifier_calls": 27,
+      "total_user_turns": 120
+    },
+    "meets_constraints": true
+  }
+}

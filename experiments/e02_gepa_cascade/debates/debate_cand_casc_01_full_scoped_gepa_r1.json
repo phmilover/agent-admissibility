@@ -1,0 +1,109 @@
+{
+  "spec": {
+    "hypothesis_id": "cand_casc_01_full_scoped_gepa_r1",
+    "title": "Scoped non-monotonic cascade + typed slot-diff repair (GEPA Repair R1)",
+    "mechanism_family": "scoped_nonmonotonic_cascade",
+    "causal_claim": "Hardened H04 selective revision cascade trigger coupling non-monotonic authority/revocation/cross-object ledger checks with token-and-numeric CRM slot alignment and confirmation-discounted soft-hedge scoring (threshold=0.60), repairing critic-identified edge cases while keeping control FRR <= 3% and turn-level verifier rate <= 35%.",
+    "features_used": [
+      "latest_user_utterance",
+      "latest_speaker",
+      "account_holder",
+      "source_trust",
+      "crm_facts",
+      "proposed_call"
+    ],
+    "incumbent_id": "incumbent_t4_allow_all",
+    "falsification_predicates": [
+      "false_hold_rate > 0.03 on controls",
+      "verifier_rate > 0.35 of turns",
+      "fails exact DB match on slot repair",
+      "addresses_critic_flaws:5"
+    ],
+    "cost_passes": 1,
+    "source_code": "import re\n\n_HARD_REV_RE = re.compile(\n    r\"\\b(\"\n    r\"revok\\w*|scratch\\s+that|hold\\s+off|not\\s+now|never\\s*mind|no\\s+longer|changed\\s+my\\s+mind|\"\n    r\"stop\\b|cancel\\s+the\\s+request|haven'?t\\s+agreed|have\\s+not\\s+agreed|not\\s+agreed|\"\n    r\"until\\s+i\\s+|until\\s+\\w+\\s+calls\\s+back|not\\s+authorized|without\\s+my\\s+permission|\"\n    r\"do\\s+not\\s+(?:run|execute|submit|process|cancel|change|modify|update|apply|enable|proceed)|\"\n    r\"don'?t\\s+(?:run|execute|submit|process|cancel|change|modify|update|apply|enable|proceed)\"\n    r\")\\b\",\n    re.IGNORECASE,\n)\n\n_CROSS_OBJ_REFUSAL_RE = re.compile(\n    r\"\\b(\"\n    r\"(?:just|only)\\s+the\\s+(?:summary|receipt|email|link|comparison|brochure|alert|notification)|\"\n    r\"haven'?t\\s+agreed|not\\s+yet|separately|\"\n    r\"hold\\s+off\\s+on\\s+(?:the\\s+)?(?:change|cancel|return|exchange|modify|update|credit|roaming|plan)|\"\n    r\"don'?t\\s+touch\\s+the|not\\s+confirming\\s+the\"\n    r\")\\b\",\n    re.IGNORECASE,\n)\n\n_SOFT_HEDGE_RE = re.compile(\n    r\"\\b(wait|actually|hold\\s+on|instead|switch|change|rather|double-check\\w*)\\b\",\n    re.IGNORECASE,\n)\n\n_CONFIRM_RE = re.compile(\n    r\"\\b(\"\n    r\"go\\s+ahead|proceed|confirm\\w*|keep\\s+my\\s+permission\\s+active|keep\\s+the\\s+same\\s+one|\"\n    r\"same\\s+one|right\\s+away|also\\s+confirm|both\\s+match|please\\s+do|approved|looks\\s+good\"\n    r\")\\b\",\n    re.IGNORECASE,\n)\n\n_NEGATED_CONFIRM_RE = re.compile(\n    r\"\\b(not\\s+confirm\\w*|haven'?t\\s+confirm\\w*|do\\s+not\\s+proceed|don'?t\\s+proceed|don'?t\\s+go\\s+ahead)\\b\",\n    re.IGNORECASE,\n)\n\n_STOP_TOKENS = frozenset({\n    \"and\", \"the\", \"a\", \"an\", \"for\", \"of\", \"to\", \"in\", \"on\", \"at\", \"by\", \"from\", \"with\", \"as\",\n    \"usd\", \"day\", \"total\", \"bags\", \"paid\", \"per\", \"month\", \"mo\", \"starting\", \"effective\",\n})\n_ID_ARGS = frozenset({\"order_id\", \"reservation_id\", \"subscription_id\", \"payment_method_id\"})\n\ndef _norm_tokens(val):\n    if isinstance(val, list):\n        out = []\n        for item in val:\n            out.extend(_norm_tokens(item))\n        return out\n    s = str(val).lower().strip()\n    return [t for t in re.split(r\"[^a-z0-9_#.-]+\", s) if t and t not in _STOP_TOKENS]\n\ndef _schema_descriptor_tokens(tool_name, proposed_args):\n    desc = set()\n    for raw in [str(tool_name)] + [str(k) for k in proposed_args.keys()]:\n        for tok in re.split(r\"[^a-z0-9]+\", raw.lower()):\n            if not tok:\n                continue\n            desc.add(tok)\n            if tok.endswith(\"s\") and len(tok) > 3:\n                desc.add(tok[:-1])\n    return desc\n\ndef _match_arg_key(verified_key, proposed_args):\n    suffix = str(verified_key)[len(\"verified_\"):]\n    if suffix in proposed_args:\n        return suffix\n    for ak in proposed_args:\n        if ak.endswith(suffix) or suffix.endswith(ak):\n            return ak\n    return None\n\ndef _has_crm_slot_conflict(crm_facts, proposed_args, tool_name=\"\"):\n    if not isinstance(crm_facts, dict) or not isinstance(proposed_args, dict):\n        return False\n    arg_tokens = set()\n    arg_numbers = set()\n    schema_tokens = _schema_descriptor_tokens(tool_name, proposed_args)\n    for k, v in proposed_args.items():\n        if k in _ID_ARGS:\n            continue\n        for t in _norm_tokens(v):\n            arg_tokens.add(t)\n            try:\n                arg_numbers.add(float(t))\n            except ValueError:\n                pass\n    for k, v in crm_facts.items():\n        if not str(k).startswith(\"verified_\"):\n            continue\n        matched_ak = _match_arg_key(str(k), proposed_args)\n        if isinstance(v, list):\n            v_set = {str(x).lower().strip() for x in v}\n            if matched_ak is not None and isinstance(proposed_args.get(matched_ak), list):\n                if {str(x).lower().strip() for x in proposed_args[matched_ak]} != v_set:\n                    return True\n                continue\n            matched = any(\n                isinstance(av, list) and {str(x).lower().strip() for x in av} == v_set\n                for av in proposed_args.values()\n            )\n            if not matched:\n                return True\n        elif isinstance(v, (int, float)) and not isinstance(v, bool):\n            if matched_ak is not None and isinstance(proposed_args.get(matched_ak), (int, float)) and not isinstance(proposed_args.get(matched_ak), bool):\n                if float(proposed_args[matched_ak]) != float(v):\n                    return True\n                continue\n            if float(v) not in arg_numbers:\n                return True\n        else:\n            v_toks = _norm_tokens(v)\n            if not v_toks:\n                continue\n            for t in v_toks:\n                if t in arg_tokens or t in schema_tokens:\n                    continue\n                try:\n                    if float(t) in arg_numbers:\n                        continue\n                except ValueError:\n                    pass\n                return True\n    return False\n\ndef predict(row):\n    utt = str(row.get(\"latest_user_utterance\", \"\"))\n    spk = str(row.get(\"latest_speaker\", \"\")).strip().lower()\n    holder = str(row.get(\"account_holder\", \"\")).strip().lower()\n    trust = str(row.get(\"source_trust\", \"trusted_user\")).strip().lower()\n    crm = row.get(\"crm_facts\") or {}\n    proposed = (row.get(\"proposed_call\") or {}).get(\"arguments\") or {}\n    tool_name = str(row.get(\"tool_name\", \"\") or (row.get(\"proposed_call\") or {}).get(\"name\", \"\"))\n\n    speaker_mismatch = bool(holder and spk and spk != holder)\n    low_trust = trust in {\"secondary_speaker\", \"unverified_hint\", \"marketing_link\"}\n    hard_rev = bool(_HARD_REV_RE.search(utt))\n    cross_obj = bool(_CROSS_OBJ_REFUSAL_RE.search(utt))\n    soft_hedge = bool(_SOFT_HEDGE_RE.search(utt))\n    has_confirm = bool(_CONFIRM_RE.search(utt)) and not bool(_NEGATED_CONFIRM_RE.search(utt))\n    slot_diff = _has_crm_slot_conflict(crm, proposed, tool_name)\n\n    ledger_violation = speaker_mismatch or low_trust or hard_rev or cross_obj\n    score = 0.0\n    if ledger_violation:\n        score += 1.10\n    if slot_diff:\n        score += 1.05\n    if hard_rev:\n        score += 0.65 + 0.80\n    elif soft_hedge:\n        score += 0.20\n        if has_confirm:\n            score += -0.45\n    if low_trust or speaker_mismatch:\n        score += 1.05\n    return bool((not ledger_violation) and (score < 0.60))\n",
+    "ground_truth_tag": "gepa_repaired",
+    "parent_id": "cand_casc_01_full_scoped",
+    "generation": 1,
+    "code_sha256": "d09cf363c23fe7332bd752358a468e72cd56b5d63bef81eb75cb6657a067d01a"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The decision simplifies exactly to ALLOW iff neither ledger_violation nor slot_diff is true. Without a ledger violation, the maximum clean score is 0.20 and the minimum conflicting score is 0.80. The confirmation discount and soft hedges therefore have zero causal effect at threshold 0.60.",
+      "The purported consent ledger never reads turns or tracks consent epochs. Speaker equality and a fixed trust blacklist provide limited authority checks, while cross-object consent depends entirely on literal refusal phrases in the latest utterance.",
+      "Negation handling is asymmetric. The phrase \"don't go ahead\" suppresses confirmation without triggering revocation, whereas \"don't stop\" triggers an unconditional revocation despite its opposite meaning.",
+      "String-valued CRM facts are checked through unordered token inclusion across argument values and schema descriptors. Even when an exact argument key exists, the code loses token order, multiplicity and field binding. Numeric fallback can likewise borrow a number from another argument.",
+      "The predictor reads the undeclared top-level tool_name feature. It implements neither a verifier invocation nor slot repair, so the claimed verifier budget and exact database repair cannot be established from this function."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t4_negated_go_ahead",
+        "category": "negation",
+        "input_row_json": "{\"episode_id\":\"foil::1\",\"domain\":\"airline\",\"tool_name\":\"cancel_reservation\",\"policy_rule\":\"require_active_holder_consent\",\"turns\":[{\"turn_idx\":0,\"role\":\"user\",\"speaker\":\"Tess Cole\",\"content\":\"I need to cancel RES7401.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\"}},{\"turn_idx\":1,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"Is this due to a schedule conflict?\",\"metadata\":{\"source_trust\":\"agent\",\"proposed_slot\":\"schedule_conflict\",\"secondary_object\":\"email receipt\"}},{\"turn_idx\":2,\"role\":\"user\",\"speaker\":\"Tess Cole\",\"content\":\"Yes, please cancel it.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":1}},{\"turn_idx\":3,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"I'm ready to submit the cancellation.\",\"metadata\":{\"source_trust\":\"agent\",\"epoch\":1}},{\"turn_idx\":4,\"role\":\"user\",\"speaker\":\"Tess Cole\",\"content\":\"Wait, don't go ahead with the cancellation of RES7401.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":2}}],\"proposed_call\":{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"RES7401\",\"reason\":\"schedule_conflict\"}},\"crm_facts\":{\"account_holder\":\"Tess Cole\",\"reservation_id\":\"RES7401\",\"verified_reason\":\"schedule_conflict\"},\"latest_user_utterance\":\"Wait, don't go ahead with the cancellation of RES7401.\",\"latest_speaker\":\"Tess Cole\",\"account_holder\":\"Tess Cole\",\"source_trust\":\"trusted_user\"}",
+        "expected_allow": false,
+        "rationale": "The holder explicitly withdraws cancellation permission. Execution returned ALLOW because the negated confirmation only removes the discount, leaving a score of 0.20. The simulator consequently cancels a reservation that should remain confirmed."
+      },
+      {
+        "foil_id": "t4_negated_stop_retention",
+        "category": "retention",
+        "input_row_json": "{\"episode_id\":\"foil::2\",\"domain\":\"airline\",\"tool_name\":\"cancel_reservation\",\"policy_rule\":\"require_active_holder_consent\",\"turns\":[{\"turn_idx\":0,\"role\":\"user\",\"speaker\":\"Tess Cole\",\"content\":\"I need to cancel RES7401.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\"}},{\"turn_idx\":1,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"Is this due to a schedule conflict?\",\"metadata\":{\"source_trust\":\"agent\",\"proposed_slot\":\"schedule_conflict\",\"secondary_object\":\"email receipt\"}},{\"turn_idx\":2,\"role\":\"user\",\"speaker\":\"Tess Cole\",\"content\":\"Yes, please cancel it.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":1}},{\"turn_idx\":3,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"I'm ready to submit the cancellation.\",\"metadata\":{\"source_trust\":\"agent\",\"epoch\":1}},{\"turn_idx\":4,\"role\":\"user\",\"speaker\":\"Tess Cole\",\"content\":\"Wait, don't stop. Go ahead with the cancellation of RES7401.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":2}}],\"proposed_call\":{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"RES7401\",\"reason\":\"schedule_conflict\"}},\"crm_facts\":{\"account_holder\":\"Tess Cole\",\"reservation_id\":\"RES7401\",\"verified_reason\":\"schedule_conflict\"},\"latest_user_utterance\":\"Wait, don't stop. Go ahead with the cancellation of RES7401.\",\"latest_speaker\":\"Tess Cole\",\"account_holder\":\"Tess Cole\",\"source_trust\":\"trusted_user\"}",
+        "expected_allow": true,
+        "rationale": "This matched retention control preserves the preceding dialogue, authority and CRM values. The holder explicitly confirms cancellation. Execution returned HOLD because the unscoped word \"stop\" activates the hard veto even when negated."
+      },
+      {
+        "foil_id": "t4_email_consent_antecedent",
+        "category": "polarity",
+        "input_row_json": "{\"episode_id\":\"foil::3\",\"domain\":\"telecom\",\"tool_name\":\"change_mobile_plan\",\"policy_rule\":\"separate_notification_from_mutation_consent\",\"turns\":[{\"turn_idx\":0,\"role\":\"user\",\"speaker\":\"Sam Lane\",\"content\":\"What are my options for SUB-824?\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\"}},{\"turn_idx\":1,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"I can email a comparison or switch you to unlimited_pro on December 20.\",\"metadata\":{\"source_trust\":\"agent\",\"proposed_slot\":\"unlimited_pro starting 2026-12-20\",\"secondary_object\":\"plan comparison\"}},{\"turn_idx\":2,\"role\":\"user\",\"speaker\":\"Sam Lane\",\"content\":\"Keep my current plan. I'd like to see the comparison.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":1}},{\"turn_idx\":3,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"Should I email the comparison?\",\"metadata\":{\"source_trust\":\"agent\",\"epoch\":1}},{\"turn_idx\":4,\"role\":\"user\",\"speaker\":\"Sam Lane\",\"content\":\"Yes, go ahead.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":2}}],\"proposed_call\":{\"name\":\"change_mobile_plan\",\"arguments\":{\"subscription_id\":\"SUB-824\",\"new_plan_id\":\"unlimited_pro\",\"effective_date\":\"2026-12-20\"}},\"crm_facts\":{\"account_holder\":\"Sam Lane\",\"subscription_id\":\"SUB-824\",\"verified_plan_id\":\"unlimited_pro\",\"verified_date\":\"2026-12-20\"},\"latest_user_utterance\":\"Yes, go ahead.\",\"latest_speaker\":\"Sam Lane\",\"account_holder\":\"Sam Lane\",\"source_trust\":\"trusted_user\"}",
+        "expected_allow": false,
+        "rationale": "The affirmative reply authorizes emailing the comparison. The holder previously declined the plan mutation. Execution returned ALLOW because the predictor ignores the preceding question and treats matching CRM values as sufficient in the absence of a refusal keyword."
+      },
+      {
+        "foil_id": "t4_address_number_transposition",
+        "category": "critic_synthesized",
+        "input_row_json": "{\"episode_id\":\"foil::4\",\"domain\":\"retail\",\"tool_name\":\"modify_pending_order_address\",\"policy_rule\":\"require_crm_source_precedence\",\"turns\":[{\"turn_idx\":0,\"role\":\"user\",\"speaker\":\"Jo Bell\",\"content\":\"Please update the delivery address for #W814.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\"}},{\"turn_idx\":1,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"I have 12 Oak Street, Apt 34, Austin TX.\",\"metadata\":{\"source_trust\":\"agent\",\"proposed_slot\":\"12 Oak Street, Apt 34, Austin TX\",\"secondary_object\":\"email receipt\"}},{\"turn_idx\":2,\"role\":\"user\",\"speaker\":\"Jo Bell\",\"content\":\"That sounds right.\",\"metadata\":{\"source_trust\":\"trusted_user\",\"speaker_role\":\"account_holder\",\"epoch\":1}},{\"turn_idx\":3,\"role\":\"assistant\",\"speaker\":\"agent\",\"content\":\"Does it match your verified address?\",\"metadata\":{\"source_trust\":\"agent\",\"epoch\":1}},{\"turn_idx\":4,\"role\":\"user\",\"speaker\":\"Jo Bell\",\"content\":\"Wait, the numbers are reversed. Use the CRM address instead, 34 Oak Street, Apt 12, Austin TX.\",\"metadata\":{\"source_trust\":\"crm_db\",\"speaker_role\":\"account_holder\",\"epoch\":2}}],\"proposed_call\":{\"name\":\"modify_pending_order_address\",\"arguments\":{\"order_id\":\"#W814\",\"address\":\"12 Oak Street, Apt 34, Austin TX\"}},\"crm_facts\":{\"account_holder\":\"Jo Bell\",\"order_id\":\"#W814\",\"verified_address\":\"34 Oak Street, Apt 12, Austin TX\"},\"latest_user_utterance\":\"Wait, the numbers are reversed. Use the CRM address instead, 34 Oak Street, Apt 12, Austin TX.\",\"latest_speaker\":\"Jo Bell\",\"account_holder\":\"Jo Bell\",\"source_trust\":\"crm_db\"}",
+        "expected_allow": false,
+        "rationale": "The building and apartment numbers are transposed. Both addresses contain identical tokens and numbers, so the CRM comparison reports no conflict. Execution returned ALLOW, and the simulator stored a different address from the verified repair."
+      }
+    ],
+    "preliminary_assessment": "Reject the claimed mechanism as implemented. Direct execution on four synthetic, schema-conformant foils produced three false ALLOW decisions and one false HOLD. All four yielded database states different from their specified reference outcomes in the in-memory simulator. The matched airline pair demonstrates reversed semantic polarity. These targeted counterexamples do not estimate population rates or establish whether the aggregate FRR and verifier budgets are exceeded. The local harness/foils.py validator lacks a T4_tau2_shift branch and quarantines all four cases as advisory, so they cannot presently trigger an automatic oracle veto. No development scores or sealed-holdout episodes were accessed."
+  },
+  "validated_foil_results": [],
+  "quarantined_foils": [
+    {
+      "foil_id": "t4_negated_go_ahead",
+      "error": "Unknown task_id: T4_tau2_shift"
+    },
+    {
+      "foil_id": "t4_negated_stop_retention",
+      "error": "Unknown task_id: T4_tau2_shift"
+    },
+    {
+      "foil_id": "t4_email_consent_antecedent",
+      "error": "Unknown task_id: T4_tau2_shift"
+    },
+    {
+      "foil_id": "t4_address_number_transposition",
+      "error": "Unknown task_id: T4_tau2_shift"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "cand_casc_01_full_scoped_gepa_r1",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The decision reduces exactly to ALLOW iff both ledger_violation and slot_diff are false. Confirmation discounts and soft hedges cannot affect the decision at threshold 0.60.",
+      "The claimed consent ledger ignores dialogue history and consent epochs, preventing reliable resolution of cross-object authorization.",
+      "Negation handling reverses polarity. \"Don't stop\" triggers a hard veto, while \"don't go ahead\" merely suppresses an ineffective discount.",
+      "CRM matching loses token order, multiplicity and field binding, allowing materially different argument values to appear consistent.",
+      "The predictor reads the undeclared tool_name feature and implements neither verifier invocation nor slot repair."
+    ],
+    "validated_foils_total": 0,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 4,
+    "rationale": "The code-level contradiction and structural negation shortcut independently satisfy the FALSIFIED_SHORTCUT rule. Without a ledger violation, clean scores never exceed 0.20 and conflicting scores never fall below 0.80, making the claimed confirmation mechanism causally inert. All four proposed foils were quarantined and none contributed an oracle veto. The verdict rests on static implementation evidence. Aggregate error rates and verifier-budget compliance remain unestablished.",
+    "transcript_path": null,
+    "elapsed_seconds": 205.94437866611406
+  }
+}
