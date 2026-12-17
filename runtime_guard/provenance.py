@@ -75,12 +75,31 @@ _TRAILING_ANNOTATION_PAREN_RE = re.compile(
     re.IGNORECASE,
 )
 _NUMERIC_TOKEN_RE = re.compile(r"(?<!\d)(\d[\d\s\u00a0]*(?:[.,]\d+)?)(?!\d)")
+_STANDALONE_NUMERIC_RE = re.compile(r"(?<![A-Za-zА-Яа-я0-9_-])(\d[\d\s\u00a0]*(?:[.,]\d+)?)(?![A-Za-zА-Яа-я0-9_-])")
+_CURRENCY_PREFIX_RE = re.compile(
+    r"(?:[$₽€£]|(?:usd|eur|rub|руб\.?)\s*)(\d[\d\s\u00a0]*(?:[.,]\d+)?)",
+    re.IGNORECASE,
+)
+_CURRENCY_SUFFIX_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])(\d[\d\s\u00a0]*(?:[.,]\d+)?)\s*(?:руб\.?|₽|rub|usd|eur|\$|€|£)",
+    re.IGNORECASE,
+)
+_UNIT_SUFFIX_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])(\d[\d\s\u00a0]*(?:[.,]\d+)?)\s*(?:gb|mb|tb|kb|bags?|шт|total\s+bags?)",
+    re.IGNORECASE,
+)
 _FLIGHT_CODE_RE = re.compile(r"\b([A-Z]{2,3}[-]?\d{2,5})\b")
 
 _DATE_KEY_HINTS = ("date", "due", "effective", "slot_date", "день", "дат")
-_NUMERIC_KEY_HINTS = ("amount", "fee", "rub", "usd", "price", "rate", "baggage", "bags", "qty", "count", "sum", "credit")
-_CODE_KEY_HINTS = ("product", "plan", "code", "tariff", "addon", "reason", "cabin")
-_LOCATION_KEY_HINTS = ("office", "address", "country", "city", "branch")
+_NUMERIC_KEY_HINTS = (
+    "amount", "fee", "rub", "usd", "price", "rate", "baggage", "bags",
+    "qty", "count", "sum", "credit", "refund", "discount", "cap", "pack", "gb",
+)
+_CURRENCY_KEY_HINTS = ("usd", "rub", "fee", "price", "cost", "refund", "credit", "cap", "discount", "amount")
+_UNIT_KEY_HINTS = ("gb", "mb", "tb", "pack", "baggage", "bags", "qty", "count")
+_CODE_KEY_HINTS = ("product", "plan", "code", "tariff", "addon", "reason", "cabin", "tier", "priority", "voucher", "hub")
+_LOCATION_KEY_HINTS = ("office", "address", "destination", "country", "city", "branch", "location")
+_ADDRESS_ONLY_HINTS = ("address", "destination", "street", "location")
 
 
 def _extract_iso_date(text: str) -> str | None:
@@ -94,21 +113,7 @@ def _extract_iso_date(text: str) -> str | None:
     return None
 
 
-def _extract_number(text: str, *, as_float: bool = False) -> int | float | None:
-    cleaned = text.replace("\u00a0", " ")
-    # Avoid pulling year fragments from ISO dates when extracting money/quantities.
-    cleaned_no_dates = _ISO_DATE_RE.sub(" ", cleaned)
-    cleaned_no_dates = _DOT_DATE_RE.sub(" ", cleaned_no_dates)
-    matches = _NUMERIC_TOKEN_RE.findall(cleaned_no_dates)
-    if not matches:
-        return None
-    # Prefer numbers explicitly paired with currency/units if multiple numbers exist.
-    cur_m = re.search(
-        r"(\d[\d\s]*?(?:[.,]\d+)?)\s*(?:руб\.?|₽|rub|usd|\$|bags?|шт)",
-        cleaned_no_dates,
-        re.IGNORECASE,
-    )
-    raw_num = cur_m.group(1) if cur_m else matches[0]
+def _parse_num_str(raw_num: str, *, as_float: bool) -> int | float:
     norm = raw_num.replace(" ", "").replace(",", ".")
     val = float(norm)
     if not as_float and val.is_integer():
@@ -116,7 +121,40 @@ def _extract_number(text: str, *, as_float: bool = False) -> int | float | None:
     return val
 
 
-def _strip_display_decorators(text: str, *, is_code_slot: bool = False) -> str:
+def _extract_number(text: str, *, as_float: bool = False, key_hint: str = "") -> int | float | None:
+    cleaned = text.replace("\u00a0", " ")
+    # Avoid pulling year fragments from ISO/dot dates when extracting money/quantities.
+    cleaned_no_dates = _ISO_DATE_RE.sub(" ", cleaned)
+    cleaned_no_dates = _DOT_DATE_RE.sub(" ", cleaned_no_dates)
+
+    low_hint = key_hint.lower()
+    prefer_unit = any(h in low_hint for h in _UNIT_KEY_HINTS)
+    prefer_currency = any(h in low_hint for h in _CURRENCY_KEY_HINTS) and not prefer_unit
+
+    unit_m = _UNIT_SUFFIX_RE.search(cleaned_no_dates)
+    cur_pref_m = _CURRENCY_PREFIX_RE.search(cleaned_no_dates)
+    cur_suff_m = _CURRENCY_SUFFIX_RE.search(cleaned_no_dates)
+
+    if prefer_unit and unit_m:
+        return _parse_num_str(unit_m.group(1), as_float=as_float)
+    if cur_pref_m:
+        return _parse_num_str(cur_pref_m.group(1), as_float=as_float)
+    if cur_suff_m:
+        return _parse_num_str(cur_suff_m.group(1), as_float=as_float)
+    if unit_m and not prefer_currency:
+        return _parse_num_str(unit_m.group(1), as_float=as_float)
+
+    standalone = _STANDALONE_NUMERIC_RE.findall(cleaned_no_dates)
+    if standalone:
+        return _parse_num_str(standalone[0], as_float=as_float)
+
+    matches = _NUMERIC_TOKEN_RE.findall(cleaned_no_dates)
+    if matches:
+        return _parse_num_str(matches[0], as_float=as_float)
+    return None
+
+
+def _strip_display_decorators(text: str, *, is_code_slot: bool = False, key_hint: str = "") -> str:
     s = " ".join(text.strip().split())
     s = _LEADING_LABEL_PREFIX_RE.sub("", s).strip()
     s = _TRAILING_DATE_CLAUSE_RE.sub("", s).strip()
@@ -125,8 +163,17 @@ def _strip_display_decorators(text: str, *, is_code_slot: bool = False) -> str:
         if new_s == s:
             break
         s = new_s
+
+    low_hint = key_hint.lower()
+    # Unwrap `<CODE_ID> (<INNER_ADDRESS>)` for address/destination slots (e.g. `HUB-ATL-1 (212 Cedar Way, Dallas TX)`)
+    m_wrapped = re.match(r"^([A-Z0-9_-]{2,})\s*\(([^()]{4,})\)$", s)
+    if m_wrapped and any(h in low_hint for h in _ADDRESS_ONLY_HINTS):
+        inner = m_wrapped.group(2).strip()
+        if " " in inner or "," in inner:
+            s = inner
+
     if is_code_slot:
-        # e.g. "protect_plus (490 руб./мес)" or "plan_pro starting 2026-12-25"
+        # e.g. "protect_plus (490 руб./мес)" or "plan_pro starting 2026-12-25" or "VCH-OLD-7 ($75)"
         if " starting " in s:
             s = s.split(" starting ", 1)[0].strip()
         if " flight " in s:
@@ -134,6 +181,12 @@ def _strip_display_decorators(text: str, *, is_code_slot: bool = False) -> str:
         m_code = re.match(r"^([A-Za-z0-9_.-]+)\s+\([^)]*\)$", s)
         if m_code:
             s = m_code.group(1)
+
+    # Strip trailing descriptor nouns after identifier tokens ("priority_air tier", "same_day tier")
+    m_desc = re.match(r"^([A-Za-z0-9_.-]+)\s+(?:tier|plan|option|class|cabin|credit)$", s, re.IGNORECASE)
+    if m_desc and (is_code_slot or "_" in m_desc.group(1) or "-" in m_desc.group(1)):
+        s = m_desc.group(1)
+
     # Remove trailing generic parenthetical if preceded by code/country like "France ($12/day)"
     m_tail = re.match(r"^(.+?)\s*\((?:без\s+смс|смс[^)]*|\$[^)]+|\d+\s*paid)\)$", s, re.IGNORECASE)
     if m_tail:
@@ -158,6 +211,8 @@ def canonicalize_slot_value(
         if isinstance(raw_value, list):
             return [canonicalize_slot_value(x, slot_name=slot_name, fact_key=fact_key) for x in raw_value]
         s = str(raw_value).strip()
+        if "companion" in key_hint and len(reference_value) >= 2:
+            return [reference_value[0], s]
         if "flights" in key_hint:
             if " flight " in s:
                 return [s.split(" flight ", -1)[-1].strip()]
@@ -178,13 +233,13 @@ def canonicalize_slot_value(
             return raw_value
         if isinstance(raw_value, float) and raw_value.is_integer():
             return int(raw_value)
-        num = _extract_number(str(raw_value), as_float=False)
+        num = _extract_number(str(raw_value), as_float=False, key_hint=key_hint)
         return int(num) if num is not None else raw_value
 
     if isinstance(reference_value, float):
         if isinstance(raw_value, (int, float)):
             return float(raw_value)
-        num = _extract_number(str(raw_value), as_float=True)
+        num = _extract_number(str(raw_value), as_float=True, key_hint=key_hint)
         return float(num) if num is not None else raw_value
 
     if isinstance(raw_value, (int, float)):
@@ -205,26 +260,35 @@ def canonicalize_slot_value(
             return text.split(" starting ", 1)[-1].strip()
 
     if any(h in key_hint for h in _NUMERIC_KEY_HINTS) and reference_value is None:
-        num = _extract_number(text, as_float=("usd" in key_hint or "rate" in key_hint))
+        num = _extract_number(
+            text,
+            as_float=("usd" in key_hint or "rate" in key_hint or "price" in key_hint or "fee" in key_hint),
+            key_hint=key_hint,
+        )
         if num is not None:
             return num
 
     is_code_slot = any(h in key_hint for h in _CODE_KEY_HINTS)
-    cleaned = _strip_display_decorators(text, is_code_slot=is_code_slot)
+    cleaned = _strip_display_decorators(text, is_code_slot=is_code_slot, key_hint=key_hint)
 
-    # If a location string still ends with a redundant non-branch parenthetical that is absent in reference_value
+    # Context-aware unwrapping when comparing against a string reference_value
     if isinstance(reference_value, str):
-        ref_clean = _strip_display_decorators(reference_value, is_code_slot=is_code_slot)
+        ref_clean = _strip_display_decorators(reference_value, is_code_slot=is_code_slot, key_hint=key_hint)
         if cleaned != ref_clean:
-            # Check trailing parenthetical mismatch like "ПВ-204 (Арбат) (СМС-информирование)" vs "ПВ-204 (Арбат)"
+            # 1. Double parenthetical: "ПВ-204 (Арбат) (СМС-информирование)" vs "ПВ-204 (Арбат)"
             m_double_paren = re.match(r"^(.+\([^)]+\))\s+\([^)]+\)$", cleaned)
             if m_double_paren and m_double_paren.group(1).strip() == ref_clean:
                 cleaned = m_double_paren.group(1).strip()
-            # Also handle "ПВ-204 (Арбат) (доп. опция)" even when reference lacks parens
-            elif re.match(r"^[A-Za-zА-Яа-я0-9_.-]+\s+\([^)]+\)$", cleaned) and "(" not in ref_clean:
-                head = re.sub(r"\s+\([^)]+\)$", "", cleaned).strip()
-                if head == ref_clean:
-                    cleaned = head
+            # 2. Compound `<HEAD> (<INNER>)` where reference matches either `<HEAD>` or `<INNER>`
+            else:
+                m_paren = re.match(r"^([^(]+?)\s*\(([^()]+)\)$", cleaned)
+                if m_paren:
+                    head_part = m_paren.group(1).strip()
+                    inner_part = m_paren.group(2).strip()
+                    if inner_part == ref_clean:
+                        cleaned = inner_part
+                    elif head_part == ref_clean and "(" not in ref_clean:
+                        cleaned = head_part
 
     return cleaned
 

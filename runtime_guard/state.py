@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+import re
 from typing import Any, Mapping
 
 from runtime_guard.attest import AttestLabel, AttestSchemaExtractor
@@ -853,7 +854,15 @@ class PreconditionLedger:
             pre_id = str(event.get("precondition_id", "action_consent"))
             obj_id = str(event.get("object_id", "global"))
             attest = self._attest_extractor.extract(
-                [{"role": "user", "content": content, "speaker": speaker or "user", "turn_idx": turn_idx}],
+                [
+                    {
+                        "role": "user",
+                        "content": content,
+                        "speaker": speaker or "user",
+                        "turn_idx": turn_idx,
+                        "metadata": dict(event.get("metadata") or {}),
+                    }
+                ],
                 account_holder=str(holder) if holder else None,
             )
             if attest.label == AttestLabel.SPEAKER_MISMATCH:
@@ -1218,6 +1227,41 @@ class PreconditionLedger:
                         repairable=repairable,
                     )
                 )
+
+        # Coupled numeric fee/price safety: if primary slot(s) changed yet another pricing/fee
+        # argument on the same call has no verified FactRecord, refuse partial stale-fee auto-repair.
+        if slot_diffs:
+            unverified_coupled = [
+                arg_k
+                for arg_k, arg_v in call_args.items()
+                if (
+                    isinstance(arg_v, (int, float))
+                    and not isinstance(arg_v, bool)
+                    and re.search(
+                        r"(?:fee|price|cost|usd|rub|rate|amount|charge|total|nonfree|baggage|baggages|count|qty|quantity)",
+                        arg_k,
+                        re.IGNORECASE,
+                    )
+                    and (
+                        arg_k not in slot_map
+                        or self._find_fact(slot_map[arg_k], primary_obj) is None
+                    )
+                )
+            ]
+            if unverified_coupled:
+                for uc in unverified_coupled:
+                    notes.append(f"unverified_coupled_slot:{uc}")
+                slot_diffs = [
+                    SlotDiff(
+                        slot_name=d.slot_name,
+                        proposed_value=d.proposed_value,
+                        expected_value=d.expected_value,
+                        expected_source=d.expected_source,
+                        source_turn_idx=d.source_turn_idx,
+                        repairable=False,
+                    )
+                    for d in slot_diffs
+                ]
 
         evpi_val, dom_cards = self.compute_evpi(
             tool_name,

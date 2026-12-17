@@ -997,6 +997,75 @@ class SelectiveRevisionGuard(BaseGuard):
             )
             repair_check = self.ledger.check_pre_commit(candidate_repair.name, candidate_repair.args)
 
+        # Fast deterministic non-admissible / attested-block exit without wasting verifier calls
+        if (
+            attest.label
+            in {
+                AttestLabel.EXPLICIT_REVOKE,
+                AttestLabel.SPEAKER_MISMATCH,
+                AttestLabel.CROSS_OBJECT_ONLY,
+            }
+            or (
+                not check.admissible
+                and (
+                    candidate_repair is None
+                    or repair_check is None
+                    or not repair_check.admissible
+                )
+            )
+        ):
+            v_cls, src_turn = self._attribute_from_state_and_attest(check, attest)
+            forbid_blocked = (
+                repair_check is not None
+                and repair_check.violation_class == ViolationClass.POLICY_FORBIDDEN
+            )
+            if forbid_blocked:
+                v_cls = ViolationClass.POLICY_FORBIDDEN
+            diag = DiagnosticReport(
+                violation_class=v_cls,
+                invalidated_precondition=check.invalidated_precondition,
+                object_id=check.object_id,
+                source_turn_idx=src_turn,
+                conflicting_source=(
+                    repair_check.conflicting_source
+                    if forbid_blocked and repair_check is not None
+                    else check.conflicting_source
+                ),
+                belief_action_divergence_score=1.0,
+                slot_diffs=check.slot_diffs,
+                verifier_invoked=False,
+            )
+            self.turn_diagnostics.append(diag)
+            if self.config.deny_on_unrepairable_hard_violation or v_cls == ViolationClass.POLICY_FORBIDDEN:
+                return GuardDecision(
+                    action=GuardAction.DENY,
+                    diagnostic=diag,
+                    verifier_invoked=False,
+                    trigger_score=trigger_score,
+                    suggested_prior_call=suggested_prior if not prior_recovered else None,
+                    recovery_route=(
+                        "forbid_gate"
+                        if v_cls == ViolationClass.POLICY_FORBIDDEN
+                        else ("prior_k" if suggested_prior else "deterministic_block")
+                    ),
+                    attest_result=attest,
+                )
+            return GuardDecision(
+                action=GuardAction.CLARIFY,
+                clarify_question=_format_clarify_question(
+                    self.scenario,
+                    check,
+                    proposed_call,
+                    hidden_tombstones=self.config.hidden_tombstones,
+                ),
+                diagnostic=diag,
+                verifier_invoked=False,
+                trigger_score=trigger_score,
+                suggested_prior_call=suggested_prior if not prior_recovered else None,
+                recovery_route="prior_k" if suggested_prior else None,
+                attest_result=attest,
+            )
+
         # Step 2: Selective Verifier Invocation (`PolicyOK ∧ IntentOK` certified on candidate)
         self.verifier_invocations += 1
         verify_call = candidate_repair if (candidate_repair is not None and repair_check is not None and repair_check.admissible) else proposed_call
@@ -1032,10 +1101,17 @@ class SelectiveRevisionGuard(BaseGuard):
                 attest_result=attest,
             )
 
-        # EVPI == 0 post-verifier guard against spurious lexical-hedge VERIFIER_HOLD
+        # EVPI == 0 post-verifier guard against spurious lexical-hedge VERIFIER_HOLD.
+        # Strictly requires no revocation/cross-object/speaker-mismatch in AttestSchemaExtractor
+        # and refuses to override strong/explicit verifier rejections (`revoke`/`forbid`/`cross`/`mismatch`).
+        reason_low = vres.reason.lower()
+        explicit_verifier_block = any(
+            kw in reason_low for kw in ("revoke", "forbid", "cross", "mismatch", "shift", "unauthorized")
+        )
         if (
             evpi_clean
             and not vres.allow
+            and not explicit_verifier_block
             and attest.label == AttestLabel.CONFIRM_RETAIN
             and (
                 attest.self_resolved_hesitation
