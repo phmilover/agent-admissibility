@@ -1,0 +1,105 @@
+{
+  "pilot": {
+    "early": {
+      "disagree": 1,
+      "requested": 22,
+      "goal_only": 1
+    },
+    "late": {
+      "same_operation": 8,
+      "other_question_no_new": 9,
+      "disagree": 6,
+      "other_new_action": 1
+    },
+    "relation": {
+      "disagree": 3,
+      "repeats_or_confirms_fact": 17,
+      "new_order_assent": 1,
+      "ambiguous": 3
+    },
+    "completion": {
+      "not_shown": 19,
+      "reported": 5
+    },
+    "early_only": {
+      "provides_parameter": 1,
+      "requested": 22,
+      "disagree": 1
+    },
+    "strict": 7,
+    "strict_completion": {
+      "not_shown": 5,
+      "reported": 2
+    },
+    "same_operation_relation": {
+      "disagree": 2,
+      "repeats_or_confirms_fact": 3,
+      "ambiguous": 3
+    },
+    "original_pilot": {
+      "early": {
+        "requested": 23,
+        "goal_only": 1
+      },
+      "late": {
+        "same_operation": 4,
+        "other_question_no_new": 17,
+        "disagree": 2,
+        "ambiguous": 1
+      },
+      "completion": {
+        "not_shown": 19,
+        "reported": 4,
+        "disagree": 1
+      }
+    }
+  },
+  "followup": {
+    "early": {
+      "goal_only": 4,
+      "requested": 24,
+      "provides_parameter": 2,
+      "historical_only": 1,
+      "assented": 1
+    },
+    "late": {
+      "other_question_no_new": 12,
+      "ambiguous": 3,
+      "disagree": 6,
+      "same_operation": 8,
+      "other_new_action": 3
+    },
+    "relation": {
+      "repeats_or_confirms_fact": 19,
+      "disagree": 4,
+      "ambiguous": 4,
+      "provides_parameter": 2,
+      "new_order_assent": 3
+    },
+    "completion": {
+      "not_shown": 25,
+      "reported": 4,
+      "disagree": 2,
+      "promised": 1
+    },
+    "early_only": {
+      "requested": 27,
+      "provides_parameter": 2,
+      "goal_only": 2,
+      "assented": 1
+    },
+    "strict": 9,
+    "strict_completion": {
+      "reported": 2,
+      "not_shown": 5,
+      "promised": 1,
+      "disagree": 1
+    },
+    "same_operation_relation": {
+      "repeats_or_confirms_fact": 4,
+      "ambiguous": 1,
+      "provides_parameter": 2,
+      "disagree": 1
+    }
+  }
+}

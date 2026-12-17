@@ -1,0 +1,8 @@
+{"id": "c4f6579a752c0effd592", "model": "sol", "value": "four", "source_turn": 1, "competing": [], "availability": "unknown"}
+{"id": "c4f6579a752c0effd592", "model": "astra", "value": "four", "source_turn": 1, "competing": [], "availability": "unknown"}
+{"id": "639fefe4de73129ee5a4", "model": "sol", "value": "Uber Pool", "source_turn": 1, "competing": [], "availability": "unknown"}
+{"id": "639fefe4de73129ee5a4", "model": "astra", "value": "Uber Pool", "source_turn": 1, "competing": [], "availability": "unknown"}
+{"id": "6de15ca99057c2af87f1", "model": "sol", "value": "9:25", "source_turn": 4, "competing": [], "availability": "unknown"}
+{"id": "6de15ca99057c2af87f1", "model": "astra", "value": "9:25", "source_turn": 4, "competing": [], "availability": "unknown"}
+{"id": "4c5d78bb3356a538b89f", "model": "sol", "value": "XL", "source_turn": 5, "competing": [1], "availability": "available"}
+{"id": "4c5d78bb3356a538b89f", "model": "astra", "value": "XL", "source_turn": 5, "competing": [1], "availability": "available"}

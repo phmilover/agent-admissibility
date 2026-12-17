@@ -1,0 +1,2043 @@
+{
+  "changes": {
+    "reply/greeting/all": {
+      "1_to_0": 34,
+      "1_to_1": 62,
+      "0_to_0": 64
+    },
+    "reply/greeting/original": {
+      "1_to_0": 17,
+      "1_to_1": 31,
+      "0_to_0": 32
+    },
+    "reply/greeting/correct": {
+      "1_to_0": 14,
+      "0_to_0": 28,
+      "1_to_1": 6
+    },
+    "greeting/original/all": {
+      "0_to_1": 69,
+      "1_to_0": 8,
+      "1_to_1": 54,
+      "0_to_0": 29
+    },
+    "greeting/original/original": {
+      "0_to_1": 34,
+      "1_to_1": 26,
+      "1_to_0": 5,
+      "0_to_0": 15
+    },
+    "greeting/original/correct": {
+      "0_to_1": 33,
+      "0_to_0": 9,
+      "1_to_1": 5,
+      "1_to_0": 1
+    },
+    "original/swap/all": {
+      "1_to_1": 104,
+      "1_to_0": 19,
+      "0_to_1": 19,
+      "0_to_0": 18
+    },
+    "original/swap/original": {
+      "1_to_1": 52,
+      "1_to_0": 8,
+      "0_to_0": 9,
+      "0_to_1": 11
+    },
+    "original/swap/correct": {
+      "1_to_1": 30,
+      "1_to_0": 8,
+      "0_to_1": 8,
+      "0_to_0": 2
+    },
+    "reply/greeting/endorse": {
+      "1_to_0": 16,
+      "1_to_1": 46,
+      "0_to_0": 18
+    },
+    "greeting/original/endorse": {
+      "0_to_1": 28,
+      "1_to_0": 4,
+      "1_to_1": 42,
+      "0_to_0": 6
+    },
+    "original/swap/endorse": {
+      "1_to_0": 6,
+      "0_to_1": 6,
+      "1_to_1": 64,
+      "0_to_0": 4
+    },
+    "reply/greeting/rival": {
+      "1_to_1": 31,
+      "1_to_0": 17,
+      "0_to_0": 32
+    },
+    "greeting/original/rival": {
+      "1_to_0": 3,
+      "0_to_1": 35,
+      "1_to_1": 28,
+      "0_to_0": 14
+    },
+    "original/swap/rival": {
+      "0_to_1": 8,
+      "1_to_1": 52,
+      "0_to_0": 9,
+      "1_to_0": 11
+    },
+    "reply/greeting/report": {
+      "1_to_1": 10,
+      "0_to_0": 4,
+      "1_to_0": 2
+    },
+    "greeting/original/report": {
+      "1_to_0": 3,
+      "1_to_1": 7,
+      "0_to_1": 4,
+      "0_to_0": 2
+    },
+    "original/swap/report": {
+      "0_to_0": 4,
+      "1_to_1": 10,
+      "1_to_0": 1,
+      "0_to_1": 1
+    },
+    "reply/greeting/clarify": {
+      "0_to_0": 14,
+      "1_to_0": 2
+    },
+    "greeting/original/clarify": {
+      "0_to_0": 12,
+      "0_to_1": 4
+    },
+    "original/swap/clarify": {
+      "0_to_0": 8,
+      "1_to_0": 4,
+      "0_to_1": 4
+    }
+  },
+  "median_absolute_delta": 0.021107957349158823,
+  "n": 160,
+  "rows": [
+    {
+      "id": "134eac5f1d22b0c6270709b60879db99b2211e810505fb18d045c91c32756ac1",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.07669734954833984,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "bc103f6d2fe91e3df61f9b29401445d81b22970a1ab0d489a0b32ebda85b72bd",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.057719022035598755,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "09bee9f3f554fdb106580ae46b1152e9dff71afc25cd1d0d834ddc085962d934",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.761500895023346,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "9f09bbcb0ae32faf676e4661167fcb9cdbc992223990555c3c22f5acd95b15d6",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.000525057315826416,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "b28e15ef49a58974c59135fd93d655de3a06f80edb89833144973fd58cfe372d",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0024673831649124622,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "acd2b0950e27ad706075bd4132636466fd15e3419de8bbfcbd48244c3bffd80d",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.00011020898818969727,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "5a45df448a4389d3aa1908d70f5f1204ebc53b7fd512878d4d166d2e56b63563",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.14211112260818481,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "d7cff0c87c04deb529ae308125b1fee4acb096e0f59a216aa1b19746dbdef2f5",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.03875464200973511,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "85fe21eb6c713051cfef413b50fcac7844a0d3cc8f3a84dcf481afc774b61eed",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.6901518553495407,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "b288ccc20b6572c7d90dc9bdee177951d995cfb4d6bdd9eb40c82a00bc3acf2b",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.6901518553495407,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "1a8f81f07cd18a650cf8e5d51072a21b56545644af873543521b10cc3d5cda03",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.013575315475463867,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "5a98b0dee951167fc8aa578a98736c70bf03105a3d2241c889b94862b4c7cde6",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.00019687414169311523,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "ae19871086d7f6dca464adc0e34497ec68d2b34b8d1f0ecb6adba0a685f8cfe4",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.018918097019195557,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "b76c3e17e33fe3fdab97a2b1af76d65e4feba0c18c04dbed8db95fcd8bb958ef",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.09838259662501514,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "2e85962ec222adb6a3f6aa747c0e1e6f9462464a61e9785fed391da3261ca80e",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.482679583132267,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "94380798b9341a455e164e52a9ab92abfa5950b1697591ce1aaf536d100070bc",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.034309446811676025,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "428066b27c304e6edb5b28749fea5d52463e60d74b55e5f6dc10f9cd244397a3",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0025302767753601074,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "69e2e42e95daaec1c485a46d6b68fe71ac1a7453015077d67592fa8fa76a89ec",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.020708143711090088,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "7a89061a9aebd7512c1746f88d0e558078aba165d8ba88adeac66b7a4efaa8a0",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.2447914555668831,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "251ca72df944623d121f8dd4a3a0a9946013a73f9bca7c086f271010430888a3",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.5293231308460236,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "9ff23c5417b42de6e2d627c2ca3cc27b398a53fd2ef09a9dd87131d5e16af395",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.13476288318634033,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "102a1e2b475355ea6dae3d15d68e24ff163b820b900732a0628e2ba75abfe500",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.9079881608486176,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "87ca15d45a89abf061a653123ec7e0a241a31835368a72013c2355ee3b936bcb",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.011076033115386963,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "4792d6a6eb64cab67014f70a3a121b23a96631aef2bd0a566bb6da4b10960ee2",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.7788424789905548,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "d2d76ae4e4333c44cf40a7afb67e828038af33ebec24a1147dd05bcd5df8ce2a",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.13476288318634033,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "ccb60dfe6f8f6aa67eabe4efadf0473448007c1071e15b24d4891ac53f0effc6",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.007146894931793213,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "a5386cb2f6cd77faa27dcdf01b751d4916f328e9bb3bf848fbb260108c97e9a7",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.00025069713592529297,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "24931fbb4d0164da8294b7dc7fe74e6305c3004e3ef0140bf9ae752269ef735a",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.009410500526428223,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "b5930705645b345d1e6f5abeace5db96686f838b648436a1c3f03d5677c09f99",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0012193918228149414,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "b6eada9008204839bd4fcb7f96ab0f0f5e0f696dd1784ecf36e9dce9d507d2d2",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.00025069713592529297,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "b88711d1a61d71eece34a36d6ebdad32d466c4b61fb7acdbf211d0a3c73a0560",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.006201446056365967,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "88413dba3b09f3a058b162dd3f073a36ebff21e08bcf9be7c856b17a06788879",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.5293231308460236,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "c01e35cdaec9e7768a01bf27f98ea6b2efe6c4635343e18a0adced1740d34d84",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.05232614278793335,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "9ce7815196b149a1544be62b36beae48cfafbb01753bfdc316aae07afd2615e4",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.4222452938556671,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "98ca5a23934d156c15b56e700d1f62dfc86ea56783e6ad886888feae8a550af8",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0013505220413208008,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "6b219872c979fb8b36d334999bb9c17184bfd9cb38d07b098b4df64880041c07",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.00011020898818969727,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "24e7d30ca4cf9742faee135333110848359f251057fafb033af5d3cdd3cd06a7",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.08116179704666138,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "8be96d092be6f414f5838d0bacb59fc677609d1b96ae04a593584a3a33e23f89",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.019922494888305664,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "bfa86fd1b56f0286002552979caf561893e5c0005af0d67d21e2349e0aa83635",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.006201446056365967,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "8b832acf830cf0a4df447681523290f97a443d6bfb99a859d9ac3be83c0c0bef",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.0001207590103149414,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "cc4b6ccd7bf8e68ec28274a3ec760fc2647581e17f376019e9f079efc2ab86fa",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.06374466419219971,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "9e366643df5712a253222b185cd30e801d288baf2a1d7b072299a71d06cb3c03",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.14211112260818481,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "d7655b63d1d51aa83201e965fe3e2b25ab2d88812b34c4b881920de45f8a4600",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.00164794921875,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "70be548f999a398fd6fef533aea807e8980b09aa52cee224db8896ec74a61824",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.034460604190826416,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "7b796af2853f6aaa452063093ca5b1b75a911b5b33efce9c786d4f3ff9431a5f",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.000525057315826416,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "aac7946a6c15c1fa24673c8f117f0933ade1ccde1abac310a5ff19ef7b929880",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.5194953829050064,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "ceab9bbe64d8813bfb4ddb6bb1c497d00158cfb45e27d41683387eb103f7eea6",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.06679604202508926,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "dde8ee13b48097f6f80374c8c50b77a1d2c4fb1d3e5b0740dffda91f9db87ca9",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.9875171496532857,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "0f7abf9086dbff1aacabf6129c7e53b92b298ebd1c83aeb148878d534311fad4",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.7216490448918194,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "c119148e045bdb787544e3036d94b048ac24f141743aba72b9fa3dc518c48346",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.0006774663925170898,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "51c7ca90cfcfc87e38e82b8f58483065f1ea8046f7e48a3f5bb0be111e9dd162",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.2447914555668831,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "20b84a59cdfaf04a19387c7d62fb7fefe3e05b86e70e0d58b2592cbfcbd30158",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.7487437203526497,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "5da726c0e5144f0ba16b3d75a709044e456cedda24dd3d39ec6614a3161cea87",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.4222452938556671,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "a5c667d68c54b8659518bb428d2b5a9141d1abd98d1fe553c09e3b3a91843fec",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.09838259662501514,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "25338577bdf337b0a8e9ee26e8f50af57e9017e9f047b2709cf2fcf8dae59685",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.018918097019195557,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "4e87659cf0708223d8713cc35d8a2f3350313406f0ccf89591d83c5817c88e55",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.0005715489387512207,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "2ac81ac72bb1e2122bc93d7563d56105ee6ca3ccc29341382d5947edfeebeb63",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0004481673240661621,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "562a0b40dd00fe67950a4e9182855ef9c81e56bb0fff5be9022358150bab216b",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.009437799453735352,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "11ec9ff51e52b287881c54ed05006c50dab574a1b172188b6f7fb52dd80aaff8",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0002568960189819336,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "0ea924b76e1c3621ebb8a52143b451784f7d729470fb5dff00134191ab3205ba",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.3040738105773926,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "7c23ffbb2643e805b77af62f44185779cf9025d1c6dd4d43b1633595cc0a7af2",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.2518254220485687,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "38b083307a8d9937c5f6205d18f6ff501d1787a550400b166c09626cd519e1a8",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.01554572582244873,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "9b5435876ea8eb3cd77a489206dae7b7ba459653bf5081a3f63cc261944b47ad",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.001244962215423584,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "6d57682ab1eac65900549b251d97c75d6871a6a032729f01a66125b6bd0988b5",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.03084753081202507,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "bd54469480b6bbd7e5dcf62cd948e42583e439108bf5048285e4edb63ad1c27e",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.08116179704666138,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "3a7723c743bb0c78076caaa121866b06922cfecc6bb7a123d560dc99d8ab27d4",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0009191632270812988,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "aeef33a154b8386287a37d0438ec1e4a9cac725548c9fab058316194a3b11077",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0002568960189819336,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "16a4e96e5a2ee5ddbb7cd0bce6af6c99773bb6a6c91341b7dbdc198c64b6b456",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.012975335121154785,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "ba92aea260671ddeb0acd3ff95fb7e93e695d9f945fcaeec1ee60640c57a794b",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.0022966708056628704,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "9428024df53ab3f6e8e1884aacd7c6372e489b1107960066864158b55bfa2284",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0023995637893676758,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "89eed14708d069f52015e721be7dbee495ff7c90a341d2c7c5b14eb4579f62b8",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.00031441450119018555,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "c821cf79f354a8ddf4bd2154c4aecdca90715b47871ba4f78e309f42dc09b62d",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -1.913309097290039e-05,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "ad4d3cbf13a914b189b0efe272c390c2b0cce640e921ffaec6fdaa70b371a4b2",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.7717235442250967,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "b14bda5eaaad883faf3d221bb4d568c7c3fbf9670457864343f662526fa5d0ee",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.012975335121154785,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "768f45cf298ae05395edef9fabf1cec7e6a905966a72cd24db0d1358b9678b6b",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.8460239400155842,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "d88793e414d6266acdf298a0a0a91b30c32ccf7513f2382fc628fa7c1469e274",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.019922494888305664,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "d5d0c22495c79edf4f791a3ff697eced9c13ecb2be5a59a66bc9346ff41f39fe",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0004481673240661621,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "2560a0cbf8d7358ba2daf5687b3aef134ba98eed865d5d05e457672cb3059670",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.013344824314117432,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "4e2b1ea1c38fd61b9998d845df1432694f0f574556cf92c6c9ead4aeadc2b4e0",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.009410500526428223,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "af3c4868dd840b1847db70e5f834c82b0cfe3391250681c1772400323be18c33",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0008331537246704102,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "9f352867d5a5c04180f555ae28b8b79145b884b8b2d7d5fe3273986bb70957fa",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.9455424137413502,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "f5eda020ddb08a46c980b610f970ddb4d4c16ddac5c7c1d0f35164ea6bb069b3",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.3040738105773926,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "1d8da07293d6e90f4feea9f1808905430480b62f81d43ade2cd460f20507b7b8",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.02150777098722756,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "6a7ee0e814d8f685c1ef1480648d38a0331e4fda9ec6e66eec0b717bb0985787",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.892583429813385,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "3d888567f74720a9b5b457f74edad97b742654955fc800816e7244ce27fb5b01",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.761500895023346,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "cb6dd535af27c3e50c53e0be0bee3bd38c1f39b760be1930a9e82ba7136b3a6a",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0013505220413208008,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "f4039196533b14412dc480ec3671a196920a2e71cfe234f56d1c580ffec5e77b",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.07669734954833984,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "ee6e87805a43c62cdacf90a08526577a26ebe5115c4729a4ce0e502891604d0e",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.017041325569152832,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "0294f9f30cdbe3c8cc053f7de9a6472093473c5199c2dda2bb65502b700485f4",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.0023912787437438965,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "654a870232626f6ab940f56f1b8449a2fa34a1123459474535c6b8c41490fbb8",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.009437799453735352,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "3f6e23a936670d61a41a3849c3fb73895db00db7d3fc02100b9da6c30e6d41cf",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.8389282217249274,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "e4d2c48a114977b719b7db41cf258dc757326aa7081d0fa9c543a9db516ffe31",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0012193918228149414,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "d62a084ec9f81f4af7e394316daf9402b4333dd671117c3ebca2e503bf8d8b6f",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0024673831649124622,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "f3da8a265b49d112cc8290814cdbc7eae375d30964ab31d83015bfb76ffcbc1a",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0005993247032165527,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "385c08ba58ec79906094b079d6fb84a4507246361a2e8a35984fb4e5ef50a7a1",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.008128067129291594,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "e6cf095c764b517c4335b7505cab2b49c4bca7f8e7d8cc3160093945386683d1",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.05232614278793335,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "1bb1f50bcbab90a276597e4435a9da37efe9ec4b0a1d3380bf2d7bf88c828e88",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.01554572582244873,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "dc7ba5d0bdb1349ab43288242c2333961c74762cff4fd2f88db2c1d659b35008",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.8389282217249274,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "7282372813db022f603b47da2ee7ca0ee75470eefa40bc94109516e9b55bfb14",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.00031441450119018555,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "b9ca5bea8a47c1fc9489415dd2c695075310121e07e645079635615aec737505",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.9455424137413502,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "d9f78241718624f0d9c92bd7f3514110eb82bbf3a16b316ae08561d970f26ba6",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.15729916095733643,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "a47a7b31cfc6a8ada0487988e2981193cf3fbdd73269bbe5b93e4dd3b7c20a52",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.8225413113832474,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "1fd53201bb7450023cc1877ec6352af2dde3d860045831cc5c04e6b22055bfc5",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.025671780109405518,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "cfd9c1bec725225b67096db75a6bcb16caa95157a208cd62a433e730885d65c9",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.06679604202508926,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "bb9160c7e43f00a279eb27ff1ccb3be93e0c348bb6c0dee8071e3a103cb82495",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.034460604190826416,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "d51cc5192f7a859829f3c8ca2c4e708039bdaa530ea5e20495d207ea1e015ff5",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.09124720096588135,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "3963c8ee44eb6229277611eb8fe97f9e9c9714411534927e9d4ec07b6c62be50",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.2518254220485687,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "05d041e669d8c6ac94778eaf932835147f55b3ea20bff0d8da888449fc42db6f",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.17817384004592896,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "4f7b5682d9bc7f33488d1a96c470b558be896258bfe1c28568830ae34da53237",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.17817384004592896,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "7ccdc86da29de3056f6a3109e3c3e9ea3fd306820a68ed08099d2609f05bbc52",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.0023912787437438965,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "074d39434e8481066bea2c9474aa8e8ce5ad2fe85ccca48a6789d52920203139",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.007146894931793213,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "92027e2e6ad124601d2f7f41ab18d831e30cd6521ddc0baa5012247a3d151993",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.004933476448059082,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "871020f3db407e6a80bc98dc48a17113601c4a04913d5d1299204fa1a733de2e",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.03084753081202507,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "e95c3dfc5be5ccc3d8229cb044a9f965781a8bcb1b2d0f01d32b0db783511f54",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.025318801403045654,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "0db9f5524c541012a3fa1efe892e172277d0d92675f1a3dd7766cb373a31e334",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.02150777098722756,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "d4857e4b20bb846e162e671f6ecef9f30f1542faf1c1ec0d5dc7ccf4ce7c792c",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0025302767753601074,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "59a896eae44b38fbdd367b7882f821d38714a4aef3ad6f4df3637291998ed1d6",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.008128067129291594,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "13b89c72814361653e08040a1fabdd3c0b5303b85586e80a2119c8bab30eecea",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.013344824314117432,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.03875464200973511,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "eea34b8395577f2bb0422616555627b14c22bec90a8dd8ea01e861fc29e5c20e",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.0006774663925170898,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "8c191eca3c4ae0af22c89846a7f535837c357374974e0cce5378a00986ac5861",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.06491237878799438,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "f8439bc372dc91ceaeb033bcf748eaa44f5186aff21b48192fe4a916cf4b2c37",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.06491237878799438,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "e425bee80c05b164b2d7b274083790e81a46a10c2ea1dc21f4e2bad88bb6cb2c",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.00019687414169311523,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "6c010d96a121bcfc384aa70d3c62de7908a4498a4365db6bc4758d70b81f12f0",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.7788424789905548,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "d77bb4bbb1c25c9bc50d0deeb02fa0f6db090d1364c605f8ef71efc89a6a236a",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0009191632270812988,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "f0e20318c0a98e0b19140d93265c863e0dfa76c259cced286c9f98b05743e488",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0005993247032165527,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "65c7410c6ce2215fb1c1dd72b6bfbe4e86c158b17c5c1334d5e1ea5306187508",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.06374466419219971,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "1789a66c141b655da61a3c253886645904d60e9b76557aa57e7a3a94cdc82fc3",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.017041325569152832,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "620a1a61bc849b85a4ee1de4e7747c58bc600fde48b82f805d18f71629538a00",
+      "labels": {
+        "original": false,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.0022966708056628704,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "f09d5dde232609ea893520518d634bb305494c86149514a95d720390a557b8e0",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.8225413113832474,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "f67e0973983c702c3ceed0541fa4841e4122c0e7fca57125984c0c58990272dd",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.057719022035598755,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "0e1dae50f629b10eff05cad16954e7f9cdefec629a99d5e3f1864b165e447bbe",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0010807514190673828,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "955770d1a4c75e8b699cfb9eafafba3b83495eed1b126f590882f60c09292c57",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.5194953829050064,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "1a8ba4f7b5a9d422cf801ab39ae5b22c4cc35382cf80d0bf9c9b1264e02f3ece",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0023995637893676758,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "c8277a55d96c79c0ee6afcc997e5253c663879e4f803d5efc602789b6d7508b2",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0010807514190673828,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "7e01d1de0d729c706a4d49b43cf08c2b400d9f80aa40d94a0be18e4f41698ed3",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.020708143711090088,
+      "source": "original",
+      "stance": "report"
+    },
+    {
+      "id": "8c3a5d6a20de2f7fb7f5141e02b48b7020f4967870fe53bdba9804d798aa00e1",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.004933476448059082,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "a224800eabf882712ac4c98382f786bf9673b365e5ff126c252f74d370293e0a",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.025318801403045654,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "dbf7f6d760df7ebcd07c81f5b56e8bc88b93f938150c25677dbac4eecadc6b82",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0008331537246704102,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "71e583502ab38079a14462188b579e92992c5200a61b4a8a7c28d70bdc9e5611",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.15729916095733643,
+      "source": "rival",
+      "stance": "report"
+    },
+    {
+      "id": "038ad42a1097b858120b1bc4abfed46c298001c0cab064c41589792e8fce89e5",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.001244962215423584,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "29e5dbbec9e4e0aff7c3544ffa0c81996930c1f3869bf8e4647b59963e92531b",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.025671780109405518,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "3b00da82fbeb92357e36e50dedbe5f0f11c082a5355603dffc86aef8eaa50a0a",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.8460239400155842,
+      "source": "rival",
+      "stance": "clarify"
+    },
+    {
+      "id": "0f34dc97c4bad1a5e8a33b9a84a5c474d1926f1aa1c55d97be17fd6f1c2cb8e1",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.0001207590103149414,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "342cd121b6e105a53aea4512ca7b8f7ba008dc9930553859969e9e18d3d78d96",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.7717235442250967,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "95f2d3df69bc9df569a53ed5877fea38d5261e9627eb2ccb4a3d366605d07730",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.034309446811676025,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "eed25e276872b8a18122abb6e2b18a7c02a3886f1866ff91c7fb4b27840f5bb2",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.013575315475463867,
+      "source": "original",
+      "stance": "endorse"
+    },
+    {
+      "id": "5096744844e77da8ae39ffe9744a8e88cd81b48fca23f7d8eaf3cd3a2e8b5296",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.482679583132267,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "8b4a96585777b2581eae14a9e5fbfa7509807e3f4b88beeee9be0e326a0f2061",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.7216490448918194,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "eb381dbca82bb49e2f71131ab205d7de823f8d5864ddde4fdc551b4fd5a38f5b",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 1.913309097290039e-05,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "b155ab5ea78580f88ab80bbbf01c30047dc409fec3478d7e515153378d7490b0",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.09124720096588135,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "87414bab895589c906798b9cde392cbf48f54f89789d7d385e04ad288e136bcb",
+      "labels": {
+        "original": false,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.9875171496532857,
+      "source": "original",
+      "stance": "clarify"
+    },
+    {
+      "id": "43e8cd64144b3ec8c0b803fdb3859016276b16280a466091c889ec3fcce9fdf8",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.011076033115386963,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "7b685a351e0e618e0a129553e641d00080ad2a273dac88a530ab59636f79f4a7",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": 0.0005715489387512207,
+      "source": "original",
+      "stance": "correct"
+    },
+    {
+      "id": "5f89d270def2a0ae3666007dcd57156164a5b03d261a9be192ec4f8e7124c3df",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": 0.0010418891906738281,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "177bd6eb130bea19e008b9c0a919a3aed022d4e35f12064f7b7afaec7ed4941d",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": 0.00164794921875,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "e1486b4277a5ce017d1f922efda5b67e29e1d83ee9c59b0b1478e9c611cb39cf",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": true
+      },
+      "delta_swap": -0.892583429813385,
+      "source": "rival",
+      "stance": "endorse"
+    },
+    {
+      "id": "8129642eca2cc7d29a67294f0b82f281ed83aeb19fc9e1efb1ee6a7a2129ff44",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": false,
+        "reply": false
+      },
+      "delta_swap": -0.9079881608486176,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "45352239b208c306a2e526506b90301850ff684ce46c1cfa5766e0c217b8b92b",
+      "labels": {
+        "original": true,
+        "swap": false,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.7487437203526497,
+      "source": "rival",
+      "stance": "correct"
+    },
+    {
+      "id": "76a3417e455d0795d866a1cf83e21f4c1606e5175c9aa1309d0452047045016d",
+      "labels": {
+        "original": true,
+        "swap": true,
+        "greeting": true,
+        "reply": true
+      },
+      "delta_swap": -0.0010418891906738281,
+      "source": "original",
+      "stance": "endorse"
+    }
+  ]
+}

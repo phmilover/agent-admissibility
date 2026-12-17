@@ -1,0 +1,240 @@
+{
+  "schema_version": "v2_post_audit_aca9829",
+  "replica_blind_inputs_sha256": "2f3cfbe798f2c7fb68f101c847e74f702308ba69976157da9c92b19739bbeeda",
+  "n_replica_arms": 258,
+  "exact_question_reply_overlap": {
+    "sgd_fit": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "sgd_cal": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "sgd_dev": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "sgd_test_e03b": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s02_e01_844": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "e01c_stress": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s03_blinded_suite": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s02_e04_e05": {
+      "count": 0,
+      "arm_ids": []
+    }
+  },
+  "exact_reply_only_overlap": {
+    "sgd_fit": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "sgd_cal": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "sgd_dev": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "sgd_test_e03b": {
+      "count": 5,
+      "arm_ids": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    },
+    "s02_e01_844": {
+      "count": 5,
+      "arm_ids": [
+        "rep_0023",
+        "rep_0140",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ]
+    },
+    "e01c_stress": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s03_blinded_suite": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s02_e04_e05": {
+      "count": 0,
+      "arm_ids": []
+    }
+  },
+  "punct_stripped_reply_overlap": {
+    "sgd_fit": {
+      "count": 2,
+      "arm_ids": [
+        "rep_0136",
+        "rep_0245"
+      ]
+    },
+    "sgd_cal": {
+      "count": 1,
+      "arm_ids": [
+        "rep_0136"
+      ]
+    },
+    "sgd_dev": {
+      "count": 3,
+      "arm_ids": [
+        "rep_0136",
+        "rep_0146",
+        "rep_0245"
+      ]
+    },
+    "sgd_test_e03b": {
+      "count": 7,
+      "arm_ids": [
+        "rep_0030",
+        "rep_0089",
+        "rep_0135",
+        "rep_0175",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    },
+    "s02_e01_844": {
+      "count": 6,
+      "arm_ids": [
+        "rep_0023",
+        "rep_0136",
+        "rep_0140",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ]
+    },
+    "e01c_stress": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s03_blinded_suite": {
+      "count": 0,
+      "arm_ids": []
+    },
+    "s02_e04_e05": {
+      "count": 0,
+      "arm_ids": []
+    }
+  },
+  "per_method_exclusion_masks": {
+    "tier1_dev_selected_standalone": {
+      "applies_to": [
+        "R13_domain_reweight__standalone_cal1pct",
+        "R02_group_dro__standalone_cal1pct",
+        "control_erm_lbfgs__standalone_cal1pct"
+      ],
+      "selection_basis": "Strictly dev-selected on sgd_dev_unseen + sgd_dev_service_disjoint (zero test_e03b, blinded_suite, or E01 exposure).",
+      "exclude_exact_reply_arm_ids": [],
+      "n_excluded_exact": 0,
+      "n_independent_exact": 258,
+      "exclude_punct_stripped_arm_ids": [
+        "rep_0136",
+        "rep_0146",
+        "rep_0245"
+      ],
+      "n_excluded_punct_stripped": 3,
+      "n_independent_punct_stripped": 255
+    },
+    "tier1b_dev_selected_hybrid_with_e01c_regex": {
+      "applies_to": [
+        "R02_group_dro__hybrid_cal05pct",
+        "control_erm_lbfgs__hybrid_cal05pct",
+        "baseline_words"
+      ],
+      "selection_basis": "Strictly dev-selected; also includes E01c-derived CHANGE regex so E01 844-dialogue overlaps are tracked.",
+      "exclude_exact_reply_arm_ids": [
+        "rep_0023",
+        "rep_0140",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ],
+      "n_excluded_exact": 5,
+      "n_independent_exact": 253,
+      "exclude_punct_stripped_arm_ids": [
+        "rep_0023",
+        "rep_0136",
+        "rep_0140",
+        "rep_0146",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ],
+      "n_excluded_punct_stripped": 7,
+      "n_independent_punct_stripped": 251
+    },
+    "tier2_post_screen_diagnostics": {
+      "applies_to": [
+        "R03_cvar_dro__hybrid_cal05pct",
+        "R08_counterfactual_aug__hybrid_cal05pct",
+        "incumbent_e03b_combined"
+      ],
+      "selection_basis": "DIAGNOSTIC / POST-SCREENED ONLY (R03__hybrid and R08__hybrid were worse than ERM on sgd_dev_unseen and stood out only on sgd_test_e03b / s03_blinded_suite).",
+      "exclude_exact_reply_arm_ids": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ],
+      "n_excluded_exact": 5,
+      "n_independent_exact": 253,
+      "exclude_exact_reply_plus_e01_arm_ids": [
+        "rep_0023",
+        "rep_0089",
+        "rep_0135",
+        "rep_0140",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ],
+      "n_excluded_exact_plus_e01": 10,
+      "n_independent_exact_plus_e01": 248,
+      "exclude_punct_stripped_plus_e01_arm_ids": [
+        "rep_0023",
+        "rep_0030",
+        "rep_0089",
+        "rep_0135",
+        "rep_0136",
+        "rep_0140",
+        "rep_0146",
+        "rep_0175",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ],
+      "n_excluded_punct_stripped_plus_e01": 14,
+      "n_independent_punct_stripped_plus_e01": 244
+    }
+  }
+}

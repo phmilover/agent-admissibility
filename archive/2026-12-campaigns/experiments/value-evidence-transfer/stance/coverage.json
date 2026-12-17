@@ -1,0 +1,11 @@
+{
+  "coverage": {
+    "dev/cases": 48,
+    "dev/nonempty": 48,
+    "dev/with_value": 23,
+    "test/cases": 48,
+    "test/nonempty": 47,
+    "test/with_value": 24
+  },
+  "native_sha256": "dfeab9a8912e11fd2fb3ef83fb77c6b3cf9bd255f3d91b3b392d6d7f757b38cc"
+}

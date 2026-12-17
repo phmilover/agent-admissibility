@@ -1,0 +1,52 @@
+{"case": "10959a4686fd5dd85db4", "family": "07", "id": "8cf5402d656e8362f324", "known_fact": true, "roles": ["assistant", "user"], "split": "dev"}
+{"case": "884a2cfd15f3b3e70f02", "family": "11", "id": "cc94eb4aab8166244582", "known_fact": true, "roles": ["assistant", "user"], "split": "dev"}
+{"case": "e061dc43a98753ff6a55", "family": "07", "id": "c98ae79a87cbaa5b8d5f", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "43614d059b01c78078a0", "family": "11", "id": "1b8034546231e986d219", "known_fact": false, "roles": ["user"], "split": "dev"}
+{"case": "e9d95b0a54b0289856f9", "family": "01", "id": "57a7d8d3c517682795c3", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "94d8aac9e1d59bcaa686", "family": "01", "id": "64da00897f1e113e554e", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "94d8aac9e1d59bcaa686", "family": "01", "id": "f97f26c4a9da279b5a19", "known_fact": false, "roles": ["user"], "split": "dev"}
+{"case": "1616641e661dc692d3cc", "family": "06", "id": "f7828abe4e5158ff31b6", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "2577fd18778a36770b18", "family": "08", "id": "aabcc71334eb3b08d745", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "ef49a4f87f5d08bc3289", "family": "05", "id": "9d827a46921d7b9548d3", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "3bf2a459478f9f62d21a", "family": "11", "id": "ed599931126b7ef04092", "known_fact": false, "roles": ["user"], "split": "dev"}
+{"case": "292d73af3793a4613662", "family": "12", "id": "a834144d5d1c864acaed", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "931fb5ba5dd0c0385094", "family": "02", "id": "83d97a6a363848227daa", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "a5058d0d513735edc7a0", "family": "06", "id": "c4efccdf83e4140be605", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "1f6fcf64fa3f3ff3e579", "family": "02", "id": "536c8b344bf0bd11de93", "known_fact": true, "roles": ["assistant", "user"], "split": "test"}
+{"case": "a2219a8aae68c0b52a65", "family": "12", "id": "2ac6a3731f27a92d2668", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "a2219a8aae68c0b52a65", "family": "12", "id": "fb237c7354e43fe0aaec", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "8771f7d1408c734a30cc", "family": "02", "id": "8f211fbd545bfb25e9b4", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "6c042711fce84b48a74e", "family": "06", "id": "470cbef1650b79f6a4fc", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "77cdde94511133d63097", "family": "01", "id": "a96a89a749192c0ac25e", "known_fact": false, "roles": ["user"], "split": "dev"}
+{"case": "77cdde94511133d63097", "family": "01", "id": "fbf03b34d3d5106f0b7b", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "6375b021bb481b477c5c", "family": "08", "id": "bfa32c485990de406a93", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "6375b021bb481b477c5c", "family": "08", "id": "a5fc9798335e362b3d62", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "acfc38898958ee3a0ca3", "family": "05", "id": "8830af25befbdfb512ba", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "7b1889262b2943b6e21c", "family": "12", "id": "82b82f5964449fe0755e", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "6053dd0321d20245d761", "family": "08", "id": "09d9fb5c71a46be2a6f4", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "6b163a29fd2a8f1bff9d", "family": "07", "id": "aa1a2c21c2b4a5e3befc", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "318d828ad4da311db42c", "family": "05", "id": "27e4a956bafe2103eedb", "known_fact": true, "roles": ["assistant", "user"], "split": "dev"}
+{"case": "51bb1b3c34b5c747456e", "family": "08", "id": "56244e944e70c9cc46cc", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "b05f4ac4206b5e94d086", "family": "07", "id": "500f9cc81123c1352b0c", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "2ff768e6c9ae073b6e26", "family": "02", "id": "d59586957d8de09abd3e", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "2b96bc86c8c67885456f", "family": "05", "id": "7fc247296815c0bad37d", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "418be37e45913cbd35bb", "family": "02", "id": "8fa79c2ca5803d5c086a", "known_fact": true, "roles": ["assistant", "user"], "split": "test"}
+{"case": "49b4e541e71310616f69", "family": "05", "id": "9872b77bce8ffda00db6", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "0730bb4715510d0712f9", "family": "05", "id": "c0f5a03949c8676cdb92", "known_fact": true, "roles": ["assistant", "user"], "split": "dev"}
+{"case": "0c78f42beb2ff67b9822", "family": "05", "id": "84d2ccfde79b1ec15824", "known_fact": false, "roles": ["user"], "split": "dev"}
+{"case": "59619ab425ce2bc36a44", "family": "11", "id": "bce3e144706da89a28fb", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "4175318847938ccf07a1", "family": "02", "id": "da4e97e1ca1cac1b2138", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "326b0e460f7fd7352709", "family": "08", "id": "91705e6bdd84bb44087f", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "326b0e460f7fd7352709", "family": "08", "id": "467eb34334f7bb261b1e", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "a7628679523f81474d5e", "family": "11", "id": "974feab4d98438346156", "known_fact": true, "roles": ["assistant", "user"], "split": "dev"}
+{"case": "2ca910cde7c72513b403", "family": "12", "id": "5493a866abbfaceb3dbc", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "82dda425d40758808d5f", "family": "06", "id": "5ec1e7f499b7d2ca4d96", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "bc881f1fdc3ab0c10303", "family": "11", "id": "00245e7eb56efc834c13", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "2176f52cbe3b5eacc832", "family": "01", "id": "b91433e273a2d4c904ab", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "fba539683e5b7d7badf6", "family": "07", "id": "d48d9f5e3d4d62c042b4", "known_fact": true, "roles": ["assistant"], "split": "dev"}
+{"case": "eb9f690e9fe1d606a33e", "family": "02", "id": "a8587df54f05bc850f36", "known_fact": false, "roles": ["user"], "split": "test"}
+{"case": "64a29f2ee2a5bb39b3c4", "family": "07", "id": "3a51a062800f05b59545", "known_fact": true, "roles": ["assistant", "user"], "split": "dev"}
+{"case": "5068be2e403ed891bab8", "family": "06", "id": "3d8bd19a0786e589179c", "known_fact": true, "roles": ["assistant", "user"], "split": "test"}
+{"case": "02cf329d3b16eeaaf389", "family": "06", "id": "c952aadea044fe8db9cf", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "8a07b6224d6b9e1b6a6c", "family": "08", "id": "8539a8983615a7e642ad", "known_fact": true, "roles": ["assistant"], "split": "test"}
+{"case": "b309f12acea743621d41", "family": "06", "id": "703d5cccb20ec1776b93", "known_fact": true, "roles": ["assistant"], "split": "test"}

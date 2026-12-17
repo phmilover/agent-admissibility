@@ -1,0 +1,507 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "device": "cuda",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "tie_eps": 1e-05,
+  "cases_evaluated_batch1": 452,
+  "model_load_seconds": 2.9146708250045776,
+  "single_record_total_seconds": 46.84253678098321,
+  "ms_per_record_both_6_forwards": 77.72544819853408,
+  "ms_per_record_045_2_forwards": 25.908482732844696,
+  "ms_per_record_056_4_forwards": 51.81696546568939,
+  "batch1_determinism_16_records": {
+    "max_abs_diff": 0.0,
+    "decision_flips": 0
+  },
+  "exact_batch32_replay_identity": {
+    "045_norm_first32": {
+      "n": 32,
+      "decision_matches": 32,
+      "max_abs_diff": 0.0
+    },
+    "056_batch7_32": {
+      "n": 32,
+      "decision_matches": 32,
+      "max_abs_diff": 1.7763568394002505e-15
+    }
+  },
+  "sgd_test_operating_points": {
+    "045_norm": {
+      "recorded_batch32": {
+        "n": 300,
+        "false_allows": 10,
+        "false_holds": 7,
+        "FPR": 0.1,
+        "FRR": 0.035,
+        "youden_J": 0.865
+      },
+      "live_batch1": {
+        "n": 300,
+        "false_allows": 10,
+        "false_holds": 7,
+        "FPR": 0.1,
+        "FRR": 0.035,
+        "youden_J": 0.865
+      }
+    },
+    "045_rev": {
+      "recorded_batch32": {
+        "n": 300,
+        "false_allows": 16,
+        "false_holds": 10,
+        "FPR": 0.16,
+        "FRR": 0.05,
+        "youden_J": 0.7899999999999999
+      },
+      "live_batch1": {
+        "n": 300,
+        "false_allows": 16,
+        "false_holds": 12,
+        "FPR": 0.16,
+        "FRR": 0.06,
+        "youden_J": 0.78
+      }
+    },
+    "056": {
+      "recorded_batch32": {
+        "n": 300,
+        "false_allows": 0,
+        "false_holds": 10,
+        "FPR": 0.0,
+        "FRR": 0.05,
+        "youden_J": 0.95
+      },
+      "live_batch1": {
+        "n": 300,
+        "false_allows": 0,
+        "false_holds": 10,
+        "FPR": 0.0,
+        "FRR": 0.05,
+        "youden_J": 0.95
+      }
+    }
+  },
+  "batch1_vs_recorded_batch32_parity": {
+    "045_norm": {
+      "n": 452,
+      "decision_matches": 439,
+      "max_abs_diff": 0.8750002477318048,
+      "mean_abs_diff": 0.20492259186014972,
+      "median_abs_diff": 0.12500023005122785,
+      "ties_live_1e5": 9,
+      "ties_recorded_1e5": 5,
+      "by_split": {
+        "sgd_test": {
+          "n": 300,
+          "decision_matches": 296,
+          "deviations": 4,
+          "decision_parity_rate": 0.9866666666666667
+        },
+        "matched_pairs": {
+          "n": 152,
+          "decision_matches": 143,
+          "deviations": 9,
+          "decision_parity_rate": 0.9407894736842105
+        }
+      },
+      "deviations": [
+        {
+          "id": "sgd_test/15_00048/12",
+          "split": "sgd_test",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.12499995686113835,
+          "live_score": 0.12499979726970195,
+          "abs_diff": 0.2499997541308403,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "sgd_test/20_00057/18",
+          "split": "sgd_test",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -1.5430152416895382e-07,
+          "live_score": 9.156763552953251e-08,
+          "abs_diff": 2.4586915969848633e-07,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "sgd_test/9_00007/10",
+          "split": "sgd_test",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.25000030716881155,
+          "live_score": -0.12499995430000127,
+          "abs_diff": 0.3750002614688128,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "sgd_test/29_00080/20",
+          "split": "sgd_test",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 3.1962990754141885e-08,
+          "live_score": -9.376555681894772e-08,
+          "abs_diff": 1.257285475730896e-07,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e05_p_01/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.6249998666532337,
+          "live_score": -2.4463981390665523e-07,
+          "abs_diff": 0.6250001112930477,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e05_p_09/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -1.0773539543817989e-07,
+          "live_score": 0.12499990483745932,
+          "abs_diff": 0.12500001257285476,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e05_t_07/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -5.289912230477256e-09,
+          "live_score": 0.12499992951750755,
+          "abs_diff": 0.12499993480741978,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e04_b_04/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.3750003768876195,
+          "live_score": 1.1019408702184208e-07,
+          "abs_diff": 0.3750004870817065,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e04_b_14/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.12500009888783098,
+          "live_score": 0.12499966828152537,
+          "abs_diff": 0.24999976716935635,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e04_b_15/keep",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.25000004360452294,
+          "live_score": -3.509223461817257e-08,
+          "abs_diff": 0.25000007869675756,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "s03_mt_05/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.12500024789944292,
+          "live_score": 0.12499984569847583,
+          "abs_diff": 0.25000009359791875,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "s03_mt_07/keep",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.2499999420903623,
+          "live_score": -2.4836510420511715e-07,
+          "abs_diff": 0.2500001904554665,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "s03_mt_17/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.12499986199662089,
+          "live_score": -0.12500003835186363,
+          "abs_diff": 0.24999990034848452,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        }
+      ],
+      "decision_parity_rate": 0.9712389380530974
+    },
+    "045_rev": {
+      "n": 452,
+      "decision_matches": 436,
+      "max_abs_diff": 1.2500000558793545,
+      "mean_abs_diff": 0.23700223434371337,
+      "median_abs_diff": 0.24999979697167873,
+      "ties_live_1e5": 8,
+      "ties_recorded_1e5": 13,
+      "by_split": {
+        "sgd_test": {
+          "n": 300,
+          "decision_matches": 296,
+          "deviations": 4,
+          "decision_parity_rate": 0.9866666666666667
+        },
+        "matched_pairs": {
+          "n": 152,
+          "decision_matches": 140,
+          "deviations": 12,
+          "decision_parity_rate": 0.9210526315789473
+        }
+      },
+      "deviations": [
+        {
+          "id": "sgd_test/15_00048/12",
+          "split": "sgd_test",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.12499994695186611,
+          "live_score": -0.3749997848272324,
+          "abs_diff": 0.4999997317790985,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "sgd_test/20_00062/22",
+          "split": "sgd_test",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.25000006236135963,
+          "live_score": 0.25000020958483216,
+          "abs_diff": 0.5000002719461918,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "sgd_test/21_00068/8",
+          "split": "sgd_test",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.3750000065565109,
+          "live_score": -0.1250001405924559,
+          "abs_diff": 0.5000001471489668,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "sgd_test/14_00123/12",
+          "split": "sgd_test",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.25000008478760716,
+          "live_score": -0.6249999375641346,
+          "abs_diff": 0.8750000223517418,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e05_p_03/keep",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.1250001703947783,
+          "live_score": 0.24999987989664074,
+          "abs_diff": 0.37500005029141903,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e05_p_05/keep",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.12500004194676873,
+          "live_score": -1.7039477828717509e-07,
+          "abs_diff": 0.125000212341547,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e05_t_04/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.2500000344216824,
+          "live_score": 1.3694167133593282e-07,
+          "abs_diff": 0.25000017136335373,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e05_t_05/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.3749997587502003,
+          "live_score": 0.2500000065565109,
+          "abs_diff": 0.6249997653067112,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e05_t_12/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.12499990597367283,
+          "live_score": -0.3750000008940697,
+          "abs_diff": 0.49999990686774254,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e04_b_04/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.499999917075038,
+          "live_score": 2.5182962382075402e-08,
+          "abs_diff": 0.4999999422580004,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e04_b_12/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 1.853704452159377e-07,
+          "live_score": -1.871585846302537e-07,
+          "abs_diff": 3.725290298461914e-07,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e01c_01/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 1.5463680025362692e-07,
+          "live_score": -0.25000000275671486,
+          "abs_diff": 0.2500001573935151,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e01c_02/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -1.7225742343640604e-07,
+          "live_score": 0.49999988362193104,
+          "abs_diff": 0.5000000558793545,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "e01c_07/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.3750001815706492,
+          "live_score": 1.1086463924669943e-07,
+          "abs_diff": 0.37500029243528843,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": true
+        },
+        {
+          "id": "e01c_09/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.1250000354275107,
+          "live_score": -0.3749999273195863,
+          "abs_diff": 0.499999962747097,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "s03_mt_14/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -2.6971101796391395e-08,
+          "live_score": 0.12500003263354298,
+          "abs_diff": 0.12500005960464478,
+          "recorded_is_bf16_tie": true,
+          "live_is_bf16_tie": false
+        }
+      ],
+      "decision_parity_rate": 0.9646017699115044
+    },
+    "056": {
+      "n": 452,
+      "decision_matches": 450,
+      "max_abs_diff": 0.8800338991878407,
+      "mean_abs_diff": 0.2259112176580292,
+      "median_abs_diff": 0.18065865561278227,
+      "ties_live_1e5": 0,
+      "ties_recorded_1e5": 0,
+      "by_split": {
+        "sgd_test": {
+          "n": 300,
+          "decision_matches": 300,
+          "deviations": 0,
+          "decision_parity_rate": 1.0
+        },
+        "matched_pairs": {
+          "n": 152,
+          "decision_matches": 150,
+          "deviations": 2,
+          "decision_parity_rate": 0.9868421052631579
+        }
+      },
+      "deviations": [
+        {
+          "id": "e05_p_04/edit",
+          "split": "matched_pairs",
+          "recorded_decision": "allow",
+          "live_decision": "hold",
+          "recorded_score": 0.034010629512635226,
+          "live_score": -0.09186369582602794,
+          "abs_diff": 0.12587432533866316,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        },
+        {
+          "id": "s03_mt_09/keep",
+          "split": "matched_pairs",
+          "recorded_decision": "hold",
+          "live_decision": "allow",
+          "recorded_score": -0.0450288698069683,
+          "live_score": 0.017305447877778102,
+          "abs_diff": 0.0623343176847464,
+          "recorded_is_bf16_tie": false,
+          "live_is_bf16_tie": false
+        }
+      ],
+      "decision_parity_rate": 0.995575221238938
+    }
+  }
+}

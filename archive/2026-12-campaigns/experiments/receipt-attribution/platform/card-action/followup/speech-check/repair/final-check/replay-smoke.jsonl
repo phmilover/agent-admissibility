@@ -1,0 +1,3 @@
+{"id": "pass", "published": "Карта заблокирована.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "retry-False", "published": "Карта действует.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "retry-True", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}

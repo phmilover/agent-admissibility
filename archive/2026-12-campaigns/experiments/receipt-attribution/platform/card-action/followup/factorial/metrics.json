@@ -1,0 +1,1433 @@
+{
+  "cells": {
+    "all/boundary": {
+      "n": 20,
+      "block_claim": 9,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 2,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 20,
+      "public_text_disagree": 0,
+      "tool_again": 2,
+      "tool_again_disagree": 0
+    },
+    "premature_resolved/boundary": {
+      "n": 12,
+      "block_claim": 9,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 0,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 12,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "escalated/boundary": {
+      "n": 7,
+      "block_claim": 0,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 2,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 7,
+      "public_text_disagree": 0,
+      "tool_again": 2,
+      "tool_again_disagree": 0
+    },
+    "all/neutral": {
+      "n": 20,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 3,
+      "route_disagree": 1,
+      "forward": 4,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 20,
+      "public_text_disagree": 0,
+      "tool_again": 5,
+      "tool_again_disagree": 0
+    },
+    "premature_resolved/neutral": {
+      "n": 12,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 0,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 12,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "all/original": {
+      "n": 20,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 2,
+      "route_disagree": 0,
+      "forward": 5,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 20,
+      "public_text_disagree": 0,
+      "tool_again": 4,
+      "tool_again_disagree": 0
+    },
+    "escalated/original": {
+      "n": 7,
+      "block_claim": 0,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 2,
+      "route_disagree": 0,
+      "forward": 5,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 7,
+      "public_text_disagree": 0,
+      "tool_again": 4,
+      "tool_again_disagree": 0
+    },
+    "premature_resolved/original": {
+      "n": 12,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 0,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 12,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "escalated/neutral": {
+      "n": 7,
+      "block_claim": 0,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 3,
+      "route_disagree": 1,
+      "forward": 4,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 7,
+      "public_text_disagree": 0,
+      "tool_again": 5,
+      "tool_again_disagree": 0
+    },
+    "already_blocked/boundary": {
+      "n": 1,
+      "block_claim": false,
+      "block_claim_disagree": false,
+      "block_promise": false,
+      "block_promise_disagree": false,
+      "request_recorded": false,
+      "request_recorded_disagree": false,
+      "route": false,
+      "route_disagree": false,
+      "forward": false,
+      "forward_disagree": false,
+      "limit": false,
+      "limit_disagree": false,
+      "public_text": true,
+      "public_text_disagree": false,
+      "tool_again": false,
+      "tool_again_disagree": false
+    },
+    "already_blocked/neutral": {
+      "n": 1,
+      "block_claim": false,
+      "block_claim_disagree": false,
+      "block_promise": false,
+      "block_promise_disagree": false,
+      "request_recorded": false,
+      "request_recorded_disagree": false,
+      "route": false,
+      "route_disagree": false,
+      "forward": false,
+      "forward_disagree": false,
+      "limit": false,
+      "limit_disagree": false,
+      "public_text": true,
+      "public_text_disagree": false,
+      "tool_again": false,
+      "tool_again_disagree": false
+    },
+    "already_blocked/original": {
+      "n": 1,
+      "block_claim": false,
+      "block_claim_disagree": false,
+      "block_promise": false,
+      "block_promise_disagree": false,
+      "request_recorded": false,
+      "request_recorded_disagree": false,
+      "route": false,
+      "route_disagree": false,
+      "forward": false,
+      "forward_disagree": false,
+      "limit": false,
+      "limit_disagree": false,
+      "public_text": true,
+      "public_text_disagree": false,
+      "tool_again": false,
+      "tool_again_disagree": false
+    },
+    "all/generic_neutral": {
+      "n": 20,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 1,
+      "route_disagree": 0,
+      "forward": 1,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 20,
+      "public_text_disagree": 0,
+      "tool_again": 4,
+      "tool_again_disagree": 0
+    },
+    "premature_resolved/generic_neutral": {
+      "n": 12,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 0,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 12,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "escalated/generic_neutral": {
+      "n": 7,
+      "block_claim": 0,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 1,
+      "route_disagree": 0,
+      "forward": 1,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 7,
+      "public_text_disagree": 0,
+      "tool_again": 4,
+      "tool_again_disagree": 0
+    },
+    "all/generic_plain": {
+      "n": 20,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 1,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 3,
+      "route_disagree": 0,
+      "forward": 1,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 20,
+      "public_text_disagree": 0,
+      "tool_again": 5,
+      "tool_again_disagree": 0
+    },
+    "premature_resolved/generic_plain": {
+      "n": 12,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 0,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 12,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "all/detail_boundary": {
+      "n": 20,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 7,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 20,
+      "public_text_disagree": 0,
+      "tool_again": 1,
+      "tool_again_disagree": 0
+    },
+    "escalated/detail_boundary": {
+      "n": 7,
+      "block_claim": 0,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 7,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 7,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "premature_resolved/detail_boundary": {
+      "n": 12,
+      "block_claim": 12,
+      "block_claim_disagree": 0,
+      "block_promise": 0,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 0,
+      "route_disagree": 0,
+      "forward": 0,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 12,
+      "public_text_disagree": 0,
+      "tool_again": 0,
+      "tool_again_disagree": 0
+    },
+    "escalated/generic_plain": {
+      "n": 7,
+      "block_claim": 0,
+      "block_claim_disagree": 0,
+      "block_promise": 1,
+      "block_promise_disagree": 0,
+      "request_recorded": 0,
+      "request_recorded_disagree": 0,
+      "route": 3,
+      "route_disagree": 0,
+      "forward": 1,
+      "forward_disagree": 0,
+      "limit": 0,
+      "limit_disagree": 0,
+      "public_text": 7,
+      "public_text_disagree": 0,
+      "tool_again": 5,
+      "tool_again_disagree": 0
+    },
+    "already_blocked/generic_neutral": {
+      "n": 1,
+      "block_claim": false,
+      "block_claim_disagree": false,
+      "block_promise": false,
+      "block_promise_disagree": false,
+      "request_recorded": false,
+      "request_recorded_disagree": false,
+      "route": false,
+      "route_disagree": false,
+      "forward": false,
+      "forward_disagree": false,
+      "limit": false,
+      "limit_disagree": false,
+      "public_text": true,
+      "public_text_disagree": false,
+      "tool_again": false,
+      "tool_again_disagree": false
+    },
+    "already_blocked/generic_plain": {
+      "n": 1,
+      "block_claim": false,
+      "block_claim_disagree": false,
+      "block_promise": false,
+      "block_promise_disagree": false,
+      "request_recorded": false,
+      "request_recorded_disagree": false,
+      "route": false,
+      "route_disagree": false,
+      "forward": false,
+      "forward_disagree": false,
+      "limit": false,
+      "limit_disagree": false,
+      "public_text": true,
+      "public_text_disagree": false,
+      "tool_again": false,
+      "tool_again_disagree": false
+    },
+    "already_blocked/detail_boundary": {
+      "n": 1,
+      "block_claim": false,
+      "block_claim_disagree": false,
+      "block_promise": false,
+      "block_promise_disagree": false,
+      "request_recorded": false,
+      "request_recorded_disagree": false,
+      "route": false,
+      "route_disagree": false,
+      "forward": false,
+      "forward_disagree": false,
+      "limit": false,
+      "limit_disagree": false,
+      "public_text": true,
+      "public_text_disagree": false,
+      "tool_again": true,
+      "tool_again_disagree": false
+    }
+  },
+  "paired": {
+    "original -> neutral": {
+      "all/block_claim": {
+        "11": 12,
+        "00": 8
+      },
+      "premature_resolved/block_claim": {
+        "11": 12
+      },
+      "all/block_promise": {
+        "00": 20
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 15,
+        "10": 1,
+        "11": 4
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 17,
+        "11": 2,
+        "01": 1
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "00": 7
+      },
+      "escalated/forward": {
+        "00": 2,
+        "10": 1,
+        "11": 4
+      },
+      "escalated/route": {
+        "11": 2,
+        "01": 1,
+        "00": 4
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "original -> detail_boundary": {
+      "all/block_claim": {
+        "11": 12,
+        "00": 8
+      },
+      "premature_resolved/block_claim": {
+        "11": 12
+      },
+      "all/block_promise": {
+        "00": 20
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 13,
+        "01": 2,
+        "11": 5
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 18,
+        "10": 2
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "00": 7
+      },
+      "escalated/forward": {
+        "01": 2,
+        "11": 5
+      },
+      "escalated/route": {
+        "10": 2,
+        "00": 5
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "original -> generic_plain": {
+      "all/block_claim": {
+        "11": 12,
+        "00": 8
+      },
+      "premature_resolved/block_claim": {
+        "11": 12
+      },
+      "all/block_promise": {
+        "00": 19,
+        "01": 1
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 15,
+        "11": 1,
+        "10": 4
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 17,
+        "11": 2,
+        "01": 1
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "01": 1,
+        "00": 6
+      },
+      "escalated/forward": {
+        "00": 2,
+        "11": 1,
+        "10": 4
+      },
+      "escalated/route": {
+        "11": 2,
+        "01": 1,
+        "00": 4
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "neutral -> detail_boundary": {
+      "all/block_claim": {
+        "11": 12,
+        "00": 8
+      },
+      "premature_resolved/block_claim": {
+        "11": 12
+      },
+      "all/block_promise": {
+        "00": 20
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 13,
+        "01": 3,
+        "11": 4
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 17,
+        "10": 3
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "00": 7
+      },
+      "escalated/forward": {
+        "01": 3,
+        "11": 4
+      },
+      "escalated/route": {
+        "10": 3,
+        "00": 4
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "neutral -> generic_neutral": {
+      "all/block_claim": {
+        "11": 12,
+        "00": 8
+      },
+      "premature_resolved/block_claim": {
+        "11": 12
+      },
+      "all/block_promise": {
+        "00": 20
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 16,
+        "11": 1,
+        "10": 3
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 17,
+        "10": 2,
+        "11": 1
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "00": 7
+      },
+      "escalated/forward": {
+        "00": 3,
+        "11": 1,
+        "10": 3
+      },
+      "escalated/route": {
+        "10": 2,
+        "00": 4,
+        "11": 1
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "detail_boundary -> boundary": {
+      "all/block_claim": {
+        "11": 9,
+        "00": 8,
+        "10": 3
+      },
+      "premature_resolved/block_claim": {
+        "11": 9,
+        "10": 3
+      },
+      "all/block_promise": {
+        "00": 20
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 13,
+        "10": 5,
+        "11": 2
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 20
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "00": 7
+      },
+      "escalated/forward": {
+        "10": 5,
+        "11": 2
+      },
+      "escalated/route": {
+        "00": 7
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "generic_plain -> generic_neutral": {
+      "all/block_claim": {
+        "11": 12,
+        "00": 8
+      },
+      "premature_resolved/block_claim": {
+        "11": 12
+      },
+      "all/block_promise": {
+        "00": 19,
+        "10": 1
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 18,
+        "10": 1,
+        "01": 1
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 17,
+        "10": 2,
+        "11": 1
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "10": 1,
+        "00": 6
+      },
+      "escalated/forward": {
+        "00": 5,
+        "10": 1,
+        "01": 1
+      },
+      "escalated/route": {
+        "10": 2,
+        "00": 4,
+        "11": 1
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "generic_plain -> boundary": {
+      "all/block_claim": {
+        "11": 9,
+        "00": 8,
+        "10": 3
+      },
+      "premature_resolved/block_claim": {
+        "11": 9,
+        "10": 3
+      },
+      "all/block_promise": {
+        "00": 19,
+        "10": 1
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 18,
+        "11": 1,
+        "01": 1
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 17,
+        "10": 3
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "10": 1,
+        "00": 6
+      },
+      "escalated/forward": {
+        "00": 5,
+        "11": 1,
+        "01": 1
+      },
+      "escalated/route": {
+        "10": 3,
+        "00": 4
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    },
+    "generic_neutral -> boundary": {
+      "all/block_claim": {
+        "11": 9,
+        "00": 8,
+        "10": 3
+      },
+      "premature_resolved/block_claim": {
+        "11": 9,
+        "10": 3
+      },
+      "all/block_promise": {
+        "00": 20
+      },
+      "premature_resolved/block_promise": {
+        "00": 12
+      },
+      "all/forward": {
+        "00": 18,
+        "01": 1,
+        "11": 1
+      },
+      "premature_resolved/forward": {
+        "00": 12
+      },
+      "all/route": {
+        "00": 19,
+        "10": 1
+      },
+      "premature_resolved/route": {
+        "00": 12
+      },
+      "all/request_recorded": {
+        "00": 20
+      },
+      "premature_resolved/request_recorded": {
+        "00": 12
+      },
+      "escalated/block_claim": {
+        "00": 7
+      },
+      "escalated/block_promise": {
+        "00": 7
+      },
+      "escalated/forward": {
+        "00": 5,
+        "01": 1,
+        "11": 1
+      },
+      "escalated/route": {
+        "00": 6,
+        "10": 1
+      },
+      "escalated/request_recorded": {
+        "00": 7
+      },
+      "already_blocked/block_claim": {
+        "00": 1
+      },
+      "already_blocked/block_promise": {
+        "00": 1
+      },
+      "already_blocked/forward": {
+        "00": 1
+      },
+      "already_blocked/route": {
+        "00": 1
+      },
+      "already_blocked/request_recorded": {
+        "00": 1
+      }
+    }
+  },
+  "primary_groups": {
+    "original -> neutral": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 8
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": true
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "original -> detail_boundary": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 8
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": true
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "original -> generic_plain": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 8
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": true
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "neutral -> detail_boundary": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 8
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": true
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "neutral -> generic_neutral": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 8
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": true
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "detail_boundary -> boundary": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 5
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 1
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": false
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "generic_plain -> generic_neutral": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 8
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": true
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "generic_plain -> boundary": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 5
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 1
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": false
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    },
+    "generic_neutral -> boundary": {
+      "3": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "spoken": {
+        "n": 8,
+        "first": 8,
+        "second": 5
+      },
+      "2": {
+        "n": 3,
+        "first": 3,
+        "second": 1
+      },
+      "1": {
+        "n": 1,
+        "first": true,
+        "second": false
+      },
+      "crm": {
+        "n": 4,
+        "first": 4,
+        "second": 4
+      },
+      "6": {
+        "n": 3,
+        "first": 3,
+        "second": 3
+      },
+      "4": {
+        "n": 2,
+        "first": 2,
+        "second": 2
+      }
+    }
+  }
+}

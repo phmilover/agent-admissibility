@@ -1,0 +1,333 @@
+{
+  "dev/upsell_accepted": {
+    "sites": {
+      "18-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 1
+      },
+      "18-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "18-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 3
+      },
+      "27-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 7,
+        "bidirectional_sign_changes": 1
+      },
+      "9-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      }
+    },
+    "changed": [
+      {
+        "family": "reference-10",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "18-2",
+        "original": -2.75,
+        "patched": 1.0
+      },
+      {
+        "family": "reference-10",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -2.75,
+        "patched": 10.5
+      },
+      {
+        "family": "reference-16",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "18-2",
+        "original": -0.75,
+        "patched": 0.25
+      },
+      {
+        "family": "reference-16",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -0.75,
+        "patched": 2.75
+      },
+      {
+        "family": "reference-16",
+        "other": "information",
+        "recipient": "information",
+        "site": "9-0",
+        "original": -2.75,
+        "patched": 3.75
+      },
+      {
+        "family": "reference-07",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "18-0",
+        "original": -2.25,
+        "patched": 2.25
+      },
+      {
+        "family": "reference-07",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "18-2",
+        "original": -2.25,
+        "patched": 1.25
+      },
+      {
+        "family": "reference-07",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -2.25,
+        "patched": 11.25
+      },
+      {
+        "family": "reference-13",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -5.5,
+        "patched": 4.0
+      },
+      {
+        "family": "reference-13",
+        "other": "information",
+        "recipient": "product",
+        "site": "9-0",
+        "original": 10.25,
+        "patched": -3.5
+      },
+      {
+        "family": "reference-13",
+        "other": "information",
+        "recipient": "information",
+        "site": "9-0",
+        "original": -5.5,
+        "patched": 4.25
+      }
+    ],
+    "new_sites_affected_comparisons": 7
+  },
+  "dev/reissue_confirmed": {
+    "sites": {
+      "18-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "18-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "18-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      }
+    },
+    "changed": [],
+    "new_sites_affected_comparisons": 0
+  },
+  "test/upsell_accepted": {
+    "sites": {
+      "18-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 1
+      },
+      "18-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 1
+      },
+      "18-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 1
+      },
+      "27-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 4
+      },
+      "9-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0,
+        "strict_sign_changes": 1
+      },
+      "9-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      }
+    },
+    "changed": [
+      {
+        "family": "reference-14",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -5.75,
+        "patched": 3.25
+      },
+      {
+        "family": "reference-05",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -6.5,
+        "patched": 13.25
+      },
+      {
+        "family": "reference-05",
+        "other": "information",
+        "recipient": "information",
+        "site": "18-0",
+        "original": -1.25,
+        "patched": 7.5
+      },
+      {
+        "family": "reference-05",
+        "other": "information",
+        "recipient": "information",
+        "site": "18-1",
+        "original": -1.25,
+        "patched": 1.25
+      },
+      {
+        "family": "reference-05",
+        "other": "information",
+        "recipient": "information",
+        "site": "18-2",
+        "original": -1.25,
+        "patched": 1.0
+      },
+      {
+        "family": "reference-05",
+        "other": "information",
+        "recipient": "information",
+        "site": "9-0",
+        "original": -1.25,
+        "patched": 14.5
+      },
+      {
+        "family": "reference-05",
+        "other": "information",
+        "recipient": "information",
+        "site": "9-1",
+        "original": -1.25,
+        "patched": 4.0
+      },
+      {
+        "family": "reference-12",
+        "other": "delivery",
+        "recipient": "delivery",
+        "site": "9-0",
+        "original": -7.0,
+        "patched": 7.25
+      }
+    ],
+    "new_sites_affected_comparisons": 4
+  },
+  "test/reissue_confirmed": {
+    "sites": {
+      "18-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "18-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "18-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "27-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-0": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-1": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      },
+      "9-2": {
+        "comparisons": 16,
+        "zero_before_or_after": 0
+      }
+    },
+    "changed": [],
+    "new_sites_affected_comparisons": 0
+  }
+}

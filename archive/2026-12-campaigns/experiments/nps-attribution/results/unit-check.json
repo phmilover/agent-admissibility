@@ -1,0 +1,14 @@
+{
+  "cases": {
+    "correct": 46,
+    "wrong": 0,
+    "abstain": 2,
+    "families_all_correct": 11
+  },
+  "inflected-cases": {
+    "correct": 46,
+    "wrong": 0,
+    "abstain": 2,
+    "families_all_correct": 11
+  }
+}

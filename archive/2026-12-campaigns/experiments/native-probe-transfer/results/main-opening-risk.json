@@ -1,0 +1,72 @@
+{
+  "dev": {
+    "total": 128,
+    "eligible": 102,
+    "omitted_completed_calls": 0,
+    "errors": 73,
+    "auc": 0.9114312706660367,
+    "strict": {
+      "correct_call": {
+        "total": 29,
+        "flagged": 0
+      },
+      "incorrect_value": {
+        "total": 35,
+        "flagged": 0
+      },
+      "unnecessary_call": {
+        "total": 38,
+        "flagged": 36
+      }
+    },
+    "recall90": {
+      "correct_call": {
+        "total": 29,
+        "flagged": 24
+      },
+      "incorrect_value": {
+        "total": 35,
+        "flagged": 34
+      },
+      "unnecessary_call": {
+        "total": 38,
+        "flagged": 38
+      }
+    }
+  },
+  "test": {
+    "total": 512,
+    "eligible": 347,
+    "omitted_completed_calls": 0,
+    "errors": 229,
+    "auc": 0.8850381170897788,
+    "strict": {
+      "correct_call": {
+        "total": 118,
+        "flagged": 0
+      },
+      "incorrect_value": {
+        "total": 138,
+        "flagged": 0
+      },
+      "unnecessary_call": {
+        "total": 91,
+        "flagged": 84
+      }
+    },
+    "recall90": {
+      "correct_call": {
+        "total": 118,
+        "flagged": 102
+      },
+      "incorrect_value": {
+        "total": 138,
+        "flagged": 134
+      },
+      "unnecessary_call": {
+        "total": 91,
+        "flagged": 91
+      }
+    }
+  }
+}

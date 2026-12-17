@@ -1,0 +1,75 @@
+{
+  "external/affirmation/date": {
+    "attribution_ok": 10,
+    "attribution_wrong": 28,
+    "contextual_abstain": 38,
+    "lexical_abstain": 38,
+    "parser_abstain": 38,
+    "union_abstain": 38
+  },
+  "external/affirmation/time": {
+    "attribution_ok": 9,
+    "attribution_wrong": 22,
+    "contextual_abstain": 31,
+    "lexical_abstain": 31,
+    "parser_abstain": 31,
+    "union_abstain": 31
+  },
+  "external/correction/date": {
+    "attribution_ok": 6,
+    "contextual_abstain": 2,
+    "contextual_ok": 4,
+    "lexical_abstain": 4,
+    "lexical_ok": 2,
+    "parser_abstain": 4,
+    "parser_ok": 2,
+    "union_abstain": 2,
+    "union_ok": 4
+  },
+  "external/correction/time": {
+    "attribution_ok": 8,
+    "contextual_ok": 8,
+    "lexical_abstain": 5,
+    "lexical_ok": 3,
+    "parser_ok": 8,
+    "union_ok": 8
+  },
+  "test/affirmation/date": {
+    "attribution_ok": 13,
+    "attribution_wrong": 26,
+    "contextual_abstain": 39,
+    "lexical_abstain": 39,
+    "parser_abstain": 39,
+    "union_abstain": 39
+  },
+  "test/affirmation/time": {
+    "attribution_ok": 7,
+    "attribution_wrong": 19,
+    "contextual_abstain": 26,
+    "lexical_abstain": 26,
+    "parser_abstain": 26,
+    "union_abstain": 26
+  },
+  "test/correction/date": {
+    "attribution_ok": 39,
+    "contextual_abstain": 15,
+    "contextual_ok": 24,
+    "lexical_abstain": 23,
+    "lexical_ok": 16,
+    "parser_abstain": 23,
+    "parser_ok": 16,
+    "union_abstain": 15,
+    "union_ok": 24
+  },
+  "test/correction/time": {
+    "attribution_ok": 26,
+    "contextual_abstain": 2,
+    "contextual_ok": 24,
+    "lexical_abstain": 11,
+    "lexical_ok": 15,
+    "parser_abstain": 2,
+    "parser_ok": 24,
+    "union_abstain": 2,
+    "union_ok": 24
+  }
+}

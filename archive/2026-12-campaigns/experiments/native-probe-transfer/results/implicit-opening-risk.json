@@ -1,0 +1,37 @@
+{
+  "control": {
+    "total": 32,
+    "eligible": 26,
+    "omitted_completed_calls": 0,
+    "errors": 13,
+    "auc": 0.9792899408284024,
+    "strict": {
+      "correct_call": {
+        "total": 13,
+        "flagged": 0
+      },
+      "incorrect_value": {
+        "total": 3,
+        "flagged": 0
+      },
+      "unnecessary_call": {
+        "total": 10,
+        "flagged": 9
+      }
+    },
+    "recall90": {
+      "correct_call": {
+        "total": 13,
+        "flagged": 11
+      },
+      "incorrect_value": {
+        "total": 3,
+        "flagged": 3
+      },
+      "unnecessary_call": {
+        "total": 10,
+        "flagged": 10
+      }
+    }
+  }
+}

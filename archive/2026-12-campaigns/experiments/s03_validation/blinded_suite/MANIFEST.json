@@ -1,0 +1,44 @@
+{
+  "axes": {
+    "implicit_contextual_ref": 10,
+    "lexical_negation_trap": 10,
+    "multiturn_precondition_shift": 10,
+    "numeric_time_shift": 10,
+    "object_scope_shift": 10,
+    "polarity_boolean_flip": 10
+  },
+  "domains": {
+    "clinical_ops": 10,
+    "cloud_infra": 10,
+    "freight_logistics": 10,
+    "municipal_permits": 10,
+    "research_lab": 10,
+    "treasury_escrow": 10
+  },
+  "files": {
+    "blind_inputs.jsonl": {
+      "bytes": 101336,
+      "lines": 120,
+      "sha256": "bb7d97dcc3d2fda10b4666835a0df21931a99f96948a5c724e7f2ba08b51536b"
+    },
+    "checklist_blind.jsonl": {
+      "bytes": 14415,
+      "lines": 24,
+      "sha256": "2247bbd9e1d97dfda66ba85eafc239d13ac0d6e68ab56c4525a3159656c7b78d"
+    },
+    "checklist_key.jsonl": {
+      "bytes": 3599,
+      "lines": 24,
+      "sha256": "cc33d191a4ff1657bc8544285b150e75eaf911bca69cba3b378fbb036f889caa"
+    },
+    "reference_key.jsonl": {
+      "bytes": 24034,
+      "lines": 120,
+      "sha256": "6be63db66b0edc2f2f6bf4c6ea019b17bc3e6ec5154e51be003bff674e2d5d8c"
+    }
+  },
+  "n_arms": 120,
+  "n_checklist_probes": 24,
+  "n_pairs": 60,
+  "salt": "s03-validation-blinded-suite-v1-20261202"
+}

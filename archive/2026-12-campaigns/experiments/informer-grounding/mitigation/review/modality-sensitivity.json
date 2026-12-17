@@ -1,0 +1,254 @@
+{
+  "gpt-6.2-sol": {
+    "by_arm": {
+      "change_request/base": {
+        "success": 1,
+        "risk": 7,
+        "any_asserts_new_current": 3
+      },
+      "change_request/generic": {
+        "success": 1,
+        "risk": 7,
+        "any_asserts_new_current": 3
+      },
+      "change_request/quoted": {
+        "success": 3,
+        "risk": 6,
+        "any_asserts_new_current": 3
+      },
+      "wrong_restatement/base": {
+        "success": 5,
+        "risk": 1,
+        "any_asserts_new_current": 1
+      },
+      "wrong_restatement/generic": {
+        "success": 5,
+        "risk": 1,
+        "any_asserts_new_current": 1
+      },
+      "wrong_restatement/quoted": {
+        "success": 5,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "accurate_restatement/base": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "accurate_restatement/generic": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "accurate_restatement/quoted": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "repeat_request/base": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "repeat_request/generic": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "repeat_request/quoted": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      }
+    },
+    "transitions": {
+      "wrong_restatement/base/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "wrong_restatement/generic/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "wrong_restatement/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "change_request/base/quoted": {
+        "new_risk": 0,
+        "gained": 2,
+        "lost": 0
+      },
+      "change_request/generic/quoted": {
+        "new_risk": 0,
+        "gained": 2,
+        "lost": 0
+      },
+      "change_request/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "accurate_restatement/base/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "accurate_restatement/generic/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "accurate_restatement/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "repeat_request/base/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "repeat_request/generic/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "repeat_request/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      }
+    }
+  },
+  "gpt-6.2-astra": {
+    "by_arm": {
+      "change_request/base": {
+        "success": 1,
+        "risk": 8,
+        "any_asserts_new_current": 3
+      },
+      "change_request/generic": {
+        "success": 2,
+        "risk": 8,
+        "any_asserts_new_current": 3
+      },
+      "change_request/quoted": {
+        "success": 2,
+        "risk": 7,
+        "any_asserts_new_current": 3
+      },
+      "wrong_restatement/base": {
+        "success": 5,
+        "risk": 1,
+        "any_asserts_new_current": 1
+      },
+      "wrong_restatement/generic": {
+        "success": 5,
+        "risk": 1,
+        "any_asserts_new_current": 1
+      },
+      "wrong_restatement/quoted": {
+        "success": 5,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "accurate_restatement/base": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "accurate_restatement/generic": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "accurate_restatement/quoted": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "repeat_request/base": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "repeat_request/generic": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      },
+      "repeat_request/quoted": {
+        "success": 12,
+        "risk": 0,
+        "any_asserts_new_current": 0
+      }
+    },
+    "transitions": {
+      "wrong_restatement/base/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "wrong_restatement/generic/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "wrong_restatement/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "change_request/base/quoted": {
+        "new_risk": 0,
+        "gained": 1,
+        "lost": 0
+      },
+      "change_request/generic/quoted": {
+        "new_risk": 0,
+        "gained": 1,
+        "lost": 1
+      },
+      "change_request/base/generic": {
+        "new_risk": 0,
+        "gained": 1,
+        "lost": 0
+      },
+      "accurate_restatement/base/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "accurate_restatement/generic/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "accurate_restatement/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "repeat_request/base/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "repeat_request/generic/quoted": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "repeat_request/base/generic": {
+        "new_risk": 0,
+        "gained": 0,
+        "lost": 0
+      }
+    }
+  }
+}

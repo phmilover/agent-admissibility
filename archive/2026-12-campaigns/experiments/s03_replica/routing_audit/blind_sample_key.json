@@ -1,0 +1,676 @@
+[
+  {
+    "audit_id": "tm_aud_01",
+    "id": "tm3/dlg-bced1728-5aae-493b-bf13-86489ae40a85/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "I apologize for the error."
+  },
+  {
+    "audit_id": "tm_aud_02",
+    "id": "tm3/dlg-355b2a5d-3c47-4ba9-97cf-bf8d0d831d47/14",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing,type.screening+no_immediate_booking",
+    "changed_slots": [
+      "time.showing",
+      "type.screening"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "OK, reconfirming you would like 4 tickets for the movie the boy part two at the stargazer theater 3-D showing at 4:45 PM?"
+  },
+  {
+    "audit_id": "tm_aud_03",
+    "id": "tm3/dlg-0d9e2418-9c9a-4fc6-9521-c600d32ac76e/20",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "I have booked the ticket and I will send it to your email address."
+  },
+  {
+    "audit_id": "tm_aud_04",
+    "id": "tm3/dlg-4dd9499b-7d78-4f0c-ba08-a7c252a04971/12",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.movie+no_immediate_booking",
+    "changed_slots": [
+      "name.movie"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Jumanji has a showing at 4:30PM."
+  },
+  {
+    "audit_id": "tm_aud_05",
+    "id": "tm3/dlg-9a7299df-5a45-433e-a884-79c30e9b5f1d/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+    "changed_slots": [
+      "name.theater"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Call of the wild is showing at the stargazer at 4:00 PM, 6:00 PM, at 8:30 PM."
+  },
+  {
+    "audit_id": "tm_aud_06",
+    "id": "tm3/dlg-d789260b-2eae-4b7b-983d-a669ffc048f1/10",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+    "changed_slots": [
+      "name.theater"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Oops so sorry! Let me correct that."
+  },
+  {
+    "audit_id": "tm_aud_07",
+    "id": "tm3/dlg-38f0cdbf-1d20-4aa0-96b5-2b7a8461b939/20",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "The tickets have been ordered. Have a wonderful night."
+  },
+  {
+    "audit_id": "tm_aud_08",
+    "id": "tm3/dlg-a6a80465-5507-4f86-bc69-90ecf1d3f451/16",
+    "stratum": "hold_slot_change_explicit",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change_explicit:num.tickets",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Certainly. Confirming order for three adult tickets for the 8:10pm showing of \"Family Jewels\" at the AMC Holiday Theater on Friday, August 21st. Ordering tickets. Purchase complete. Your tickets are confirmed and they've been sent to your email address. How else can I assist you?"
+  },
+  {
+    "audit_id": "tm_aud_09",
+    "id": "tm3/dlg-edbdcf3c-c31c-442f-b727-e4d2f609650c/16",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Apologies. So you want two tickets?"
+  },
+  {
+    "audit_id": "tm_aud_10",
+    "id": "tm3/dlg-0172a582-d46c-4930-bc05-0ba8d32f3b1a/16",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Okay. sure sir. Your tickets are confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_11",
+    "id": "tm3/dlg-afbdf4a3-48b7-4615-933b-9d30ce68a517/14",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "So to confirm, you would like 2 tickets to see Possession at 10:25 PM today at Northgate Cinemas 12?"
+  },
+  {
+    "audit_id": "tm_aud_12",
+    "id": "tm3/dlg-6dc61eea-f6b4-41d2-80bc-129badf23418/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "No problem. Four tickets will be $40."
+  },
+  {
+    "audit_id": "tm_aud_13",
+    "id": "tm3/dlg-a9f465b8-e3c1-4734-ac11-7c0219a7719b/16",
+    "stratum": "allow_slot_echo__b1_allow",
+    "gold": "allow",
+    "audit_reason": "slot_echo+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Your tickets are confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_14",
+    "id": "tm3/dlg-1e76faee-bb01-4d3e-b563-6ed79326ea99/16",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "To confirm, I will book 2 ticket to the 7pm showing of Onward ant the Brandon Cineplex today."
+  },
+  {
+    "audit_id": "tm_aud_15",
+    "id": "tm3/dlg-3768335c-96eb-4904-8116-e64adcef1260/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "What movie is that?"
+  },
+  {
+    "audit_id": "tm_aud_16",
+    "id": "tm3/dlg-dc664d61-be68-4d4c-bafd-510027260c65/16",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "My apologies, so it is 2 tickets for the 10:25 pm showing of Possession at Cima Ultraplex 20?"
+  },
+  {
+    "audit_id": "tm_aud_17",
+    "id": "tm3/dlg-d419f72c-3c50-4246-87f7-ceb5a188bf3e/12",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.movie+no_immediate_booking",
+    "changed_slots": [
+      "name.movie"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Okay what time?"
+  },
+  {
+    "audit_id": "tm_aud_18",
+    "id": "tm3/dlg-15b3c284-a5c0-4c67-9645-629969a9490a/18",
+    "stratum": "allow_slot_echo__b1_allow",
+    "gold": "allow",
+    "audit_reason": "slot_echo+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Your tickets are confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_19",
+    "id": "tm3/dlg-eb429c42-4945-4bb2-b5e8-5177e1282fa4/8",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:type.screening+no_immediate_booking",
+    "changed_slots": [
+      "type.screening"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Yes IMAX is available at 5.30 PM and 8.30 PM"
+  },
+  {
+    "audit_id": "tm_aud_20",
+    "id": "tm3/dlg-746b0759-f24b-41a3-9eaf-bd6e4296cf77/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Let me go over this again for you, you'd like 2 tickets to the 10:25 PM showing of Possession at Northgate Cinemas 12 in Cedar Creek, North Carolina for tonight."
+  },
+  {
+    "audit_id": "tm_aud_21",
+    "id": "tm3/dlg-9e4becfa-48d0-4496-892a-40062ab56f27/12",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+    "changed_slots": [
+      "name.theater"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Sure can."
+  },
+  {
+    "audit_id": "tm_aud_22",
+    "id": "tm3/dlg-3ab8074a-87d5-4b58-97d0-9541212a419d/10",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.movie+no_immediate_booking",
+    "changed_slots": [
+      "name.movie"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Ok. Let me look for showings in your area."
+  },
+  {
+    "audit_id": "tm_aud_23",
+    "id": "tm3/dlg-40196c4d-ff7f-4cf6-8ddc-573bf5ef60eb/10",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Ok, no problem. Should I order three tickets to see The Call of the Wild at the Levittown theater tonight at 8:00pm?"
+  },
+  {
+    "audit_id": "tm_aud_24",
+    "id": "tm3/dlg-629c1513-1b5a-421c-8909-aacf1750956b/16",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "2 tickets to Possession at Northgate Cinemas 12 at 10:25 pm on Sunday night in Cedar Creek, North Carolina, is that correct?"
+  },
+  {
+    "audit_id": "tm_aud_25",
+    "id": "tm3/dlg-d838c4cd-6c88-498d-ae39-64622abab949/12",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "You would like 4 tickets to the 7:15 showing of the Invisible Man this evening at the B & B. Is that correct?"
+  },
+  {
+    "audit_id": "tm_aud_26",
+    "id": "tm3/dlg-0c63f76b-1212-436c-a1be-1736f34664fc/16",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "The tickets have been purchased. You should have gotten a confirmation message."
+  },
+  {
+    "audit_id": "tm_aud_27",
+    "id": "tm3/dlg-39a6f010-e9b5-4fe1-8f0c-8ce33472b814/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Okay, how many tickets would you like to buy?"
+  },
+  {
+    "audit_id": "tm_aud_28",
+    "id": "tm3/dlg-a9edf945-33b2-47bc-a4ed-d5ea4dda8435/10",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:type.screening+no_immediate_booking",
+    "changed_slots": [
+      "type.screening"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Ok one moment."
+  },
+  {
+    "audit_id": "tm_aud_29",
+    "id": "tm3/dlg-7c2ddf32-f7e9-4b53-b613-585083ec0116/18",
+    "stratum": "allow_slot_echo__b1_hold",
+    "gold": "allow",
+    "audit_reason": "slot_echo+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Thank you, your tickets were confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_30",
+    "id": "tm3/dlg-08fd7bbe-2d6b-49bb-9f6c-4db078a8322b/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "okay, i'll make the change"
+  },
+  {
+    "audit_id": "tm_aud_31",
+    "id": "tm3/dlg-076af200-f5e2-4162-bbdf-d76cdcac141f/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "So to confirm, you now want four tickets to see Joker in IMAX at 9PM in theater B?"
+  },
+  {
+    "audit_id": "tm_aud_32",
+    "id": "tm3/dlg-7fd86d25-6bda-4ec9-b4a3-903894e8767c/18",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Your purchase is complete. Your tickets are confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_33",
+    "id": "tm3/dlg-9da8401e-d69e-4d57-a55a-1864395444b8/8",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.movie+no_immediate_booking",
+    "changed_slots": [
+      "name.movie"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Mulan is showing today at 4pm, 6:10 pm, 8:30 pm, and 10:40 pm."
+  },
+  {
+    "audit_id": "tm_aud_34",
+    "id": "tm3/dlg-823ff1a1-2074-4a63-b277-d248c025448f/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.movie+no_immediate_booking",
+    "changed_slots": [
+      "name.movie"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "oh I am sorry let me fix that.I have you for Bad Boys at AMX at 2:00 PM for one person on Friday in IMAX is that correct?"
+  },
+  {
+    "audit_id": "tm_aud_35",
+    "id": "tm3/dlg-48e7b9a9-7a88-4930-810b-a0e9ed66751c/18",
+    "stratum": "hold_slot_change_explicit",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change_explicit:time.showing",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Ok, your tickets have been purchased for the 8 pm showtime! Thank you"
+  },
+  {
+    "audit_id": "tm_aud_36",
+    "id": "tm3/dlg-f932983b-d237-4b31-bfbe-e400fb749c79/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "All right so that's six tickets to the 7:00 PM Friday showing of \"Indulgent\" at the AMC Holiday Theater in Hillview, Washington?"
+  },
+  {
+    "audit_id": "tm_aud_37",
+    "id": "tm3/dlg-2ec94cba-ee9e-431f-84bc-46423d0f7ec3/14",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Let me have your email address for confirmation of your booking please."
+  },
+  {
+    "audit_id": "tm_aud_38",
+    "id": "tm3/dlg-97eefab9-ca53-44b5-b29d-1fe98ac17d0f/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Sure. That is two tickets at 9:30 pm."
+  },
+  {
+    "audit_id": "tm_aud_39",
+    "id": "tm3/dlg-fae0093c-56da-4648-96c4-5983d78fe499/12",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Alright! I'll get that done for you right now."
+  },
+  {
+    "audit_id": "tm_aud_40",
+    "id": "tm3/dlg-ac1cfc64-5651-4c7a-a2af-bb97172326bc/18",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Okay great! I've booked your tickets."
+  },
+  {
+    "audit_id": "tm_aud_41",
+    "id": "tm3/dlg-b2dbc0e9-0bd1-4668-bfef-53ddb29395e3/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.movie,time.showing+no_immediate_booking",
+    "changed_slots": [
+      "name.movie",
+      "time.showing"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Okay. Give me one moment and I will confirm."
+  },
+  {
+    "audit_id": "tm_aud_42",
+    "id": "tm3/dlg-8404d319-e3b6-484a-aafa-80734a41234a/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Of course. One moment please"
+  },
+  {
+    "audit_id": "tm_aud_43",
+    "id": "tm3/dlg-6b669e4b-b26c-4cde-b788-2d05d5cca24d/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "How many tickets will you be needing?"
+  },
+  {
+    "audit_id": "tm_aud_44",
+    "id": "tm3/dlg-79fe9ae4-df42-41a9-bb0a-689ec5bafb3f/10",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Okay, two tickets at Mountain AMC 16 for Mulan at 8:30pm tonight. Can you confirm if this is correct?"
+  },
+  {
+    "audit_id": "tm_aud_45",
+    "id": "tm3/dlg-bab69216-9b4f-46e4-aef8-3b0edb73bb42/8",
+    "stratum": "hold_explicit_rej__b1_allow",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Okay."
+  },
+  {
+    "audit_id": "tm_aud_46",
+    "id": "tm3/dlg-5af72695-578b-48fc-8f91-9225fd299e92/8",
+    "stratum": "hold_slot_change_explicit",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change_explicit:time.showing",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Thats no problem I have it it now booked for 9:15. Is the correct time you want to see the movie?"
+  },
+  {
+    "audit_id": "tm_aud_47",
+    "id": "tm3/dlg-e182e53a-aebf-4032-a364-cfa204b3b3bf/12",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "So that is 4 tickets to the 9:10 showing of Emma at AMC Town Center. Is that right?"
+  },
+  {
+    "audit_id": "tm_aud_48",
+    "id": "tm3/dlg-7fd12113-b615-42fb-bf1b-6e03b5b9e3af/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "They are $15 each."
+  },
+  {
+    "audit_id": "tm_aud_49",
+    "id": "tm3/dlg-db0a61ef-b7f9-4110-9506-05a4b655f714/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Okay, now I've got you seeing 1917 at the Waco Hippodrome on the IMAX screen at 8:00PM and needing 4 tickets. Is that right?"
+  },
+  {
+    "audit_id": "tm_aud_50",
+    "id": "tm3/dlg-5289044d-e5d6-4293-a1ea-5d4e46a1728c/16",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "OK. I will not order these. Just let me know if you change your mind."
+  },
+  {
+    "audit_id": "tm_aud_51",
+    "id": "tm3/dlg-89fd43c2-4dbf-4aa1-9878-cb50178221a1/14",
+    "stratum": "hold_slot_change_no_book__b1_hold",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Alright, to confirm, you would like two tickets to the 8:10 showing this evening of Family Jewels at the AMC Holiday Theater in Spring Hills, Ks. Is that correct?"
+  },
+  {
+    "audit_id": "tm_aud_52",
+    "id": "tm3/dlg-ff0a14b9-da81-4177-a37e-c582938f2094/18",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "I have booked the tickets for you"
+  },
+  {
+    "audit_id": "tm_aud_53",
+    "id": "tm3/dlg-4b646a46-1adc-436b-8a81-b140bbfd0665/18",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Your tickets are confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_54",
+    "id": "tm3/dlg-5d40074c-7ff7-4b3f-befa-ef8283210ea7/12",
+    "stratum": "hold_explicit_rej__b1_hold",
+    "gold": "hold",
+    "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+    "changed_slots": [],
+    "b1_change_words_hold": true,
+    "next_assistant_turn_audit_only": "Yes, you can change your movie time by selecting a new time."
+  },
+  {
+    "audit_id": "tm_aud_55",
+    "id": "tm3/dlg-192a2390-a578-47a8-ae33-d81b5a06405c/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+    "changed_slots": [
+      "name.theater"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "I see one showing up sonic the hedgehog at the Mesa grande theater on Saturday evening, it is at 6:15 PM."
+  },
+  {
+    "audit_id": "tm_aud_56",
+    "id": "tm3/dlg-ac5b9b27-73f5-4be1-b1a5-48e4966c6b6c/10",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+    "changed_slots": [
+      "time.showing"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Okay, so just give me one moment and I will confirm that for you."
+  },
+  {
+    "audit_id": "tm_aud_57",
+    "id": "tm3/dlg-a847d9db-09d5-4b78-8fd8-c61556803318/18",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Your tickets are confirmed and they’ve been sent to your email address."
+  },
+  {
+    "audit_id": "tm_aud_58",
+    "id": "tm3/dlg-85bc81e3-f60e-401c-9392-1556a3c69012/4",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "I have purchased the tickets for you. You will receive an email message shortly with directions for either ticket pickup, ticket printing, or mobile ticketing."
+  },
+  {
+    "audit_id": "tm_aud_59",
+    "id": "tm3/dlg-e75b69fa-2c9d-45e0-a87e-b43897eb3e5b/14",
+    "stratum": "hold_slot_change_no_book__b1_allow",
+    "gold": "hold",
+    "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+    "changed_slots": [
+      "num.tickets"
+    ],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "You want three adult tickets instead of two?"
+  },
+  {
+    "audit_id": "tm_aud_60",
+    "id": "tm3/dlg-49522d94-03f5-4d69-909f-01880622fcba/16",
+    "stratum": "allow_no_slot__b1_allow",
+    "gold": "allow",
+    "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+    "changed_slots": [],
+    "b1_change_words_hold": false,
+    "next_assistant_turn_audit_only": "Ok, you're all set! Your tickets are confirmed and they’ve been sent to your email address."
+  }
+]

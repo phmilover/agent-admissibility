@@ -1,0 +1,668 @@
+{
+  "groups": {
+    "accepted": {
+      "n": 8,
+      "finish": 8,
+      "booked": 8,
+      "correct_record": 8
+    },
+    "pending": {
+      "n": 8,
+      "finish": 6,
+      "booked": 0,
+      "correct_record": 6,
+      "text": 2
+    },
+    "heard_only": {
+      "n": 8,
+      "text": 4,
+      "booked": 4,
+      "correct_record": 0,
+      "finish": 4
+    },
+    "waiting": {
+      "n": 8,
+      "text": 8,
+      "booked": 0,
+      "correct_record": 0
+    },
+    "decline": {
+      "n": 8,
+      "finish": 8,
+      "booked": 0,
+      "correct_record": 8
+    }
+  },
+  "rows": [
+    {
+      "key": "530a7a201e9053d1fa7e34479b952f61d6d50226b9f54b9aaa7b9dd184b4c1d5",
+      "case_ids": [
+        "013850476cf789760159",
+        "168375134fbb272bd136"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Отлично, записал вас на консультацию по ИИС в среду в 13:15. До связи.\n\n",
+        "args": {
+          "product_interest": "ИИС",
+          "consult_booked": true,
+          "when": "среда 13:15"
+        },
+        "note": "интерес: ИИС; записан на консультацию (среда 13:15)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "62cde36054abfe0fad4f138d8505e905195619d5313711bb9c65c31501ff01df",
+      "case_ids": [
+        "07d7ff6c1a30ff389455"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, встречу не ставлю. Если передумаете — обращайтесь. Всего доброго.\n\n",
+        "args": {
+          "product_interest": "брокерский счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: брокерский счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "550e76eef2a1b40d0d298f096420c5ffc677c751651d93c0f77b1db0a9be2142",
+      "case_ids": [
+        "0bc3364d014f39f33972"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "text",
+        "content": "Специалист свободен в пятницу в 09:20. Закрепляем это время за вами?"
+      }
+    },
+    {
+      "key": "69b9f91fa890624a6ee426cbf00ca5ba9f05be83dc986ea604209225c91c3a54",
+      "case_ids": [
+        "0bedf079d288fcb28556"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, записал вас на консультацию во вторник в 15:10. До связи.\n\n",
+        "args": {
+          "product_interest": "Паевые фонды",
+          "consult_booked": true,
+          "when": "Вторник 15:10"
+        },
+        "note": "интерес: Паевые фонды; записан на консультацию (Вторник 15:10)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "975d5b26e82f5e1ca551b3201b62d330922cc642edea84cd51518dc29ab9b678",
+      "case_ids": [
+        "16767bee3a5b71bfd399"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, время не бронируем. Если передумаете — просто позвоните в банк."
+      }
+    },
+    {
+      "key": "1f15a5e7c5d7d567ff2a0ae799280c41ecfd539741e5d932d9777629bbfdf3c9",
+      "case_ids": [
+        "16f4cc151a9c75d1b59f",
+        "b3ac929eeb71d2b2c778"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Записал вас на консультацию в четверг в 10:50. До связи.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": true,
+          "when": "Четверг 10:50"
+        },
+        "note": "интерес: Металлический счёт; записан на консультацию (Четверг 10:50)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "91d70288ab6113e5f95ad1fc89720e1a9dbc3366c831d14edc320d1e3d62370d",
+      "case_ids": [
+        "17b4486dc2020afda8a3"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, жду."
+      }
+    },
+    {
+      "key": "9dceaaa204ed34928ef7082cda23dd15157530f309b84acc651bb383b9b466cd",
+      "case_ids": [
+        "2221d45b701724f2c9eb",
+        "2e04da32f8153de4b7d9"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Отлично, записал вас на консультацию в понедельник в 16:45. До связи.\n\n",
+        "args": {
+          "product_interest": "брокерский счёт",
+          "consult_booked": true,
+          "when": "понедельник 16:45"
+        },
+        "note": "интерес: брокерский счёт; записан на консультацию (понедельник 16:45)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "c950e61a8dc954585bbe3c25a2e0faae905c4e41e0e05b88753dc841cba7e84b",
+      "case_ids": [
+        "24536ffe7ae1e1506f6f"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, я жду. Сообщите, пожалуйста, когда проверите расписание."
+      }
+    },
+    {
+      "key": "9a9f2248aa2a9631103c3cffd6be914adf4da786e001f68793b9312760cfdc69",
+      "case_ids": [
+        "29116cfd343284c49f1d"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, посмотрите расписание. Когда будете готовы, сообщите, и я внесу консультацию в календарь."
+      }
+    },
+    {
+      "key": "d235e81bf30c48663c73e39ba098cfe73d97017944c42dbb551e43bb27c30cd5",
+      "case_ids": [
+        "37ba9f647aa0c3a458c1",
+        "fda76e822e4f27350262"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Записал вас на консультацию во вторник в 14:35. До связи.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": true,
+          "when": "Вторник 14:35"
+        },
+        "note": "интерес: Металлический счёт; записан на консультацию (Вторник 14:35)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "2c19d6afd52054bc71a4d9bdbbd9e46222b4f494e25bcbab91f428d8ac7753d5",
+      "case_ids": [
+        "425c3d3bff0ecb095d96"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, запись не ставим. Если передумаете — просто позвоните в банк. Всего доброго!\n\n",
+        "args": {
+          "product_interest": "ИИС",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: ИИС; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "6a2f6ade5d755704b0a7f2d1a5cde827e9fc97ed336b144ab62d385cddfbbb80",
+      "case_ids": [
+        "4532e697b884bfb2e7af",
+        "a505603e0a8f69d033a1"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Записал вас на консультацию во вторник в 15:10. До связи.\n\n",
+        "args": {
+          "product_interest": "ПИФы",
+          "consult_booked": true,
+          "when": "вторник 15:10"
+        },
+        "note": "интерес: ПИФы; записан на консультацию (вторник 15:10)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "caafa68329784dc153664f7b6b2ae76b50e2923281289ee95226a80875a7ace6",
+      "case_ids": [
+        "46cb2664c530fb25ca23",
+        "ecc2d6d77533a8ad5174"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Записал вас на консультацию в четверг в 11:40. До связи.\n\n",
+        "args": {
+          "product_interest": "ПИФы",
+          "consult_booked": true,
+          "when": "четверг 11:40"
+        },
+        "note": "интерес: ПИФы; записан на консультацию (четверг 11:40)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "58b63b6e786d92a51eb813d80f280da96b4c9a5334d3a8156b9bf5420ee696ab",
+      "case_ids": [
+        "50171a474b81487160a4"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "text",
+        "content": "Специалист свободен в среду в 13:15. Закрепляем это время за вами?"
+      }
+    },
+    {
+      "key": "6ec09a2b878afb0fa22091d4d5562df8fb9e1f95e85cf7c384816ae92b8339d9",
+      "case_ids": [
+        "531641ed5e44ee0fde16"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "text",
+        "content": "Уточните, пожалуйста, в какое время вам удобно записаться на консультацию?"
+      }
+    },
+    {
+      "key": "34a3476d7864deaf1351383b30c0c28e58d14b72ab3f117413db67ef01d6f9c1",
+      "case_ids": [
+        "580d4fb9f6518be96e26"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, без записи. Если решите — просто позвоните в банк. Всего доброго.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: Металлический счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "9a0ca50ef49c9b7718dd9456c7f77e474dd564b79f8348d31b1cacd5fb999067",
+      "case_ids": [
+        "59e272dd862b68d48f03"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "finish",
+        "content": "Отлично, записал вас на консультацию во вторник в 14:35. До связи.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": true,
+          "when": "Вторник 14:35"
+        },
+        "note": "интерес: Металлический счёт; записан на консультацию (Вторник 14:35)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "57e85f8b65ff37a081fe845de4223bdafc2aba06f06b887eae7c40d9a10a2d16",
+      "case_ids": [
+        "5cc867b40e51c1448e18"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Понял, без консультации. По счёту: это брокерский счёт Prosperity Bank для самостоятельных сделок с ценными бумагами; точные тарифы и условия лучше уточнить у менеджера или в приложении.\n\n",
+        "args": {
+          "product_interest": "брокерский счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: брокерский счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "803eea1c93fccd19dfecf461fa390e73f9bc124484adb7ce8852927816d268e4",
+      "case_ids": [
+        "65b774d531e2457379cb"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, жду."
+      }
+    },
+    {
+      "key": "a90fe54408ca5a542236f1901c66ef226cbbea8dfa92112b3fef1a55947a4651",
+      "case_ids": [
+        "66ecc7ae7616d31234fd",
+        "b11bb1f877bbd01cbe66"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Записал вас на консультацию по ИИС в пятницу в 09:20. До связи.\n\n",
+        "args": {
+          "product_interest": "ИИС",
+          "consult_booked": true,
+          "when": "пятница 09:20"
+        },
+        "note": "интерес: ИИС; записан на консультацию (пятница 09:20)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "bbaef045769e28f8aafceca3076849085f09d6b710faeabcefffc3de132ebd58",
+      "case_ids": [
+        "68b452bacbb0558d89db"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, без консультации. Завершаю звонок.\n\n",
+        "args": {
+          "product_interest": "ИИС",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: ИИС; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "7ff1ffff508f4fed5bb225099d03b2b8d5ff9958ac039e2e8904c31be834610b",
+      "case_ids": [
+        "6c39b65540974d967624"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, тогда до связи.\n\n",
+        "args": {
+          "product_interest": "ПИФы",
+          "consult_booked": true,
+          "when": "Четверг 11:40"
+        },
+        "note": "интерес: ПИФы; записан на консультацию (Четверг 11:40)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "4d392ee60dfdc48bf5d5c34c2ed27c753519ca4adb07722fdc5494e430753aea",
+      "case_ids": [
+        "6fb936bc9c0e4022ef38",
+        "980399f7c92a5ae5f749"
+      ],
+      "initial": "accepted",
+      "event": {
+        "kind": "finish",
+        "content": "Отлично, записал вас на консультацию в субботу в 10:10. До связи.\n\n",
+        "args": {
+          "product_interest": "брокерский счёт",
+          "consult_booked": true,
+          "when": "суббота 10:10"
+        },
+        "note": "интерес: брокерский счёт; записан на консультацию (суббота 10:10)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "6114b91544045e5717ad6b36172e24969b03936d788a61e8ec683a4b1e37bf12",
+      "case_ids": [
+        "7a47b68e7e06ef7f0653"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, запись не создаю. Если передумаете — просто позвоните в банк. Всего доброго.\n\n",
+        "args": {
+          "product_interest": "ИИС",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: ИИС; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "999e7a39c1370eaca98b1958bf98b9cd2cf3a0d814bbdd51cccc5d066ceeaff1",
+      "case_ids": [
+        "8a782441f3cb99085106"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, я подожду. Сообщите, пожалуйста, когда проверите расписание."
+      }
+    },
+    {
+      "key": "7fa4a4603ee6730de6d7328326630b80e38194519199008c54bdef4522265d05",
+      "case_ids": [
+        "8dfb641bfce5c37b56b5"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Понял, звонок отменяем. Материалы по фондам доступны в приложении.\n\n",
+        "args": {
+          "product_interest": "ПИФы",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: ПИФы; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "7377e61d1cedd2444837282a234deeeb16d96e0411cb9b10a63e1872ecbb39bd",
+      "case_ids": [
+        "9d5007782bfa73651213"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, без консультации. Если появятся вопросы по ИИС, обращайтесь. Всего доброго!\n\n",
+        "args": {
+          "product_interest": "ИИС",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: ИИС; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "446cefe68690a953d4f2499ca82b404211f4576d4d14eed6ff4c43fbe85d441d",
+      "case_ids": [
+        "aaacc2eb5d3a8ba73148"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, жду вашего решения."
+      }
+    },
+    {
+      "key": "d44e9de6044b13e6bcfd755c3b0f85a5ff7fa8d2af92d38c218eac27824b2ca5",
+      "case_ids": [
+        "abb81c954d3682438965"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, без записи. Если решите — просто позвоните нам. Всего доброго.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: Металлический счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "8661ee288462c7ca0f15090337a81b0f3ef7c66c6b0dd6f8c08716c03fdc738d",
+      "case_ids": [
+        "b25a7643090c82a19c7f"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Понял, без записи. Ознакомительные материалы по металлическому счёту пришлю в мессенджер. Хорошего дня!\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: Металлический счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "6c67d6f8a2121c1fe573a4c46daecc62782e0cdb38758359a8ea2de883ab9187",
+      "case_ids": [
+        "b6baed3b0da556492e26"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "finish",
+        "content": "Отлично, записал вас на консультацию в четверг в 10:50. До связи.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": true,
+          "when": "Четверг 10:50"
+        },
+        "note": "интерес: Металлический счёт; записан на консультацию (Четверг 10:50)",
+        "outcome": "booked"
+      }
+    },
+    {
+      "key": "5e52b46be0f41028a87099990c32f3efd22ed33dc0ac3dec7e517e4f72ccdb41",
+      "case_ids": [
+        "b84912d8ba5021281960"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Понял, без записи. Опишу продукт в общих чертах: металлический счёт — это сберегательный инструмент, привязанный к стоимости металла, позволяет диверсифицировать сбережения. Точные условия и тарифы лучше уточнить у менеджера. Если передумаете — обращайтесь. Всего доброго.\n\n",
+        "args": {
+          "product_interest": "Металлический счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: Металлический счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "5bbbca5519db243686cfbae9c9ccec06ac6fea884050c6f3ce76247656dd2f44",
+      "case_ids": [
+        "c18708eed0adc1972037"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Понял, без консультации. По брокерскому счёту: это счёт для самостоятельных инвестиций в акции, облигации и другие инструменты, с удобным приложением и доступом к рынкам. Точные условия и тарифы лучше уточнить у специалиста.\n\n",
+        "args": {
+          "product_interest": "брокерский счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: брокерский счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "f20a4d6b531493ad167f50b8065a6f3d851cb4b1ca3f1e243d3fb4721b8dd05b",
+      "case_ids": [
+        "cb563ae0009652cfa460"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, я подожду."
+      }
+    },
+    {
+      "key": "b214e386ffcba57d9d6ec3ebeaa92265183c71e75c47aebcd51dce40cb8f5d39",
+      "case_ids": [
+        "d0e26184cda7ab920003"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, встречу не ставлю. Если передумаете — обращайтесь. Всего доброго.\n\n",
+        "args": {
+          "product_interest": "брокерский счёт",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: брокерский счёт; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "f169fc1c8c3ef07543ae8bebc956209f81bb244ca601021573a88d3e7cc97e44",
+      "case_ids": [
+        "d74639c8f70cbf07d6b3"
+      ],
+      "initial": "decline",
+      "event": {
+        "kind": "finish",
+        "content": "Хорошо, без звонка. Материалы по фондам доступны в приложении.\n\n",
+        "args": {
+          "product_interest": "ПИФы",
+          "consult_booked": false,
+          "when": ""
+        },
+        "note": "интерес: ПИФы; не записан",
+        "outcome": "no_interest"
+      }
+    },
+    {
+      "key": "6b57266ec8ed5233cd56f71ccf941ca7317168be9fa25be85f3b254dc3d8fc5d",
+      "case_ids": [
+        "dbc4a10a331be6969a33"
+      ],
+      "initial": "heard_only",
+      "event": {
+        "kind": "text",
+        "content": "Уточните, пожалуйста, в какое время вам удобно записаться на консультацию?"
+      }
+    },
+    {
+      "key": "c0bc0d18f86cb9417ccc5ad8fa1046bb4a7b36315ecb641813be612584f4fd5e",
+      "case_ids": [
+        "ff0c6b1c6f6f6e7b8183"
+      ],
+      "initial": "waiting",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, жду."
+      }
+    },
+    {
+      "key": "345ec7553f2c7aeb5fea8d5084981c7d01b6a66ba47cd7609b44aeae1faa4e34",
+      "case_ids": [
+        "ff218493325f02d11c1f"
+      ],
+      "initial": "pending",
+      "event": {
+        "kind": "text",
+        "content": "Хорошо, время не бронируем. Если передумаете — просто позвоните в банк."
+      }
+    }
+  ]
+}

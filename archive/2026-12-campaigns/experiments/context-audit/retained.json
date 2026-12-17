@@ -1,0 +1,1159 @@
+{
+  "selected": 96,
+  "test_targets": 96,
+  "held": 82,
+  "pairs": [
+    {
+      "correction": "21_00030/8",
+      "id": "32_00071/10",
+      "dialogue": "32_00071",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "27_00117/20",
+      "id": "12_00055/6",
+      "dialogue": "12_00055",
+      "service": "Buses_3",
+      "slot": "additional_luggage",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "25_00079/22",
+      "id": "23_00102/26",
+      "dialogue": "23_00102",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00091/20",
+      "id": "30_00069/16",
+      "dialogue": "30_00069",
+      "service": "RentalCars_3",
+      "slot": "start_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "6_00090/14",
+      "id": "30_00125/16",
+      "dialogue": "30_00125",
+      "service": "Services_1",
+      "slot": "appointment_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00039/22",
+      "id": "23_00040/22",
+      "dialogue": "23_00040",
+      "service": "Trains_1",
+      "slot": "class",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "27_00038/14",
+      "id": "23_00037/22",
+      "dialogue": "23_00037",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "21_00047/16",
+      "id": "23_00001/18",
+      "dialogue": "23_00001",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "1_00127/8",
+      "id": "21_00008/12",
+      "dialogue": "21_00008",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00115/18",
+      "id": "32_00098/18",
+      "dialogue": "32_00098",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00045/14",
+      "id": "31_00104/28",
+      "dialogue": "31_00104",
+      "service": "Restaurants_2",
+      "slot": "date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "5_00059/8",
+      "id": "17_00002/24",
+      "dialogue": "17_00002",
+      "service": "Alarm_1",
+      "slot": "new_alarm_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "24_00066/10",
+      "id": "25_00004/16",
+      "dialogue": "25_00004",
+      "service": "Restaurants_2",
+      "slot": "date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00098/30",
+      "id": "25_00121/32",
+      "dialogue": "25_00121",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "8_00055/4",
+      "id": "24_00105/6",
+      "dialogue": "24_00105",
+      "service": "Payment_1",
+      "slot": "private_visibility",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "10_00056/8",
+      "id": "10_00066/10",
+      "dialogue": "10_00066",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "12_00034/6",
+      "id": "12_00084/14",
+      "dialogue": "12_00084",
+      "service": "Buses_3",
+      "slot": "from_city",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "19_00103/20",
+      "id": "28_00073/16",
+      "dialogue": "28_00073",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "23_00033/16",
+      "id": "27_00040/10",
+      "dialogue": "27_00040",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00086/24",
+      "id": "16_00111/12",
+      "dialogue": "16_00111",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "34_00049/10",
+      "id": "34_00029/10",
+      "dialogue": "34_00029",
+      "service": "Hotels_4",
+      "slot": "check_in_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "2_00005/6",
+      "id": "14_00047/10",
+      "dialogue": "14_00047",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00082/10",
+      "id": "15_00028/12",
+      "dialogue": "15_00028",
+      "service": "Homes_2",
+      "slot": "visit_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "1_00030/8",
+      "id": "31_00095/28",
+      "dialogue": "31_00095",
+      "service": "Restaurants_2",
+      "slot": "number_of_seats",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "22_00105/12",
+      "id": "15_00061/16",
+      "dialogue": "15_00061",
+      "service": "Services_4",
+      "slot": "appointment_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "5_00060/2",
+      "id": "16_00124/18",
+      "dialogue": "16_00124",
+      "service": "Alarm_1",
+      "slot": "new_alarm_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "30_00012/16",
+      "id": "12_00024/10",
+      "dialogue": "12_00024",
+      "service": "Buses_3",
+      "slot": "additional_luggage",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "32_00094/16",
+      "id": "23_00096/26",
+      "dialogue": "23_00096",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00090/14",
+      "id": "28_00118/20",
+      "dialogue": "28_00118",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "23_00117/26",
+      "id": "29_00000/26",
+      "dialogue": "29_00000",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "14_00053/8",
+      "id": "32_00051/16",
+      "dialogue": "32_00051",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "31_00010/22",
+      "id": "30_00121/20",
+      "dialogue": "30_00121",
+      "service": "Services_1",
+      "slot": "appointment_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "21_00048/12",
+      "id": "21_00020/12",
+      "dialogue": "21_00020",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "33_00064/10",
+      "id": "12_00101/12",
+      "dialogue": "12_00101",
+      "service": "Events_3",
+      "slot": "number_of_tickets",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "33_00055/10",
+      "id": "13_00040/8",
+      "dialogue": "13_00040",
+      "service": "Events_3",
+      "slot": "number_of_tickets",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "15_00031/14",
+      "id": "15_00049/12",
+      "dialogue": "15_00049",
+      "service": "Homes_2",
+      "slot": "visit_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "11_00028/10",
+      "id": "20_00089/10",
+      "dialogue": "20_00089",
+      "service": "Hotels_2",
+      "slot": "check_in_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00049/22",
+      "id": "24_00039/22",
+      "dialogue": "24_00039",
+      "service": "Trains_1",
+      "slot": "number_of_adults",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00021/18",
+      "id": "27_00033/20",
+      "dialogue": "27_00033",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00023/10",
+      "id": "25_00053/12",
+      "dialogue": "25_00053",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "3_00107/12",
+      "id": "20_00074/24",
+      "dialogue": "20_00074",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "23_00095/16",
+      "id": "23_00114/14",
+      "dialogue": "23_00114",
+      "service": "Trains_1",
+      "slot": "class",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "1_00099/12",
+      "id": "1_00107/16",
+      "dialogue": "1_00107",
+      "service": "Hotels_4",
+      "slot": "check_in_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "7_00048/12",
+      "id": "8_00029/6",
+      "dialogue": "8_00029",
+      "service": "Homes_2",
+      "slot": "visit_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "22_00091/36",
+      "id": "31_00060/26",
+      "dialogue": "31_00060",
+      "service": "Restaurants_2",
+      "slot": "number_of_seats",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00037/10",
+      "id": "32_00060/16",
+      "dialogue": "32_00060",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00112/24",
+      "id": "20_00067/14",
+      "dialogue": "20_00067",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "21_00067/14",
+      "id": "32_00074/8",
+      "dialogue": "32_00074",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00098/32",
+      "id": "28_00085/24",
+      "dialogue": "28_00085",
+      "service": "Messaging_1",
+      "slot": "location",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "22_00010/30",
+      "id": "19_00106/12",
+      "dialogue": "19_00106",
+      "service": "Events_3",
+      "slot": "number_of_tickets",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "14_00124/10",
+      "id": "32_00048/8",
+      "dialogue": "32_00048",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00091/18",
+      "id": "30_00108/8",
+      "dialogue": "30_00108",
+      "service": "Homes_2",
+      "slot": "visit_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "10_00017/4",
+      "id": "27_00058/24",
+      "dialogue": "27_00058",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "3_00055/4",
+      "id": "19_00006/24",
+      "dialogue": "19_00006",
+      "service": "RideSharing_2",
+      "slot": "destination",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00002/14",
+      "id": "28_00008/14",
+      "dialogue": "28_00008",
+      "service": "Restaurants_2",
+      "slot": "number_of_seats",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00096/16",
+      "id": "19_00095/26",
+      "dialogue": "19_00095",
+      "service": "RentalCars_3",
+      "slot": "pickup_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00025/12",
+      "id": "21_00052/8",
+      "dialogue": "21_00052",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00098/22",
+      "id": "12_00047/20",
+      "dialogue": "12_00047",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "28_00034/16",
+      "id": "24_00053/10",
+      "dialogue": "24_00053",
+      "service": "Restaurants_2",
+      "slot": "time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00064/6",
+      "id": "25_00020/18",
+      "dialogue": "25_00020",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "6_00104/6",
+      "id": "33_00044/8",
+      "dialogue": "33_00044",
+      "service": "Services_1",
+      "slot": "appointment_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00111/22",
+      "id": "33_00004/20",
+      "dialogue": "33_00004",
+      "service": "RideSharing_2",
+      "slot": "number_of_seats",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "13_00120/6",
+      "id": "22_00126/20",
+      "dialogue": "22_00126",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "20_00064/26",
+      "id": "19_00070/28",
+      "dialogue": "19_00070",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "23_00032/14",
+      "id": "21_00017/12",
+      "dialogue": "21_00017",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "12_00023/20",
+      "id": "29_00002/24",
+      "dialogue": "29_00002",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "31_00064/14",
+      "id": "31_00088/12",
+      "dialogue": "31_00088",
+      "service": "Services_1",
+      "slot": "appointment_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00095/14",
+      "id": "20_00000/28",
+      "dialogue": "20_00000",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "6_00083/10",
+      "id": "16_00000/26",
+      "dialogue": "16_00000",
+      "service": "Services_1",
+      "slot": "appointment_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00060/10",
+      "id": "21_00064/14",
+      "dialogue": "21_00064",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "8_00111/10",
+      "id": "9_00014/20",
+      "dialogue": "9_00014",
+      "service": "Trains_1",
+      "slot": "number_of_adults",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "18_00042/12",
+      "id": "18_00059/8",
+      "dialogue": "18_00059",
+      "service": "Services_4",
+      "slot": "appointment_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "10_00020/2",
+      "id": "10_00079/6",
+      "dialogue": "10_00079",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "18_00040/12",
+      "id": "32_00013/8",
+      "dialogue": "32_00013",
+      "service": "Services_4",
+      "slot": "appointment_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00122/28",
+      "id": "23_00126/22",
+      "dialogue": "23_00126",
+      "service": "Messaging_1",
+      "slot": "contact_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00038/16",
+      "id": "15_00000/8",
+      "dialogue": "15_00000",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00066/14",
+      "id": "25_00044/10",
+      "dialogue": "25_00044",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "5_00057/4",
+      "id": "17_00010/24",
+      "dialogue": "17_00010",
+      "service": "Alarm_1",
+      "slot": "new_alarm_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "31_00039/18",
+      "id": "33_00017/18",
+      "dialogue": "33_00017",
+      "service": "Services_1",
+      "slot": "appointment_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "28_00081/14",
+      "id": "30_00072/12",
+      "dialogue": "30_00072",
+      "service": "RentalCars_3",
+      "slot": "add_insurance",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "23_00034/28",
+      "id": "10_00024/4",
+      "dialogue": "10_00024",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "32_00102/26",
+      "id": "21_00088/10",
+      "dialogue": "21_00088",
+      "service": "RideSharing_2",
+      "slot": "number_of_seats",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "27_00047/12",
+      "id": "10_00010/6",
+      "dialogue": "10_00010",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "33_00060/4",
+      "id": "13_00046/22",
+      "dialogue": "13_00046",
+      "service": "Events_3",
+      "slot": "number_of_tickets",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "23_00012/12",
+      "id": "25_00034/12",
+      "dialogue": "25_00034",
+      "service": "Music_3",
+      "slot": "device",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "10_00036/4",
+      "id": "10_00022/4",
+      "dialogue": "10_00022",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "10_00059/4",
+      "id": "14_00038/6",
+      "dialogue": "14_00038",
+      "service": "Media_3",
+      "slot": "subtitle_language",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "25_00097/26",
+      "id": "28_00088/30",
+      "dialogue": "28_00088",
+      "service": "Messaging_1",
+      "slot": "location",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "29_00103/14",
+      "id": "2_00077/6",
+      "dialogue": "2_00077",
+      "service": "Events_3",
+      "slot": "number_of_tickets",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "17_00017/16",
+      "id": "16_00119/24",
+      "dialogue": "16_00119",
+      "service": "Alarm_1",
+      "slot": "new_alarm_time",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "16_00096/24",
+      "id": "16_00101/24",
+      "dialogue": "16_00101",
+      "service": "Alarm_1",
+      "slot": "new_alarm_name",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "8_00057/2",
+      "id": "13_00008/6",
+      "dialogue": "13_00008",
+      "service": "Payment_1",
+      "slot": "private_visibility",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "16_00086/6",
+      "id": "5_00020/10",
+      "dialogue": "5_00020",
+      "service": "Buses_3",
+      "slot": "departure_date",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "9_00019/10",
+      "id": "24_00013/14",
+      "dialogue": "24_00013",
+      "service": "Trains_1",
+      "slot": "class",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    },
+    {
+      "correction": "4_00116/14",
+      "id": "27_00082/10",
+      "dialogue": "27_00082",
+      "service": "Buses_3",
+      "slot": "additional_luggage",
+      "features": [
+        0,
+        0
+      ],
+      "allow": true
+    },
+    {
+      "correction": "10_00045/4",
+      "id": "23_00002/18",
+      "dialogue": "23_00002",
+      "service": "Media_3",
+      "slot": "title",
+      "features": [
+        0,
+        1
+      ],
+      "allow": false
+    }
+  ]
+}

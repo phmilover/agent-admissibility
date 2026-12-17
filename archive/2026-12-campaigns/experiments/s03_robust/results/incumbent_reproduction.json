@@ -1,0 +1,8 @@
+{
+  "e03_dev_threshold_ref": 0.647170228076563,
+  "e03_dev_threshold_repro": 0.6471702280765652,
+  "e03_dev_threshold_abs_diff": 2.220446049250313e-15,
+  "e03_dev_max_score_abs_diff": 5.329070518200751e-15,
+  "e03b_test_threshold_ref": -0.049766346965211705,
+  "reproduction_verified": true
+}

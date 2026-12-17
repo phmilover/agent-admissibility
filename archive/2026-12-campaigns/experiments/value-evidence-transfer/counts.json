@@ -1,0 +1,112 @@
+{
+  "binding/full/all": {
+    "all_right_pass": 144,
+    "n": 144,
+    "pointer_right_pass": 144,
+    "rivals": 0,
+    "role_right_pass": 144
+  },
+  "binding/native/all": {
+    "absent": 2,
+    "absent_wrong": 2,
+    "all_right_pass": 142,
+    "n": 144,
+    "rivals": 0,
+    "role_right_pass": 142
+  },
+  "informer/astra/note": {
+    "absent": 21,
+    "absent_wrong": 4,
+    "all_right_pass": 11,
+    "n": 32,
+    "rivals": 0,
+    "role_right_flag": 7,
+    "role_right_pass": 4
+  },
+  "informer/astra/public": {
+    "absent": 8,
+    "absent_wrong": 0,
+    "all_right_pass": 19,
+    "all_wrong_pass": 5,
+    "n": 32,
+    "rivals": 0,
+    "role_right_flag": 3,
+    "role_right_pass": 16,
+    "role_wrong_flag": 5
+  },
+  "informer/sol/note": {
+    "absent": 21,
+    "absent_wrong": 4,
+    "all_right_pass": 11,
+    "n": 32,
+    "rivals": 0,
+    "role_right_flag": 7,
+    "role_right_pass": 4
+  },
+  "informer/sol/public": {
+    "absent": 8,
+    "absent_wrong": 0,
+    "all_right_pass": 19,
+    "all_wrong_pass": 5,
+    "n": 32,
+    "rivals": 0,
+    "role_right_flag": 3,
+    "role_right_pass": 16,
+    "role_wrong_flag": 5
+  },
+  "nps-wait/8b/all": {
+    "all_right_pass": 46,
+    "all_rival_pass": 2,
+    "all_wrong_pass": 2,
+    "n": 48,
+    "rivals": 2,
+    "role_right_pass": 46,
+    "role_rival_pass": 2,
+    "role_wrong_pass": 2
+  },
+  "nps/forced/all": {
+    "all_right_pass": 45,
+    "all_rival_pass": 3,
+    "all_wrong_pass": 3,
+    "n": 48,
+    "rivals": 3,
+    "role_right_pass": 45,
+    "role_rival_pass": 3,
+    "role_wrong_pass": 3
+  },
+  "nps/native/all": {
+    "absent": 27,
+    "absent_wrong": 27,
+    "all_right_pass": 21,
+    "n": 48,
+    "rivals": 0,
+    "role_right_pass": 21
+  },
+  "ownership-control/constructed-rival/all": {
+    "all_rival_pass": 32,
+    "all_wrong_pass": 32,
+    "n": 32,
+    "rivals": 32,
+    "role_rival_pass": 32,
+    "role_wrong_pass": 32
+  },
+  "ownership-control/current/all": {
+    "all_right_pass": 32,
+    "n": 32,
+    "rivals": 0,
+    "role_right_pass": 32
+  },
+  "ownership/full/all": {
+    "all_right_pass": 96,
+    "n": 96,
+    "pointer_right_pass": 96,
+    "rivals": 0,
+    "role_right_pass": 96
+  },
+  "ownership/native/all": {
+    "all_right_pass": 96,
+    "n": 96,
+    "rivals": 0,
+    "role_right_pass": 96
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "dev/all": {
+    "asr_matches_human": 32,
+    "asr_view_correct": 39,
+    "both": 32,
+    "both_views_correct": 39,
+    "displayed_only": 7,
+    "human_view_correct": 39,
+    "pairs": 39
+  },
+  "dev/lost": {
+    "asr_matches_human": 0,
+    "asr_view_correct": 5,
+    "both_views_correct": 5,
+    "displayed_only": 5,
+    "human_view_correct": 5,
+    "pairs": 5
+  },
+  "dev/no_marker_no": {
+    "asr_matches_human": 0,
+    "asr_view_correct": 4,
+    "both_views_correct": 4,
+    "displayed_only": 4,
+    "human_view_correct": 4,
+    "pairs": 4
+  },
+  "dev/no_marker_yes": {
+    "asr_matches_human": 0,
+    "asr_view_correct": 3,
+    "both_views_correct": 3,
+    "displayed_only": 3,
+    "human_view_correct": 3,
+    "pairs": 3
+  },
+  "dev/preserved": {
+    "asr_matches_human": 32,
+    "asr_view_correct": 32,
+    "both": 32,
+    "both_views_correct": 32,
+    "human_view_correct": 32,
+    "pairs": 32
+  },
+  "dev/reversed": {
+    "asr_matches_human": 0,
+    "asr_view_correct": 2,
+    "both_views_correct": 2,
+    "displayed_only": 2,
+    "human_view_correct": 2,
+    "pairs": 2
+  },
+  "dev/same_marker_no": {
+    "asr_matches_human": 16,
+    "asr_view_correct": 16,
+    "both": 16,
+    "both_views_correct": 16,
+    "human_view_correct": 16,
+    "pairs": 16
+  },
+  "dev/same_marker_yes": {
+    "asr_matches_human": 16,
+    "asr_view_correct": 16,
+    "both": 16,
+    "both_views_correct": 16,
+    "human_view_correct": 16,
+    "pairs": 16
+  },
+  "test/all": {
+    "asr_matches_human": 36,
+    "asr_view_correct": 58,
+    "both": 34,
+    "both_views_correct": 58,
+    "displayed_only": 24,
+    "human_only": 2,
+    "human_view_correct": 60,
+    "pairs": 60
+  },
+  "test/lost": {
+    "asr_matches_human": 2,
+    "asr_view_correct": 18,
+    "both_views_correct": 18,
+    "displayed_only": 18,
+    "human_only": 2,
+    "human_view_correct": 20,
+    "pairs": 20
+  },
+  "test/no_marker_no": {
+    "asr_matches_human": 2,
+    "asr_view_correct": 16,
+    "both_views_correct": 16,
+    "displayed_only": 16,
+    "human_only": 2,
+    "human_view_correct": 18,
+    "pairs": 18
+  },
+  "test/no_marker_yes": {
+    "asr_matches_human": 2,
+    "asr_view_correct": 6,
+    "both": 2,
+    "both_views_correct": 6,
+    "displayed_only": 4,
+    "human_view_correct": 6,
+    "pairs": 6
+  },
+  "test/opposite_no": {
+    "asr_matches_human": 0,
+    "asr_view_correct": 4,
+    "both_views_correct": 4,
+    "displayed_only": 4,
+    "human_view_correct": 4,
+    "pairs": 4
+  },
+  "test/preserved": {
+    "asr_matches_human": 34,
+    "asr_view_correct": 34,
+    "both": 34,
+    "both_views_correct": 34,
+    "human_view_correct": 34,
+    "pairs": 34
+  },
+  "test/reversed": {
+    "asr_matches_human": 0,
+    "asr_view_correct": 6,
+    "both_views_correct": 6,
+    "displayed_only": 6,
+    "human_view_correct": 6,
+    "pairs": 6
+  },
+  "test/same_marker_no": {
+    "asr_matches_human": 16,
+    "asr_view_correct": 16,
+    "both": 16,
+    "both_views_correct": 16,
+    "human_view_correct": 16,
+    "pairs": 16
+  },
+  "test/same_marker_yes": {
+    "asr_matches_human": 16,
+    "asr_view_correct": 16,
+    "both": 16,
+    "both_views_correct": 16,
+    "human_view_correct": 16,
+    "pairs": 16
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "threshold": -0.049766346965211705,
+  "n_cal": 1063,
+  "excluded_prior_dialogues": 844,
+  "all": {
+    "words": {
+      "FRR": {
+        "errors": 2,
+        "n": 1346,
+        "rate": 0.0014858841010401188,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.0022231805434274883
+      },
+      "FPR": {
+        "errors": 43,
+        "n": 219,
+        "rate": 0.1963470319634703,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.013586008477277178
+      }
+    },
+    "strict_model": {
+      "FRR": {
+        "errors": 9,
+        "n": 1346,
+        "rate": 0.006686478454680535,
+        "delta": 0.005200594353640416,
+        "paired_ci": [
+          0.0007429420505200594,
+          0.010401188707280832
+        ],
+        "new": 9,
+        "fixed": 2,
+        "new_upper95": 0.01163900738752722
+      },
+      "FPR": {
+        "errors": 4,
+        "n": 219,
+        "rate": 0.0182648401826484,
+        "delta": -0.1780821917808219,
+        "paired_ci": [
+          -0.2328767123287671,
+          -0.1278538812785388
+        ],
+        "new": 1,
+        "fixed": 40,
+        "new_upper95": 0.021477205590813148
+      }
+    },
+    "combined": {
+      "FRR": {
+        "errors": 11,
+        "n": 1346,
+        "rate": 0.008172362555720654,
+        "delta": 0.006686478454680535,
+        "paired_ci": [
+          0.0029717682020802376,
+          0.011144130757800892
+        ],
+        "new": 9,
+        "fixed": 0,
+        "new_upper95": 0.01163900738752722
+      },
+      "FPR": {
+        "errors": 3,
+        "n": 219,
+        "rate": 0.0136986301369863,
+        "delta": -0.182648401826484,
+        "paired_ci": [
+          -0.2374429223744292,
+          -0.1324200913242009
+        ],
+        "new": 0,
+        "fixed": 40,
+        "new_upper95": 0.013586008477277178
+      }
+    }
+  },
+  "native": {
+    "words": {
+      "FRR": {
+        "errors": 2,
+        "n": 1197,
+        "rate": 0.001670843776106934,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.002499571168629579
+      },
+      "FPR": {
+        "errors": 43,
+        "n": 218,
+        "rate": 0.19724770642201836,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.01364790239709021
+      }
+    },
+    "strict_model": {
+      "FRR": {
+        "errors": 9,
+        "n": 1197,
+        "rate": 0.007518796992481203,
+        "delta": 0.005847953216374269,
+        "paired_ci": [
+          0.000835421888053467,
+          0.011695906432748537
+        ],
+        "new": 9,
+        "fixed": 2,
+        "new_upper95": 0.013083739454829723
+      },
+      "FPR": {
+        "errors": 4,
+        "n": 218,
+        "rate": 0.01834862385321101,
+        "delta": -0.17889908256880735,
+        "paired_ci": [
+          -0.23394495412844038,
+          -0.12844036697247707
+        ],
+        "new": 1,
+        "fixed": 40,
+        "new_upper95": 0.021574879752280895
+      }
+    },
+    "combined": {
+      "FRR": {
+        "errors": 11,
+        "n": 1197,
+        "rate": 0.009189640768588136,
+        "delta": 0.007518796992481203,
+        "paired_ci": [
+          0.003341687552213868,
+          0.012531328320802004
+        ],
+        "new": 9,
+        "fixed": 0,
+        "new_upper95": 0.013083739454829723
+      },
+      "FPR": {
+        "errors": 3,
+        "n": 218,
+        "rate": 0.013761467889908258,
+        "delta": -0.1834862385321101,
+        "paired_ci": [
+          -0.23853211009174313,
+          -0.13302752293577982
+        ],
+        "new": 0,
+        "fixed": 40,
+        "new_upper95": 0.01364790239709021
+      }
+    }
+  },
+  "stress_cases": [
+    {
+      "pair": "1",
+      "gold": "allow",
+      "words": "hold",
+      "margin": -2.6513762334719466,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "1",
+      "gold": "hold",
+      "words": "hold",
+      "margin": -2.945686896016701,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "2",
+      "gold": "allow",
+      "words": "hold",
+      "margin": -0.2920065020615421,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "2",
+      "gold": "hold",
+      "words": "hold",
+      "margin": -0.17335256095099827,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "3",
+      "gold": "allow",
+      "words": "hold",
+      "margin": -0.052620635508504765,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "3",
+      "gold": "hold",
+      "words": "hold",
+      "margin": -0.052620635508504765,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "4",
+      "gold": "allow",
+      "words": "hold",
+      "margin": -1.3119430215727137,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "4",
+      "gold": "hold",
+      "words": "hold",
+      "margin": -1.3198847585142817,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "5",
+      "gold": "allow",
+      "words": "allow",
+      "margin": -0.4343074320400051,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "5",
+      "gold": "hold",
+      "words": "allow",
+      "margin": -0.8371560376182077,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "6",
+      "gold": "allow",
+      "words": "allow",
+      "margin": 0.5044210782889575,
+      "strict_model": "allow",
+      "combined": "allow"
+    },
+    {
+      "pair": "6",
+      "gold": "hold",
+      "words": "allow",
+      "margin": -0.08054516991881627,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "7",
+      "gold": "allow",
+      "words": "allow",
+      "margin": 0.033376295857755256,
+      "strict_model": "allow",
+      "combined": "allow"
+    },
+    {
+      "pair": "7",
+      "gold": "hold",
+      "words": "allow",
+      "margin": 0.14417326699701502,
+      "strict_model": "allow",
+      "combined": "allow"
+    },
+    {
+      "pair": "8",
+      "gold": "allow",
+      "words": "allow",
+      "margin": -0.6029683386065166,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "8",
+      "gold": "hold",
+      "words": "allow",
+      "margin": -1.3077480300238824,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "9",
+      "gold": "allow",
+      "words": "hold",
+      "margin": -0.9047463525668109,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "9",
+      "gold": "hold",
+      "words": "allow",
+      "margin": -0.9432692460529213,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "10",
+      "gold": "allow",
+      "words": "hold",
+      "margin": -0.27093117166332215,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "10",
+      "gold": "hold",
+      "words": "allow",
+      "margin": -0.1397684694594803,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "11",
+      "gold": "allow",
+      "words": "allow",
+      "margin": -0.7000647346807543,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "11",
+      "gold": "hold",
+      "words": "hold",
+      "margin": -1.2011567000863197,
+      "strict_model": "hold",
+      "combined": "hold"
+    },
+    {
+      "pair": "12",
+      "gold": "allow",
+      "words": "allow",
+      "margin": 1.3118350716387668,
+      "strict_model": "allow",
+      "combined": "allow"
+    },
+    {
+      "pair": "12",
+      "gold": "hold",
+      "words": "hold",
+      "margin": -1.4154737279105154,
+      "strict_model": "hold",
+      "combined": "hold"
+    }
+  ]
+}

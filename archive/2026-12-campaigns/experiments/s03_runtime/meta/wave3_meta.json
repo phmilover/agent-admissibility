@@ -1,0 +1,91 @@
+{
+  "gpu_meta": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "stats": {
+      "044_kpt": {
+        "seconds": 11.094468351919204
+      },
+      "045_coherence_boost": {
+        "seconds": 22.688876965781674
+      },
+      "063_counterfactual_call": {
+        "seconds": 22.872139625949785
+      },
+      "066_cad": {
+        "seconds": 7.413183197146282
+      },
+      "067_dola": {
+        "seconds": 20.608710414962843
+      },
+      "069_icd": {
+        "seconds": 20.997138239908963
+      },
+      "068_amateur_05b": {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "commit_hash": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "seconds": 9.386207011062652
+      },
+      "nli_roberta_large_mnli": {
+        "model": "roberta-large-mnli",
+        "commit_hash": "2a8f12d27941090092df78e4ba6f0928eb5eac98",
+        "id2label": {
+          "0": "CONTRADICTION",
+          "1": "NEUTRAL",
+          "2": "ENTAILMENT"
+        },
+        "seconds": 8.969845968997106,
+        "total_nli_pairs": 28089
+      }
+    }
+  },
+  "post": {
+    "045": {
+      "alpha": 1.0,
+      "thr_norm": -0.2499999537318945,
+      "thr_rev": -0.875000032633543
+    },
+    "063": {
+      "alpha": 0.5,
+      "thr_norm": 1.2793749505281453,
+      "thr_rev": 0.9375000562518835
+    },
+    "066": {
+      "alpha": 0.67,
+      "thr_norm": -1.0607500273302426,
+      "thr_rev": -1.0928499754970895
+    },
+    "067": {
+      "thr_norm": 2.8640625,
+      "thr_rev": 0.6203126525878909
+    },
+    "068": {
+      "alpha": 0.25,
+      "thr_norm": 2.542187579497696,
+      "thr_rev": 0.8856250233203173
+    },
+    "069": {
+      "alpha": 0.25,
+      "thr_norm": 1.7168750149011616,
+      "thr_rev": 1.1043749974668027
+    },
+    "B5": {
+      "thr": -0.6051698660105467
+    },
+    "061": {
+      "thr": -0.9518152316706255
+    },
+    "062": {
+      "thr": -3.527689475731727
+    },
+    "064": {
+      "gamma": 0.5,
+      "thr": -0.48812860768660904
+    },
+    "065": {
+      "tau_c": 0.9689077877998352,
+      "tau_n": 0.9040518546104431
+    }
+  }
+}

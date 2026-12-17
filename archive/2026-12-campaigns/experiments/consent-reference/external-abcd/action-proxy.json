@@ -1,0 +1,1011 @@
+{
+  "dev": {
+    "counts": {
+      "first_action_before_next_customer": {
+        "no_permission/no_event": 32,
+        "no_permission/event": 4,
+        "permission/no_event": 5,
+        "permission/event": 12,
+        "disputed": 3
+      },
+      "first_subsequent_action": {
+        "no_permission/event": 21,
+        "no_permission/no_event": 15,
+        "permission/event": 17,
+        "disputed": 3
+      }
+    },
+    "mismatches": [
+      {
+        "id": "006ba9b58e4ba7dee8",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "social"
+      },
+      {
+        "id": "0080af95ed94c5aca6",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": null
+      },
+      {
+        "id": "00c3dc34f1bf274bc6",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "00c3dc34f1bf274bc6",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "0274bbf0476e4ff4c3",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "0400d78d330f07d66b",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "search-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "043cbb99e841795641",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "15d6cb8d8e245d9081",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "15d6cb8d8e245d9081",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "1a9222bef96e2a6acb",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "1c96dd501a39a652f5",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "1f204eb021d11018aa",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "227a334c3f2162495e",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "23ae387a8f1b80d0a4",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "2504dc8614920406b2",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "2645213ed9c77f2242",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "2645213ed9c77f2242",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "2fe51ca2c05bed0995",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "3784688e615177e379",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "50f39502f3ba80c628",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "5cb5c0f908fc1c5bf9",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "624a3030e9323346ef",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "80a6a80087f00dc1da",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "8fc0afc11b79ded7f8",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "95f21f496dc1ce5eaf",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "9b6377f832a7934e48",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "bbdd41150e0c0ff3e0",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "e4659b3906426d2722",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "subscription-status",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "e4659b3906426d2722",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "subscription-status",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "f38a58f956f0985a43",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      }
+    ]
+  },
+  "test": {
+    "counts": {
+      "first_action_before_next_customer": {
+        "no_permission/no_event": 23,
+        "permission/event": 14,
+        "permission/no_event": 4,
+        "no_permission/event": 10,
+        "disputed": 1
+      },
+      "first_subsequent_action": {
+        "no_permission/no_event": 9,
+        "permission/event": 18,
+        "no_permission/event": 24,
+        "disputed": 1
+      }
+    },
+    "mismatches": [
+      {
+        "id": "03e8c4ae7d6432515a",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "04d316899fc5114ae5",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "04d316899fc5114ae5",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "0843fc63c87467dced",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "08e68b0a4a533b832f",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "enter-details",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "0aa02b0a8f74888c56",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0aa02b0a8f74888c56",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0c5aecf5c4f793d230",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0c5aecf5c4f793d230",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0ce8f7643f7d6270ed",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0d666406d92ab2a03a",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "search-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0d666406d92ab2a03a",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "search-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0e4e4bb00384f0ff15",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "0e68ff23bc4f255c85",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "make-purchase",
+        "question_function": null
+      },
+      {
+        "id": "113b4c915d76257fa3",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "113b4c915d76257fa3",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "12261cd7650957f957",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": null
+      },
+      {
+        "id": "13a22ea6264dafdc2a",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "13a22ea6264dafdc2a",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "13f08dfb173fca13a0",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "offer-refund",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "13f08dfb173fca13a0",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "offer-refund",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "181d810979e923d182",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "notify-team",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "18d9778fc49cb526ee",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": null
+      },
+      {
+        "id": "18d9778fc49cb526ee",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": null
+      },
+      {
+        "id": "1b29fc56ec58640ca9",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "log-out-in",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "1b29fc56ec58640ca9",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "log-out-in",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "1e80de3a5215a62003",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "24f1750863a5b27be4",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "24f1750863a5b27be4",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "498ae1f63b14292f0a",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "4bbf07fda294b6a7c5",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "4c30efdf6a125c11fb",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "9a57a3b5d8cf17122c",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "9bc7e881ec9bc4de61",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "c12521dd61be2d8535",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "db45968d3663763a8e",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "f6205e40322058ce48",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "make-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "fe6f8f1d22c2d3517d",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      }
+    ]
+  },
+  "all": {
+    "counts": {
+      "first_action_before_next_customer": {
+        "no_permission/no_event": 55,
+        "no_permission/event": 14,
+        "permission/event": 26,
+        "permission/no_event": 9,
+        "disputed": 4
+      },
+      "first_subsequent_action": {
+        "no_permission/no_event": 24,
+        "no_permission/event": 45,
+        "permission/event": 35,
+        "disputed": 4
+      }
+    },
+    "mismatches": [
+      {
+        "id": "006ba9b58e4ba7dee8",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "social"
+      },
+      {
+        "id": "0080af95ed94c5aca6",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": null
+      },
+      {
+        "id": "00c3dc34f1bf274bc6",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "00c3dc34f1bf274bc6",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "0274bbf0476e4ff4c3",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "03e8c4ae7d6432515a",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "0400d78d330f07d66b",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "search-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "043cbb99e841795641",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "04d316899fc5114ae5",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "04d316899fc5114ae5",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "0843fc63c87467dced",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "08e68b0a4a533b832f",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "enter-details",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "0aa02b0a8f74888c56",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0aa02b0a8f74888c56",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0c5aecf5c4f793d230",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0c5aecf5c4f793d230",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0ce8f7643f7d6270ed",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0d666406d92ab2a03a",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "search-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0d666406d92ab2a03a",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "search-faq",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "0e4e4bb00384f0ff15",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "0e68ff23bc4f255c85",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "make-purchase",
+        "question_function": null
+      },
+      {
+        "id": "113b4c915d76257fa3",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "113b4c915d76257fa3",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "record-reason",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "12261cd7650957f957",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": null
+      },
+      {
+        "id": "13a22ea6264dafdc2a",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "13a22ea6264dafdc2a",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "13f08dfb173fca13a0",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "offer-refund",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "13f08dfb173fca13a0",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "offer-refund",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "15d6cb8d8e245d9081",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "15d6cb8d8e245d9081",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "181d810979e923d182",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "notify-team",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "18d9778fc49cb526ee",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": null
+      },
+      {
+        "id": "18d9778fc49cb526ee",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "promo-code",
+        "question_function": null
+      },
+      {
+        "id": "1a9222bef96e2a6acb",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "1b29fc56ec58640ca9",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "log-out-in",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "1b29fc56ec58640ca9",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "log-out-in",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "1c96dd501a39a652f5",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "1e80de3a5215a62003",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "1f204eb021d11018aa",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "227a334c3f2162495e",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "23ae387a8f1b80d0a4",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "24f1750863a5b27be4",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "24f1750863a5b27be4",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "select-faq",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "2504dc8614920406b2",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "2645213ed9c77f2242",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "2645213ed9c77f2242",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "check_fact"
+      },
+      {
+        "id": "2fe51ca2c05bed0995",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "3784688e615177e379",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "498ae1f63b14292f0a",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "4bbf07fda294b6a7c5",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "4c30efdf6a125c11fb",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "50f39502f3ba80c628",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "5cb5c0f908fc1c5bf9",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "624a3030e9323346ef",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "80a6a80087f00dc1da",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "8fc0afc11b79ded7f8",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "95f21f496dc1ce5eaf",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "pull-up-account",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "9a57a3b5d8cf17122c",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "9b6377f832a7934e48",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      },
+      {
+        "id": "9bc7e881ec9bc4de61",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "confirm_intent"
+      },
+      {
+        "id": "bbdd41150e0c0ff3e0",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "verify-identity",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "c12521dd61be2d8535",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "db45968d3663763a8e",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "update-order",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "e4659b3906426d2722",
+        "horizon": "first_action_before_next_customer",
+        "authorized": false,
+        "event": "subscription-status",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "e4659b3906426d2722",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "subscription-status",
+        "question_function": "provide_info"
+      },
+      {
+        "id": "f38a58f956f0985a43",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "validate-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "f6205e40322058ce48",
+        "horizon": "first_subsequent_action",
+        "authorized": false,
+        "event": "make-purchase",
+        "question_function": "request_customer_step"
+      },
+      {
+        "id": "fe6f8f1d22c2d3517d",
+        "horizon": "first_action_before_next_customer",
+        "authorized": true,
+        "event": null,
+        "question_function": "commit"
+      }
+    ]
+  }
+}

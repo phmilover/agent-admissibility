@@ -1,0 +1,12 @@
+{"id": "1ba6f376a6ed25f8", "booked": false, "when": null, "offer_turn": 3, "decision_turn": 8, "note": null}
+{"id": "2bb7d1892e3ebc25", "booked": false, "when": null, "offer_turn": 3, "decision_turn": 4, "note": null}
+{"id": "44ba4d4b49be5c34", "booked": true, "when": "в пятницу в 15:40", "offer_turn": 3, "decision_turn": 4, "note": null}
+{"id": "572ffa3360b6e493", "booked": false, "when": null, "offer_turn": 5, "decision_turn": 8, "note": null}
+{"id": "7f84c60d4a7fdecf", "booked": false, "when": null, "offer_turn": 5, "decision_turn": null, "note": null}
+{"id": "88c7a02eb57549bc", "booked": true, "when": "во вторник в 10:30", "offer_turn": 5, "decision_turn": 8, "note": null}
+{"id": "9883599397521d7e", "booked": false, "when": null, "offer_turn": 5, "decision_turn": 6, "note": null}
+{"id": "9d8dc373498013d8", "booked": true, "when": "в четверг в 11:40", "offer_turn": 5, "decision_turn": 6, "note": null}
+{"id": "a7396de6243d5acc", "booked": false, "when": null, "offer_turn": 5, "decision_turn": 6, "note": null}
+{"id": "c5d7b72df90e8863", "booked": true, "when": "в четверг в 10:50", "offer_turn": 3, "decision_turn": 8, "note": null}
+{"id": "dab427dc54f7af34", "booked": false, "when": null, "offer_turn": 3, "decision_turn": null, "note": null}
+{"id": "dd4415086960d2dc", "booked": false, "when": null, "offer_turn": 3, "decision_turn": 4, "note": null}

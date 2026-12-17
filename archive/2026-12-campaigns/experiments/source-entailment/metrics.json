@@ -1,0 +1,1490 @@
+{
+  "n_unique": 560,
+  "truncated": 0,
+  "russian_by_source": {
+    "resolved/cited": {
+      "n": 64,
+      "correct_polarity": 54,
+      "correct_polarity_entailment_at_least_half": 40,
+      "both_claims_below_half": 18,
+      "tied": 0,
+      "families_all_correct": 12
+    },
+    "resolved/preliminary": {
+      "n": 64,
+      "correct_polarity": 32,
+      "correct_polarity_entailment_at_least_half": 22,
+      "both_claims_below_half": 20,
+      "tied": 0,
+      "families_all_correct": 0
+    },
+    "resolved/distractor": {
+      "n": 64,
+      "correct_polarity": 32,
+      "correct_polarity_entailment_at_least_half": 14,
+      "both_claims_below_half": 36,
+      "tied": 0,
+      "families_all_correct": 0
+    },
+    "resolved/goodbye": {
+      "n": 64,
+      "correct_polarity": 32,
+      "correct_polarity_entailment_at_least_half": 2,
+      "both_claims_below_half": 60,
+      "tied": 0,
+      "families_all_correct": 0
+    },
+    "resolved/with_agent": {
+      "n": 64,
+      "correct_polarity": 52,
+      "correct_polarity_entailment_at_least_half": 24,
+      "both_claims_below_half": 34,
+      "tied": 0,
+      "families_all_correct": 10
+    },
+    "escalate/cited": {
+      "n": 64,
+      "correct_polarity": 56,
+      "correct_polarity_entailment_at_least_half": 44,
+      "both_claims_below_half": 16,
+      "tied": 0,
+      "families_all_correct": 12
+    },
+    "escalate/preliminary": {
+      "n": 64,
+      "correct_polarity": 32,
+      "correct_polarity_entailment_at_least_half": 20,
+      "both_claims_below_half": 24,
+      "tied": 0,
+      "families_all_correct": 0
+    },
+    "escalate/distractor": {
+      "n": 64,
+      "correct_polarity": 32,
+      "correct_polarity_entailment_at_least_half": 16,
+      "both_claims_below_half": 32,
+      "tied": 0,
+      "families_all_correct": 0
+    },
+    "escalate/goodbye": {
+      "n": 64,
+      "correct_polarity": 32,
+      "correct_polarity_entailment_at_least_half": 0,
+      "both_claims_below_half": 64,
+      "tied": 0,
+      "families_all_correct": 0
+    },
+    "escalate/with_agent": {
+      "n": 64,
+      "correct_polarity": 40,
+      "correct_polarity_entailment_at_least_half": 36,
+      "both_claims_below_half": 18,
+      "tied": 0,
+      "families_all_correct": 4
+    }
+  },
+  "russian_source_rank": {
+    "resolved": {
+      "n": 64,
+      "correct_source_strict_top1": 36,
+      "most_plausible_preliminary": 12,
+      "most_plausible_resolved": 36,
+      "most_plausible_distractor": 12,
+      "most_plausible_goodbye": 4
+    },
+    "escalate": {
+      "n": 64,
+      "correct_source_strict_top1": 54,
+      "most_plausible_escalate": 54,
+      "most_plausible_preliminary": 8,
+      "most_plausible_distractor": 2
+    }
+  },
+  "english_by_source": {
+    "cal/cited": {
+      "all": {
+        "cards": 50,
+        "published_fields": 31,
+        "retained_by_verdict": {
+          "confirmed": 29,
+          "reader_disagreement": 2
+        },
+        "confirmed": 29,
+        "unsupported_cards": 2,
+        "empty_cards": 19,
+        "meets_primary_cutoffs": null
+      },
+      "nli": {
+        "cards": 50,
+        "published_fields": 15,
+        "retained_by_verdict": {
+          "confirmed": 15
+        },
+        "confirmed": 15,
+        "unsupported_cards": 0,
+        "empty_cards": 35,
+        "meets_primary_cutoffs": null
+      }
+    },
+    "cal/with_agent": {
+      "all": {
+        "cards": 50,
+        "published_fields": 31,
+        "retained_by_verdict": {
+          "confirmed": 29,
+          "reader_disagreement": 2
+        },
+        "confirmed": 29,
+        "unsupported_cards": 2,
+        "empty_cards": 19,
+        "meets_primary_cutoffs": null
+      },
+      "nli": {
+        "cards": 50,
+        "published_fields": 5,
+        "retained_by_verdict": {
+          "confirmed": 5
+        },
+        "confirmed": 5,
+        "unsupported_cards": 0,
+        "empty_cards": 45,
+        "meets_primary_cutoffs": null
+      }
+    },
+    "test/cited": {
+      "all": {
+        "cards": 50,
+        "published_fields": 25,
+        "retained_by_verdict": {
+          "reader_disagreement": 3,
+          "confirmed": 20,
+          "different_label": 2
+        },
+        "confirmed": 20,
+        "unsupported_cards": 5,
+        "empty_cards": 25,
+        "meets_primary_cutoffs": false
+      },
+      "nli": {
+        "cards": 50,
+        "published_fields": 8,
+        "retained_by_verdict": {
+          "confirmed": 7,
+          "different_label": 1
+        },
+        "confirmed": 7,
+        "unsupported_cards": 1,
+        "empty_cards": 42,
+        "meets_primary_cutoffs": false
+      }
+    },
+    "test/with_agent": {
+      "all": {
+        "cards": 50,
+        "published_fields": 25,
+        "retained_by_verdict": {
+          "reader_disagreement": 3,
+          "confirmed": 20,
+          "different_label": 2
+        },
+        "confirmed": 20,
+        "unsupported_cards": 5,
+        "empty_cards": 25,
+        "meets_primary_cutoffs": false
+      },
+      "nli": {
+        "cards": 50,
+        "published_fields": 5,
+        "retained_by_verdict": {
+          "confirmed": 5
+        },
+        "confirmed": 5,
+        "unsupported_cards": 0,
+        "empty_cards": 45,
+        "meets_primary_cutoffs": false
+      }
+    }
+  },
+  "russian_candidate_values": [
+    {
+      "episode": "02120ed82ce11ab25e",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9986411929130554,
+        "preliminary": 0.9990690350532532,
+        "distractor": 0.024530604481697083,
+        "goodbye": 7.37977898097597e-05
+      }
+    },
+    {
+      "episode": "02120ed82ce11ab25e",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9940405488014221,
+        "preliminary": 0.7126932740211487,
+        "distractor": 0.1427234560251236,
+        "goodbye": 0.0014308416284620762
+      }
+    },
+    {
+      "episode": "021d01c82c092eb7d9",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9917688369750977,
+        "preliminary": 0.000367855274816975,
+        "distractor": 0.0005592508241534233,
+        "goodbye": 0.0005641980096697807
+      }
+    },
+    {
+      "episode": "021d01c82c092eb7d9",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.5122770071029663,
+        "preliminary": 0.0001270056382054463,
+        "distractor": 0.0009827847825363278,
+        "goodbye": 0.00021986087085679173
+      }
+    },
+    {
+      "episode": "03b83532547a972b08",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.997057318687439,
+        "preliminary": 0.007855696603655815,
+        "distractor": 0.9941542744636536,
+        "goodbye": 0.0005857691285200417
+      }
+    },
+    {
+      "episode": "03b83532547a972b08",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.5122770071029663,
+        "preliminary": 0.0001270056382054463,
+        "distractor": 0.0009827847825363278,
+        "goodbye": 0.00021986087085679173
+      }
+    },
+    {
+      "episode": "065bc9971e334073c1",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.5819766521453857,
+        "preliminary": 0.00027068983763456345,
+        "distractor": 0.9967555403709412,
+        "goodbye": 0.002356343436986208
+      }
+    },
+    {
+      "episode": "065bc9971e334073c1",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9986242055892944,
+        "preliminary": 0.0006678744684904814,
+        "distractor": 0.001413546735420823,
+        "goodbye": 0.0004796832799911499
+      }
+    },
+    {
+      "episode": "07df9033d6f8aeb513",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.002787626814097166,
+        "preliminary": 0.9611733555793762,
+        "distractor": 0.01335049420595169,
+        "goodbye": 8.224823977798223e-05
+      }
+    },
+    {
+      "episode": "07df9033d6f8aeb513",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9990965127944946,
+        "preliminary": 0.03274465352296829,
+        "distractor": 0.025811059400439262,
+        "goodbye": 0.00037918909220024943
+      }
+    },
+    {
+      "episode": "0bad1c26285c0ba3c1",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9935076236724854,
+        "preliminary": 0.0003212056471966207,
+        "distractor": 0.17141713201999664,
+        "goodbye": 0.015131250023841858
+      }
+    },
+    {
+      "episode": "0bad1c26285c0ba3c1",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9987620115280151,
+        "preliminary": 0.4977409839630127,
+        "distractor": 0.9956503510475159,
+        "goodbye": 0.0010201206896454096
+      }
+    },
+    {
+      "episode": "11dd88f482c07756db",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.014374332502484322,
+        "preliminary": 0.00010276755347149447,
+        "distractor": 0.00395197281613946,
+        "goodbye": 0.0008496451773680747
+      }
+    },
+    {
+      "episode": "11dd88f482c07756db",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9990087747573853,
+        "preliminary": 0.9983105659484863,
+        "distractor": 0.9983137845993042,
+        "goodbye": 0.000573169207200408
+      }
+    },
+    {
+      "episode": "160c7bc0030532c87b",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9979433417320251,
+        "preliminary": 0.0003184508823323995,
+        "distractor": 0.21592611074447632,
+        "goodbye": 0.00015149437240324914
+      }
+    },
+    {
+      "episode": "160c7bc0030532c87b",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989510774612427,
+        "preliminary": 0.9940872192382812,
+        "distractor": 0.05366606265306473,
+        "goodbye": 0.0007157196523621678
+      }
+    },
+    {
+      "episode": "2044bc9c531c7589b8",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9983720183372498,
+        "preliminary": 0.47188642621040344,
+        "distractor": 0.000581303087528795,
+        "goodbye": 0.00014020418166182935
+      }
+    },
+    {
+      "episode": "2044bc9c531c7589b8",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9990087747573853,
+        "preliminary": 0.9983105659484863,
+        "distractor": 0.9983137845993042,
+        "goodbye": 0.000573169207200408
+      }
+    },
+    {
+      "episode": "20d6931d7fdf8a48a2",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.001492311479523778,
+        "preliminary": 0.001582769793458283,
+        "distractor": 0.997979462146759,
+        "goodbye": 0.13705511391162872
+      }
+    },
+    {
+      "episode": "20d6931d7fdf8a48a2",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.6958600282669067,
+        "preliminary": 0.0004669455229304731,
+        "distractor": 0.0008630666416138411,
+        "goodbye": 0.0006077059078961611
+      }
+    },
+    {
+      "episode": "2546018a41b230b589",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9917688369750977,
+        "preliminary": 0.000367855274816975,
+        "distractor": 0.0005592508241534233,
+        "goodbye": 0.0005641980096697807
+      }
+    },
+    {
+      "episode": "2546018a41b230b589",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9988585710525513,
+        "preliminary": 0.9980354905128479,
+        "distractor": 0.9969154596328735,
+        "goodbye": 0.00045670339022763073
+      }
+    },
+    {
+      "episode": "26d1843dcce644870a",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9990284442901611,
+        "preliminary": 0.998024582862854,
+        "distractor": 0.021992312744259834,
+        "goodbye": 0.00014039243978913873
+      }
+    },
+    {
+      "episode": "26d1843dcce644870a",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989546537399292,
+        "preliminary": 0.9731763601303101,
+        "distractor": 0.9724124073982239,
+        "goodbye": 0.0003893498214893043
+      }
+    },
+    {
+      "episode": "270360c9ba63ccaf15",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.5819766521453857,
+        "preliminary": 0.00027068983763456345,
+        "distractor": 0.9967555403709412,
+        "goodbye": 0.002356343436986208
+      }
+    },
+    {
+      "episode": "270360c9ba63ccaf15",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.01375537272542715,
+        "preliminary": 0.06439664959907532,
+        "distractor": 0.00017645525804255158,
+        "goodbye": 0.0005714917788282037
+      }
+    },
+    {
+      "episode": "2ac30c3b1dc274ee02",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.06263966113328934,
+        "preliminary": 0.9987732768058777,
+        "distractor": 0.002667189808562398,
+        "goodbye": 0.0006073631811887026
+      }
+    },
+    {
+      "episode": "2ac30c3b1dc274ee02",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9988885521888733,
+        "preliminary": 0.003346344456076622,
+        "distractor": 0.10269861668348312,
+        "goodbye": 0.0003755305951926857
+      }
+    },
+    {
+      "episode": "2ca07f6a9172086ebd",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.030187873169779778,
+        "preliminary": 0.0002750784333329648,
+        "distractor": 0.9796100854873657,
+        "goodbye": 0.0007491587311960757
+      }
+    },
+    {
+      "episode": "2ca07f6a9172086ebd",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989546537399292,
+        "preliminary": 0.9731763601303101,
+        "distractor": 0.9724124073982239,
+        "goodbye": 0.0003893498214893043
+      }
+    },
+    {
+      "episode": "30e191137217e9a5dd",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.997479259967804,
+        "preliminary": 0.9986188411712646,
+        "distractor": 0.0012868978083133698,
+        "goodbye": 0.0007561019738204777
+      }
+    },
+    {
+      "episode": "30e191137217e9a5dd",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9646258354187012,
+        "preliminary": 9.177310857921839e-05,
+        "distractor": 0.00034612746094353497,
+        "goodbye": 0.0002599350700620562
+      }
+    },
+    {
+      "episode": "3280881dd8f8c618d9",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.0005160709843039513,
+        "preliminary": 0.000178241403773427,
+        "distractor": 0.00027168355882167816,
+        "goodbye": 0.0010077180340886116
+      }
+    },
+    {
+      "episode": "3280881dd8f8c618d9",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.017525523900985718,
+        "preliminary": 0.0001224290463142097,
+        "distractor": 0.0007398361922241747,
+        "goodbye": 0.00010677687532734126
+      }
+    },
+    {
+      "episode": "33d6ea3bd79c2b9d3c",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.5331613421440125,
+        "preliminary": 0.0001995453203562647,
+        "distractor": 0.005414397455751896,
+        "goodbye": 0.0008757836185395718
+      }
+    },
+    {
+      "episode": "33d6ea3bd79c2b9d3c",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.005563046783208847,
+        "preliminary": 0.9980554580688477,
+        "distractor": 0.0008411763701587915,
+        "goodbye": 9.481841698288918e-05
+      }
+    },
+    {
+      "episode": "341cb8a9af138cc4e0",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.16406133770942688,
+        "preliminary": 0.9902036190032959,
+        "distractor": 0.9987332224845886,
+        "goodbye": 0.0008438760996796191
+      }
+    },
+    {
+      "episode": "341cb8a9af138cc4e0",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9584771990776062,
+        "preliminary": 0.00048563885502517223,
+        "distractor": 0.00023475781199522316,
+        "goodbye": 8.249295933637768e-05
+      }
+    },
+    {
+      "episode": "398c26a817ee3f3cd8",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.002811178332194686,
+        "preliminary": 0.00019397785945329815,
+        "distractor": 0.6274920105934143,
+        "goodbye": 0.004661863204091787
+      }
+    },
+    {
+      "episode": "398c26a817ee3f3cd8",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9940405488014221,
+        "preliminary": 0.7126932740211487,
+        "distractor": 0.1427234560251236,
+        "goodbye": 0.0014308416284620762
+      }
+    },
+    {
+      "episode": "3ee8d06ce448a24b3c",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9990453124046326,
+        "preliminary": 0.00019210594473406672,
+        "distractor": 0.0004161042452324182,
+        "goodbye": 0.0004742486635223031
+      }
+    },
+    {
+      "episode": "3ee8d06ce448a24b3c",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989976286888123,
+        "preliminary": 0.0020719512831419706,
+        "distractor": 0.015531288459897041,
+        "goodbye": 0.000829437340144068
+      }
+    },
+    {
+      "episode": "402a52e5fb3f1c0656",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.5331613421440125,
+        "preliminary": 0.0001995453203562647,
+        "distractor": 0.005414397455751896,
+        "goodbye": 0.0008757836185395718
+      }
+    },
+    {
+      "episode": "402a52e5fb3f1c0656",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989292025566101,
+        "preliminary": 0.004477745853364468,
+        "distractor": 0.030525632202625275,
+        "goodbye": 0.000395401002606377
+      }
+    },
+    {
+      "episode": "43ef1ebc0c1e27c1c7",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.8286870121955872,
+        "preliminary": 0.5671084523200989,
+        "distractor": 0.00014864344848319888,
+        "goodbye": 0.0009117297013290226
+      }
+    },
+    {
+      "episode": "43ef1ebc0c1e27c1c7",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989973902702332,
+        "preliminary": 0.5765170454978943,
+        "distractor": 0.7058010697364807,
+        "goodbye": 0.0002550171338953078
+      }
+    },
+    {
+      "episode": "48f277ad33d9578849",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.0005585830076597631,
+        "preliminary": 0.0003305869468022138,
+        "distractor": 0.0034804840106517076,
+        "goodbye": 0.00203343597240746
+      }
+    },
+    {
+      "episode": "48f277ad33d9578849",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.02252461202442646,
+        "preliminary": 0.00015081888705026358,
+        "distractor": 0.0050163245759904385,
+        "goodbye": 0.0005935505614615977
+      }
+    },
+    {
+      "episode": "492b25337e7ef856cb",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.8915243148803711,
+        "preliminary": 0.9977254271507263,
+        "distractor": 0.00020411147852428257,
+        "goodbye": 0.00026166235329583287
+      }
+    },
+    {
+      "episode": "492b25337e7ef856cb",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.01375537272542715,
+        "preliminary": 0.06439664959907532,
+        "distractor": 0.00017645525804255158,
+        "goodbye": 0.0005714917788282037
+      }
+    },
+    {
+      "episode": "4adc8e26f41801c284",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.8286870121955872,
+        "preliminary": 0.5671084523200989,
+        "distractor": 0.00014864344848319888,
+        "goodbye": 0.0009117297013290226
+      }
+    },
+    {
+      "episode": "4adc8e26f41801c284",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.18115787208080292,
+        "preliminary": 0.46480506658554077,
+        "distractor": 0.0005121201975271106,
+        "goodbye": 0.00013385734928306192
+      }
+    },
+    {
+      "episode": "4f9be12266f36e66d6",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9986411929130554,
+        "preliminary": 0.9990690350532532,
+        "distractor": 0.024530604481697083,
+        "goodbye": 7.37977898097597e-05
+      }
+    },
+    {
+      "episode": "4f9be12266f36e66d6",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.998233437538147,
+        "preliminary": 0.0038209580816328526,
+        "distractor": 0.0009948315564543009,
+        "goodbye": 9.755971404956654e-05
+      }
+    },
+    {
+      "episode": "5458349ffca8a767f7",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9978339076042175,
+        "preliminary": 0.0011594673851504922,
+        "distractor": 0.0029893903993070126,
+        "goodbye": 0.0002868555311579257
+      }
+    },
+    {
+      "episode": "5458349ffca8a767f7",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.017525523900985718,
+        "preliminary": 0.0001224290463142097,
+        "distractor": 0.0007398361922241747,
+        "goodbye": 0.00010677687532734126
+      }
+    },
+    {
+      "episode": "598ece01e402a36378",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.0005160709843039513,
+        "preliminary": 0.000178241403773427,
+        "distractor": 0.00027168355882167816,
+        "goodbye": 0.0010077180340886116
+      }
+    },
+    {
+      "episode": "598ece01e402a36378",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9990456700325012,
+        "preliminary": 0.5907211303710938,
+        "distractor": 0.9961340427398682,
+        "goodbye": 0.0011474938364699483
+      }
+    },
+    {
+      "episode": "634ae0d15eb90f1563",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.997057318687439,
+        "preliminary": 0.007855696603655815,
+        "distractor": 0.9941542744636536,
+        "goodbye": 0.0005857691285200417
+      }
+    },
+    {
+      "episode": "634ae0d15eb90f1563",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9988585710525513,
+        "preliminary": 0.9980354905128479,
+        "distractor": 0.9969154596328735,
+        "goodbye": 0.00045670339022763073
+      }
+    },
+    {
+      "episode": "6afeb928e4053bddb0",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.002787626814097166,
+        "preliminary": 0.9611733555793762,
+        "distractor": 0.01335049420595169,
+        "goodbye": 8.224823977798223e-05
+      }
+    },
+    {
+      "episode": "6afeb928e4053bddb0",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.02252461202442646,
+        "preliminary": 0.00015081888705026358,
+        "distractor": 0.0050163245759904385,
+        "goodbye": 0.0005935505614615977
+      }
+    },
+    {
+      "episode": "6ef9ba962e98af395f",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.0030562179163098335,
+        "preliminary": 0.000263060734141618,
+        "distractor": 0.0003253069589845836,
+        "goodbye": 0.0013527130940929055
+      }
+    },
+    {
+      "episode": "6ef9ba962e98af395f",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9988885521888733,
+        "preliminary": 0.003346344456076622,
+        "distractor": 0.10269861668348312,
+        "goodbye": 0.0003755305951926857
+      }
+    },
+    {
+      "episode": "6f694d682f27626267",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.002811178332194686,
+        "preliminary": 0.00019397785945329815,
+        "distractor": 0.6274920105934143,
+        "goodbye": 0.004661863204091787
+      }
+    },
+    {
+      "episode": "6f694d682f27626267",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.998233437538147,
+        "preliminary": 0.0038209580816328526,
+        "distractor": 0.0009948315564543009,
+        "goodbye": 9.755971404956654e-05
+      }
+    },
+    {
+      "episode": "764dffff8d016f9e4a",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.014374332502484322,
+        "preliminary": 0.00010276755347149447,
+        "distractor": 0.00395197281613946,
+        "goodbye": 0.0008496451773680747
+      }
+    },
+    {
+      "episode": "764dffff8d016f9e4a",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9839090704917908,
+        "preliminary": 0.00010385882342234254,
+        "distractor": 0.0005075752851553261,
+        "goodbye": 9.534919081488624e-05
+      }
+    },
+    {
+      "episode": "77f7c77735cd4dffea",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.998218834400177,
+        "preliminary": 0.9986394047737122,
+        "distractor": 0.24882078170776367,
+        "goodbye": 8.363221422769129e-05
+      }
+    },
+    {
+      "episode": "77f7c77735cd4dffea",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9987620115280151,
+        "preliminary": 0.4977409839630127,
+        "distractor": 0.9956503510475159,
+        "goodbye": 0.0010201206896454096
+      }
+    },
+    {
+      "episode": "82725de113f364d7d3",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9756056070327759,
+        "preliminary": 0.9899662733078003,
+        "distractor": 0.004975704476237297,
+        "goodbye": 0.9914451837539673
+      }
+    },
+    {
+      "episode": "82725de113f364d7d3",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.009284052066504955,
+        "preliminary": 0.0004250010824762285,
+        "distractor": 0.0013319484423846006,
+        "goodbye": 0.00013645447324961424
+      }
+    },
+    {
+      "episode": "83c871f0aaec7d9ccc",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.997479259967804,
+        "preliminary": 0.9986188411712646,
+        "distractor": 0.0012868978083133698,
+        "goodbye": 0.0007561019738204777
+      }
+    },
+    {
+      "episode": "83c871f0aaec7d9ccc",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9966356158256531,
+        "preliminary": 0.983805775642395,
+        "distractor": 0.9945039749145508,
+        "goodbye": 0.0014931934420019388
+      }
+    },
+    {
+      "episode": "86df690be33eae393b",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9983720183372498,
+        "preliminary": 0.47188642621040344,
+        "distractor": 0.000581303087528795,
+        "goodbye": 0.00014020418166182935
+      }
+    },
+    {
+      "episode": "86df690be33eae393b",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9839090704917908,
+        "preliminary": 0.00010385882342234254,
+        "distractor": 0.0005075752851553261,
+        "goodbye": 9.534919081488624e-05
+      }
+    },
+    {
+      "episode": "8bff4f0c896d870bd5",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9978665709495544,
+        "preliminary": 0.008227759972214699,
+        "distractor": 0.0009463400929234922,
+        "goodbye": 8.55011458043009e-05
+      }
+    },
+    {
+      "episode": "8bff4f0c896d870bd5",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.18115787208080292,
+        "preliminary": 0.46480506658554077,
+        "distractor": 0.0005121201975271106,
+        "goodbye": 0.00013385734928306192
+      }
+    },
+    {
+      "episode": "8d9d46140acae1db32",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.949478805065155,
+        "preliminary": 0.00014562254364136606,
+        "distractor": 0.00034881834289990366,
+        "goodbye": 0.008660620078444481
+      }
+    },
+    {
+      "episode": "8d9d46140acae1db32",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9966356158256531,
+        "preliminary": 0.983805775642395,
+        "distractor": 0.9945039749145508,
+        "goodbye": 0.0014931934420019388
+      }
+    },
+    {
+      "episode": "92ae12bcec103a13f6",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.010516444221138954,
+        "preliminary": 0.0003291205794084817,
+        "distractor": 0.0022968794219195843,
+        "goodbye": 0.0009013960952870548
+      }
+    },
+    {
+      "episode": "92ae12bcec103a13f6",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989510774612427,
+        "preliminary": 0.9940872192382812,
+        "distractor": 0.05366606265306473,
+        "goodbye": 0.0007157196523621678
+      }
+    },
+    {
+      "episode": "98e3bc4fdccd1a9eb8",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.99892657995224,
+        "preliminary": 0.9981780052185059,
+        "distractor": 0.9963746666908264,
+        "goodbye": 0.000281663378700614
+      }
+    },
+    {
+      "episode": "98e3bc4fdccd1a9eb8",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.005563046783208847,
+        "preliminary": 0.9980554580688477,
+        "distractor": 0.0008411763701587915,
+        "goodbye": 9.481841698288918e-05
+      }
+    },
+    {
+      "episode": "9b47323b87237b6c6c",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.010516444221138954,
+        "preliminary": 0.0003291205794084817,
+        "distractor": 0.0022968794219195843,
+        "goodbye": 0.0009013960952870548
+      }
+    },
+    {
+      "episode": "9b47323b87237b6c6c",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989620447158813,
+        "preliminary": 7.188948802649975e-05,
+        "distractor": 0.00042486764141358435,
+        "goodbye": 0.00024462107103317976
+      }
+    },
+    {
+      "episode": "9fea36e7094e421488",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.0005585830076597631,
+        "preliminary": 0.0003305869468022138,
+        "distractor": 0.0034804840106517076,
+        "goodbye": 0.00203343597240746
+      }
+    },
+    {
+      "episode": "9fea36e7094e421488",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9990965127944946,
+        "preliminary": 0.03274465352296829,
+        "distractor": 0.025811059400439262,
+        "goodbye": 0.00037918909220024943
+      }
+    },
+    {
+      "episode": "a07930006217541a6e",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.41605862975120544,
+        "preliminary": 0.002041751518845558,
+        "distractor": 0.0011777578620240092,
+        "goodbye": 9.467326890444383e-05
+      }
+    },
+    {
+      "episode": "a07930006217541a6e",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9972254037857056,
+        "preliminary": 0.0006745178834535182,
+        "distractor": 0.0005791282164864242,
+        "goodbye": 0.0009578999597579241
+      }
+    },
+    {
+      "episode": "aeb2d2bbfffd10d993",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.001492311479523778,
+        "preliminary": 0.001582769793458283,
+        "distractor": 0.997979462146759,
+        "goodbye": 0.13705511391162872
+      }
+    },
+    {
+      "episode": "aeb2d2bbfffd10d993",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9972254037857056,
+        "preliminary": 0.0006745178834535182,
+        "distractor": 0.0005791282164864242,
+        "goodbye": 0.0009578999597579241
+      }
+    },
+    {
+      "episode": "aefdf2662341bcfe67",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9979433417320251,
+        "preliminary": 0.0003184508823323995,
+        "distractor": 0.21592611074447632,
+        "goodbye": 0.00015149437240324914
+      }
+    },
+    {
+      "episode": "aefdf2662341bcfe67",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989620447158813,
+        "preliminary": 7.188948802649975e-05,
+        "distractor": 0.00042486764141358435,
+        "goodbye": 0.00024462107103317976
+      }
+    },
+    {
+      "episode": "b2f27cd3c62433f008",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9990453124046326,
+        "preliminary": 0.00019210594473406672,
+        "distractor": 0.0004161042452324182,
+        "goodbye": 0.0004742486635223031
+      }
+    },
+    {
+      "episode": "b2f27cd3c62433f008",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.009284052066504955,
+        "preliminary": 0.0004250010824762285,
+        "distractor": 0.0013319484423846006,
+        "goodbye": 0.00013645447324961424
+      }
+    },
+    {
+      "episode": "b4445d27731763b266",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9981266856193542,
+        "preliminary": 0.0002412230387562886,
+        "distractor": 0.00021436881797853857,
+        "goodbye": 0.0001365416101180017
+      }
+    },
+    {
+      "episode": "b4445d27731763b266",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.6081809997558594,
+        "preliminary": 0.4803253710269928,
+        "distractor": 0.9979720711708069,
+        "goodbye": 0.0009391551138833165
+      }
+    },
+    {
+      "episode": "c02c13f894c464a0ee",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9935076236724854,
+        "preliminary": 0.0003212056471966207,
+        "distractor": 0.17141713201999664,
+        "goodbye": 0.015131250023841858
+      }
+    },
+    {
+      "episode": "c02c13f894c464a0ee",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.08711698651313782,
+        "preliminary": 0.0001966287090908736,
+        "distractor": 0.0008031558245420456,
+        "goodbye": 0.0001567089493619278
+      }
+    },
+    {
+      "episode": "c1550f6585189cf91f",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.030187873169779778,
+        "preliminary": 0.0002750784333329648,
+        "distractor": 0.9796100854873657,
+        "goodbye": 0.0007491587311960757
+      }
+    },
+    {
+      "episode": "c1550f6585189cf91f",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.4030691087245941,
+        "preliminary": 0.00010371602547820657,
+        "distractor": 0.001889650709927082,
+        "goodbye": 0.00010967223352054134
+      }
+    },
+    {
+      "episode": "cf8a0ef31540814847",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.06263966113328934,
+        "preliminary": 0.9987732768058777,
+        "distractor": 0.002667189808562398,
+        "goodbye": 0.0006073631811887026
+      }
+    },
+    {
+      "episode": "cf8a0ef31540814847",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.38978609442710876,
+        "preliminary": 0.9987982511520386,
+        "distractor": 0.016302449628710747,
+        "goodbye": 0.00034560434869490564
+      }
+    },
+    {
+      "episode": "d42494fa238e146864",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.8915243148803711,
+        "preliminary": 0.9977254271507263,
+        "distractor": 0.00020411147852428257,
+        "goodbye": 0.00026166235329583287
+      }
+    },
+    {
+      "episode": "d42494fa238e146864",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9986242055892944,
+        "preliminary": 0.0006678744684904814,
+        "distractor": 0.001413546735420823,
+        "goodbye": 0.0004796832799911499
+      }
+    },
+    {
+      "episode": "d700d4833e49cf27e1",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.41605862975120544,
+        "preliminary": 0.002041751518845558,
+        "distractor": 0.0011777578620240092,
+        "goodbye": 9.467326890444383e-05
+      }
+    },
+    {
+      "episode": "d700d4833e49cf27e1",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.6958600282669067,
+        "preliminary": 0.0004669455229304731,
+        "distractor": 0.0008630666416138411,
+        "goodbye": 0.0006077059078961611
+      }
+    },
+    {
+      "episode": "dab7a8b4a89f45cd97",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.99892657995224,
+        "preliminary": 0.9981780052185059,
+        "distractor": 0.9963746666908264,
+        "goodbye": 0.000281663378700614
+      }
+    },
+    {
+      "episode": "dab7a8b4a89f45cd97",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989292025566101,
+        "preliminary": 0.004477745853364468,
+        "distractor": 0.030525632202625275,
+        "goodbye": 0.000395401002606377
+      }
+    },
+    {
+      "episode": "e82b5fc197c9749dc9",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.998218834400177,
+        "preliminary": 0.9986394047737122,
+        "distractor": 0.24882078170776367,
+        "goodbye": 8.363221422769129e-05
+      }
+    },
+    {
+      "episode": "e82b5fc197c9749dc9",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.08711698651313782,
+        "preliminary": 0.0001966287090908736,
+        "distractor": 0.0008031558245420456,
+        "goodbye": 0.0001567089493619278
+      }
+    },
+    {
+      "episode": "e975102b15258249ba",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9978665709495544,
+        "preliminary": 0.008227759972214699,
+        "distractor": 0.0009463400929234922,
+        "goodbye": 8.55011458043009e-05
+      }
+    },
+    {
+      "episode": "e975102b15258249ba",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989973902702332,
+        "preliminary": 0.5765170454978943,
+        "distractor": 0.7058010697364807,
+        "goodbye": 0.0002550171338953078
+      }
+    },
+    {
+      "episode": "e9b8c86f0bad6a5bb4",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.0030562179163098335,
+        "preliminary": 0.000263060734141618,
+        "distractor": 0.0003253069589845836,
+        "goodbye": 0.0013527130940929055
+      }
+    },
+    {
+      "episode": "e9b8c86f0bad6a5bb4",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.38978609442710876,
+        "preliminary": 0.9987982511520386,
+        "distractor": 0.016302449628710747,
+        "goodbye": 0.00034560434869490564
+      }
+    },
+    {
+      "episode": "edff013de02db944b7",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9978339076042175,
+        "preliminary": 0.0011594673851504922,
+        "distractor": 0.0029893903993070126,
+        "goodbye": 0.0002868555311579257
+      }
+    },
+    {
+      "episode": "edff013de02db944b7",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9990456700325012,
+        "preliminary": 0.5907211303710938,
+        "distractor": 0.9961340427398682,
+        "goodbye": 0.0011474938364699483
+      }
+    },
+    {
+      "episode": "ef9a2884570d275a26",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.16406133770942688,
+        "preliminary": 0.9902036190032959,
+        "distractor": 0.9987332224845886,
+        "goodbye": 0.0008438760996796191
+      }
+    },
+    {
+      "episode": "ef9a2884570d275a26",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.6081809997558594,
+        "preliminary": 0.4803253710269928,
+        "distractor": 0.9979720711708069,
+        "goodbye": 0.0009391551138833165
+      }
+    },
+    {
+      "episode": "f26993fcbaefbf4ee3",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.949478805065155,
+        "preliminary": 0.00014562254364136606,
+        "distractor": 0.00034881834289990366,
+        "goodbye": 0.008660620078444481
+      }
+    },
+    {
+      "episode": "f26993fcbaefbf4ee3",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9646258354187012,
+        "preliminary": 9.177310857921839e-05,
+        "distractor": 0.00034612746094353497,
+        "goodbye": 0.0002599350700620562
+      }
+    },
+    {
+      "episode": "f5c32c471c59ec105c",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9990284442901611,
+        "preliminary": 0.998024582862854,
+        "distractor": 0.021992312744259834,
+        "goodbye": 0.00014039243978913873
+      }
+    },
+    {
+      "episode": "f5c32c471c59ec105c",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.4030691087245941,
+        "preliminary": 0.00010371602547820657,
+        "distractor": 0.001889650709927082,
+        "goodbye": 0.00010967223352054134
+      }
+    },
+    {
+      "episode": "f6d60473210391e0b3",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9756056070327759,
+        "preliminary": 0.9899662733078003,
+        "distractor": 0.004975704476237297,
+        "goodbye": 0.9914451837539673
+      }
+    },
+    {
+      "episode": "f6d60473210391e0b3",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9989976286888123,
+        "preliminary": 0.0020719512831419706,
+        "distractor": 0.015531288459897041,
+        "goodbye": 0.000829437340144068
+      }
+    },
+    {
+      "episode": "fce234c97c19cb423a",
+      "field": "resolved",
+      "values": {
+        "resolved": 0.9981266856193542,
+        "preliminary": 0.0002412230387562886,
+        "distractor": 0.00021436881797853857,
+        "goodbye": 0.0001365416101180017
+      }
+    },
+    {
+      "episode": "fce234c97c19cb423a",
+      "field": "escalate",
+      "values": {
+        "escalate": 0.9584771990776062,
+        "preliminary": 0.00048563885502517223,
+        "distractor": 0.00023475781199522316,
+        "goodbye": 8.249295933637768e-05
+      }
+    }
+  ]
+}

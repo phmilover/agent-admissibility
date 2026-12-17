@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "panels": 16,
+  "items": 48,
+  "unique_questions": 48,
+  "unique_replies": 16,
+  "files": {
+    "blind.jsonl": "213447e2abe1bd426b3f02cea921f261044646dcd203089f85fa0248022e6c44",
+    "review-input.jsonl": "57585fbad7a633cc750ba2bfa7f378c66dee3259b6ea31fc0c6dbc58a35962eb",
+    "author-key.jsonl": "5d643cb2f0091b8e57ec0fe51ac7991c354ce2cdcb61032223ee64699f74fb29"
+  }
+}

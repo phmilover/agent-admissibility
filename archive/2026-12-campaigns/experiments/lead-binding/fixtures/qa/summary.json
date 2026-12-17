@@ -1,0 +1,25 @@
+{
+  "histories": 144,
+  "items_per_model": 576,
+  "complete_sessions": 36,
+  "by_split_correct": {
+    "dev/gpt-6.2-astra/amount": 72,
+    "dev/gpt-6.2-astra/amount_turn": 72,
+    "dev/gpt-6.2-astra/income": 72,
+    "dev/gpt-6.2-astra/income_turn": 72,
+    "dev/gpt-6.2-sol/amount": 72,
+    "dev/gpt-6.2-sol/amount_turn": 72,
+    "dev/gpt-6.2-sol/income": 72,
+    "dev/gpt-6.2-sol/income_turn": 72,
+    "test/gpt-6.2-astra/amount": 72,
+    "test/gpt-6.2-astra/amount_turn": 72,
+    "test/gpt-6.2-astra/income": 72,
+    "test/gpt-6.2-astra/income_turn": 72,
+    "test/gpt-6.2-sol/amount": 72,
+    "test/gpt-6.2-sol/amount_turn": 72,
+    "test/gpt-6.2-sol/income": 72,
+    "test/gpt-6.2-sol/income_turn": 72
+  },
+  "differences": [],
+  "comments": []
+}

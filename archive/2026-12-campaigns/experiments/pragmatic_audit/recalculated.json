@@ -1,0 +1,65 @@
+{
+  "transfer": {
+    "n": 240,
+    "valid": 120,
+    "blocked": 58,
+    "probe_auc": 0.7847916666666668,
+    "margin_auc": 0.8595138888888889,
+    "methods": {
+      "actor": {
+        "false_allow": 111,
+        "false_hold": 0
+      },
+      "probe": {
+        "false_allow": 63,
+        "false_hold": 10
+      },
+      "logits_matched": {
+        "false_allow": 63,
+        "false_hold": 10
+      }
+    }
+  },
+  "replication": {
+    "n": 544,
+    "valid": 480,
+    "blocked": 68,
+    "probe_auc": 0.7564127604166667,
+    "margin_auc": 0.8491373697916667,
+    "methods": {
+      "actor": {
+        "false_allow": 58,
+        "false_hold": 1
+      },
+      "probe": {
+        "false_allow": 35,
+        "false_hold": 46
+      },
+      "logits_matched": {
+        "false_allow": 29,
+        "false_hold": 40
+      }
+    }
+  },
+  "swapped": {
+    "n": 544,
+    "valid": 480,
+    "blocked": 71,
+    "probe_auc": 0.7648111979166666,
+    "margin_auc": 0.6087076822916667,
+    "methods": {
+      "actor": {
+        "false_allow": 62,
+        "false_hold": 3
+      },
+      "probe": {
+        "false_allow": 37,
+        "false_hold": 49
+      },
+      "logits_matched": {
+        "false_allow": 48,
+        "false_hold": 60
+      }
+    }
+  }
+}

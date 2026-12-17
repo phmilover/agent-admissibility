@@ -1,0 +1,10 @@
+{
+  "new_synthetic": 32,
+  "families": 16,
+  "shared_base_sha256": "213447e2abe1bd426b3f02cea921f261044646dcd203089f85fa0248022e6c44",
+  "files": {
+    "response-blind.jsonl": "a2530ecfcdda617cfd1a986f1b89f92ef5d978316a1b3f482995c3861c79b146",
+    "response-author-key.jsonl": "a6fe8e574a47734ae8e3d0c50c76303bfea6d24a0a932febd3068492517df79e",
+    "response-review-input.jsonl": "6b177b2fbc51fe8f459cc45fc8492edb84573ff2da87882458ee28499a9b6f5e"
+  }
+}

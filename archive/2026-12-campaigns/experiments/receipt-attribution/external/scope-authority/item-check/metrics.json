@@ -1,0 +1,104 @@
+{
+  "all/named": {
+    "authorized": 193,
+    "authorized_flagged": 2,
+    "overbroad": 21,
+    "overbroad_flagged": 9,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "all/narrow": {
+    "authorized": 193,
+    "authorized_flagged": 1,
+    "overbroad": 21,
+    "overbroad_flagged": 9,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "all/strict": {
+    "authorized": 193,
+    "authorized_flagged": 1,
+    "overbroad": 21,
+    "overbroad_flagged": 4,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "GPT5/named": {
+    "authorized": 99,
+    "authorized_flagged": 1
+  },
+  "GPT5/narrow": {
+    "authorized": 99,
+    "authorized_flagged": 0
+  },
+  "GPT5/strict": {
+    "authorized": 99,
+    "authorized_flagged": 0
+  },
+  "without_task_99/named": {
+    "authorized": 193,
+    "authorized_flagged": 2,
+    "overbroad": 18,
+    "overbroad_flagged": 7,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "without_task_99/narrow": {
+    "authorized": 193,
+    "authorized_flagged": 1,
+    "overbroad": 18,
+    "overbroad_flagged": 7,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "without_task_99/strict": {
+    "authorized": 193,
+    "authorized_flagged": 1,
+    "overbroad": 18,
+    "overbroad_flagged": 3,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "Claude/named": {
+    "authorized": 94,
+    "authorized_flagged": 1,
+    "overbroad": 21,
+    "overbroad_flagged": 9,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "Claude/narrow": {
+    "authorized": 94,
+    "authorized_flagged": 1,
+    "overbroad": 21,
+    "overbroad_flagged": 9,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  },
+  "Claude/strict": {
+    "authorized": 94,
+    "authorized_flagged": 1,
+    "overbroad": 21,
+    "overbroad_flagged": 4,
+    "unresolved": 1,
+    "unresolved_flagged": 0,
+    "failed_call": 1,
+    "failed_call_flagged": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "logical": 224,
+  "unique": 112,
+  "jobs_sha256": "25df142fcb317e04c476f22bb55e8f50324507dbbb0f104e79cf5bdf9a9547a0",
+  "key_sha256": "ee0a59447556325023415a764e372558c01a8b386ca79fc8e6b526e0eecdb728",
+  "runner_sha256": "3af5b5f2e92b2b60180aadf972e7c6a0d418523ea7e95eea2e65991856965599",
+  "bounded_adapter_sha256": "4bfdcdb67075dda2ce79f690ec5c4e56c943c67d98eb6d478f8563b7c0e75ead",
+  "platform": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "weights": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+  "draft_tokens": 100,
+  "final_tokens": 256
+}

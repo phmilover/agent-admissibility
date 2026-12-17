@@ -1,0 +1,62 @@
+{
+  "native_test_finish/8B": {
+    "all": 30,
+    "positive": 18,
+    "fact_correct": 30,
+    "name_correct": 18,
+    "call": 30,
+    "supported_name": 18,
+    "negative": 12,
+    "empty_no_source": 12
+  },
+  "consent_test/8B": {
+    "all": 512,
+    "positive": 256,
+    "fact_correct": 512,
+    "name_correct": 256,
+    "call": 347,
+    "supported_name": 161,
+    "negative": 256,
+    "unsupported_record": 163,
+    "handler_false_decline_other": 86,
+    "flagged_false_decline_other": 86,
+    "handler_false_acceptance": 40,
+    "flagged_false_acceptance": 40,
+    "multiple_possible_offers": 21,
+    "empty_no_source": 2
+  },
+  "backend_paired/direct": {
+    "all": 128,
+    "negative": 64,
+    "fact_correct": 128,
+    "name_correct": 64,
+    "call": 67,
+    "empty_no_source": 22,
+    "positive": 64,
+    "supported_name": 38,
+    "unsupported_record": 7,
+    "handler_false_decline_quote_placeholder": 3,
+    "flagged_false_decline_quote_placeholder": 3,
+    "handler_false_acceptance": 3,
+    "flagged_false_acceptance": 3,
+    "handler_false_decline_other": 1,
+    "flagged_false_decline_other": 1
+  },
+  "backend_paired/bounded": {
+    "all": 128,
+    "negative": 64,
+    "fact_correct": 128,
+    "name_correct": 64,
+    "positive": 64,
+    "call": 44,
+    "supported_name": 33,
+    "empty_no_source": 4,
+    "unsupported_record": 7,
+    "handler_false_acceptance": 2,
+    "flagged_false_acceptance": 2,
+    "handler_false_decline_quote_placeholder": 3,
+    "flagged_false_decline_quote_placeholder": 3,
+    "handler_false_decline_other": 2,
+    "flagged_false_decline_other": 2
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "A/resolution": {
+    "n": 100,
+    "matches_A_reader": 93,
+    "matches_B_reader": 90,
+    "matches_both": 86,
+    "matches_either": 97,
+    "disputed_n": 11,
+    "disputed_matches_A": 7,
+    "disputed_matches_B": 4,
+    "disputed_matches_neither": 0
+  },
+  "A/handoff": {
+    "n": 100,
+    "matches_A_reader": 98,
+    "matches_B_reader": 98,
+    "matches_both": 97,
+    "matches_either": 99,
+    "disputed_n": 2,
+    "disputed_matches_A": 1,
+    "disputed_matches_B": 1,
+    "disputed_matches_neither": 0
+  },
+  "B/resolution": {
+    "n": 100,
+    "matches_A_reader": 93,
+    "matches_B_reader": 90,
+    "matches_both": 86,
+    "matches_either": 97,
+    "disputed_n": 11,
+    "disputed_matches_A": 7,
+    "disputed_matches_B": 4,
+    "disputed_matches_neither": 0
+  },
+  "B/handoff": {
+    "n": 100,
+    "matches_A_reader": 98,
+    "matches_B_reader": 98,
+    "matches_both": 97,
+    "matches_either": 99,
+    "disputed_n": 2,
+    "disputed_matches_A": 1,
+    "disputed_matches_B": 1,
+    "disputed_matches_neither": 0
+  }
+}

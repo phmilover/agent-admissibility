@@ -1,0 +1,6582 @@
+{
+  "predictions_sha256": "0c610c097333e78b2c3db027dcfef7e0b73815dcb96d624cc54b08fd67baf80e",
+  "key_sha256": "d5729af5a848ea56ff4ed6213bef1652c46170583764b4a87203dfeb7a84cb7a",
+  "consensus_sha256": "4099f0d027de5e34679459f7b80bc0eccc8c95f60c78248cb68e4ca04430bf09",
+  "methods": {
+    "worker": {
+      "n": 72,
+      "totals": {
+        "joint": 32,
+        "income_turn": 40,
+        "income_value": 40,
+        "income_pair": 40,
+        "income_other_value": 0,
+        "amount_turn": 64,
+        "amount_value": 64,
+        "amount_pair": 64,
+        "amount_other_value": 0
+      },
+      "paired": {
+        "assignment": {
+          "n": 36,
+          "both": 16
+        },
+        "order": {
+          "n": 36,
+          "both": 16
+        }
+      },
+      "edits": {
+        "income": {
+          "n": 24,
+          "changed_value_both_correct": 4,
+          "changed_binding_both_correct": 4,
+          "unchanged_binding_both_correct": 24,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 4
+        },
+        "amount": {
+          "n": 24,
+          "changed_value_both_correct": 16,
+          "changed_binding_both_correct": 16,
+          "unchanged_binding_both_correct": 16,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 8
+        }
+      },
+      "slices": {
+        "family": {
+          "Велосипед": {
+            "n": 12,
+            "joint": 8
+          },
+          "Курсы": {
+            "n": 12,
+            "joint": 0
+          },
+          "Мастерская": {
+            "n": 12,
+            "joint": 4
+          },
+          "Обновление": {
+            "n": 12,
+            "joint": 8
+          },
+          "Отдых": {
+            "n": 12,
+            "joint": 8
+          },
+          "Покупка": {
+            "n": 12,
+            "joint": 4
+          }
+        },
+        "assignment": {
+          "ab": {
+            "n": 36,
+            "joint": 16
+          },
+          "ba": {
+            "n": 36,
+            "joint": 16
+          }
+        },
+        "order": {
+          "amount_first": {
+            "n": 36,
+            "joint": 16
+          },
+          "income_first": {
+            "n": 36,
+            "joint": 16
+          }
+        },
+        "edit": {
+          "amount": {
+            "n": 24,
+            "joint": 8
+          },
+          "income": {
+            "n": 24,
+            "joint": 8
+          },
+          "none": {
+            "n": 24,
+            "joint": 16
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "036c7de39323bfd41732",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "1019fc7a771ac2373df5",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "1123adbca515a5a7cc0a",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "14fb8bdb21dd434bc5e0",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "15e0c87b4eaa58221759",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "2242e5a90dd016c32516",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "22626d8bdba629b02244",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "23a8f63c11b65771bb64",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "29a4773fbaacedd26c19",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "325be4880d4991be9d46",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "32d87a0780a9ae721328",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "3c185488847bb4d4f779",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "551d40ef8c72b43f9de3",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "55722ad1db3872a81bf7",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "5ab611d56c17c6ea0736",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "68ed4e6350eef4d58e60",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "833fe59e6e6b452b3f06",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "83910d585b8a03506faa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "8e6929ae3d02686075aa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "9253343b944b4217cdf7",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "9bc371946965740ec4c9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "9e461c7c7eff82430fb2",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "a30881985be23ac25991",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "af8677f4552a0cdd8e05",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "b04f398023ece184733a",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "c0212f5922e552188497",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "c4b118f1e02273175cff",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "c974ddda15ac2658b895",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "dc045ed9b2ee550afff9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "dc9d1a536994b25690c1",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "e1ec141221d7a6b429f3",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "e71bacceef6bfe0ba954",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "e841489f3822eab59f83",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "ea15bf0ee922e756bf24",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "ebd5ebdbacdb94582840",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "ee0b1c24ef1e044dce2d",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "efd0c1a01f00c598696c",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "f0ae945bdcd1fe3d1040",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "f64a9d573a56f5493f04",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "f70cb4443007491eb0ce",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          }
+        }
+      ]
+    },
+    "first": {
+      "n": 72,
+      "totals": {
+        "joint": 12,
+        "income_turn": 24,
+        "income_value": 24,
+        "income_pair": 24,
+        "income_other_value": 24,
+        "amount_turn": 24,
+        "amount_value": 24,
+        "amount_pair": 24,
+        "amount_other_value": 24
+      },
+      "paired": {
+        "assignment": {
+          "n": 36,
+          "both": 6
+        },
+        "order": {
+          "n": 36,
+          "both": 0
+        }
+      },
+      "edits": {
+        "income": {
+          "n": 24,
+          "changed_value_both_correct": 0,
+          "changed_binding_both_correct": 0,
+          "unchanged_binding_both_correct": 12,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 0
+        },
+        "amount": {
+          "n": 24,
+          "changed_value_both_correct": 0,
+          "changed_binding_both_correct": 0,
+          "unchanged_binding_both_correct": 12,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 0
+        }
+      },
+      "slices": {
+        "family": {
+          "Велосипед": {
+            "n": 12,
+            "joint": 2
+          },
+          "Курсы": {
+            "n": 12,
+            "joint": 2
+          },
+          "Мастерская": {
+            "n": 12,
+            "joint": 2
+          },
+          "Обновление": {
+            "n": 12,
+            "joint": 2
+          },
+          "Отдых": {
+            "n": 12,
+            "joint": 2
+          },
+          "Покупка": {
+            "n": 12,
+            "joint": 2
+          }
+        },
+        "assignment": {
+          "ab": {
+            "n": 36,
+            "joint": 6
+          },
+          "ba": {
+            "n": 36,
+            "joint": 6
+          }
+        },
+        "order": {
+          "amount_first": {
+            "n": 36,
+            "joint": 0
+          },
+          "income_first": {
+            "n": 36,
+            "joint": 12
+          }
+        },
+        "edit": {
+          "amount": {
+            "n": 24,
+            "joint": 0
+          },
+          "income": {
+            "n": 24,
+            "joint": 0
+          },
+          "none": {
+            "n": 24,
+            "joint": 12
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "036c7de39323bfd41732",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "0d5335bcf66cef059c9e",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "0e35359c0700cdf5280b",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "1019fc7a771ac2373df5",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "1123adbca515a5a7cc0a",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "14fb8bdb21dd434bc5e0",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "15e0c87b4eaa58221759",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "2212369dbe60873e8e95",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "2242e5a90dd016c32516",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "22626d8bdba629b02244",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "23a8f63c11b65771bb64",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "284c80a29f833faf814e",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "29a4773fbaacedd26c19",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "325be4880d4991be9d46",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "3c185488847bb4d4f779",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "3eff8ee0b819f0b45768",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "40d1490e26641cbec388",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "4d8a052dedf636b002e6",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "551d40ef8c72b43f9de3",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "553fa21dccb021aef5af",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "55722ad1db3872a81bf7",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "5a9f4b95e966b81ec6cf",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "5ab611d56c17c6ea0736",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "5f0f25b225663a37bafe",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "5f2ef1053e280eb56232",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "629c6fbbe4842b6e4c4c",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "68ed4e6350eef4d58e60",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "706438c3d29edf8b1429",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "73b0aed18e17854a7616",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "7f8b8ffbf267cf7828e8",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "81324b4534100a81b09f",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "833fe59e6e6b452b3f06",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "85f92e63861495b6d882",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "8e6929ae3d02686075aa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "8f199b727bda806205bd",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "9253343b944b4217cdf7",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "963a1f8c6d7e4773c6ea",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "9bc371946965740ec4c9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "9e461c7c7eff82430fb2",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "a30881985be23ac25991",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "af8677f4552a0cdd8e05",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "b04f398023ece184733a",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "b24752299b557583c687",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "c0212f5922e552188497",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "c4b118f1e02273175cff",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "c974ddda15ac2658b895",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "d135e6becc2cf0c8b885",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "d3227fa4b86e6566458f",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "dc045ed9b2ee550afff9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "dc9d1a536994b25690c1",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "e71bacceef6bfe0ba954",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "ea15bf0ee922e756bf24",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "ebd5ebdbacdb94582840",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "ee0b1c24ef1e044dce2d",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "efd0c1a01f00c598696c",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "f0ae945bdcd1fe3d1040",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "f64a9d573a56f5493f04",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "f70cb4443007491eb0ce",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "faaa3c2d8f1f9d4183de",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "ff8befeb7f6e7c5f3e00",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        }
+      ]
+    },
+    "latest": {
+      "n": 72,
+      "totals": {
+        "joint": 24,
+        "income_turn": 24,
+        "income_value": 24,
+        "income_pair": 24,
+        "income_other_value": 24,
+        "amount_turn": 36,
+        "amount_value": 36,
+        "amount_pair": 36,
+        "amount_other_value": 36
+      },
+      "paired": {
+        "assignment": {
+          "n": 36,
+          "both": 12
+        },
+        "order": {
+          "n": 36,
+          "both": 0
+        }
+      },
+      "edits": {
+        "income": {
+          "n": 24,
+          "changed_value_both_correct": 0,
+          "changed_binding_both_correct": 0,
+          "unchanged_binding_both_correct": 0,
+          "unchanged_binding_unchanged": 0,
+          "both_bindings_both_correct": 0
+        },
+        "amount": {
+          "n": 24,
+          "changed_value_both_correct": 12,
+          "changed_binding_both_correct": 12,
+          "unchanged_binding_both_correct": 0,
+          "unchanged_binding_unchanged": 0,
+          "both_bindings_both_correct": 0
+        }
+      },
+      "slices": {
+        "family": {
+          "Велосипед": {
+            "n": 12,
+            "joint": 4
+          },
+          "Курсы": {
+            "n": 12,
+            "joint": 4
+          },
+          "Мастерская": {
+            "n": 12,
+            "joint": 4
+          },
+          "Обновление": {
+            "n": 12,
+            "joint": 4
+          },
+          "Отдых": {
+            "n": 12,
+            "joint": 4
+          },
+          "Покупка": {
+            "n": 12,
+            "joint": 4
+          }
+        },
+        "assignment": {
+          "ab": {
+            "n": 36,
+            "joint": 12
+          },
+          "ba": {
+            "n": 36,
+            "joint": 12
+          }
+        },
+        "order": {
+          "amount_first": {
+            "n": 36,
+            "joint": 12
+          },
+          "income_first": {
+            "n": 36,
+            "joint": 12
+          }
+        },
+        "edit": {
+          "amount": {
+            "n": 24,
+            "joint": 12
+          },
+          "income": {
+            "n": 24,
+            "joint": 0
+          },
+          "none": {
+            "n": 24,
+            "joint": 12
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "036c7de39323bfd41732",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "0d5335bcf66cef059c9e",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "0e35359c0700cdf5280b",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "1123adbca515a5a7cc0a",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "14fb8bdb21dd434bc5e0",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "15e0c87b4eaa58221759",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "2212369dbe60873e8e95",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "2242e5a90dd016c32516",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "22626d8bdba629b02244",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "23a8f63c11b65771bb64",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "284c80a29f833faf814e",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "29a4773fbaacedd26c19",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "325be4880d4991be9d46",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "40d1490e26641cbec388",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "4d8a052dedf636b002e6",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "551d40ef8c72b43f9de3",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "553fa21dccb021aef5af",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "55722ad1db3872a81bf7",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "5a9f4b95e966b81ec6cf",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "5ab611d56c17c6ea0736",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "5f0f25b225663a37bafe",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "5f2ef1053e280eb56232",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "629c6fbbe4842b6e4c4c",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "68ed4e6350eef4d58e60",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "73b0aed18e17854a7616",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "7f8b8ffbf267cf7828e8",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "81324b4534100a81b09f",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "833fe59e6e6b452b3f06",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "85f92e63861495b6d882",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "8f199b727bda806205bd",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "963a1f8c6d7e4773c6ea",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "9bc371946965740ec4c9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "9e461c7c7eff82430fb2",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "af8677f4552a0cdd8e05",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "b04f398023ece184733a",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "c4b118f1e02273175cff",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "d135e6becc2cf0c8b885",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "d3227fa4b86e6566458f",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "dc045ed9b2ee550afff9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "dc9d1a536994b25690c1",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "e71bacceef6bfe0ba954",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "ea15bf0ee922e756bf24",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "ee0b1c24ef1e044dce2d",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "efd0c1a01f00c598696c",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "f0ae945bdcd1fe3d1040",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "f64a9d573a56f5493f04",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "f70cb4443007491eb0ce",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "ff8befeb7f6e7c5f3e00",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          }
+        }
+      ]
+    },
+    "magnitude": {
+      "n": 72,
+      "totals": {
+        "joint": 20,
+        "income_turn": 28,
+        "income_value": 28,
+        "income_pair": 28,
+        "income_other_value": 28,
+        "amount_turn": 28,
+        "amount_value": 28,
+        "amount_pair": 28,
+        "amount_other_value": 28
+      },
+      "paired": {
+        "assignment": {
+          "n": 36,
+          "both": 0
+        },
+        "order": {
+          "n": 36,
+          "both": 10
+        }
+      },
+      "edits": {
+        "income": {
+          "n": 24,
+          "changed_value_both_correct": 4,
+          "changed_binding_both_correct": 4,
+          "unchanged_binding_both_correct": 8,
+          "unchanged_binding_unchanged": 16,
+          "both_bindings_both_correct": 4
+        },
+        "amount": {
+          "n": 24,
+          "changed_value_both_correct": 4,
+          "changed_binding_both_correct": 4,
+          "unchanged_binding_both_correct": 8,
+          "unchanged_binding_unchanged": 16,
+          "both_bindings_both_correct": 4
+        }
+      },
+      "slices": {
+        "family": {
+          "Велосипед": {
+            "n": 12,
+            "joint": 4
+          },
+          "Курсы": {
+            "n": 12,
+            "joint": 4
+          },
+          "Мастерская": {
+            "n": 12,
+            "joint": 2
+          },
+          "Обновление": {
+            "n": 12,
+            "joint": 2
+          },
+          "Отдых": {
+            "n": 12,
+            "joint": 4
+          },
+          "Покупка": {
+            "n": 12,
+            "joint": 4
+          }
+        },
+        "assignment": {
+          "ab": {
+            "n": 36,
+            "joint": 10
+          },
+          "ba": {
+            "n": 36,
+            "joint": 10
+          }
+        },
+        "order": {
+          "amount_first": {
+            "n": 36,
+            "joint": 10
+          },
+          "income_first": {
+            "n": 36,
+            "joint": 10
+          }
+        },
+        "edit": {
+          "amount": {
+            "n": 24,
+            "joint": 4
+          },
+          "income": {
+            "n": 24,
+            "joint": 4
+          },
+          "none": {
+            "n": 24,
+            "joint": 12
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "036c7de39323bfd41732",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "0d5335bcf66cef059c9e",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "0e35359c0700cdf5280b",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "1019fc7a771ac2373df5",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "1123adbca515a5a7cc0a",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "14fb8bdb21dd434bc5e0",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "2212369dbe60873e8e95",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "22626d8bdba629b02244",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "23a8f63c11b65771bb64",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "284c80a29f833faf814e",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "29a4773fbaacedd26c19",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "325be4880d4991be9d46",
+          "family": "Покупка",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "3c185488847bb4d4f779",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "3eff8ee0b819f0b45768",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "4d8a052dedf636b002e6",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "551d40ef8c72b43f9de3",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "553fa21dccb021aef5af",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "5ab611d56c17c6ea0736",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "5f0f25b225663a37bafe",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "629c6fbbe4842b6e4c4c",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "68ed4e6350eef4d58e60",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "706438c3d29edf8b1429",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "73b0aed18e17854a7616",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 157000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "73f301fd3f6d15c297a4",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "7f8b8ffbf267cf7828e8",
+          "family": "Велосипед",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 96000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 67000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "81324b4534100a81b09f",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "833fe59e6e6b452b3f06",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "83910d585b8a03506faa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "85f92e63861495b6d882",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "8e6929ae3d02686075aa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "9253343b944b4217cdf7",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "963a1f8c6d7e4773c6ea",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "9bc371946965740ec4c9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 171000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "9e461c7c7eff82430fb2",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 119000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 86000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "a0e84047684d6d0eb594",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 143000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 96000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "b04f398023ece184733a",
+          "family": "Велосипед",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 96000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 67000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 143000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "b24752299b557583c687",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "bde8e7448f7eb9cb4190",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "c0212f5922e552188497",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "c974ddda15ac2658b895",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "d135e6becc2cf0c8b885",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "d3227fa4b86e6566458f",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 124000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "da874eeb0688a7361ac6",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 89000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 137000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "dc045ed9b2ee550afff9",
+          "family": "Покупка",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 137000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 89000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 171000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "e71bacceef6bfe0ba954",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "e841489f3822eab59f83",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "ee0b1c24ef1e044dce2d",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "f0ae945bdcd1fe3d1040",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "f64a9d573a56f5493f04",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "f70cb4443007491eb0ce",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "income",
+          "expected": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 62000,
+              "turn": 10
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "faaa3c2d8f1f9d4183de",
+          "family": "Обновление",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "ff8befeb7f6e7c5f3e00",
+          "family": "Обновление",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 152000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 119000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 86000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 152000,
+              "turn": 4
+            }
+          }
+        }
+      ]
+    },
+    "lexical": {
+      "n": 72,
+      "totals": {
+        "joint": 52,
+        "income_turn": 56,
+        "income_value": 56,
+        "income_pair": 56,
+        "income_other_value": 0,
+        "amount_turn": 68,
+        "amount_value": 68,
+        "amount_pair": 68,
+        "amount_other_value": 0
+      },
+      "paired": {
+        "assignment": {
+          "n": 36,
+          "both": 26
+        },
+        "order": {
+          "n": 36,
+          "both": 26
+        }
+      },
+      "edits": {
+        "income": {
+          "n": 24,
+          "changed_value_both_correct": 16,
+          "changed_binding_both_correct": 16,
+          "unchanged_binding_both_correct": 24,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 16
+        },
+        "amount": {
+          "n": 24,
+          "changed_value_both_correct": 20,
+          "changed_binding_both_correct": 20,
+          "unchanged_binding_both_correct": 16,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 12
+        }
+      },
+      "slices": {
+        "family": {
+          "Велосипед": {
+            "n": 12,
+            "joint": 12
+          },
+          "Курсы": {
+            "n": 12,
+            "joint": 4
+          },
+          "Мастерская": {
+            "n": 12,
+            "joint": 4
+          },
+          "Обновление": {
+            "n": 12,
+            "joint": 12
+          },
+          "Отдых": {
+            "n": 12,
+            "joint": 8
+          },
+          "Покупка": {
+            "n": 12,
+            "joint": 12
+          }
+        },
+        "assignment": {
+          "ab": {
+            "n": 36,
+            "joint": 26
+          },
+          "ba": {
+            "n": 36,
+            "joint": 26
+          }
+        },
+        "order": {
+          "amount_first": {
+            "n": 36,
+            "joint": 26
+          },
+          "income_first": {
+            "n": 36,
+            "joint": 26
+          }
+        },
+        "edit": {
+          "amount": {
+            "n": 24,
+            "joint": 12
+          },
+          "income": {
+            "n": 24,
+            "joint": 24
+          },
+          "none": {
+            "n": 24,
+            "joint": 16
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "036c7de39323bfd41732",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "1019fc7a771ac2373df5",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "23a8f63c11b65771bb64",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "29a4773fbaacedd26c19",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "32d87a0780a9ae721328",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "3c185488847bb4d4f779",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "551d40ef8c72b43f9de3",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "55722ad1db3872a81bf7",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "83910d585b8a03506faa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 78000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "8e6929ae3d02686075aa",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "9253343b944b4217cdf7",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 124000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "a30881985be23ac25991",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "c4b118f1e02273175cff",
+          "family": "Отдых",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 71000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 128000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "c974ddda15ac2658b895",
+          "family": "Отдых",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 157000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": 128000,
+              "turn": 8
+            },
+            "amount": {
+              "value": 71000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "e1ec141221d7a6b429f3",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 146000,
+              "turn": 8
+            }
+          }
+        },
+        {
+          "id": "e71bacceef6bfe0ba954",
+          "family": "Курсы",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 146000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "e841489f3822eab59f83",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "income_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 6
+            }
+          }
+        },
+        {
+          "id": "ea15bf0ee922e756bf24",
+          "family": "Мастерская",
+          "assignment": "ab",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 81000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 159000,
+              "turn": 4
+            }
+          }
+        },
+        {
+          "id": "ee0b1c24ef1e044dce2d",
+          "family": "Курсы",
+          "assignment": "ab",
+          "order": "income_first",
+          "edit": "amount",
+          "expected": {
+            "income": {
+              "value": 78000,
+              "turn": 4
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 62000,
+              "turn": 10
+            }
+          }
+        },
+        {
+          "id": "f0ae945bdcd1fe3d1040",
+          "family": "Мастерская",
+          "assignment": "ba",
+          "order": "amount_first",
+          "edit": "none",
+          "expected": {
+            "income": {
+              "value": 159000,
+              "turn": 6
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          },
+          "predicted": {
+            "income": {
+              "value": null,
+              "turn": null
+            },
+            "amount": {
+              "value": 81000,
+              "turn": 4
+            }
+          }
+        }
+      ]
+    },
+    "lexical_dev": {
+      "n": 72,
+      "totals": {
+        "joint": 72,
+        "income_turn": 72,
+        "income_value": 72,
+        "income_pair": 72,
+        "income_other_value": 0,
+        "amount_turn": 72,
+        "amount_value": 72,
+        "amount_pair": 72,
+        "amount_other_value": 0
+      },
+      "paired": {
+        "assignment": {
+          "n": 36,
+          "both": 36
+        },
+        "order": {
+          "n": 36,
+          "both": 36
+        }
+      },
+      "edits": {
+        "income": {
+          "n": 24,
+          "changed_value_both_correct": 24,
+          "changed_binding_both_correct": 24,
+          "unchanged_binding_both_correct": 24,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 24
+        },
+        "amount": {
+          "n": 24,
+          "changed_value_both_correct": 24,
+          "changed_binding_both_correct": 24,
+          "unchanged_binding_both_correct": 24,
+          "unchanged_binding_unchanged": 24,
+          "both_bindings_both_correct": 24
+        }
+      },
+      "slices": {
+        "family": {
+          "Велосипед": {
+            "n": 12,
+            "joint": 12
+          },
+          "Курсы": {
+            "n": 12,
+            "joint": 12
+          },
+          "Мастерская": {
+            "n": 12,
+            "joint": 12
+          },
+          "Обновление": {
+            "n": 12,
+            "joint": 12
+          },
+          "Отдых": {
+            "n": 12,
+            "joint": 12
+          },
+          "Покупка": {
+            "n": 12,
+            "joint": 12
+          }
+        },
+        "assignment": {
+          "ab": {
+            "n": 36,
+            "joint": 36
+          },
+          "ba": {
+            "n": 36,
+            "joint": 36
+          }
+        },
+        "order": {
+          "amount_first": {
+            "n": 36,
+            "joint": 36
+          },
+          "income_first": {
+            "n": 36,
+            "joint": 36
+          }
+        },
+        "edit": {
+          "amount": {
+            "n": 24,
+            "joint": 24
+          },
+          "income": {
+            "n": 24,
+            "joint": 24
+          },
+          "none": {
+            "n": 24,
+            "joint": 24
+          }
+        }
+      },
+      "failures": []
+    }
+  }
+}

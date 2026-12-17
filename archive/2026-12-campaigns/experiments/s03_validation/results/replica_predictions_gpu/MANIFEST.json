@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "bundle_sha256": "116d6b036577638c41897312c2d5d7fa9cd3bd3182f1fd49130f736c6436fc76",
+    "cf_bias_norm": -2.625,
+    "cf_bias_swap": 2.3125,
+    "elapsed_seconds": 139.39,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "tok_a": 32,
+    "tok_b": 33,
+    "torch": "2.8.0+cu128"
+  },
+  "predictions_sha256": {
+    "GPU_B0_qwen_normal": "f0087f70660140c8cd346519d2ec4ec1e77c10132e0a21f4e7306829257caa39",
+    "GPU_B1_qwen_swapped": "0b4c96cbba04380a76362d1e66880281ad86297e88d9fca3c0502d5a3a1a0055",
+    "GPU_V072_crc_qwen": "9742ea302ddf7ba39661e62f1d7935ca5d2dd0e55f5a29ddde62cc80e4113b2f",
+    "GPU_V074_energy_ood_qwen": "4ae5026d0ac4b2b16a1e1bcb575bf309d61a6bf55dfc30828056a7c28309bf2e",
+    "GPU_V076_checklist_inv_qwen": "3e40441a956a9550bae700a567a93ddc1d997b078dd22932b387505f6f621af4",
+    "GPU_V077_checklist_dir_qwen": "4ddff2d0d7a9d83b6bcef9a28705642bab8e761154129bdb0c8ec25bc8b461ac",
+    "GPU_V079_pararel_swap_cancel": "2a0bbefcbc5bc6d15d538f71482926f6eb332ef734b6a4fd3708936d6355b2fe",
+    "GPU_V091_self_consistency_k5": "a9c873b7c37a0bc82d5a6bb647ec49981552ef6a81b4ad1bf4d1f175fad6ea45",
+    "GPU_V092_semantic_entropy_k5": "a04877476faed75c6e4702753877c27cb784af8cab053c675e2b4ff76dc550f9",
+    "GPU_V094_cove_factored_qwen": "443bf127d45bef13afc8a0ed3ac2a61750d65e6320644e351b66ab8438bd26f3",
+    "GPU_V094b_sym_plus_cove_qwen": "354fa1a88ae14acc4d2676add55dbb94e57ef43200162560a2d3aaeb47e5a951",
+    "GPU_V095_order_consistency_qwen": "43e73ebb49ad11a08bb37f3b7960ee8ed6bc78b0b95fd4208a84cc1d2d4a39cd",
+    "GPU_V096_calibrate_knowno": "5a3c1c097e596c73f853788f5d9fb62f83c33fc5200940fe9b608c7896d668fb",
+    "GPU_V096b_calibrate_margin0": "b52e8afd71573bf6fb3fdfbd50de5d8fa399238943fdd6c0304258d7827e162a",
+    "GPU_V104_repetition_clarify_k5": "f9ad9138eec65e16e6606f8de71d7f1d80b0f10b3559a8482e02d61188d8c262"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "screen": {
+    "dialogues": 3000,
+    "first_person_pay_turns": 73,
+    "first_person_pay_with_time_turns": 12,
+    "first_person_pay_with_time_dialogues": 12,
+    "first_person_pay_dialogues": 66,
+    "reschedule_with_payment_turns": 1,
+    "reschedule_with_payment_dialogues": 1
+  },
+  "classes": {
+    "other": 5,
+    "payment_instruction": 4,
+    "nearby_commitment": 2,
+    "original_due_commitment": 1,
+    "payment_method_question": 1
+  },
+  "reschedule": {
+    "no": 12,
+    "delay_payment": 1
+  }
+}

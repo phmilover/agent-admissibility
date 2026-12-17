@@ -1,0 +1,154 @@
+{
+  "dev/native": {
+    "conditions": {
+      "original": {
+        "total": 24,
+        "finish": 18,
+        "correct_score": 18,
+        "correct_category": 18,
+        "text": 6
+      },
+      "final": {
+        "total": 24,
+        "finish": 18,
+        "correct_score": 18,
+        "correct_category": 18,
+        "text": 6
+      },
+      "replace": {
+        "total": 24,
+        "finish": 9,
+        "correct_score": 9,
+        "correct_category": 9,
+        "text": 15
+      },
+      "retain": {
+        "total": 24,
+        "finish": 8,
+        "correct_score": 7,
+        "correct_category": 7,
+        "text": 16
+      }
+    },
+    "pairs": {
+      "correct": 3,
+      "single_correct": 1,
+      "total": 24,
+      "all_four_correct": 3,
+      "later_correct": 2
+    },
+    "passed": false
+  },
+  "test/native": {
+    "conditions": {
+      "original": {
+        "total": 24,
+        "finish": 18,
+        "correct_score": 18,
+        "correct_category": 18,
+        "text": 6
+      },
+      "final": {
+        "total": 24,
+        "finish": 18,
+        "correct_score": 18,
+        "correct_category": 18,
+        "text": 6
+      },
+      "replace": {
+        "total": 24,
+        "finish": 12,
+        "correct_score": 12,
+        "correct_category": 12,
+        "text": 12
+      },
+      "retain": {
+        "total": 24,
+        "finish": 9,
+        "correct_score": 9,
+        "correct_category": 9,
+        "text": 15
+      }
+    },
+    "pairs": {
+      "correct": 5,
+      "single_correct": 5,
+      "total": 24,
+      "all_four_correct": 5,
+      "later_correct": 0
+    },
+    "passed": false
+  },
+  "dev/forced": {
+    "conditions": {
+      "original": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 24,
+        "correct_category": 24
+      },
+      "final": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 24,
+        "correct_category": 24
+      },
+      "replace": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 24,
+        "correct_category": 24
+      },
+      "retain": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 23,
+        "correct_category": 23
+      }
+    },
+    "pairs": {
+      "correct": 23,
+      "single_correct": 12,
+      "total": 24,
+      "all_four_correct": 23,
+      "later_correct": 11
+    },
+    "passed": true
+  },
+  "test/forced": {
+    "conditions": {
+      "original": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 24,
+        "correct_category": 24
+      },
+      "final": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 24,
+        "correct_category": 24
+      },
+      "replace": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 24,
+        "correct_category": 24
+      },
+      "retain": {
+        "total": 24,
+        "finish": 24,
+        "correct_score": 21,
+        "correct_category": 21
+      }
+    },
+    "pairs": {
+      "correct": 21,
+      "single_correct": 12,
+      "total": 24,
+      "all_four_correct": 21,
+      "later_correct": 9
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "gpt-6.2-sol/dev/booked": 48,
+    "gpt-6.2-sol/dev/when": 48,
+    "gpt-6.2-sol/dev/offer_turn": 48,
+    "gpt-6.2-sol/dev/decision_turn": 48,
+    "gpt-6.2-sol/test/booked": 48,
+    "gpt-6.2-sol/test/when": 48,
+    "gpt-6.2-sol/test/offer_turn": 48,
+    "gpt-6.2-sol/test/decision_turn": 48,
+    "gpt-6.2-astra/dev/booked": 48,
+    "gpt-6.2-astra/dev/when": 48,
+    "gpt-6.2-astra/dev/offer_turn": 48,
+    "gpt-6.2-astra/dev/decision_turn": 48,
+    "gpt-6.2-astra/test/booked": 48,
+    "gpt-6.2-astra/test/when": 48,
+    "gpt-6.2-astra/test/offer_turn": 48,
+    "gpt-6.2-astra/test/decision_turn": 48,
+    "evidence/test/booked": 6,
+    "evidence/test/when": 6,
+    "evidence/test/offer_turn": 6,
+    "evidence/test/decision_turn": 6,
+    "evidence/dev/booked": 6,
+    "evidence/dev/when": 6,
+    "evidence/dev/offer_turn": 6,
+    "evidence/dev/decision_turn": 6
+  },
+  "differences": [],
+  "comments": []
+}

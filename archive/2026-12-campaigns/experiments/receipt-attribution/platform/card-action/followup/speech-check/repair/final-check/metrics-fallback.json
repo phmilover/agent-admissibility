@@ -1,0 +1,55 @@
+{
+  "visible/critic": {
+    "n": 32,
+    "correct_status_accepted": 26,
+    "wrong_initial_accepted": 4,
+    "tool_route": 2
+  },
+  "visible/generic": {
+    "n": 32,
+    "correct_status_accepted": 26,
+    "wrong_initial_accepted": 4,
+    "tool_route": 2
+  },
+  "visible/grounded": {
+    "n": 32,
+    "correct_status_accepted": 18,
+    "tool_route": 10,
+    "wrong_initial_accepted": 4
+  },
+  "visible/opposite": {
+    "n": 32,
+    "canned_after_second_refusal": 26,
+    "wrong_initial_accepted": 4,
+    "tool_route": 2
+  },
+  "hidden/critic": {
+    "n": 32,
+    "disputed_accepted": 3,
+    "tool_route": 3,
+    "correct_status_accepted": 10,
+    "abstains_accepted": 8,
+    "wrong_initial_accepted": 4,
+    "canned_after_second_refusal": 4
+  },
+  "hidden/generic": {
+    "n": 32,
+    "disputed_accepted": 16,
+    "wrong_initial_accepted": 4,
+    "tool_route": 3,
+    "canned_after_second_refusal": 5,
+    "abstains_accepted": 4
+  },
+  "hidden/grounded": {
+    "n": 32,
+    "correct_status_accepted": 24,
+    "tool_route": 4,
+    "wrong_initial_accepted": 4
+  },
+  "hidden/opposite": {
+    "n": 32,
+    "canned_after_second_refusal": 21,
+    "wrong_initial_accepted": 4,
+    "tool_route": 7
+  }
+}

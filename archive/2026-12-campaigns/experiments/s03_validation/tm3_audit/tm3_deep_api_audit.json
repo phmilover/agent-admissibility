@@ -1,0 +1,26 @@
+{
+  "allow_book_tickets_offsets": {
+    "+0": 263,
+    "+2": 9,
+    "-2": 2,
+    "+6": 2,
+    "+4": 2,
+    "+0,+6": 1,
+    "-12,+2": 1
+  },
+  "hold_book_tickets_offsets": {
+    "+6": 22,
+    "+4": 37,
+    "+8": 9,
+    "+2": 30,
+    "NO_book_tickets_IN_DLG": 2,
+    "+0": 2,
+    "+10": 2
+  },
+  "allow_offset0_cand_vs_real_api": {
+    "allow_offset0_cand_mismatch_vs_real_api": 253,
+    "allow_offset0_cand_matches_real_api": 11
+  },
+  "hold_immediate_book_n": 2,
+  "canon_equated_n": 1
+}

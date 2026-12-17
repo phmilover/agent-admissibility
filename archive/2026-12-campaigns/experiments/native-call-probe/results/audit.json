@@ -1,0 +1,16 @@
+{
+  "replay_token_alignment": {
+    "sampled_tokens": 7527,
+    "same_replay_top1": 7515,
+    "in_replay_top2": 7526
+  },
+  "observed_tokens": {
+    "min": 18,
+    "max": 60
+  },
+  "no_call_blind_review": {
+    "address_question": 11,
+    "generic_or_irrelevant": 11,
+    "other_relevant_question": 6
+  }
+}

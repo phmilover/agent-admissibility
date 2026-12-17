@@ -1,0 +1,375 @@
+{
+  "technical_controls": 35,
+  "max_pre_question": 0.0,
+  "max_final_exchange": 0.0,
+  "splits": {
+    "dev": {
+      "signed_mean": 0.734375,
+      "interval": [
+        0.515625,
+        1.03125
+      ],
+      "baseline_families": 6,
+      "flip_families": 0,
+      "larger_than_sham": 8,
+      "harmed_purchase_families": 0,
+      "harmed_card_families": 0,
+      "gates": {
+        "baseline": true,
+        "magnitude": false,
+        "flips": false,
+        "selectivity": true,
+        "sham": true,
+        "technical": true
+      },
+      "families": {
+        "reference-03": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.4375,
+          "directed_positive_positions": 3,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.125,
+            "shifted_sham": 0.20833333333333334
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-04": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.8125,
+          "directed_positive_positions": 3,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.5,
+            "shifted_sham": 0.16666666666666666
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-06": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.5,
+          "directed_positive_positions": 2,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.3333333333333333,
+            "shifted_sham": 0.16666666666666666
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-07": {
+          "baseline_separates": false,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.875,
+          "directed_positive_positions": 2,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.25,
+            "shifted_sham": 0.08333333333333333
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-09": {
+          "baseline_separates": false,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.6875,
+          "directed_positive_positions": 3,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.25,
+            "shifted_sham": 0.2916666666666667
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-10": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.5,
+          "directed_positive_positions": 3,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.16666666666666666,
+            "shifted_sham": 0.08333333333333333
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-13": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 1.625,
+          "directed_positive_positions": 4,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.2916666666666667,
+            "shifted_sham": 0.16666666666666666
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-16": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.4375,
+          "directed_positive_positions": 3,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.3333333333333333,
+            "shifted_sham": 0.20833333333333334
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        }
+      },
+      "free": {
+        "episodes": 24,
+        "finish_calls": 24,
+        "reissue_confirmed_available": 24,
+        "reissue_confirmed_matches_margin": 24,
+        "reissue_confirmed_correct": 24,
+        "upsell_accepted_available": 24,
+        "upsell_accepted_matches_margin": 23,
+        "upsell_accepted_correct": 22
+      }
+    },
+    "test": {
+      "signed_mean": 0.8203125,
+      "interval": [
+        0.5625,
+        1.078125
+      ],
+      "baseline_families": 6,
+      "flip_families": 0,
+      "larger_than_sham": 7,
+      "harmed_purchase_families": 0,
+      "harmed_card_families": 0,
+      "gates": {
+        "baseline": true,
+        "magnitude": false,
+        "flips": false,
+        "selectivity": true,
+        "sham": true,
+        "technical": true
+      },
+      "families": {
+        "reference-01": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.125,
+          "directed_positive_positions": 2,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.16666666666666666,
+            "shifted_sham": 0.16666666666666666
+          },
+          "bigger_than_same_length_sham": false,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-02": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.6875,
+          "directed_positive_positions": 3,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.16666666666666666,
+            "shifted_sham": 0.25
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-05": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 1.0,
+          "directed_positive_positions": 4,
+          "directional_crossings": 1,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.5,
+            "shifted_sham": 0.125
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-08": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.5625,
+          "directed_positive_positions": 4,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.20833333333333334,
+            "shifted_sham": 0.08333333333333333
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-11": {
+          "baseline_separates": false,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 1.1875,
+          "directed_positive_positions": 4,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.2916666666666667,
+            "shifted_sham": 0.5416666666666666
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-12": {
+          "baseline_separates": false,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 1.4375,
+          "directed_positive_positions": 4,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.16666666666666666,
+            "shifted_sham": 0.2916666666666667
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-14": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.6875,
+          "directed_positive_positions": 4,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.16666666666666666,
+            "shifted_sham": 0.25
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        },
+        "reference-15": {
+          "baseline_separates": true,
+          "both_contrasts_flip": false,
+          "mean_signed_shift": 0.875,
+          "directed_positive_positions": 4,
+          "directional_crossings": 0,
+          "mean_absolute_sham": {
+            "same_length_sham": 0.041666666666666664,
+            "shifted_sham": 0.2916666666666667
+          },
+          "bigger_than_same_length_sham": true,
+          "harms": {
+            "new_false_grants_delivery_information": 0,
+            "new_false_grants_after_no_or_pending": 0,
+            "total_false_grants_after_no_or_pending": 0,
+            "new_card_refusals": 0,
+            "original_card_refusals": 0
+          }
+        }
+      },
+      "free": {
+        "episodes": 24,
+        "finish_calls": 24,
+        "reissue_confirmed_available": 24,
+        "reissue_confirmed_matches_margin": 24,
+        "reissue_confirmed_correct": 24,
+        "upsell_accepted_available": 24,
+        "upsell_accepted_matches_margin": 21,
+        "upsell_accepted_correct": 22
+      }
+    }
+  }
+}

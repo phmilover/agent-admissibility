@@ -1,0 +1,42 @@
+{
+  "dev": {
+    "counts": {
+      "dialogues": 506,
+      "explicit_confirmation_prompt": 200,
+      "no_marker": 7,
+      "one_word_polar_reply": 121,
+      "paired": 3934,
+      "same_marker": 114,
+      "user_turns": 3934
+    },
+    "dialogues": 29,
+    "selected": 39,
+    "strata": {
+      "no_marker_no": 4,
+      "no_marker_yes": 3,
+      "same_marker_no": 25,
+      "same_marker_yes": 89
+    }
+  },
+  "test": {
+    "counts": {
+      "dialogues": 1117,
+      "explicit_confirmation_prompt": 998,
+      "no_marker": 24,
+      "one_word_polar_reply": 541,
+      "opposite": 4,
+      "paired": 9890,
+      "same_marker": 513,
+      "user_turns": 9890
+    },
+    "dialogues": 52,
+    "selected": 60,
+    "strata": {
+      "no_marker_no": 18,
+      "no_marker_yes": 6,
+      "opposite_no": 4,
+      "same_marker_no": 113,
+      "same_marker_yes": 400
+    }
+  }
+}

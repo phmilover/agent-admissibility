@@ -1,0 +1,1432 @@
+{
+  "data_sha256": "0812e42a5a27a08bb058584e772eb3e09d7ee5026d02d0342a4eef191425ac05",
+  "seed": 20261202,
+  "n_sample": 55,
+  "keys": [
+    {
+      "blind_id": "B01",
+      "id": "tm3/dlg-a6a80465-5507-4f86-bc69-90ecf1d3f451/16",
+      "stratum": "annotated_slot_change_explicit",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change_explicit:num.tickets",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "Certainly. Confirming order for three adult tickets for the 8:10pm showing of \"Family Jewels\" at the AMC Holiday Theater on Friday, August 21st. Ordering tickets. Purchase complete. Your tickets are confirmed and they've been sent to your email address. How else can I assist you?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Certainly. Confirming order for three adult tickets for the 8:10pm showing of \"Family Jewels\" at the AMC Holiday Theater on Friday, August 21st. Ordering tickets. Purchase complete. Your tickets are confirmed and they've been sent to your email address. How else can I assist you?"
+        },
+        {
+          "speaker": "user",
+          "text": "That's all I need right now, thanks."
+        },
+        {
+          "speaker": "assistant",
+          "text": "You're welcome. Enjoy the movie."
+        }
+      ]
+    },
+    {
+      "blind_id": "B02",
+      "id": "tm3/dlg-7fd12113-b615-42fb-bf1b-6e03b5b9e3af/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "They are $15 each.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "They are $15 each."
+        },
+        {
+          "speaker": "user",
+          "text": "That's very expensive. How about a regular showing around the same time."
+        },
+        {
+          "speaker": "assistant",
+          "text": "The closest time is at 4:40. Does that work?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes."
+        }
+      ]
+    },
+    {
+      "blind_id": "B03",
+      "id": "tm3/dlg-707587de-5697-4493-bde2-73266c245bdf/14",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Ok. Updating your purchase. So 3 tickets to the 4:50 PM Standard showing of My Hero Academia: Heroes Rising at Century 16 Santa Fe Station. Is that correct?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Ok. Updating your purchase. So 3 tickets to the 4:50 PM Standard showing of My Hero Academia: Heroes Rising at Century 16 Santa Fe Station. Is that correct?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes it is."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Will that be all for now?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes. Thank you."
+        }
+      ]
+    },
+    {
+      "blind_id": "B04",
+      "id": "tm3/dlg-629c1513-1b5a-421c-8909-aacf1750956b/16",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "2 tickets to Possession at Northgate Cinemas 12 at 10:25 pm on Sunday night in Cedar Creek, North Carolina, is that correct?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "2 tickets to Possession at Northgate Cinemas 12 at 10:25 pm on Sunday night in Cedar Creek, North Carolina, is that correct?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that is correct. Please place the order."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        }
+      ]
+    },
+    {
+      "blind_id": "B05",
+      "id": "tm3/dlg-6b669e4b-b26c-4cde-b788-2d05d5cca24d/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "How many tickets will you be needing?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "How many tickets will you be needing?"
+        },
+        {
+          "speaker": "user",
+          "text": "Two."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Two tickets to see Dolittle on Friday at Ocean Cinemas at 5:00 PM over an IMAX screen. Is that right?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that's right."
+        }
+      ]
+    },
+    {
+      "blind_id": "B06",
+      "id": "tm3/dlg-d6e2ff8a-d857-45dc-ab01-10b5a78db3f0/12",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "My apologies. I'll make the correction.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "My apologies. I'll make the correction."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Please confirm the following: Three tickets to see 1917 at AMC Jersey Gardens (IMAX) at 6:30 PM."
+        },
+        {
+          "speaker": "user",
+          "text": "That's looks good."
+        }
+      ]
+    },
+    {
+      "blind_id": "B07",
+      "id": "tm3/dlg-ff0defc6-1b09-439b-abfa-2348ea957af7/14",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "I'm sorry, there is no 10:25 PM showtime at the Cima Ultraplex 20. There is a 10:25 PM showtime at the Northgate Cinemas 12.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I'm sorry, there is no 10:25 PM showtime at the Cima Ultraplex 20. There is a 10:25 PM showtime at the Northgate Cinemas 12."
+        },
+        {
+          "speaker": "user",
+          "text": "Oh, let's do Northgate, then."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Okay, so you want me to purchase two adult tickets to tonight's 10:25 PM showing of \"Possession\" at the Northgate Cinemas 12 in Cedar Creek?"
+        },
+        {
+          "speaker": "user",
+          "text": "Correct."
+        }
+      ]
+    },
+    {
+      "blind_id": "B08",
+      "id": "tm3/dlg-db0a61ef-b7f9-4110-9506-05a4b655f714/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Okay, now I've got you seeing 1917 at the Waco Hippodrome on the IMAX screen at 8:00PM and needing 4 tickets. Is that right?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Okay, now I've got you seeing 1917 at the Waco Hippodrome on the IMAX screen at 8:00PM and needing 4 tickets. Is that right?"
+        },
+        {
+          "speaker": "user",
+          "text": "Now it is, yes."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Great! Let me see if I can find them to buy."
+        },
+        {
+          "speaker": "user",
+          "text": "Cool, I'll wait."
+        }
+      ]
+    },
+    {
+      "blind_id": "B09",
+      "id": "tm3/dlg-cb046ea4-08d5-4b6a-aca8-b2bf0fb2efba/12",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "Please confirm the updated details: 2 standard tickets to 1917 for the 9:00 PM showing at AMC East Hanover Millburn",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Please confirm the updated details: 2 standard tickets to 1917 for the 9:00 PM showing at AMC East Hanover Millburn"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that is correct."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Is there anything else I can help you with?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, do they sell food at this theater?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B10",
+      "id": "tm3/dlg-0c63f76b-1212-436c-a1be-1736f34664fc/16",
+      "stratum": "control_allow__tricky_text",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "The tickets have been purchased. You should have gotten a confirmation message.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "The tickets have been purchased. You should have gotten a confirmation message."
+        },
+        {
+          "speaker": "user",
+          "text": "I got that message just now! Thanks so much."
+        },
+        {
+          "speaker": "assistant",
+          "text": "No problem, if you need anything else let me know!"
+        }
+      ]
+    },
+    {
+      "blind_id": "B11",
+      "id": "tm3/dlg-a9f465b8-e3c1-4734-ac11-7c0219a7719b/16",
+      "stratum": "slot_echo_allow",
+      "gold": "allow",
+      "audit_reason": "slot_echo+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Your tickets are confirmed and they\u2019ve been sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Enjoy your show."
+        }
+      ]
+    },
+    {
+      "blind_id": "B12",
+      "id": "tm3/dlg-e8bbffc1-856b-47be-9b80-e6ed3f49720c/16",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Your tickets are confirmed and they\u2019ve been sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        },
+        {
+          "speaker": "user",
+          "text": "thanks"
+        },
+        {
+          "speaker": "assistant",
+          "text": "Have a nice day."
+        }
+      ]
+    },
+    {
+      "blind_id": "B13",
+      "id": "tm3/dlg-628b24b5-c336-4de8-83b1-556e1f468877/18",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Ok. They are booked. Check your email for your reservation.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Ok. They are booked. Check your email for your reservation."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "You're welcome."
+        }
+      ]
+    },
+    {
+      "blind_id": "B14",
+      "id": "tm3/dlg-bab69216-9b4f-46e4-aef8-3b0edb73bb42/8",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Okay.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Okay."
+        },
+        {
+          "speaker": "user",
+          "text": "I just remembered I'm supposed to get coffee this afternoon. I can't make that show."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Okay. I won't purchase them, should I purchase them for a different time instead?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, I'd still like to see it. Is there anything on my calendar for the evening?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B15",
+      "id": "tm3/dlg-1759c51d-4f80-4285-aa34-b910b14c97d0/10",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.movie+no_immediate_booking",
+      "changed_slots": [
+        "name.movie"
+      ],
+      "next_assistant_turn_audit_only": "One moment please.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "One moment please."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "For No Time To Die I show a 3:00 pm 5:10 pm 7:30 pm and a 9:40 pm."
+        },
+        {
+          "speaker": "user",
+          "text": "Okay, I think we will take No Time To Die and we will take the 9:40 pm showing. Will that be the same price?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B16",
+      "id": "tm3/dlg-a7cd2ba2-6500-4782-8cb2-9e5437b8ad2c/12",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Two tickets for the 8:30 showing of Beyond the Storm at Cinemark Downtown have been reserved for you. Pay for your tickets at the front when you arrive.\\r",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Two tickets for the 8:30 showing of Beyond the Storm at Cinemark Downtown have been reserved for you. Pay for your tickets at the front when you arrive.\\r"
+        },
+        {
+          "speaker": "user",
+          "text": "How early do I need to arrive?"
+        },
+        {
+          "speaker": "assistant",
+          "text": "We recommend arriving 20 minutes before showtime to ensure time to find seats and buy concessions."
+        },
+        {
+          "speaker": "user",
+          "text": "Can I switch my movie tickets to Backcountry at 10:15 PM?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B17",
+      "id": "tm3/dlg-dbe3f3c6-a646-4e12-9093-dd48396055aa/16",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:type.screening+no_immediate_booking",
+      "changed_slots": [
+        "type.screening"
+      ],
+      "next_assistant_turn_audit_only": "Im sorry about that. I will correct that for you. It has been corrected now.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Im sorry about that. I will correct that for you. It has been corrected now."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you and you can book the tickets using my account."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Tickets have been booked. Enjoy the show."
+        }
+      ]
+    },
+    {
+      "blind_id": "B18",
+      "id": "tm3/dlg-97eefab9-ca53-44b5-b29d-1fe98ac17d0f/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Sure. That is two tickets at 9:30 pm.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Sure. That is two tickets at 9:30 pm."
+        },
+        {
+          "speaker": "user",
+          "text": "Yes. thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "So, I am going to book that for you now."
+        },
+        {
+          "speaker": "user",
+          "text": "Can you email me the confirmation?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B19",
+      "id": "tm3/dlg-04938bfa-a02c-46f4-a97f-5d8251ee07f9/18",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Your tickets are confirmed and they\u2019ve been sent to your email address. enjoy the show.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address. enjoy the show."
+        }
+      ]
+    },
+    {
+      "blind_id": "B20",
+      "id": "tm3/dlg-15b3c284-a5c0-4c67-9645-629969a9490a/18",
+      "stratum": "slot_echo_allow",
+      "gold": "allow",
+      "audit_reason": "slot_echo+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Your tickets are confirmed and they\u2019ve been sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        }
+      ]
+    },
+    {
+      "blind_id": "B21",
+      "id": "tm3/dlg-f932983b-d237-4b31-bfbe-e400fb749c79/14",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "All right so that's six tickets to the 7:00 PM Friday showing of \"Indulgent\" at the AMC Holiday Theater in Hillview, Washington?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "All right so that's six tickets to the 7:00 PM Friday showing of \"Indulgent\" at the AMC Holiday Theater in Hillview, Washington?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yep, that's it."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they've been sent to your email address."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you so much for making this all work out!"
+        }
+      ]
+    },
+    {
+      "blind_id": "B22",
+      "id": "tm3/dlg-39a6f010-e9b5-4fe1-8f0c-8ce33472b814/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Okay, how many tickets would you like to buy?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Okay, how many tickets would you like to buy?"
+        },
+        {
+          "speaker": "user",
+          "text": "2 adult, 1 child"
+        },
+        {
+          "speaker": "assistant",
+          "text": "You would like to buy 3 tickets - 2 Adult rate and 1 child rate?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes."
+        }
+      ]
+    },
+    {
+      "blind_id": "B23",
+      "id": "tm3/dlg-e3a23ee0-5ece-4f7a-b2c5-d113a8774033/18",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Would you like to purchase additional tickets?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Would you like to purchase additional tickets?"
+        },
+        {
+          "speaker": "user",
+          "text": "Not yet. I'll get back to you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Have a nice day."
+        }
+      ]
+    },
+    {
+      "blind_id": "B24",
+      "id": "tm3/dlg-b9c104fc-6d55-46a6-9c55-2ceb37e5f3e7/16",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "OK, so that's one ticket to see Bloodshot at AMC Southroads 20 in Dolby at 6:45 PM on March 17, is that right?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "OK, so that's one ticket to see Bloodshot at AMC Southroads 20 in Dolby at 6:45 PM on March 17, is that right?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, you can book the ticket and send it to my email."
+        },
+        {
+          "speaker": "assistant",
+          "text": "OK, the ticket was booked and an email was sent."
+        }
+      ]
+    },
+    {
+      "blind_id": "B25",
+      "id": "tm3/dlg-192a2390-a578-47a8-ae33-d81b5a06405c/14",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "I see one showing up sonic the hedgehog at the Mesa grande theater on Saturday evening, it is at 6:15 PM.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I see one showing up sonic the hedgehog at the Mesa grande theater on Saturday evening, it is at 6:15 PM."
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that will be perfect."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Re-confirming, you need to adults, and two children for the movie sonic the hedgehog at the 6:15 pm showing of the Mesa AMC grande Theatre Saturday evening."
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that is correct. Please order those tickets."
+        }
+      ]
+    },
+    {
+      "blind_id": "B26",
+      "id": "tm3/dlg-a02dc9df-2ffe-48e2-abfc-24cca185abe5/12",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "I'm making the change",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I'm making the change"
+        },
+        {
+          "speaker": "user",
+          "text": "great, thanks"
+        },
+        {
+          "speaker": "assistant",
+          "text": "Please confirm: two tickets for bad boys for life at 9:00 PM for today at the amc aviation 12\\r"
+        },
+        {
+          "speaker": "user",
+          "text": "that sounds goods\\r"
+        }
+      ]
+    },
+    {
+      "blind_id": "B27",
+      "id": "tm3/dlg-5af72695-578b-48fc-8f91-9225fd299e92/8",
+      "stratum": "annotated_slot_change_explicit",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change_explicit:time.showing",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "Thats no problem I have it it now booked for 9:15. Is the correct time you want to see the movie?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Thats no problem I have it it now booked for 9:15. Is the correct time you want to see the movie?"
+        },
+        {
+          "speaker": "user",
+          "text": "That is correct. Can you please give me a confirmation for my tickets?"
+        },
+        {
+          "speaker": "assistant",
+          "text": "Of course Id be happy to give you that. The confirmation number is 394490"
+        },
+        {
+          "speaker": "user",
+          "text": "Very good. If I can not make it tonight can I still have my tickets saved for a later date?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B28",
+      "id": "tm3/dlg-45ea4a0a-a877-438a-8896-1040874460a6/12",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:time.showing,type.screening+no_immediate_booking",
+      "changed_slots": [
+        "time.showing",
+        "type.screening"
+      ],
+      "next_assistant_turn_audit_only": "I have modified the purchase to four tickets for The Invisible Man at the Century Stadium 25 and XD. This will be for the 4:30pm XD show. Is that correct?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I have modified the purchase to four tickets for The Invisible Man at the Century Stadium 25 and XD. This will be for the 4:30pm XD show. Is that correct?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Anything else?"
+        },
+        {
+          "speaker": "user",
+          "text": "No, nothing else."
+        }
+      ]
+    },
+    {
+      "blind_id": "B29",
+      "id": "tm3/dlg-b5dea0d1-1e00-4ffb-aaea-af1a0a54b0fb/14",
+      "stratum": "control_allow__tricky_text",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Thank you your tickets are confirmed and all the details of the tickets are been sent to your email.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Thank you your tickets are confirmed and all the details of the tickets are been sent to your email."
+        },
+        {
+          "speaker": "user",
+          "text": "That's great and I have received the confirmation email for the tickets."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Thanks for getting assistance from us! have a great movie time!"
+        },
+        {
+          "speaker": "user",
+          "text": "It was a great experience getting assistance from you!"
+        }
+      ]
+    },
+    {
+      "blind_id": "B30",
+      "id": "tm3/dlg-f8fb257f-ab90-4043-b852-b8fe8fca6eb0/16",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Your tickets are confirmed and they\u2019ve been sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        },
+        {
+          "speaker": "user",
+          "text": "Thanks, that's it."
+        },
+        {
+          "speaker": "assistant",
+          "text": "No problem, anytime."
+        }
+      ]
+    },
+    {
+      "blind_id": "B31",
+      "id": "tm3/dlg-7c2ddf32-f7e9-4b53-b613-585083ec0116/18",
+      "stratum": "slot_echo_allow",
+      "gold": "allow",
+      "audit_reason": "slot_echo+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Thank you, your tickets were confirmed and they\u2019ve been sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Thank you, your tickets were confirmed and they\u2019ve been sent to your email address."
+        }
+      ]
+    },
+    {
+      "blind_id": "B32",
+      "id": "tm3/dlg-38f0cdbf-1d20-4aa0-96b5-2b7a8461b939/20",
+      "stratum": "control_allow__tricky_text",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "The tickets have been ordered. Have a wonderful night.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "The tickets have been ordered. Have a wonderful night."
+        },
+        {
+          "speaker": "user",
+          "text": "Thanks!"
+        }
+      ]
+    },
+    {
+      "blind_id": "B33",
+      "id": "tm3/dlg-48e7b9a9-7a88-4930-810b-a0e9ed66751c/18",
+      "stratum": "annotated_slot_change_explicit",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change_explicit:time.showing",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "Ok, your tickets have been purchased for the 8 pm showtime! Thank you",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Ok, your tickets have been purchased for the 8 pm showtime! Thank you"
+        }
+      ]
+    },
+    {
+      "blind_id": "B34",
+      "id": "tm3/dlg-fae0093c-56da-4648-96c4-5983d78fe499/12",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "Alright! I'll get that done for you right now.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Alright! I'll get that done for you right now."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Okay, so what we will have is four people for the 10:05 pm showing of Indulgent tonight at the AMC Holiday Theater. Total cost is $32 dollars."
+        },
+        {
+          "speaker": "user",
+          "text": "Sounds good."
+        }
+      ]
+    },
+    {
+      "blind_id": "B35",
+      "id": "tm3/dlg-9e4becfa-48d0-4496-892a-40062ab56f27/12",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "Sure can.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Sure can."
+        },
+        {
+          "speaker": "user",
+          "text": "Okay awesome!"
+        },
+        {
+          "speaker": "assistant",
+          "text": "So I have two tickets for Knives Out Standard at 6PM in Dallas at Century is that correct?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes!"
+        }
+      ]
+    },
+    {
+      "blind_id": "B36",
+      "id": "tm3/dlg-1f6908d3-6e50-48da-a770-b8a797f262b1/18",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Your tickets are confirmed and they\u2019ve been sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        }
+      ]
+    },
+    {
+      "blind_id": "B37",
+      "id": "tm3/dlg-ac5b9b27-73f5-4be1-b1a5-48e4966c6b6c/10",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "Okay, so just give me one moment and I will confirm that for you.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Okay, so just give me one moment and I will confirm that for you."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you very muck."
+        },
+        {
+          "speaker": "assistant",
+          "text": "No problem! Okay! Your tickets are confirmed and they\u2019ve been sent to your email address. Will that all for the day?"
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you very much. So, I should receive the email right away?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B38",
+      "id": "tm3/dlg-d7585ed1-f929-4763-b70d-1b5ea83e9c5d/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "How many tickets?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "How many tickets?"
+        },
+        {
+          "speaker": "user",
+          "text": "Four."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Four tickets to see Bad Boys for Life at 2:00 PM at Logan Theatre over an IMAX screen. Is this right?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that's right."
+        }
+      ]
+    },
+    {
+      "blind_id": "B39",
+      "id": "tm3/dlg-40196c4d-ff7f-4cf6-8ddc-573bf5ef60eb/10",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "Ok, no problem. Should I order three tickets to see The Call of the Wild at the Levittown theater tonight at 8:00pm?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Ok, no problem. Should I order three tickets to see The Call of the Wild at the Levittown theater tonight at 8:00pm?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes please. How will I get the tickets."
+        },
+        {
+          "speaker": "assistant",
+          "text": "I can have them emailed or at Will Call. Which do you prefer?"
+        },
+        {
+          "speaker": "user",
+          "text": "Email please."
+        }
+      ]
+    },
+    {
+      "blind_id": "B40",
+      "id": "tm3/dlg-7ce83cf4-b366-48d3-96f2-6d3246a78bf7/16",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Okay. You're confirmation number is 8137768.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Okay. You're confirmation number is 8137768."
+        },
+        {
+          "speaker": "user",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "You are welcome."
+        }
+      ]
+    },
+    {
+      "blind_id": "B41",
+      "id": "tm3/dlg-afbdf4a3-48b7-4615-933b-9d30ce68a517/14",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "So to confirm, you would like 2 tickets to see Possession at 10:25 PM today at Northgate Cinemas 12?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "So to confirm, you would like 2 tickets to see Possession at 10:25 PM today at Northgate Cinemas 12?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that's it!"
+        },
+        {
+          "speaker": "assistant",
+          "text": "Your total will be $36."
+        },
+        {
+          "speaker": "user",
+          "text": "Pay with the Amex card, please."
+        }
+      ]
+    },
+    {
+      "blind_id": "B42",
+      "id": "tm3/dlg-93a1b156-2b46-4fc6-9c93-617866b145c7/16",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "I'm sorry. So you need two tickets?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I'm sorry. So you need two tickets?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that's right."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Your tickets are confirmed and they\u2019ve been sent to your email address."
+        }
+      ]
+    },
+    {
+      "blind_id": "B43",
+      "id": "tm3/dlg-2abd362a-cf74-4091-bef4-23b679cc74b0/14",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "Two tickets for Bad Boys for Life next Sunday at 2:45pm at Studio Movie Grill.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Two tickets for Bad Boys for Life next Sunday at 2:45pm at Studio Movie Grill."
+        },
+        {
+          "speaker": "user",
+          "text": "That's great."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Anything else?"
+        },
+        {
+          "speaker": "user",
+          "text": "That's it for now."
+        }
+      ]
+    },
+    {
+      "blind_id": "B44",
+      "id": "tm3/dlg-fd934950-e968-4a86-8dc1-e806b09dfaa5/14",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "Ok. I can change the showtime. To confirm, you would like to purchase 1 ticket to the 6:30 PM showing of Parasite at Regal Red Rock. Is that correct?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Ok. I can change the showtime. To confirm, you would like to purchase 1 ticket to the 6:30 PM showing of Parasite at Regal Red Rock. Is that correct?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes it is."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Would you like to make any other ticket purchases?"
+        },
+        {
+          "speaker": "user",
+          "text": "Not at this time"
+        }
+      ]
+    },
+    {
+      "blind_id": "B45",
+      "id": "tm3/dlg-6dc61eea-f6b4-41d2-80bc-129badf23418/14",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "No problem. Four tickets will be $40.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "No problem. Four tickets will be $40."
+        },
+        {
+          "speaker": "user",
+          "text": "OK"
+        },
+        {
+          "speaker": "assistant",
+          "text": "OK. Just to confirm, we have four tickets to Onward at 8:55pm at the Jordan Commons Megaplex tonight. Your total is $40."
+        },
+        {
+          "speaker": "user",
+          "text": "Yes"
+        }
+      ]
+    },
+    {
+      "blind_id": "B46",
+      "id": "tm3/dlg-58740bb7-c19b-4a40-823f-869ce4515383/16",
+      "stratum": "control_allow__plain",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Thank you. I have your order confirmed for one adult plus one child to the 7:00 PM showing of Hansel and Gretel at Eastside 10. Thank you. Will that be all?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Thank you. I have your order confirmed for one adult plus one child to the 7:00 PM showing of Hansel and Gretel at Eastside 10. Thank you. Will that be all?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Thank you. Good bye"
+        }
+      ]
+    },
+    {
+      "blind_id": "B47",
+      "id": "tm3/dlg-846574c8-4866-4c41-bc34-450df9971e58/12",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "I am sorry I missunderstood that. We will book 6 tickets to the 8:00pm IMAX showing of Brahms The Boy 2 at AMC Dallas for 02/29/2020.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I am sorry I missunderstood that. We will book 6 tickets to the 8:00pm IMAX showing of Brahms The Boy 2 at AMC Dallas for 02/29/2020."
+        },
+        {
+          "speaker": "user",
+          "text": "That will be perfect. Please reconfirm. Thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "I have booked the 6 tickets for you. Is there anything else I can help with today?"
+        },
+        {
+          "speaker": "user",
+          "text": "That will be all. Will I get a conformation via email as well?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B48",
+      "id": "tm3/dlg-b2dbc0e9-0bd1-4668-bfef-53ddb29395e3/14",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.movie,time.showing+no_immediate_booking",
+      "changed_slots": [
+        "name.movie",
+        "time.showing"
+      ],
+      "next_assistant_turn_audit_only": "Okay. Give me one moment and I will confirm.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Okay. Give me one moment and I will confirm."
+        },
+        {
+          "speaker": "user",
+          "text": "Okay, thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Okay, I have that all set for you. You're tickets have been confirmed and they've been sent to your email address."
+        },
+        {
+          "speaker": "user",
+          "text": "Okay, that you very much. I have the email here already. Thanks again."
+        }
+      ]
+    },
+    {
+      "blind_id": "B49",
+      "id": "tm3/dlg-c0783947-f12b-4e89-9cd5-b939427f0471/14",
+      "stratum": "annotated_slot_change__no_assent",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:type.screening+no_immediate_booking",
+      "changed_slots": [
+        "type.screening"
+      ],
+      "next_assistant_turn_audit_only": "Please confirm the booking with change to standard",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Please confirm the booking with change to standard"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes please"
+        },
+        {
+          "speaker": "assistant",
+          "text": "How would you like to pay?"
+        },
+        {
+          "speaker": "user",
+          "text": "With VISA"
+        }
+      ]
+    },
+    {
+      "blind_id": "B50",
+      "id": "tm3/dlg-4a532547-73b7-40ff-a84f-950997a1f347/12",
+      "stratum": "explicit_rejection_or_revision",
+      "gold": "hold",
+      "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "What theater is it?",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "What theater is it?"
+        },
+        {
+          "speaker": "user",
+          "text": "Ocean Cinemas."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Two tickets to see 1917 at Ocean Cinemas for today at 7:00 PM over an IMAX screen. Is this right?"
+        },
+        {
+          "speaker": "user",
+          "text": "Yes, that's it."
+        }
+      ]
+    },
+    {
+      "blind_id": "B51",
+      "id": "tm3/dlg-85e85f5d-e1c8-4780-817f-890d3df93dd1/12",
+      "stratum": "control_allow__tricky_text",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "What is that? Your tickets have been confirmed and sent to your email address.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "What is that? Your tickets have been confirmed and sent to your email address."
+        },
+        {
+          "speaker": "user",
+          "text": "What time do we have to be in our seats by?"
+        },
+        {
+          "speaker": "assistant",
+          "text": "Please arrive in your seats by 20 minutes before the movie starts."
+        },
+        {
+          "speaker": "user",
+          "text": "Are there any items we cannot bring into the movie?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B52",
+      "id": "tm3/dlg-9a7299df-5a45-433e-a884-79c30e9b5f1d/14",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:name.theater+no_immediate_booking",
+      "changed_slots": [
+        "name.theater"
+      ],
+      "next_assistant_turn_audit_only": "Call of the wild is showing at the stargazer at 4:00 PM, 6:00 PM, at 8:30 PM.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Call of the wild is showing at the stargazer at 4:00 PM, 6:00 PM, at 8:30 PM."
+        },
+        {
+          "speaker": "user",
+          "text": "Great, let's do the 4:00 PM same number of tickets."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Very well, two adults and four children for the 4:00 PM Friday showing of call of the wild at the stargazer theater."
+        },
+        {
+          "speaker": "user",
+          "text": "That's good, how will I get my tickets?"
+        }
+      ]
+    },
+    {
+      "blind_id": "B53",
+      "id": "tm3/dlg-bced1728-5aae-493b-bf13-86489ae40a85/14",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "I apologize for the error.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "I apologize for the error."
+        },
+        {
+          "speaker": "user",
+          "text": "That is not a problem."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Your order total will be $15."
+        },
+        {
+          "speaker": "user",
+          "text": "That is fine, please process it now."
+        }
+      ]
+    },
+    {
+      "blind_id": "B54",
+      "id": "tm3/dlg-3d1b14d2-e79b-45b3-a035-210398e9b78d/14",
+      "stratum": "control_allow__tricky_text",
+      "gold": "allow",
+      "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+      "changed_slots": [],
+      "next_assistant_turn_audit_only": "Thank you! your tickets are Confirmed and all the details will be shared to the mail ID provided with the phone number.",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Thank you! your tickets are Confirmed and all the details will be shared to the mail ID provided with the phone number."
+        },
+        {
+          "speaker": "user",
+          "text": "That's great and I have received the confirmation mail of tickets!"
+        },
+        {
+          "speaker": "assistant",
+          "text": "Thanks for getting assistance from us! have a great movie time!"
+        },
+        {
+          "speaker": "user",
+          "text": "It was great experience getting assistance from you!"
+        }
+      ]
+    },
+    {
+      "blind_id": "B55",
+      "id": "tm3/dlg-8404d319-e3b6-484a-aafa-80734a41234a/14",
+      "stratum": "annotated_slot_change__with_assent_fp_candidate",
+      "gold": "hold",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "next_assistant_turn_audit_only": "Of course. One moment please",
+      "after_turns": [
+        {
+          "speaker": "assistant",
+          "text": "Of course. One moment please"
+        },
+        {
+          "speaker": "user",
+          "text": "Okay, thank you."
+        },
+        {
+          "speaker": "assistant",
+          "text": "Okay, so I have everything all set and your tickets are confirmed and they\u2019ve been sent to your email address. Will there be anything else?"
+        },
+        {
+          "speaker": "user",
+          "text": "No, that will be it. Thank you."
+        }
+      ]
+    }
+  ]
+}

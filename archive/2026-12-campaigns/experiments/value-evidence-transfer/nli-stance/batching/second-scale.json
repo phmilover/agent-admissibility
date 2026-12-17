@@ -1,0 +1,47 @@
+{
+  "output": "/deberta/encoder/layer.0/attention/self/Reshape_15_output_0_scale",
+  "results": [
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "reply",
+      "condition": "C",
+      "scale": 0.01044654194265604,
+      "max_probe_logit_delta": 0.20838630199432373
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "reply",
+      "condition": "D",
+      "scale": 0.0107008321210742,
+      "max_probe_logit_delta": 0.19352955371141434
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "reply",
+      "condition": "E",
+      "scale": 0.011093753390014172,
+      "max_probe_logit_delta": 0.11557388305664062
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "history",
+      "condition": "C",
+      "scale": 0.010731334798038006,
+      "max_probe_logit_delta": 0.9487111568450928
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "history",
+      "condition": "D",
+      "scale": 0.010766614228487015,
+      "max_probe_logit_delta": 1.2101232707500458
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "history",
+      "condition": "E",
+      "scale": 0.011093753390014172,
+      "max_probe_logit_delta": 2.3781460523605347
+    }
+  ]
+}

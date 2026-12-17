@@ -1,0 +1,7 @@
+split	unit	field	class	primary_turn	additional_turn	sensitivity
+test	9a247828a45c6615	request	direct	15	16	second consecutive explicit demand for manager callback
+test	e0f6e32e5d9561d7	state	failing	10	13	more recent retest still slow on original site
+test	60047bea4edfb3bc	state	failing	14	18	more recent entry of same payment card was rejected
+dev	902c2d1461963b6f	state	working	27	29	customer immediately confirms the reported cart outcome again
+dev	a9c282ac869ea851	state	working	22	25	customer now sees many matching results for the same search
+dev	32baffa6247085cd	state	working	8	11	new positive result before the selected later confirmation; overrides nominal failing in sensitivity

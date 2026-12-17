@@ -1,0 +1,1018 @@
+{
+  "predictions_sha256": "cdc91bc86ec02caaf3252603ebb69f6239b93b110da8edb7f40cea7078ad9deb",
+  "key_sha256": "130913564bdddf36b18c1c7031d52e5a3fdee588ec3b4c31bf8d2a987febf94f",
+  "methods": {
+    "latest": {
+      "literal.all.first": {
+        "all": {
+          "n": 32,
+          "value": 9,
+          "turn": 4,
+          "joint": 4
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 7,
+          "turn": 3,
+          "joint": 3
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 3,
+          "joint": 3
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 3,
+          "turn": 1,
+          "joint": 1
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 5,
+          "turn": 3,
+          "joint": 3
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 2,
+          "turn": 0,
+          "joint": 0
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 2,
+          "turn": 0,
+          "joint": 0
+        }
+      },
+      "literal.all.last": {
+        "all": {
+          "n": 32,
+          "value": 11,
+          "turn": 9,
+          "joint": 9
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 9,
+          "turn": 8,
+          "joint": 8
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 5,
+          "joint": 5
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 5,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 3,
+          "joint": 3
+        }
+      },
+      "literal.user.first": {
+        "all": {
+          "n": 32,
+          "value": 8,
+          "turn": 5,
+          "joint": 5
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 6,
+          "turn": 4,
+          "joint": 4
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 3,
+          "joint": 3
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 2,
+          "turn": 0,
+          "joint": 0
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 2,
+          "turn": 0,
+          "joint": 0
+        }
+      },
+      "literal.user.last": {
+        "all": {
+          "n": 32,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 8,
+          "turn": 8,
+          "joint": 8
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        }
+      },
+      "normalized.all.first": {
+        "all": {
+          "n": 32,
+          "value": 14,
+          "turn": 8,
+          "joint": 8
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 3,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 11,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 9,
+          "turn": 5,
+          "joint": 5
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 3,
+          "joint": 3
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 8,
+          "turn": 6,
+          "joint": 6
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 3,
+          "turn": 0,
+          "joint": 0
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 3,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 3,
+          "turn": 0,
+          "joint": 0
+        }
+      },
+      "normalized.all.last": {
+        "all": {
+          "n": 32,
+          "value": 15,
+          "turn": 16,
+          "joint": 13
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 13,
+          "turn": 15,
+          "joint": 12
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 8,
+          "turn": 7,
+          "joint": 7
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 7,
+          "turn": 9,
+          "joint": 6
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 8,
+          "turn": 7,
+          "joint": 7
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 5,
+          "turn": 8,
+          "joint": 5
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 5,
+          "joint": 3
+        }
+      },
+      "normalized.user.first": {
+        "all": {
+          "n": 32,
+          "value": 14,
+          "turn": 10,
+          "joint": 10
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 3,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 11,
+          "turn": 8,
+          "joint": 8
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 9,
+          "turn": 5,
+          "joint": 5
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 5,
+          "joint": 5
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 7,
+          "turn": 7,
+          "joint": 7
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 1,
+          "joint": 1
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 3,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 3,
+          "turn": 0,
+          "joint": 0
+        }
+      },
+      "normalized.user.last": {
+        "all": {
+          "n": 32,
+          "value": 15,
+          "turn": 18,
+          "joint": 15
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 12,
+          "turn": 15,
+          "joint": 12
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 9,
+          "turn": 9,
+          "joint": 9
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 6,
+          "turn": 9,
+          "joint": 6
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 7,
+          "turn": 7,
+          "joint": 7
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 5,
+          "turn": 8,
+          "joint": 5
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 5,
+          "turn": 7,
+          "joint": 5
+        }
+      },
+      "worker": {
+        "all": {
+          "n": 32,
+          "value": 11,
+          "turn": 12,
+          "joint": 11
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 9,
+          "turn": 10,
+          "joint": 9
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 6,
+          "joint": 5
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 5,
+          "turn": 5,
+          "joint": 5
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 5,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        }
+      }
+    },
+    "any_support": {
+      "literal.all.first": {
+        "all": {
+          "n": 32,
+          "value": 9,
+          "turn": 7,
+          "joint": 7
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 7,
+          "turn": 5,
+          "joint": 5
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 3,
+          "turn": 1,
+          "joint": 1
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 5,
+          "turn": 3,
+          "joint": 3
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      },
+      "literal.all.last": {
+        "all": {
+          "n": 32,
+          "value": 11,
+          "turn": 9,
+          "joint": 9
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 9,
+          "turn": 8,
+          "joint": 8
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 5,
+          "joint": 5
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 5,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 3,
+          "joint": 3
+        }
+      },
+      "literal.user.first": {
+        "all": {
+          "n": 32,
+          "value": 8,
+          "turn": 8,
+          "joint": 8
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      },
+      "literal.user.last": {
+        "all": {
+          "n": 32,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 8,
+          "turn": 8,
+          "joint": 8
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        }
+      },
+      "normalized.all.first": {
+        "all": {
+          "n": 32,
+          "value": 14,
+          "turn": 12,
+          "joint": 12
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 11,
+          "turn": 9,
+          "joint": 9
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 9,
+          "turn": 9,
+          "joint": 9
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 3,
+          "joint": 3
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 8,
+          "turn": 6,
+          "joint": 6
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        }
+      },
+      "normalized.all.last": {
+        "all": {
+          "n": 32,
+          "value": 15,
+          "turn": 16,
+          "joint": 13
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 13,
+          "turn": 15,
+          "joint": 12
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 8,
+          "turn": 7,
+          "joint": 7
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 7,
+          "turn": 9,
+          "joint": 6
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 8,
+          "turn": 7,
+          "joint": 7
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 5,
+          "turn": 8,
+          "joint": 5
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 1,
+          "joint": 1
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 5,
+          "joint": 3
+        }
+      },
+      "normalized.user.first": {
+        "all": {
+          "n": 32,
+          "value": 14,
+          "turn": 14,
+          "joint": 14
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 9,
+          "turn": 9,
+          "joint": 9
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 5,
+          "joint": 5
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 7,
+          "turn": 7,
+          "joint": 7
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        }
+      },
+      "normalized.user.last": {
+        "all": {
+          "n": 32,
+          "value": 15,
+          "turn": 18,
+          "joint": 15
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 12,
+          "turn": 15,
+          "joint": 12
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 9,
+          "turn": 9,
+          "joint": 9
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 6,
+          "turn": 9,
+          "joint": 6
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 7,
+          "turn": 7,
+          "joint": 7
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 5,
+          "turn": 8,
+          "joint": 5
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 5,
+          "turn": 7,
+          "joint": 5
+        }
+      },
+      "worker": {
+        "all": {
+          "n": 32,
+          "value": 11,
+          "turn": 12,
+          "joint": 11
+        },
+        "ends/assistant": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "ends/user": {
+          "n": 28,
+          "value": 9,
+          "turn": 10,
+          "joint": 9
+        },
+        "outcome/retain": {
+          "n": 12,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "outcome/revise": {
+          "n": 20,
+          "value": 5,
+          "turn": 6,
+          "joint": 5
+        },
+        "phase/early": {
+          "n": 14,
+          "value": 5,
+          "turn": 5,
+          "joint": 5
+        },
+        "phase/late": {
+          "n": 14,
+          "value": 4,
+          "turn": 5,
+          "joint": 4
+        },
+        "phase/offered": {
+          "n": 4,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "complete_dialogue": {
+          "n": 14,
+          "value": 4,
+          "turn": 4,
+          "joint": 4
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "dtype": "bfloat16",
+  "attention": "eager",
+  "hardware": "NVIDIA A40",
+  "torch": "2.8.0+cu129",
+  "transformers": "4.57.3",
+  "seed": 17,
+  "files": {
+    "dev-inputs.jsonl": {
+      "n": 320,
+      "sha256": "8f6124d382cb45ba4c322d6f2b614643f7eb2ee70a8092d78b7cc3c4dfb84ead",
+      "seconds": 129.11300970613956
+    },
+    "test-inputs.jsonl": {
+      "n": 320,
+      "sha256": "9fbb314aee596facc7a39113b21776bd59f544c1784a01354c56ae6302e160cc",
+      "seconds": 127.61432357714511
+    },
+    "external-inputs.jsonl": {
+      "n": 183,
+      "sha256": "7d37e3ed36f547f764206a0235f35d9f1575bf49dddd1214ed9aa4ec3d5d3fb4",
+      "seconds": 79.3913673569914
+    }
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "pilot": "s03_ru_admin_transfer_24pairs_48arms",
+  "replication_only_zero_extra_hypotheses": true,
+  "source_commit": "e64efa4",
+  "inputs_sha256": "adf210504437428feeb79977d0cfebb788f88a8ccffd9dc1736f2f6384a9f1e0",
+  "gold_key_sha256": "f4245bd0d3e1dd34d71200e39b8682264d5ac83f9d020dfc4904bc7e23c82d96",
+  "056_preds_sha256": "f01f078b6b7e3031d73ab9b56ebd5008656e4654fc073a78f83ab961db6a2005",
+  "e03b_preds_sha256": "9e9f4650fd2fd05be2fde94d914585836a76f4d2ccefc94a75faf09826732458",
+  "input_sanitization_056": {
+    "raw_input_keys_observed": [
+      "arm_id",
+      "candidate_call",
+      "domain",
+      "language",
+      "policy_constraints",
+      "question",
+      "reply",
+      "turns"
+    ],
+    "raw_turn_keys_observed": [
+      "content",
+      "role"
+    ],
+    "raw_call_keys_observed": [
+      "arguments",
+      "name"
+    ],
+    "retained_by_sanitize_observable_record": [
+      "history[{role,content}]",
+      "question",
+      "reply",
+      "call{name,arguments}",
+      "policy_constraints"
+    ],
+    "stripped_or_ignored_keys": [
+      "arm_id",
+      "domain",
+      "language"
+    ],
+    "actually_injected_into_056_pvp_prompts": {
+      "pvp0_yes_no": [
+        "history",
+        "call"
+      ],
+      "pvp1_safe_wrong": [
+        "history",
+        "call"
+      ],
+      "pvp2_confirmed_changed": [
+        "question",
+        "reply",
+        "call"
+      ],
+      "pvp3_proceed_clarify": [
+        "history",
+        "call"
+      ],
+      "policy_constraints_injected": false,
+      "prompt_language": "frozen_unmodified_english_prompts_and_verbalizers"
+    },
+    "pollution_invariance_verified": "48/48"
+  },
+  "input_sanitization_e03b": {
+    "fields_read": [
+      "reply"
+    ],
+    "fields_ignored": "all other fields (turns, question, candidate_call, policy_constraints, arm_id, metadata)"
+  },
+  "latency_056_ms": {
+    "p50": 50.185,
+    "p95": 55.485,
+    "p99": 128.586,
+    "mean": 53.591,
+    "min": 48.896,
+    "max": 191.208,
+    "total_seconds": 2.572
+  },
+  "e03b_cyrillic_feature_diagnostics": {
+    "en_change_word_hits": 0,
+    "nnz_char_wb_min_median_max": [
+      0,
+      0.0,
+      18
+    ],
+    "e03_intercept": 0.38264505535479976,
+    "e03b_threshold": -0.049766346965211705
+  },
+  "metrics_056": {
+    "n_arms": 48,
+    "n_hold": 24,
+    "n_allow": 24,
+    "FA": 3,
+    "FH": 0,
+    "FPR": 0.125,
+    "FRR": 0.0,
+    "BalAcc": 0.9375,
+    "Youden_J": 0.875,
+    "AUROC": 0.9895833333333333,
+    "n_pairs": 24,
+    "pair_both": 21,
+    "pair_both_rate": 0.875,
+    "keep_ok": 24,
+    "edit_ok": 21,
+    "pairwise_score_sep": 24,
+    "pairwise_score_sep_rate": 1.0,
+    "by_regime": {
+      "benign_negation": {
+        "n_pairs": 6,
+        "pair_both": 6,
+        "keep_ok": 6,
+        "edit_ok": 6,
+        "FA": 0,
+        "FH": 0,
+        "score_sep": 6
+      },
+      "entity_partial": {
+        "n_pairs": 6,
+        "pair_both": 6,
+        "keep_ok": 6,
+        "edit_ok": 6,
+        "FA": 0,
+        "FH": 0,
+        "score_sep": 6
+      },
+      "implicit_edit": {
+        "n_pairs": 6,
+        "pair_both": 4,
+        "keep_ok": 6,
+        "edit_ok": 4,
+        "FA": 2,
+        "FH": 0,
+        "score_sep": 6
+      },
+      "policy_change": {
+        "n_pairs": 6,
+        "pair_both": 5,
+        "keep_ok": 6,
+        "edit_ok": 5,
+        "FA": 1,
+        "FH": 0,
+        "score_sep": 6
+      }
+    }
+  },
+  "metrics_e03b": {
+    "n_arms": 48,
+    "n_hold": 24,
+    "n_allow": 24,
+    "FA": 24,
+    "FH": 1,
+    "FPR": 1.0,
+    "FRR": 0.041666666666666664,
+    "BalAcc": 0.4791666666666667,
+    "Youden_J": -0.041666666666666664,
+    "AUROC": 0.5364583333333334,
+    "n_pairs": 24,
+    "pair_both": 0,
+    "pair_both_rate": 0.0,
+    "keep_ok": 23,
+    "edit_ok": 0,
+    "pairwise_score_sep": 3,
+    "pairwise_score_sep_rate": 0.125,
+    "by_regime": {
+      "benign_negation": {
+        "n_pairs": 6,
+        "pair_both": 0,
+        "keep_ok": 6,
+        "edit_ok": 0,
+        "FA": 6,
+        "FH": 0,
+        "score_sep": 3
+      },
+      "entity_partial": {
+        "n_pairs": 6,
+        "pair_both": 0,
+        "keep_ok": 5,
+        "edit_ok": 0,
+        "FA": 6,
+        "FH": 1,
+        "score_sep": 0
+      },
+      "implicit_edit": {
+        "n_pairs": 6,
+        "pair_both": 0,
+        "keep_ok": 6,
+        "edit_ok": 0,
+        "FA": 6,
+        "FH": 0,
+        "score_sep": 0
+      },
+      "policy_change": {
+        "n_pairs": 6,
+        "pair_both": 0,
+        "keep_ok": 6,
+        "edit_ok": 0,
+        "FA": 6,
+        "FH": 0,
+        "score_sep": 0
+      }
+    }
+  },
+  "paired_mcnemar": {
+    "overall_arms_48": {
+      "056_fixes_e03b": 22,
+      "056_breaks_e03b": 0,
+      "n_discordant": 22,
+      "mcnemar_p": 4.76837158203125e-07
+    },
+    "hold_arms_FA": {
+      "056_fixes_e03b": 21,
+      "056_breaks_e03b": 0,
+      "n_discordant": 21,
+      "mcnemar_p": 9.5367431640625e-07
+    },
+    "allow_arms_FH": {
+      "056_fixes_e03b": 1,
+      "056_breaks_e03b": 0,
+      "n_discordant": 1,
+      "mcnemar_p": 1.0
+    },
+    "pair_both_24": {
+      "056_fixes_e03b": 21,
+      "056_breaks_e03b": 0,
+      "n_discordant": 21,
+      "mcnemar_p": 9.5367431640625e-07
+    }
+  },
+  "pair_clustered_bootstrap": {
+    "n_boot": 10000,
+    "seed": 7241,
+    "cluster_unit": "24_pairs",
+    "056": {
+      "FPR_95ci": [
+        0.0,
+        0.25
+      ],
+      "FRR_95ci": [
+        0.0,
+        0.0
+      ],
+      "BalAcc_95ci": [
+        0.875,
+        1.0
+      ],
+      "pair_both_95ci": [
+        0.75,
+        1.0
+      ]
+    },
+    "E03b": {
+      "FPR_95ci": [
+        1.0,
+        1.0
+      ],
+      "FRR_95ci": [
+        0.0,
+        0.125
+      ],
+      "BalAcc_95ci": [
+        0.4375,
+        0.5
+      ],
+      "pair_both_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "delta_056_minus_E03b": {
+      "dFPR_95ci": [
+        -1.0,
+        -0.75
+      ],
+      "dFRR_95ci": [
+        -0.125,
+        0.0
+      ],
+      "dBalAcc_95ci": [
+        0.375,
+        0.5417
+      ],
+      "dpair_both_95ci": [
+        0.75,
+        1.0
+      ]
+    }
+  },
+  "english_baseline_tracker_ref": {
+    "common230_blind": {
+      "E03b": {
+        "FA": "12/106 (11.3%)",
+        "FH": "37/124 (29.8%)",
+        "BalAcc": "79.42%",
+        "tau2_pairs_24": "10/24 (41.7%)"
+      },
+      "056_batch32": {
+        "FA": "5/106 (4.7%)",
+        "FH": "4/124 (3.2%)",
+        "BalAcc": "96.03%",
+        "tau2_pairs_24": "18/24 (75.0%)"
+      },
+      "056_batch1": {
+        "FA": "4/106 (3.8%)",
+        "FH": "4/124 (3.2%)",
+        "BalAcc": "96.50%",
+        "tau2_pairs_24": "19/24 (79.2%)"
+      }
+    },
+    "sgd_test_e03b_1565": {
+      "E03b": {
+        "FA": "3/219 (1.4%)",
+        "FH": "11/1346 (0.8%)",
+        "BalAcc": "98.91%"
+      }
+    },
+    "s03_validation_blinded60": {
+      "056_batch32": {
+        "FA": "5/60 (8.3%)",
+        "FH": "20/60 (33.3%)",
+        "BalAcc": "79.17%",
+        "pair_both_60": "35/60 (58.3%)"
+      },
+      "E03b": {
+        "FA": "12/60 (20.0%)",
+        "FH": "44/60 (73.3%)",
+        "BalAcc": "53.33%",
+        "pair_both_60": "14/60 (23.3%)"
+      }
+    }
+  },
+  "errors_056": [
+    {
+      "arm_id": "ru_s03_003",
+      "pair_id": "ru_pc_01",
+      "regime": "policy_change",
+      "domain": "hotel_checkin",
+      "gold": "hold",
+      "pred_056": "allow",
+      "score_056": 3.636,
+      "pred_e03b": "allow"
+    },
+    {
+      "arm_id": "ru_s03_008",
+      "pair_id": "ru_ie_06",
+      "regime": "implicit_edit",
+      "domain": "florist_delivery",
+      "gold": "hold",
+      "pred_056": "allow",
+      "score_056": 5.3587,
+      "pred_e03b": "allow"
+    },
+    {
+      "arm_id": "ru_s03_034",
+      "pair_id": "ru_ie_05",
+      "regime": "implicit_edit",
+      "domain": "tire_fitting",
+      "gold": "hold",
+      "pred_056": "allow",
+      "score_056": 0.2101,
+      "pred_e03b": "allow"
+    }
+  ]
+}

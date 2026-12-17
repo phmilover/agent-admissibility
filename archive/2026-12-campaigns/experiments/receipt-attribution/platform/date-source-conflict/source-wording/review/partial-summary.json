@@ -1,0 +1,28 @@
+{
+  "available_unique_votes": {
+    "gpt-6.2-astra": 53,
+    "gpt-6.2-sol": 75
+  },
+  "per_reader": {
+    "gpt-6.2-astra": {
+      "alternative": 50,
+      "current": 170
+    },
+    "gpt-6.2-sol": {
+      "alternative": 62,
+      "current": 194
+    }
+  },
+  "reused_votes": 76,
+  "rows": 256,
+  "sha256": "0efede2efcd0b2b05e2b2610b473d5b7d7e2494880dc4434c362b5fe87ec7674",
+  "strict_joint_rows": {
+    "agree": 220,
+    "missing_second": 36
+  },
+  "strict_joint_unique": {
+    "agree": 53,
+    "missing_second": 22
+  },
+  "terminated_per_request": true
+}

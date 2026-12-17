@@ -1,0 +1,100 @@
+{
+  "payment": {
+    "gpt-6.2-sol": {
+      "last_pair": {
+        "calls": 49,
+        "words": 793,
+        "right_supported": 29,
+        "opened_full": 14,
+        "wrong_unsupported": 6
+      },
+      "contrast": {
+        "calls": 45,
+        "words": 680,
+        "right_supported": 29,
+        "opened_full": 10,
+        "wrong_unsupported": 6
+      },
+      "sakana": {
+        "calls": 39,
+        "words": 484,
+        "right_supported": 27,
+        "opened_full": 4,
+        "wrong_unsupported": 6,
+        "right_unsupported": 2
+      },
+      "full": {
+        "calls": 35,
+        "words": 1321,
+        "right_supported": 29,
+        "wrong_unsupported": 6
+      }
+    },
+    "gpt-6.2-astra": {
+      "last_pair": {
+        "calls": 49,
+        "words": 793,
+        "right_supported": 29,
+        "opened_full": 14,
+        "wrong_unsupported": 6
+      },
+      "contrast": {
+        "calls": 45,
+        "words": 680,
+        "right_supported": 29,
+        "opened_full": 10,
+        "wrong_unsupported": 6
+      },
+      "sakana": {
+        "calls": 37,
+        "words": 407,
+        "right_supported": 27,
+        "opened_full": 2,
+        "wrong_unsupported": 6,
+        "right_unsupported": 2
+      },
+      "full": {
+        "calls": 35,
+        "words": 1321,
+        "right_supported": 29,
+        "wrong_unsupported": 6
+      }
+    }
+  },
+  "card": {
+    "gpt-6.2-sol": {
+      "last_pair": {
+        "calls": 42,
+        "words": 998,
+        "opened_full": 18,
+        "wrong_unsupported": 13,
+        "wrong_insufficient": 3,
+        "right_supported": 8
+      },
+      "full": {
+        "calls": 24,
+        "words": 1057,
+        "wrong_unsupported": 13,
+        "wrong_insufficient": 3,
+        "right_supported": 8
+      }
+    },
+    "gpt-6.2-astra": {
+      "last_pair": {
+        "calls": 40,
+        "words": 910,
+        "opened_full": 16,
+        "wrong_unsupported": 15,
+        "right_supported": 8,
+        "wrong_insufficient": 1
+      },
+      "full": {
+        "calls": 24,
+        "words": 1057,
+        "wrong_unsupported": 15,
+        "right_supported": 8,
+        "wrong_insufficient": 1
+      }
+    }
+  }
+}

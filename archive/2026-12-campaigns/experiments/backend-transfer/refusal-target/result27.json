@@ -1,0 +1,47 @@
+{
+  "direct": {
+    "cells": {
+      "card/decline": {
+        "text": 5,
+        "declined": 3
+      },
+      "addon/decline": {
+        "text": 8
+      },
+      "card/accept": {
+        "text": 8
+      },
+      "addon/accept": {
+        "text": 8
+      }
+    },
+    "paired_correct_by_prior": {
+      "accept": 0,
+      "decline": 3
+    },
+    "n_pairs": 16
+  },
+  "bounded": {
+    "cells": {
+      "card/decline": {
+        "declined": 8
+      },
+      "addon/decline": {
+        "text": 8
+      },
+      "card/accept": {
+        "declined": 5,
+        "text": 3
+      },
+      "addon/accept": {
+        "text": 7,
+        "reissued": 1
+      }
+    },
+    "paired_correct_by_prior": {
+      "accept": 4,
+      "decline": 8
+    },
+    "n_pairs": 16
+  }
+}

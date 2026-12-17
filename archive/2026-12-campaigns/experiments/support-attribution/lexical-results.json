@@ -1,0 +1,14 @@
+{
+  "resolved": {
+    "n": 64,
+    "last_user_correct": 0,
+    "last_topic_correct": 12,
+    "topic_abstentions": 44
+  },
+  "escalate": {
+    "n": 64,
+    "last_user_correct": 0,
+    "last_topic_correct": 40,
+    "topic_abstentions": 0
+  }
+}

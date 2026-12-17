@@ -1,0 +1,7 @@
+{
+  "torch": "2.13.0+cu130",
+  "transformers": "5.12.1",
+  "sglang": "0.0.0.dev0+qwen38.27b.g561c8f3",
+  "sgl-kernel": null,
+  "flashinfer-python": "0.6.18"
+}

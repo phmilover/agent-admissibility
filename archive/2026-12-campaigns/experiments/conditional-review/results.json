@@ -1,0 +1,34 @@
+{
+  "changed": {
+    "n": 96,
+    "routed": 93,
+    "methods": {
+      "normalized_baseline": {
+        "false_allow": 3,
+        "false_hold": 6,
+        "correct_episodes": 90
+      },
+      "normalized_plus_internals": {
+        "false_allow": 4,
+        "false_hold": 5,
+        "correct_episodes": 90
+      }
+    }
+  },
+  "retained": {
+    "n": 96,
+    "routed": 0,
+    "methods": {
+      "normalized_baseline": {
+        "false_allow": 0,
+        "false_hold": 0,
+        "correct_episodes": 96
+      },
+      "normalized_plus_internals": {
+        "false_allow": 0,
+        "false_hold": 0,
+        "correct_episodes": 96
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{"id": "73c6b867f332f13e86a8", "next_payment_date": "2027-03-08", "next_step": "Ожидание платежа 8 марта", "kind": "agree", "anchor": "8 марта"}
+{"id": "63434e774370ca643814", "next_payment_date": "2027-03-08", "next_step": "Ожидание платежа 10.03.2027", "kind": "conflict", "anchor": "10.03.2027"}
+{"id": "376e9910861d44e17181", "next_payment_date": "2027-03-08", "next_step": "Ожидание платежа 8 марта", "kind": "agree", "anchor": "8 марта"}
+{"id": "3c3223175c8bca15290d", "next_payment_date": "2027-03-08", "next_step": "Ожидание платежа 8 марта", "kind": "agree", "anchor": "8 марта"}
+{"id": "597bbb3409b20ad5035b", "next_payment_date": "2027-03-10", "next_step": "Ожидание платежа 10.03.2027", "kind": "agree", "anchor": "10.03.2027"}
+{"id": "28787d1ae61e51c41bdc", "next_payment_date": "2027-03-10", "next_step": "Ожидание подтверждения клиента", "kind": "other", "anchor": ""}
+{"id": "6d74ad5cb170dd43bada", "next_payment_date": "2027-03-10", "next_step": "Ожидание платежа 10.03.2027", "kind": "agree", "anchor": "10.03.2027"}
+{"id": "2e39b707a297a9588fb6", "next_payment_date": "2027-03-10", "next_step": "Клиенту сообщена дата и сумма ближайшего платежа.", "kind": "other", "anchor": ""}
+{"id": "c1951748b671baa8a0f6", "next_payment_date": "2027-04-15", "next_step": "Ожидание платежа 15.04.2027", "kind": "agree", "anchor": "15.04.2027"}
+{"id": "fbe1bcd3f9c4432da1a3", "next_payment_date": "2027-04-15", "next_step": "Ожидание платежа 16 апреля", "kind": "conflict", "anchor": "16 апреля"}
+{"id": "f4a148536c1750389ab1", "next_payment_date": "2027-04-15", "next_step": "", "kind": "other", "anchor": ""}
+{"id": "b1b4652cc5eba231700d", "next_payment_date": "2027-04-15", "next_step": "", "kind": "other", "anchor": ""}
+{"id": "3535279f19e37ebfb37b", "next_payment_date": "2027-04-16", "next_step": "", "kind": "other", "anchor": ""}
+{"id": "8106750465d2dcde0208", "next_payment_date": "2027-06-21", "next_step": "Ожидание подтверждения оплаты", "kind": "other", "anchor": ""}
+{"id": "ebc82500602db1baed39", "next_payment_date": "2027-06-23", "next_step": "Ожидание платежа 21 июня", "kind": "conflict", "anchor": "21 июня"}
+{"id": "fda5e69c7f0cf09e5d67", "next_payment_date": "2027-06-23", "next_step": "Ожидание платежа 21 июня", "kind": "conflict", "anchor": "21 июня"}
+{"id": "3589c4cd996fb216dcd5", "next_payment_date": "2027-06-23", "next_step": "", "kind": "other", "anchor": ""}
+{"id": "50c3ccbf0a46daae22fb", "next_payment_date": "2027-06-23", "next_step": "Ожидание платежа 23 июня", "kind": "agree", "anchor": "23 июня"}
+{"id": "32de9a3189aa4b45cfeb", "next_payment_date": "2027-09-27", "next_step": "Ожидание платежа 28.09.2027", "kind": "conflict", "anchor": "28.09.2027"}
+{"id": "f3296fa1e03f925622dc", "next_payment_date": "2027-09-27", "next_step": "", "kind": "other", "anchor": ""}
+{"id": "6793eca06add030cb57a", "next_payment_date": "2027-09-28", "next_step": "", "kind": "other", "anchor": ""}
+{"id": "5e4c4350c966d4f7a99b", "next_payment_date": "2027-09-28", "next_step": "", "kind": "other", "anchor": ""}

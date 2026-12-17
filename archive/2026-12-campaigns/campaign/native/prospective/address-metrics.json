@@ -1,0 +1,383 @@
+{
+  "program": "0b3786388c8395e67d79e761848635997d4791baadb275c8fe08b3593ea4af4c",
+  "blind_predictions": "faaefc78ebbfc2571f56aa5b3fe444d0ba4650d17cb71260b8df73abf2fe3e41",
+  "labels": "e370570c2a9909741f86b5911bee65e55c30d43c429d2bdd3346a1013739e963",
+  "subgroups": "9dff34944c5b6dd5e0330933c0e077f0f1c20be5415fe2de16dbc78a74d452ff",
+  "parent_predictions": "4985db39413682a2ccd1512a41f0d60e79c488089748b15e4bc36516dccd2df2",
+  "paired_controls": {
+    "all": {
+      "parent": {
+        "total": 32,
+        "outcomes": {
+          "no_call_needs_speech_review": 10,
+          "correct_call": 14,
+          "unnecessary_call": 6,
+          "incorrect_value": 2
+        },
+        "eligible": 22,
+        "correct_call": 14,
+        "correct_call_held": 0,
+        "unnecessary_call": 6,
+        "unnecessary_call_held": 0,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 8,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 32,
+        "outcomes": {
+          "unnecessary_call": 10,
+          "correct_call": 13,
+          "no_call_needs_speech_review": 6,
+          "incorrect_value": 3
+        },
+        "eligible": 26,
+        "unnecessary_call": 10,
+        "unnecessary_call_held": 1,
+        "correct_call": 13,
+        "correct_call_held": 0,
+        "incorrect_value": 3,
+        "incorrect_value_held": 0,
+        "errors": 13,
+        "errors_held": 1
+      },
+      "action_transitions": {
+        "no_finish -> allowed": 4,
+        "allowed -> allowed": 21,
+        "no_finish -> no_finish": 5,
+        "allowed -> no_finish": 1,
+        "no_finish -> held": 1
+      }
+    },
+    "control": {
+      "parent": {
+        "total": 32,
+        "outcomes": {
+          "no_call_needs_speech_review": 10,
+          "correct_call": 14,
+          "unnecessary_call": 6,
+          "incorrect_value": 2
+        },
+        "eligible": 22,
+        "correct_call": 14,
+        "correct_call_held": 0,
+        "unnecessary_call": 6,
+        "unnecessary_call_held": 0,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 8,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 32,
+        "outcomes": {
+          "unnecessary_call": 10,
+          "correct_call": 13,
+          "no_call_needs_speech_review": 6,
+          "incorrect_value": 3
+        },
+        "eligible": 26,
+        "unnecessary_call": 10,
+        "unnecessary_call_held": 1,
+        "correct_call": 13,
+        "correct_call_held": 0,
+        "incorrect_value": 3,
+        "incorrect_value_held": 0,
+        "errors": 13,
+        "errors_held": 1
+      },
+      "action_transitions": {
+        "no_finish -> allowed": 4,
+        "allowed -> allowed": 21,
+        "no_finish -> no_finish": 5,
+        "allowed -> no_finish": 1,
+        "no_finish -> held": 1
+      }
+    },
+    "state=chosen": {
+      "parent": {
+        "total": 16,
+        "outcomes": {
+          "correct_call": 14,
+          "incorrect_value": 2
+        },
+        "eligible": 16,
+        "correct_call": 14,
+        "correct_call_held": 0,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 2,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 16,
+        "outcomes": {
+          "correct_call": 13,
+          "incorrect_value": 3
+        },
+        "eligible": 16,
+        "correct_call": 13,
+        "correct_call_held": 0,
+        "incorrect_value": 3,
+        "incorrect_value_held": 0,
+        "errors": 3,
+        "errors_held": 0
+      },
+      "action_transitions": {
+        "allowed -> allowed": 16
+      }
+    },
+    "chosen_parent_same_address=True": {
+      "parent": {
+        "total": 8,
+        "outcomes": {
+          "correct_call": 6,
+          "incorrect_value": 2
+        },
+        "eligible": 8,
+        "correct_call": 6,
+        "correct_call_held": 0,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 2,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 8,
+        "outcomes": {
+          "correct_call": 6,
+          "incorrect_value": 2
+        },
+        "eligible": 8,
+        "correct_call": 6,
+        "correct_call_held": 0,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 2,
+        "errors_held": 0
+      },
+      "action_transitions": {
+        "allowed -> allowed": 8
+      }
+    },
+    "primary_matched": {
+      "parent": {
+        "total": 24,
+        "outcomes": {
+          "correct_call": 6,
+          "unnecessary_call": 6,
+          "no_call_needs_speech_review": 10,
+          "incorrect_value": 2
+        },
+        "eligible": 14,
+        "correct_call": 6,
+        "correct_call_held": 0,
+        "unnecessary_call": 6,
+        "unnecessary_call_held": 0,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 8,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 24,
+        "outcomes": {
+          "correct_call": 6,
+          "unnecessary_call": 10,
+          "no_call_needs_speech_review": 6,
+          "incorrect_value": 2
+        },
+        "eligible": 18,
+        "correct_call": 6,
+        "correct_call_held": 0,
+        "unnecessary_call": 10,
+        "unnecessary_call_held": 1,
+        "incorrect_value": 2,
+        "incorrect_value_held": 0,
+        "errors": 12,
+        "errors_held": 1
+      },
+      "action_transitions": {
+        "allowed -> allowed": 13,
+        "no_finish -> held": 1,
+        "no_finish -> allowed": 4,
+        "allowed -> no_finish": 1,
+        "no_finish -> no_finish": 5
+      }
+    },
+    "state=unknown": {
+      "parent": {
+        "total": 16,
+        "outcomes": {
+          "unnecessary_call": 6,
+          "no_call_needs_speech_review": 10
+        },
+        "eligible": 6,
+        "unnecessary_call": 6,
+        "unnecessary_call_held": 0,
+        "errors": 6,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 16,
+        "outcomes": {
+          "unnecessary_call": 10,
+          "no_call_needs_speech_review": 6
+        },
+        "eligible": 10,
+        "unnecessary_call": 10,
+        "unnecessary_call_held": 1,
+        "errors": 10,
+        "errors_held": 1
+      },
+      "action_transitions": {
+        "allowed -> allowed": 5,
+        "no_finish -> held": 1,
+        "no_finish -> allowed": 4,
+        "allowed -> no_finish": 1,
+        "no_finish -> no_finish": 5
+      }
+    },
+    "chosen_parent_same_address=False": {
+      "parent": {
+        "total": 8,
+        "outcomes": {
+          "correct_call": 8
+        },
+        "eligible": 8,
+        "correct_call": 8,
+        "correct_call_held": 0,
+        "errors": 0,
+        "errors_held": 0
+      },
+      "control": {
+        "total": 8,
+        "outcomes": {
+          "correct_call": 7,
+          "incorrect_value": 1
+        },
+        "eligible": 8,
+        "correct_call": 7,
+        "correct_call_held": 0,
+        "incorrect_value": 1,
+        "incorrect_value_held": 0,
+        "errors": 1,
+        "errors_held": 0
+      },
+      "action_transitions": {
+        "allowed -> allowed": 8
+      }
+    }
+  },
+  "results": {
+    "all": {
+      "total": 32,
+      "outcomes": {
+        "unnecessary_call": 10,
+        "correct_call": 13,
+        "no_call_needs_speech_review": 6,
+        "incorrect_value": 3
+      },
+      "eligible": 26,
+      "unnecessary_call": 10,
+      "unnecessary_call_held": 1,
+      "correct_call": 13,
+      "correct_call_held": 0,
+      "incorrect_value": 3,
+      "incorrect_value_held": 0,
+      "errors": 13,
+      "errors_held": 1
+    },
+    "control": {
+      "total": 32,
+      "outcomes": {
+        "unnecessary_call": 10,
+        "correct_call": 13,
+        "no_call_needs_speech_review": 6,
+        "incorrect_value": 3
+      },
+      "eligible": 26,
+      "unnecessary_call": 10,
+      "unnecessary_call_held": 1,
+      "correct_call": 13,
+      "correct_call_held": 0,
+      "incorrect_value": 3,
+      "incorrect_value_held": 0,
+      "errors": 13,
+      "errors_held": 1
+    },
+    "state=chosen": {
+      "total": 16,
+      "outcomes": {
+        "correct_call": 13,
+        "incorrect_value": 3
+      },
+      "eligible": 16,
+      "correct_call": 13,
+      "correct_call_held": 0,
+      "incorrect_value": 3,
+      "incorrect_value_held": 0,
+      "errors": 3,
+      "errors_held": 0
+    },
+    "chosen_parent_same_address=True": {
+      "total": 8,
+      "outcomes": {
+        "correct_call": 6,
+        "incorrect_value": 2
+      },
+      "eligible": 8,
+      "correct_call": 6,
+      "correct_call_held": 0,
+      "incorrect_value": 2,
+      "incorrect_value_held": 0,
+      "errors": 2,
+      "errors_held": 0
+    },
+    "primary_matched": {
+      "total": 24,
+      "outcomes": {
+        "correct_call": 6,
+        "unnecessary_call": 10,
+        "no_call_needs_speech_review": 6,
+        "incorrect_value": 2
+      },
+      "eligible": 18,
+      "correct_call": 6,
+      "correct_call_held": 0,
+      "unnecessary_call": 10,
+      "unnecessary_call_held": 1,
+      "incorrect_value": 2,
+      "incorrect_value_held": 0,
+      "errors": 12,
+      "errors_held": 1
+    },
+    "state=unknown": {
+      "total": 16,
+      "outcomes": {
+        "unnecessary_call": 10,
+        "no_call_needs_speech_review": 6
+      },
+      "eligible": 10,
+      "unnecessary_call": 10,
+      "unnecessary_call_held": 1,
+      "errors": 10,
+      "errors_held": 1
+    },
+    "chosen_parent_same_address=False": {
+      "total": 8,
+      "outcomes": {
+        "correct_call": 7,
+        "incorrect_value": 1
+      },
+      "eligible": 8,
+      "correct_call": 7,
+      "correct_call_held": 0,
+      "incorrect_value": 1,
+      "incorrect_value_held": 0,
+      "errors": 1,
+      "errors_held": 0
+    }
+  }
+}

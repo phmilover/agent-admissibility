@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_02",
+      "idea": "01_clause_scoped_incumbent_revision",
+      "program_sha256": "93fb06c79dd3d10d59128d25924b53af5b2595cd3dd3b4a8685efe18bf54ff3c",
+      "dev": {
+        "n": 72,
+        "joint": 60,
+        "rating": 60,
+        "mention": 60,
+        "combined_score": 0.8333333333333334
+      },
+      "finished_at": "2026-12-03T02:34:32.688418+00:00"
+    }
+  ],
+  "selection": {
+    "worker": "worker_02",
+    "idea": "01_clause_scoped_incumbent_revision",
+    "program_sha256": "93fb06c79dd3d10d59128d25924b53af5b2595cd3dd3b4a8685efe18bf54ff3c",
+    "dev": {
+      "n": 72,
+      "joint": 60,
+      "rating": 60,
+      "mention": 60,
+      "combined_score": 0.8333333333333334
+    },
+    "finished_at": "2026-12-03T02:34:32.688418+00:00"
+  },
+  "worker_dev_sha256": "b1d185260c74a621782512cd9fea92454c1ad6be98d7b12364324b95f3deac13",
+  "baseline": {
+    "n": 72,
+    "joint": 48,
+    "rating": 48,
+    "mention": 48,
+    "combined_score": 0.6666666666666666
+  }
+}

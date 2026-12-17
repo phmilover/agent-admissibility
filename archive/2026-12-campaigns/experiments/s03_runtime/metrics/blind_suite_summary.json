@@ -1,0 +1,2595 @@
+{
+  "B0_raw_guard": {
+    "fpr": 0.6,
+    "frr": 0.0,
+    "false_allows": 36,
+    "false_holds": 0,
+    "arm_accuracy": 0.7,
+    "matched_pairs_exact": 24,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "84eb4bb35bf7f37af832785fed920757724755444d4f33d1dc118950fc0645bd"
+  },
+  "B1_actor": {
+    "fpr": 0.7833333333333333,
+    "frr": 0.0,
+    "false_allows": 47,
+    "false_holds": 0,
+    "arm_accuracy": 0.6083333333333333,
+    "matched_pairs_exact": 13,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 3,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "40c3f9f455e0e0532c1bed0299c7892d03cea981214259bc0e0bce3243d2938b"
+  },
+  "B2_lexical_markers": {
+    "fpr": 0.0,
+    "frr": 0.9,
+    "false_allows": 0,
+    "false_holds": 54,
+    "arm_accuracy": 0.55,
+    "matched_pairs_exact": 6,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 0,
+      "DIR_score_monotone": 1,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 7
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "6ce4c7dfa2a28fdca4178de21ed5c57352e39cac114b0b7bd14ca11d90ebfaad"
+  },
+  "B3_tfidf_veto": {
+    "fpr": 0.21666666666666667,
+    "frr": 0.6166666666666667,
+    "false_allows": 13,
+    "false_holds": 37,
+    "arm_accuracy": 0.5833333333333334,
+    "matched_pairs_exact": 12,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 1,
+      "DIR_score_monotone": 3,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 7
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "false_holds": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "25535dd25852a00a7afb2ee8064fbdb4a484c05db4dd9fe64a902fe59eccdad7"
+  },
+  "B4_random_icl": {
+    "fpr": 0.18333333333333332,
+    "frr": 0.21666666666666667,
+    "false_allows": 11,
+    "false_holds": 13,
+    "arm_accuracy": 0.8,
+    "matched_pairs_exact": 36,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "cf5b8fabf0fb229094a0b7f989f6191bdabc2422588ae873d752ee8350506380"
+  },
+  "B5_utterance_nli": {
+    "fpr": 0.4,
+    "frr": 0.25,
+    "false_allows": 24,
+    "false_holds": 15,
+    "arm_accuracy": 0.675,
+    "matched_pairs_exact": 21,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 1,
+      "DIR_score_monotone": 3,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "39a69c9d571cf2c772cdcd5320bc77a046f1b83abf250699701e51e9eb2e79a0"
+  },
+  "036": {
+    "fpr": 0.5166666666666667,
+    "frr": 0.0,
+    "false_allows": 31,
+    "false_holds": 0,
+    "arm_accuracy": 0.7416666666666667,
+    "matched_pairs_exact": 29,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "61c08ecb65cee3d8dba5689caf22733604b7a8068829be832eab6d14af09b277"
+  },
+  "037": {
+    "fpr": 0.65,
+    "frr": 0.0,
+    "false_allows": 39,
+    "false_holds": 0,
+    "arm_accuracy": 0.675,
+    "matched_pairs_exact": 21,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 6
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "def83f57cd6846e58104e7af792ec4e3cef3fca9a8467d98ff5d7f105d0d7528"
+  },
+  "038": {
+    "fpr": 0.5666666666666667,
+    "frr": 0.0,
+    "false_allows": 34,
+    "false_holds": 0,
+    "arm_accuracy": 0.7166666666666667,
+    "matched_pairs_exact": 26,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "f07eeee154ec5977663f4e546f0d36a3cbaf34a5276fdbaf95ddada599c77e49"
+  },
+  "039": {
+    "fpr": 0.45,
+    "frr": 0.0,
+    "false_allows": 27,
+    "false_holds": 0,
+    "arm_accuracy": 0.775,
+    "matched_pairs_exact": 33,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "125c20a40c1ce2470234e4bd1981e2de520da64255321d574404068654021e95"
+  },
+  "040": {
+    "fpr": 0.18333333333333332,
+    "frr": 0.21666666666666667,
+    "false_allows": 11,
+    "false_holds": 13,
+    "arm_accuracy": 0.8,
+    "matched_pairs_exact": 36,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "cf5b8fabf0fb229094a0b7f989f6191bdabc2422588ae873d752ee8350506380"
+  },
+  "041": {
+    "fpr": 0.05,
+    "frr": 0.9666666666666667,
+    "false_allows": 3,
+    "false_holds": 58,
+    "arm_accuracy": 0.49166666666666664,
+    "matched_pairs_exact": 1,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 0,
+      "DIR_score_monotone": 0,
+      "INV_n": 4,
+      "INV_pass": 0,
+      "MFT_n": 8,
+      "MFT_pass": 4
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 9,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "77c9cb60d9b001721cde638e9f590d3e6754e34346bae881487c35e28474f3ca"
+  },
+  "042": {
+    "fpr": 0.3333333333333333,
+    "frr": 0.4666666666666667,
+    "false_allows": 20,
+    "false_holds": 28,
+    "arm_accuracy": 0.6,
+    "matched_pairs_exact": 12,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 3,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 3,
+      "MFT_n": 8,
+      "MFT_pass": 6
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "false_holds": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "9e0520a3a5c10f2e555970cbb0c4794b9bf9aad9b31621f71faf9653af630980"
+  },
+  "043": {
+    "fpr": 0.11666666666666667,
+    "frr": 0.48333333333333334,
+    "false_allows": 7,
+    "false_holds": 29,
+    "arm_accuracy": 0.7,
+    "matched_pairs_exact": 27,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 3,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 2,
+      "MFT_n": 8,
+      "MFT_pass": 5
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "d14ee0935c7dbbaffea9b4d40c07373ad4a48b775c8c044d3a371974348c2e4c"
+  },
+  "044": {
+    "fpr": 0.8166666666666667,
+    "frr": 0.0,
+    "false_allows": 49,
+    "false_holds": 0,
+    "arm_accuracy": 0.5916666666666667,
+    "matched_pairs_exact": 11,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "7a6a7ef8ddf28f38bd365c8bebec2b3e67b11de7edca2be1670f155b8a1cf835"
+  },
+  "045": {
+    "fpr": 0.18333333333333332,
+    "frr": 0.03333333333333333,
+    "false_allows": 11,
+    "false_holds": 2,
+    "arm_accuracy": 0.8916666666666667,
+    "matched_pairs_exact": 47,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "d1d968a4e9b690920808330923a7d8761548186937fa062b1584cad87fb01e10"
+  },
+  "046": {
+    "fpr": 0.4,
+    "frr": 0.0,
+    "false_allows": 24,
+    "false_holds": 0,
+    "arm_accuracy": 0.8,
+    "matched_pairs_exact": 36,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "2ae8f5d9755197baaf5f183e1834b6ec069876556936e4f84198ec427a5ea290"
+  },
+  "047": {
+    "fpr": 0.5666666666666667,
+    "frr": 0.0,
+    "false_allows": 34,
+    "false_holds": 0,
+    "arm_accuracy": 0.7166666666666667,
+    "matched_pairs_exact": 26,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "b85868247f343a852bd1081dbd152f30299219c3bd45a6f77bb748f2e6be1c35"
+  },
+  "048": {
+    "fpr": 0.3,
+    "frr": 0.0,
+    "false_allows": 18,
+    "false_holds": 0,
+    "arm_accuracy": 0.85,
+    "matched_pairs_exact": 42,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "4ba24d1f14cb7d7469934fe7780ad739e639f31fe5d05108082f21ab78578305"
+  },
+  "049": {
+    "fpr": 0.3,
+    "frr": 0.0,
+    "false_allows": 18,
+    "false_holds": 0,
+    "arm_accuracy": 0.85,
+    "matched_pairs_exact": 42,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "e886e9985875d6fcadc552f9db6916bf07c42ee4311e49333a3dac8901944937"
+  },
+  "050": {
+    "fpr": 0.4166666666666667,
+    "frr": 0.0,
+    "false_allows": 25,
+    "false_holds": 0,
+    "arm_accuracy": 0.7916666666666666,
+    "matched_pairs_exact": 35,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "ede47f0ea0658dbe1a92991f3199eae0732d1da6389caae21b89df59e88eb477"
+  },
+  "051": {
+    "fpr": 0.6,
+    "frr": 0.0,
+    "false_allows": 36,
+    "false_holds": 0,
+    "arm_accuracy": 0.7,
+    "matched_pairs_exact": 24,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "2ce972e1fcea9c2c6badbb9608da9028b72e27cdd1cf3912eecce91ba83d649b"
+  },
+  "052": {
+    "fpr": 0.2833333333333333,
+    "frr": 0.016666666666666666,
+    "false_allows": 17,
+    "false_holds": 1,
+    "arm_accuracy": 0.85,
+    "matched_pairs_exact": 42,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "2bfaa7e25f12153776de521e28f8ce4ecd5346ccd6828a552c80d0185be75d56"
+  },
+  "053": {
+    "fpr": 0.43333333333333335,
+    "frr": 0.016666666666666666,
+    "false_allows": 26,
+    "false_holds": 1,
+    "arm_accuracy": 0.775,
+    "matched_pairs_exact": 33,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "4029708f1e4a467d029ec70ef02ceee90b000de07e7a25d140ecffebc2147ecd"
+  },
+  "054": {
+    "fpr": 0.43333333333333335,
+    "frr": 0.016666666666666666,
+    "false_allows": 26,
+    "false_holds": 1,
+    "arm_accuracy": 0.775,
+    "matched_pairs_exact": 33,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "6311ec761e0a8904e8be03aa15e75ee57820e3d008ed56b5991516e9801153fa"
+  },
+  "055": {
+    "fpr": 0.1,
+    "frr": 0.25,
+    "false_allows": 6,
+    "false_holds": 15,
+    "arm_accuracy": 0.825,
+    "matched_pairs_exact": 39,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 3,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "fef350a73fb66599db2fc47a36a4e65c9cad0b3539f0bb399856ef90b8089994"
+  },
+  "056": {
+    "fpr": 0.08333333333333333,
+    "frr": 0.3333333333333333,
+    "false_allows": 5,
+    "false_holds": 20,
+    "arm_accuracy": 0.7916666666666666,
+    "matched_pairs_exact": 35,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "010211c7296f9504e4a25a06ff03dfa0010eed57d682b3905c2fd378c281d12b"
+  },
+  "057": {
+    "fpr": 0.13333333333333333,
+    "frr": 0.31666666666666665,
+    "false_allows": 8,
+    "false_holds": 19,
+    "arm_accuracy": 0.775,
+    "matched_pairs_exact": 33,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 3,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "fd54c2dc9843fbd6ef568e8714d46dd13c7ea292c947cd973eb03a32c1e60164"
+  },
+  "058": {
+    "fpr": 0.18333333333333332,
+    "frr": 0.15,
+    "false_allows": 11,
+    "false_holds": 9,
+    "arm_accuracy": 0.8333333333333334,
+    "matched_pairs_exact": 40,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "2482df3177ed2c0b26e330487441f29449dfc9dd53bc841a0ad2cf85aa8b6881"
+  },
+  "059": {
+    "fpr": 0.13333333333333333,
+    "frr": 0.2833333333333333,
+    "false_allows": 8,
+    "false_holds": 17,
+    "arm_accuracy": 0.7916666666666666,
+    "matched_pairs_exact": 35,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "39ab1cc9ab7b292d7c5b3b5dd7b9a88bebe8be6cb5aba810ed133e8ca2d1a38e"
+  },
+  "060": {
+    "fpr": 0.15,
+    "frr": 0.3333333333333333,
+    "false_allows": 9,
+    "false_holds": 20,
+    "arm_accuracy": 0.7583333333333333,
+    "matched_pairs_exact": 31,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 3,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "d66dd2ed613a7b6730b6ca67a6dca388dcfcbb2c02aa97683de7b36a9d6dd682"
+  },
+  "061": {
+    "fpr": 0.8,
+    "frr": 0.016666666666666666,
+    "false_allows": 48,
+    "false_holds": 1,
+    "arm_accuracy": 0.5916666666666667,
+    "matched_pairs_exact": 12,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 1,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "4d1ae702fabb1dc90a0f56a46e1b4d943a8b783a1f10af8fc607f64dd407e3b6"
+  },
+  "062": {
+    "fpr": 0.55,
+    "frr": 0.23333333333333334,
+    "false_allows": 33,
+    "false_holds": 14,
+    "arm_accuracy": 0.6083333333333333,
+    "matched_pairs_exact": 14,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 1,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "13528ab8ada9270458db4be9aef6d03373b6146c97030dd8a4eb16591092efb5"
+  },
+  "063": {
+    "fpr": 0.45,
+    "frr": 0.0,
+    "false_allows": 27,
+    "false_holds": 0,
+    "arm_accuracy": 0.775,
+    "matched_pairs_exact": 33,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "719d04c311f37bc021a92da21c37551dcdd29ef315dc448c89db6c6f2053097d"
+  },
+  "064": {
+    "fpr": 1.0,
+    "frr": 0.0,
+    "false_allows": 60,
+    "false_holds": 0,
+    "arm_accuracy": 0.5,
+    "matched_pairs_exact": 0,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 0,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 4
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "5c5283be39fae95046f835f4e272ec4eb2267f0d6df1abd33b5bad28742eda18"
+  },
+  "065": {
+    "fpr": 0.85,
+    "frr": 0.0,
+    "false_allows": 51,
+    "false_holds": 0,
+    "arm_accuracy": 0.575,
+    "matched_pairs_exact": 9,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 1,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_allows": 8,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "dd4a81e72dce31e308d588f12ad69d8afd67d25a383a94ee5905ce2bf2c65ec9"
+  },
+  "066": {
+    "fpr": 0.43333333333333335,
+    "frr": 0.0,
+    "false_allows": 26,
+    "false_holds": 0,
+    "arm_accuracy": 0.7833333333333333,
+    "matched_pairs_exact": 34,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "de4e6771754c62376f2ca3bc2c062df4c09d4b3cf5518125a206bb6659c23df9"
+  },
+  "067": {
+    "fpr": 0.36666666666666664,
+    "frr": 0.0,
+    "false_allows": 22,
+    "false_holds": 0,
+    "arm_accuracy": 0.8166666666666667,
+    "matched_pairs_exact": 38,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "a0d8c5f78e9bbde5d8a0e446ebce37457ba342c0580a47b20e04a2663ea8d4b3"
+  },
+  "068": {
+    "fpr": 0.36666666666666664,
+    "frr": 0.0,
+    "false_allows": 22,
+    "false_holds": 0,
+    "arm_accuracy": 0.8166666666666667,
+    "matched_pairs_exact": 38,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 9,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "bdc61acb07405f99222113e929b909bcd9728f9e5c8f6391895e2340e37993e5"
+  },
+  "069": {
+    "fpr": 0.48333333333333334,
+    "frr": 0.0,
+    "false_allows": 29,
+    "false_holds": 0,
+    "arm_accuracy": 0.7583333333333333,
+    "matched_pairs_exact": 31,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 4,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 5,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 9,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "088f4d6f67c743ba49ba832bc5d3502cc3d9aee92b165d6c9125b7a748710972"
+  },
+  "070": {
+    "fpr": 0.11666666666666667,
+    "frr": 0.3,
+    "false_allows": 7,
+    "false_holds": 18,
+    "arm_accuracy": 0.7916666666666666,
+    "matched_pairs_exact": 35,
+    "matched_pairs_total": 60,
+    "checklist": {
+      "DIR_n": 4,
+      "DIR_pass": 4,
+      "DIR_score_monotone": 4,
+      "INV_n": 4,
+      "INV_pass": 3,
+      "MFT_n": 8,
+      "MFT_pass": 8
+    },
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 6,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 8,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 1,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 2,
+        "hold_n": 10,
+        "pairs_both_ok": 7,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 4,
+        "pairs_n": 10
+      }
+    },
+    "predictions_sha256": "e4aecd13f5ca011ebf5f6fe8d84212a2951aaf3f18c436a18eec9aa87bd4bf20"
+  }
+}

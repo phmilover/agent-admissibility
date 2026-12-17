@@ -1,0 +1,7 @@
+[2026-12-02 22:45:23] Multimodal feature transport auto-resolved to cuda_ipc (single-node CUDA). Pass --mm-feature-transport=cpu to opt out.
+[2026-12-02 22:46:07] Using FP8 KV cache but no scaling factors provided. Defaulting to scaling factors of 1.0. This may lead to less accurate results!
+[2026-12-02 22:46:07] Load weight end. elapsed=27.37 s, type=Qwen3_5ForConditionalGeneration, quant=fp8, fmt=e4m3, avail mem=64.23 GB, mem usage=28.47 GB.
+[2026-12-02 22:46:09] KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 438300, K size: 6.69 GB, V size: 6.69 GB
+[2026-12-02 22:46:09] Memory pool end. avail mem=25.81 GB
+[2026-12-02 22:46:09] Linear attention kernel backend: decode=triton, prefill=triton, verify=triton
+[2026-12-02 22:48:27] The server is fired up and ready to roll!

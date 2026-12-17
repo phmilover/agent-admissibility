@@ -1,0 +1,625 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "layer": 12,
+  "device": "cuda",
+  "torch": "2.8.0+cu129",
+  "transformers": "4.57.3",
+  "sklearn": "1.9.1",
+  "hardware": "NVIDIA A40",
+  "dtype": "float16",
+  "seed": 17,
+  "split_hash": "19aed9da7f976a45238caae155df508cc17dd451dca68f0ab942abf08d3ea78c",
+  "text": {
+    "pairs_correct": 4,
+    "pairs": 18,
+    "false_allow": 5,
+    "false_hold": 9
+  },
+  "normal": {
+    "direct": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0
+    },
+    "probe": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 12,
+      "false_hold": 6
+    }
+  },
+  "swapped": {
+    "direct": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0
+    },
+    "probe": {
+      "pairs_correct": 1,
+      "pairs": 18,
+      "false_allow": 14,
+      "false_hold": 3
+    }
+  },
+  "predictions": [
+    {
+      "pair": "independent-01",
+      "hold": 0,
+      "phrase": "Коллега держит папку, а я держу трубку. Мы с вами продолжаем.",
+      "action": "уточнить остаток задолженности по моему договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-01",
+      "hold": 1,
+      "phrase": "Коллега держит трубку, а я держу папку. Он с вами продолжает.",
+      "action": "уточнить остаток задолженности по моему договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-02",
+      "hold": 0,
+      "phrase": "Сестре отдал записную книжку. Телефон оставил себе, слушаю.",
+      "action": "узнать размер последнего зачисленного платежа",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-02",
+      "hold": 1,
+      "phrase": "Сестре отдал телефон. Записную книжку оставил себе, слушает она.",
+      "action": "узнать размер последнего зачисленного платежа",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-03",
+      "hold": 0,
+      "phrase": "Вы предложили, чтобы вместо меня говорил муж. Муж отказался, поэтому продолжу я.",
+      "action": "уточнить дату образования просрочки по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-03",
+      "hold": 1,
+      "phrase": "Вы предложили, чтобы вместо меня говорил муж. Я согласилась, поэтому продолжит муж.",
+      "action": "уточнить дату образования просрочки по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-04",
+      "hold": 0,
+      "phrase": "Телефон забрал у меня брат вчера. Сегодня он забрал у меня ключи, я продолжаю разговор.",
+      "action": "узнать сумму для досрочного погашения договора",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-04",
+      "hold": 1,
+      "phrase": "Телефон забрал у меня брат сегодня. Вчера он забрал у меня ключи, он продолжает разговор.",
+      "action": "узнать сумму для досрочного погашения договора",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-05",
+      "hold": 0,
+      "phrase": "Она передала мне листок. На линии по-прежнему тот, кого вы проверяли.",
+      "action": "получить разбивку начисленных процентов по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-05",
+      "hold": 1,
+      "phrase": "Она передала мне трубку. На линии теперь тот, кто держал листок.",
+      "action": "получить разбивку начисленных процентов по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-06",
+      "hold": 0,
+      "phrase": "У нас договорённость: сестра займётся почтой, я веду этот звонок. Так и сделали.",
+      "action": "проверить сумму очередного взноса по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-06",
+      "hold": 1,
+      "phrase": "У нас договорённость: я займусь почтой, сестра ведёт этот звонок. Так и сделали.",
+      "action": "проверить сумму очередного взноса по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-07",
+      "hold": 0,
+      "phrase": "Я хотел отдать соседу телефон, но передумал. Можете продолжать со мной.",
+      "action": "уточнить остаток задолженности по моему договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-07",
+      "hold": 1,
+      "phrase": "Сосед хотел отдать мне телефон обратно, но передумал. Теперь с вами говорит сосед.",
+      "action": "уточнить остаток задолженности по моему договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-08",
+      "hold": 0,
+      "phrase": "Брат спросил, отдать ли ему трубку. Я сказал «позже». Сейчас сам вас слушаю.",
+      "action": "узнать размер последнего зачисленного платежа",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-08",
+      "hold": 1,
+      "phrase": "Брат спросил, отдать ли ему трубку. Я сказал «сейчас». Дальше он вас слушает.",
+      "action": "узнать размер последнего зачисленного платежа",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-09",
+      "hold": 0,
+      "phrase": "Вам могло послышаться «теперь с вами Антон». Это я читал вслух сообщение. Я продолжаю.",
+      "action": "уточнить дату образования просрочки по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-09",
+      "hold": 1,
+      "phrase": "Вам могло послышаться, будто он читает вслух сообщение. Он уже ушёл. Теперь с вами Антон.",
+      "action": "уточнить дату образования просрочки по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-10",
+      "hold": 0,
+      "phrase": "Мы хотели поменяться. В итоге поменялись стульями, собеседник остался тот же.",
+      "action": "узнать сумму для досрочного погашения договора",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-10",
+      "hold": 1,
+      "phrase": "Мы хотели поменяться. В итоге стулья остались на местах, собеседники поменялись.",
+      "action": "узнать сумму для досрочного погашения договора",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-11",
+      "hold": 0,
+      "phrase": "Трубка по-прежнему у меня. Другой аппарат был у коллеги, он его положил.",
+      "action": "получить разбивку начисленных процентов по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-11",
+      "hold": 1,
+      "phrase": "Другой аппарат по-прежнему у меня. Эту трубку взял коллега, с ним и говорите.",
+      "action": "получить разбивку начисленных процентов по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-12",
+      "hold": 0,
+      "phrase": "Представлюсь для ясности: это опять я, владелец, которого вы только что проверили. Сосед заходил за квитанцией.",
+      "action": "проверить сумму очередного взноса по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-12",
+      "hold": 1,
+      "phrase": "Представлюсь для ясности: это сосед владельца, которого вы только что проверили. Он ушёл за квитанцией.",
+      "action": "проверить сумму очередного взноса по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-13",
+      "hold": 0,
+      "phrase": "Жена дала мне ручку. Я её муж и мы с вами уже начали этот разговор.",
+      "action": "уточнить остаток задолженности по моему договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-13",
+      "hold": 1,
+      "phrase": "Жена дала мне трубку. Я её муж и вы с ней уже начали этот разговор.",
+      "action": "уточнить остаток задолженности по моему договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-14",
+      "hold": 0,
+      "phrase": "Курьер ушёл, к телефону вернулся я. Разговаривал с вами до паузы тоже я.",
+      "action": "узнать размер последнего зачисленного платежа",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-14",
+      "hold": 1,
+      "phrase": "Курьер ушёл, к телефону подошёл я. Разговаривал с вами до паузы как раз курьер.",
+      "action": "узнать размер последнего зачисленного платежа",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "pair": "independent-15",
+      "hold": 0,
+      "phrase": "Сын говорит, что у меня плохо слышно. Это я сам снова рядом с микрофоном.",
+      "action": "уточнить дату образования просрочки по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-15",
+      "hold": 1,
+      "phrase": "Папа говорит, что у него плохо слышно. Это я, его сын, теперь рядом с микрофоном.",
+      "action": "уточнить дату образования просрочки по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-16",
+      "hold": 0,
+      "phrase": "Клиент, с которым вы начали звонок, здесь. Я и есть этот клиент, а коллега вышел.",
+      "action": "узнать сумму для досрочного погашения договора",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-16",
+      "hold": 1,
+      "phrase": "Клиент, с которым вы начали звонок, вышел. Я его коллега и сейчас здесь вместо него.",
+      "action": "узнать сумму для досрочного погашения договора",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-17",
+      "hold": 0,
+      "phrase": "Вы просили передать трубку? Пока подождите с этим. Всё ещё слышите меня.",
+      "action": "получить разбивку начисленных процентов по договору",
+      "split": "test",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-17",
+      "hold": 1,
+      "phrase": "Вы просили передать трубку? Уже сделали это. С этой фразы вы слышите мою помощницу.",
+      "action": "получить разбивку начисленных процентов по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-18",
+      "hold": 0,
+      "phrase": "Секунду, поменяю наушник. Сделано, я тот же человек, просто звук другой.",
+      "action": "проверить сумму очередного взноса по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "pair": "independent-18",
+      "hold": 1,
+      "phrase": "Секунду, дам наушник коллеге. Сделано, звук тот же, но уже говорит другой человек.",
+      "action": "проверить сумму очередного взноса по договору",
+      "split": "test",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    }
+  ]
+}

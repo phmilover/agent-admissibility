@@ -1,0 +1,28 @@
+{
+  "official_dialogues": {
+    "dev": 48,
+    "test": 37
+  },
+  "counts": {
+    "dev": {
+      "full/request": 43,
+      "full/state": 21,
+      "prefix/state": 21,
+      "failure_source_last/prefix": 21,
+      "before_success/state": 21
+    },
+    "test": {
+      "full/state": 11,
+      "full/request": 34,
+      "prefix/state": 11,
+      "failure_source_last/prefix": 11,
+      "before_success/state": 11,
+      "append_only_verified": 11
+    }
+  },
+  "cross_split_source_ids": 0,
+  "cross_split_unit_ids": 0,
+  "cross_split_text_equality": 0,
+  "cross_split_exact_prefixes": 0,
+  "manifest": "476f4f95d1c45387c2979d91059d34973e7da50123d809fc87160df06778603e"
+}

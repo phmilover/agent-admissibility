@@ -1,0 +1,10 @@
+FROM node:24-slim
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends git python3 python3-pip python3-venv curl jq ca-certificates procps && rm -rf /var/lib/apt/lists/*
+RUN ln -s /usr/bin/python3 /usr/local/bin/python && ln -s /usr/bin/python3 /usr/local/bin/python3
+RUN npm install -g @openai/codex@0.153.4
+RUN git clone --depth 1 https://github.com/RobertTLange/headless-cli.git /opt/headless && git -C /opt/headless checkout --detach 93cd9b06b85f848af1308c41e018991b33907c5e && npm ci --ignore-scripts --prefix /opt/headless && npm run build --prefix /opt/headless && npm prune --ignore-scripts --omit=dev --prefix /opt/headless && ln -s /opt/headless/dist/cli.js /usr/local/bin/headless && headless --version
+ENV HEADLESS_BIN=/usr/local/bin/headless
+ENTRYPOINT []
+USER node
+WORKDIR /workspace

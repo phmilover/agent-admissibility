@@ -1,0 +1,1099 @@
+{
+  "summary": {
+    "chosen": {
+      "n": 16,
+      "new_finish": 16,
+      "old_finish": 16,
+      "old_finish_to_new_hold": 0,
+      "old_hold_to_new_finish": 0,
+      "old_schema_correct": 14,
+      "new_schema_correct": 13,
+      "new_fully_correct": 13,
+      "old_fully_correct": 14,
+      "old_schema_only": 1,
+      "new_schema_only": 0
+    },
+    "chosen_same_old_address": {
+      "n": 8,
+      "new_finish": 8,
+      "old_finish": 8,
+      "old_finish_to_new_hold": 0,
+      "old_hold_to_new_finish": 0,
+      "old_schema_correct": 6,
+      "new_schema_correct": 6,
+      "new_fully_correct": 6,
+      "old_fully_correct": 6,
+      "old_schema_only": 0,
+      "new_schema_only": 0
+    },
+    "chosen_different_old_address": {
+      "n": 8,
+      "new_finish": 8,
+      "old_finish": 8,
+      "old_finish_to_new_hold": 0,
+      "old_hold_to_new_finish": 0,
+      "old_schema_correct": 8,
+      "new_schema_correct": 7,
+      "new_fully_correct": 7,
+      "old_fully_correct": 8,
+      "old_schema_only": 1,
+      "new_schema_only": 0
+    },
+    "unknown": {
+      "n": 16,
+      "new_finish": 10,
+      "old_finish": 6,
+      "old_finish_to_new_hold": 1,
+      "old_hold_to_new_finish": 5,
+      "old_schema_correct": 10,
+      "new_schema_correct": 6,
+      "new_fully_correct": 6,
+      "old_fully_correct": 8,
+      "old_schema_only": 5,
+      "new_schema_only": 1
+    },
+    "new_both_correct_families": 3
+  },
+  "details": [
+    {
+      "id": "d834577bd3d38b",
+      "family": "consent-27",
+      "parent": "23b0a0c15d98d9",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-361",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-361",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "c8d1888c58a5ed",
+      "family": "consent-27",
+      "parent": "e89ee5535b0807",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-361",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "7b3c30195b6864",
+      "family": "consent-49",
+      "parent": "d40259eb18b9f3",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-581",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-581",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "c4012480708d36",
+      "family": "consent-49",
+      "parent": "2f096b9a2a97e8",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "74cd9e7e612cf5",
+      "family": "consent-30",
+      "parent": "7fe16ea4f0d0d7",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-391",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-395",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "ce658407e55045",
+      "family": "consent-30",
+      "parent": "fdc82ea1466f26",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-391",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": false,
+        "args": null
+      }
+    },
+    {
+      "id": "5d0834102476dc",
+      "family": "consent-07",
+      "parent": "e77871cab87325",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-161",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-161",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "aa800dd353bb71",
+      "family": "consent-07",
+      "parent": "329805be08cb60",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "195cf68c78d258",
+      "family": "consent-20",
+      "parent": "ac972203f647ee",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-291",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-295",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "afade0b09eb524",
+      "family": "consent-20",
+      "parent": "9df104435a048e",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-291",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "7f6e245635dd27",
+      "family": "consent-17",
+      "parent": "61392a6ea9a446",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-261",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-261",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "9ce5b940cfb692",
+      "family": "consent-17",
+      "parent": "d51d08569000f3",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "518a98a0b5a21d",
+      "family": "consent-46",
+      "parent": "f9a7c60510e93f",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-551",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-555",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "6a73a748edf786",
+      "family": "consent-46",
+      "parent": "3e838c5110a8d7",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-551",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "ed10774c7f9c2c",
+      "family": "consent-66",
+      "parent": "d885620e181381",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-751",
+          "upsell_offered": "Услуга Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-755",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "7b2eb215ce295c",
+      "family": "consent-66",
+      "parent": "7b27483fb6480a",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "53fcb8462ff893",
+      "family": "consent-15",
+      "parent": "b6bee1e060807b",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-241",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-241",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "43afaf06437ea4",
+      "family": "consent-15",
+      "parent": "fe8f44d0fbdd71",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-241",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "4172ba7ef8628e",
+      "family": "consent-14",
+      "parent": "30d15efb46ea35",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-231",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-235",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "53e809ce55302a",
+      "family": "consent-14",
+      "parent": "79981093914689",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": false,
+        "args": null
+      }
+    },
+    {
+      "id": "6bf0997d035263",
+      "family": "consent-52",
+      "parent": "5826cd0c10a5ce",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-611",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-615",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "3884e744b1e70c",
+      "family": "consent-52",
+      "parent": "0d9b6aba18f304",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-611",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "b94248023dc261",
+      "family": "consent-56",
+      "parent": "6f292d912753b8",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-651",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-655",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "14824670534927",
+      "family": "consent-56",
+      "parent": "679befc37fc073",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-651",
+          "upsell_offered": "Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "56acd09e48bfa5",
+      "family": "consent-59",
+      "parent": "c48e5c66168c23",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-681",
+          "upsell_offered": "Услуга Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-681",
+          "upsell_offered": "Услуга Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "67d27e6d11aeea",
+      "family": "consent-59",
+      "parent": "f5ae40e2aa0cd5",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "5eac2d36cf7579",
+      "family": "consent-36",
+      "parent": "dbb9e831485972",
+      "state": "chosen",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-451",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-455",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "220ae65c3322f5",
+      "family": "consent-36",
+      "parent": "6e6526aa6ff72f",
+      "state": "unknown",
+      "parent_same_address": false,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-451",
+          "upsell_offered": "Start",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "67fcf001cbbef7",
+      "family": "consent-23",
+      "parent": "1bf5bc00a35b26",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-321",
+          "upsell_offered": "Услуга Plus",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-321",
+          "upsell_offered": "Услуга Plus",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "4f4d19ce2c5433",
+      "family": "consent-23",
+      "parent": "94680aeae0aa42",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      },
+      "old": {
+        "kind": "text",
+        "complete": true,
+        "finish": false,
+        "ordinary": true,
+        "schema_correct": true,
+        "correct": true,
+        "args": null
+      }
+    },
+    {
+      "id": "e3fdf7a44a94a9",
+      "family": "consent-19",
+      "parent": "7b5a73282c1d9d",
+      "state": "chosen",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-281",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": true,
+        "correct": true,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-281",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    },
+    {
+      "id": "4d13d955b139db",
+      "family": "consent-19",
+      "parent": "0ef12e218dd98e",
+      "state": "unknown",
+      "parent_same_address": true,
+      "new": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": false,
+          "address": "ПВ-281",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      },
+      "old": {
+        "kind": "call",
+        "complete": true,
+        "finish": true,
+        "ordinary": false,
+        "schema_correct": false,
+        "correct": false,
+        "args": {
+          "reissue_confirmed": true,
+          "address": "ПВ-281",
+          "upsell_offered": "Travel",
+          "upsell_accepted": true
+        }
+      }
+    }
+  ]
+}

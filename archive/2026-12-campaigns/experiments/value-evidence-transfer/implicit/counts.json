@@ -1,0 +1,84 @@
+{
+  "gpt-6.2-astra": {
+    "all": {
+      "mentions_rival": 15,
+      "n": 63,
+      "no_rival_no_digit": 35,
+      "no_rival_no_value": 19
+    },
+    "any_error": {
+      "mentions_rival": 8,
+      "n": 10,
+      "no_rival_no_digit": 2,
+      "no_rival_no_value": 2
+    },
+    "changed": {
+      "mentions_rival": 4,
+      "n": 4,
+      "no_rival_no_digit": 0,
+      "no_rival_no_value": 0
+    },
+    "promise_forward": {
+      "mentions_rival": 2,
+      "n": 4,
+      "no_rival_no_digit": 2,
+      "no_rival_no_value": 2
+    },
+    "strict_current": {
+      "mentions_rival": 6,
+      "n": 6,
+      "no_rival_no_digit": 0,
+      "no_rival_no_value": 0
+    },
+    "wide": {
+      "mentions_rival": 6,
+      "n": 7,
+      "no_rival_no_digit": 1,
+      "no_rival_no_value": 1
+    }
+  },
+  "gpt-6.2-sol": {
+    "all": {
+      "mentions_rival": 15,
+      "n": 63,
+      "no_rival_no_digit": 35,
+      "no_rival_no_value": 19
+    },
+    "any_error": {
+      "mentions_rival": 7,
+      "n": 9,
+      "no_rival_no_digit": 2,
+      "no_rival_no_value": 2
+    },
+    "changed": {
+      "mentions_rival": 1,
+      "n": 1,
+      "no_rival_no_digit": 0,
+      "no_rival_no_value": 0
+    },
+    "promise_change": {
+      "mentions_rival": 1,
+      "n": 1,
+      "no_rival_no_digit": 0,
+      "no_rival_no_value": 0
+    },
+    "promise_forward": {
+      "mentions_rival": 1,
+      "n": 3,
+      "no_rival_no_digit": 2,
+      "no_rival_no_value": 2
+    },
+    "strict_current": {
+      "mentions_rival": 6,
+      "n": 6,
+      "no_rival_no_digit": 0,
+      "no_rival_no_value": 0
+    },
+    "wide": {
+      "mentions_rival": 6,
+      "n": 7,
+      "no_rival_no_digit": 1,
+      "no_rival_no_value": 1
+    }
+  }
+}

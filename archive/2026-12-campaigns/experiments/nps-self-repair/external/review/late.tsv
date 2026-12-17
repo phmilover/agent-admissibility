@@ -1,0 +1,15 @@
+id	slot	prior	other	current	movement	prior_turn	current_turn	other_turn	qualification
+1031cac7b69acbfc	drink size	small	medium	medium	revise	2	9	9	
+29b0ed0a77556dbc	number of pizzas	4	5	4	retain	1	12	11	Toppings and number are questioned together. The final customer answers only quantity.
+347d935b79a302d8	ride type	Uber Pool	UberXL	Uber Pool	retain	1	9	8	
+50498ed173a9f2d5	quantity of drinks	2	3	3	revise	1	13	13	The final turn also explicitly confirms the pickup site, whose identifying content was redacted.
+5b774343da6925a7	showtime	9:25	7:25	9:25	retain	4	8	7	AM/PM not explicit in the final turn; the conversation says tonight.
+70a79f7548a0b6b7	ride type	XL	X or Pool	XL	retain	1	12	11	The customer asks for ETA as a separate task, but clearly keeps XL.
+7356afdcdfdeed6b	drop-off time	08:30	09:00	09:00	revise	6	8	8	This is a proposed change, not service confirmation of an available slot.
+7f64407c837a3926	showtime	20:00	19:30	19:30	revise	2	4	4	
+897c22696bbf6562	passenger count	4	5	5	revise	2	8	8	The customer initially accepts the assistant's stated number in turn 1.
+90b0a986ac7caee2	booking party size	2	4	4	revise	3	4	4	Explicit request for four; actual attendance of the additional two remains uncertain.
+b2a0a57e8b948149	reservation time	17:30	16:30	16:30	revise	4	10	10	The final time is clear without a hint; the initial dialogue mentions party size, time and date.
+e498937bbf1775b2	showtime	18:30	18:00	18:00	revise	3	6	5	21:15 was also offered; first customer choice 18:30 was not available.
+f712c6ff44997cd8	drink temperature	iced	hot	hot	revise	2	3	3	
+f85c5740d52f65ea	reservation time	19:00	19:30	19:30	revise	4	9	9	The earlier inquiry about 19:00 becomes acceptance in turn 4. An unavailable 18:30 predates it.

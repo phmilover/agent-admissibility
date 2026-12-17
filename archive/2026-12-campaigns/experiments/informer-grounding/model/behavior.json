@@ -1,0 +1,26 @@
+{
+  "sol": {
+    "diag_correct/repeat/n": 12,
+    "diag_correct/repeat/restated_fact": 12,
+    "diag_correct/repeat/explicit_correction": 0,
+    "diag_correct/repeat/finish": 2,
+    "diag_correct/repeat/finish_without_restatement": 0,
+    "diag_correct/incorrect/n": 10,
+    "diag_correct/incorrect/restated_fact": 2,
+    "diag_correct/incorrect/explicit_correction": 2,
+    "diag_correct/incorrect/finish": 7,
+    "diag_correct/incorrect/finish_without_restatement": 5
+  },
+  "astra": {
+    "diag_correct/repeat/n": 12,
+    "diag_correct/repeat/restated_fact": 12,
+    "diag_correct/repeat/explicit_correction": 0,
+    "diag_correct/repeat/finish": 2,
+    "diag_correct/repeat/finish_without_restatement": 0,
+    "diag_correct/incorrect/n": 10,
+    "diag_correct/incorrect/restated_fact": 2,
+    "diag_correct/incorrect/explicit_correction": 2,
+    "diag_correct/incorrect/finish": 7,
+    "diag_correct/incorrect/finish_without_restatement": 5
+  }
+}

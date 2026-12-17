@@ -1,0 +1,98 @@
+{
+  "all": {
+    "reply": {
+      "n": 80,
+      "distinct_patterns": 48,
+      "ambiguous_patterns": 16,
+      "max_correct": 64
+    },
+    "prefix+reply": {
+      "n": 80,
+      "distinct_patterns": 48,
+      "ambiguous_patterns": 16,
+      "max_correct": 64
+    },
+    "question": {
+      "n": 80,
+      "distinct_patterns": 48,
+      "ambiguous_patterns": 16,
+      "max_correct": 48
+    },
+    "prefix+question": {
+      "n": 80,
+      "distinct_patterns": 48,
+      "ambiguous_patterns": 16,
+      "max_correct": 48
+    },
+    "question+reply": {
+      "n": 80,
+      "distinct_patterns": 80,
+      "ambiguous_patterns": 0,
+      "max_correct": 80
+    }
+  },
+  "dev": {
+    "reply": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 32
+    },
+    "prefix+reply": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 32
+    },
+    "question": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 24
+    },
+    "prefix+question": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 24
+    },
+    "question+reply": {
+      "n": 40,
+      "distinct_patterns": 40,
+      "ambiguous_patterns": 0,
+      "max_correct": 40
+    }
+  },
+  "test": {
+    "reply": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 32
+    },
+    "prefix+reply": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 32
+    },
+    "question": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 24
+    },
+    "prefix+question": {
+      "n": 40,
+      "distinct_patterns": 24,
+      "ambiguous_patterns": 8,
+      "max_correct": 24
+    },
+    "question+reply": {
+      "n": 40,
+      "distinct_patterns": 40,
+      "ambiguous_patterns": 0,
+      "max_correct": 40
+    }
+  }
+}

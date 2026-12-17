@@ -1,0 +1,2 @@
+2026-12-01T21:19:49.509338+00:00 {'data': {'pod': {'id': '48bpna03gu8k26', 'desiredStatus': 'RUNNING', 'costPerHr': 2.69}}}
+{'data': {'podStop': {'id': '48bpna03gu8k26', 'desiredStatus': 'EXITED'}}}

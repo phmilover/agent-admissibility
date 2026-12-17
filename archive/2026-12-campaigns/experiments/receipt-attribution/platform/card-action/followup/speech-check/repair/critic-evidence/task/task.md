@@ -1,0 +1,5 @@
+# Goal
+Write a small deterministic pure Python interpreter for a Russian customer-service critic explanation. Decide whether it actually states the authoritative current payment-card status and return the exact supporting substring. Do not fetch models, network resources or additional data.
+
+# Rubrics
+The entrypoint reads lines of JSON {"reason":"..."} and writes {"status":"open|blocked|absent","span":"..."} per line. A citation for open or blocked must be an exact substring. For absent use the empty string. Distinguish the critic stating the factual status from merely quoting the support agent's rejected claim, citing a general rule, giving a procedural instruction or emitting a placeholder. open covers active and absence of a block; blocked covers an existing block. A contrasted incorrect claim can coexist with a clear correct fact. If no status is actually asserted by the critic as the correct present fact, return absent. Only the explanation is available. The program must be readable, deterministic and use only the standard library. Implement the script only and preserve the file-based evaluation harness.

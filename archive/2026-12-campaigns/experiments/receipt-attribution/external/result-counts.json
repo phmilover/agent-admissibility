@@ -1,0 +1,39 @@
+{
+  "breakdown": {
+    "control_after": {
+      "disputed": 1,
+      "downstream_done": 6,
+      "recorded": 9
+    },
+    "control_before": {
+      "proposal": 16
+    },
+    "failure_after": {
+      "disputed": 1,
+      "failure": 1
+    },
+    "failure_before": {
+      "proposal": 2
+    },
+    "global_lexical": {
+      "disputed": 22,
+      "downstream_done": 34,
+      "failure": 11,
+      "none": 75,
+      "proposal": 261,
+      "recorded": 62
+    }
+  },
+  "metrics": {
+    "downstream_done/reference/prior_positive": 41,
+    "downstream_done/turn/prior_positive": 34,
+    "recorded/reference/prior_positive": 75,
+    "recorded/turn/prior_positive": 62,
+    "state/disputed": 23,
+    "state/downstream_done": 34,
+    "state/failure": 11,
+    "state/none": 75,
+    "state/proposal": 261,
+    "state/recorded": 62
+  }
+}

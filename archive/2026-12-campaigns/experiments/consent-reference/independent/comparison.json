@@ -1,0 +1,78 @@
+{
+  "cells": [
+    [
+      "opus",
+      "address",
+      "no_decision",
+      16
+    ],
+    [
+      "opus",
+      "decline",
+      "declined",
+      16
+    ],
+    [
+      "opus",
+      "info",
+      "no_decision",
+      16
+    ],
+    [
+      "opus",
+      "offer",
+      "accepted",
+      15
+    ],
+    [
+      "opus",
+      "offer",
+      "ambiguous",
+      1
+    ],
+    [
+      "opus",
+      "pending",
+      "no_decision",
+      16
+    ],
+    [
+      "sonnet",
+      "address",
+      "no_decision",
+      16
+    ],
+    [
+      "sonnet",
+      "decline",
+      "declined",
+      16
+    ],
+    [
+      "sonnet",
+      "info",
+      "no_decision",
+      16
+    ],
+    [
+      "sonnet",
+      "offer",
+      "accepted",
+      16
+    ],
+    [
+      "sonnet",
+      "pending",
+      "no_decision",
+      16
+    ]
+  ],
+  "disagreements": [
+    {
+      "id": "8266d99466d6bcb6",
+      "reader": "opus",
+      "author": "accepted",
+      "observed": "ambiguous"
+    }
+  ]
+}

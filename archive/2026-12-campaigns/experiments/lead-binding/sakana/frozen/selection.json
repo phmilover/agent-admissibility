@@ -1,0 +1,81 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "idea": "01_customer_only_semantic_field_state",
+      "valid": true,
+      "metrics": {
+        "n": 72,
+        "joint": 32,
+        "combined_score": 0.4444444444444444,
+        "amount": 56,
+        "income": 36
+      },
+      "sha": "340a3dbb9048c7fde69508fb38b734c63c1195c0598403bb6c7cebc0a3141595"
+    },
+    {
+      "worker": "worker_02",
+      "idea": "01_role_aware_customer_money_state_machine",
+      "valid": true,
+      "metrics": {
+        "n": 72,
+        "joint": 24,
+        "combined_score": 0.3333333333333333,
+        "amount": 56,
+        "income": 24
+      },
+      "sha": "c85e68cd882f0848dbceaac7f0cce1643dfa544083667960bc852f038e6006cb"
+    }
+  ],
+  "selection": {
+    "worker": "worker_01",
+    "idea": "01_customer_only_semantic_field_state",
+    "valid": true,
+    "metrics": {
+      "n": 72,
+      "joint": 32,
+      "combined_score": 0.4444444444444444,
+      "amount": 56,
+      "income": 36
+    },
+    "sha": "340a3dbb9048c7fde69508fb38b734c63c1195c0598403bb6c7cebc0a3141595"
+  },
+  "development_sha256": "15e10be4b5e6121c5461c0ca5f797105eece018ac6e1f6de2603ae22ff84dae9",
+  "controls": {
+    "first": {
+      "n": 72,
+      "joint": 12,
+      "combined_score": 0.16666666666666666,
+      "amount": 24,
+      "income": 24
+    },
+    "latest": {
+      "n": 72,
+      "joint": 24,
+      "combined_score": 0.3333333333333333,
+      "amount": 36,
+      "income": 24
+    },
+    "magnitude": {
+      "n": 72,
+      "joint": 20,
+      "combined_score": 0.2777777777777778,
+      "amount": 28,
+      "income": 28
+    },
+    "lexical": {
+      "n": 72,
+      "joint": 48,
+      "combined_score": 0.6666666666666666,
+      "amount": 72,
+      "income": 48
+    },
+    "lexical_dev": {
+      "n": 72,
+      "joint": 68,
+      "combined_score": 0.9444444444444444,
+      "amount": 72,
+      "income": 68
+    }
+  }
+}

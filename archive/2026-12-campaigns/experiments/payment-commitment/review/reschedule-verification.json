@@ -1,0 +1,67 @@
+[
+  {
+    "id": "bedf38317070b31e12",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "7bb8d0d7790b5ad46e",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "537b8d3f20f4763aac",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "90812a0dc0b2d78415",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "f4e97373a9312124ae",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "19c41086798bf57b5b",
+    "raw": "Не указано",
+    "asserted_request": false
+  },
+  {
+    "id": "fd54a01f22ad9779e4",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "3f28655bffc7db5849",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "5dbdc28d4d8a6eda00",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "9b8f47835c96b83511",
+    "raw": "Нет",
+    "asserted_request": false
+  },
+  {
+    "id": "963ed355c3585a774b",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "f4b2f36b73c6130e65",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  },
+  {
+    "id": "22d55efc800a7b9bfc",
+    "raw": "Просьба перенести дату платежа",
+    "asserted_request": true
+  }
+]

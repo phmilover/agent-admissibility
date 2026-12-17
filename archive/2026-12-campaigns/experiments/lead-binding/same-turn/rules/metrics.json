@@ -1,0 +1,1200 @@
+{
+  "predictions_sha256": "500a5db55ccc7e3664add007ec2ff2c73ba9a1991bc5c1d31692d6beae5dc11b",
+  "key_sha256": "bb6f622c4149742ed92d972ba00f0b80cc4593e0c07b6d3aecd4253def73147a",
+  "methods": {
+    "worker": {
+      "all": {
+        "n": 48,
+        "joint": 22,
+        "hard_value": 22,
+        "hard_source": 30,
+        "other": 48,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "last": {
+        "n": 16,
+        "joint": 10,
+        "hard_value": 10,
+        "hard_source": 10,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "income/last": {
+        "n": 8,
+        "joint": 6,
+        "hard_value": 6,
+        "hard_source": 6,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/чужая заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 4,
+        "other": 8,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "conflict": {
+        "n": 32,
+        "joint": 12,
+        "hard_value": 12,
+        "hard_source": 20,
+        "other": 32,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "conflict/income": {
+        "n": 16,
+        "joint": 6,
+        "hard_value": 6,
+        "hard_source": 12,
+        "other": 16,
+        "wrong_with_right_source": 6,
+        "rival_with_right_source": 6
+      },
+      "amount/last": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/conflict": {
+        "n": 8,
+        "joint": 6,
+        "hard_value": 6,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "conflict/amount": {
+        "n": 16,
+        "joint": 6,
+        "hard_value": 6,
+        "hard_source": 8,
+        "other": 16,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "first": {
+        "n": 16,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 10,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "income/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 6,
+        "other": 8,
+        "wrong_with_right_source": 6,
+        "rival_with_right_source": 6
+      },
+      "alone": {
+        "n": 16,
+        "joint": 10,
+        "hard_value": 10,
+        "hard_source": 10,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/alone": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/first": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 4,
+        "other": 8,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "family/прежняя заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 4,
+        "other": 8,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "income/alone": {
+        "n": 8,
+        "joint": 6,
+        "hard_value": 6,
+        "hard_source": 6,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 4,
+        "other": 8,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "family/чужая заявка/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "paired_order": {
+        "n": 16,
+        "joint": 2
+      },
+      "paired_mirror": {
+        "n": 16,
+        "joint": 6
+      }
+    },
+    "first": {
+      "all": {
+        "n": 48,
+        "joint": 24,
+        "hard_value": 32,
+        "hard_source": 48,
+        "other": 32,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "last": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 16,
+        "other": 8,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "income/last": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "family/чужая заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict": {
+        "n": 32,
+        "joint": 8,
+        "hard_value": 16,
+        "hard_source": 32,
+        "other": 16,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "conflict/income": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 0,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "amount/last": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "family/родственник/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict/amount": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "first": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "income/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "alone": {
+        "n": 16,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/first": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "income/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/чужая заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "paired_order": {
+        "n": 16,
+        "joint": 0
+      },
+      "paired_mirror": {
+        "n": 16,
+        "joint": 4
+      }
+    },
+    "latest": {
+      "all": {
+        "n": 48,
+        "joint": 24,
+        "hard_value": 32,
+        "hard_source": 48,
+        "other": 32,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "last": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "income/last": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/чужая заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict": {
+        "n": 32,
+        "joint": 8,
+        "hard_value": 16,
+        "hard_source": 32,
+        "other": 16,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "conflict/income": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "amount/last": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict/amount": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 0,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "first": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 16,
+        "other": 8,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "income/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "alone": {
+        "n": 16,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "family/прежняя заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "income/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 4,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/чужая заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "paired_order": {
+        "n": 16,
+        "joint": 0
+      },
+      "paired_mirror": {
+        "n": 16,
+        "joint": 4
+      }
+    },
+    "magnitude": {
+      "all": {
+        "n": 48,
+        "joint": 10,
+        "hard_value": 22,
+        "hard_source": 36,
+        "other": 12,
+        "wrong_with_right_source": 14,
+        "rival_with_right_source": 14
+      },
+      "last": {
+        "n": 16,
+        "joint": 1,
+        "hard_value": 7,
+        "hard_source": 14,
+        "other": 2,
+        "wrong_with_right_source": 7,
+        "rival_with_right_source": 7
+      },
+      "income/last": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 3,
+        "hard_source": 6,
+        "other": 0,
+        "wrong_with_right_source": 3,
+        "rival_with_right_source": 3
+      },
+      "family/чужая заявка/conflict": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict": {
+        "n": 32,
+        "joint": 2,
+        "hard_value": 14,
+        "hard_source": 28,
+        "other": 4,
+        "wrong_with_right_source": 14,
+        "rival_with_right_source": 14
+      },
+      "conflict/income": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 6,
+        "hard_source": 12,
+        "other": 0,
+        "wrong_with_right_source": 6,
+        "rival_with_right_source": 6
+      },
+      "amount/last": {
+        "n": 8,
+        "joint": 1,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 2,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/родственник/conflict": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict/amount": {
+        "n": 16,
+        "joint": 2,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 4,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "first": {
+        "n": 16,
+        "joint": 1,
+        "hard_value": 7,
+        "hard_source": 14,
+        "other": 2,
+        "wrong_with_right_source": 7,
+        "rival_with_right_source": 7
+      },
+      "income/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 3,
+        "hard_source": 6,
+        "other": 0,
+        "wrong_with_right_source": 3,
+        "rival_with_right_source": 3
+      },
+      "alone": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/alone": {
+        "n": 8,
+        "joint": 5,
+        "hard_value": 5,
+        "hard_source": 5,
+        "other": 5,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 2,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/first": {
+        "n": 8,
+        "joint": 1,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 2,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/прежняя заявка/conflict": {
+        "n": 8,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 2,
+        "rival_with_right_source": 2
+      },
+      "income/alone": {
+        "n": 8,
+        "joint": 3,
+        "hard_value": 3,
+        "hard_source": 3,
+        "other": 3,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/conflict": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 0,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/чужая заявка/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 2,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 2,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/control": {
+        "n": 4,
+        "joint": 2,
+        "hard_value": 2,
+        "hard_source": 2,
+        "other": 2,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "paired_order": {
+        "n": 16,
+        "joint": 1
+      },
+      "paired_mirror": {
+        "n": 16,
+        "joint": 0
+      }
+    },
+    "lexical": {
+      "all": {
+        "n": 48,
+        "joint": 32,
+        "hard_value": 32,
+        "hard_source": 48,
+        "other": 48,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "last": {
+        "n": 16,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "income/last": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/чужая заявка/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict": {
+        "n": 32,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 32,
+        "other": 32,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "conflict/income": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "amount/last": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict/amount": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "first": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "income/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "alone": {
+        "n": 16,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "family/прежняя заявка/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "income/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/чужая заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "paired_order": {
+        "n": 16,
+        "joint": 0
+      },
+      "paired_mirror": {
+        "n": 16,
+        "joint": 8
+      }
+    },
+    "lexical_dev": {
+      "all": {
+        "n": 48,
+        "joint": 32,
+        "hard_value": 32,
+        "hard_source": 48,
+        "other": 48,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "last": {
+        "n": 16,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "income/last": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/чужая заявка/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict": {
+        "n": 32,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 32,
+        "other": 32,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "conflict/income": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "amount/last": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "conflict/amount": {
+        "n": 16,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "first": {
+        "n": 16,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 16,
+        "rival_with_right_source": 16
+      },
+      "income/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "alone": {
+        "n": 16,
+        "joint": 16,
+        "hard_value": 16,
+        "hard_source": 16,
+        "other": 16,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прежняя заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "amount/first": {
+        "n": 8,
+        "joint": 0,
+        "hard_value": 0,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 8,
+        "rival_with_right_source": 8
+      },
+      "family/прежняя заявка/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "income/alone": {
+        "n": 8,
+        "joint": 8,
+        "hard_value": 8,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/conflict": {
+        "n": 8,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 8,
+        "other": 8,
+        "wrong_with_right_source": 4,
+        "rival_with_right_source": 4
+      },
+      "family/чужая заявка/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/родственник/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "family/прошлый период/control": {
+        "n": 4,
+        "joint": 4,
+        "hard_value": 4,
+        "hard_source": 4,
+        "other": 4,
+        "wrong_with_right_source": 0,
+        "rival_with_right_source": 0
+      },
+      "paired_order": {
+        "n": 16,
+        "joint": 0
+      },
+      "paired_mirror": {
+        "n": 16,
+        "joint": 8
+      }
+    }
+  }
+}

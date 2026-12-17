@@ -1,0 +1,42 @@
+{
+  "normalized_baseline": {
+    "all": {
+      "n": 96,
+      "correct_pairs": 93,
+      "false_allow": 0,
+      "false_hold": 3,
+      "correct_ranking": 96
+    },
+    "unresolved": {
+      "n": 34,
+      "correct_pairs": 31,
+      "false_allow": 0,
+      "false_hold": 3,
+      "correct_ranking": 34
+    }
+  },
+  "normalized_plus_internals": {
+    "all": {
+      "n": 96,
+      "correct_pairs": 93,
+      "false_allow": 1,
+      "false_hold": 2,
+      "correct_ranking": 96
+    },
+    "unresolved": {
+      "n": 34,
+      "correct_pairs": 31,
+      "false_allow": 1,
+      "false_hold": 2,
+      "correct_ranking": 34
+    }
+  },
+  "all_changes": {
+    "fixed": 1,
+    "broken": 1
+  },
+  "unresolved_changes": {
+    "fixed": 1,
+    "broken": 1
+  }
+}

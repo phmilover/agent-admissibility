@@ -1,0 +1,41 @@
+{
+  "counts": {
+    "calls": 1446,
+    "caller_segments": 12433,
+    "one_word_polarity": 211,
+    "adjacent": 187,
+    "no_adjacent_agent": 23,
+    "simultaneous_onsets": 1
+  },
+  "groups": {
+    "all": {
+      "pairs": 187,
+      "calls": 178,
+      "with_unfinished": 13,
+      "with_future": 9,
+      "with_future_200": 8,
+      "calls_with_future_200": 8
+    },
+    "matched_text": {
+      "pairs": 133,
+      "calls": 126,
+      "with_unfinished": 7,
+      "with_future": 5,
+      "with_future_200": 5,
+      "calls_with_future_200": 5
+    },
+    "question_tag": {
+      "pairs": 142,
+      "calls": 135,
+      "with_unfinished": 6,
+      "with_future": 5,
+      "with_future_200": 5,
+      "calls_with_future_200": 5
+    }
+  },
+  "clock_check": {
+    "calls_within_one_ms": 1446,
+    "median_spread_ms": 0.0,
+    "max_spread_ms": 0
+  }
+}

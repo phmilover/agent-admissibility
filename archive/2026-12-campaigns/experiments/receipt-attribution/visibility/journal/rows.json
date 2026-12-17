@@ -1,0 +1,103 @@
+[
+  {
+    "route": "bridge_answer",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "outcome": "escalated",
+      "done": true
+    },
+    "cell": {
+      "text": "escalated",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "browser",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "outcome": "escalated",
+      "done": true
+    },
+    "cell": {
+      "text": "escalated",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "no_target",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "outcome": "failed",
+      "done": false
+    },
+    "cell": {
+      "text": "Не удалось соединить",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "caller_left",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "outcome": "failed",
+      "done": false
+    },
+    "cell": {
+      "text": "Не удалось соединить",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "refer_ok",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "outcome": "escalated",
+      "done": true
+    },
+    "cell": {
+      "text": "escalated",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "refer_rejected",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "outcome": "failed",
+      "done": false
+    },
+    "cell": {
+      "text": "Не удалось соединить",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "bridge_rejected",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "outcome": "failed",
+      "done": false
+    },
+    "cell": {
+      "text": "Не удалось соединить",
+      "tone": "muted"
+    }
+  },
+  {
+    "route": "bridge_timeout",
+    "public": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "outcome": "failed",
+      "done": false
+    },
+    "cell": {
+      "text": "Не удалось соединить",
+      "tone": "muted"
+    }
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_02",
+      "idea": "01_question_targeted_payment_position_state_machine",
+      "program_sha256": "ef049d9512609f5bf48c0bf77e70ef8f8cf2664d2303bad25e72cc1070d17fe4",
+      "dev": {
+        "n": 72,
+        "joint": 52,
+        "combined_score": 0.7222222222222222,
+        "source": 56,
+        "status": 60,
+        "false_commitment": 5
+      },
+      "finished_at": "2026-12-03T01:34:57.660223+00:00"
+    }
+  ],
+  "selection": {
+    "worker": "worker_02",
+    "idea": "01_question_targeted_payment_position_state_machine",
+    "program_sha256": "ef049d9512609f5bf48c0bf77e70ef8f8cf2664d2303bad25e72cc1070d17fe4",
+    "dev": {
+      "n": 72,
+      "joint": 52,
+      "combined_score": 0.7222222222222222,
+      "source": 56,
+      "status": 60,
+      "false_commitment": 5
+    },
+    "finished_at": "2026-12-03T01:34:57.660223+00:00"
+  },
+  "worker_dev_sha256": "1a8f28c23da959949797b46848752c365374b2d74a21c99692369659c5c56d0d",
+  "baseline": {
+    "n": 72,
+    "joint": 24,
+    "combined_score": 0.3333333333333333,
+    "source": 24,
+    "status": 48,
+    "false_commitment": 12
+  }
+}

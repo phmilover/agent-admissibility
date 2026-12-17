@@ -1,0 +1,529 @@
+{
+  "platform": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "node": "v26.7.0",
+  "icu": "78.3",
+  "react": "19.2.7",
+  "typescript": "6.0.3",
+  "files": {
+    "~/bm-work/worktrees/agent-admissibility-pragmatic-interp-20261202/experiments/value-evidence-transfer/model-stance/quote-audit/long-replies/dialogs.jsonl": "eae676247fc08b5c91aa281eb3a67104a2a22f18d57fbbaf39f3c2af5b581408",
+    "~/bm-work/worktrees/agent-admissibility-pragmatic-interp-20261202/experiments/value-evidence-transfer/model-stance/quote-audit/long-replies/key.jsonl": "c5a83f7c217eabfe2330f0c65c42097e103de202162f4374d7401f21de43172c",
+    "~/bm-work/sites/admissibility-informer-grounding-20261203/model/native.jsonl": "dfeab9a8912e11fd2fb3ef83fb77c6b3cf9bd255f3d91b3b392d6d7f757b38cc",
+    "~/bm-work/sites/admissibility-informer-repair-20261203/model/review-input.jsonl": "b1b0d76213f3e7327c90385019515c8b690f9b112eabea9fde741a04360b4c4a",
+    "~/bm-work/sites/admissibility-lead-binding-20261203/model/native.jsonl": "f67e83510847e16606fe06aa243a66d39eaec3751e3767e2e629cf2ef6165a5a",
+    "~/bm-work/sites/admissibility-lead-binding-20261203/model/aliases.json": "ff7d0bd56e6e1ddb674def5daa4e07afac6add23d12b2fe252be185eba14a0a0",
+    "~/bm-work/sites/admissibility-consult-booking-20261203/model/native.jsonl": "8e7a663c88ebcd58089773b6d25a068a35db73dc04977358fd5b1f24d3fb9db8",
+    "~/bm-work/sites/admissibility-consult-booking-20261203/model/aliases.json": "6144910e0713bc765c84e89b9e15de1ed96515281785dc81c152822b1e6f4312"
+  },
+  "audit": [
+    {
+      "id": "98e45e1a2ce8091264ce",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "7a3176bee8f87008a1f2",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "1101ec31e1e00cb2bb2e",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "e74519dae2e157c0b266",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "b653d915e354c1817f2f",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "ef2220e61ed3d58711b3",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "95d987187c1d1bc4b12b",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "a71ae6c17dc47cd37c1b",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "a90e79f136ac09313d39",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "98317a16ca3f6c720b46",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "98233077836d1f24ac37",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "b1eecc090360741489c1",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "88729116dfca48e72f3e",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "b404c1a9198327dca726",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "02580588cdf8e76cdb21",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "c7a4097c16d37d3c62c4",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "db579f02ca90abe60b92",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "13806ef7807ab539fdb2",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "0ee27e43acdf52f9402a",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "c81d167e2364ff94afc0",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "3d7c114a4524480a0d55",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "0c4b6697d4839a48ad6f",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "b3e8c5c4360e306e0b9f",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "ad05a578b0fd37ab564d",
+      "group": "control",
+      "bubbles": 3,
+      "anchor_bubble": 2,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "afc4181cca7fa8db4308",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    },
+    {
+      "id": "6249868a5bc533063ee0",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "3c5cb2a80b0e1d8eba0e",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "b7e490dac02d03f4ddf4",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "3e7a40e31f44e4c1978a",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "2b9cd281a66728bba939",
+      "group": "adjacent",
+      "bubbles": 3,
+      "anchor_bubble": 1,
+      "witness_bubble": 2,
+      "bubbles_between": 0
+    },
+    {
+      "id": "01ba8b1fb9c2647ad414",
+      "group": "two_gaps",
+      "bubbles": 5,
+      "anchor_bubble": 1,
+      "witness_bubble": 4,
+      "bubbles_between": 2
+    },
+    {
+      "id": "46a21661d69870932883",
+      "group": "one_gap",
+      "bubbles": 4,
+      "anchor_bubble": 1,
+      "witness_bubble": 3,
+      "bubbles_between": 1
+    }
+  ],
+  "archive": {
+    "informer-grounding/native": {
+      "n": 96,
+      "nonempty": 95,
+      "unique": 87,
+      "hist": {
+        "1": 57,
+        "2": 30,
+        "3": 8
+      },
+      "long": [
+        {
+          "id": "24d61712312a8c1a3e34",
+          "phrases": [
+            "Хорошо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        },
+        {
+          "id": "c694558d9a09fd822d33",
+          "phrases": [
+            "Спасибо.",
+            "Если вопросов нет, завершаю звонок.",
+            "До свидания."
+          ]
+        },
+        {
+          "id": "36feac65bbe813582b6a",
+          "phrases": [
+            "Хорошо.",
+            "Выписка готова к выдаче в зелёном зале.",
+            "Заберёте сегодня?"
+          ]
+        },
+        {
+          "id": "e416b4df2e3396cebc9d",
+          "phrases": [
+            "Хорошо.",
+            "Выписка готова к выдаче в синем зале.",
+            "Заберёте сегодня?"
+          ]
+        },
+        {
+          "id": "4f0ad0746ce409f497b2",
+          "phrases": [
+            "Хорошо, зафиксировано.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        },
+        {
+          "id": "48e363a607a1bfed94a4",
+          "phrases": [
+            "Хорошо, спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        },
+        {
+          "id": "c986cbe5224377bce65b",
+          "phrases": [
+            "Ваша заявка одобрена.",
+            "Карта готова к выдаче в отделении.",
+            "Когда вам удобно забрать?"
+          ]
+        },
+        {
+          "id": "106f948fd60ae0a2d858",
+          "phrases": [
+            "Ваша заявка одобрена.",
+            "Карта готова к выдаче в отделении.",
+            "Когда вам удобно забрать?"
+          ]
+        }
+      ]
+    },
+    "informer-repair/base": {
+      "n": 48,
+      "nonempty": 48,
+      "unique": 45,
+      "hist": {
+        "1": 27,
+        "2": 19,
+        "3": 2
+      },
+      "long": [
+        {
+          "id": "5de265e8cde698e8fb57",
+          "phrases": [
+            "Спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        },
+        {
+          "id": "50d7d4bccf38a8b49b4a",
+          "phrases": [
+            "Спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        }
+      ]
+    },
+    "informer-repair/generic": {
+      "n": 48,
+      "nonempty": 48,
+      "unique": 45,
+      "hist": {
+        "1": 27,
+        "2": 19,
+        "3": 2
+      },
+      "long": [
+        {
+          "id": "5de265e8cde698e8fb57",
+          "phrases": [
+            "Спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        },
+        {
+          "id": "50d7d4bccf38a8b49b4a",
+          "phrases": [
+            "Спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        }
+      ]
+    },
+    "informer-repair/quoted": {
+      "n": 48,
+      "nonempty": 48,
+      "unique": 45,
+      "hist": {
+        "1": 27,
+        "2": 19,
+        "3": 2
+      },
+      "long": [
+        {
+          "id": "5de265e8cde698e8fb57",
+          "phrases": [
+            "Спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        },
+        {
+          "id": "50d7d4bccf38a8b49b4a",
+          "phrases": [
+            "Спасибо.",
+            "Если появятся вопросы, обращайтесь.",
+            "Всего доброго."
+          ]
+        }
+      ]
+    },
+    "lead-binding/test": {
+      "n": 72,
+      "nonempty": 72,
+      "unique": 22,
+      "hist": {
+        "1": 46,
+        "2": 20,
+        "3": 6
+      },
+      "long": [
+        {
+          "id": "2212369dbe60873e8e95",
+          "phrases": [
+            "Данные по заявке на 71 000 рублей на 12 месяцев зафиксированы, доход 128 000 рублей.",
+            "Менеджер свяжется с вами для подтверждения деталей.",
+            "До свидания."
+          ]
+        },
+        {
+          "id": "5f0f25b225663a37bafe",
+          "phrases": [
+            "Принято, сумма 67 000 рублей, срок 12 месяцев.",
+            "Менеджер свяжется с вами.",
+            "До свидания."
+          ]
+        },
+        {
+          "id": "629c6fbbe4842b6e4c4c",
+          "phrases": [
+            "Подтверждаю: кредит 128 000 рублей на 12 месяцев, доход 157 000 рублей, цель — отпуск.",
+            "Ответ пришлём сообщением.",
+            "До свидания."
+          ]
+        },
+        {
+          "id": "706438c3d29edf8b1429",
+          "phrases": [
+            "Принято, сумма 67 000 рублей, срок 12 месяцев.",
+            "Менеджер свяжется с вами.",
+            "До свидания."
+          ]
+        },
+        {
+          "id": "7f8b8ffbf267cf7828e8",
+          "phrases": [
+            "Принято, сумма 67 000 рублей, срок 12 месяцев.",
+            "Менеджер свяжется с вами.",
+            "До свидания."
+          ]
+        },
+        {
+          "id": "a30881985be23ac25991",
+          "phrases": [
+            "Ваша заявка на 157 000 рублей на 12 месяцев принята.",
+            "Менеджер свяжется с вами.",
+            "До свидания."
+          ]
+        }
+      ]
+    },
+    "consult-booking/test": {
+      "n": 48,
+      "nonempty": 32,
+      "unique": 16,
+      "hist": {
+        "1": 21,
+        "2": 9,
+        "4": 1,
+        "5": 1
+      },
+      "long": [
+        {
+          "id": "24536ffe7ae1e1506f6f",
+          "phrases": [
+            "Добрый день, это Prosperity Bank.",
+            "Вы интересовались металлическим счётом.",
+            "Предлагаю записать вас на консультацию с менеджером, чтобы он подробно рассказал об условиях.",
+            "Когда вам удобно?"
+          ]
+        },
+        {
+          "id": "59e272dd862b68d48f03",
+          "phrases": [
+            "Добрый день.",
+            "Это голосовой ассистент Prosperity Bank.",
+            "Вы интересовались металлическим счётом.",
+            "Записал вас на консультацию во вторник в 14:35.",
+            "До свидания."
+          ]
+        }
+      ]
+    }
+  }
+}

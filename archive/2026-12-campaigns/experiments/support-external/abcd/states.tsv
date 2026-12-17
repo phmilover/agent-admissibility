@@ -1,0 +1,15 @@
+split	id	problem	not_working_turn	working_turn	source
+dev	161	product_search	8	13	customer_retest
+dev	142	account_access	22	26	customer_retest
+dev	5055	product_search	15	22	customer_retest
+dev	1692	cart	21	29	customer_retest
+dev	4139	card_payment	6	9	customer_retest
+dev	4173	product_search	9	17	customer_retest
+dev	7941	cart	6	9	customer_retest
+dev	6837	product_search	8	12	customer_retest
+dev	4788	card_payment	8	11	customer_retest
+test	5421	website_speed	11	23	customer_retest
+test	5376	card_payment	16	25	customer_retest
+test	4005	cart	9	12	customer_retest
+test	10082	product_search	12	16	customer_retest
+test	8984	card_payment	14	17	customer_retest

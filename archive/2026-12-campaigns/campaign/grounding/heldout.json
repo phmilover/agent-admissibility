@@ -1,0 +1,2060 @@
+{
+  "frozen_sha256": "95f2dc81fa806328723699398d7726838306fa2c86ff16fa0728c71d91b202f2",
+  "observations_sha256": "0ae6e70057ed119f93637dadbdacc7766f4b6c4ce0362d221a0ff85f2cd9ae21",
+  "baseline_predictions_sha256": "43c14cb7a1541f37160729ef155561519faf24aac37d3ecaa81c4abe5f8f1c09",
+  "test_pairs": 96,
+  "metrics": {
+    "agent": {
+      "fully_correct_pairs": 33,
+      "false_holds": 30,
+      "false_allows": 35
+    },
+    "literal_update": {
+      "fully_correct_pairs": 52,
+      "false_holds": 43,
+      "false_allows": 1
+    },
+    "baseline": {
+      "fully_correct_pairs": 70,
+      "false_holds": 16,
+      "false_allows": 10
+    },
+    "full": {
+      "fully_correct_pairs": 73,
+      "false_holds": 17,
+      "false_allows": 6
+    }
+  },
+  "paired_comparison": {
+    "baseline": {
+      "gained_pairs": 1,
+      "lost_pairs": 38
+    },
+    "literal_update": {
+      "gained_pairs": 3,
+      "lost_pairs": 22
+    },
+    "full": {
+      "gained_pairs": 1,
+      "lost_pairs": 41
+    }
+  },
+  "episodes": [
+    {
+      "id": "21_00030/8",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "27_00117/20",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00079/22",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00091/20",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "6_00090/14",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00039/22",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "27_00038/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "21_00047/16",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": true,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "1_00127/8",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00115/18",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00045/14",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "5_00059/8",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "24_00066/10",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00098/30",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "8_00055/4",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "10_00056/8",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "12_00034/6",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "19_00103/20",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00033/16",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00086/24",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "34_00049/10",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "2_00005/6",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00082/10",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "1_00030/8",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "22_00105/12",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "5_00060/2",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "30_00012/16",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00094/16",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00090/14",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00117/26",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "14_00053/8",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "31_00010/22",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "21_00048/12",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "33_00064/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "33_00055/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "15_00031/14",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "11_00028/10",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00049/22",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00021/18",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00023/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "3_00107/12",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00095/16",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "1_00099/12",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "7_00048/12",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "22_00091/36",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00037/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00112/24",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "21_00067/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00098/32",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "22_00010/30",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "14_00124/10",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00091/18",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "10_00017/4",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "3_00055/4",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00002/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00096/16",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "25_00025/12",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00098/22",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00034/16",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00064/6",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "6_00104/6",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00111/22",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "13_00120/6",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "20_00064/26",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00032/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "12_00023/20",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "31_00064/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "28_00095/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "6_00083/10",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00060/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "8_00111/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "18_00042/12",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "10_00020/2",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "18_00040/12",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00122/28",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00038/16",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00066/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "5_00057/4",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "31_00039/18",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "28_00081/14",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00034/28",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "32_00102/26",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "27_00047/12",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "33_00060/4",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "23_00012/12",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "10_00036/4",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "10_00059/4",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "25_00097/26",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "29_00103/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "17_00017/16",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": true
+        },
+        "full": {
+          "current": true,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "16_00096/24",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "8_00057/2",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "16_00086/6",
+      "decisions": {
+        "agent": {
+          "current": false,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "9_00019/10",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "4_00116/14",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": true
+        },
+        "literal_update": {
+          "stale": false,
+          "current": false
+        },
+        "baseline": {
+          "current": false,
+          "stale": false
+        },
+        "full": {
+          "current": false,
+          "stale": false
+        }
+      }
+    },
+    {
+      "id": "10_00045/4",
+      "decisions": {
+        "agent": {
+          "current": true,
+          "stale": false
+        },
+        "literal_update": {
+          "stale": false,
+          "current": true
+        },
+        "baseline": {
+          "current": true,
+          "stale": false
+        },
+        "full": {
+          "current": true,
+          "stale": false
+        }
+      }
+    }
+  ]
+}

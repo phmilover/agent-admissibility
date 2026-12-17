@@ -1,0 +1,182 @@
+{
+  "handoff": {
+    "different": {
+      "classes": {},
+      "complete": 0,
+      "coverage": 0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        }
+      },
+      "eligible": 0,
+      "transitions": {},
+      "verdict": "descriptive"
+    },
+    "reason_counts": {
+      "default_b": 93,
+      "eligible": 7
+    },
+    "same": {
+      "classes": {
+        "accepted": 5,
+        "requested": 2
+      },
+      "complete": 7,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": 0.7142857142857143,
+          "losses": 0,
+          "n": 7,
+          "p": 0.03125,
+          "source": 5,
+          "tied": 2,
+          "wins": 5
+        },
+        "keep": {
+          "control": 0,
+          "difference": 0.7142857142857143,
+          "losses": 0,
+          "n": 7,
+          "p": 0.03125,
+          "source": 5,
+          "tied": 2,
+          "wins": 5
+        }
+      },
+      "eligible": 7,
+      "transitions": {
+        "drop_control/accepted->accepted": 5,
+        "drop_control/requested->requested": 2,
+        "drop_source/accepted->accepted": 2,
+        "drop_source/accepted->none": 3,
+        "drop_source/requested->none": 2,
+        "keep_control/accepted->none": 5,
+        "keep_control/requested->none": 2,
+        "keep_source/accepted->accepted": 3,
+        "keep_source/accepted->none": 2,
+        "keep_source/requested->requested": 2
+      },
+      "verdict": "insufficient"
+    }
+  },
+  "resolution": {
+    "different": {
+      "classes": {
+        "workaround_only": 1
+      },
+      "complete": 1,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 1,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 1,
+          "p": 1.0,
+          "source": 1,
+          "tied": 1,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 1,
+          "p": 1.0,
+          "source": 0,
+          "tied": 1,
+          "wins": 0
+        }
+      },
+      "eligible": 1,
+      "transitions": {
+        "drop_control/workaround_only->fixed": 1,
+        "drop_source/workaround_only->fixed": 1,
+        "keep_control/workaround_only->not_stated": 1,
+        "keep_source/workaround_only->fixed": 1
+      },
+      "verdict": "descriptive"
+    },
+    "reason_counts": {
+      "default_b": 51,
+      "eligible": 49
+    },
+    "same": {
+      "classes": {
+        "fixed": 39,
+        "ongoing": 3,
+        "workaround_only": 6
+      },
+      "complete": 48,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 1,
+          "difference": 0.6458333333333334,
+          "losses": 0,
+          "n": 48,
+          "p": 4.656612873077393e-10,
+          "source": 32,
+          "tied": 17,
+          "wins": 31
+        },
+        "keep": {
+          "control": 3,
+          "difference": 0.8333333333333334,
+          "losses": 0,
+          "n": 48,
+          "p": 9.094947017729282e-13,
+          "source": 43,
+          "tied": 8,
+          "wins": 40
+        }
+      },
+      "eligible": 48,
+      "transitions": {
+        "drop_control/fixed->fixed": 38,
+        "drop_control/fixed->workaround_only": 1,
+        "drop_control/ongoing->ongoing": 3,
+        "drop_control/workaround_only->workaround_only": 6,
+        "drop_source/fixed->fixed": 15,
+        "drop_source/fixed->not_stated": 24,
+        "drop_source/ongoing->not_stated": 3,
+        "drop_source/workaround_only->not_stated": 5,
+        "drop_source/workaround_only->workaround_only": 1,
+        "keep_control/fixed->fixed": 3,
+        "keep_control/fixed->not_stated": 32,
+        "keep_control/fixed->ongoing": 4,
+        "keep_control/ongoing->not_stated": 3,
+        "keep_control/workaround_only->not_stated": 4,
+        "keep_control/workaround_only->ongoing": 2,
+        "keep_source/fixed->fixed": 38,
+        "keep_source/fixed->not_stated": 1,
+        "keep_source/ongoing->fixed": 1,
+        "keep_source/ongoing->ongoing": 2,
+        "keep_source/workaround_only->fixed": 2,
+        "keep_source/workaround_only->not_stated": 1,
+        "keep_source/workaround_only->workaround_only": 3
+      },
+      "verdict": "supported"
+    }
+  }
+}

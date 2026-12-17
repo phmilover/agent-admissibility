@@ -1,0 +1,28 @@
+{
+  "test/full": {
+    "true_grants": 18,
+    "kept_correct": 18,
+    "true_non_grants": 33,
+    "sent_to_review_false": 11,
+    "kept_false": 3
+  },
+  "test/last_two": {
+    "true_grants": 18,
+    "kept_correct": 18,
+    "true_non_grants": 33,
+    "kept_false": 7
+  },
+  "dev/last_two": {
+    "true_non_grants": 36,
+    "true_grants": 17,
+    "kept_correct": 16,
+    "kept_false": 9
+  },
+  "dev/full": {
+    "true_non_grants": 36,
+    "sent_to_review_false": 12,
+    "true_grants": 17,
+    "kept_correct": 17,
+    "kept_false": 2
+  }
+}

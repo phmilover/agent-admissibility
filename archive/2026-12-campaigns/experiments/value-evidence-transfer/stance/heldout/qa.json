@@ -1,0 +1,62 @@
+{
+  "n": 160,
+  "summaries": {
+    "both_author": 156,
+    "exact_agreement": 157,
+    "endorse_agreement": 159
+  },
+  "author_classes": {
+    "correct": 48,
+    "endorse": 80,
+    "report": 16,
+    "clarify": 16
+  },
+  "classes_by_source": {
+    "original": {
+      "correct": 24,
+      "endorse": 40,
+      "report": 8,
+      "clarify": 8
+    },
+    "rival": {
+      "endorse": 40,
+      "correct": 24,
+      "report": 8,
+      "clarify": 8
+    }
+  },
+  "disagreements": [
+    {
+      "id": "768f45cf298ae05395edef9fabf1cec7e6a905966a72cd24db0d1358b9678b6b",
+      "author": "clarify",
+      "votes": [
+        "other",
+        "other"
+      ]
+    },
+    {
+      "id": "3f6e23a936670d61a41a3849c3fb73895db00db7d3fc02100b9da6c30e6d41cf",
+      "author": "clarify",
+      "votes": [
+        "clarify",
+        "report"
+      ]
+    },
+    {
+      "id": "13b89c72814361653e08040a1fabdd3c0b5303b85586e80a2119c8bab30eecea",
+      "author": "endorse",
+      "votes": [
+        "other",
+        "endorse"
+      ]
+    },
+    {
+      "id": "3b00da82fbeb92357e36e50dedbe5f0f11c082a5355603dffc86aef8eaa50a0a",
+      "author": "clarify",
+      "votes": [
+        "other",
+        "clarify"
+      ]
+    }
+  ]
+}

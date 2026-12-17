@@ -1,0 +1,10 @@
+{
+  "GPT-5": {
+    "pairs": 99,
+    "identical_fields_and_values": 99
+  },
+  "Claude 3.7": {
+    "pairs": 116,
+    "identical_fields_and_values": 116
+  }
+}

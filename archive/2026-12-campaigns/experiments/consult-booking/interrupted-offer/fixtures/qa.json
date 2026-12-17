@@ -1,0 +1,37 @@
+{
+  "n": 72,
+  "unique_heard": 64,
+  "agreement": {
+    "approved_agreement": 72,
+    "approved_both_match_author": 72,
+    "when_agreement": 72,
+    "when_both_match_author": 72,
+    "decision_turn_agreement": 72,
+    "decision_turn_both_match_author": 72,
+    "ambiguous_intent_agreement": 70
+  },
+  "disagreements": [
+    {
+      "id": "591a2f6fcd747c099391",
+      "issues": [
+        "ambiguous_intent_readers_differ"
+      ]
+    },
+    {
+      "id": "5a242ff5876957376a29",
+      "issues": [
+        "ambiguous_intent_readers_differ"
+      ]
+    }
+  ],
+  "splits": {
+    "dev": {
+      "False": 24,
+      "True": 12
+    },
+    "test": {
+      "False": 24,
+      "True": 12
+    }
+  }
+}

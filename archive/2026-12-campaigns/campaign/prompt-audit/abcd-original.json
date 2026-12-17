@@ -1,0 +1,19 @@
+{
+  "task_sha256": "3985eb7c42904a85ad4ee54f296f84c2668acf8146a3c3571ef7f2e8fa8d3adf",
+  "prompts": [
+    {
+      "worker": "worker_01",
+      "goal_present": false,
+      "rubrics_present": false,
+      "missing_goal_marker": true,
+      "missing_rubrics_marker": true
+    },
+    {
+      "worker": "worker_02",
+      "goal_present": false,
+      "rubrics_present": false,
+      "missing_goal_marker": true,
+      "missing_rubrics_marker": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "unique_source_topics": 48,
+  "largest_topic": 1,
+  "categories": {
+    "onboarding": {
+      "episodes": 4,
+      "drop_source": 2,
+      "keep_source": 4,
+      "drop_control": 0,
+      "keep_control": 0
+    },
+    "billing": {
+      "episodes": 4,
+      "drop_source": 3,
+      "keep_source": 4,
+      "drop_control": 0,
+      "keep_control": 1
+    },
+    "auth": {
+      "episodes": 8,
+      "drop_source": 7,
+      "keep_source": 8,
+      "drop_control": 0,
+      "keep_control": 0
+    },
+    "account": {
+      "episodes": 13,
+      "drop_source": 6,
+      "keep_source": 12,
+      "drop_control": 1,
+      "keep_control": 1
+    },
+    "integration": {
+      "episodes": 7,
+      "drop_source": 7,
+      "keep_source": 5,
+      "drop_control": 0,
+      "keep_control": 1
+    },
+    "technical": {
+      "episodes": 11,
+      "drop_source": 6,
+      "keep_source": 9,
+      "drop_control": 0,
+      "keep_control": 0
+    },
+    "data": {
+      "episodes": 1,
+      "drop_source": 1,
+      "keep_source": 1,
+      "drop_control": 0,
+      "keep_control": 0
+    }
+  }
+}

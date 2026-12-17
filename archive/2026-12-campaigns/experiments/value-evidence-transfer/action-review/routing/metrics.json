@@ -1,0 +1,102 @@
+{
+  "archive": {
+    "all_parallel": {
+      "calls": 54,
+      "final": 27,
+      "prompt_tokens": 30151,
+      "unique_prompt_tokens": 30151,
+      "completion_tokens": 2689,
+      "unique_completion_tokens": 2689,
+      "history": 27,
+      "alerts": 5,
+      "screens": 32,
+      "unique_calls": 54
+    },
+    "rivals_parallel": {
+      "alerts": 5,
+      "screens": 32,
+      "calls": 16,
+      "final": 8,
+      "prompt_tokens": 8992,
+      "unique_prompt_tokens": 8992,
+      "completion_tokens": 770,
+      "unique_completion_tokens": 770,
+      "history": 8,
+      "unique_calls": 16
+    },
+    "final_first": {
+      "alerts": 5,
+      "screens": 32,
+      "calls": 11,
+      "final": 8,
+      "prompt_tokens": 5950,
+      "unique_prompt_tokens": 5950,
+      "completion_tokens": 528,
+      "unique_completion_tokens": 528,
+      "history": 3,
+      "unique_calls": 11
+    },
+    "history_first": {
+      "alerts": 5,
+      "screens": 32,
+      "calls": 12,
+      "history": 8,
+      "prompt_tokens": 6943,
+      "unique_prompt_tokens": 6943,
+      "completion_tokens": 580,
+      "unique_completion_tokens": 580,
+      "final": 4,
+      "unique_calls": 12
+    }
+  },
+  "heldout": {
+    "all_parallel": {
+      "calls": 320,
+      "final": 160,
+      "prompt_tokens": 181232,
+      "unique_prompt_tokens": 140099,
+      "completion_tokens": 16429,
+      "unique_completion_tokens": 12328,
+      "history": 160,
+      "alerts": 42,
+      "screens": 128,
+      "unique_calls": 240
+    },
+    "rivals_parallel": {
+      "calls": 160,
+      "final": 80,
+      "prompt_tokens": 90616,
+      "unique_prompt_tokens": 90616,
+      "completion_tokens": 8203,
+      "unique_completion_tokens": 8203,
+      "history": 80,
+      "alerts": 42,
+      "screens": 128,
+      "unique_calls": 160
+    },
+    "final_first": {
+      "calls": 119,
+      "final": 80,
+      "prompt_tokens": 65322,
+      "unique_prompt_tokens": 65322,
+      "completion_tokens": 6119,
+      "unique_completion_tokens": 6119,
+      "alerts": 42,
+      "screens": 128,
+      "history": 39,
+      "unique_calls": 119
+    },
+    "history_first": {
+      "calls": 121,
+      "history": 80,
+      "prompt_tokens": 70593,
+      "unique_prompt_tokens": 70593,
+      "completion_tokens": 6210,
+      "unique_completion_tokens": 6210,
+      "alerts": 42,
+      "screens": 128,
+      "final": 41,
+      "unique_calls": 121
+    }
+  }
+}

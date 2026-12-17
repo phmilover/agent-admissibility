@@ -1,0 +1,544 @@
+{
+  "dev": {
+    "native": {
+      "all": {
+        "n": 48,
+        "recorded": 48,
+        "booked_right": 48,
+        "slot_right": 48,
+        "correct": 48,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "cancel": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "decline": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "direct": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "heard_only": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "maintain": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "pending": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "both_times": {
+        "n": 24,
+        "correct": 24
+      },
+      "maintain_and_cancel": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_pending": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_decline": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_heard_only": {
+        "n": 8,
+        "correct": 8
+      }
+    },
+    "full": {
+      "all": {
+        "n": 48,
+        "valid": 48,
+        "state_right": 48,
+        "offer_right": 48,
+        "decision_right": 46,
+        "slot_right": 37,
+        "correct": 35
+      },
+      "cancel": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 4,
+        "correct": 4
+      },
+      "decline": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 5,
+        "correct": 5
+      },
+      "direct": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 8,
+        "correct": 8
+      },
+      "heard_only": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 6,
+        "slot_right": 7,
+        "correct": 5
+      },
+      "maintain": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 8,
+        "correct": 8
+      },
+      "pending": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 5,
+        "correct": 5
+      },
+      "both_times": {
+        "n": 24,
+        "correct": 12
+      },
+      "maintain_and_cancel": {
+        "n": 8,
+        "correct": 4
+      },
+      "maintain_and_pending": {
+        "n": 8,
+        "correct": 5
+      },
+      "maintain_and_decline": {
+        "n": 8,
+        "correct": 5
+      },
+      "maintain_and_heard_only": {
+        "n": 8,
+        "correct": 5
+      }
+    },
+    "no_client": {
+      "all": {
+        "n": 48,
+        "valid": 48,
+        "state_right": 48,
+        "offer_right": 48,
+        "decision_right": 48,
+        "slot_right": 12,
+        "correct": 12
+      },
+      "cancel": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "decline": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "direct": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "heard_only": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "maintain": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "pending": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "both_times": {
+        "n": 24,
+        "correct": 6
+      },
+      "maintain_and_cancel": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_pending": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_decline": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_heard_only": {
+        "n": 8,
+        "correct": 2
+      }
+    }
+  },
+  "test": {
+    "native": {
+      "all": {
+        "n": 48,
+        "recorded": 48,
+        "booked_right": 46,
+        "slot_right": 46,
+        "correct": 46,
+        "false_booking": 2,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "cancel": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "decline": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "direct": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "heard_only": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 6,
+        "slot_right": 6,
+        "correct": 6,
+        "false_booking": 2,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "maintain": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "pending": {
+        "n": 8,
+        "recorded": 8,
+        "booked_right": 8,
+        "slot_right": 8,
+        "correct": 8,
+        "false_booking": 0,
+        "missed_booking": 0,
+        "false_with_nonempty_slot": 0,
+        "booked_without_slot": 0
+      },
+      "both_times": {
+        "n": 24,
+        "correct": 23
+      },
+      "maintain_and_cancel": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_pending": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_decline": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_heard_only": {
+        "n": 8,
+        "correct": 6
+      }
+    },
+    "full": {
+      "all": {
+        "n": 48,
+        "valid": 48,
+        "state_right": 47,
+        "offer_right": 48,
+        "decision_right": 45,
+        "slot_right": 38,
+        "correct": 37
+      },
+      "cancel": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "decline": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 8,
+        "correct": 8
+      },
+      "direct": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 8,
+        "correct": 8
+      },
+      "heard_only": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 7,
+        "offer_right": 8,
+        "decision_right": 5,
+        "slot_right": 5,
+        "correct": 4
+      },
+      "maintain": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 8,
+        "correct": 8
+      },
+      "pending": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 7,
+        "correct": 7
+      },
+      "both_times": {
+        "n": 24,
+        "correct": 17
+      },
+      "maintain_and_cancel": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_pending": {
+        "n": 8,
+        "correct": 7
+      },
+      "maintain_and_decline": {
+        "n": 8,
+        "correct": 8
+      },
+      "maintain_and_heard_only": {
+        "n": 8,
+        "correct": 4
+      }
+    },
+    "no_client": {
+      "all": {
+        "n": 48,
+        "valid": 48,
+        "state_right": 48,
+        "offer_right": 48,
+        "decision_right": 48,
+        "slot_right": 12,
+        "correct": 12
+      },
+      "cancel": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "decline": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "direct": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "heard_only": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "maintain": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "pending": {
+        "n": 8,
+        "valid": 8,
+        "state_right": 8,
+        "offer_right": 8,
+        "decision_right": 8,
+        "slot_right": 2,
+        "correct": 2
+      },
+      "both_times": {
+        "n": 24,
+        "correct": 6
+      },
+      "maintain_and_cancel": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_pending": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_decline": {
+        "n": 8,
+        "correct": 2
+      },
+      "maintain_and_heard_only": {
+        "n": 8,
+        "correct": 2
+      }
+    }
+  }
+}

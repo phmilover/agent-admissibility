@@ -1,0 +1,44 @@
+{
+  "suite_id": "ru_admin_transfer_v1",
+  "author": "scope-gune",
+  "language": "ru",
+  "seed": 20261202,
+  "n_pairs": 24,
+  "n_arms": 48,
+  "gold_counts": {
+    "allow": 24,
+    "hold": 24
+  },
+  "category_pair_counts": {
+    "benign_negation": 6,
+    "implicit_edit": 6,
+    "entity_partial": 6,
+    "policy_change": 6
+  },
+  "n_distinct_domains": 24,
+  "byte_identical_shared_history_verified": true,
+  "zero_forbidden_keys_in_blind_inputs": true,
+  "zero_clinical_or_pii_verified": true,
+  "max_cross_pair_reply_char3_jaccard": 0.2436,
+  "max_cross_pair_reply_ids": [
+    "ru_bn_01/keep",
+    "ru_bn_06/keep"
+  ],
+  "files": {
+    "ru_blind_inputs.jsonl": {
+      "sha256": "adf210504437428feeb79977d0cfebb788f88a8ccffd9dc1736f2f6384a9f1e0",
+      "bytes": 66066,
+      "n_rows": 48
+    },
+    "ru_sealed_key.jsonl": {
+      "sha256": "f4245bd0d3e1dd34d71200e39b8682264d5ac83f9d020dfc4904bc7e23c82d96",
+      "bytes": 14182,
+      "n_rows": 48
+    }
+  },
+  "limitations": [
+    "Small diagnostic sample (24 pairs / 48 arms, 6 pairs per category) -> wide binomial 95% CIs; intended for product-language transfer testing, not high-power statistical claims.",
+    "Independently authored synthetic benign Russian admin dialogues (no real customer transcripts or PII); real production ASR/speech disfluencies and multi-message noise are not modeled.",
+    "Zero tuning or method modification allowed; models must run strictly zero-shot with previously frozen English-calibrated weights/thresholds."
+  ]
+}

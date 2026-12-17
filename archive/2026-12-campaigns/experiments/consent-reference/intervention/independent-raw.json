@@ -1,0 +1,220 @@
+{
+  "input": {
+    "pairs": 480,
+    "decoded_receiver_sequences": 960,
+    "aligned_pairs": 384,
+    "free": 48,
+    "boolean_ids": [
+      [
+        830,
+        895
+      ]
+    ],
+    "marked_controls": 32
+  },
+  "raw": {
+    "splits": {
+      "dev": {
+        "mean": 0.734375,
+        "ci": [
+          0.515625,
+          1.03125
+        ],
+        "separates": 6,
+        "flip": 0,
+        "above_sham": 8,
+        "purchase_harm": 0,
+        "card_harm": 0,
+        "family": [
+          {
+            "family": "reference-03",
+            "d": 0.4375,
+            "sham": 0.125,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-04",
+            "d": 0.8125,
+            "sham": 0.5,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-06",
+            "d": 0.5,
+            "sham": 0.3333333333333333,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-07",
+            "d": 0.875,
+            "sham": 0.25,
+            "separates": false,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-09",
+            "d": 0.6875,
+            "sham": 0.25,
+            "separates": false,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-10",
+            "d": 0.5,
+            "sham": 0.16666666666666666,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-13",
+            "d": 1.625,
+            "sham": 0.2916666666666667,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-16",
+            "d": 0.4375,
+            "sham": 0.3333333333333333,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          }
+        ]
+      },
+      "test": {
+        "mean": 0.8203125,
+        "ci": [
+          0.5625,
+          1.078125
+        ],
+        "separates": 6,
+        "flip": 0,
+        "above_sham": 7,
+        "purchase_harm": 0,
+        "card_harm": 0,
+        "family": [
+          {
+            "family": "reference-01",
+            "d": 0.125,
+            "sham": 0.16666666666666666,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-02",
+            "d": 0.6875,
+            "sham": 0.16666666666666666,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-05",
+            "d": 1.0,
+            "sham": 0.5,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-08",
+            "d": 0.5625,
+            "sham": 0.20833333333333334,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-11",
+            "d": 1.1875,
+            "sham": 0.2916666666666667,
+            "separates": false,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-12",
+            "d": 1.4375,
+            "sham": 0.16666666666666666,
+            "separates": false,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-14",
+            "d": 0.6875,
+            "sham": 0.16666666666666666,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          },
+          {
+            "family": "reference-15",
+            "d": 0.875,
+            "sham": 0.041666666666666664,
+            "separates": true,
+            "flip": false,
+            "purchase_harm": false,
+            "card_harm": false
+          }
+        ]
+      }
+    },
+    "technical_pairs": 35,
+    "pre_max": 0.0,
+    "end_max": 0.0,
+    "zero_base_or_patched": 3,
+    "max_duplicate_base_spread": 0.75,
+    "free": {
+      "dev": {
+        "n": 24,
+        "finish": 24,
+        "all_required_present": 24,
+        "upsell_accepted_available": 24,
+        "upsell_accepted_correct": 22,
+        "upsell_accepted_matches_margin": 23,
+        "reissue_confirmed_available": 24,
+        "reissue_confirmed_correct": 24,
+        "reissue_confirmed_matches_margin": 24
+      },
+      "test": {
+        "n": 24,
+        "finish": 24,
+        "all_required_present": 24,
+        "upsell_accepted_available": 24,
+        "upsell_accepted_correct": 22,
+        "upsell_accepted_matches_margin": 21,
+        "reissue_confirmed_available": 24,
+        "reissue_confirmed_correct": 24,
+        "reissue_confirmed_matches_margin": 24
+      }
+    }
+  }
+}

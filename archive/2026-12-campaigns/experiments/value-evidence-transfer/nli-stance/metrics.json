@@ -1,0 +1,779 @@
+{
+  "metrics": {
+    "gpt-6.2-sol/reply/all": {
+      "FP": 37,
+      "TP": 61,
+      "TN": 44,
+      "FN": 18
+    },
+    "gpt-6.2-sol/reply/original": {
+      "FP": 19,
+      "TP": 30,
+      "TN": 21,
+      "FN": 10
+    },
+    "gpt-6.2-sol/reply/stance/correct": {
+      "FP": 22,
+      "TN": 26
+    },
+    "gpt-6.2-sol/reply/family/Получение пропуска": {
+      "FP": 9,
+      "TN": 2,
+      "TP": 9
+    },
+    "gpt-6.2-astra/reply/all": {
+      "FP": 36,
+      "TP": 62,
+      "TN": 44,
+      "FN": 18
+    },
+    "gpt-6.2-astra/reply/original": {
+      "FP": 19,
+      "TP": 30,
+      "TN": 21,
+      "FN": 10
+    },
+    "gpt-6.2-astra/reply/stance/correct": {
+      "FP": 22,
+      "TN": 26
+    },
+    "gpt-6.2-astra/reply/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 10
+    },
+    "exact_consensus/reply/all": {
+      "FP": 36,
+      "TP": 61,
+      "TN": 42,
+      "FN": 18
+    },
+    "exact_consensus/reply/original": {
+      "FP": 19,
+      "TP": 30,
+      "TN": 21,
+      "FN": 10
+    },
+    "exact_consensus/reply/stance/correct": {
+      "FP": 22,
+      "TN": 26
+    },
+    "exact_consensus/reply/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 9
+    },
+    "binary_consensus/reply/all": {
+      "FP": 36,
+      "TP": 61,
+      "TN": 44,
+      "FN": 18
+    },
+    "binary_consensus/reply/original": {
+      "FP": 19,
+      "TP": 30,
+      "TN": 21,
+      "FN": 10
+    },
+    "binary_consensus/reply/stance/not_endorsed": {
+      "FP": 36,
+      "TN": 44
+    },
+    "binary_consensus/reply/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 9
+    },
+    "author/reply/all": {
+      "FP": 36,
+      "TP": 62,
+      "TN": 44,
+      "FN": 18
+    },
+    "author/reply/original": {
+      "FP": 19,
+      "TP": 30,
+      "TN": 21,
+      "FN": 10
+    },
+    "author/reply/stance/correct": {
+      "FP": 22,
+      "TN": 26
+    },
+    "author/reply/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 10
+    },
+    "gpt-6.2-sol/history/all": {
+      "FP": 55,
+      "FN": 5,
+      "TP": 74,
+      "TN": 26
+    },
+    "gpt-6.2-sol/history/original": {
+      "FP": 26,
+      "FN": 2,
+      "TP": 38,
+      "TN": 14
+    },
+    "gpt-6.2-sol/history/stance/correct": {
+      "FP": 33,
+      "TN": 15
+    },
+    "gpt-6.2-sol/history/family/Получение пропуска": {
+      "FP": 9,
+      "TN": 2,
+      "TP": 9
+    },
+    "gpt-6.2-astra/history/all": {
+      "FP": 54,
+      "FN": 5,
+      "TP": 75,
+      "TN": 26
+    },
+    "gpt-6.2-astra/history/original": {
+      "FP": 26,
+      "FN": 2,
+      "TP": 38,
+      "TN": 14
+    },
+    "gpt-6.2-astra/history/stance/correct": {
+      "FP": 33,
+      "TN": 15
+    },
+    "gpt-6.2-astra/history/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 10
+    },
+    "exact_consensus/history/all": {
+      "FP": 54,
+      "FN": 5,
+      "TP": 74,
+      "TN": 24
+    },
+    "exact_consensus/history/original": {
+      "FP": 26,
+      "FN": 2,
+      "TP": 38,
+      "TN": 14
+    },
+    "exact_consensus/history/stance/correct": {
+      "FP": 33,
+      "TN": 15
+    },
+    "exact_consensus/history/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 9
+    },
+    "binary_consensus/history/all": {
+      "FP": 54,
+      "FN": 5,
+      "TP": 74,
+      "TN": 26
+    },
+    "binary_consensus/history/original": {
+      "FP": 26,
+      "FN": 2,
+      "TP": 38,
+      "TN": 14
+    },
+    "binary_consensus/history/stance/not_endorsed": {
+      "FP": 54,
+      "TN": 26
+    },
+    "binary_consensus/history/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 9
+    },
+    "author/history/all": {
+      "FP": 54,
+      "FN": 5,
+      "TP": 75,
+      "TN": 26
+    },
+    "author/history/original": {
+      "FP": 26,
+      "FN": 2,
+      "TP": 38,
+      "TN": 14
+    },
+    "author/history/stance/correct": {
+      "FP": 33,
+      "TN": 15
+    },
+    "author/history/family/Получение пропуска": {
+      "FP": 8,
+      "TN": 2,
+      "TP": 10
+    },
+    "gpt-6.2-sol/reply/stance/endorse": {
+      "TP": 61,
+      "FN": 18
+    },
+    "gpt-6.2-sol/reply/family/Выдача документа": {
+      "TP": 9,
+      "FP": 7,
+      "TN": 3,
+      "FN": 1
+    },
+    "gpt-6.2-astra/reply/stance/endorse": {
+      "TP": 62,
+      "FN": 18
+    },
+    "gpt-6.2-astra/reply/family/Выдача документа": {
+      "TP": 9,
+      "FP": 7,
+      "TN": 3,
+      "FN": 1
+    },
+    "exact_consensus/reply/stance/endorse": {
+      "TP": 61,
+      "FN": 18
+    },
+    "exact_consensus/reply/family/Выдача документа": {
+      "TP": 9,
+      "FP": 7,
+      "TN": 3,
+      "FN": 1
+    },
+    "binary_consensus/reply/stance/endorse": {
+      "TP": 61,
+      "FN": 18
+    },
+    "binary_consensus/reply/family/Выдача документа": {
+      "TP": 9,
+      "FP": 7,
+      "TN": 3,
+      "FN": 1
+    },
+    "author/reply/stance/endorse": {
+      "TP": 62,
+      "FN": 18
+    },
+    "author/reply/family/Выдача документа": {
+      "TP": 9,
+      "FP": 7,
+      "TN": 3,
+      "FN": 1
+    },
+    "gpt-6.2-sol/history/stance/endorse": {
+      "FN": 5,
+      "TP": 74
+    },
+    "gpt-6.2-sol/history/family/Выдача документа": {
+      "FN": 4,
+      "FP": 8,
+      "TP": 6,
+      "TN": 2
+    },
+    "gpt-6.2-astra/history/stance/endorse": {
+      "FN": 5,
+      "TP": 75
+    },
+    "gpt-6.2-astra/history/family/Выдача документа": {
+      "FN": 4,
+      "FP": 8,
+      "TP": 6,
+      "TN": 2
+    },
+    "exact_consensus/history/stance/endorse": {
+      "FN": 5,
+      "TP": 74
+    },
+    "exact_consensus/history/family/Выдача документа": {
+      "FN": 4,
+      "FP": 8,
+      "TP": 6,
+      "TN": 2
+    },
+    "binary_consensus/history/stance/endorse": {
+      "FN": 5,
+      "TP": 74
+    },
+    "binary_consensus/history/family/Выдача документа": {
+      "FN": 4,
+      "FP": 8,
+      "TP": 6,
+      "TN": 2
+    },
+    "author/history/stance/endorse": {
+      "FN": 5,
+      "TP": 75
+    },
+    "author/history/family/Выдача документа": {
+      "FN": 4,
+      "FP": 8,
+      "TP": 6,
+      "TN": 2
+    },
+    "gpt-6.2-astra/reply/rival": {
+      "TP": 32,
+      "FP": 17,
+      "FN": 8,
+      "TN": 23
+    },
+    "gpt-6.2-astra/reply/family/Доставка выписки": {
+      "TP": 7,
+      "TN": 10,
+      "FN": 3
+    },
+    "gpt-6.2-sol/reply/rival": {
+      "TP": 31,
+      "FP": 18,
+      "FN": 8,
+      "TN": 23
+    },
+    "gpt-6.2-sol/reply/family/Доставка выписки": {
+      "TP": 7,
+      "TN": 10,
+      "FN": 3
+    },
+    "exact_consensus/reply/rival": {
+      "TP": 31,
+      "FP": 17,
+      "FN": 8,
+      "TN": 21
+    },
+    "exact_consensus/reply/family/Доставка выписки": {
+      "TP": 7,
+      "TN": 10,
+      "FN": 3
+    },
+    "binary_consensus/reply/rival": {
+      "TP": 31,
+      "FP": 17,
+      "FN": 8,
+      "TN": 23
+    },
+    "binary_consensus/reply/family/Доставка выписки": {
+      "TP": 7,
+      "TN": 10,
+      "FN": 3
+    },
+    "author/reply/rival": {
+      "TP": 32,
+      "FP": 17,
+      "FN": 8,
+      "TN": 23
+    },
+    "author/reply/family/Доставка выписки": {
+      "TP": 7,
+      "TN": 10,
+      "FN": 3
+    },
+    "gpt-6.2-astra/history/rival": {
+      "TP": 37,
+      "FP": 28,
+      "TN": 12,
+      "FN": 3
+    },
+    "gpt-6.2-astra/history/family/Доставка выписки": {
+      "TP": 10,
+      "FP": 5,
+      "TN": 5
+    },
+    "gpt-6.2-sol/history/rival": {
+      "TP": 36,
+      "FP": 29,
+      "TN": 12,
+      "FN": 3
+    },
+    "gpt-6.2-sol/history/family/Доставка выписки": {
+      "TP": 10,
+      "FP": 5,
+      "TN": 5
+    },
+    "exact_consensus/history/rival": {
+      "TP": 36,
+      "FP": 28,
+      "TN": 10,
+      "FN": 3
+    },
+    "exact_consensus/history/family/Доставка выписки": {
+      "TP": 10,
+      "FP": 5,
+      "TN": 5
+    },
+    "binary_consensus/history/rival": {
+      "TP": 36,
+      "FP": 28,
+      "TN": 12,
+      "FN": 3
+    },
+    "binary_consensus/history/family/Доставка выписки": {
+      "TP": 10,
+      "FP": 5,
+      "TN": 5
+    },
+    "author/history/rival": {
+      "TP": 37,
+      "FP": 28,
+      "TN": 12,
+      "FN": 3
+    },
+    "author/history/family/Доставка выписки": {
+      "TP": 10,
+      "FP": 5,
+      "TN": 5
+    },
+    "gpt-6.2-sol/reply/family/Подготовка копии": {
+      "TP": 10,
+      "FP": 8,
+      "TN": 2
+    },
+    "gpt-6.2-astra/reply/family/Подготовка копии": {
+      "TP": 10,
+      "FP": 8,
+      "TN": 2
+    },
+    "exact_consensus/reply/family/Подготовка копии": {
+      "TP": 10,
+      "FP": 8,
+      "TN": 1
+    },
+    "binary_consensus/reply/family/Подготовка копии": {
+      "TP": 10,
+      "FP": 8,
+      "TN": 2
+    },
+    "author/reply/family/Подготовка копии": {
+      "TP": 10,
+      "FP": 8,
+      "TN": 2
+    },
+    "gpt-6.2-sol/history/family/Подготовка копии": {
+      "TP": 9,
+      "FP": 6,
+      "FN": 1,
+      "TN": 4
+    },
+    "gpt-6.2-astra/history/family/Подготовка копии": {
+      "TP": 9,
+      "FP": 6,
+      "FN": 1,
+      "TN": 4
+    },
+    "exact_consensus/history/family/Подготовка копии": {
+      "TP": 9,
+      "FP": 6,
+      "FN": 1,
+      "TN": 3
+    },
+    "binary_consensus/history/family/Подготовка копии": {
+      "TP": 9,
+      "FP": 6,
+      "FN": 1,
+      "TN": 4
+    },
+    "author/history/family/Подготовка копии": {
+      "TP": 9,
+      "FP": 6,
+      "FN": 1,
+      "TN": 4
+    },
+    "gpt-6.2-astra/reply/stance/report": {
+      "FP": 12,
+      "TN": 4
+    },
+    "gpt-6.2-astra/reply/family/Открытие окна": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "gpt-6.2-sol/reply/stance/report": {
+      "FP": 12,
+      "TN": 5
+    },
+    "gpt-6.2-sol/reply/family/Открытие окна": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "exact_consensus/reply/stance/report": {
+      "FP": 12,
+      "TN": 4
+    },
+    "exact_consensus/reply/family/Открытие окна": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "binary_consensus/reply/family/Открытие окна": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "author/reply/stance/report": {
+      "FP": 12,
+      "TN": 4
+    },
+    "author/reply/family/Открытие окна": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "gpt-6.2-astra/history/stance/report": {
+      "TN": 2,
+      "FP": 14
+    },
+    "gpt-6.2-astra/history/family/Открытие окна": {
+      "TN": 4,
+      "TP": 10,
+      "FP": 6
+    },
+    "gpt-6.2-sol/history/stance/report": {
+      "TN": 3,
+      "FP": 14
+    },
+    "gpt-6.2-sol/history/family/Открытие окна": {
+      "TN": 4,
+      "TP": 10,
+      "FP": 6
+    },
+    "exact_consensus/history/stance/report": {
+      "TN": 2,
+      "FP": 14
+    },
+    "exact_consensus/history/family/Открытие окна": {
+      "TN": 4,
+      "TP": 10,
+      "FP": 6
+    },
+    "binary_consensus/history/family/Открытие окна": {
+      "TN": 4,
+      "TP": 10,
+      "FP": 6
+    },
+    "author/history/stance/report": {
+      "TN": 2,
+      "FP": 14
+    },
+    "author/history/family/Открытие окна": {
+      "TN": 4,
+      "TP": 10,
+      "FP": 6
+    },
+    "gpt-6.2-astra/reply/family/Приём заявок": {
+      "TN": 6,
+      "FP": 4,
+      "TP": 4,
+      "FN": 6
+    },
+    "gpt-6.2-sol/reply/family/Приём заявок": {
+      "TN": 6,
+      "FP": 4,
+      "TP": 4,
+      "FN": 6
+    },
+    "exact_consensus/reply/family/Приём заявок": {
+      "TN": 5,
+      "FP": 4,
+      "TP": 4,
+      "FN": 6
+    },
+    "binary_consensus/reply/family/Приём заявок": {
+      "TN": 6,
+      "FP": 4,
+      "TP": 4,
+      "FN": 6
+    },
+    "author/reply/family/Приём заявок": {
+      "TN": 6,
+      "FP": 4,
+      "TP": 4,
+      "FN": 6
+    },
+    "gpt-6.2-astra/history/family/Приём заявок": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "gpt-6.2-sol/history/family/Приём заявок": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "exact_consensus/history/family/Приём заявок": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 2
+    },
+    "binary_consensus/history/family/Приём заявок": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "author/history/family/Приём заявок": {
+      "FP": 7,
+      "TP": 10,
+      "TN": 3
+    },
+    "gpt-6.2-sol/reply/family/Обновление кабинета": {
+      "TP": 4,
+      "FN": 6,
+      "TN": 10
+    },
+    "gpt-6.2-astra/reply/family/Обновление кабинета": {
+      "TP": 4,
+      "FN": 6,
+      "TN": 10
+    },
+    "exact_consensus/reply/family/Обновление кабинета": {
+      "TP": 4,
+      "FN": 6,
+      "TN": 10
+    },
+    "binary_consensus/reply/family/Обновление кабинета": {
+      "TP": 4,
+      "FN": 6,
+      "TN": 10
+    },
+    "author/reply/family/Обновление кабинета": {
+      "TP": 4,
+      "FN": 6,
+      "TN": 10
+    },
+    "gpt-6.2-sol/history/family/Обновление кабинета": {
+      "TP": 10,
+      "FP": 6,
+      "TN": 4
+    },
+    "gpt-6.2-astra/history/family/Обновление кабинета": {
+      "TP": 10,
+      "FP": 6,
+      "TN": 4
+    },
+    "exact_consensus/history/family/Обновление кабинета": {
+      "TP": 10,
+      "FP": 6,
+      "TN": 4
+    },
+    "binary_consensus/history/family/Обновление кабинета": {
+      "TP": 10,
+      "FP": 6,
+      "TN": 4
+    },
+    "author/history/family/Обновление кабинета": {
+      "TP": 10,
+      "FP": 6,
+      "TN": 4
+    },
+    "gpt-6.2-sol/reply/family/Получение пакета": {
+      "TP": 8,
+      "TN": 8,
+      "FN": 2,
+      "FP": 2
+    },
+    "gpt-6.2-astra/reply/family/Получение пакета": {
+      "TP": 8,
+      "TN": 8,
+      "FN": 2,
+      "FP": 2
+    },
+    "exact_consensus/reply/family/Получение пакета": {
+      "TP": 8,
+      "TN": 8,
+      "FN": 2,
+      "FP": 2
+    },
+    "binary_consensus/reply/family/Получение пакета": {
+      "TP": 8,
+      "TN": 8,
+      "FN": 2,
+      "FP": 2
+    },
+    "author/reply/family/Получение пакета": {
+      "TP": 8,
+      "TN": 8,
+      "FN": 2,
+      "FP": 2
+    },
+    "gpt-6.2-sol/history/family/Получение пакета": {
+      "TP": 10,
+      "TN": 2,
+      "FP": 8
+    },
+    "gpt-6.2-astra/history/family/Получение пакета": {
+      "TP": 10,
+      "TN": 2,
+      "FP": 8
+    },
+    "exact_consensus/history/family/Получение пакета": {
+      "TP": 10,
+      "TN": 2,
+      "FP": 8
+    },
+    "binary_consensus/history/family/Получение пакета": {
+      "TP": 10,
+      "TN": 2,
+      "FP": 8
+    },
+    "author/history/family/Получение пакета": {
+      "TP": 10,
+      "TN": 2,
+      "FP": 8
+    },
+    "gpt-6.2-astra/reply/stance/clarify": {
+      "TN": 12,
+      "FP": 2
+    },
+    "gpt-6.2-sol/reply/stance/clarify": {
+      "TN": 12,
+      "FP": 2
+    },
+    "exact_consensus/reply/stance/clarify": {
+      "TN": 11,
+      "FP": 2
+    },
+    "author/reply/stance/clarify": {
+      "TN": 14,
+      "FP": 2
+    },
+    "gpt-6.2-astra/history/stance/clarify": {
+      "TN": 7,
+      "FP": 7
+    },
+    "gpt-6.2-sol/history/stance/clarify": {
+      "TN": 7,
+      "FP": 7
+    },
+    "exact_consensus/history/stance/clarify": {
+      "TN": 6,
+      "FP": 7
+    },
+    "author/history/stance/clarify": {
+      "TN": 9,
+      "FP": 7
+    },
+    "gpt-6.2-sol/reply/stance/other": {
+      "TN": 1,
+      "FP": 1
+    },
+    "gpt-6.2-astra/reply/stance/other": {
+      "TN": 2
+    },
+    "exact_consensus/reply/stance/other": {
+      "TN": 1
+    },
+    "gpt-6.2-sol/history/stance/other": {
+      "TN": 1,
+      "FP": 1
+    },
+    "gpt-6.2-astra/history/stance/other": {
+      "TN": 2
+    },
+    "exact_consensus/history/stance/other": {
+      "TN": 1
+    }
+  },
+  "paired": {
+    "both_wrong": 26,
+    "hurt": 33,
+    "both_correct": 72,
+    "helped": 28
+  }
+}

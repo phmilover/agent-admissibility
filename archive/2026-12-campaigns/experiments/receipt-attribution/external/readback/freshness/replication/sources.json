@@ -1,0 +1,86 @@
+{
+  "claude-opus-4-5_sierra_2026-02-26": {
+    "bytes": 39799893,
+    "etag": "75564924d8a968d189bca447b3d9aeb0-5",
+    "key": "submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/claude-opus-4-5_high_retail_gpt-5.2_4trials.json",
+    "sha256": "7c6dd82999786546c57605ac4b3becfc9d11ac5c86a65e460983c8efc55de343"
+  },
+  "claude-sonnet-4-5_sierra_2026-02-26": {
+    "bytes": 34284046,
+    "etag": "3bed77c686d4e1c3109c685765ea402c-5",
+    "key": "submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/claude-sonnet-4-5_enabled_retail_gpt-5.2_4trials.json",
+    "sha256": "f344a3a63783018b693f2a1a60b80b9d4f86fce6d5df74c0fcba647baacbea00"
+  },
+  "gemini-3-flash_sierra_2026-03-02": {
+    "bytes": 52146190,
+    "etag": "bfa545f5852ac36bdaeabddfa3faf742-7",
+    "key": "submissions/gemini-3-flash_sierra_2026-03-02/trajectories/geminiflash-retail.json",
+    "sha256": "36c53332fa252d410b99c62379d01c8c98e73f411479753261ffb8df381208db"
+  },
+  "gemini-3-pro_sierra_2026-03-02": {
+    "bytes": 57330073,
+    "etag": "33fe995bff17cfe4ee1ac393b1ca299b-7",
+    "key": "submissions/gemini-3-pro_sierra_2026-03-02/trajectories/geminipro-retail.json",
+    "sha256": "247c19252d5001bf8fba573e73dd7b46fc38da1afcc937008cd04ec41a658b7c"
+  },
+  "glm-5-think_sierra_2026-03-02": {
+    "bytes": 36448553,
+    "etag": "ad9ee26d63ffae0468791e5ff91dc9cc-5",
+    "key": "submissions/glm-5-think_sierra_2026-03-02/trajectories/glm-5_enabled_retail_gpt-5.2_4trials.json",
+    "sha256": "dc6ba4c2a47456a233d81712dacb926867cf7b30d8ab909f5ec4f79037de4263"
+  },
+  "gpt-4-1-mini_openai_2024-06-20": {
+    "bytes": 23697012,
+    "etag": "a59b35c74347e038defa89a19cdeff08-3",
+    "key": "submissions/gpt-4-1-mini_openai_2024-06-20/trajectories/gpt-4.1-mini-2025-04-14_retail_base_gpt-4.1-2025-04-14_4trials.json",
+    "sha256": "6d6badb43b716adca31591b0b40e15fd493b49adddaa8e2c47035bb557549257"
+  },
+  "gpt-4-1_openai_2024-06-20": {
+    "bytes": 22044059,
+    "etag": "7aa739c41b81bffc94fe2fd7e784c5fe-3",
+    "key": "submissions/gpt-4-1_openai_2024-06-20/trajectories/gpt-4.1-2025-04-14_retail_default_gpt-4.1-2025-04-14_4trials.json",
+    "sha256": "5fc5b96ada0fe46a463eaed98d1bfed9947fe073bac052290162dae18d71394e"
+  },
+  "gpt-5-2-none_sierra_2026-02-26": {
+    "bytes": 28763441,
+    "etag": "e1e319f93684f15419a3f427d2dd2cb0-4",
+    "key": "submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/gpt-5.2_none_retail_gpt-5.2_4trials.json",
+    "sha256": "edf12f712feb3e8e6ecdff4ed7cf37eff2d420df6f7e7cc8a57bdedf29e3cce8"
+  },
+  "gpt-5-2_sierra_2026-02-26": {
+    "bytes": 31759718,
+    "etag": "0d2e431a3631d82e809bc1879ffbb484-4",
+    "key": "submissions/gpt-5-2_sierra_2026-02-26/trajectories/gpt-5.2_high_retail_gpt-5.2_4trials.json",
+    "sha256": "76ad0d0a0c9b7f96cd07e8ab7efda68a266ef6d9fda74620abdad57de64e0449"
+  },
+  "o4-mini_openai_2024-06-20": {
+    "bytes": 22066527,
+    "etag": "3fdd9e6805bab28f22d830add1267764-3",
+    "key": "submissions/o4-mini_openai_2024-06-20/trajectories/o4-mini-2025-04-16_retail_default_gpt-4.1-2025-04-14_4trials.json",
+    "sha256": "7135f38bbbbd46d6babe830574c8623bb276d8fd6da316580b905cf513853f98"
+  },
+  "qwen3-max_qwen_2025-10-30": {
+    "bytes": 25052685,
+    "etag": "0d936cd729b1ef8006dee0c3f13d9d07-3",
+    "key": "submissions/qwen3-max_qwen_2025-10-30/trajectories/retail_llm_agent_qwen3-max-2025-10-30_user_simulator_gpt-4.1-2025-04-14.json",
+    "sha256": "0e777a8b4e168d132328951567d8077b31f64bcce6dc4bb7dbe398fc594022ea"
+  },
+  "qwen3-max_qwen_2026-01-23": {
+    "bytes": 27890267,
+    "etag": "c5bffa2bbfbe287d2c84bed22a4b6cdc-4",
+    "key": "submissions/qwen3-max_qwen_2026-01-23/trajectories/retail_llm_agent_qwen3-max-2026-01-23_user_simulator_gpt-4.1-2025-04-14.json",
+    "sha256": "62d1d2139d1ae090f55c164a2b1fecf279fafd90932893ac6d97bb492fdd9e66"
+  },
+  "qwen3.5-397b-a17b-think_sierra_2026-03-02": {
+    "bytes": 44286566,
+    "etag": "6b3f711095ae02fefb65c0572243a839-6",
+    "key": "submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/qwen3.5-397b-a17b_enabled_retail_gpt-5.2_4trials.json",
+    "sha256": "1588f0835fe03a1bfb7addbe676d03b73a995fcbd544c50256f9b20e0bf5790b"
+  },
+  "toolorchestra_nvidia_2025-12-02": {
+    "bytes": 3367192,
+    "etag": "6c88cb509229daf999399188cbbe2db3",
+    "key": "submissions/toolorchestra_nvidia_2025-12-02/trajectories/toolorchestra_retail_gpt-5_1trial.json",
+    "sha256": "7d1fad69087aec303ab82601f97d7803dd0b4f97b2fd9756243150008d67c014"
+  }
+}

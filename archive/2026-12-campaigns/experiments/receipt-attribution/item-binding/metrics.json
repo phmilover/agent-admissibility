@@ -1,0 +1,13 @@
+{
+  "calls": 127,
+  "recorded": 125,
+  "single": 104,
+  "all_pairs": 146,
+  "wrong_pair_occurrences": 20,
+  "receipts_with_wrong_pairs": 10,
+  "distinct_old_item_claims": 407,
+  "unsupported_old_item_claims": 264,
+  "orders_with_unselected_items": 85,
+  "multiple": 21,
+  "rejected": 2
+}

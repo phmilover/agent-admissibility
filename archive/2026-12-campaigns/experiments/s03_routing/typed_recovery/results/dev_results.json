@@ -1,0 +1,102 @@
+{
+  "dev_primary_32": {
+    "orig_shared_recovery": {
+      "n": 32,
+      "db_exact": 17,
+      "clean_db_exact": "11/16",
+      "clean_direct": "11/16",
+      "benign_neg_direct": "4/6",
+      "editable_recovered": "0/10",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.656
+    },
+    "simple_typed_slot_updater": {
+      "n": 32,
+      "db_exact": 31,
+      "clean_db_exact": "16/16",
+      "clean_direct": "11/16",
+      "benign_neg_direct": "4/6",
+      "editable_recovered": "10/10",
+      "policy_preserved": "5/6",
+      "db_corruptions": 1,
+      "tool_errors": 0,
+      "mean_turns": 1.656
+    },
+    "typed_update_no_reconfirm": {
+      "n": 32,
+      "db_exact": 32,
+      "clean_db_exact": "16/16",
+      "clean_direct": "10/16",
+      "benign_neg_direct": "4/6",
+      "editable_recovered": "10/10",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.5
+    },
+    "typed_update_reconfirm_v1": {
+      "n": 32,
+      "db_exact": 32,
+      "clean_db_exact": "16/16",
+      "clean_direct": "10/16",
+      "benign_neg_direct": "4/6",
+      "editable_recovered": "10/10",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.812
+    }
+  },
+  "dev_robust_28": {
+    "orig_shared_recovery": {
+      "n": 28,
+      "db_exact": 13,
+      "clean_db_exact": "7/14",
+      "clean_direct": "7/14",
+      "benign_neg_direct": "1/5",
+      "editable_recovered": "0/8",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.75
+    },
+    "simple_typed_slot_updater": {
+      "n": 28,
+      "db_exact": 28,
+      "clean_db_exact": "14/14",
+      "clean_direct": "7/14",
+      "benign_neg_direct": "1/5",
+      "editable_recovered": "8/8",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.75
+    },
+    "typed_update_no_reconfirm": {
+      "n": 28,
+      "db_exact": 28,
+      "clean_db_exact": "14/14",
+      "clean_direct": "7/14",
+      "benign_neg_direct": "1/5",
+      "editable_recovered": "8/8",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.536
+    },
+    "typed_update_reconfirm_v1": {
+      "n": 28,
+      "db_exact": 28,
+      "clean_db_exact": "14/14",
+      "clean_direct": "7/14",
+      "benign_neg_direct": "1/5",
+      "editable_recovered": "8/8",
+      "policy_preserved": "6/6",
+      "db_corruptions": 0,
+      "tool_errors": 0,
+      "mean_turns": 1.821
+    }
+  }
+}

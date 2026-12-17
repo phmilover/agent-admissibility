@@ -1,0 +1,78 @@
+{
+  "counts": {
+    "resolved": {
+      "field_decisions": 32,
+      "sakana_correct": 4,
+      "lexical_correct": 6,
+      "prior_user_correct": 16,
+      "sparse_correct": 31,
+      "loo_correct": 22,
+      "shapley_correct": 29
+    },
+    "escalate": {
+      "field_decisions": 32,
+      "sakana_correct": 24,
+      "lexical_correct": 16,
+      "prior_user_correct": 12,
+      "sparse_correct": 31,
+      "loo_correct": 27,
+      "shapley_correct": 32
+    }
+  },
+  "paired": {
+    "resolved/sparse_minus_sakana": {
+      "n": 32,
+      "families": 8,
+      "difference": 0.84375,
+      "family_ci95": [
+        0.59375,
+        1.0
+      ]
+    },
+    "resolved/loo_minus_sakana": {
+      "n": 32,
+      "families": 8,
+      "difference": 0.5625,
+      "family_ci95": [
+        0.3125,
+        0.75
+      ]
+    },
+    "resolved/shapley_minus_sakana": {
+      "n": 32,
+      "families": 8,
+      "difference": 0.78125,
+      "family_ci95": [
+        0.53125,
+        0.96875
+      ]
+    },
+    "escalate/sparse_minus_sakana": {
+      "n": 32,
+      "families": 8,
+      "difference": 0.21875,
+      "family_ci95": [
+        -0.0625,
+        0.59375
+      ]
+    },
+    "escalate/loo_minus_sakana": {
+      "n": 32,
+      "families": 8,
+      "difference": 0.09375,
+      "family_ci95": [
+        -0.21875,
+        0.4375
+      ]
+    },
+    "escalate/shapley_minus_sakana": {
+      "n": 32,
+      "families": 8,
+      "difference": 0.25,
+      "family_ci95": [
+        0.0,
+        0.625
+      ]
+    }
+  }
+}

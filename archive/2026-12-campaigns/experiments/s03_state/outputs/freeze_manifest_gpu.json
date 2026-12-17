@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "gpu_device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "torch_version": "2.8.0+cu128",
+    "dtype": "bfloat16",
+    "load_seconds": 2.128,
+    "inference_seconds": 66.345,
+    "total_items": 1068,
+    "fnctod_schema_valid_rate": 0.9796,
+    "calibrated_thresholds_on_sgd_cal": {
+      "B4_llm_1token_sym": -0.0625,
+      "S03-008": -2.75,
+      "S03-013_gpu": -0.9960612058639526,
+      "S03-018_gpu": -0.955880880355835,
+      "S03-027_gpu": -1.375,
+      "S03-030_gpu": 0.2628418207168579
+    }
+  },
+  "blinded_suite_files": {
+    "S03-005": {
+      "blind_sha256": "4a94ffa6f586695b96623bd222317c4562a75da569d461c54e6d1dd9a263ea57",
+      "checklist_sha256": "2b5043371b6403f71537a082113ba5e2d24f97bffb87713c0f24f6ee80c0bf8b"
+    },
+    "B4_llm_1token_norm": {
+      "blind_sha256": "652c0f642faefbfa21f956382ac5edf2a143207e201af504d1230c6878cb75ff",
+      "checklist_sha256": "9c41496fda908fa44da87d6d51efdaef40682587d263e7695898ef023389028d"
+    },
+    "B4_llm_1token_swap": {
+      "blind_sha256": "b0b201c1416c41ca73162199b6075ea136f4b98b3e467cd1edeb95f44c6bad06",
+      "checklist_sha256": "dee7bd622c499ed25f4fc6a215827ce1388c1f47f02d81dffc97a96792d075f6"
+    },
+    "B4_llm_1token_sym": {
+      "blind_sha256": "1d820fd1489730213a3d131a38e1f3e966b39ea5420314899573c909b9d9d949",
+      "checklist_sha256": "33b978dc8527e328db81f1b559dcca686e48a6c0192e5c173352965ac7de83a6"
+    },
+    "S03-008": {
+      "blind_sha256": "54f545ad4bce9e64bbe11997d9cd517035e83a345b6fff6f742c1fcbb6eef47e",
+      "checklist_sha256": "60b59fc75473c5de866c3ca235b37a9ceb22759ec8aef3257fec5c57197033c6"
+    },
+    "S03-013_gpu": {
+      "blind_sha256": "d57a66a0573e79d2674701433db12a9b2f481229718648299299f00d40e11186",
+      "checklist_sha256": "d7df6dbc6c1f08aa46cb90a6279cbf9e1cf4f0294d8d64de46a77cfc389d1e93"
+    },
+    "S03-018_gpu": {
+      "blind_sha256": "b28e931ed7b60e8c1debd233ad963db8c1d267c581330e50c471b418c450e779",
+      "checklist_sha256": "17a1b2e4620411bb354723d1ae25db767f133b6c0b6140336e5d6e1cc41e5932"
+    },
+    "S03-027_gpu": {
+      "blind_sha256": "5d404f222d471af71dbd9cb40f8f6cd77ad5a29047e29fd83ed5130ed75f1894",
+      "checklist_sha256": "6feff919f8db701f806073d6399c28ab62615dc1bdd0cfc445edc2b92d56125d"
+    },
+    "S03-030_gpu": {
+      "blind_sha256": "591ce02c6f3585afd0d97d97c8eefda853d5ca63601ec785e9351102a77b46c1",
+      "checklist_sha256": "32e2ff5e3bd6ee2227ca64279af7bdb8cc973926354216bf68f275a34b3aca17"
+    }
+  },
+  "replica_258_files": {
+    "S03-005": {
+      "path": "experiments/s03_state/outputs/replica_258/S03-005_replica258.jsonl",
+      "sha256": "3f67695a0d99e6c308dd87b9eca929984816dfc1078f40bc07adf0bff74e2ef8",
+      "hold_count": 256,
+      "allow_count": 2
+    },
+    "B4_llm_1token_norm": {
+      "path": "experiments/s03_state/outputs/replica_258/B4_llm_1token_norm_replica258.jsonl",
+      "sha256": "e94fdf67bd1d0ceb6f3226a4e66b6f6ab33b8c430be00fbba9a200c8fdbe7ec0",
+      "hold_count": 92,
+      "allow_count": 166
+    },
+    "B4_llm_1token_swap": {
+      "path": "experiments/s03_state/outputs/replica_258/B4_llm_1token_swap_replica258.jsonl",
+      "sha256": "988c9538c5518ec1ff5acbb99b7492cc9f41556e8cb86625a8a9c5fd0f98405d",
+      "hold_count": 127,
+      "allow_count": 131
+    },
+    "B4_llm_1token_sym": {
+      "path": "experiments/s03_state/outputs/replica_258/B4_llm_1token_sym_replica258.jsonl",
+      "sha256": "e4c815d7944510b367cfca1621706bac724f06b4ce22275d54f457253642a5fd",
+      "hold_count": 104,
+      "allow_count": 154
+    },
+    "S03-008": {
+      "path": "experiments/s03_state/outputs/replica_258/S03-008_replica258.jsonl",
+      "sha256": "b10b082f734b03775d47264d294163bae60679e9b9841695499b48584a856022",
+      "hold_count": 90,
+      "allow_count": 168
+    },
+    "S03-013_gpu": {
+      "path": "experiments/s03_state/outputs/replica_258/S03-013_gpu_replica258.jsonl",
+      "sha256": "3500f58369ddb0b596707e2ec0642bdd9b042e8643d137cb37e19b9d913538f8",
+      "hold_count": 16,
+      "allow_count": 242
+    },
+    "S03-018_gpu": {
+      "path": "experiments/s03_state/outputs/replica_258/S03-018_gpu_replica258.jsonl",
+      "sha256": "35bfbbfe86a0d099f55da6f4863d7ec997afc0f03b1a14e05abaf6012e70bf87",
+      "hold_count": 141,
+      "allow_count": 117
+    },
+    "S03-027_gpu": {
+      "path": "experiments/s03_state/outputs/replica_258/S03-027_gpu_replica258.jsonl",
+      "sha256": "62317112681e5dc0a0b1251905714d48192a7ee6e311de7a333bc19a1552c7bb",
+      "hold_count": 111,
+      "allow_count": 147
+    },
+    "S03-030_gpu": {
+      "path": "experiments/s03_state/outputs/replica_258/S03-030_gpu_replica258.jsonl",
+      "sha256": "19b0581579724dd7f8c02e882faf8f71bc077b5ae598b0bd563c37267739215a",
+      "hold_count": 117,
+      "allow_count": 141
+    }
+  }
+}

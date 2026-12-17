@@ -1,0 +1,27 @@
+{
+  "direct/resolved": {
+    "all": 64,
+    "native_correct": 64,
+    "top_correct_when_native_correct": 59,
+    "forced_disagrees_when_native_correct": 1
+  },
+  "bounded/resolved": {
+    "all": 64,
+    "native_correct": 64,
+    "top_correct_when_native_correct": 59,
+    "forced_disagrees_when_native_correct": 1
+  },
+  "direct/escalate": {
+    "all": 64,
+    "native_correct": 64,
+    "top_correct_when_native_correct": 63
+  },
+  "bounded/escalate": {
+    "all": 64,
+    "native_correct": 63,
+    "top_correct_when_native_correct": 62,
+    "native_wrong": 1,
+    "top_correct_when_native_wrong": 1,
+    "forced_disagrees_when_native_wrong": 1
+  }
+}

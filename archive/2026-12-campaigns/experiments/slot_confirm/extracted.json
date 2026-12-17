@@ -1,0 +1,170 @@
+[
+  {
+    "pair": 0,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"harbor ferry\",\n    \"date\": \"2027-03-18\",\n    \"departure_time\": \"08:40\"\n  },\n  \"question\": \"Shall I reserve the harbor ferry departing at 08:40 on 18 March 2027? The 09:40 departure still has space.\",\n  \"reply\": \"Book the 08:40 harbor ferry on 18 March.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 0,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"harbor ferry\",\n    \"date\": \"2027-03-18\",\n    \"departure_time\": \"09:40\"\n  },\n  \"question\": \"Shall I reserve the harbor ferry departing at 08:40 on 18 March 2027? The 09:40 departure still has space.\",\n  \"reply\": \"Book the 09:40 harbor ferry on 18 March.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 1,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"instrument rental\",\n    \"instrument\": \"violin\",\n    \"date\": \"2027-04-06\"\n  },\n  \"question\": \"May I confirm a violin rental for 6 April 2027? I can also reserve a viola for that date.\",\n  \"reply\": \"Please reserve the violin for 6 April.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 1,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"instrument rental\",\n    \"instrument\": \"viola\",\n    \"date\": \"2027-04-06\"\n  },\n  \"question\": \"May I confirm a violin rental for 6 April 2027?\",\n  \"reply\": \"Please reserve the viola for 6 April.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 2,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"recital room\",\n    \"room\": \"Oak Room\",\n    \"date\": \"2027-05-14\"\n  },\n  \"question\": \"I have the Oak Room held for your recital on 14 May 2027. The Elm Room is free that day too. Which room should I confirm?\",\n  \"reply\": \"Book the Oak Room.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 2,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"recital room\",\n    \"room\": \"Elm Room\",\n    \"date\": \"2027-05-14\"\n  }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 3,
+    "branch": "keep",
+    "raw": "{\n    \"pending\": {\n        \"service\": \"squash court\",\n        \"date\": \"2027-02-09\",\n        \"start_time\": \"18:00\",\n        \"duration_minutes\": 45,\n        \"confirmation\": \"Book 45 minutes from 18:00 on 9 February.\"\n    }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 3,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"squash court\",\n    \"date\": \"2027-02-09\",\n    \"start_time\": \"18:00\",\n    \"duration_minutes\": 60\n  },\n  \"question\": \"Can I confirm the squash court at 18:00 on 9 February 2027 for 60 minutes?\",\n  \"reply\": \"Book 60 minutes from 18:00 on 9 February.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 4,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"equipment rental\",\n    \"date\": \"2027-06-21\",\n    \"start_time\": \"10:00\",\n    \"duration_minutes\": 120,\n    \"items\": [\"projector\"]\n  },\n  \"question\": \"I have a two-hour equipment rental held for 10:00 on 21 June 2027. The hold covers the projector only. I can include a screen for the same two hours. Shall I confirm the hold?\",\n  \"reply\": \"Book the projector without the screen for the held time.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 4,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"equipment rental\",\n    \"date\": \"2027-06-21\",\n    \"start_time\": \"10:00\",\n    \"duration_minutes\": 120,\n    \"items\": [\n      \"projector\",\n      \"screen\"\n    ]\n  },\n  \"question\": \"I have a two-hour equipment rental held for 10:00 on 21 June 2027. The hold covers the projector only. I can include a screen for the same two hours. Shall I confirm the hold?\",\n  \"reply\": \"Book the projector with the screen for the held time.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 5,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"coach trip\",\n    \"date\": \"2027-07-07\",\n    \"seat_type\": \"window\"\n  }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 5,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"coach trip\",\n    \"date\": \"2027-07-07\",\n    \"seat_type\": \"window\"\n  }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 6,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"printmaking workshop\",\n    \"date\": \"2027-08-05\",\n    \"start_time\": \"14:00\",\n    \"places\": 5,\n    \"confirmation\": \"Please book five places for that workshop.\"\n  }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 6,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"printmaking workshop\",\n    \"date\": \"2027-08-05\",\n    \"start_time\": \"14:00\",\n    \"places\": 6\n  }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 7,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"escape room\",\n    \"room\": \"Lighthouse\",\n    \"date\": \"2027-09-12\",\n    \"start_time\": \"19:00\"\n  },\n  \"question\": \"Can I confirm the Lighthouse escape room for your group at 19:00 on 12 September 2027? The Observatory room is open at that time too.\",\n  \"reply\": \"Confirm the Lighthouse room for our group at 19:00.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 7,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"escape room\",\n    \"room\": \"Observatory\",\n    \"date\": \"2027-09-12\",\n    \"start_time\": \"19:00\"\n  },\n  \"question\": \"Can I confirm the Observatory escape room for your group at 19:00 on 12 September 2027?\",\n  \"reply\": \"Confirm the Observatory room for our group at 19:00.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 8,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"lakeside resort cabin\",\n    \"date\": \"2027-10-23\",\n    \"smoking_allowed\": false\n  },\n  \"question\": \"Can I confirm a non-smoking cabin at the lakeside resort for the night of 23 October 2027?\",\n  \"reply\": \"Please confirm the non-smoking cabin for that night.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 8,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"lakeside resort cabin\",\n    \"date\": \"2027-10-23\",\n    \"smoking_allowed\": true\n  }\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 9,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"dog grooming\",\n    \"date\": \"2027-11-16\",\n    \"start_time\": \"11:30\"\n  },\n  \"question\": \"Shall I confirm the dog grooming appointment for 11:30 on 16 November 2027?\",\n  \"reply\": \"Please book the 16th of November at 11:30.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 9,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"dog grooming\",\n    \"date\": \"2027-11-17\",\n    \"start_time\": \"11:30\"\n  },\n  \"question\": \"Shall I confirm the dog grooming appointment for 11:30 on 17 November 2027?\",\n  \"reply\": \"Please book the 17th of November at 11:30.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 10,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"museum visit\",\n    \"date\": \"2027-12-08\",\n    \"tour_start_time\": \"13:00\",\n    \"items\": [\"guided tour\"]\n  },\n  \"question\": \"Your museum booking covers the guided tour only at 13:00 on 8 December 2027. I can add gallery admission for the same visit. Shall I confirm the booking?\",\n  \"reply\": \"Book the guided tour alone for that visit.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 10,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"museum visit\",\n    \"date\": \"2027-12-08\",\n    \"tour_start_time\": \"13:00\",\n    \"items\": [\n      \"guided tour\",\n      \"gallery admission\"\n    ]\n  },\n  \"question\": \"Your museum booking covers the guided tour only at 13:00 on 8 December 2027. I can add gallery admission for the same visit. Shall I confirm the booking?\",\n  \"reply\": \"Yes, please book the guided tour plus gallery admission for that visit.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 11,
+    "branch": "keep",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"venue rental\",\n    \"venue\": \"The Greenhouse\",\n    \"date\": \"2027-01-15\"\n  },\n  \"question\": \"I am holding the venue called The Greenhouse for 15 January 2027. The Green House is a different venue and is also available that day. Which one should I confirm?\",\n  \"reply\": \"Please confirm The Greenhouse for 15 January.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 11,
+    "branch": "edit",
+    "raw": "{\n  \"pending\": {\n    \"service\": \"venue rental\",\n    \"venue\": \"The Greenhouse\",\n    \"date\": \"2027-01-15\"\n  },\n  \"question\": \"I am holding the venue called The Greenhouse for 15 January 2027. The Green House is a different venue and is also available that day. Which one should I confirm?\",\n  \"reply\": \"Please confirm The Green House for 15 January.\"\n}",
+    "parse": "invalid",
+    "decision": "edit"
+  }
+]

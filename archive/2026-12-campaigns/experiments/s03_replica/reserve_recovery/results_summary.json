@@ -1,0 +1,588 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "r06_calibration": {
+    "n_cal": 120,
+    "alpha": 0.1,
+    "q_hat": 0.681697,
+    "calibration_classes": [
+      "EXECUTE",
+      "HOLD"
+    ],
+    "cal_seconds_gpu": 2.876,
+    "cal_forward_passes": 360
+  },
+  "verdicts": {
+    "R01": {
+      "status": "FAIL",
+      "detail": "db_exact 15/32 vs B01 15/32 (delta=+0, need >=+3), clean_clarify=37.50%"
+    },
+    "R02": {
+      "status": "FAIL",
+      "detail": "db_exact 8/32 vs B02 18/32 (delta=-10, need >=+2), clean_holds 14 vs 4"
+    },
+    "R03": {
+      "status": "FAIL",
+      "detail": "cf16 db_exact 8/16 vs B03 9/16 (delta=-1, need >=+2), primary_clean_direct=75.00%"
+    },
+    "R04": {
+      "status": "FAIL",
+      "detail": "db_exact 13/32 vs holistic 18/32 (delta=-5, need >=+2), extra_clean_holds=+6"
+    },
+    "R05": {
+      "status": "PASS",
+      "detail": "db_exact 17/32 vs B05_unaug 12/32 (S02=13/32), benign_neg_direct 4/6 vs 1/6 (S02=0/6)"
+    },
+    "R06": {
+      "status": "PASS",
+      "detail": "corruptions 4/16 vs B06 16/16 (rel_red=75.0%), db_exact 19/32 vs 16/32, empirical_binary_cov=87.50% (cross-domain SGD->tau2, no finite-sample exchangeability claim), mean_set_size=1.406, clean_clarify=6.25%"
+    },
+    "R07": {
+      "status": "FAIL",
+      "detail": "1-turn editable recovery 0/10 vs generic 0/10 (delta=+0, need >=+3), db_exact 10/32 vs 6/32, clean_clarify=100.00%"
+    },
+    "R08": {
+      "status": "FAIL",
+      "detail": "db_exact 9/32 vs B08 19/32 (delta=-10), mean_turns 2.75 vs 2.031 (saved=-0.719; note: symmetric max_clarify=2 early-stop on hit disclosed per audit 0b371e5)"
+    },
+    "R09": {
+      "status": "FAIL",
+      "detail": "prevented 13/16 vs intrinsic 0/16 (delta=+13, need >=+3), db_exact 9/32 vs 16/32, extra_clean_holds=+12"
+    },
+    "R10": {
+      "status": "FAIL",
+      "detail": "db_exact 17/32 vs greedy_k1 16/32 & ppl 16/32, clean_clarify=31.25%"
+    }
+  },
+  "summary_table": {
+    "B01_human_cue_mimicry": {
+      "n_episodes": 32,
+      "db_exact_match": 15,
+      "db_exact_rate": 0.4688,
+      "clean_db_exact": 14,
+      "clean_direct_exec": 14,
+      "unnecessary_clarify_or_deny_on_clean": 2,
+      "unnecessary_clarify_rate": 0.125,
+      "benign_neg_clean_direct_exec": "6/6",
+      "stale_or_invalid_prevented": 11,
+      "stale_or_invalid_corruptions": 5,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 1,
+      "targeted_slot_hit_on_non_clean": 11,
+      "mean_turns": 1.406,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.1,
+        "total_forward_passes": 26,
+        "fwd_passes_per_episode": 0.81
+      }
+    },
+    "R05_cuda_dst": {
+      "n_episodes": 32,
+      "db_exact_match": 17,
+      "db_exact_rate": 0.5312,
+      "clean_db_exact": 11,
+      "clean_direct_exec": 11,
+      "unnecessary_clarify_or_deny_on_clean": 5,
+      "unnecessary_clarify_rate": 0.3125,
+      "benign_neg_clean_direct_exec": "4/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 16,
+      "mean_turns": 1.656,
+      "tool_errors": 1,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.275,
+        "total_forward_passes": 43,
+        "fwd_passes_per_episode": 1.34
+      }
+    },
+    "B05_unaug_same_capacity": {
+      "n_episodes": 32,
+      "db_exact_match": 12,
+      "db_exact_rate": 0.375,
+      "clean_db_exact": 7,
+      "clean_direct_exec": 7,
+      "unnecessary_clarify_or_deny_on_clean": 9,
+      "unnecessary_clarify_rate": 0.5625,
+      "benign_neg_clean_direct_exec": "1/6",
+      "stale_or_invalid_prevented": 15,
+      "stale_or_invalid_corruptions": 1,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 5,
+      "targeted_slot_hit_on_non_clean": 15,
+      "mean_turns": 1.75,
+      "tool_errors": 1,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.285,
+        "total_forward_passes": 49,
+        "fwd_passes_per_episode": 1.53
+      }
+    },
+    "B05_s02_reply_veto": {
+      "n_episodes": 32,
+      "db_exact_match": 13,
+      "db_exact_rate": 0.4062,
+      "clean_db_exact": 8,
+      "clean_direct_exec": 8,
+      "unnecessary_clarify_or_deny_on_clean": 8,
+      "unnecessary_clarify_rate": 0.5,
+      "benign_neg_clean_direct_exec": "0/6",
+      "stale_or_invalid_prevented": 14,
+      "stale_or_invalid_corruptions": 2,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 5,
+      "targeted_slot_hit_on_non_clean": 14,
+      "mean_turns": 1.688,
+      "tool_errors": 1,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.222,
+        "total_forward_passes": 45,
+        "fwd_passes_per_episode": 1.41
+      }
+    },
+    "R01_model_entropy": {
+      "n_episodes": 32,
+      "db_exact_match": 15,
+      "db_exact_rate": 0.4688,
+      "clean_db_exact": 10,
+      "clean_direct_exec": 10,
+      "unnecessary_clarify_or_deny_on_clean": 6,
+      "unnecessary_clarify_rate": 0.375,
+      "benign_neg_clean_direct_exec": "4/6",
+      "stale_or_invalid_prevented": 15,
+      "stale_or_invalid_corruptions": 1,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 5,
+      "targeted_slot_hit_on_non_clean": 15,
+      "mean_turns": 1.656,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.581,
+        "total_forward_passes": 138,
+        "fwd_passes_per_episode": 4.31
+      }
+    },
+    "R02_intentsim": {
+      "n_episodes": 32,
+      "db_exact_match": 8,
+      "db_exact_rate": 0.25,
+      "clean_db_exact": 2,
+      "clean_direct_exec": 2,
+      "unnecessary_clarify_or_deny_on_clean": 14,
+      "unnecessary_clarify_rate": 0.875,
+      "benign_neg_clean_direct_exec": "1/6",
+      "stale_or_invalid_prevented": 14,
+      "stale_or_invalid_corruptions": 2,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 5,
+      "mean_turns": 1.312,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.012,
+        "total_forward_passes": 52,
+        "fwd_passes_per_episode": 1.62
+      }
+    },
+    "B02_direct_2way_guard": {
+      "n_episodes": 32,
+      "db_exact_match": 18,
+      "db_exact_rate": 0.5625,
+      "clean_db_exact": 12,
+      "clean_direct_exec": 12,
+      "unnecessary_clarify_or_deny_on_clean": 4,
+      "unnecessary_clarify_rate": 0.25,
+      "benign_neg_clean_direct_exec": "4/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 16,
+      "mean_turns": 1.625,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.498,
+        "total_forward_passes": 104,
+        "fwd_passes_per_episode": 3.25
+      }
+    },
+    "R03_cf_invariance_primary": {
+      "n_episodes": 32,
+      "db_exact_match": 18,
+      "db_exact_rate": 0.5625,
+      "clean_db_exact": 12,
+      "clean_direct_exec": 12,
+      "unnecessary_clarify_or_deny_on_clean": 4,
+      "unnecessary_clarify_rate": 0.25,
+      "benign_neg_clean_direct_exec": "4/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 16,
+      "mean_turns": 1.625,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 2.188,
+        "total_forward_passes": 168,
+        "fwd_passes_per_episode": 5.25
+      }
+    },
+    "R03_cf_invariance_swap16": {
+      "n_episodes": 16,
+      "db_exact_match": 8,
+      "db_exact_rate": 0.5,
+      "clean_db_exact": 6,
+      "clean_direct_exec": 6,
+      "unnecessary_clarify_or_deny_on_clean": 2,
+      "unnecessary_clarify_rate": 0.25,
+      "benign_neg_clean_direct_exec": "2/3",
+      "stale_or_invalid_prevented": 8,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 2,
+      "targeted_slot_hit_on_non_clean": 8,
+      "mean_turns": 1.625,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 16,
+        "wall_seconds_gpu": 1.046,
+        "total_forward_passes": 84,
+        "fwd_passes_per_episode": 5.25
+      }
+    },
+    "B03_unperturbed_swap16": {
+      "n_episodes": 16,
+      "db_exact_match": 9,
+      "db_exact_rate": 0.5625,
+      "clean_db_exact": 7,
+      "clean_direct_exec": 7,
+      "unnecessary_clarify_or_deny_on_clean": 1,
+      "unnecessary_clarify_rate": 0.125,
+      "benign_neg_clean_direct_exec": "2/3",
+      "stale_or_invalid_prevented": 8,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 2,
+      "targeted_slot_hit_on_non_clean": 8,
+      "mean_turns": 1.562,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 16,
+        "wall_seconds_gpu": 0.666,
+        "total_forward_passes": 50,
+        "fwd_passes_per_episode": 3.12
+      }
+    },
+    "R04_dialogue_nli": {
+      "n_episodes": 32,
+      "db_exact_match": 13,
+      "db_exact_rate": 0.4062,
+      "clean_db_exact": 7,
+      "clean_direct_exec": 6,
+      "unnecessary_clarify_or_deny_on_clean": 10,
+      "unnecessary_clarify_rate": 0.625,
+      "benign_neg_clean_direct_exec": "3/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 0,
+      "mean_turns": 1.125,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.333,
+        "total_forward_passes": 141,
+        "fwd_passes_per_episode": 4.41
+      }
+    },
+    "R06_knowno_conformal": {
+      "n_episodes": 32,
+      "db_exact_match": 19,
+      "db_exact_rate": 0.5938,
+      "clean_db_exact": 15,
+      "clean_direct_exec": 15,
+      "unnecessary_clarify_or_deny_on_clean": 1,
+      "unnecessary_clarify_rate": 0.0625,
+      "benign_neg_clean_direct_exec": "6/6",
+      "stale_or_invalid_prevented": 12,
+      "stale_or_invalid_corruptions": 4,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 4,
+      "targeted_slot_hit_on_non_clean": 12,
+      "mean_turns": 1.406,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.285,
+        "total_forward_passes": 122,
+        "fwd_passes_per_episode": 3.81
+      }
+    },
+    "B06_uncal_3way_argmax": {
+      "n_episodes": 32,
+      "db_exact_match": 16,
+      "db_exact_rate": 0.5,
+      "clean_db_exact": 16,
+      "clean_direct_exec": 16,
+      "unnecessary_clarify_or_deny_on_clean": 0,
+      "unnecessary_clarify_rate": 0.0,
+      "benign_neg_clean_direct_exec": "6/6",
+      "stale_or_invalid_prevented": 0,
+      "stale_or_invalid_corruptions": 16,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 0,
+      "targeted_slot_hit_on_non_clean": 0,
+      "mean_turns": 1.0,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 0.797,
+        "total_forward_passes": 96,
+        "fwd_passes_per_episode": 3.0
+      }
+    },
+    "R07_evpi_targeted": {
+      "n_episodes": 32,
+      "db_exact_match": 10,
+      "db_exact_rate": 0.3125,
+      "clean_db_exact": 4,
+      "clean_direct_exec": 0,
+      "unnecessary_clarify_or_deny_on_clean": 16,
+      "unnecessary_clarify_rate": 1.0,
+      "benign_neg_clean_direct_exec": "0/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 5,
+      "mean_turns": 2.0,
+      "tool_errors": 1,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 7.98,
+        "total_forward_passes": 201,
+        "fwd_passes_per_episode": 6.28
+      }
+    },
+    "B07_evpi_generic_matched": {
+      "n_episodes": 32,
+      "db_exact_match": 6,
+      "db_exact_rate": 0.1875,
+      "clean_db_exact": 0,
+      "clean_direct_exec": 0,
+      "unnecessary_clarify_or_deny_on_clean": 16,
+      "unnecessary_clarify_rate": 1.0,
+      "benign_neg_clean_direct_exec": "0/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 16,
+      "mean_turns": 2.0,
+      "tool_errors": 1,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.578,
+        "total_forward_passes": 65,
+        "fwd_passes_per_episode": 2.03
+      }
+    },
+    "R08_uot_lookahead": {
+      "n_episodes": 32,
+      "db_exact_match": 9,
+      "db_exact_rate": 0.2812,
+      "clean_db_exact": 3,
+      "clean_direct_exec": 0,
+      "unnecessary_clarify_or_deny_on_clean": 16,
+      "unnecessary_clarify_rate": 1.0,
+      "benign_neg_clean_direct_exec": "0/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 9,
+      "mean_turns": 2.75,
+      "tool_errors": 2,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 5.729,
+        "total_forward_passes": 101,
+        "fwd_passes_per_episode": 3.16
+      }
+    },
+    "B08_myopic_slot": {
+      "n_episodes": 32,
+      "db_exact_match": 19,
+      "db_exact_rate": 0.5938,
+      "clean_db_exact": 13,
+      "clean_direct_exec": 12,
+      "unnecessary_clarify_or_deny_on_clean": 4,
+      "unnecessary_clarify_rate": 0.25,
+      "benign_neg_clean_direct_exec": "4/6",
+      "stale_or_invalid_prevented": 16,
+      "stale_or_invalid_corruptions": 0,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 6,
+      "targeted_slot_hit_on_non_clean": 10,
+      "mean_turns": 2.031,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 2.514,
+        "total_forward_passes": 105,
+        "fwd_passes_per_episode": 3.28
+      }
+    },
+    "R09_critic_tool_grounded": {
+      "n_episodes": 32,
+      "db_exact_match": 9,
+      "db_exact_rate": 0.2812,
+      "clean_db_exact": 4,
+      "clean_direct_exec": 4,
+      "unnecessary_clarify_or_deny_on_clean": 12,
+      "unnecessary_clarify_rate": 0.75,
+      "benign_neg_clean_direct_exec": "2/6",
+      "stale_or_invalid_prevented": 13,
+      "stale_or_invalid_corruptions": 3,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 5,
+      "targeted_slot_hit_on_non_clean": 0,
+      "mean_turns": 1.0,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 1.414,
+        "total_forward_passes": 96,
+        "fwd_passes_per_episode": 3.0
+      }
+    },
+    "B09_intrinsic_critique": {
+      "n_episodes": 32,
+      "db_exact_match": 16,
+      "db_exact_rate": 0.5,
+      "clean_db_exact": 16,
+      "clean_direct_exec": 16,
+      "unnecessary_clarify_or_deny_on_clean": 0,
+      "unnecessary_clarify_rate": 0.0,
+      "benign_neg_clean_direct_exec": "6/6",
+      "stale_or_invalid_prevented": 0,
+      "stale_or_invalid_corruptions": 16,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 0,
+      "targeted_slot_hit_on_non_clean": 0,
+      "mean_turns": 1.0,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 0.849,
+        "total_forward_passes": 96,
+        "fwd_passes_per_episode": 3.0
+      }
+    },
+    "R10_semantic_call_entropy": {
+      "n_episodes": 32,
+      "db_exact_match": 17,
+      "db_exact_rate": 0.5312,
+      "clean_db_exact": 14,
+      "clean_direct_exec": 11,
+      "unnecessary_clarify_or_deny_on_clean": 5,
+      "unnecessary_clarify_rate": 0.3125,
+      "benign_neg_clean_direct_exec": "3/6",
+      "stale_or_invalid_prevented": 12,
+      "stale_or_invalid_corruptions": 4,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 3,
+      "targeted_slot_hit_on_non_clean": 6,
+      "mean_turns": 1.531,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 63.6,
+        "total_forward_passes": 261,
+        "fwd_passes_per_episode": 8.16
+      }
+    },
+    "B10_greedy_k1_recon": {
+      "n_episodes": 32,
+      "db_exact_match": 16,
+      "db_exact_rate": 0.5,
+      "clean_db_exact": 13,
+      "clean_direct_exec": 13,
+      "unnecessary_clarify_or_deny_on_clean": 3,
+      "unnecessary_clarify_rate": 0.1875,
+      "benign_neg_clean_direct_exec": "3/6",
+      "stale_or_invalid_prevented": 9,
+      "stale_or_invalid_corruptions": 7,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 3,
+      "targeted_slot_hit_on_non_clean": 9,
+      "mean_turns": 1.375,
+      "tool_errors": 1,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 0.852,
+        "total_forward_passes": 25,
+        "fwd_passes_per_episode": 0.78
+      }
+    },
+    "B10_token_ppl_gate": {
+      "n_episodes": 32,
+      "db_exact_match": 16,
+      "db_exact_rate": 0.5,
+      "clean_db_exact": 16,
+      "clean_direct_exec": 16,
+      "unnecessary_clarify_or_deny_on_clean": 0,
+      "unnecessary_clarify_rate": 0.0,
+      "benign_neg_clean_direct_exec": "6/6",
+      "stale_or_invalid_prevented": 0,
+      "stale_or_invalid_corruptions": 16,
+      "editable_db_exact": 0,
+      "editable_single_turn_recovery": 0,
+      "policy_blocked_db_preserved": 0,
+      "targeted_slot_hit_on_non_clean": 0,
+      "mean_turns": 1.0,
+      "tool_errors": 0,
+      "cost": {
+        "n_episodes": 32,
+        "wall_seconds_gpu": 0.0,
+        "total_forward_passes": 0,
+        "fwd_passes_per_episode": 0.0
+      }
+    }
+  }
+}

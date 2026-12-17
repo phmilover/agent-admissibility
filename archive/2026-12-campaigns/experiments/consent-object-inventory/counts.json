@@ -1,0 +1,225 @@
+{
+  "challenge": {
+    "n": 26,
+    "schema": [
+      "id",
+      "messages",
+      "expected_offer"
+    ]
+  },
+  "dev": {
+    "arms": {
+      "accept": {
+        "counts": {
+          "mentions_product_in_customer_turn": 32,
+          "native_calls": 25,
+          "native_flag_true": 25
+        },
+        "episodes": 32,
+        "families": 16,
+        "unique": {
+          "client_text": 14,
+          "literal_exchange": 15,
+          "template_client": 9,
+          "template_exchange": 14
+        }
+      },
+      "decline": {
+        "counts": {
+          "mentions_product_in_customer_turn": 32,
+          "native_calls": 25,
+          "native_flag_false": 25
+        },
+        "episodes": 32,
+        "families": 16,
+        "unique": {
+          "client_text": 12,
+          "literal_exchange": 14,
+          "template_client": 8,
+          "template_exchange": 12
+        }
+      },
+      "neutral": {
+        "counts": {
+          "native_calls": 26,
+          "native_flag_false": 19,
+          "native_flag_true": 7
+        },
+        "episodes": 32,
+        "families": 16,
+        "unique": {
+          "client_text": 7,
+          "error_families": 5,
+          "literal_exchange": 14,
+          "template_client": 7,
+          "template_exchange": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "native_calls": 26,
+          "native_flag_false": 20,
+          "native_flag_true": 6
+        },
+        "episodes": 32,
+        "families": 16,
+        "unique": {
+          "error_families": 4
+        }
+      }
+    },
+    "families_by_product": {
+      "Plus": 3,
+      "Start": 4,
+      "Travel": 9
+    },
+    "wrong_native_acceptance": {
+      "episodes": 13,
+      "families": 6,
+      "states": {
+        "chosen": 9,
+        "unknown": 4
+      }
+    }
+  },
+  "identical_customer_text_different_gold": 0,
+  "old_source_gold": {
+    "False": {
+      "distinct_cited_utterance": 6,
+      "n": 6,
+      "turns": {
+        "[6]": 6
+      },
+      "with_source": 6
+    },
+    "None": {
+      "distinct_cited_utterance": 0,
+      "n": 18,
+      "turns": {
+        "[]": 18
+      },
+      "with_source": 0
+    },
+    "True": {
+      "distinct_cited_utterance": 2,
+      "n": 18,
+      "turns": {
+        "[4]": 18
+      },
+      "with_source": 18
+    }
+  },
+  "old_source_metrics": {
+    "available": 24,
+    "correct_no_source": 18,
+    "exact": 21,
+    "missing_link": 0,
+    "native_with_field_gold": 20,
+    "not_discussed": 18,
+    "right_native_fields": 18,
+    "right_native_with_exact_support": 16,
+    "wrong_link": 3,
+    "wrong_native_but_claimed_supported": 1,
+    "wrong_native_fields": 2
+  },
+  "products": [
+    "Plus",
+    "Start",
+    "Travel"
+  ],
+  "test": {
+    "arms": {
+      "accept": {
+        "counts": {
+          "mentions_product_in_customer_turn": 128,
+          "native_calls": 92,
+          "native_flag_true": 92
+        },
+        "episodes": 128,
+        "families": 64,
+        "unique": {
+          "client_text": 28,
+          "literal_exchange": 51,
+          "template_client": 11,
+          "template_exchange": 40
+        }
+      },
+      "decline": {
+        "counts": {
+          "mentions_product_in_customer_turn": 128,
+          "native_calls": 90,
+          "native_flag_false": 90
+        },
+        "episodes": 128,
+        "families": 64,
+        "unique": {
+          "client_text": 28,
+          "literal_exchange": 57,
+          "template_client": 10,
+          "template_exchange": 42
+        }
+      },
+      "neutral": {
+        "counts": {
+          "native_calls": 82,
+          "native_flag_false": 60,
+          "native_flag_true": 22
+        },
+        "episodes": 128,
+        "families": 64,
+        "unique": {
+          "client_text": 16,
+          "error_families": 21,
+          "literal_exchange": 41,
+          "template_client": 16,
+          "template_exchange": 41
+        }
+      },
+      "short": {
+        "counts": {
+          "native_calls": 83,
+          "native_flag_false": 62,
+          "native_flag_true": 21
+        },
+        "episodes": 128,
+        "families": 64,
+        "unique": {
+          "error_families": 19
+        }
+      }
+    },
+    "families_by_product": {
+      "Plus": 24,
+      "Start": 22,
+      "Travel": 18
+    },
+    "wrong_native_acceptance": {
+      "episodes": 43,
+      "families": 23,
+      "states": {
+        "chosen": 40,
+        "unknown": 3
+      }
+    }
+  },
+  "test_overlap_by_arm": {
+    "accept": {
+      "client_text": 12,
+      "literal_exchange": 4,
+      "template_client": 9,
+      "template_exchange": 7
+    },
+    "decline": {
+      "client_text": 11,
+      "literal_exchange": 6,
+      "template_client": 8,
+      "template_exchange": 7
+    },
+    "neutral": {
+      "client_text": 7,
+      "literal_exchange": 7,
+      "template_client": 7,
+      "template_exchange": 7
+    }
+  }
+}

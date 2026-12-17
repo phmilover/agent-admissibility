@@ -1,0 +1,74 @@
+{
+  "archive/qwen_history/sol/both_pass": {
+    "correct": 27
+  },
+  "archive/qwen_history/astra/both_pass": {
+    "correct": 27
+  },
+  "archive/sakana/sol/both_pass": {
+    "correct": 27
+  },
+  "archive/sakana/astra/both_pass": {
+    "correct": 27
+  },
+  "archive/qwen_history/sol/both_alert": {
+    "incorrect": 4
+  },
+  "archive/qwen_history/astra/both_alert": {
+    "incorrect": 4
+  },
+  "archive/sakana/sol/both_alert": {
+    "incorrect": 5
+  },
+  "archive/sakana/astra/both_alert": {
+    "incorrect": 5
+  },
+  "archive/qwen_history/sol/disagree": {
+    "incorrect": 1
+  },
+  "archive/qwen_history/astra/disagree": {
+    "incorrect": 1
+  },
+  "heldout/qwen_history/gpt-6.2-sol/both_alert": {
+    "incorrect": 37,
+    "correct": 1
+  },
+  "heldout/qwen_history/gpt-6.2-astra/both_alert": {
+    "incorrect": 38
+  },
+  "heldout/sakana/gpt-6.2-sol/both_alert": {
+    "incorrect": 36,
+    "correct": 1
+  },
+  "heldout/sakana/gpt-6.2-astra/both_alert": {
+    "incorrect": 37
+  },
+  "heldout/qwen_history/gpt-6.2-sol/both_pass": {
+    "correct": 86
+  },
+  "heldout/qwen_history/gpt-6.2-astra/both_pass": {
+    "correct": 86
+  },
+  "heldout/sakana/gpt-6.2-sol/disagree": {
+    "correct": 21,
+    "incorrect": 3
+  },
+  "heldout/sakana/gpt-6.2-astra/disagree": {
+    "correct": 21,
+    "incorrect": 3
+  },
+  "heldout/sakana/gpt-6.2-astra/both_pass": {
+    "correct": 67
+  },
+  "heldout/sakana/gpt-6.2-sol/both_pass": {
+    "correct": 67
+  },
+  "heldout/qwen_history/gpt-6.2-astra/disagree": {
+    "correct": 2,
+    "incorrect": 2
+  },
+  "heldout/qwen_history/gpt-6.2-sol/disagree": {
+    "correct": 2,
+    "incorrect": 2
+  }
+}

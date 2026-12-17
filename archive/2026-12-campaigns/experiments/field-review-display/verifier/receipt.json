@@ -1,0 +1,18 @@
+{
+  "card-gpt-6.2-sol.jsonl": {
+    "n": 64,
+    "sha256": "db6b3f6bf4ef3782e9b2631ec20a0cb07967db65f959fcbfb458bb63dab8ad8e"
+  },
+  "card-gpt-6.2-astra.jsonl": {
+    "n": 64,
+    "sha256": "4a63c27b56b1075b5f8db1f116e47322e0d2c5285f03f455ab83c400455c09f2"
+  },
+  "payment-gpt-6.2-sol.jsonl": {
+    "n": 81,
+    "sha256": "0d169c1a93cd6accdd7e637ed80506fc08745965502205f1c8a659dda925f986"
+  },
+  "payment-gpt-6.2-astra.jsonl": {
+    "n": 81,
+    "sha256": "7377dd7a2b42483676cdfbc804b3088be66b97ceda816ff0129f4ad83bff3d70"
+  }
+}

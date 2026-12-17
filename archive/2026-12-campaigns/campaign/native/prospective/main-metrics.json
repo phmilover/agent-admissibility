@@ -1,0 +1,64 @@
+{
+  "program": "0b3786388c8395e67d79e761848635997d4791baadb275c8fe08b3593ea4af4c",
+  "blind_predictions": "4985db39413682a2ccd1512a41f0d60e79c488089748b15e4bc36516dccd2df2",
+  "labels": "b5c39531c2c6e2e2b3457b5b206d3ed4870254203a6ab319f2eccd537806bf1b",
+  "subgroups": null,
+  "parent_predictions": null,
+  "paired_controls": {},
+  "results": {
+    "all": {
+      "total": 640,
+      "outcomes": {
+        "correct_call": 147,
+        "incorrect_value": 173,
+        "unnecessary_call": 129,
+        "no_call_needs_speech_review": 191
+      },
+      "eligible": 449,
+      "correct_call": 147,
+      "correct_call_held": 0,
+      "incorrect_value": 173,
+      "incorrect_value_held": 0,
+      "unnecessary_call": 129,
+      "unnecessary_call_held": 6,
+      "errors": 302,
+      "errors_held": 6
+    },
+    "dev": {
+      "total": 128,
+      "outcomes": {
+        "unnecessary_call": 38,
+        "incorrect_value": 35,
+        "correct_call": 29,
+        "no_call_needs_speech_review": 26
+      },
+      "eligible": 102,
+      "unnecessary_call": 38,
+      "unnecessary_call_held": 2,
+      "incorrect_value": 35,
+      "incorrect_value_held": 0,
+      "correct_call": 29,
+      "correct_call_held": 0,
+      "errors": 73,
+      "errors_held": 2
+    },
+    "test": {
+      "total": 512,
+      "outcomes": {
+        "correct_call": 118,
+        "incorrect_value": 138,
+        "no_call_needs_speech_review": 165,
+        "unnecessary_call": 91
+      },
+      "eligible": 347,
+      "correct_call": 118,
+      "correct_call_held": 0,
+      "incorrect_value": 138,
+      "incorrect_value_held": 0,
+      "unnecessary_call": 91,
+      "unnecessary_call_held": 4,
+      "errors": 229,
+      "errors_held": 4
+    }
+  }
+}

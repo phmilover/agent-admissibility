@@ -1,0 +1,7 @@
+{
+  "sha256": {
+    "dev": "64deb823c8db18ef84411ad657903e4ce4a55b46c72f1b7d0bfe3805e02c5292",
+    "test": "5dc14356445c4a69524ab058c9ddd0aa9ac1b386e613fd1585493dac102319c2"
+  },
+  "workers_see": "Only 40 anonymized examples from dev.json; neither test nor lookup is mounted."
+}

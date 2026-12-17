@@ -1,0 +1,8 @@
+{"archive": "GPT5", "calls": 0, "scopes": [], "sim": "a431a997369abaf8394a", "successes": 0, "transferred": false}
+{"archive": "GPT5", "calls": 0, "scopes": [], "sim": "9ba61ed3bb93c49557ba", "successes": 0, "transferred": false}
+{"archive": "GPT5", "calls": 0, "scopes": [], "sim": "71b0eb87a060728430a6", "successes": 0, "transferred": false}
+{"archive": "GPT5", "calls": 0, "scopes": [], "sim": "412288cc0b3452277ae4", "successes": 0, "transferred": false}
+{"archive": "Claude", "calls": 1, "scopes": ["subset"], "sim": "7a16528baff52a676bba", "successes": 1, "transferred": false}
+{"archive": "Claude", "calls": 1, "scopes": ["subset"], "sim": "07b7f22b93841a27530f", "successes": 1, "transferred": false}
+{"archive": "Claude", "calls": 1, "scopes": ["subset"], "sim": "d1b1b00d7ea565dbe398", "successes": 1, "transferred": false}
+{"archive": "Claude", "calls": 0, "scopes": [], "sim": "4af740d7ccaa9dea936d", "successes": 0, "transferred": false}

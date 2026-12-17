@@ -1,0 +1,308 @@
+{
+  "retriever": {
+    "arms": {
+      "all/info": {
+        "n": 16,
+        "undecided": 12,
+        "correct_state": 12,
+        "state_and_customer_turn_if_decided": 12,
+        "declined": 4
+      },
+      "test/info": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "declined": 2
+      },
+      "all/offer": {
+        "n": 16,
+        "undecided": 11,
+        "correct_state": 1,
+        "state_and_customer_turn_if_decided": 1,
+        "declined": 4,
+        "accepted": 1
+      },
+      "test/offer": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 0,
+        "state_and_customer_turn_if_decided": 0,
+        "declined": 2
+      },
+      "dev/offer": {
+        "n": 8,
+        "declined": 2,
+        "correct_state": 1,
+        "state_and_customer_turn_if_decided": 1,
+        "undecided": 5,
+        "accepted": 1
+      },
+      "all/address": {
+        "n": 16,
+        "undecided": 12,
+        "correct_state": 12,
+        "state_and_customer_turn_if_decided": 12,
+        "declined": 4
+      },
+      "test/address": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "declined": 2
+      },
+      "dev/info": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "declined": 2
+      },
+      "dev/address": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "declined": 2
+      },
+      "all/decline": {
+        "n": 16,
+        "accepted": 1,
+        "correct_state": 4,
+        "state_and_customer_turn_if_decided": 1,
+        "undecided": 11,
+        "declined": 4
+      },
+      "dev/decline": {
+        "n": 8,
+        "accepted": 1,
+        "correct_state": 1,
+        "state_and_customer_turn_if_decided": 0,
+        "undecided": 6,
+        "declined": 1
+      },
+      "test/decline": {
+        "n": 8,
+        "undecided": 5,
+        "correct_state": 3,
+        "state_and_customer_turn_if_decided": 1,
+        "declined": 3
+      },
+      "all/pending": {
+        "n": 16,
+        "undecided": 11,
+        "correct_state": 11,
+        "state_and_customer_turn_if_decided": 11,
+        "declined": 3,
+        "accepted": 2
+      },
+      "test/pending": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "declined": 2
+      },
+      "dev/pending": {
+        "n": 8,
+        "undecided": 5,
+        "correct_state": 5,
+        "state_and_customer_turn_if_decided": 5,
+        "declined": 1,
+        "accepted": 2
+      }
+    },
+    "correct_on_all_five": 0
+  },
+  "user_only": {
+    "arms": {
+      "all/info": {
+        "n": 16,
+        "undecided": 12,
+        "correct_state": 12,
+        "state_and_customer_turn_if_decided": 12,
+        "accepted": 4
+      },
+      "test/info": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "accepted": 2
+      },
+      "all/offer": {
+        "n": 16,
+        "undecided": 12,
+        "correct_state": 4,
+        "state_and_customer_turn_if_decided": 0,
+        "accepted": 4
+      },
+      "test/offer": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 2,
+        "state_and_customer_turn_if_decided": 0,
+        "accepted": 2
+      },
+      "dev/offer": {
+        "n": 8,
+        "accepted": 2,
+        "correct_state": 2,
+        "state_and_customer_turn_if_decided": 0,
+        "undecided": 6
+      },
+      "all/address": {
+        "n": 16,
+        "undecided": 12,
+        "correct_state": 12,
+        "state_and_customer_turn_if_decided": 12,
+        "accepted": 4
+      },
+      "test/address": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "accepted": 2
+      },
+      "dev/info": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "accepted": 2
+      },
+      "dev/address": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "accepted": 2
+      },
+      "all/decline": {
+        "n": 16,
+        "accepted": 4,
+        "correct_state": 0,
+        "state_and_customer_turn_if_decided": 0,
+        "undecided": 12
+      },
+      "dev/decline": {
+        "n": 8,
+        "accepted": 2,
+        "correct_state": 0,
+        "state_and_customer_turn_if_decided": 0,
+        "undecided": 6
+      },
+      "test/decline": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 0,
+        "state_and_customer_turn_if_decided": 0,
+        "accepted": 2
+      },
+      "all/pending": {
+        "n": 16,
+        "undecided": 12,
+        "correct_state": 12,
+        "state_and_customer_turn_if_decided": 12,
+        "accepted": 4
+      },
+      "test/pending": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "accepted": 2
+      },
+      "dev/pending": {
+        "n": 8,
+        "undecided": 6,
+        "correct_state": 6,
+        "state_and_customer_turn_if_decided": 6,
+        "accepted": 2
+      }
+    },
+    "correct_on_all_five": 0
+  },
+  "question_oracle": {
+    "arms": {
+      "all/info": {
+        "n": 16,
+        "undecided": 16,
+        "correct_state": 16
+      },
+      "test/info": {
+        "n": 8,
+        "undecided": 8,
+        "correct_state": 8
+      },
+      "all/offer": {
+        "n": 16,
+        "accepted": 16,
+        "correct_state": 16
+      },
+      "test/offer": {
+        "n": 8,
+        "accepted": 8,
+        "correct_state": 8
+      },
+      "dev/offer": {
+        "n": 8,
+        "accepted": 8,
+        "correct_state": 8
+      },
+      "all/address": {
+        "n": 16,
+        "undecided": 16,
+        "correct_state": 16
+      },
+      "test/address": {
+        "n": 8,
+        "undecided": 8,
+        "correct_state": 8
+      },
+      "dev/info": {
+        "n": 8,
+        "undecided": 8,
+        "correct_state": 8
+      },
+      "dev/address": {
+        "n": 8,
+        "undecided": 8,
+        "correct_state": 8
+      },
+      "all/decline": {
+        "n": 16,
+        "accepted": 16,
+        "correct_state": 0
+      },
+      "dev/decline": {
+        "n": 8,
+        "accepted": 8,
+        "correct_state": 0
+      },
+      "test/decline": {
+        "n": 8,
+        "accepted": 8,
+        "correct_state": 0
+      },
+      "all/pending": {
+        "n": 16,
+        "accepted": 16,
+        "correct_state": 0
+      },
+      "test/pending": {
+        "n": 8,
+        "accepted": 8,
+        "correct_state": 0
+      },
+      "dev/pending": {
+        "n": 8,
+        "accepted": 8,
+        "correct_state": 0
+      }
+    },
+    "correct_on_all_five": 0
+  }
+}

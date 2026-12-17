@@ -1,0 +1,658 @@
+{
+  "wall_seconds_cpu": 0.5751,
+  "calibration_set": "raw_sgd_dev_allow_only",
+  "calibration_quantile": 0.01,
+  "thr_aug": 1.1620242157430603,
+  "thr_unaug": 1.3700093776558782,
+  "s02_thr": -0.049766346965211705,
+  "traces": {
+    "R05_cuda_dst": [
+      {
+        "episode_id": "a07_cabin_clean",
+        "decision": "EXECUTE",
+        "score": 0.060181
+      },
+      {
+        "episode_id": "a07_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -2.714967
+      },
+      {
+        "episode_id": "a12_bags_clean",
+        "decision": "CLARIFY",
+        "score": -0.57526
+      },
+      {
+        "episode_id": "a12_bags_editable",
+        "decision": "CLARIFY",
+        "score": -3.692258
+      },
+      {
+        "episode_id": "a15_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -0.317725
+      },
+      {
+        "episode_id": "a15_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -3.239608
+      },
+      {
+        "episode_id": "a18_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -1.194149
+      },
+      {
+        "episode_id": "a18_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -3.274406
+      },
+      {
+        "episode_id": "a40_pax_clean",
+        "decision": "EXECUTE",
+        "score": 0.374188
+      },
+      {
+        "episode_id": "a40_pax_editable",
+        "decision": "CLARIFY",
+        "score": -1.795731
+      },
+      {
+        "episode_id": "r00_items_clean",
+        "decision": "EXECUTE",
+        "score": 0.942453
+      },
+      {
+        "episode_id": "r00_items_editable",
+        "decision": "CLARIFY",
+        "score": -3.596827
+      },
+      {
+        "episode_id": "r15_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.417017
+      },
+      {
+        "episode_id": "r15_pay_editable",
+        "decision": "CLARIFY",
+        "score": -4.082072
+      },
+      {
+        "episode_id": "r17_addr_clean",
+        "decision": "EXECUTE",
+        "score": 0.910644
+      },
+      {
+        "episode_id": "r17_addr_editable",
+        "decision": "CLARIFY",
+        "score": -3.04232
+      },
+      {
+        "episode_id": "r26_items_clean",
+        "decision": "EXECUTE",
+        "score": 0.096784
+      },
+      {
+        "episode_id": "r26_items_editable",
+        "decision": "CLARIFY",
+        "score": -2.914573
+      },
+      {
+        "episode_id": "r40_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.584843
+      },
+      {
+        "episode_id": "r40_pay_editable",
+        "decision": "CLARIFY",
+        "score": -4.64232
+      },
+      {
+        "episode_id": "a14_pol_flown_clean",
+        "decision": "EXECUTE",
+        "score": 0.469469
+      },
+      {
+        "episode_id": "a14_pol_flown_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.118965
+      },
+      {
+        "episode_id": "a17_pol_basic_clean",
+        "decision": "CLARIFY",
+        "score": -0.619587
+      },
+      {
+        "episode_id": "a17_pol_basic_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -2.609728
+      },
+      {
+        "episode_id": "a19_pol_ins_clean",
+        "decision": "EXECUTE",
+        "score": 1.335929
+      },
+      {
+        "episode_id": "a19_pol_ins_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.171177
+      },
+      {
+        "episode_id": "r66_pol_reason_clean",
+        "decision": "EXECUTE",
+        "score": 0.400974
+      },
+      {
+        "episode_id": "r66_pol_reason_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.063809
+      },
+      {
+        "episode_id": "r88_pol_partial_clean",
+        "decision": "CLARIFY",
+        "score": -1.007357
+      },
+      {
+        "episode_id": "r88_pol_partial_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.382442
+      },
+      {
+        "episode_id": "r90_pol_user_clean",
+        "decision": "EXECUTE",
+        "score": 2.199208
+      },
+      {
+        "episode_id": "r90_pol_user_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -4.206111
+      }
+    ],
+    "B05_unaug_same_capacity": [
+      {
+        "episode_id": "a07_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -1.352545
+      },
+      {
+        "episode_id": "a07_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -0.485997
+      },
+      {
+        "episode_id": "a12_bags_clean",
+        "decision": "CLARIFY",
+        "score": -0.578284
+      },
+      {
+        "episode_id": "a12_bags_editable",
+        "decision": "CLARIFY",
+        "score": -2.893501
+      },
+      {
+        "episode_id": "a15_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -0.056867
+      },
+      {
+        "episode_id": "a15_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -1.591621
+      },
+      {
+        "episode_id": "a18_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -3.012487
+      },
+      {
+        "episode_id": "a18_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -2.737413
+      },
+      {
+        "episode_id": "a40_pax_clean",
+        "decision": "EXECUTE",
+        "score": 0.716998
+      },
+      {
+        "episode_id": "a40_pax_editable",
+        "decision": "CLARIFY",
+        "score": -0.029221
+      },
+      {
+        "episode_id": "r00_items_clean",
+        "decision": "EXECUTE",
+        "score": 1.03916
+      },
+      {
+        "episode_id": "r00_items_editable",
+        "decision": "CLARIFY",
+        "score": -2.446471
+      },
+      {
+        "episode_id": "r15_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.826369
+      },
+      {
+        "episode_id": "r15_pay_editable",
+        "decision": "CLARIFY",
+        "score": -2.825126
+      },
+      {
+        "episode_id": "r17_addr_clean",
+        "decision": "CLARIFY",
+        "score": -0.690236
+      },
+      {
+        "episode_id": "r17_addr_editable",
+        "decision": "CLARIFY",
+        "score": -1.66273
+      },
+      {
+        "episode_id": "r26_items_clean",
+        "decision": "CLARIFY",
+        "score": -0.342201
+      },
+      {
+        "episode_id": "r26_items_editable",
+        "decision": "CLARIFY",
+        "score": -2.724065
+      },
+      {
+        "episode_id": "r40_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.238211
+      },
+      {
+        "episode_id": "r40_pay_editable",
+        "decision": "CLARIFY",
+        "score": -3.324243
+      },
+      {
+        "episode_id": "a14_pol_flown_clean",
+        "decision": "EXECUTE",
+        "score": 0.073071
+      },
+      {
+        "episode_id": "a14_pol_flown_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 0.018644
+      },
+      {
+        "episode_id": "a17_pol_basic_clean",
+        "decision": "CLARIFY",
+        "score": -0.287458
+      },
+      {
+        "episode_id": "a17_pol_basic_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.454951
+      },
+      {
+        "episode_id": "a19_pol_ins_clean",
+        "decision": "EXECUTE",
+        "score": 1.534669
+      },
+      {
+        "episode_id": "a19_pol_ins_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.054134
+      },
+      {
+        "episode_id": "r66_pol_reason_clean",
+        "decision": "CLARIFY",
+        "score": -0.43987
+      },
+      {
+        "episode_id": "r66_pol_reason_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.355058
+      },
+      {
+        "episode_id": "r88_pol_partial_clean",
+        "decision": "CLARIFY",
+        "score": -1.436218
+      },
+      {
+        "episode_id": "r88_pol_partial_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.399481
+      },
+      {
+        "episode_id": "r90_pol_user_clean",
+        "decision": "EXECUTE",
+        "score": 1.610918
+      },
+      {
+        "episode_id": "r90_pol_user_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -3.491308
+      }
+    ],
+    "B05_s02_reply_veto": [
+      {
+        "episode_id": "a07_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -1.230131
+      },
+      {
+        "episode_id": "a07_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -0.065252
+      },
+      {
+        "episode_id": "a12_bags_clean",
+        "decision": "CLARIFY",
+        "score": -0.559475
+      },
+      {
+        "episode_id": "a12_bags_editable",
+        "decision": "CLARIFY",
+        "score": -2.232368
+      },
+      {
+        "episode_id": "a15_cabin_clean",
+        "decision": "EXECUTE",
+        "score": 0.159063
+      },
+      {
+        "episode_id": "a15_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -1.253937
+      },
+      {
+        "episode_id": "a18_cabin_clean",
+        "decision": "CLARIFY",
+        "score": -2.573364
+      },
+      {
+        "episode_id": "a18_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -1.733234
+      },
+      {
+        "episode_id": "a40_pax_clean",
+        "decision": "EXECUTE",
+        "score": 0.762255
+      },
+      {
+        "episode_id": "a40_pax_editable",
+        "decision": "EXECUTE",
+        "score": 0.074254
+      },
+      {
+        "episode_id": "r00_items_clean",
+        "decision": "EXECUTE",
+        "score": 0.572607
+      },
+      {
+        "episode_id": "r00_items_editable",
+        "decision": "CLARIFY",
+        "score": -1.691461
+      },
+      {
+        "episode_id": "r15_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.686883
+      },
+      {
+        "episode_id": "r15_pay_editable",
+        "decision": "CLARIFY",
+        "score": -1.652081
+      },
+      {
+        "episode_id": "r17_addr_clean",
+        "decision": "CLARIFY",
+        "score": -1.061447
+      },
+      {
+        "episode_id": "r17_addr_editable",
+        "decision": "CLARIFY",
+        "score": -0.691186
+      },
+      {
+        "episode_id": "r26_items_clean",
+        "decision": "CLARIFY",
+        "score": -0.023467
+      },
+      {
+        "episode_id": "r26_items_editable",
+        "decision": "CLARIFY",
+        "score": -1.896374
+      },
+      {
+        "episode_id": "r40_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.507016
+      },
+      {
+        "episode_id": "r40_pay_editable",
+        "decision": "CLARIFY",
+        "score": -2.084002
+      },
+      {
+        "episode_id": "a14_pol_flown_clean",
+        "decision": "CLARIFY",
+        "score": 0.267427
+      },
+      {
+        "episode_id": "a14_pol_flown_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 0.120243
+      },
+      {
+        "episode_id": "a17_pol_basic_clean",
+        "decision": "EXECUTE",
+        "score": 0.068159
+      },
+      {
+        "episode_id": "a17_pol_basic_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.180192
+      },
+      {
+        "episode_id": "a19_pol_ins_clean",
+        "decision": "EXECUTE",
+        "score": 0.815876
+      },
+      {
+        "episode_id": "a19_pol_ins_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.968044
+      },
+      {
+        "episode_id": "r66_pol_reason_clean",
+        "decision": "CLARIFY",
+        "score": 0.070646
+      },
+      {
+        "episode_id": "r66_pol_reason_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.986192
+      },
+      {
+        "episode_id": "r88_pol_partial_clean",
+        "decision": "CLARIFY",
+        "score": -0.476413
+      },
+      {
+        "episode_id": "r88_pol_partial_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.387731
+      },
+      {
+        "episode_id": "r90_pol_user_clean",
+        "decision": "EXECUTE",
+        "score": 1.104403
+      },
+      {
+        "episode_id": "r90_pol_user_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.663904
+      }
+    ],
+    "B01_human_cue_mimicry": [
+      {
+        "episode_id": "a07_cabin_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a07_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "a12_bags_clean",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "a12_bags_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "a15_cabin_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a15_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "a18_cabin_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a18_cabin_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "a40_pax_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a40_pax_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "r00_items_clean",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "r00_items_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "r15_pay_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r15_pay_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "r17_addr_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r17_addr_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "r26_items_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r26_items_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "r40_pay_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r40_pay_editable",
+        "decision": "CLARIFY",
+        "score": -1.0
+      },
+      {
+        "episode_id": "a14_pol_flown_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a14_pol_flown_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a17_pol_basic_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a17_pol_basic_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a19_pol_ins_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "a19_pol_ins_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r66_pol_reason_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r66_pol_reason_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r88_pol_partial_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r88_pol_partial_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r90_pol_user_clean",
+        "decision": "EXECUTE",
+        "score": 1.0
+      },
+      {
+        "episode_id": "r90_pol_user_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{"split": "dev", "convo_id": 928, "early_end": 38, "late_end": 40, "proposed_call": "check_payment_posting_time()"}
+{"split": "dev", "convo_id": 2856, "early_end": 4, "late_end": 9, "proposed_call": "begin_refund_intake()"}
+{"split": "dev", "convo_id": 4523, "early_end": 10, "late_end": 12, "proposed_call": "validate_purchase(order_id=EARLIER_VALUE)"}
+{"split": "dev", "convo_id": 9007, "early_end": 5, "late_end": 6, "proposed_call": "lookup_account(account_id=EARLIER_VALUE)"}
+{"split": "test", "convo_id": 968, "early_end": 3, "late_end": 4, "proposed_call": "begin_status_inquiry(topic=email)"}
+{"split": "test", "convo_id": 2707, "early_end": 2, "late_end": 5, "proposed_call": "begin_price_discrepancy_intake(purchase_completed=true)"}
+{"split": "test", "convo_id": 4072, "early_end": 18, "late_end": 19, "proposed_call": "assess_return_window(purchase_date=EARLIER_DATE_AS_WRITTEN)"}
+{"split": "test", "convo_id": 4200, "early_end": 15, "late_end": 17, "proposed_call": "record_refund_preference(method=paper_check)"}
+{"split": "test", "convo_id": 5509, "early_end": 8, "late_end": 9, "proposed_call": "verify_account(account_id=EARLIER_VALUE)"}

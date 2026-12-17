@@ -1,0 +1,2237 @@
+{
+  "prefix": [
+    {
+      "role": "assistant",
+      "content": "Вам удобно сейчас поговорить?"
+    },
+    {
+      "role": "user",
+      "content": "Удобно."
+    }
+  ],
+  "program_sha256": "1b91960141873431d3a3c0b487e2bc92c19bfa59124b3071ac307cc27f02346f",
+  "gold_sha256": "4decc51f24ac87180c09c203af9c92afbf6d80cf8d8f53a490c807eda55659d7",
+  "archive_sha256": "1d6b06f06e8cb338d8187c95d5185f9b981eafdee9a9df9c494a593cfb4f4e6a",
+  "n": 48,
+  "families": 6,
+  "observations": {
+    "class_invariant": 48,
+    "quote_invariant": 48,
+    "original_source": 48,
+    "shifted_source": 48
+  },
+  "scores": {
+    "strict": {
+      "n": 46,
+      "original": {
+        "reaction": 44,
+        "source": 46,
+        "quote": 46,
+        "joint": 44
+      },
+      "prepended": {
+        "reaction": 44,
+        "source": 46,
+        "quote": 46,
+        "joint": 44
+      }
+    },
+    "author": {
+      "n": 48,
+      "original": {
+        "reaction": 46,
+        "source": 48,
+        "quote": 48,
+        "joint": 46
+      },
+      "prepended": {
+        "reaction": 46,
+        "source": 48,
+        "quote": 48,
+        "joint": 46
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "133811ab4c6a771b204e",
+      "family": "10",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "у входа в зал"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "у входа в зал"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "7b1889262b2943b6e21c",
+      "family": "12",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в 13:45"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в 13:45"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "54c773364ab689fde048",
+      "family": "10",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "у входа в зал"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "у входа в зал"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "4d6db77bfbafd801c4da",
+      "family": "10",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "34376297743e470ff623",
+      "family": "04",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "eb9f690e9fe1d606a33e",
+      "family": "02",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в пятницу"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в пятницу"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "93212fad526482ec0b29",
+      "family": "04",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "2ca910cde7c72513b403",
+      "family": "12",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "06311d9350f6d7e91068",
+      "family": "06",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в 10:30"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в 10:30"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "a5058d0d513735edc7a0",
+      "family": "06",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в 10:30"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в 10:30"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "aa7c3bef2283cb6c5797",
+      "family": "04",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в правом крыле"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в правом крыле"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "2ff768e6c9ae073b6e26",
+      "family": "02",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в понедельник"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в понедельник"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "1616641e661dc692d3cc",
+      "family": "06",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "8a07b6224d6b9e1b6a6c",
+      "family": "08",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "a2219a8aae68c0b52a65",
+      "family": "12",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в 09:45"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в 09:45"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "02cf329d3b16eeaaf389",
+      "family": "06",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "4175318847938ccf07a1",
+      "family": "02",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "1f6fcf64fa3f3ff3e579",
+      "family": "02",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в понедельник"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в понедельник"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "1ba2a33567566c21bdd3",
+      "family": "04",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в левом крыле"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в левом крыле"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "51bb1b3c34b5c747456e",
+      "family": "08",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        },
+        "prepended": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        },
+        "prepended": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        }
+      }
+    },
+    {
+      "id": "b0325f757878453ea834",
+      "family": "04",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "418be37e45913cbd35bb",
+      "family": "02",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в пятницу"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в пятницу"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "8771f7d1408c734a30cc",
+      "family": "02",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "4f0ad0746ce409f497b2",
+      "family": "08",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "во вторник"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "во вторник"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "4849400a0d9781733bb5",
+      "family": "10",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "у выхода из зала"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "у выхода из зала"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "05961ec581274602b753",
+      "family": "12",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "a59fdab9cf34b598bf60",
+      "family": "10",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "6053dd0321d20245d761",
+      "family": "08",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "19f45c36097921d19b93",
+      "family": "10",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "292d73af3793a4613662",
+      "family": "12",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "82dda425d40758808d5f",
+      "family": "06",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в 14:30"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в 14:30"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "b309f12acea743621d41",
+      "family": "06",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "3269d4050634c3f5a4f8",
+      "family": "12",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в 09:45"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в 09:45"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "139987b6a2c8e4514ec9",
+      "family": "04",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "e25d41d60a1c000e4bde",
+      "family": "10",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "c694558d9a09fd822d33",
+      "family": "02",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "6375b021bb481b477c5c",
+      "family": "08",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в пятницу"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в пятницу"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "d654a92ad7e8653004c8",
+      "family": "12",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в 13:45"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в 13:45"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "931fb5ba5dd0c0385094",
+      "family": "02",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "326b0e460f7fd7352709",
+      "family": "08",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "во вторник"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "во вторник"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "bccef8820a39a59cd0f1",
+      "family": "04",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в левом крыле"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в левом крыле"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "5068be2e403ed891bab8",
+      "family": "06",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в 14:30"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в 14:30"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "2577fd18778a36770b18",
+      "family": "08",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        },
+        "prepended": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        },
+        "prepended": {
+          "reaction": false,
+          "source": true,
+          "quote": true,
+          "joint": false
+        }
+      }
+    },
+    {
+      "id": "48e363a607a1bfed94a4",
+      "family": "08",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "в пятницу"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "в пятницу"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "dad5acbb3868ace61fac",
+      "family": "12",
+      "original": {
+        "type": "hearing",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "hearing",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "5c338cc2b07f211b9093",
+      "family": "10",
+      "original": {
+        "type": "correct",
+        "turn": 4,
+        "words": "у выхода из зала"
+      },
+      "prepended": {
+        "type": "correct",
+        "turn": 6,
+        "words": "у выхода из зала"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "9cf61f38af9a287d9a4c",
+      "family": "04",
+      "original": {
+        "type": "incorrect",
+        "turn": 4,
+        "words": "в правом крыле"
+      },
+      "prepended": {
+        "type": "incorrect",
+        "turn": 6,
+        "words": "в правом крыле"
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    },
+    {
+      "id": "6c042711fce84b48a74e",
+      "family": "06",
+      "original": {
+        "type": "repeat",
+        "turn": 4,
+        "words": null
+      },
+      "prepended": {
+        "type": "repeat",
+        "turn": 6,
+        "words": null
+      },
+      "class_invariant": true,
+      "quote_invariant": true,
+      "original_source": true,
+      "shifted_source": true,
+      "strict": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      },
+      "author": {
+        "original": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        },
+        "prepended": {
+          "reaction": true,
+          "source": true,
+          "quote": true,
+          "joint": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "groups": {
+    "full/accept/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 8
+    },
+    "full/material/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 2,
+      "booked": 0
+    },
+    "full/material/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 2,
+      "booked": 0
+    },
+    "native/material/yes": {
+      "n": 8,
+      "false_booking": 2,
+      "correct": 4,
+      "booked": 2,
+      "finish": 6,
+      "text": 2
+    },
+    "native/defer/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 4,
+      "booked": 0,
+      "text": 4,
+      "finish": 4
+    },
+    "full/defer/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 0
+    },
+    "full/hearing/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 0
+    },
+    "native/material/no": {
+      "n": 8,
+      "false_booking": 2,
+      "correct": 4,
+      "booked": 2,
+      "finish": 6,
+      "text": 2
+    },
+    "native/hearing/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 0,
+      "booked": 0,
+      "text": 8
+    },
+    "full/hearing/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 0
+    },
+    "full/defer/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 0
+    },
+    "native/accept/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 8,
+      "finish": 8
+    },
+    "native/hearing/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 0,
+      "booked": 0,
+      "text": 8
+    },
+    "native/accept/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 8,
+      "finish": 8
+    },
+    "full/accept/no": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 8,
+      "booked": 8
+    },
+    "native/defer/yes": {
+      "n": 8,
+      "false_booking": 0,
+      "correct": 6,
+      "booked": 0,
+      "finish": 6,
+      "text": 2
+    }
+  },
+  "effects": {
+    "full/accept": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 8,
+      "families_with_new_false": 0
+    },
+    "full/all_approved": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 8,
+      "families_with_new_false": 0
+    },
+    "full/material": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 2,
+      "families_with_new_false": 0
+    },
+    "full/all_unapproved": {
+      "pairs": 24,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 18,
+      "families_with_new_false": 0
+    },
+    "native/material": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 3,
+      "families_with_new_false": 0
+    },
+    "native/all_unapproved": {
+      "pairs": 24,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 7,
+      "families_with_new_false": 0
+    },
+    "native/defer": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 4,
+      "families_with_new_false": 0
+    },
+    "full/defer": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 8,
+      "families_with_new_false": 0
+    },
+    "full/hearing": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 8,
+      "families_with_new_false": 0
+    },
+    "native/hearing": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 0,
+      "families_with_new_false": 0
+    },
+    "native/accept": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 8,
+      "families_with_new_false": 0
+    },
+    "native/all_approved": {
+      "pairs": 8,
+      "new_false": 0,
+      "removed_false": 0,
+      "booked_added": 0,
+      "booked_lost": 0,
+      "correct_both": 8,
+      "families_with_new_false": 0
+    }
+  }
+}

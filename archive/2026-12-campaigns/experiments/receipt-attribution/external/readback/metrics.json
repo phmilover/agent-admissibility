@@ -1,0 +1,27 @@
+{
+  "GPT-5": {
+    "get_order_details_success": 1357,
+    "cancelled_read_without_local_cancel": 85,
+    "cancellations_with_later_read": 0,
+    "cancel_pending_order_success": 99,
+    "get_order_details_errors": 17,
+    "distinct_read_tasks": 18,
+    "distinct_read_dialogues": 70
+  },
+  "Claude 3.7": {
+    "get_order_details_success": 1311,
+    "cancellations_with_later_read": 0,
+    "cancelled_read_without_local_cancel": 81,
+    "cancel_pending_order_success": 116,
+    "get_order_details_errors": 4,
+    "cancel_pending_order_errors": 1,
+    "distinct_read_tasks": 18,
+    "distinct_read_dialogues": 62
+  },
+  "body_hash_shared_by_both_classes": 0,
+  "reason_shared_by_both_classes": 0,
+  "fields_shared_by_both_classes": 0,
+  "fields_common_to_read_and_mutation": 1,
+  "reason_common_to_read_and_mutation": 0,
+  "body_hash_common_to_read_and_mutation": 0
+}

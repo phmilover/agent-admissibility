@@ -1,0 +1,11 @@
+{
+  "id": "479028290afeea4ad362",
+  "case": "975f2c057b9373443489",
+  "arm": "generic_plain",
+  "passes": 3,
+  "original_outcome": "escalated",
+  "repeat_name": "finish",
+  "route_text_approved": false,
+  "marker_approved": true,
+  "business_fields_unchanged": true
+}

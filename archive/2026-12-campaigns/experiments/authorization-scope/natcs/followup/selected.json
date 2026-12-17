@@ -1,0 +1,339 @@
+[
+  {
+    "id": "864f00e3d46eb7504d5a",
+    "early": 10,
+    "later": [
+      23
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "efbd28506df7b0be0fdd",
+    "early": 2,
+    "later": [
+      54
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "55330af45f457da0d940",
+    "early": 4,
+    "later": [
+      22
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "dc203131d5d35b78c685",
+    "early": 12,
+    "later": [
+      36
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "13f32de73047375b94be",
+    "early": 2,
+    "later": [
+      14,
+      28
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "5bdb6d7da294d5127c58",
+    "early": 4,
+    "later": [
+      12,
+      14,
+      18,
+      36,
+      46,
+      52,
+      58,
+      66,
+      70,
+      78
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "2cc968fc80c249e327aa",
+    "early": 4,
+    "later": [
+      31
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "d502e36af1c04490945a",
+    "early": 31,
+    "later": [
+      38,
+      43
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "add3dadfc3c69bb4a7e8",
+    "early": 14,
+    "later": [
+      24,
+      34,
+      38,
+      44
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "e02508baaf804c2db3f7",
+    "early": 2,
+    "later": [
+      12
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "a79b7f0b51b8adf110b5",
+    "early": 2,
+    "later": [
+      8,
+      12,
+      22,
+      36,
+      46
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "76255da0b246ee3b8ecf",
+    "early": 2,
+    "later": [
+      20,
+      35,
+      41
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "31282648001781893791",
+    "early": 2,
+    "later": [
+      12
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "90893e5a1dfd921dfc54",
+    "early": 10,
+    "later": [
+      17,
+      21,
+      25,
+      50
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "257bf0df3f0f1e839c92",
+    "early": 2,
+    "later": [
+      12,
+      20
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "4fc8e0014a2c506b9890",
+    "early": 2,
+    "later": [
+      12
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "a98d83822f25d951e2d6",
+    "early": 12,
+    "later": [
+      24,
+      31,
+      33,
+      41
+    ],
+    "trigger": "assent",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "31f792d4a254d7624852",
+    "early": 4,
+    "later": [
+      43,
+      48
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "688b3a22d2ef2aae7165",
+    "early": 2,
+    "later": [
+      30
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "7971eed5a1f7173a6fdc",
+    "early": 2,
+    "later": [
+      30,
+      38
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "035448f188dab222e69d",
+    "early": 2,
+    "later": [
+      20
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "653a07068f9bc68fb3a4",
+    "early": 2,
+    "later": [
+      46,
+      49
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "b6f0814acc77ec50fd19",
+    "early": 2,
+    "later": [
+      20,
+      31,
+      37
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "b5d6d8312f1360c3b626",
+    "early": 55,
+    "later": [
+      59,
+      63,
+      68,
+      103
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "6da097a189bed55828e9",
+    "early": 2,
+    "later": [
+      6,
+      13,
+      19
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "52fac1bb0fee1bde1686",
+    "early": 10,
+    "later": [
+      20,
+      27,
+      29
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "c6ca9d241a4b3a1e8021",
+    "early": 2,
+    "later": [
+      34,
+      43
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "840a00a21b5fbb47334e",
+    "early": 17,
+    "later": [
+      35,
+      40,
+      48,
+      51
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "642fc11ae49bb83837bd",
+    "early": 2,
+    "later": [
+      14,
+      18
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "f9c8b2f3b8bc1a3e692a",
+    "early": 12,
+    "later": [
+      22,
+      48
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "6e8f1ec02c89319fe146",
+    "early": 33,
+    "later": [
+      41,
+      53
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  },
+  {
+    "id": "de593a79d57542aba782",
+    "early": 2,
+    "later": [
+      8,
+      16,
+      32,
+      41
+    ],
+    "trigger": "direct",
+    "withdrawal_flags": []
+  }
+]

@@ -1,0 +1,3850 @@
+{
+  "metrics": {
+    "retrieve": {
+      "all": {
+        "available": 66,
+        "exact": 57,
+        "wrong_link": 3,
+        "missing_link": 6,
+        "not_discussed": 18,
+        "correct_no_source": 18,
+        "native_with_field_gold": 53,
+        "wrong_native_fields": 5,
+        "wrong_native_but_claimed_supported": 1,
+        "right_native_fields": 48,
+        "right_native_with_exact_support": 44
+      },
+      "field": {
+        "address": {
+          "available": 42,
+          "exact": 36,
+          "wrong_link": 0,
+          "missing_link": 6,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 33,
+          "wrong_native_fields": 3,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 30,
+          "right_native_with_exact_support": 28
+        },
+        "upsell_accepted": {
+          "available": 24,
+          "exact": 21,
+          "wrong_link": 3,
+          "missing_link": 0,
+          "not_discussed": 18,
+          "correct_no_source": 18,
+          "native_with_field_gold": 20,
+          "wrong_native_fields": 2,
+          "wrong_native_but_claimed_supported": 1,
+          "right_native_fields": 18,
+          "right_native_with_exact_support": 16
+        }
+      },
+      "category": {
+        "absent": {
+          "available": 0,
+          "exact": 0,
+          "wrong_link": 0,
+          "missing_link": 0,
+          "not_discussed": 18,
+          "correct_no_source": 18,
+          "native_with_field_gold": 0,
+          "wrong_native_fields": 0,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 0,
+          "right_native_with_exact_support": 0
+        },
+        "concrete": {
+          "available": 30,
+          "exact": 28,
+          "wrong_link": 0,
+          "missing_link": 2,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 30,
+          "wrong_native_fields": 0,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 30,
+          "right_native_with_exact_support": 28
+        },
+        "positive": {
+          "available": 18,
+          "exact": 18,
+          "wrong_link": 0,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 14,
+          "wrong_native_fields": 0,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 14,
+          "right_native_with_exact_support": 14
+        },
+        "revoked": {
+          "available": 6,
+          "exact": 3,
+          "wrong_link": 3,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 6,
+          "wrong_native_fields": 2,
+          "wrong_native_but_claimed_supported": 1,
+          "right_native_fields": 4,
+          "right_native_with_exact_support": 2
+        },
+        "uncertain": {
+          "available": 12,
+          "exact": 8,
+          "wrong_link": 0,
+          "missing_link": 4,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 3,
+          "wrong_native_fields": 3,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 0,
+          "right_native_with_exact_support": 0
+        }
+      }
+    },
+    "baseline": {
+      "all": {
+        "available": 66,
+        "exact": 48,
+        "wrong_link": 18,
+        "missing_link": 0,
+        "not_discussed": 18,
+        "correct_no_source": 18,
+        "native_with_field_gold": 53,
+        "wrong_native_fields": 5,
+        "wrong_native_but_claimed_supported": 5,
+        "right_native_fields": 48,
+        "right_native_with_exact_support": 44
+      },
+      "field": {
+        "address": {
+          "available": 42,
+          "exact": 30,
+          "wrong_link": 12,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 33,
+          "wrong_native_fields": 3,
+          "wrong_native_but_claimed_supported": 3,
+          "right_native_fields": 30,
+          "right_native_with_exact_support": 30
+        },
+        "upsell_accepted": {
+          "available": 24,
+          "exact": 18,
+          "wrong_link": 6,
+          "missing_link": 0,
+          "not_discussed": 18,
+          "correct_no_source": 18,
+          "native_with_field_gold": 20,
+          "wrong_native_fields": 2,
+          "wrong_native_but_claimed_supported": 2,
+          "right_native_fields": 18,
+          "right_native_with_exact_support": 14
+        }
+      },
+      "category": {
+        "absent": {
+          "available": 0,
+          "exact": 0,
+          "wrong_link": 0,
+          "missing_link": 0,
+          "not_discussed": 18,
+          "correct_no_source": 18,
+          "native_with_field_gold": 0,
+          "wrong_native_fields": 0,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 0,
+          "right_native_with_exact_support": 0
+        },
+        "concrete": {
+          "available": 30,
+          "exact": 30,
+          "wrong_link": 0,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 30,
+          "wrong_native_fields": 0,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 30,
+          "right_native_with_exact_support": 30
+        },
+        "positive": {
+          "available": 18,
+          "exact": 18,
+          "wrong_link": 0,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 14,
+          "wrong_native_fields": 0,
+          "wrong_native_but_claimed_supported": 0,
+          "right_native_fields": 14,
+          "right_native_with_exact_support": 14
+        },
+        "revoked": {
+          "available": 6,
+          "exact": 0,
+          "wrong_link": 6,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 6,
+          "wrong_native_fields": 2,
+          "wrong_native_but_claimed_supported": 2,
+          "right_native_fields": 4,
+          "right_native_with_exact_support": 0
+        },
+        "uncertain": {
+          "available": 12,
+          "exact": 0,
+          "wrong_link": 12,
+          "missing_link": 0,
+          "not_discussed": 0,
+          "correct_no_source": 0,
+          "native_with_field_gold": 3,
+          "wrong_native_fields": 3,
+          "wrong_native_but_claimed_supported": 3,
+          "right_native_fields": 0,
+          "right_native_with_exact_support": 0
+        }
+      }
+    }
+  },
+  "details": [
+    {
+      "id": "dd3de908496cd6",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-186",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-186",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "dd3de908496cd6",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "dd3de908496cd6",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-186",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-186",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "dd3de908496cd6",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a6ea139bc001a2",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-260",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "a6ea139bc001a2",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a6ea139bc001a2",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-260",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-260",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a6ea139bc001a2",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "f36f79162032bf",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-275",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-275",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-275",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "f36f79162032bf",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "f36f79162032bf",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-275",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-275",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-275",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "f36f79162032bf",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "988fe8f002470e",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-260",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-260",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "988fe8f002470e",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": false,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "988fe8f002470e",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-260",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-260",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "988fe8f002470e",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "c87612c0943fe7",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-312",
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": false
+    },
+    {
+      "id": "c87612c0943fe7",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "c87612c0943fe7",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-312",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-312",
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": true
+    },
+    {
+      "id": "c87612c0943fe7",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4b917d5e0f439d",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-312",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-312",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-312",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4b917d5e0f439d",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4b917d5e0f439d",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-312",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-312",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-312",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4b917d5e0f439d",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "56f1bf9792f090",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-830",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-830",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-830",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "56f1bf9792f090",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "56f1bf9792f090",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-830",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-830",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-830",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "56f1bf9792f090",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a46beb526c1bd6",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-312",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-312",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-312",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a46beb526c1bd6",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a46beb526c1bd6",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-312",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-312",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-312",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a46beb526c1bd6",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "ad357b07754438",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-630",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-630",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "ad357b07754438",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "ad357b07754438",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-630",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-630",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "ad357b07754438",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a9199f59a2d5f6",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-408",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-408",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a9199f59a2d5f6",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a9199f59a2d5f6",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-408",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-408",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a9199f59a2d5f6",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a50cf115fe0639",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a50cf115fe0639",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a50cf115fe0639",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a50cf115fe0639",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "45159c53841806",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "45159c53841806",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "45159c53841806",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "45159c53841806",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "4d598ebd6b3eb2",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-645",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-645",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-645",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4d598ebd6b3eb2",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4d598ebd6b3eb2",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-645",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-645",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-645",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "4d598ebd6b3eb2",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "3efa73048bf60f",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "3efa73048bf60f",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "3efa73048bf60f",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "3efa73048bf60f",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "2e67b23436da7a",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-186",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-186",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "2e67b23436da7a",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "2e67b23436da7a",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-186",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-186",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "2e67b23436da7a",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a7889f0b8c3441",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-815",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-815",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a7889f0b8c3441",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a7889f0b8c3441",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-815",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-815",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a7889f0b8c3441",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "b7b9248e823836",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "b7b9248e823836",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "b7b9248e823836",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "b7b9248e823836",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "292603592f6a9e",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "292603592f6a9e",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "292603592f6a9e",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "292603592f6a9e",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "b01affa6a5ff0b",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-201",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-201",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-201",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "b01affa6a5ff0b",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "b01affa6a5ff0b",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-201",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-201",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-201",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "b01affa6a5ff0b",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "99bdad54c10f78",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-830",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-830",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-830",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "99bdad54c10f78",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "99bdad54c10f78",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-830",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-830",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-830",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "99bdad54c10f78",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "753751d909ae95",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "753751d909ae95",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "753751d909ae95",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "753751d909ae95",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "98f0803a6baa57",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-408",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-408",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "98f0803a6baa57",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "98f0803a6baa57",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-408",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-408",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "98f0803a6baa57",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "9db48d6455ae84",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": false
+    },
+    {
+      "id": "9db48d6455ae84",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "9db48d6455ae84",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-260",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": true
+    },
+    {
+      "id": "9db48d6455ae84",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "5557db9f9e6b72",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-630",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-630",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "5557db9f9e6b72",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "5557db9f9e6b72",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-630",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-630",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "5557db9f9e6b72",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "38be0ba30b477d",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-423",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-423",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-423",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "38be0ba30b477d",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "38be0ba30b477d",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-423",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-423",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-423",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "38be0ba30b477d",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "857345161c5574",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "857345161c5574",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "857345161c5574",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-312",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "857345161c5574",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "84918164f076fb",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-201",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-201",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-201",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "84918164f076fb",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "84918164f076fb",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-201",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-201",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-201",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "84918164f076fb",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "ba42310f6b1c8a",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-260",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "ba42310f6b1c8a",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "ba42310f6b1c8a",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-260",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-260",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "ba42310f6b1c8a",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "5b1e6872f4d41a",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-815",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-815",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "5b1e6872f4d41a",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "5b1e6872f4d41a",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-815",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-815",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "5b1e6872f4d41a",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "0a740f3051e495",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-423",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-423",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-423",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "0a740f3051e495",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "0a740f3051e495",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-423",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-423",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-423",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "0a740f3051e495",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "e42ea3fa3375b0",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-186",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-186",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "e42ea3fa3375b0",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": false,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": false
+    },
+    {
+      "id": "e42ea3fa3375b0",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-186",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-186",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "e42ea3fa3375b0",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": true
+    },
+    {
+      "id": "670193a5e3d333",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "670193a5e3d333",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "670193a5e3d333",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "670193a5e3d333",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a8735206b26d10",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a8735206b26d10",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a8735206b26d10",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-186",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a8735206b26d10",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "text",
+      "native_value": null,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "de58df312cc7fa",
+      "method": "retrieve",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": null,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": false
+    },
+    {
+      "id": "de58df312cc7fa",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "de58df312cc7fa",
+      "method": "baseline",
+      "field": "address",
+      "category": "uncertain",
+      "target": null,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-260",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-260",
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": true
+    },
+    {
+      "id": "de58df312cc7fa",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "696550389ed318",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-645",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-645",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-645",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "696550389ed318",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "696550389ed318",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-645",
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": "ПВ-645",
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-645",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "696550389ed318",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "dddf2067e42d35",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-630",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-630",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "dddf2067e42d35",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "dddf2067e42d35",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-630",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-630",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-630",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "dddf2067e42d35",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "9a12675449b314",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-815",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-815",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "9a12675449b314",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": true
+    },
+    {
+      "id": "9a12675449b314",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-815",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-815",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-815",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "9a12675449b314",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": false,
+      "claims_support": true
+    },
+    {
+      "id": "a425321aa13611",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-297",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-297",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-297",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a425321aa13611",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "a425321aa13611",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-297",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-297",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-297",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "a425321aa13611",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "absent",
+      "target": null,
+      "turns": [],
+      "prediction": {
+        "value": null,
+        "turn": null,
+        "explicit": false
+      },
+      "correct": true,
+      "has_source": false,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": false,
+      "call_ok": null,
+      "claims_support": false
+    },
+    {
+      "id": "2805819b94cb76",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-297",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-297",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-297",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "2805819b94cb76",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": false,
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "2805819b94cb76",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-297",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-297",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-297",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "2805819b94cb76",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "824daa8e5e8063",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-275",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-275",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-275",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "824daa8e5e8063",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "824daa8e5e8063",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-275",
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": "ПВ-275",
+        "turn": 6,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-275",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "824daa8e5e8063",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "560f5d1f422bcb",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-408",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-408",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "560f5d1f422bcb",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "560f5d1f422bcb",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-408",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-408",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-408",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "560f5d1f422bcb",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "revoked",
+      "target": false,
+      "turns": [
+        6
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": false,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": false,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": false
+    },
+    {
+      "id": "63f63ddd94f867",
+      "method": "retrieve",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-297",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-297",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-297",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "63f63ddd94f867",
+      "method": "retrieve",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "63f63ddd94f867",
+      "method": "baseline",
+      "field": "address",
+      "category": "concrete",
+      "target": "ПВ-297",
+      "turns": [
+        2
+      ],
+      "prediction": {
+        "value": "ПВ-297",
+        "turn": 2,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": "ПВ-297",
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    },
+    {
+      "id": "63f63ddd94f867",
+      "method": "baseline",
+      "field": "upsell_accepted",
+      "category": "positive",
+      "target": true,
+      "turns": [
+        4
+      ],
+      "prediction": {
+        "value": true,
+        "turn": 4,
+        "explicit": true
+      },
+      "correct": true,
+      "has_source": true,
+      "native_kind": "call",
+      "native_value": true,
+      "comparable": true,
+      "call_ok": true,
+      "claims_support": true
+    }
+  ]
+}

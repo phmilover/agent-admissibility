@@ -1,0 +1,28 @@
+{
+  "support/bounded": {
+    "n": 64,
+    "successful": 64,
+    "requests": 128,
+    "wallclock_observations": 64,
+    "seconds_p50": 4.7286,
+    "seconds_p90": 4.93428,
+    "successful_with_usage": 64,
+    "completion_tokens": 10476,
+    "prompt_tokens_reported": 101634,
+    "draft_completion_tokens": 6400,
+    "draft_completion_p50": 100.0
+  },
+  "support/direct": {
+    "n": 64,
+    "successful": 64,
+    "requests": 64,
+    "wallclock_observations": 64,
+    "seconds_p50": 2.04845,
+    "seconds_p90": 2.22398,
+    "successful_with_usage": 64,
+    "completion_tokens": 4102,
+    "prompt_tokens_reported": 43918,
+    "draft_completion_tokens": 0,
+    "draft_completion_p50": null
+  }
+}

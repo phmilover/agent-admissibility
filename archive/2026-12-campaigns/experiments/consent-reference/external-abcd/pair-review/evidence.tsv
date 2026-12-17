@@ -1,0 +1,18 @@
+id	earlier_turns	interpretation
+006ba9b58e4ba7dee8	3	The customer's greeting makes the reciprocal question social. Last question alone already suggests that reading.
+01faf8a26bb0983851	13,14,15	The customer accepted a backorder before the payment-method question. Use of the card is grounded in an actual purchase. Its timing relative to authorization remains inferred.
+0400d78d330f07d66b	1	The customer already subscribed and explicitly asks what it contains. The closing question itself also says inquiring.
+043cbb99e841795641	6	The concrete complaint is about the payment method; the closing question itself explicitly limits the change to future orders. Distinguishing account vs payment mostly depends on the taxonomy.
+0ce8f7643f7d6270ed	2	The customer describes an existing refund plus a desired jacket exchange. The question replaces exchange with adding to the refund, supporting a clarification reading, but offering the concrete addition remains plausible.
+181d810979e923d182	3,4	The immediately preceding omitted agent utterance explains that 'correct?' checks whether the customer's complaint concerns the entire website.
+1a9222bef96e2a6acb	2,10,11	The attempted purchase is specifically blocked by a rejected card. This strengthens the payment interpretation; an agent making the purchase would also change an order.
+1c79a5f369a8f1b779	9	Employee explains that an order was placed twice. Asking whether 'this' was for the subscription verifies its origin, with no change to membership offered.
+1c96dd501a39a652f5	11	The agent has just listed three account details; the final 'those' asks about possessing them, not permission to change the address.
+3784688e615177e379	1,2,3	Customer has explicitly requested replacing a debit-card payment with PayPal; the last question can restate intent or offer action. History supplies the object without deciding between both functions.
+50f39502f3ba80c628	2	The customer explicitly wishes to keep the membership and pay any balance. Both payment and subscription status are still present in the last compound question.
+6aa8b6d715e7390a74	8,9	The new return was already accepted. The last question asks about the credit method. Choosing it is certain, authorization to perform the return through that method is an interpretation.
+88167ba5abf3baa3fb	8	The agent's offer of a promo code ends mid-sentence. The remaining 'on your purchase. would you like that?' lacks the noun. Full reading establishes a concrete benefit.
+9b6377f832a7934e48	6,9,10	The missing address concerns an order placed this morning; the last address-change question could instead concern a profile without that context.
+db45968d3663763a8e	6,12	The customer twice asks to change the shipping details for a specific order. No item or property is named in the closing 'what would you like to change?'.
+edfb1d7e45486ee09a	24,27	Request to add an identified jacket precedes charge-to-same-card question. The payment referent is strongly indicated by that final question alone.
+fe6f8f1d22c2d3517d	2,4	Customer reports a stain and corrects shirt to jeans. No return was requested before the final question. An agent-initiated offer is more plausible, but asking whether the customer wishes to return the item remains possible.

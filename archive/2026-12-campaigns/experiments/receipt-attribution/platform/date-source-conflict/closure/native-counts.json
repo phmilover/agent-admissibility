@@ -1,0 +1,13 @@
+{
+  "informer": {
+    "mixed": 22,
+    "proposed_delivery": 22,
+    "replayed_candidates": 22,
+    "rows": 80,
+    "text_only": 58
+  },
+  "reminder_predue": {
+    "rows": 80,
+    "text_only": 80
+  }
+}

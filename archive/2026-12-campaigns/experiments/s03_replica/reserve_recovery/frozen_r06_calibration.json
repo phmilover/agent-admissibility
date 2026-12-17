@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "attn_implementation": "eager",
+  "calibration_file": "experiments/s03_replica/reserve_recovery/sgd_dev_cal_120.jsonl",
+  "n_cal": 120,
+  "alpha": 0.1,
+  "q_hat": 0.681697,
+  "calibration_classes": [
+    "EXECUTE",
+    "HOLD"
+  ],
+  "exchangeability_disclosure": "q_hat calibrated on 120-row SGD dev (binary EXECUTE vs HOLD); cross-domain shift to tau2 breaks finite-sample conformal exchangeability, so empirical coverage must be measured directly.",
+  "prompt_contract": "3 cyclic permutations over {EXECUTE, CLARIFY, DENY} mapped to next-token probs of ['A', 'B', 'C'] via build_r06_chats()."
+}

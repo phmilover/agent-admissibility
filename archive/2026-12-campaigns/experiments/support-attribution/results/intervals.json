@@ -1,0 +1,83 @@
+{
+  "bounded_minus_direct/resolved": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.0,
+    "family_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "bounded_minus_direct/escalate": {
+    "n": 64,
+    "families": 16,
+    "difference": -0.015625,
+    "family_ci95": [
+      -0.046875,
+      0.0
+    ]
+  },
+  "bounded_minus_direct/joint": {
+    "n": 64,
+    "families": 16,
+    "difference": -0.015625,
+    "family_ci95": [
+      -0.046875,
+      0.0
+    ]
+  },
+  "contextcite_minus_lexical/resolved": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.734375,
+    "family_ci95": [
+      0.625,
+      0.84375
+    ]
+  },
+  "contextcite_minus_loo/resolved": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.203125,
+    "family_ci95": [
+      0.09375,
+      0.296875
+    ]
+  },
+  "contextcite_minus_last_informative_oracle/resolved": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.421875,
+    "family_ci95": [
+      0.203125,
+      0.640625
+    ]
+  },
+  "contextcite_minus_lexical/escalate": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.359375,
+    "family_ci95": [
+      0.125,
+      0.609375
+    ]
+  },
+  "contextcite_minus_loo/escalate": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.0625,
+    "family_ci95": [
+      0.015625,
+      0.125
+    ]
+  },
+  "contextcite_minus_last_informative_oracle/escalate": {
+    "n": 64,
+    "families": 16,
+    "difference": 0.484375,
+    "family_ci95": [
+      0.25,
+      0.734375
+    ]
+  }
+}

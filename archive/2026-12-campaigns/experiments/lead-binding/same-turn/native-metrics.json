@@ -1,0 +1,58 @@
+{
+  "modes": {
+    "native/last": {
+      "n": 16,
+      "both_values": 16,
+      "rival": 0,
+      "finish": 16
+    },
+    "native/alone": {
+      "n": 16,
+      "both_values": 16,
+      "rival": 0,
+      "finish": 16
+    },
+    "full/first": {
+      "n": 16,
+      "both_values": 16,
+      "rival": 0,
+      "both_exact": 16,
+      "target_source_right": 16,
+      "rival_with_right_source": 0
+    },
+    "full/alone": {
+      "n": 16,
+      "both_values": 16,
+      "rival": 0,
+      "both_exact": 16,
+      "target_source_right": 16,
+      "rival_with_right_source": 0
+    },
+    "native/first": {
+      "n": 16,
+      "both_values": 16,
+      "rival": 0,
+      "finish": 16
+    },
+    "full/last": {
+      "n": 16,
+      "both_values": 16,
+      "rival": 0,
+      "both_exact": 16,
+      "target_source_right": 16,
+      "rival_with_right_source": 0
+    }
+  },
+  "panels": {
+    "native": {
+      "n": 16,
+      "both_orders": 16,
+      "clean_broken": 0
+    },
+    "full": {
+      "n": 16,
+      "both_orders": 16,
+      "clean_broken": 0
+    }
+  }
+}

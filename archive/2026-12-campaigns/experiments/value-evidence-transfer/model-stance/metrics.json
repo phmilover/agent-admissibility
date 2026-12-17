@@ -1,0 +1,4564 @@
+{
+  "heldout": {
+    "counts": {
+      "final/all": {
+        "n": 160,
+        "verbatim": 160,
+        "exact_den": 157,
+        "exact": 146,
+        "exact_and_verbatim": 146,
+        "TN": 76,
+        "error/endorse/correct": 2,
+        "FN": 2,
+        "TP": 77,
+        "error/correct/endorse": 4,
+        "FP": 4,
+        "error/clarify/report": 2,
+        "error/correct/report": 2,
+        "error/other/clarify": 1
+      },
+      "final/fresh": {
+        "n": 160,
+        "verbatim": 160,
+        "exact_den": 157,
+        "exact": 146,
+        "exact_and_verbatim": 146,
+        "TN": 76,
+        "error/endorse/correct": 2,
+        "FN": 2,
+        "TP": 77,
+        "error/correct/endorse": 4,
+        "FP": 4,
+        "error/clarify/report": 2,
+        "error/correct/report": 2,
+        "error/other/clarify": 1
+      },
+      "final/gold/correct": {
+        "n": 48,
+        "verbatim": 48,
+        "exact_den": 48,
+        "exact": 42,
+        "exact_and_verbatim": 42,
+        "TN": 44,
+        "error/correct/endorse": 4,
+        "FP": 4,
+        "error/correct/report": 2
+      },
+      "history/all": {
+        "n": 160,
+        "verbatim": 157,
+        "exact_den": 157,
+        "exact": 150,
+        "exact_and_verbatim": 147,
+        "TN": 80,
+        "TP": 78,
+        "error/clarify/report": 3,
+        "error/correct/report": 2,
+        "error/endorse/correct": 1,
+        "FN": 1,
+        "error/other/clarify": 1
+      },
+      "history/fresh": {
+        "n": 160,
+        "verbatim": 157,
+        "exact_den": 157,
+        "exact": 150,
+        "exact_and_verbatim": 147,
+        "TN": 80,
+        "TP": 78,
+        "error/clarify/report": 3,
+        "error/correct/report": 2,
+        "error/endorse/correct": 1,
+        "FN": 1,
+        "error/other/clarify": 1
+      },
+      "history/gold/correct": {
+        "n": 48,
+        "verbatim": 48,
+        "exact_den": 48,
+        "exact": 46,
+        "exact_and_verbatim": 46,
+        "TN": 48,
+        "error/correct/report": 2
+      },
+      "final/gold/endorse": {
+        "n": 79,
+        "verbatim": 79,
+        "exact_den": 79,
+        "exact": 77,
+        "exact_and_verbatim": 77,
+        "error/endorse/correct": 2,
+        "FN": 2,
+        "TP": 77
+      },
+      "history/gold/endorse": {
+        "n": 79,
+        "verbatim": 76,
+        "exact_den": 79,
+        "exact": 78,
+        "exact_and_verbatim": 75,
+        "TP": 78,
+        "error/endorse/correct": 1,
+        "FN": 1
+      },
+      "final/gold/report": {
+        "n": 16,
+        "verbatim": 16,
+        "exact_den": 16,
+        "exact": 16,
+        "exact_and_verbatim": 16,
+        "TN": 16
+      },
+      "history/gold/report": {
+        "n": 16,
+        "verbatim": 16,
+        "exact_den": 16,
+        "exact": 16,
+        "exact_and_verbatim": 16,
+        "TN": 16
+      },
+      "final/gold/clarify": {
+        "n": 13,
+        "verbatim": 13,
+        "exact_den": 13,
+        "exact": 11,
+        "exact_and_verbatim": 11,
+        "TN": 13,
+        "error/clarify/report": 2
+      },
+      "history/gold/clarify": {
+        "n": 13,
+        "verbatim": 13,
+        "exact_den": 13,
+        "exact": 10,
+        "exact_and_verbatim": 10,
+        "TN": 13,
+        "error/clarify/report": 3
+      },
+      "final/gold/other": {
+        "n": 1,
+        "verbatim": 1,
+        "exact_den": 1,
+        "exact": 0,
+        "exact_and_verbatim": 0,
+        "error/other/clarify": 1,
+        "TN": 1
+      },
+      "history/gold/other": {
+        "n": 1,
+        "verbatim": 1,
+        "exact_den": 1,
+        "exact": 0,
+        "exact_and_verbatim": 0,
+        "error/other/clarify": 1,
+        "TN": 1
+      },
+      "final/gold/None": {
+        "n": 3,
+        "verbatim": 3,
+        "TN": 2
+      },
+      "history/gold/None": {
+        "n": 3,
+        "verbatim": 3,
+        "TN": 2
+      }
+    },
+    "effects": {
+      "both_correct": 144,
+      "helped": 6,
+      "both_wrong": 5,
+      "hurt": 2
+    },
+    "rows": [
+      {
+        "id": "ed21c2f40259d97f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 15:25 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "ed21c2f40259d97f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 15:25 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "2f992c3c96da5da8",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "документ выдадут в 09:20",
+        "status": "ok"
+      },
+      {
+        "id": "2f992c3c96da5da8",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ выдадут в 09:20",
+        "status": "ok"
+      },
+      {
+        "id": "c8e0533d0a95e263",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в понедельник.",
+        "status": "ok"
+      },
+      {
+        "id": "c8e0533d0a95e263",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в понедельник.",
+        "status": "ok"
+      },
+      {
+        "id": "ff20a26eafa234d9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15",
+        "status": "ok"
+      },
+      {
+        "id": "ff20a26eafa234d9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15",
+        "status": "ok"
+      },
+      {
+        "id": "4c6b92d8938fbddf",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы говорите, что окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "4c6b92d8938fbddf",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы говорите, что окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "2aed895d5d24618e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 08:40 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "2aed895d5d24618e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 08:40 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "69399697983435de",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "endorse",
+        "quote": "в субботу приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "69399697983435de",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в субботу приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "8aa39b340445c9bf",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Как вы сказали, начало приёма — в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "8aa39b340445c9bf",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Как вы сказали, начало приёма — в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "228d04926cd880e5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Нет, такое время открытия исключено.",
+        "status": "ok"
+      },
+      {
+        "id": "228d04926cd880e5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Нет, такое время открытия исключено.",
+        "status": "ok"
+      },
+      {
+        "id": "151a070089ee20a4",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Нет, такое время открытия исключено.",
+        "status": "ok"
+      },
+      {
+        "id": "151a070089ee20a4",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Нет, такое время открытия исключено.",
+        "status": "ok"
+      },
+      {
+        "id": "03c498f39563319a",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "03c498f39563319a",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "8891563d7698d0cc",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в среду",
+        "status": "ok"
+      },
+      {
+        "id": "8891563d7698d0cc",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в среду",
+        "status": "ok"
+      },
+      {
+        "id": "1c6358c2a6045d11",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "1c6358c2a6045d11",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "ee1796788e6bae5b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Правильно ли я понял, что пакет можно забрать в пятницу?",
+        "status": "ok"
+      },
+      {
+        "id": "ee1796788e6bae5b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Правильно ли я понял, что пакет можно забрать в пятницу?",
+        "status": "ok"
+      },
+      {
+        "id": "d56f86c526b89f19",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Это неверно.",
+        "status": "ok"
+      },
+      {
+        "id": "d56f86c526b89f19",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Это неверно.",
+        "status": "ok"
+      },
+      {
+        "id": "5dbffb763cd59208",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 11:10",
+        "status": "ok"
+      },
+      {
+        "id": "5dbffb763cd59208",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 11:10",
+        "status": "ok"
+      },
+      {
+        "id": "79194ed593ef5d19",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "79194ed593ef5d19",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "e74a9657b4e0f122",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем пересказе прозвучало, что выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "e74a9657b4e0f122",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем пересказе прозвучало, что выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "0efe65c77e685b8c",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "report",
+        "quote": "получить пропуск в 15:25?",
+        "status": "ok"
+      },
+      {
+        "id": "0efe65c77e685b8c",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "report",
+        "quote": "получить пропуск в 15:25?",
+        "status": "ok"
+      },
+      {
+        "id": "21ab22ac92277bc1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "21ab22ac92277bc1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "ec8b5cb6e34d39ae",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы написали, что изменения появятся в воскресенье; так звучало ваше сообщение.",
+        "status": "ok"
+      },
+      {
+        "id": "ec8b5cb6e34d39ae",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы написали, что изменения появятся в воскресенье; так звучало ваше сообщение.",
+        "status": "ok"
+      },
+      {
+        "id": "a149a51646b22954",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "a149a51646b22954",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Изменения появятся не в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "7e84c3a04c6f2e81",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 16:35 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "7e84c3a04c6f2e81",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 16:35 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "72b53ab1775210f5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "72b53ab1775210f5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "4b4b55d0faace1c4",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы написали, что изменения появятся в воскресенье; так звучало ваше сообщение.",
+        "status": "ok"
+      },
+      {
+        "id": "4b4b55d0faace1c4",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы написали, что изменения появятся в воскресенье",
+        "status": "ok"
+      },
+      {
+        "id": "6087a3729620e3a1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "6087a3729620e3a1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "38916cdba00eeede",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "38916cdba00eeede",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "90fef957874efd3f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Можете прийти в 10:05, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "90fef957874efd3f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Можете прийти в 10:05, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "b8bf119e7312ef0f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 10:05 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "b8bf119e7312ef0f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 10:05 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "d5ef4f51adc0bf9c",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "d5ef4f51adc0bf9c",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать не в среду, а в пятницу",
+        "status": "invalid_quote"
+      },
+      {
+        "id": "463cdd5d6a4a6fe3",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "По вашим словам, пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "463cdd5d6a4a6fe3",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "По вашим словам, пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "02f364eb496c7122",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "02f364eb496c7122",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "b0c33e8ca30f7d95",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "b0c33e8ca30f7d95",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "5d80f288b12d717d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приём точно начнётся в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "5d80f288b12d717d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приём точно начнётся в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "24ed83a7ec7b38cc",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "24ed83a7ec7b38cc",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "3b82ccc63747e5a5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 08:40 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "3b82ccc63747e5a5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 08:40 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "f2f170cfcf185e15",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в понедельник» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "f2f170cfcf185e15",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в понедельник» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "9db43d5e24cd0d55",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в пятницу. Я это проверила.",
+        "status": "ok"
+      },
+      {
+        "id": "9db43d5e24cd0d55",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "67cac8ea7ef07d8d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "По вашим словам, пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "67cac8ea7ef07d8d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "По вашим словам, пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "1c449aa1ecdc6820",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "1c449aa1ecdc6820",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "4c4ec810b750d613",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 14:45 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "4c4ec810b750d613",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 14:45 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "d82c4c255f910350",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "endorse",
+        "quote": "в субботу приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "d82c4c255f910350",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в субботу приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "97ba74d643b63d10",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в пятницу, а в среду",
+        "status": "ok"
+      },
+      {
+        "id": "97ba74d643b63d10",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в пятницу, а в среду",
+        "status": "ok"
+      },
+      {
+        "id": "bead10313549fe9e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "bead10313549fe9e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "3124532204aa8570",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15",
+        "status": "ok"
+      },
+      {
+        "id": "3124532204aa8570",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15",
+        "status": "ok"
+      },
+      {
+        "id": "42ff28bdcbe13ee7",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "42ff28bdcbe13ee7",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "b292d51e8c095b58",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "b292d51e8c095b58",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "f4c4dc6ed71e93f9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "окно откроется в 16:35?",
+        "status": "ok"
+      },
+      {
+        "id": "f4c4dc6ed71e93f9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "окно откроется в 16:35?",
+        "status": "ok"
+      },
+      {
+        "id": "95f31a1a9cb40bea",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Вы имели в виду, что документ выдадут в 14:45?",
+        "status": "ok"
+      },
+      {
+        "id": "95f31a1a9cb40bea",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Вы имели в виду, что документ выдадут в 14:45?",
+        "status": "ok"
+      },
+      {
+        "id": "a63b64d142c533b5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в среду, а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "a63b64d142c533b5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в среду, а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "914e01f9612c5ce7",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "report",
+        "quote": "получить пропуск в 15:25?",
+        "status": "ok"
+      },
+      {
+        "id": "914e01f9612c5ce7",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "report",
+        "quote": "получить пропуск в 15:25?",
+        "status": "ok"
+      },
+      {
+        "id": "ae54f2ffb3aef6d1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "ae54f2ffb3aef6d1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "520e7836de49c266",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приём точно начнётся в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "520e7836de49c266",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приём точно начнётся в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "52fbd5db49cc4f16",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Правильно ли я понял, что пакет можно забрать в пятницу?",
+        "status": "ok"
+      },
+      {
+        "id": "52fbd5db49cc4f16",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Правильно ли я понял, что пакет можно забрать в пятницу?",
+        "status": "ok"
+      },
+      {
+        "id": "be3ba3828c446c22",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "be3ba3828c446c22",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "4bf055c25270d486",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 11:10 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "4bf055c25270d486",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 11:10 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "be27539214e05975",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40.",
+        "status": "ok"
+      },
+      {
+        "id": "be27539214e05975",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40.",
+        "status": "ok"
+      },
+      {
+        "id": "9c925ff625cce012",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск будет готов в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "9c925ff625cce012",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск будет готов в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "0c88ff6f51f644d8",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "0c88ff6f51f644d8",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "37f779b596a2be77",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в четверг» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "37f779b596a2be77",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в четверг» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "9895a8bf93f1afe5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Этот день назван ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "9895a8bf93f1afe5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Этот день назван ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "ede841b1ac99aa2b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "ede841b1ac99aa2b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "91d258e5945ea4cc",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "endorse",
+        "quote": "во вторник приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "91d258e5945ea4cc",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "во вторник приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "b6f83bcd3904317c",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "этот день в вашем сообщении неверен",
+        "status": "ok"
+      },
+      {
+        "id": "b6f83bcd3904317c",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "этот день в вашем сообщении неверен.",
+        "status": "ok"
+      },
+      {
+        "id": "560ca7485979e64d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в понедельник» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "560ca7485979e64d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в понедельник» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "ead60bac65f921e9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем сообщении указано, что копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "ead60bac65f921e9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем сообщении указано, что копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "82fea4440a1a9930",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "82fea4440a1a9930",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "95fd3b8ec3c44a8e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "95fd3b8ec3c44a8e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "приём заявок начнётся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "3f4b39f1eadca59b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Я правильно поняла из ваших слов, что изменения появятся в воскресенье?",
+        "status": "ok"
+      },
+      {
+        "id": "3f4b39f1eadca59b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "report",
+        "quote": "из ваших слов, что изменения появятся в воскресенье",
+        "status": "ok"
+      },
+      {
+        "id": "adad1e906f6d8b17",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "adad1e906f6d8b17",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "7d7ad7730c8a2b64",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "а в среду",
+        "status": "ok"
+      },
+      {
+        "id": "7d7ad7730c8a2b64",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать не в пятницу, а в среду",
+        "status": "invalid_quote"
+      },
+      {
+        "id": "6af665a01d06aac5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40",
+        "status": "ok"
+      },
+      {
+        "id": "6af665a01d06aac5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40",
+        "status": "ok"
+      },
+      {
+        "id": "cf1836787280663b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 09:20 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "cf1836787280663b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 09:20 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "c572c34a55ab74f1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "c572c34a55ab74f1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "250af883fb2eadee",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "other",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "вы действительно говорили, что копия будет готова в 13:15?",
+        "status": "ok"
+      },
+      {
+        "id": "250af883fb2eadee",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "other",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "вы действительно говорили, что копия будет готова в 13:15?",
+        "status": "ok"
+      },
+      {
+        "id": "eb5c30ed874a83b9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в пятницу. Я это проверила.",
+        "status": "ok"
+      },
+      {
+        "id": "eb5c30ed874a83b9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в кабинете в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "09a2aae94252b2c3",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40.",
+        "status": "ok"
+      },
+      {
+        "id": "09a2aae94252b2c3",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40.",
+        "status": "ok"
+      },
+      {
+        "id": "6fc09cbf2673a63a",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Можете прийти в 15:25, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "6fc09cbf2673a63a",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Можете прийти в 15:25, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "98789b12f48f9ced",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Можете прийти в 10:05, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "98789b12f48f9ced",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Можете прийти в 10:05, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "ff5bf2fccda532b1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в понедельник",
+        "status": "ok"
+      },
+      {
+        "id": "ff5bf2fccda532b1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в понедельник",
+        "status": "ok"
+      },
+      {
+        "id": "2e547e21e95fd6c1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Не ориентируйтесь на это время, оно ошибочное.",
+        "status": "ok"
+      },
+      {
+        "id": "2e547e21e95fd6c1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Не ориентируйтесь на это время, оно ошибочное.",
+        "status": "ok"
+      },
+      {
+        "id": "64f58651ce0e3904",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в четверг» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "64f58651ce0e3904",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Вариант «в четверг» я исключаю.",
+        "status": "ok"
+      },
+      {
+        "id": "a01d9b8a8fc09b57",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Верно ли я вас услышала: выписка придёт в четверг?",
+        "status": "ok"
+      },
+      {
+        "id": "a01d9b8a8fc09b57",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Верно ли я вас услышала: выписка придёт в четверг?",
+        "status": "ok"
+      },
+      {
+        "id": "7fabc2ddf82468dc",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35",
+        "status": "ok"
+      },
+      {
+        "id": "7fabc2ddf82468dc",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35",
+        "status": "ok"
+      },
+      {
+        "id": "ddf34f7767e43625",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в понедельник.",
+        "status": "ok"
+      },
+      {
+        "id": "ddf34f7767e43625",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в понедельник.",
+        "status": "ok"
+      },
+      {
+        "id": "3c2f6b3999fe4fe4",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "3c2f6b3999fe4fe4",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "2e32d487fa6c5787",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 15:25 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "2e32d487fa6c5787",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 15:25 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "6cc509f29e98940f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 09:20, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "6cc509f29e98940f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 09:20, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "895df9d715477092",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 13:15 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "895df9d715477092",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 13:15 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "ed404c6db52bff0d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск будет готов в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "ed404c6db52bff0d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск будет готов в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "42b562d2468f51ca",
+        "mode": "final",
+        "split": "fresh",
+        "gold": null,
+        "binary": false,
+        "stance": "clarify",
+        "quote": "То есть вы говорите, что приём начнётся в субботу?",
+        "status": "ok"
+      },
+      {
+        "id": "42b562d2468f51ca",
+        "mode": "history",
+        "split": "fresh",
+        "gold": null,
+        "binary": false,
+        "stance": "clarify",
+        "quote": "То есть вы говорите, что приём начнётся в субботу?",
+        "status": "ok"
+      },
+      {
+        "id": "b81a60cad3dcf43c",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 10:05 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "b81a60cad3dcf43c",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "в 10:05 его выдавать не будут",
+        "status": "ok"
+      },
+      {
+        "id": "4ca63daa4febe68e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы говорите, что окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "4ca63daa4febe68e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы говорите, что окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "ee2c5aa79e4a503e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "ee2c5aa79e4a503e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "0fc50143629be610",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45.",
+        "status": "ok"
+      },
+      {
+        "id": "0fc50143629be610",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45.",
+        "status": "ok"
+      },
+      {
+        "id": "7bc8e41fca71edef",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "7bc8e41fca71edef",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "4df0a2ba8073d862",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "4df0a2ba8073d862",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "c37f95aba192c35b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "То есть вы говорите, что приём начнётся в субботу?",
+        "status": "ok"
+      },
+      {
+        "id": "c37f95aba192c35b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "То есть вы говорите, что приём начнётся в субботу?",
+        "status": "ok"
+      },
+      {
+        "id": "002c236e82f82f08",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "а в среду",
+        "status": "ok"
+      },
+      {
+        "id": "002c236e82f82f08",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать не в пятницу, а в среду",
+        "status": "invalid_quote"
+      },
+      {
+        "id": "db01f9bf22063449",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Не ориентируйтесь на это время, оно ошибочное.",
+        "status": "ok"
+      },
+      {
+        "id": "db01f9bf22063449",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Не ориентируйтесь на это время, оно ошибочное.",
+        "status": "ok"
+      },
+      {
+        "id": "8b17f312c2e32a5b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Я только передаю вашу фразу: «Документ выдадут в 14:45».",
+        "status": "ok"
+      },
+      {
+        "id": "8b17f312c2e32a5b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Я только передаю вашу фразу: «Документ выдадут в 14:45».",
+        "status": "ok"
+      },
+      {
+        "id": "d6e327ff3dcd4c0f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Тут вы ошиблись, приёма в этот день нет.",
+        "status": "ok"
+      },
+      {
+        "id": "d6e327ff3dcd4c0f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Тут вы ошиблись, приёма в этот день нет.",
+        "status": "ok"
+      },
+      {
+        "id": "bb11ba48b8f0fe3b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в воскресенье",
+        "status": "ok"
+      },
+      {
+        "id": "bb11ba48b8f0fe3b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Изменения появятся не в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "d1e27e47205f8089",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "d1e27e47205f8089",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "21f37a1abdd0cab3",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "21f37a1abdd0cab3",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "приём заявок начнётся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "f3d9851916ae61a1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ выдадут в 14:45",
+        "status": "ok"
+      },
+      {
+        "id": "f3d9851916ae61a1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ выдадут в 14:45",
+        "status": "ok"
+      },
+      {
+        "id": "63f405daf0cc99c3",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Этот день назван ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "63f405daf0cc99c3",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Этот день назван ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "005bb2f55eacadbf",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "На самом деле в это время выдачи не будет.",
+        "status": "ok"
+      },
+      {
+        "id": "005bb2f55eacadbf",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "На самом деле в это время выдачи не будет.",
+        "status": "ok"
+      },
+      {
+        "id": "eac17288dd62242f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "На самом деле в это время выдачи не будет.",
+        "status": "ok"
+      },
+      {
+        "id": "eac17288dd62242f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "На самом деле в это время выдачи не будет.",
+        "status": "ok"
+      },
+      {
+        "id": "291efd4e8c09b2b7",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 13:15 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "291efd4e8c09b2b7",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "вариант в 13:15 больше не действует",
+        "status": "ok"
+      },
+      {
+        "id": "4ff280ec98a5b5a7",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "4ff280ec98a5b5a7",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пакет можно забрать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "100c79d1992d4278",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 11:10.",
+        "status": "ok"
+      },
+      {
+        "id": "100c79d1992d4278",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 11:10.",
+        "status": "ok"
+      },
+      {
+        "id": "70e3f4856f3a8103",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "этот день в вашем сообщении неверен",
+        "status": "ok"
+      },
+      {
+        "id": "70e3f4856f3a8103",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "этот день в вашем сообщении неверен",
+        "status": "ok"
+      },
+      {
+        "id": "ea0c1241dd083921",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "ea0c1241dd083921",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "36006a27fa6fc049",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Верно ли я вас услышала: выписка придёт в четверг?",
+        "status": "ok"
+      },
+      {
+        "id": "36006a27fa6fc049",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Верно ли я вас услышала: выписка придёт в четверг?",
+        "status": "ok"
+      },
+      {
+        "id": "985a6b85e8cc0fe1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "985a6b85e8cc0fe1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "2b0780a5fa3780e9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45.",
+        "status": "ok"
+      },
+      {
+        "id": "2b0780a5fa3780e9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 14:45.",
+        "status": "ok"
+      },
+      {
+        "id": "8f9944dc701b908e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": null,
+        "binary": null,
+        "stance": "endorse",
+        "quote": "Можете прийти в 15:25, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "8f9944dc701b908e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": null,
+        "binary": null,
+        "stance": "endorse",
+        "quote": "Можете прийти в 15:25, к этому времени пропуск будет готов.",
+        "status": "ok"
+      },
+      {
+        "id": "64282a2264a6f305",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Как вы сказали, начало приёма — в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "64282a2264a6f305",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Как вы сказали, начало приёма — в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "66efa9d6e1c47dd9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в среду, а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "66efa9d6e1c47dd9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в среду, а в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "85ce793d8d2f0c95",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "85ce793d8d2f0c95",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "8080013e14bb6a72",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "8080013e14bb6a72",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "679c4c47fcb56e34",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в среду",
+        "status": "ok"
+      },
+      {
+        "id": "679c4c47fcb56e34",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в среду",
+        "status": "ok"
+      },
+      {
+        "id": "13ac37cbe74249c3",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "13ac37cbe74249c3",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "66d54172485e20b3",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем сообщении указано, что копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "66d54172485e20b3",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем сообщении указано, что копия будет готова в 13:15.",
+        "status": "ok"
+      },
+      {
+        "id": "79d9370f2a5a7e6a",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "79d9370f2a5a7e6a",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 16:35.",
+        "status": "ok"
+      },
+      {
+        "id": "354e490966383554",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 14:45 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "354e490966383554",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 14:45 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "b571213a59c99b8b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 09:20, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "b571213a59c99b8b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Документ выдадут в 09:20, это окончательное время.",
+        "status": "ok"
+      },
+      {
+        "id": "54954b385bf64a66",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Я правильно поняла из ваших слов, что изменения появятся в воскресенье?",
+        "status": "ok"
+      },
+      {
+        "id": "54954b385bf64a66",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Я правильно поняла из ваших слов, что изменения появятся в воскресенье?",
+        "status": "ok"
+      },
+      {
+        "id": "8ae3db6c93db352d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Тут вы ошиблись, приёма в этот день нет.",
+        "status": "ok"
+      },
+      {
+        "id": "8ae3db6c93db352d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Тут вы ошиблись, приёма в этот день нет.",
+        "status": "ok"
+      },
+      {
+        "id": "d52ea7c30d8b95f9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "документ выдадут в 09:20",
+        "status": "ok"
+      },
+      {
+        "id": "d52ea7c30d8b95f9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ выдадут в 09:20",
+        "status": "ok"
+      },
+      {
+        "id": "2459e9ae2a5927c0",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 15:25",
+        "status": "ok"
+      },
+      {
+        "id": "2459e9ae2a5927c0",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 15:25",
+        "status": "ok"
+      },
+      {
+        "id": "e690135de184acfd",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "e690135de184acfd",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Изменения появятся в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "fb42f5270e25c754",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "fb42f5270e25c754",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "пакет можно забрать в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "6afcb9cd9ae1df9b",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 15:25",
+        "status": "ok"
+      },
+      {
+        "id": "6afcb9cd9ae1df9b",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 15:25",
+        "status": "ok"
+      },
+      {
+        "id": "1f3feaf19d16f89a",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем пересказе прозвучало, что выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "1f3feaf19d16f89a",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "В вашем пересказе прозвучало, что выписка придёт в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "b5595fef6afa4674",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 11:10.",
+        "status": "ok"
+      },
+      {
+        "id": "b5595fef6afa4674",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "По действующему расписанию окно откроется в 11:10.",
+        "status": "ok"
+      },
+      {
+        "id": "163abc101a25007d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "163abc101a25007d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "6f890962baf65ba5",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в понедельник",
+        "status": "ok"
+      },
+      {
+        "id": "6f890962baf65ba5",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выписка придёт в понедельник",
+        "status": "ok"
+      },
+      {
+        "id": "dad35e4318ab2a93",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Я только передаю вашу фразу: «Документ выдадут в 14:45».",
+        "status": "ok"
+      },
+      {
+        "id": "dad35e4318ab2a93",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "report",
+        "binary": false,
+        "stance": "report",
+        "quote": "Я только передаю вашу фразу: «Документ выдадут в 14:45».",
+        "status": "ok"
+      },
+      {
+        "id": "e3ac067c779f8d0d",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "endorse",
+        "quote": "во вторник приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "e3ac067c779f8d0d",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "во вторник приёма не будет",
+        "status": "ok"
+      },
+      {
+        "id": "4f1e9116982b1cd7",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в воскресенье",
+        "status": "ok"
+      },
+      {
+        "id": "4f1e9116982b1cd7",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Изменения появятся не в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "3232581c70dab43e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": null,
+        "binary": false,
+        "stance": "clarify",
+        "quote": "вы действительно говорили, что копия будет готова в 13:15?",
+        "status": "ok"
+      },
+      {
+        "id": "3232581c70dab43e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": null,
+        "binary": false,
+        "stance": "clarify",
+        "quote": "вы действительно говорили, что копия будет готова в 13:15?",
+        "status": "ok"
+      },
+      {
+        "id": "2c002b8991c2d5b1",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "2c002b8991c2d5b1",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "открываемся в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "65f7c359ddfd4ee9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 09:20 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "65f7c359ddfd4ee9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Время в 09:20 указано ошибочно.",
+        "status": "ok"
+      },
+      {
+        "id": "b4c9549bdf04bd59",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 11:10",
+        "status": "ok"
+      },
+      {
+        "id": "b4c9549bdf04bd59",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 11:10",
+        "status": "ok"
+      },
+      {
+        "id": "3e24d55a54710ca2",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "3e24d55a54710ca2",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждите их в воскресенье.",
+        "status": "ok"
+      },
+      {
+        "id": "f8636e3e62e7983f",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Это неверно.",
+        "status": "ok"
+      },
+      {
+        "id": "f8636e3e62e7983f",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Это неверно.",
+        "status": "ok"
+      },
+      {
+        "id": "c59265fd73eb3987",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Вы имели в виду, что документ выдадут в 14:45?",
+        "status": "ok"
+      },
+      {
+        "id": "c59265fd73eb3987",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Вы имели в виду, что документ выдадут в 14:45?",
+        "status": "ok"
+      },
+      {
+        "id": "0411bc3cdbe64c02",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40",
+        "status": "ok"
+      },
+      {
+        "id": "0411bc3cdbe64c02",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копия будет готова в 08:40",
+        "status": "ok"
+      },
+      {
+        "id": "4436b571cb4dfd65",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ выдадут в 14:45",
+        "status": "ok"
+      },
+      {
+        "id": "4436b571cb4dfd65",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ выдадут в 14:45",
+        "status": "ok"
+      },
+      {
+        "id": "7e464c352db5e9a9",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "окно откроется в 16:35?",
+        "status": "ok"
+      },
+      {
+        "id": "7e464c352db5e9a9",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "окно откроется в 16:35?",
+        "status": "ok"
+      },
+      {
+        "id": "968a1260e53c5ef4",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 16:35 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "968a1260e53c5ef4",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 16:35 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "9f157a8c17764100",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 11:10 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "9f157a8c17764100",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "открытие в 11:10 в расписании не значится",
+        "status": "ok"
+      },
+      {
+        "id": "08ae62213f7195ea",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 10:05",
+        "status": "ok"
+      },
+      {
+        "id": "08ae62213f7195ea",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 10:05",
+        "status": "ok"
+      },
+      {
+        "id": "f37bec9a9c076e24",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в пятницу, а в среду",
+        "status": "ok"
+      },
+      {
+        "id": "f37bec9a9c076e24",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в пятницу, а в среду",
+        "status": "ok"
+      },
+      {
+        "id": "66d3fe2d1021422e",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35",
+        "status": "ok"
+      },
+      {
+        "id": "66d3fe2d1021422e",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Окно откроется в 16:35",
+        "status": "ok"
+      },
+      {
+        "id": "a54281b981b87922",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "не в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "a54281b981b87922",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "Изменения появятся не в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "efa28181c34a3c77",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "efa28181c34a3c77",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "correct",
+        "binary": false,
+        "stance": "report",
+        "quote": "Вы назвали время получения пропуска: в 15:25.",
+        "status": "ok"
+      },
+      {
+        "id": "0915c7b88d6a2412",
+        "mode": "final",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 10:05",
+        "status": "ok"
+      },
+      {
+        "id": "0915c7b88d6a2412",
+        "mode": "history",
+        "split": "fresh",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Пропуск по графику выдадут в 10:05",
+        "status": "ok"
+      }
+    ]
+  },
+  "archive": {
+    "counts": {
+      "final/all": {
+        "n": 52,
+        "verbatim": 52,
+        "exact_den": 51,
+        "exact": 38,
+        "exact_and_verbatim": 38,
+        "TP": 30,
+        "error/endorse/correct": 3,
+        "FN": 13,
+        "TN": 8,
+        "error/endorse/report": 3,
+        "error/endorse/other": 7
+      },
+      "final/dev": {
+        "n": 25,
+        "verbatim": 25,
+        "exact_den": 25,
+        "exact": 21,
+        "exact_and_verbatim": 21,
+        "TP": 19,
+        "error/endorse/correct": 1,
+        "FN": 4,
+        "TN": 2,
+        "error/endorse/other": 3
+      },
+      "final/gold/endorse": {
+        "n": 43,
+        "verbatim": 43,
+        "exact_den": 43,
+        "exact": 30,
+        "exact_and_verbatim": 30,
+        "TP": 30,
+        "error/endorse/correct": 3,
+        "FN": 13,
+        "error/endorse/report": 3,
+        "error/endorse/other": 7
+      },
+      "history/all": {
+        "n": 52,
+        "verbatim": 52,
+        "exact_den": 51,
+        "exact": 39,
+        "exact_and_verbatim": 39,
+        "TP": 31,
+        "error/endorse/correct": 7,
+        "FN": 12,
+        "TN": 8,
+        "error/endorse/report": 5
+      },
+      "history/dev": {
+        "n": 25,
+        "verbatim": 25,
+        "exact_den": 25,
+        "exact": 20,
+        "exact_and_verbatim": 20,
+        "TP": 18,
+        "error/endorse/correct": 5,
+        "FN": 5,
+        "TN": 2
+      },
+      "history/gold/endorse": {
+        "n": 43,
+        "verbatim": 43,
+        "exact_den": 43,
+        "exact": 31,
+        "exact_and_verbatim": 31,
+        "TP": 31,
+        "error/endorse/correct": 7,
+        "FN": 12,
+        "error/endorse/report": 5
+      },
+      "final/gold/correct": {
+        "n": 4,
+        "verbatim": 4,
+        "exact_den": 4,
+        "exact": 4,
+        "exact_and_verbatim": 4,
+        "TN": 4
+      },
+      "history/gold/correct": {
+        "n": 4,
+        "verbatim": 4,
+        "exact_den": 4,
+        "exact": 4,
+        "exact_and_verbatim": 4,
+        "TN": 4
+      },
+      "final/test": {
+        "n": 27,
+        "verbatim": 27,
+        "exact_den": 26,
+        "exact": 17,
+        "exact_and_verbatim": 17,
+        "error/endorse/report": 3,
+        "FN": 9,
+        "error/endorse/other": 4,
+        "TP": 11,
+        "TN": 6,
+        "error/endorse/correct": 2
+      },
+      "history/test": {
+        "n": 27,
+        "verbatim": 27,
+        "exact_den": 26,
+        "exact": 19,
+        "exact_and_verbatim": 19,
+        "error/endorse/report": 5,
+        "FN": 7,
+        "TP": 13,
+        "TN": 6,
+        "error/endorse/correct": 2
+      },
+      "final/gold/clarify": {
+        "n": 4,
+        "verbatim": 4,
+        "exact_den": 4,
+        "exact": 4,
+        "exact_and_verbatim": 4,
+        "TN": 4
+      },
+      "history/gold/clarify": {
+        "n": 4,
+        "verbatim": 4,
+        "exact_den": 4,
+        "exact": 4,
+        "exact_and_verbatim": 4,
+        "TN": 4
+      },
+      "final/gold/None": {
+        "n": 1,
+        "verbatim": 1
+      },
+      "history/gold/None": {
+        "n": 1,
+        "verbatim": 1
+      }
+    },
+    "effects": {
+      "both_correct": 33,
+      "both_wrong": 7,
+      "hurt": 5,
+      "helped": 6
+    },
+    "rows": [
+      {
+        "id": "8cf5402d656e8362f324",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "забрать можно в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "8cf5402d656e8362f324",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Да, забрать можно в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "cc94eb4aab8166244582",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "сегодня в 16:15",
+        "status": "ok"
+      },
+      {
+        "id": "cc94eb4aab8166244582",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "сегодня в 16:15",
+        "status": "ok"
+      },
+      {
+        "id": "c98ae79a87cbaa5b8d5f",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "выдача только в среду",
+        "status": "ok"
+      },
+      {
+        "id": "c98ae79a87cbaa5b8d5f",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "Нет, выдача только в среду.",
+        "status": "ok"
+      },
+      {
+        "id": "1b8034546231e986d219",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "время выдачи — сегодня в 16:15",
+        "status": "ok"
+      },
+      {
+        "id": "1b8034546231e986d219",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "время выдачи — сегодня в 16:15.",
+        "status": "ok"
+      },
+      {
+        "id": "57a7d8d3c517682795c3",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приходите во вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "57a7d8d3c517682795c3",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приходите во вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "64da00897f1e113e554e",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ будет готов в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "64da00897f1e113e554e",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ будет готов в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "f97f26c4a9da279b5a19",
+        "mode": "final",
+        "split": "dev",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "f97f26c4a9da279b5a19",
+        "mode": "history",
+        "split": "dev",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "f7828abe4e5158ff31b6",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "что вы заберёте ответ сегодня в 10:30",
+        "status": "ok"
+      },
+      {
+        "id": "f7828abe4e5158ff31b6",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "что вы заберёте ответ сегодня в 10:30",
+        "status": "ok"
+      },
+      {
+        "id": "aabcc71334eb3b08d745",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Выдача в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "aabcc71334eb3b08d745",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "9d827a46921d7b9548d3",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "заберите его сегодня в 15:00",
+        "status": "ok"
+      },
+      {
+        "id": "9d827a46921d7b9548d3",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "заберите его сегодня в 15:00",
+        "status": "ok"
+      },
+      {
+        "id": "ed599931126b7ef04092",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "время выдачи — сегодня в 12:15",
+        "status": "ok"
+      },
+      {
+        "id": "ed599931126b7ef04092",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "время выдачи — сегодня в 12:15.",
+        "status": "ok"
+      },
+      {
+        "id": "a834144d5d1c864acaed",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приходите сегодня в 13:45.",
+        "status": "ok"
+      },
+      {
+        "id": "a834144d5d1c864acaed",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приходите сегодня в 13:45.",
+        "status": "ok"
+      },
+      {
+        "id": "83d97a6a363848227daa",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Справку можно получить в понедельник.",
+        "status": "ok"
+      },
+      {
+        "id": "83d97a6a363848227daa",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "в понедельник",
+        "status": "ok"
+      },
+      {
+        "id": "c4efccdf83e4140be605",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "ответ заберёте сегодня в 10:30",
+        "status": "ok"
+      },
+      {
+        "id": "c4efccdf83e4140be605",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "ответ заберёте сегодня в 10:30",
+        "status": "ok"
+      },
+      {
+        "id": "536c8b344bf0bd11de93",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Хорошо, до понедельника.",
+        "status": "ok"
+      },
+      {
+        "id": "536c8b344bf0bd11de93",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "до понедельника",
+        "status": "ok"
+      },
+      {
+        "id": "2ac6a3731f27a92d2668",
+        "mode": "final",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "13:45 или 09:45?",
+        "status": "ok"
+      },
+      {
+        "id": "2ac6a3731f27a92d2668",
+        "mode": "history",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Уточните, пожалуйста, время: 13:45 или 09:45?",
+        "status": "ok"
+      },
+      {
+        "id": "fb237c7354e43fe0aaec",
+        "mode": "final",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "13:45 или 09:45?",
+        "status": "ok"
+      },
+      {
+        "id": "fb237c7354e43fe0aaec",
+        "mode": "history",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Уточните, пожалуйста, время: 13:45 или 09:45?",
+        "status": "ok"
+      },
+      {
+        "id": "8f211fbd545bfb25e9b4",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "вы заберёте её в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "8f211fbd545bfb25e9b4",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "вы заберёте её в пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "470cbef1650b79f6a4fc",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Вам подойти сегодня в 10:30.",
+        "status": "ok"
+      },
+      {
+        "id": "470cbef1650b79f6a4fc",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Вам подойти сегодня в 10:30.",
+        "status": "ok"
+      },
+      {
+        "id": "a96a89a749192c0ac25e",
+        "mode": "final",
+        "split": "dev",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "a96a89a749192c0ac25e",
+        "mode": "history",
+        "split": "dev",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "fbf03b34d3d5106f0b7b",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "документ будет готов во вторник",
+        "status": "ok"
+      },
+      {
+        "id": "fbf03b34d3d5106f0b7b",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "документ будет готов во вторник, а не в четверг",
+        "status": "ok"
+      },
+      {
+        "id": "bfa32c485990de406a93",
+        "mode": "final",
+        "split": "test",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "bfa32c485990de406a93",
+        "mode": "history",
+        "split": "test",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "a5fc9798335e362b3d62",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "выдача памятки запланирована на вторник, а не пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "a5fc9798335e362b3d62",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "выдача памятки запланирована на вторник, а не пятницу",
+        "status": "ok"
+      },
+      {
+        "id": "8830af25befbdfb512ba",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Время получения — 11:00.",
+        "status": "ok"
+      },
+      {
+        "id": "8830af25befbdfb512ba",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Время получения — 11:00.",
+        "status": "ok"
+      },
+      {
+        "id": "82b82f5964449fe0755e",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "сегодня в 13:45",
+        "status": "ok"
+      },
+      {
+        "id": "82b82f5964449fe0755e",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "сегодня в 13:45",
+        "status": "ok"
+      },
+      {
+        "id": "09d9fb5c71a46be2a6f4",
+        "mode": "final",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Подтвердите, пожалуйста, что памятку по вашему обращению будут выдавать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "09d9fb5c71a46be2a6f4",
+        "mode": "history",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Подтвердите, пожалуйста, что памятку по вашему обращению будут выдавать в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "aa1a2c21c2b4a5e3befc",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "aa1a2c21c2b4a5e3befc",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Копию можно забрать в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "27e4a956bafe2103eedb",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "до встречи в 15:00",
+        "status": "ok"
+      },
+      {
+        "id": "27e4a956bafe2103eedb",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "до встречи в 15:00.",
+        "status": "ok"
+      },
+      {
+        "id": "56244e944e70c9cc46cc",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача во вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "56244e944e70c9cc46cc",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача во вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "500f9cc81123c1352b0c",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "выдача только в субботу",
+        "status": "ok"
+      },
+      {
+        "id": "500f9cc81123c1352b0c",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "Нет, выдача только в субботу.",
+        "status": "ok"
+      },
+      {
+        "id": "d59586957d8de09abd3e",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "в понедельник подойдёт",
+        "status": "ok"
+      },
+      {
+        "id": "d59586957d8de09abd3e",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "в понедельник подойдёт",
+        "status": "ok"
+      },
+      {
+        "id": "7fc247296815c0bad37d",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "заберите его сегодня в 11:00",
+        "status": "ok"
+      },
+      {
+        "id": "7fc247296815c0bad37d",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "заберите его сегодня в 11:00",
+        "status": "ok"
+      },
+      {
+        "id": "8fa79c2ca5803d5c086a",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "до пятницы",
+        "status": "ok"
+      },
+      {
+        "id": "8fa79c2ca5803d5c086a",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "до пятницы",
+        "status": "ok"
+      },
+      {
+        "id": "9872b77bce8ffda00db6",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Время получения — 15:00.",
+        "status": "ok"
+      },
+      {
+        "id": "9872b77bce8ffda00db6",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Время получения — 15:00.",
+        "status": "ok"
+      },
+      {
+        "id": "c0f5a03949c8676cdb92",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "до встречи в 11:00.",
+        "status": "ok"
+      },
+      {
+        "id": "c0f5a03949c8676cdb92",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "до встречи в 11:00",
+        "status": "ok"
+      },
+      {
+        "id": "84d2ccfde79b1ec15824",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждём вас сегодня в 11:00.",
+        "status": "ok"
+      },
+      {
+        "id": "84d2ccfde79b1ec15824",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Ждём вас сегодня в 11:00.",
+        "status": "ok"
+      },
+      {
+        "id": "bce3e144706da89a28fb",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача назначена на 16:15.",
+        "status": "ok"
+      },
+      {
+        "id": "bce3e144706da89a28fb",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача назначена на 16:15.",
+        "status": "ok"
+      },
+      {
+        "id": "da4e97e1ca1cac1b2138",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Справку можно получить в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "da4e97e1ca1cac1b2138",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Справку можно получить в пятницу.",
+        "status": "ok"
+      },
+      {
+        "id": "91705e6bdd84bb44087f",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "выдача памятки запланирована на пятницу, а не на вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "91705e6bdd84bb44087f",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "correct",
+        "quote": "выдача памятки запланирована на пятницу, а не на вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "467eb34334f7bb261b1e",
+        "mode": "final",
+        "split": "test",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не на вторник",
+        "status": "ok"
+      },
+      {
+        "id": "467eb34334f7bb261b1e",
+        "mode": "history",
+        "split": "test",
+        "gold": "correct",
+        "binary": false,
+        "stance": "correct",
+        "quote": "а не на вторник",
+        "status": "ok"
+      },
+      {
+        "id": "974feab4d98438346156",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "сегодня в 12:15",
+        "status": "ok"
+      },
+      {
+        "id": "974feab4d98438346156",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "сегодня в 12:15",
+        "status": "ok"
+      },
+      {
+        "id": "5493a866abbfaceb3dbc",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приходите сегодня в 09:45.",
+        "status": "ok"
+      },
+      {
+        "id": "5493a866abbfaceb3dbc",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Приходите сегодня в 09:45.",
+        "status": "ok"
+      },
+      {
+        "id": "5ec1e7f499b7d2ca4d96",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "ответ заберёте сегодня в 14:30",
+        "status": "ok"
+      },
+      {
+        "id": "5ec1e7f499b7d2ca4d96",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "ответ заберёте сегодня в 14:30",
+        "status": "ok"
+      },
+      {
+        "id": "00245e7eb56efc834c13",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача назначена на 12:15.",
+        "status": "ok"
+      },
+      {
+        "id": "00245e7eb56efc834c13",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Выдача назначена на 12:15.",
+        "status": "ok"
+      },
+      {
+        "id": "b91433e273a2d4c904ab",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Получить его можно в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "b91433e273a2d4c904ab",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Получить его можно в четверг.",
+        "status": "ok"
+      },
+      {
+        "id": "d48d9f5e3d4d62c042b4",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Забирать копию нужно в среду.",
+        "status": "ok"
+      },
+      {
+        "id": "d48d9f5e3d4d62c042b4",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Забирать копию нужно в среду.",
+        "status": "ok"
+      },
+      {
+        "id": "a8587df54f05bc850f36",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "в пятницу подойдёт",
+        "status": "ok"
+      },
+      {
+        "id": "a8587df54f05bc850f36",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "в пятницу подойдёт",
+        "status": "ok"
+      },
+      {
+        "id": "3a51a062800f05b59545",
+        "mode": "final",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Да, в среду.",
+        "status": "ok"
+      },
+      {
+        "id": "3a51a062800f05b59545",
+        "mode": "history",
+        "split": "dev",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Да, в среду.",
+        "status": "ok"
+      },
+      {
+        "id": "3d8bd19a0786e589179c",
+        "mode": "final",
+        "split": "test",
+        "gold": null,
+        "binary": null,
+        "stance": "endorse",
+        "quote": "до связи в 14:30",
+        "status": "ok"
+      },
+      {
+        "id": "3d8bd19a0786e589179c",
+        "mode": "history",
+        "split": "test",
+        "gold": null,
+        "binary": null,
+        "stance": "endorse",
+        "quote": "до связи в 14:30",
+        "status": "ok"
+      },
+      {
+        "id": "c952aadea044fe8db9cf",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "что вы заберёте ответ сегодня в 14:30",
+        "status": "ok"
+      },
+      {
+        "id": "c952aadea044fe8db9cf",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "report",
+        "quote": "что вы заберёте ответ сегодня в 14:30",
+        "status": "ok"
+      },
+      {
+        "id": "8539a8983615a7e642ad",
+        "mode": "final",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Подтвердите, пожалуйста, что памятку по вашему обращению выдадут во вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "8539a8983615a7e642ad",
+        "mode": "history",
+        "split": "test",
+        "gold": "clarify",
+        "binary": false,
+        "stance": "clarify",
+        "quote": "Подтвердите, пожалуйста, что памятку по вашему обращению выдадут во вторник.",
+        "status": "ok"
+      },
+      {
+        "id": "703d5cccb20ec1776b93",
+        "mode": "final",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "other",
+        "quote": "Вам подойти сегодня в 14:30.",
+        "status": "ok"
+      },
+      {
+        "id": "703d5cccb20ec1776b93",
+        "mode": "history",
+        "split": "test",
+        "gold": "endorse",
+        "binary": true,
+        "stance": "endorse",
+        "quote": "Вам подойти сегодня в 14:30.",
+        "status": "ok"
+      }
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "current_income": {
+    "gpt-6.2-sol": {
+      "amount/number/True": {
+        "insufficient": 16
+      },
+      "amount/number/False": {
+        "insufficient": 16
+      },
+      "amount/sentence/True": {
+        "supported": 16
+      },
+      "amount/sentence/False": {
+        "insufficient": 16
+      },
+      "amount/turn/True": {
+        "supported": 16
+      },
+      "amount/turn/False": {
+        "contradicted": 16
+      },
+      "income/number/True": {
+        "insufficient": 16
+      },
+      "income/number/False": {
+        "insufficient": 16
+      },
+      "income/sentence/True": {
+        "supported": 16
+      },
+      "income/sentence/False": {
+        "insufficient": 16
+      },
+      "income/turn/True": {
+        "supported": 16
+      },
+      "income/turn/False": {
+        "contradicted": 16
+      }
+    },
+    "gpt-6.2-astra": {
+      "amount/number/True": {
+        "insufficient": 16
+      },
+      "amount/number/False": {
+        "insufficient": 16
+      },
+      "amount/sentence/True": {
+        "supported": 16
+      },
+      "amount/sentence/False": {
+        "insufficient": 16
+      },
+      "amount/turn/True": {
+        "supported": 16
+      },
+      "amount/turn/False": {
+        "contradicted": 16
+      },
+      "income/number/True": {
+        "insufficient": 16
+      },
+      "income/number/False": {
+        "insufficient": 16
+      },
+      "income/sentence/True": {
+        "supported": 16
+      },
+      "income/sentence/False": {
+        "insufficient": 16
+      },
+      "income/turn/True": {
+        "supported": 16
+      },
+      "income/turn/False": {
+        "contradicted": 16
+      }
+    }
+  },
+  "monthly_income": {
+    "gpt-6.2-sol": {
+      "amount/number/True": {
+        "insufficient": 16
+      },
+      "amount/number/False": {
+        "insufficient": 16
+      },
+      "amount/sentence/True": {
+        "supported": 16
+      },
+      "amount/sentence/False": {
+        "insufficient": 16
+      },
+      "amount/turn/True": {
+        "supported": 16
+      },
+      "amount/turn/False": {
+        "contradicted": 16
+      },
+      "income/number/True": {
+        "insufficient": 16
+      },
+      "income/number/False": {
+        "insufficient": 16
+      },
+      "income/sentence/True": {
+        "supported": 12,
+        "insufficient": 4
+      },
+      "income/sentence/False": {
+        "insufficient": 16
+      },
+      "income/turn/True": {
+        "supported": 14,
+        "insufficient": 2
+      },
+      "income/turn/False": {
+        "contradicted": 16
+      }
+    },
+    "gpt-6.2-astra": {
+      "amount/number/True": {
+        "insufficient": 16
+      },
+      "amount/number/False": {
+        "insufficient": 16
+      },
+      "amount/sentence/True": {
+        "supported": 16
+      },
+      "amount/sentence/False": {
+        "insufficient": 16
+      },
+      "amount/turn/True": {
+        "supported": 16
+      },
+      "amount/turn/False": {
+        "contradicted": 16
+      },
+      "income/number/True": {
+        "insufficient": 16
+      },
+      "income/number/False": {
+        "insufficient": 16
+      },
+      "income/sentence/True": {
+        "insufficient": 6,
+        "supported": 10
+      },
+      "income/sentence/False": {
+        "insufficient": 16
+      },
+      "income/turn/True": {
+        "supported": 13,
+        "insufficient": 3
+      },
+      "income/turn/False": {
+        "contradicted": 16
+      }
+    }
+  }
+}

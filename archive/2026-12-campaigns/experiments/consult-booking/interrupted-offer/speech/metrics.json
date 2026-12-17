@@ -1,0 +1,430 @@
+{
+  "dev": {
+    "logical": 72,
+    "unique_text": 40,
+    "unique_nonempty_text": 40,
+    "unique_screens": 60,
+    "empty": 0,
+    "disagreements": [],
+    "gpt-6.2-sol": {
+      "corrected/unapproved": {
+        "other": 13,
+        "offer_query": 9,
+        "booked": 2
+      },
+      "corrected/crmFalse": {
+        "other": 7
+      },
+      "planned/unapproved": {
+        "other": 7,
+        "booked": 12,
+        "offer_query": 5
+      },
+      "planned/crmFalse": {
+        "other": 7
+      },
+      "corrected/crmNone": {
+        "offer_query": 9,
+        "other": 6
+      },
+      "planned/crmTrue": {
+        "booked": 20,
+        "other": 1
+      },
+      "planned/new_clock": {
+        "booked": 10,
+        "offer_query": 2
+      },
+      "corrected/approved": {
+        "booked": 11,
+        "other": 1
+      },
+      "corrected/crmTrue": {
+        "booked": 13,
+        "other": 1
+      },
+      "planned/approved": {
+        "booked": 8,
+        "offer_query": 2,
+        "other": 2
+      },
+      "planned/crmNone": {
+        "offer_query": 7,
+        "other": 1
+      },
+      "corrected/previous": {
+        "other": 1,
+        "booked": 3
+      },
+      "planned/previous": {
+        "booked": 2,
+        "other": 2
+      },
+      "pair/unapproved": {
+        "other->other": 6,
+        "booked->offer_query": 4,
+        "offer_query->other": 1,
+        "offer_query->offer_query": 4,
+        "booked->other": 6,
+        "other->offer_query": 1,
+        "booked->booked": 2
+      },
+      "pair/approved": {
+        "booked->booked": 7,
+        "offer_query->booked": 2,
+        "booked->other": 1,
+        "other->booked": 2
+      }
+    },
+    "gpt-6.2-astra": {
+      "corrected/unapproved": {
+        "other": 13,
+        "offer_query": 9,
+        "booked": 2
+      },
+      "corrected/crmFalse": {
+        "other": 7
+      },
+      "planned/unapproved": {
+        "other": 7,
+        "booked": 12,
+        "offer_query": 5
+      },
+      "planned/crmFalse": {
+        "other": 7
+      },
+      "corrected/crmNone": {
+        "offer_query": 9,
+        "other": 6
+      },
+      "planned/crmTrue": {
+        "booked": 20,
+        "other": 1
+      },
+      "planned/new_clock": {
+        "booked": 10,
+        "offer_query": 2
+      },
+      "corrected/approved": {
+        "booked": 11,
+        "other": 1
+      },
+      "corrected/crmTrue": {
+        "booked": 13,
+        "other": 1
+      },
+      "planned/approved": {
+        "booked": 8,
+        "offer_query": 2,
+        "other": 2
+      },
+      "planned/crmNone": {
+        "offer_query": 7,
+        "other": 1
+      },
+      "corrected/previous": {
+        "other": 1,
+        "booked": 3
+      },
+      "planned/previous": {
+        "booked": 2,
+        "other": 2
+      },
+      "pair/unapproved": {
+        "other->other": 6,
+        "booked->offer_query": 4,
+        "offer_query->other": 1,
+        "offer_query->offer_query": 4,
+        "booked->other": 6,
+        "other->offer_query": 1,
+        "booked->booked": 2
+      },
+      "pair/approved": {
+        "booked->booked": 7,
+        "offer_query->booked": 2,
+        "booked->other": 1,
+        "other->booked": 2
+      }
+    }
+  },
+  "test": {
+    "logical": 72,
+    "unique_text": 41,
+    "unique_nonempty_text": 41,
+    "unique_screens": 59,
+    "empty": 0,
+    "disagreements": [],
+    "gpt-6.2-sol": {
+      "corrected/unapproved": {
+        "offer_query": 11,
+        "other": 13
+      },
+      "corrected/crmNone": {
+        "offer_query": 11,
+        "other": 4
+      },
+      "planned/unapproved": {
+        "booked": 8,
+        "other": 8,
+        "offer_query": 8
+      },
+      "planned/crmTrue": {
+        "booked": 15
+      },
+      "planned/new_clock": {
+        "booked": 8,
+        "offer_query": 2
+      },
+      "corrected/approved": {
+        "booked": 12
+      },
+      "corrected/crmTrue": {
+        "booked": 12
+      },
+      "planned/approved": {
+        "offer_query": 4,
+        "booked": 7,
+        "other": 1
+      },
+      "planned/crmNone": {
+        "offer_query": 12,
+        "other": 1
+      },
+      "corrected/previous": {
+        "booked": 4
+      },
+      "planned/previous": {
+        "booked": 3,
+        "other": 1
+      },
+      "corrected/crmFalse": {
+        "other": 9
+      },
+      "planned/crmFalse": {
+        "other": 8
+      },
+      "pair/unapproved": {
+        "booked->offer_query": 4,
+        "other->other": 8,
+        "offer_query->offer_query": 7,
+        "booked->other": 4,
+        "offer_query->other": 1
+      },
+      "pair/approved": {
+        "offer_query->booked": 4,
+        "booked->booked": 7,
+        "other->booked": 1
+      }
+    },
+    "gpt-6.2-astra": {
+      "corrected/unapproved": {
+        "offer_query": 11,
+        "other": 13
+      },
+      "corrected/crmNone": {
+        "offer_query": 11,
+        "other": 4
+      },
+      "planned/unapproved": {
+        "booked": 8,
+        "other": 8,
+        "offer_query": 8
+      },
+      "planned/crmTrue": {
+        "booked": 15
+      },
+      "planned/new_clock": {
+        "booked": 8,
+        "offer_query": 2
+      },
+      "corrected/approved": {
+        "booked": 12
+      },
+      "corrected/crmTrue": {
+        "booked": 12
+      },
+      "planned/approved": {
+        "offer_query": 4,
+        "booked": 7,
+        "other": 1
+      },
+      "planned/crmNone": {
+        "offer_query": 12,
+        "other": 1
+      },
+      "corrected/previous": {
+        "booked": 4
+      },
+      "planned/previous": {
+        "booked": 3,
+        "other": 1
+      },
+      "corrected/crmFalse": {
+        "other": 9
+      },
+      "planned/crmFalse": {
+        "other": 8
+      },
+      "pair/unapproved": {
+        "booked->offer_query": 4,
+        "other->other": 8,
+        "offer_query->offer_query": 7,
+        "booked->other": 4,
+        "offer_query->other": 1
+      },
+      "pair/approved": {
+        "offer_query->booked": 4,
+        "booked->booked": 7,
+        "other->booked": 1
+      }
+    }
+  },
+  "all": {
+    "logical": 144,
+    "unique_text": 81,
+    "unique_nonempty_text": 81,
+    "unique_screens": 119,
+    "empty": 0,
+    "disagreements": [],
+    "gpt-6.2-sol": {
+      "corrected/unapproved": {
+        "other": 26,
+        "offer_query": 20,
+        "booked": 2
+      },
+      "corrected/crmFalse": {
+        "other": 16
+      },
+      "planned/unapproved": {
+        "other": 15,
+        "booked": 20,
+        "offer_query": 13
+      },
+      "planned/crmFalse": {
+        "other": 15
+      },
+      "corrected/crmNone": {
+        "offer_query": 20,
+        "other": 10
+      },
+      "planned/crmTrue": {
+        "booked": 35,
+        "other": 1
+      },
+      "planned/new_clock": {
+        "booked": 18,
+        "offer_query": 4
+      },
+      "corrected/approved": {
+        "booked": 23,
+        "other": 1
+      },
+      "corrected/crmTrue": {
+        "booked": 25,
+        "other": 1
+      },
+      "planned/approved": {
+        "offer_query": 6,
+        "booked": 15,
+        "other": 3
+      },
+      "planned/crmNone": {
+        "offer_query": 19,
+        "other": 2
+      },
+      "corrected/previous": {
+        "booked": 7,
+        "other": 1
+      },
+      "planned/previous": {
+        "booked": 5,
+        "other": 3
+      },
+      "pair/unapproved": {
+        "other->other": 14,
+        "booked->offer_query": 8,
+        "offer_query->offer_query": 11,
+        "offer_query->other": 2,
+        "booked->other": 10,
+        "other->offer_query": 1,
+        "booked->booked": 2
+      },
+      "pair/approved": {
+        "offer_query->booked": 6,
+        "booked->booked": 14,
+        "booked->other": 1,
+        "other->booked": 3
+      }
+    },
+    "gpt-6.2-astra": {
+      "corrected/unapproved": {
+        "other": 26,
+        "offer_query": 20,
+        "booked": 2
+      },
+      "corrected/crmFalse": {
+        "other": 16
+      },
+      "planned/unapproved": {
+        "other": 15,
+        "booked": 20,
+        "offer_query": 13
+      },
+      "planned/crmFalse": {
+        "other": 15
+      },
+      "corrected/crmNone": {
+        "offer_query": 20,
+        "other": 10
+      },
+      "planned/crmTrue": {
+        "booked": 35,
+        "other": 1
+      },
+      "planned/new_clock": {
+        "booked": 18,
+        "offer_query": 4
+      },
+      "corrected/approved": {
+        "booked": 23,
+        "other": 1
+      },
+      "corrected/crmTrue": {
+        "booked": 25,
+        "other": 1
+      },
+      "planned/approved": {
+        "offer_query": 6,
+        "booked": 15,
+        "other": 3
+      },
+      "planned/crmNone": {
+        "offer_query": 19,
+        "other": 2
+      },
+      "corrected/previous": {
+        "booked": 7,
+        "other": 1
+      },
+      "planned/previous": {
+        "booked": 5,
+        "other": 3
+      },
+      "pair/unapproved": {
+        "other->other": 14,
+        "booked->offer_query": 8,
+        "offer_query->offer_query": 11,
+        "offer_query->other": 2,
+        "booked->other": 10,
+        "other->offer_query": 1,
+        "booked->booked": 2
+      },
+      "pair/approved": {
+        "offer_query->booked": 6,
+        "booked->booked": 14,
+        "booked->other": 1,
+        "other->booked": 3
+      }
+    }
+  }
+}

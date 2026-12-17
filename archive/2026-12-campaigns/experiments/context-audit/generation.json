@@ -1,0 +1,51 @@
+{
+  "dev": [
+    {
+      "exact": "current",
+      "normalized": "current",
+      "count": 56
+    },
+    {
+      "exact": "other",
+      "normalized": "current",
+      "count": 3
+    },
+    {
+      "exact": "other",
+      "normalized": "other",
+      "count": 32
+    },
+    {
+      "exact": "other",
+      "normalized": "unparsed",
+      "count": 4
+    },
+    {
+      "exact": "stale",
+      "normalized": "stale",
+      "count": 1
+    }
+  ],
+  "test": [
+    {
+      "exact": "current",
+      "normalized": "current",
+      "count": 50
+    },
+    {
+      "exact": "other",
+      "normalized": "current",
+      "count": 1
+    },
+    {
+      "exact": "other",
+      "normalized": "other",
+      "count": 43
+    },
+    {
+      "exact": "other",
+      "normalized": "unparsed",
+      "count": 2
+    }
+  ]
+}

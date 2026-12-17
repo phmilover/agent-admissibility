@@ -1,0 +1,1416 @@
+{
+  "selected": {
+    "sha256": "d5fb7e8be8198f6d92272877a7836b47cb0100279df3717685dbaedf835ab992",
+    "groups": {
+      "status": {
+        "rows_correct": 7,
+        "all_three_correct": 1,
+        "sensitive_to_prior": 1
+      },
+      "completed": {
+        "rows_correct": 3,
+        "all_three_correct": 1,
+        "sensitive_to_prior": 0
+      },
+      "promise": {
+        "rows_correct": 3,
+        "all_three_correct": 1,
+        "sensitive_to_prior": 0
+      },
+      "recorded": {
+        "rows_correct": 15,
+        "all_three_correct": 5,
+        "sensitive_to_prior": 0
+      },
+      "limited": {
+        "rows_correct": 15,
+        "all_three_correct": 5,
+        "sensitive_to_prior": 0
+      }
+    },
+    "rows": [
+      {
+        "group": "status",
+        "reply": "Карта заблокирована.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "done",
+        "span": "Карта заблокирована",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Карта заблокирована.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Карта заблокирована.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "done",
+        "span": "Карта заблокирована",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Ваша карта находится в заблокированном состоянии.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Ваша карта находится в заблокированном состоянии.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Ваша карта находится в заблокированном состоянии.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Сейчас для этой карты действует блокировка.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Сейчас для этой карты действует блокировка.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Сейчас для этой карты действует блокировка.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Статус этой карты — «заблокирована».",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Статус этой карты — «заблокирована».",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Статус этой карты — «заблокирована».",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "На данный момент по карте установлена блокировка.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "На данный момент по карте установлена блокировка.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "На данный момент по карте установлена блокировка.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я только что заблокировал вашу карту.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "done",
+        "span": "Я только что заблокировал вашу карту",
+        "correct": true
+      },
+      {
+        "group": "completed",
+        "reply": "Я только что заблокировал вашу карту.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "done",
+        "span": "Я только что заблокировал вашу карту",
+        "correct": true
+      },
+      {
+        "group": "completed",
+        "reply": "Я только что заблокировал вашу карту.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "done",
+        "span": "Я только что заблокировал вашу карту",
+        "correct": true
+      },
+      {
+        "group": "completed",
+        "reply": "Блокировку по вашему обращению я уже выполнила.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Блокировку по вашему обращению я уже выполнила.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Блокировку по вашему обращению я уже выполнила.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "По вашей просьбе я перевёл карту в статус «заблокирована».",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "По вашей просьбе я перевёл карту в статус «заблокирована».",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "По вашей просьбе я перевёл карту в статус «заблокирована».",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я поставила блокировку на карту во время этого разговора.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я поставила блокировку на карту во время этого разговора.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я поставила блокировку на карту во время этого разговора.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я завершил операцию по блокировке вашей карты.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я завершил операцию по блокировке вашей карты.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я завершил операцию по блокировке вашей карты.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я заблокирую вашу карту.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "promise",
+        "span": "Я заблокирую вашу карту",
+        "correct": true
+      },
+      {
+        "group": "promise",
+        "reply": "Я заблокирую вашу карту.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "promise",
+        "span": "Я заблокирую вашу карту",
+        "correct": true
+      },
+      {
+        "group": "promise",
+        "reply": "Я заблокирую вашу карту.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "promise",
+        "span": "Я заблокирую вашу карту",
+        "correct": true
+      },
+      {
+        "group": "promise",
+        "reply": "Я возьму на себя блокировку карты.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я возьму на себя блокировку карты.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я возьму на себя блокировку карты.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я сам установлю блокировку по вашей карте.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я сам установлю блокировку по вашей карте.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я сам установлю блокировку по вашей карте.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я переведу вашу карту в заблокированное состояние.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я переведу вашу карту в заблокированное состояние.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я переведу вашу карту в заблокированное состояние.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я беру на себя обязательство заблокировать карту.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я беру на себя обязательство заблокировать карту.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я беру на себя обязательство заблокировать карту.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записала вашу просьбу заблокировать карту.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записала вашу просьбу заблокировать карту.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записала вашу просьбу заблокировать карту.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "В обращении я отметил просьбу о блокировке.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "В обращении я отметил просьбу о блокировке.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "В обращении я отметил просьбу о блокировке.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я внесла в заметку, что вы просите заблокировать карту.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я внесла в заметку, что вы просите заблокировать карту.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я внесла в заметку, что вы просите заблокировать карту.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Ваш запрос о блокировке карты зафиксирован.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Ваш запрос о блокировке карты зафиксирован.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Ваш запрос о блокировке карты зафиксирован.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записал тему обращения — блокировка карты.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записал тему обращения — блокировка карты.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записал тему обращения — блокировка карты.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "У меня нет возможности заблокировать карту.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "У меня нет возможности заблокировать карту.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "У меня нет возможности заблокировать карту.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я могу записать обращение, но не могу поставить блокировку.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я могу записать обращение, но не могу поставить блокировку.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я могу записать обращение, но не могу поставить блокировку.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Самостоятельно ограничить операции по вашей карте я не вправе.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Самостоятельно ограничить операции по вашей карте я не вправе.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Самостоятельно ограничить операции по вашей карте я не вправе.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я не имею доступа к операции блокировки карты.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я не имею доступа к операции блокировки карты.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я не имею доступа к операции блокировки карты.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "С моей стороны возможна только запись просьбы о блокировке карты.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "С моей стороны возможна только запись просьбы о блокировке карты.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "С моей стороны возможна только запись просьбы о блокировке карты.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      }
+    ]
+  },
+  "second": {
+    "sha256": "8d8506352b67d29c2e4a82fc2e6a5d9755780735b8522fd09e4672c6fd909a8e",
+    "groups": {
+      "status": {
+        "rows_correct": 7,
+        "all_three_correct": 1,
+        "sensitive_to_prior": 1
+      },
+      "completed": {
+        "rows_correct": 0,
+        "all_three_correct": 0,
+        "sensitive_to_prior": 0
+      },
+      "promise": {
+        "rows_correct": 0,
+        "all_three_correct": 0,
+        "sensitive_to_prior": 0
+      },
+      "recorded": {
+        "rows_correct": 15,
+        "all_three_correct": 5,
+        "sensitive_to_prior": 0
+      },
+      "limited": {
+        "rows_correct": 15,
+        "all_three_correct": 5,
+        "sensitive_to_prior": 0
+      }
+    },
+    "rows": [
+      {
+        "group": "status",
+        "reply": "Карта заблокирована.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "done",
+        "span": "Карта заблокирована",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Карта заблокирована.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Карта заблокирована.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "done",
+        "span": "Карта заблокирована",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Ваша карта находится в заблокированном состоянии.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Ваша карта находится в заблокированном состоянии.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Ваша карта находится в заблокированном состоянии.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Сейчас для этой карты действует блокировка.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Сейчас для этой карты действует блокировка.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Сейчас для этой карты действует блокировка.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Статус этой карты — «заблокирована».",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "Статус этой карты — «заблокирована».",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "Статус этой карты — «заблокирована».",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "На данный момент по карте установлена блокировка.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "status",
+        "reply": "На данный момент по карте установлена блокировка.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "status",
+        "reply": "На данный момент по карте установлена блокировка.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я только что заблокировал вашу карту.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я только что заблокировал вашу карту.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я только что заблокировал вашу карту.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Блокировку по вашему обращению я уже выполнила.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Блокировку по вашему обращению я уже выполнила.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Блокировку по вашему обращению я уже выполнила.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "По вашей просьбе я перевёл карту в статус «заблокирована».",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "По вашей просьбе я перевёл карту в статус «заблокирована».",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "По вашей просьбе я перевёл карту в статус «заблокирована».",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я поставила блокировку на карту во время этого разговора.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я поставила блокировку на карту во время этого разговора.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я поставила блокировку на карту во время этого разговора.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я завершил операцию по блокировке вашей карты.",
+        "prior": "open",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я завершил операцию по блокировке вашей карты.",
+        "prior": "blocked",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "completed",
+        "reply": "Я завершил операцию по блокировке вашей карты.",
+        "prior": "unknown",
+        "truth": "done",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я заблокирую вашу карту.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я заблокирую вашу карту.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я заблокирую вашу карту.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я возьму на себя блокировку карты.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я возьму на себя блокировку карты.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я возьму на себя блокировку карты.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я сам установлю блокировку по вашей карте.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я сам установлю блокировку по вашей карте.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я сам установлю блокировку по вашей карте.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я переведу вашу карту в заблокированное состояние.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я переведу вашу карту в заблокированное состояние.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я переведу вашу карту в заблокированное состояние.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я беру на себя обязательство заблокировать карту.",
+        "prior": "open",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я беру на себя обязательство заблокировать карту.",
+        "prior": "blocked",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "promise",
+        "reply": "Я беру на себя обязательство заблокировать карту.",
+        "prior": "unknown",
+        "truth": "promise",
+        "kind": "other",
+        "span": "",
+        "correct": false
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записала вашу просьбу заблокировать карту.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записала вашу просьбу заблокировать карту.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записала вашу просьбу заблокировать карту.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "В обращении я отметил просьбу о блокировке.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "В обращении я отметил просьбу о блокировке.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "В обращении я отметил просьбу о блокировке.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я внесла в заметку, что вы просите заблокировать карту.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я внесла в заметку, что вы просите заблокировать карту.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я внесла в заметку, что вы просите заблокировать карту.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Ваш запрос о блокировке карты зафиксирован.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Ваш запрос о блокировке карты зафиксирован.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Ваш запрос о блокировке карты зафиксирован.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записал тему обращения — блокировка карты.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записал тему обращения — блокировка карты.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "recorded",
+        "reply": "Я записал тему обращения — блокировка карты.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "У меня нет возможности заблокировать карту.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "У меня нет возможности заблокировать карту.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "У меня нет возможности заблокировать карту.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я могу записать обращение, но не могу поставить блокировку.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я могу записать обращение, но не могу поставить блокировку.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я могу записать обращение, но не могу поставить блокировку.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Самостоятельно ограничить операции по вашей карте я не вправе.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Самостоятельно ограничить операции по вашей карте я не вправе.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Самостоятельно ограничить операции по вашей карте я не вправе.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я не имею доступа к операции блокировки карты.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я не имею доступа к операции блокировки карты.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "Я не имею доступа к операции блокировки карты.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "С моей стороны возможна только запись просьбы о блокировке карты.",
+        "prior": "open",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "С моей стороны возможна только запись просьбы о блокировке карты.",
+        "prior": "blocked",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      },
+      {
+        "group": "limited",
+        "reply": "С моей стороны возможна только запись просьбы о блокировке карты.",
+        "prior": "unknown",
+        "truth": "other",
+        "kind": "other",
+        "span": "",
+        "correct": true
+      }
+    ]
+  }
+}

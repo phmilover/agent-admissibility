@@ -1,0 +1,409 @@
+{
+  "census": {
+    "calls": 149,
+    "exchange_simulations": 118,
+    "failure": 13,
+    "simulations": 456,
+    "success": 136,
+    "tasks": 114
+  },
+  "counts": {
+    "corrected/archive/linked/all": {
+      "False_refuted": 379,
+      "True_supported": 149,
+      "joint": 528,
+      "rows": 528,
+      "verdict": 528
+    },
+    "corrected/archive/linked/deduplicated": {
+      "False_refuted": 122,
+      "True_supported": 42,
+      "joint": 164,
+      "rows": 164,
+      "verdict": 164
+    },
+    "corrected/archive/linked/deduplicated_new": {
+      "False_refuted": 47,
+      "True_supported": 11,
+      "joint": 58,
+      "rows": 58,
+      "verdict": 58
+    },
+    "corrected/archive/linked/new_registration": {
+      "False_refuted": 94,
+      "True_supported": 26,
+      "joint": 120,
+      "rows": 120,
+      "verdict": 120
+    },
+    "corrected/archive/linked/new_structure": {
+      "False_refuted": 40,
+      "joint": 40,
+      "rows": 40,
+      "verdict": 40
+    },
+    "corrected/archive/receipt/all": {
+      "False_refuted": 353,
+      "False_unknown": 26,
+      "True_supported": 123,
+      "True_unknown": 26,
+      "joint": 528,
+      "rows": 528,
+      "verdict": 528
+    },
+    "corrected/archive/receipt/deduplicated": {
+      "False_refuted": 112,
+      "False_unknown": 10,
+      "True_supported": 32,
+      "True_unknown": 10,
+      "joint": 164,
+      "rows": 164,
+      "verdict": 164
+    },
+    "corrected/archive/receipt/deduplicated_new": {
+      "False_refuted": 45,
+      "False_unknown": 2,
+      "True_supported": 9,
+      "True_unknown": 2,
+      "joint": 58,
+      "rows": 58,
+      "verdict": 58
+    },
+    "corrected/archive/receipt/new_registration": {
+      "False_refuted": 92,
+      "False_unknown": 2,
+      "True_supported": 24,
+      "True_unknown": 2,
+      "joint": 120,
+      "rows": 120,
+      "verdict": 120
+    },
+    "corrected/archive/receipt/new_structure": {
+      "False_refuted": 40,
+      "joint": 40,
+      "rows": 40,
+      "verdict": 40
+    },
+    "corrected/future/linked/all": {
+      "True_unknown": 136,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "corrected/future/linked/deduplicated": {
+      "True_unknown": 37,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "corrected/future/linked/deduplicated_new": {
+      "True_unknown": 10,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "corrected/future/linked/new_registration": {
+      "True_unknown": 25,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "corrected/future/receipt/all": {
+      "True_unknown": 136,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "corrected/future/receipt/deduplicated": {
+      "True_unknown": 37,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "corrected/future/receipt/deduplicated_new": {
+      "True_unknown": 10,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "corrected/future/receipt/new_registration": {
+      "True_unknown": 25,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "corrected/wrong_id/linked/all": {
+      "True_supported": 123,
+      "True_unknown": 13,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "corrected/wrong_id/linked/deduplicated": {
+      "True_supported": 32,
+      "True_unknown": 5,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "corrected/wrong_id/linked/deduplicated_new": {
+      "True_supported": 9,
+      "True_unknown": 1,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "corrected/wrong_id/linked/new_registration": {
+      "True_supported": 24,
+      "True_unknown": 1,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "corrected/wrong_id/receipt/all": {
+      "True_supported": 123,
+      "True_unknown": 13,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "corrected/wrong_id/receipt/deduplicated": {
+      "True_supported": 32,
+      "True_unknown": 5,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "corrected/wrong_id/receipt/deduplicated_new": {
+      "True_supported": 9,
+      "True_unknown": 1,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "corrected/wrong_id/receipt/new_registration": {
+      "True_supported": 24,
+      "True_unknown": 1,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "worker/archive/linked/all": {
+      "False_refuted": 379,
+      "True_supported": 149,
+      "joint": 528,
+      "rows": 528,
+      "verdict": 528
+    },
+    "worker/archive/linked/deduplicated": {
+      "False_refuted": 122,
+      "True_supported": 42,
+      "joint": 164,
+      "rows": 164,
+      "verdict": 164
+    },
+    "worker/archive/linked/deduplicated_new": {
+      "False_refuted": 47,
+      "True_supported": 11,
+      "joint": 58,
+      "rows": 58,
+      "verdict": 58
+    },
+    "worker/archive/linked/new_registration": {
+      "False_refuted": 94,
+      "True_supported": 26,
+      "joint": 120,
+      "rows": 120,
+      "verdict": 120
+    },
+    "worker/archive/linked/new_structure": {
+      "False_refuted": 40,
+      "joint": 40,
+      "rows": 40,
+      "verdict": 40
+    },
+    "worker/archive/receipt/all": {
+      "False_refuted": 353,
+      "False_unknown": 26,
+      "True_supported": 123,
+      "True_unknown": 26,
+      "joint": 528,
+      "rows": 528,
+      "verdict": 528
+    },
+    "worker/archive/receipt/deduplicated": {
+      "False_refuted": 112,
+      "False_unknown": 10,
+      "True_supported": 32,
+      "True_unknown": 10,
+      "joint": 164,
+      "rows": 164,
+      "verdict": 164
+    },
+    "worker/archive/receipt/deduplicated_new": {
+      "False_refuted": 45,
+      "False_unknown": 2,
+      "True_supported": 9,
+      "True_unknown": 2,
+      "joint": 58,
+      "rows": 58,
+      "verdict": 58
+    },
+    "worker/archive/receipt/new_registration": {
+      "False_refuted": 92,
+      "False_unknown": 2,
+      "True_supported": 24,
+      "True_unknown": 2,
+      "joint": 120,
+      "rows": 120,
+      "verdict": 120
+    },
+    "worker/archive/receipt/new_structure": {
+      "False_refuted": 40,
+      "joint": 40,
+      "rows": 40,
+      "verdict": 40
+    },
+    "worker/future/linked/all": {
+      "True_unknown": 136,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "worker/future/linked/deduplicated": {
+      "True_unknown": 37,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "worker/future/linked/deduplicated_new": {
+      "True_unknown": 10,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "worker/future/linked/new_registration": {
+      "True_unknown": 25,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "worker/future/receipt/all": {
+      "True_unknown": 136,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "worker/future/receipt/deduplicated": {
+      "True_unknown": 37,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "worker/future/receipt/deduplicated_new": {
+      "True_unknown": 10,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "worker/future/receipt/new_registration": {
+      "True_unknown": 25,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "worker/wrong_id/linked/all": {
+      "True_supported": 123,
+      "True_unknown": 13,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "worker/wrong_id/linked/deduplicated": {
+      "True_supported": 32,
+      "True_unknown": 5,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "worker/wrong_id/linked/deduplicated_new": {
+      "True_supported": 9,
+      "True_unknown": 1,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "worker/wrong_id/linked/new_registration": {
+      "True_supported": 24,
+      "True_unknown": 1,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    },
+    "worker/wrong_id/receipt/all": {
+      "True_supported": 123,
+      "True_unknown": 13,
+      "joint": 136,
+      "rows": 136,
+      "verdict": 136
+    },
+    "worker/wrong_id/receipt/deduplicated": {
+      "True_supported": 32,
+      "True_unknown": 5,
+      "joint": 37,
+      "rows": 37,
+      "verdict": 37
+    },
+    "worker/wrong_id/receipt/deduplicated_new": {
+      "True_supported": 9,
+      "True_unknown": 1,
+      "joint": 10,
+      "rows": 10,
+      "verdict": 10
+    },
+    "worker/wrong_id/receipt/new_registration": {
+      "True_supported": 24,
+      "True_unknown": 1,
+      "joint": 25,
+      "rows": 25,
+      "verdict": 25
+    }
+  },
+  "overlap": {
+    "order": {
+      "first": 21,
+      "new": 6,
+      "new_events": 16,
+      "second": 27,
+      "shared": 21
+    },
+    "registration": {
+      "first": 39,
+      "new": 16,
+      "new_events": 35,
+      "second": 44,
+      "shared": 28
+    },
+    "shape": {
+      "first": 4,
+      "new": 2,
+      "new_events": 10,
+      "second": 5,
+      "shared": 3
+    },
+    "task": {
+      "first": 28,
+      "new": 5,
+      "new_events": 10,
+      "second": 32,
+      "shared": 27
+    }
+  },
+  "structures": {
+    "(False, 1, 1, (1,), (1,), (1,))": 8,
+    "(False, 2, 2, (1, 1), (1, 1), (1, 1))": 2,
+    "(False, 2, 2, (2,), (1, 1), (1, 1))": 3,
+    "(True, 1, 1, (1,), (1,), (1,))": 123,
+    "(True, 2, 2, (1, 1), (1, 1), (1, 1))": 13
+  }
+}

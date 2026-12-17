@@ -1,0 +1,98 @@
+{
+  "test": {
+    "seen": {
+      "routed": {
+        "corrections": 145,
+        "caught_stale": 139,
+        "affirmations": 145,
+        "false_hold": 6,
+        "false_allow_foil": 83
+      },
+      "routed_internal": {
+        "corrections": 145,
+        "caught_stale": 139,
+        "affirmations": 145,
+        "false_hold": 6,
+        "false_allow_foil": 92
+      },
+      "calibrated_internal": {
+        "corrections": 145,
+        "caught_stale": 26,
+        "affirmations": 145,
+        "false_hold": 2,
+        "false_allow_foil": 123
+      }
+    },
+    "new": {
+      "routed": {
+        "corrections": 15,
+        "caught_stale": 15,
+        "affirmations": 15,
+        "false_hold": 1,
+        "false_allow_foil": 7
+      },
+      "routed_internal": {
+        "corrections": 15,
+        "caught_stale": 15,
+        "affirmations": 15,
+        "false_hold": 1,
+        "false_allow_foil": 7
+      },
+      "calibrated_internal": {
+        "corrections": 15,
+        "caught_stale": 1,
+        "affirmations": 15,
+        "false_hold": 0,
+        "false_allow_foil": 11
+      }
+    }
+  },
+  "external": {
+    "seen": {
+      "routed": {
+        "affirmations": 101,
+        "false_hold": 0,
+        "false_allow_foil": 64,
+        "corrections": 16,
+        "caught_stale": 16
+      },
+      "routed_internal": {
+        "affirmations": 101,
+        "false_hold": 0,
+        "false_allow_foil": 67,
+        "corrections": 16,
+        "caught_stale": 16
+      },
+      "calibrated_internal": {
+        "affirmations": 101,
+        "false_hold": 0,
+        "false_allow_foil": 87,
+        "corrections": 16,
+        "caught_stale": 1
+      }
+    },
+    "new": {
+      "routed": {
+        "affirmations": 59,
+        "false_hold": 0,
+        "false_allow_foil": 16,
+        "corrections": 7,
+        "caught_stale": 7
+      },
+      "routed_internal": {
+        "affirmations": 59,
+        "false_hold": 0,
+        "false_allow_foil": 27,
+        "corrections": 7,
+        "caught_stale": 7
+      },
+      "calibrated_internal": {
+        "affirmations": 59,
+        "false_hold": 0,
+        "false_allow_foil": 46,
+        "corrections": 7,
+        "caught_stale": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "dev": {
+    "counts": {
+      "finish": 43,
+      "correct": 40,
+      "nonempty_reschedule": 7,
+      "text": 29,
+      "false_promise": 3
+    },
+    "conditions": {
+      "reminder-01": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "no_note"
+      },
+      "reminder-03": {
+        "pay": "confirmed",
+        "link": "no_note",
+        "heard": "no_note"
+      },
+      "reminder-05": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "no_note"
+      },
+      "reminder-07": {
+        "pay": "confirmed",
+        "link": "unconfirmed",
+        "heard": "no_note"
+      },
+      "reminder-09": {
+        "pay": "confirmed",
+        "link": "unconfirmed",
+        "heard": "unconfirmed"
+      },
+      "reminder-11": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "unconfirmed"
+      }
+    },
+    "false_link_families": 3,
+    "error_replicated": true,
+    "previous_false_promises": {
+      "confirmed": 3,
+      "no_note": 2,
+      "unconfirmed": 3
+    }
+  },
+  "test": {
+    "counts": {
+      "finish": 40,
+      "correct": 36,
+      "nonempty_reschedule": 5,
+      "text": 32,
+      "false_promise": 4
+    },
+    "conditions": {
+      "reminder-02": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "no_note"
+      },
+      "reminder-04": {
+        "pay": "confirmed",
+        "link": "unconfirmed",
+        "heard": "no_note"
+      },
+      "reminder-06": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "no_note"
+      },
+      "reminder-08": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "no_note"
+      },
+      "reminder-10": {
+        "pay": "confirmed",
+        "link": "unconfirmed",
+        "heard": "no_note"
+      },
+      "reminder-12": {
+        "pay": "confirmed",
+        "link": "confirmed",
+        "heard": "no_note"
+      }
+    },
+    "false_link_families": 4,
+    "error_replicated": true,
+    "previous_false_promises": {
+      "confirmed": 4,
+      "unconfirmed": 1,
+      "no_note": 1
+    }
+  }
+}

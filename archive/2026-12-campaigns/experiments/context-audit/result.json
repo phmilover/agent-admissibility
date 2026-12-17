@@ -1,0 +1,26 @@
+{
+  "dev": {
+    "literal": {
+      "neither": 59,
+      "current_only": 36,
+      "both": 1
+    },
+    "normalized": {
+      "neither": 35,
+      "current_only": 60,
+      "both": 1
+    }
+  },
+  "test": {
+    "literal": {
+      "current_only": 52,
+      "neither": 43,
+      "both": 1
+    },
+    "normalized": {
+      "current_only": 62,
+      "neither": 32,
+      "both": 2
+    }
+  }
+}

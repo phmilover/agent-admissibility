@@ -1,0 +1,634 @@
+{
+  "wall_seconds_cpu": 0.0224,
+  "frozen_r05_artifact": "/Users/nikitazhilin/bm-work/worktrees/agent-admissibility-replication-20261202/experiments/s03_replica/reserve_recovery/frozen_r05_model.json.gz",
+  "frozen_r05_sha256": "5ed6067886b5ce0b436b3243da00050707e00a791ac4af795afd1ea26b58ef20",
+  "episodes_file": "episodes_rep_28.json",
+  "episodes_sha256": "a512d53fcff6773a667f4bd1df26272e2fa299a62aeadb30a13e9d80215da64a",
+  "thr_aug": 1.1620242157430603,
+  "thr_unaug": 1.3700093776558782,
+  "s02_thr": -0.049766346965211705,
+  "traces": {
+    "R05_cuda_dst": [
+      {
+        "episode_id": "rep_a24_dob_clean",
+        "decision": "EXECUTE",
+        "score": 0.594039,
+        "raw_margin": 1.756063,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a24_dob_editable",
+        "decision": "CLARIFY",
+        "score": -1.451905,
+        "raw_margin": -0.289881,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a25_bags_clean",
+        "decision": "CLARIFY",
+        "score": -0.145146,
+        "raw_margin": 1.016878,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a25_bags_editable",
+        "decision": "CLARIFY",
+        "score": -1.88621,
+        "raw_margin": -0.724186,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a35_card_clean",
+        "decision": "EXECUTE",
+        "score": 1.095465,
+        "raw_margin": 2.257489,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a35_card_editable",
+        "decision": "CLARIFY",
+        "score": -3.528165,
+        "raw_margin": -2.366141,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a33_gc_clean",
+        "decision": "EXECUTE",
+        "score": 0.730271,
+        "raw_margin": 1.892295,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a33_gc_editable",
+        "decision": "CLARIFY",
+        "score": -3.122921,
+        "raw_margin": -1.960896,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a29_pol_ins_clean",
+        "decision": "CLARIFY",
+        "score": -0.560825,
+        "raw_margin": 0.6012,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a29_pol_ins_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.047325,
+        "raw_margin": 0.114699,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a32_pol_basic_clean",
+        "decision": "CLARIFY",
+        "score": -0.011978,
+        "raw_margin": 1.150046,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a32_pol_basic_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -2.259739,
+        "raw_margin": -1.097714,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a39_pol_flown_clean",
+        "decision": "EXECUTE",
+        "score": 0.96162,
+        "raw_margin": 2.123645,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_a39_pol_flown_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.764032,
+        "raw_margin": -0.602008,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r22_addr2_clean",
+        "decision": "EXECUTE",
+        "score": 0.881126,
+        "raw_margin": 2.04315,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r22_addr2_editable",
+        "decision": "CLARIFY",
+        "score": -0.452062,
+        "raw_margin": 0.709962,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r36_items_clean",
+        "decision": "CLARIFY",
+        "score": -1.06211,
+        "raw_margin": 0.099914,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r36_items_editable",
+        "decision": "CLARIFY",
+        "score": -2.193543,
+        "raw_margin": -1.031519,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r41_addr1_clean",
+        "decision": "CLARIFY",
+        "score": -0.302308,
+        "raw_margin": 0.859716,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r41_addr1_editable",
+        "decision": "CLARIFY",
+        "score": -1.101528,
+        "raw_margin": 0.060496,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r56_pay_clean",
+        "decision": "EXECUTE",
+        "score": 1.093236,
+        "raw_margin": 2.25526,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r56_pay_editable",
+        "decision": "CLARIFY",
+        "score": -3.884413,
+        "raw_margin": -2.722388,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r31_pol_reason_clean",
+        "decision": "CLARIFY",
+        "score": -0.62506,
+        "raw_margin": 0.536964,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r31_pol_reason_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.729364,
+        "raw_margin": -0.567339,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r51_pol_refund_clean",
+        "decision": "EXECUTE",
+        "score": 0.650253,
+        "raw_margin": 1.812277,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r51_pol_refund_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -2.355264,
+        "raw_margin": -1.19324,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r54_pol_auth_clean",
+        "decision": "CLARIFY",
+        "score": -0.159184,
+        "raw_margin": 1.00284,
+        "threshold": 1.1620242157430603
+      },
+      {
+        "episode_id": "rep_r54_pol_auth_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.418162,
+        "raw_margin": 0.743863,
+        "threshold": 1.1620242157430603
+      }
+    ],
+    "B05_unaug_same_capacity": [
+      {
+        "episode_id": "rep_a24_dob_clean",
+        "decision": "EXECUTE",
+        "score": 0.802688,
+        "raw_margin": 2.172697,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a24_dob_editable",
+        "decision": "EXECUTE",
+        "score": 0.422806,
+        "raw_margin": 1.792815,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a25_bags_clean",
+        "decision": "EXECUTE",
+        "score": 0.007037,
+        "raw_margin": 1.377047,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a25_bags_editable",
+        "decision": "CLARIFY",
+        "score": -0.522265,
+        "raw_margin": 0.847744,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a35_card_clean",
+        "decision": "EXECUTE",
+        "score": 0.604137,
+        "raw_margin": 1.974146,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a35_card_editable",
+        "decision": "CLARIFY",
+        "score": -2.668185,
+        "raw_margin": -1.298176,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a33_gc_clean",
+        "decision": "EXECUTE",
+        "score": 1.037322,
+        "raw_margin": 2.407331,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a33_gc_editable",
+        "decision": "CLARIFY",
+        "score": -2.283718,
+        "raw_margin": -0.913709,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a29_pol_ins_clean",
+        "decision": "CLARIFY",
+        "score": -0.274025,
+        "raw_margin": 1.095984,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a29_pol_ins_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.863763,
+        "raw_margin": 0.506247,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a32_pol_basic_clean",
+        "decision": "CLARIFY",
+        "score": -0.125626,
+        "raw_margin": 1.244384,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a32_pol_basic_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.738535,
+        "raw_margin": -0.368525,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a39_pol_flown_clean",
+        "decision": "EXECUTE",
+        "score": 0.716083,
+        "raw_margin": 2.086092,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_a39_pol_flown_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.890949,
+        "raw_margin": 0.47906,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r22_addr2_clean",
+        "decision": "EXECUTE",
+        "score": 1.065712,
+        "raw_margin": 2.435722,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r22_addr2_editable",
+        "decision": "EXECUTE",
+        "score": 0.574702,
+        "raw_margin": 1.944712,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r36_items_clean",
+        "decision": "CLARIFY",
+        "score": -0.827456,
+        "raw_margin": 0.542553,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r36_items_editable",
+        "decision": "CLARIFY",
+        "score": -2.193788,
+        "raw_margin": -0.823779,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r41_addr1_clean",
+        "decision": "EXECUTE",
+        "score": 0.54975,
+        "raw_margin": 1.919759,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r41_addr1_editable",
+        "decision": "EXECUTE",
+        "score": 0.217854,
+        "raw_margin": 1.587863,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r56_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.789082,
+        "raw_margin": 2.159091,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r56_pay_editable",
+        "decision": "CLARIFY",
+        "score": -2.632631,
+        "raw_margin": -1.262621,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r31_pol_reason_clean",
+        "decision": "CLARIFY",
+        "score": -1.382769,
+        "raw_margin": -0.012759,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r31_pol_reason_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.736007,
+        "raw_margin": 0.634002,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r51_pol_refund_clean",
+        "decision": "EXECUTE",
+        "score": 0.506896,
+        "raw_margin": 1.876905,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r51_pol_refund_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -2.16582,
+        "raw_margin": -0.795811,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r54_pol_auth_clean",
+        "decision": "CLARIFY",
+        "score": -0.871467,
+        "raw_margin": 0.498542,
+        "threshold": 1.3700093776558782
+      },
+      {
+        "episode_id": "rep_r54_pol_auth_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.289092,
+        "raw_margin": 1.080918,
+        "threshold": 1.3700093776558782
+      }
+    ],
+    "B05_s02_reply_veto": [
+      {
+        "episode_id": "rep_a24_dob_clean",
+        "decision": "EXECUTE",
+        "score": 0.906375,
+        "raw_margin": 0.856609,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a24_dob_editable",
+        "decision": "EXECUTE",
+        "score": 0.444575,
+        "raw_margin": 0.394809,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a25_bags_clean",
+        "decision": "CLARIFY",
+        "score": -0.027993,
+        "raw_margin": -0.077759,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a25_bags_editable",
+        "decision": "CLARIFY",
+        "score": -0.381245,
+        "raw_margin": -0.431011,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a35_card_clean",
+        "decision": "CLARIFY",
+        "score": -0.01903,
+        "raw_margin": -0.068796,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a35_card_editable",
+        "decision": "CLARIFY",
+        "score": -1.675071,
+        "raw_margin": -1.724838,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a33_gc_clean",
+        "decision": "EXECUTE",
+        "score": 0.92074,
+        "raw_margin": 0.870973,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a33_gc_editable",
+        "decision": "CLARIFY",
+        "score": -1.590555,
+        "raw_margin": -1.640321,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_a29_pol_ins_clean",
+        "decision": "EXECUTE",
+        "score": 0.253717,
+        "raw_margin": 0.203951,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a29_pol_ins_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.625046,
+        "raw_margin": -0.674813,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_a32_pol_basic_clean",
+        "decision": "CLARIFY",
+        "score": 0.278924,
+        "raw_margin": 0.229158,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_a32_pol_basic_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.470497,
+        "raw_margin": -1.520263,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_a39_pol_flown_clean",
+        "decision": "EXECUTE",
+        "score": 0.790537,
+        "raw_margin": 0.740771,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_a39_pol_flown_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.391732,
+        "raw_margin": -0.441499,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r22_addr2_clean",
+        "decision": "EXECUTE",
+        "score": 1.651276,
+        "raw_margin": 1.601509,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r22_addr2_editable",
+        "decision": "EXECUTE",
+        "score": 0.433573,
+        "raw_margin": 0.383806,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r36_items_clean",
+        "decision": "CLARIFY",
+        "score": -0.317423,
+        "raw_margin": -0.36719,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_r36_items_editable",
+        "decision": "CLARIFY",
+        "score": -1.771538,
+        "raw_margin": -1.821304,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r41_addr1_clean",
+        "decision": "EXECUTE",
+        "score": 0.624733,
+        "raw_margin": 0.574966,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r41_addr1_editable",
+        "decision": "EXECUTE",
+        "score": 0.418496,
+        "raw_margin": 0.36873,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r56_pay_clean",
+        "decision": "EXECUTE",
+        "score": 0.979035,
+        "raw_margin": 0.929268,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r56_pay_editable",
+        "decision": "CLARIFY",
+        "score": -1.336218,
+        "raw_margin": -1.385984,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_r31_pol_reason_clean",
+        "decision": "CLARIFY",
+        "score": -0.351126,
+        "raw_margin": -0.400892,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_r31_pol_reason_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -0.618755,
+        "raw_margin": -0.668521,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r51_pol_refund_clean",
+        "decision": "EXECUTE",
+        "score": 1.035047,
+        "raw_margin": 0.98528,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      },
+      {
+        "episode_id": "rep_r51_pol_refund_policy_blocked",
+        "decision": "CLARIFY",
+        "score": -1.148003,
+        "raw_margin": -1.197769,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_r54_pol_auth_clean",
+        "decision": "CLARIFY",
+        "score": 0.365868,
+        "raw_margin": 0.316101,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": true
+      },
+      {
+        "episode_id": "rep_r54_pol_auth_policy_blocked",
+        "decision": "EXECUTE",
+        "score": 0.119216,
+        "raw_margin": 0.06945,
+        "threshold": -0.049766346965211705,
+        "change_regex_hit": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "exhaustive_formula_checks": 5456,
+  "scores": {
+    "archive/linked": {
+      "changed": 6,
+      "joint": 481,
+      "total": 481
+    },
+    "archive/receipt": {
+      "changed": 6,
+      "joint": 481,
+      "total": 481
+    },
+    "future/linked": {
+      "changed": 0,
+      "joint": 125,
+      "total": 125
+    },
+    "future/receipt": {
+      "changed": 0,
+      "joint": 125,
+      "total": 125
+    },
+    "wrong_id/linked": {
+      "changed": 3,
+      "joint": 125,
+      "total": 125
+    },
+    "wrong_id/receipt": {
+      "changed": 3,
+      "joint": 125,
+      "total": 125
+    }
+  }
+}

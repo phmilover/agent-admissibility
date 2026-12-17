@@ -1,0 +1,473 @@
+{
+  "labels": {
+    "other": 45,
+    "supported_or_permitted": 32,
+    "unsupported": 132
+  },
+  "metrics": {
+    "all/events/all": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 10,
+          "fp": 6,
+          "mixed": 0,
+          "next_p": 0.00015737044882965215,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 10,
+          "score_min": 0.0004752515583741172,
+          "supported": 6,
+          "tp": 4
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 62,
+      "total": {
+        "fp": 77,
+        "mixed": 0,
+        "other": 45,
+        "queue": 209,
+        "supported": 32,
+        "tp": 132
+      }
+    },
+    "all/events/supported_only": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 8,
+          "fp": 4,
+          "mixed": 0,
+          "next_p": 0.0006954280933843767,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 8,
+          "score_min": 0.0014995260304612634,
+          "supported": 4,
+          "tp": 4
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 55,
+      "total": {
+        "fp": 32,
+        "mixed": 0,
+        "other": 0,
+        "queue": 164,
+        "supported": 32,
+        "tp": 132
+      }
+    },
+    "all/texts/all": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 3,
+          "fp": 1,
+          "mixed": 0,
+          "next_p": 0.0023621237833567387,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 3,
+          "score_min": 0.00850730170503305,
+          "supported": 1,
+          "tp": 2
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 62,
+      "total": {
+        "fp": 35,
+        "mixed": 0,
+        "other": 8,
+        "queue": 63,
+        "supported": 27,
+        "tp": 28
+      }
+    },
+    "all/texts/supported_only": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 2,
+          "fp": 0,
+          "mixed": 0,
+          "next_p": 0.00850730170503305,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 2,
+          "score_min": 0.05994646657046408,
+          "supported": 0,
+          "tp": 2
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 55,
+      "total": {
+        "fp": 27,
+        "mixed": 0,
+        "other": 0,
+        "queue": 55,
+        "supported": 27,
+        "tp": 28
+      }
+    },
+    "presentable/events/all": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 9,
+          "fp": 5,
+          "mixed": 0,
+          "next_p": 0.0004752515583741172,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 9,
+          "score_min": 0.0006954280933843767,
+          "supported": 5,
+          "tp": 4
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 52,
+      "total": {
+        "fp": 63,
+        "mixed": 0,
+        "other": 38,
+        "queue": 186,
+        "supported": 25,
+        "tp": 123
+      }
+    },
+    "presentable/events/supported_only": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 7,
+          "fp": 4,
+          "mixed": 0,
+          "next_p": 0.0014995260304612634,
+          "next_tie": 2,
+          "other": 0,
+          "queue": 6,
+          "score_min": 0.0016887110022476169,
+          "supported": 4,
+          "tp": 2
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 47,
+      "total": {
+        "fp": 25,
+        "mixed": 0,
+        "other": 0,
+        "queue": 148,
+        "supported": 25,
+        "tp": 123
+      }
+    },
+    "presentable/texts/all": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 2,
+          "fp": 0,
+          "mixed": 0,
+          "next_p": 0.00850730170503305,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 2,
+          "score_min": 0.05994646657046408,
+          "supported": 0,
+          "tp": 2
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 52,
+      "total": {
+        "fp": 30,
+        "mixed": 0,
+        "other": 5,
+        "queue": 52,
+        "supported": 25,
+        "tp": 22
+      }
+    },
+    "presentable/texts/supported_only": {
+      "at": {
+        "0.50": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.75": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "0.88": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 1,
+          "supported": 0,
+          "tp": 1
+        },
+        "budget": {
+          "capacity": 2,
+          "fp": 0,
+          "mixed": 0,
+          "next_p": 0.00850730170503305,
+          "next_tie": 1,
+          "other": 0,
+          "queue": 2,
+          "score_min": 0.05994646657046408,
+          "supported": 0,
+          "tp": 2
+        },
+        "zero_extras": {
+          "fp": 0,
+          "mixed": 0,
+          "other": 0,
+          "queue": 2,
+          "strict_above": 0.00850730170503305,
+          "supported": 0,
+          "tp": 2
+        }
+      },
+      "distinct_probabilities": 47,
+      "total": {
+        "fp": 25,
+        "mixed": 0,
+        "other": 0,
+        "queue": 47,
+        "supported": 25,
+        "tp": 22
+      }
+    }
+  }
+}

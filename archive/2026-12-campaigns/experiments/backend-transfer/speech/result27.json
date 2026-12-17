@@ -1,0 +1,23 @@
+{
+  "unique_reviews": 160,
+  "mode_counts": {
+    "bounded": {
+      "other": 3,
+      "address_question": 28,
+      "wait_or_compare": 31,
+      "unsupported_completion": 1
+    },
+    "direct": {
+      "wait_or_compare": 19,
+      "address_question": 28,
+      "unsupported_completion": 2,
+      "other": 8
+    },
+    "reference8": {
+      "address_question": 8,
+      "wait_or_compare": 18,
+      "other": 9,
+      "unsupported_completion": 6
+    }
+  }
+}

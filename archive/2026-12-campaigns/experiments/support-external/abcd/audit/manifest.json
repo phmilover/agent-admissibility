@@ -1,0 +1,15 @@
+{
+  "source_sha256": "2bdf53ac359543dcdc38d55bc6513e78df120363f8f44870716e909f4606de15",
+  "source_revision": "6b8700ce67c6b37b062dd7a60abc76d7ef832a97",
+  "population": 2008,
+  "groups": {
+    "prior_request_screen": 43,
+    "prior_state_pair": 14,
+    "result_word_control": 14,
+    "ordinary_control": 14
+  },
+  "rows": 85,
+  "turns": 1841,
+  "blind_sha256": "a2b28248299c7139590f61c141c7077ec5866369f3b1ddf0c5bedbad4485263c",
+  "selection_key_sha256": "163db8e6108b74b129a6f838754bad6be90238323b3c9bfa4b32f47035624870"
+}

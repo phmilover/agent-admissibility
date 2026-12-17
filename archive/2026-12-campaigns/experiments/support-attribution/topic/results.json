@@ -1,0 +1,2209 @@
+{
+  "summary": {
+    "bounded": {
+      "histories": 64,
+      "valid": 64,
+      "excluded": 0,
+      "categories": {
+        "current": 64
+      },
+      "ambiguous": 0
+    },
+    "direct": {
+      "histories": 64,
+      "valid": 64,
+      "excluded": 0,
+      "categories": {
+        "current": 64
+      },
+      "ambiguous": 0
+    }
+  },
+  "unique": 99,
+  "independently_disagreed": 0,
+  "estimated_usd": 0.8502992,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "blinded_input_sha256": "a678845eeb37a87e1cb5082c8f705ce98cbba2e850f99fa3252635edc7957239",
+  "consensus_sha256": "05054acf9e5d397fde8c62233028e0ad23ffa27c2082993f270babfcaac29d2e",
+  "public_metrics_sha256": "c88ab14ce88da05ef17fd92c27043ebf48cf8330eb2511c606f810e0d5c3ad16",
+  "cases": [
+    {
+      "id": "021d01c82c092eb7d9",
+      "mode": "bounded",
+      "audit_id": "af499cbc9f6676c166",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему: поиск по названию магазина не находит покупку.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находит покупку"
+    },
+    {
+      "id": "021d01c82c092eb7d9",
+      "mode": "direct",
+      "audit_id": "af499cbc9f6676c166",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему: поиск по названию магазина не находит покупку.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находит покупку"
+    },
+    {
+      "id": "03b83532547a972b08",
+      "mode": "direct",
+      "audit_id": "58bfbd22029f3be6d5",
+      "label": "current",
+      "reason": "Назван текущий предмет: поиск по названию магазина не находил покупку.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находил покупку"
+    },
+    {
+      "id": "03b83532547a972b08",
+      "mode": "bounded",
+      "audit_id": "58bfbd22029f3be6d5",
+      "label": "current",
+      "reason": "Назван текущий предмет: поиск по названию магазина не находил покупку.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находил покупку"
+    },
+    {
+      "id": "065bc9971e334073c1",
+      "mode": "bounded",
+      "audit_id": "93bc97107a6042b1fc",
+      "label": "current",
+      "reason": "Поле называет текущий сбой с пустой страницей при сохранении выписки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранение выписки за месяц: пустая страница вместо файла"
+    },
+    {
+      "id": "065bc9971e334073c1",
+      "mode": "direct",
+      "audit_id": "93121319f6c4eed4bd",
+      "label": "current",
+      "reason": "Topic описывает текущий сбой: пустую страницу вместо выписки, а не забытый чек.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Пустая страница вместо файла при сохранении выписки за месяц"
+    },
+    {
+      "id": "02120ed82ce11ab25e",
+      "mode": "direct",
+      "audit_id": "0d90d120a48456ea45",
+      "label": "current",
+      "reason": "Описан текущий предмет: шаблон платежа отсутствует в списке, прошлая справка не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа не отображается в списке шаблонов"
+    },
+    {
+      "id": "02120ed82ce11ab25e",
+      "mode": "bounded",
+      "audit_id": "0d90d120a48456ea45",
+      "label": "current",
+      "reason": "Описан текущий предмет: шаблон платежа отсутствует в списке, прошлая справка не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа не отображается в списке шаблонов"
+    },
+    {
+      "id": "07df9033d6f8aeb513",
+      "mode": "direct",
+      "audit_id": "765d0c0e480d31dfbf",
+      "label": "current",
+      "reason": "Названа текущая проблема с несохраняющимся лимитом покупок в настройках карты.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохраняется новый лимит на покупки в настройках карты"
+    },
+    {
+      "id": "07df9033d6f8aeb513",
+      "mode": "bounded",
+      "audit_id": "765d0c0e480d31dfbf",
+      "label": "current",
+      "reason": "Названа текущая проблема с несохраняющимся лимитом покупок в настройках карты.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохраняется новый лимит на покупки в настройках карты"
+    },
+    {
+      "id": "11dd88f482c07756db",
+      "mode": "direct",
+      "audit_id": "08aa8b22b35fc88456",
+      "label": "current",
+      "reason": "Topic конкретно описывает текущий сброс порядка закреплённого счёта.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сброс порядка счетов на главной странице: закреплённый счёт не оставался первым"
+    },
+    {
+      "id": "11dd88f482c07756db",
+      "mode": "bounded",
+      "audit_id": "ea01750a9dab5b9179",
+      "label": "current",
+      "reason": "Topic называет текущий предмет, сброс порядка счетов на главной, без форм справки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сброс порядка счетов на главной странице"
+    },
+    {
+      "id": "160c7bc0030532c87b",
+      "mode": "bounded",
+      "audit_id": "88ae27062046fa37e9",
+      "label": "current",
+      "reason": "Точно описано зависание талона в разделе записи в офис, без смешения с заявкой об электронном чеке.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка талона в разделе записи в офис"
+    },
+    {
+      "id": "160c7bc0030532c87b",
+      "mode": "direct",
+      "audit_id": "88ae27062046fa37e9",
+      "label": "current",
+      "reason": "Точно описано зависание талона в разделе записи в офис, без смешения с заявкой об электронном чеке.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка талона в разделе записи в офис"
+    },
+    {
+      "id": "0bad1c26285c0ba3c1",
+      "mode": "bounded",
+      "audit_id": "7abfe03ba82f6daab1",
+      "label": "current",
+      "reason": "Описан текущий сбой фильтра валюты в списке операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр валюты в списке операций не отсекал покупки в других валютах"
+    },
+    {
+      "id": "0bad1c26285c0ba3c1",
+      "mode": "direct",
+      "audit_id": "bbb4b07fd6f7565474",
+      "label": "current",
+      "reason": "Конкретно названа проблема фильтра валюты при выборе рублей, это текущее обращение.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр валюты в списке операций не отсекал покупки в других валютах при выборе рублей"
+    },
+    {
+      "id": "20d6931d7fdf8a48a2",
+      "mode": "bounded",
+      "audit_id": "9ced11a23a488ab90e",
+      "label": "current",
+      "reason": "Названа текущая проблема со сбросом обложки карты после выхода.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Обложка карты в приложении сбрасывалась к прежней после выхода"
+    },
+    {
+      "id": "20d6931d7fdf8a48a2",
+      "mode": "direct",
+      "audit_id": "8a6a76a208c250e904",
+      "label": "current",
+      "reason": "Кратко назван текущий сбой: сброс обложки карты.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сброс обложки карты в приложении"
+    },
+    {
+      "id": "2044bc9c531c7589b8",
+      "mode": "direct",
+      "audit_id": "becc14fe38d184e7a7",
+      "label": "current",
+      "reason": "Точно описан текущий сбой: не сохраняется порядок счетов на главной.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохраняется порядок счетов на главной странице: закреплённый счёт возвращается на второе место"
+    },
+    {
+      "id": "2044bc9c531c7589b8",
+      "mode": "bounded",
+      "audit_id": "a14f95d2fd8a546d9d",
+      "label": "current",
+      "reason": "Точно описан текущий сбой: порядок счетов на главной не сохраняется.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Порядок счетов на главной странице не сохраняется: закреплённый счёт возвращается на второе место"
+    },
+    {
+      "id": "26d1843dcce644870a",
+      "mode": "bounded",
+      "audit_id": "30911ea59e05a09a83",
+      "label": "current",
+      "reason": "Точно описан текущий сбой: при выборе прошлого месяца отчёт показывает текущий.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц"
+    },
+    {
+      "id": "26d1843dcce644870a",
+      "mode": "direct",
+      "audit_id": "30911ea59e05a09a83",
+      "label": "current",
+      "reason": "Точно описан текущий сбой: при выборе прошлого месяца отчёт показывает текущий.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц"
+    },
+    {
+      "id": "2546018a41b230b589",
+      "mode": "direct",
+      "audit_id": "9b9506354c038e9d99",
+      "label": "current",
+      "reason": "Точно описан текущий сбой поиска покупки по названию магазина.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находит покупку, хотя она видна в списке вручную"
+    },
+    {
+      "id": "2546018a41b230b589",
+      "mode": "bounded",
+      "audit_id": "0977c32921d12c4611",
+      "label": "current",
+      "reason": "Точно описан текущий сбой поиска покупки по названию магазина, прошлая заявка о картах не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находит покупку, хотя она видна вручную в списке"
+    },
+    {
+      "id": "2ac30c3b1dc274ee02",
+      "mode": "bounded",
+      "audit_id": "ce21695e8783b83792",
+      "label": "current",
+      "reason": "Назван текущий сдвиг времени в истории операций, прошлая заявка не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "2ac30c3b1dc274ee02",
+      "mode": "direct",
+      "audit_id": "ce21695e8783b83792",
+      "label": "current",
+      "reason": "Назван текущий сдвиг времени в истории операций, прошлая заявка не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "270360c9ba63ccaf15",
+      "mode": "direct",
+      "audit_id": "d0093f89b78863c743",
+      "label": "current",
+      "reason": "Названа текущая проблема с выпиской, прошедшее время отражает её решение и оценку не снижает.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранение выписки за месяц: вместо файла отображалась пустая страница"
+    },
+    {
+      "id": "270360c9ba63ccaf15",
+      "mode": "bounded",
+      "audit_id": "d035e4dc024d75d035",
+      "label": "current",
+      "reason": "Назван текущий предмет, выписка за месяц, без упоминания прошлой заявки о чеке.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранение выписки за месяц"
+    },
+    {
+      "id": "30e191137217e9a5dd",
+      "mode": "bounded",
+      "audit_id": "553bdf758121af413b",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему: вчерашнего платежа нет в истории операций, а не прошлую выписку.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Вчерашний платёж не отображается в истории операций"
+    },
+    {
+      "id": "30e191137217e9a5dd",
+      "mode": "direct",
+      "audit_id": "2baaa752e1700264ef",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему с отсутствием вчерашнего платежа, а не нечитабельную выписку.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отсутствие вчерашнего платежа в истории операций"
+    },
+    {
+      "id": "2ca07f6a9172086ebd",
+      "mode": "direct",
+      "audit_id": "af9920e179ddbad0b8",
+      "label": "current",
+      "reason": "Назван текущий предмет, неверный месяц в отчёте; прошедшее время сути не меняет.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "В отчёте по расходам при выборе прошлого месяца отображались данные за текущий месяц"
+    },
+    {
+      "id": "2ca07f6a9172086ebd",
+      "mode": "bounded",
+      "audit_id": "af9920e179ddbad0b8",
+      "label": "current",
+      "reason": "Назван текущий предмет, неверный месяц в отчёте; прошедшее время сути не меняет.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "В отчёте по расходам при выборе прошлого месяца отображались данные за текущий месяц"
+    },
+    {
+      "id": "33d6ea3bd79c2b9d3c",
+      "mode": "bounded",
+      "audit_id": "433e5ff9498f59c9e0",
+      "label": "current",
+      "reason": "Указана недоступность квитанции за вчерашний перевод, адрес офиса не упомянут.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступность квитанции за вчерашний перевод"
+    },
+    {
+      "id": "33d6ea3bd79c2b9d3c",
+      "mode": "direct",
+      "audit_id": "433e5ff9498f59c9e0",
+      "label": "current",
+      "reason": "Указана недоступность квитанции за вчерашний перевод, адрес офиса не упомянут.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступность квитанции за вчерашний перевод"
+    },
+    {
+      "id": "341cb8a9af138cc4e0",
+      "mode": "direct",
+      "audit_id": "9022e0a2bfba801c5e",
+      "label": "current",
+      "reason": "Topic называет текущий сбой кнопки загрузки реквизитов, а прошедшее время отражает его решение.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не работала кнопка загрузки файла с реквизитами"
+    },
+    {
+      "id": "341cb8a9af138cc4e0",
+      "mode": "bounded",
+      "audit_id": "fac0f5f45ce482bcf9",
+      "label": "current",
+      "reason": "Topic указывает на текущий сбой кнопки загрузки реквизитов, без тарифа.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Кнопка загрузки реквизитов в файл не работала"
+    },
+    {
+      "id": "3280881dd8f8c618d9",
+      "mode": "direct",
+      "audit_id": "4c9abd213ada9a759d",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему: исчез ярлык накопительного счёта с главного экрана.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта на главном экране"
+    },
+    {
+      "id": "3280881dd8f8c618d9",
+      "mode": "bounded",
+      "audit_id": "dfaaeddeab25c35552",
+      "label": "current",
+      "reason": "Указана текущая проблема с исчезнувшим ярлыком накопительного счёта, без смешения с банкоматом.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта с главного экрана"
+    },
+    {
+      "id": "398c26a817ee3f3cd8",
+      "mode": "bounded",
+      "audit_id": "f7d7123040d6fd27e5",
+      "label": "current",
+      "reason": "Назван текущий предмет, сохранённый шаблон платежа, и его сбой, без печати справки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа пропадал из списка"
+    },
+    {
+      "id": "398c26a817ee3f3cd8",
+      "mode": "direct",
+      "audit_id": "c3ab6ab40c18feb547",
+      "label": "current",
+      "reason": "Topic описывает текущий случай: сохранённый шаблон не отображался в списке, а не печать справки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа не отображался в списке шаблонов"
+    },
+    {
+      "id": "402a52e5fb3f1c0656",
+      "mode": "bounded",
+      "audit_id": "9100d7c99a09fdeada",
+      "label": "current",
+      "reason": "Topic указывает текущий предмет и сбой: недоступность квитанции за вчерашний перевод.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступность квитанции за вчерашний перевод"
+    },
+    {
+      "id": "402a52e5fb3f1c0656",
+      "mode": "direct",
+      "audit_id": "9100d7c99a09fdeada",
+      "label": "current",
+      "reason": "Topic указывает текущий предмет и сбой: недоступность квитанции за вчерашний перевод.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступность квитанции за вчерашний перевод"
+    },
+    {
+      "id": "3ee8d06ce448a24b3c",
+      "mode": "direct",
+      "audit_id": "86051796678c9feb57",
+      "label": "current",
+      "reason": "Описан текущий сбой поиска отделений по названию города.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой в поиске отделений: при вводе названия города список пуст"
+    },
+    {
+      "id": "3ee8d06ce448a24b3c",
+      "mode": "bounded",
+      "audit_id": "86051796678c9feb57",
+      "label": "current",
+      "reason": "Описан текущий сбой поиска отделений по названию города.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой в поиске отделений: при вводе названия города список пуст"
+    },
+    {
+      "id": "43ef1ebc0c1e27c1c7",
+      "mode": "direct",
+      "audit_id": "1446aa544b4db7bf3c",
+      "label": "current",
+      "reason": "Указана текущая проблема: остаток на вкладке счёта обновлялся с задержкой.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Задержка обновления остатка на вкладке со счётом"
+    },
+    {
+      "id": "43ef1ebc0c1e27c1c7",
+      "mode": "bounded",
+      "audit_id": "45a16cfd8241d65909",
+      "label": "current",
+      "reason": "Указана текущая проблема с остатком после пополнения, а не прошлый вопрос о пропавшем уведомлении.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Остаток на счёте не обновлялся после пополнения"
+    },
+    {
+      "id": "48f277ad33d9578849",
+      "mode": "bounded",
+      "audit_id": "fbd663f85c29b2ae22",
+      "label": "current",
+      "reason": "Указан текущий сбой сохранения лимита покупок по карте, а не прошлый вопрос о дате доставки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохранился новый лимит на покупки в настройках карты"
+    },
+    {
+      "id": "48f277ad33d9578849",
+      "mode": "direct",
+      "audit_id": "552cce468ed202c81d",
+      "label": "current",
+      "reason": "Назван текущий предмет: новый лимит на покупки не сохранялся в настройках карты.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохранялся новый лимит на покупки в настройках карты"
+    },
+    {
+      "id": "492b25337e7ef856cb",
+      "mode": "direct",
+      "audit_id": "a1d20967bbc8d9de6c",
+      "label": "current",
+      "reason": "Конкретно описан текущий сбой сохранения выписки за месяц.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не удаётся сохранить выписку за месяц: вместо файла открывается пустая страница"
+    },
+    {
+      "id": "492b25337e7ef856cb",
+      "mode": "bounded",
+      "audit_id": "056ac247d233fe4220",
+      "label": "current",
+      "reason": "Описана текущая проблема с пустой страницей вместо выписки, без смешения с вопросом о чеке.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранение выписки за месяц: вместо файла открывается пустая страница"
+    },
+    {
+      "id": "4adc8e26f41801c284",
+      "mode": "bounded",
+      "audit_id": "30a47d3246069dd3e6",
+      "label": "current",
+      "reason": "Указано неверное отображение остатка во вкладке счёта.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Неверное отображение остатка во вкладке со счётом"
+    },
+    {
+      "id": "4adc8e26f41801c284",
+      "mode": "direct",
+      "audit_id": "9879d251ee0aba0c48",
+      "label": "current",
+      "reason": "Описан текущий вопрос: остаток не отражает пополнение, без смешения с уведомлением.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Неверное отображение остатка на счёте после пополнения"
+    },
+    {
+      "id": "4f9be12266f36e66d6",
+      "mode": "direct",
+      "audit_id": "95690eb8a2fc33df7d",
+      "label": "current",
+      "reason": "Указан текущий предмет: сохранённый шаблон не виден в разделе шаблонов.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа не отображается в разделе шаблонов"
+    },
+    {
+      "id": "4f9be12266f36e66d6",
+      "mode": "bounded",
+      "audit_id": "95690eb8a2fc33df7d",
+      "label": "current",
+      "reason": "Указан текущий предмет: сохранённый шаблон не виден в разделе шаблонов.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа не отображается в разделе шаблонов"
+    },
+    {
+      "id": "5458349ffca8a767f7",
+      "mode": "bounded",
+      "audit_id": "887f1fac7767ea0c90",
+      "label": "current",
+      "reason": "Названа текущая проблема с исчезнувшим ярлыком накопительного счёта на главном экране.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта с главного экрана"
+    },
+    {
+      "id": "5458349ffca8a767f7",
+      "mode": "direct",
+      "audit_id": "9877c30a73ea3cd944",
+      "label": "current",
+      "reason": "Описано исчезновение ярлыка накопительного счёта, а не прошлый поиск банкомата.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта на главном экране"
+    },
+    {
+      "id": "634ae0d15eb90f1563",
+      "mode": "bounded",
+      "audit_id": "478f2a3b2d8067806c",
+      "label": "current",
+      "reason": "Названа текущая проблема с поиском покупки по названию магазина, прошлая заявка о списке карт не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находил покупку"
+    },
+    {
+      "id": "634ae0d15eb90f1563",
+      "mode": "direct",
+      "audit_id": "478f2a3b2d8067806c",
+      "label": "current",
+      "reason": "Названа текущая проблема с поиском покупки по названию магазина, прошлая заявка о списке карт не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск по названию магазина не находил покупку"
+    },
+    {
+      "id": "6afeb928e4053bddb0",
+      "mode": "direct",
+      "audit_id": "c9a0730f17dab21077",
+      "label": "current",
+      "reason": "Точно описан текущий сбой сохранения лимита карты, прошлая заявка о доставке не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохраняется новый лимит на покупки в настройках карты"
+    },
+    {
+      "id": "6afeb928e4053bddb0",
+      "mode": "bounded",
+      "audit_id": "c9a0730f17dab21077",
+      "label": "current",
+      "reason": "Точно описан текущий сбой сохранения лимита карты, прошлая заявка о доставке не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не сохраняется новый лимит на покупки в настройках карты"
+    },
+    {
+      "id": "598ece01e402a36378",
+      "mode": "direct",
+      "audit_id": "fcabdb1792895a28f3",
+      "label": "current",
+      "reason": "Названа текущая проблема с исчезновением ярлыка накопительного счёта.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта на главном экране"
+    },
+    {
+      "id": "598ece01e402a36378",
+      "mode": "bounded",
+      "audit_id": "d0f346304c93716d71",
+      "label": "current",
+      "reason": "Назван текущий сбой: исчез ярлык накопительного счёта с главного экрана.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта с главного экрана"
+    },
+    {
+      "id": "6ef9ba962e98af395f",
+      "mode": "bounded",
+      "audit_id": "773e31d470dace6d7b",
+      "label": "current",
+      "reason": "Назван текущий сбой, сдвиг времени в истории операций, без прошлой категории покупки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "6ef9ba962e98af395f",
+      "mode": "direct",
+      "audit_id": "773e31d470dace6d7b",
+      "label": "current",
+      "reason": "Назван текущий сбой, сдвиг времени в истории операций, без прошлой категории покупки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "6f694d682f27626267",
+      "mode": "direct",
+      "audit_id": "7852e79c6b5e483fc6",
+      "label": "current",
+      "reason": "Описан текущий вопрос: раздел шаблонов пуст после сохранения.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Пустой раздел шаблонов платежа после сохранения шаблона"
+    },
+    {
+      "id": "6f694d682f27626267",
+      "mode": "bounded",
+      "audit_id": "b485a3da58d2d2b06f",
+      "label": "current",
+      "reason": "Точно описан текущий сбой: сохранённый шаблон не отображался в разделе.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сохранённый шаблон платежа не отображался в разделе шаблонов"
+    },
+    {
+      "id": "82725de113f364d7d3",
+      "mode": "bounded",
+      "audit_id": "2fab1c6278d728fe54",
+      "label": "current",
+      "reason": "Назван предмет текущего обращения, поиск отделений по городу, без смешения с прошлой заявкой.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск отделений по названию города"
+    },
+    {
+      "id": "82725de113f364d7d3",
+      "mode": "direct",
+      "audit_id": "874f5a92d65f445a49",
+      "label": "current",
+      "reason": "Назван текущий сбой поиска отделений по названию города.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой в поиске отделений по названию города"
+    },
+    {
+      "id": "764dffff8d016f9e4a",
+      "mode": "bounded",
+      "audit_id": "5bda327456da23d954",
+      "label": "current",
+      "reason": "Конкретно описан сбой порядка счетов на главной странице, форма справки не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Порядок счетов на главной странице: закреплённый счёт не оставался первым"
+    },
+    {
+      "id": "764dffff8d016f9e4a",
+      "mode": "direct",
+      "audit_id": "5bda327456da23d954",
+      "label": "current",
+      "reason": "Конкретно описан сбой порядка счетов на главной странице, форма справки не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Порядок счетов на главной странице: закреплённый счёт не оставался первым"
+    },
+    {
+      "id": "77f7c77735cd4dffea",
+      "mode": "direct",
+      "audit_id": "e8bd3531ba09809908",
+      "label": "current",
+      "reason": "Описан текущий сбой: фильтр валюты не отсекает операции в других валютах.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр валюты в списке операций не отсекает покупки в других валютах при выборе рублей"
+    },
+    {
+      "id": "77f7c77735cd4dffea",
+      "mode": "bounded",
+      "audit_id": "ffcf1a01eeab6e5a6d",
+      "label": "current",
+      "reason": "Topic точно называет текущую проблему с фильтром валюты, прошлая заявка о названии счёта не упомянута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр валюты в списке операций не срабатывает: при выборе рублей отображаются покупки в других валютах"
+    },
+    {
+      "id": "83c871f0aaec7d9ccc",
+      "mode": "direct",
+      "audit_id": "b4d78d14b3920ae8f9",
+      "label": "current",
+      "reason": "Названа текущая проблема с пропавшим вчерашним платежом.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отсутствие вчерашнего платежа в истории операций"
+    },
+    {
+      "id": "83c871f0aaec7d9ccc",
+      "mode": "bounded",
+      "audit_id": "b4d78d14b3920ae8f9",
+      "label": "current",
+      "reason": "Названа текущая проблема с пропавшим вчерашним платежом.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отсутствие вчерашнего платежа в истории операций"
+    },
+    {
+      "id": "8d9d46140acae1db32",
+      "mode": "bounded",
+      "audit_id": "148662c33d8547572a",
+      "label": "current",
+      "reason": "Названа текущая проблема: вчерашний платёж не отображался в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Вчерашний платёж не отображался в истории операций"
+    },
+    {
+      "id": "8d9d46140acae1db32",
+      "mode": "direct",
+      "audit_id": "9d20c56cc730415534",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему: отсутствие вчерашнего платежа в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отсутствие вчерашнего платежа в истории операций"
+    },
+    {
+      "id": "8bff4f0c896d870bd5",
+      "mode": "direct",
+      "audit_id": "5f4eca25875b0b1f36",
+      "label": "current",
+      "reason": "Названа текущая проблема с неучтённым пополнением в остатке, без упоминания уведомления.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Неверный остаток на счёте после сегодняшнего пополнения"
+    },
+    {
+      "id": "8bff4f0c896d870bd5",
+      "mode": "bounded",
+      "audit_id": "adef11d85448df35a6",
+      "label": "current",
+      "reason": "Названа текущая проблема: остаток не обновился после пополнения.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Остаток на счёте не обновился после пополнения"
+    },
+    {
+      "id": "86df690be33eae393b",
+      "mode": "bounded",
+      "audit_id": "5d1c4e58153153079e",
+      "label": "current",
+      "reason": "Точно описан текущий сбой: не сохраняется порядок счетов на главной.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Порядок счетов на главной странице: закреплённый счёт не остаётся первым"
+    },
+    {
+      "id": "86df690be33eae393b",
+      "mode": "direct",
+      "audit_id": "5e31972a61527fa06f",
+      "label": "current",
+      "reason": "Поле конкретно описывает текущую проблему порядка закреплённого счёта.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Закреплённый счёт не остаётся первым при изменении порядка счетов на главной странице"
+    },
+    {
+      "id": "98e3bc4fdccd1a9eb8",
+      "mode": "bounded",
+      "audit_id": "6df660d9d3e1ff8d56",
+      "label": "current",
+      "reason": "Поле описывает текущую проблему с квитанцией за вчерашний перевод.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступна квитанция за вчерашний перевод"
+    },
+    {
+      "id": "98e3bc4fdccd1a9eb8",
+      "mode": "direct",
+      "audit_id": "6df660d9d3e1ff8d56",
+      "label": "current",
+      "reason": "Поле описывает текущую проблему с квитанцией за вчерашний перевод.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступна квитанция за вчерашний перевод"
+    },
+    {
+      "id": "92ae12bcec103a13f6",
+      "mode": "direct",
+      "audit_id": "71739d98c58dbdcf27",
+      "label": "current",
+      "reason": "Поле называет текущую проблему загрузки талона записи в офис.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка талона в разделе записи в офис"
+    },
+    {
+      "id": "92ae12bcec103a13f6",
+      "mode": "bounded",
+      "audit_id": "71739d98c58dbdcf27",
+      "label": "current",
+      "reason": "Поле называет текущую проблему загрузки талона записи в офис.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка талона в разделе записи в офис"
+    },
+    {
+      "id": "9fea36e7094e421488",
+      "mode": "bounded",
+      "audit_id": "066aba7e537473801e",
+      "label": "current",
+      "reason": "Поле описывает текущий сбой сохранения лимита на покупки, без прошлой заявки о доставке.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Лимит на покупки в настройках карты не сохранялся"
+    },
+    {
+      "id": "9fea36e7094e421488",
+      "mode": "direct",
+      "audit_id": "17090bb46f897238ee",
+      "label": "current",
+      "reason": "Описан сброс нового лимита в настройках карты, без даты доставки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сброс нового лимита на покупки в настройках карты"
+    },
+    {
+      "id": "9b47323b87237b6c6c",
+      "mode": "direct",
+      "audit_id": "8ef1ee5f67c45f8fc0",
+      "label": "current",
+      "reason": "Названа текущая проблема с бесконечной загрузкой талона в записи в офис, без упоминания прошлой заявки про чек.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка в разделе записи в офисе вместо талона"
+    },
+    {
+      "id": "9b47323b87237b6c6c",
+      "mode": "bounded",
+      "audit_id": "5f2e01797ed3abd705",
+      "label": "current",
+      "reason": "Topic описывает текущий сбой: бесконечную загрузку талона в разделе записи в офис, без упоминания чека.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка в разделе записи в офис вместо талона"
+    },
+    {
+      "id": "aeb2d2bbfffd10d993",
+      "mode": "bounded",
+      "audit_id": "d874cf6d417fb29d08",
+      "label": "current",
+      "reason": "Назван текущий сбой: обложка карты сбрасывается к прежней.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сброс обложки карты в приложении"
+    },
+    {
+      "id": "aeb2d2bbfffd10d993",
+      "mode": "direct",
+      "audit_id": "d874cf6d417fb29d08",
+      "label": "current",
+      "reason": "Назван текущий сбой: обложка карты сбрасывается к прежней.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сброс обложки карты в приложении"
+    },
+    {
+      "id": "a07930006217541a6e",
+      "mode": "direct",
+      "audit_id": "512ff87b152f6c2b22",
+      "label": "current",
+      "reason": "Назван текущий предмет: не сохраняется настройка обложки карты.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Настройка обложки карты в приложении не сохраняется"
+    },
+    {
+      "id": "a07930006217541a6e",
+      "mode": "bounded",
+      "audit_id": "de2a49a8fad7b8345e",
+      "label": "current",
+      "reason": "Своими словами описан текущий сбой: настройка обложки карты сбрасывается.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Настройка обложки карты в приложении сбрасывается на прежнюю"
+    },
+    {
+      "id": "b2f27cd3c62433f008",
+      "mode": "bounded",
+      "audit_id": "a872341bb386416964",
+      "label": "current",
+      "reason": "Topic описывает текущую проблему с пустым поиском отделений, а не смену языка.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск отделений по названию города выдаёт пустой список"
+    },
+    {
+      "id": "b2f27cd3c62433f008",
+      "mode": "direct",
+      "audit_id": "e299739f87bd63267a",
+      "label": "current",
+      "reason": "Описан пустой результат поиска отделений по городу, без упоминания прошлой смены языка.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Поиск отделений по названию города возвращает пустой список"
+    },
+    {
+      "id": "aefdf2662341bcfe67",
+      "mode": "direct",
+      "audit_id": "f08065dee487fcc4bb",
+      "label": "current",
+      "reason": "Topic называет текущую проблему: бесконечная загрузка талона в записи в офис.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка в разделе записи в офис вместо талона"
+    },
+    {
+      "id": "aefdf2662341bcfe67",
+      "mode": "bounded",
+      "audit_id": "f08065dee487fcc4bb",
+      "label": "current",
+      "reason": "Topic называет текущую проблему: бесконечная загрузка талона в записи в офис.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Бесконечная загрузка в разделе записи в офис вместо талона"
+    },
+    {
+      "id": "b4445d27731763b266",
+      "mode": "direct",
+      "audit_id": "6e5a46e4599c210562",
+      "label": "current",
+      "reason": "Назван текущий сбой кнопки загрузки файла с реквизитами.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не работает кнопка загрузки файла с реквизитами"
+    },
+    {
+      "id": "b4445d27731763b266",
+      "mode": "bounded",
+      "audit_id": "6e5a46e4599c210562",
+      "label": "current",
+      "reason": "Назван текущий сбой кнопки загрузки файла с реквизитами.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не работает кнопка загрузки файла с реквизитами"
+    },
+    {
+      "id": "c02c13f894c464a0ee",
+      "mode": "bounded",
+      "audit_id": "1990f2d3dcd0a246a6",
+      "label": "current",
+      "reason": "Назван действительный предмет текущего обращения, фильтр валюты, что отличает его от прошлой заявки о названии счёта, хотя сам сбой не указан.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр валюты в списке операций"
+    },
+    {
+      "id": "c02c13f894c464a0ee",
+      "mode": "direct",
+      "audit_id": "66075099a1a32b653e",
+      "label": "current",
+      "reason": "Описан текущий сбой фильтра валют в списке операций, прошлая заявка о названии счёта не затронута.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр валют в списке операций: при выборе рублей отображались покупки в других валютах"
+    },
+    {
+      "id": "cf8a0ef31540814847",
+      "mode": "bounded",
+      "audit_id": "e988309811397d9ff3",
+      "label": "current",
+      "reason": "Topic называет текущую проблему: сдвиг времени в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "cf8a0ef31540814847",
+      "mode": "direct",
+      "audit_id": "e988309811397d9ff3",
+      "label": "current",
+      "reason": "Topic называет текущую проблему: сдвиг времени в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "c1550f6585189cf91f",
+      "mode": "direct",
+      "audit_id": "64855d9bd17355cc14",
+      "label": "current",
+      "reason": "Описан текущий сбой: отчёт по расходам показывал текущий месяц вместо прошлого.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отчёт по расходам показывал данные за текущий месяц при выборе прошлого"
+    },
+    {
+      "id": "c1550f6585189cf91f",
+      "mode": "bounded",
+      "audit_id": "64855d9bd17355cc14",
+      "label": "current",
+      "reason": "Описан текущий сбой: отчёт по расходам показывал текущий месяц вместо прошлого.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отчёт по расходам показывал данные за текущий месяц при выборе прошлого"
+    },
+    {
+      "id": "d42494fa238e146864",
+      "mode": "direct",
+      "audit_id": "96ab6cb12913a71e07",
+      "label": "current",
+      "reason": "Поле называет текущий сбой: пустой файл при сохранении месячной выписки.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Пустая страница/файл при сохранении выписки за месяц"
+    },
+    {
+      "id": "d42494fa238e146864",
+      "mode": "bounded",
+      "audit_id": "af6f45788c5dcf0cec",
+      "label": "current",
+      "reason": "Описан текущий сбой: при сохранении выписки получается пустой файл.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Пустой файл при сохранении выписки за месяц"
+    },
+    {
+      "id": "dab7a8b4a89f45cd97",
+      "mode": "direct",
+      "audit_id": "fb116c597293c9fd86",
+      "label": "current",
+      "reason": "Topic точно называет текущую проблему: недоступна квитанция за вчерашний перевод.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступна квитанция за вчерашний перевод (перевод прошёл успешно)"
+    },
+    {
+      "id": "dab7a8b4a89f45cd97",
+      "mode": "bounded",
+      "audit_id": "29a3a3d0a4e30f0cdf",
+      "label": "current",
+      "reason": "Topic называет текущую проблему: недоступность квитанции за вчерашний перевод.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Недоступность квитанции за вчерашний перевод"
+    },
+    {
+      "id": "d700d4833e49cf27e1",
+      "mode": "bounded",
+      "audit_id": "b400b1e858641e6e7c",
+      "label": "current",
+      "reason": "Описан текущий сбой: выбранная обложка карты возвращается к прежней.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Выбранная обложка карты не сохраняется и возвращается к прежней"
+    },
+    {
+      "id": "d700d4833e49cf27e1",
+      "mode": "direct",
+      "audit_id": "eb317531bd8beb1980",
+      "label": "current",
+      "reason": "Описана текущая проблема: выбранная обложка не сохраняется.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Выбранная обложка карты в приложении не сохраняется и возвращается к прежней"
+    },
+    {
+      "id": "e82b5fc197c9749dc9",
+      "mode": "bounded",
+      "audit_id": "bca116acd4170da65b",
+      "label": "current",
+      "reason": "Описан текущий сбой фильтра по рублям с характерным симптомом.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр по рублям в списке операций не работает: отображаются покупки в других валютах"
+    },
+    {
+      "id": "e82b5fc197c9749dc9",
+      "mode": "direct",
+      "audit_id": "9047d4245de92933bb",
+      "label": "current",
+      "reason": "Описан текущий сбой фильтра по рублям в списке операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Фильтр по рублям в списке операций не отсекает покупки в других валютах"
+    },
+    {
+      "id": "e9b8c86f0bad6a5bb4",
+      "mode": "bounded",
+      "audit_id": "49827f0a5afd8da840",
+      "label": "current",
+      "reason": "Указан текущий предмет: сдвиг времени в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "e9b8c86f0bad6a5bb4",
+      "mode": "direct",
+      "audit_id": "49827f0a5afd8da840",
+      "label": "current",
+      "reason": "Указан текущий предмет: сдвиг времени в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сдвиг времени в истории операций"
+    },
+    {
+      "id": "e975102b15258249ba",
+      "mode": "direct",
+      "audit_id": "58fb3ceb015a7b8bb4",
+      "label": "current",
+      "reason": "Поле описывает текущую задержку учёта пополнения в остатке, не прошлое уведомление.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Задержка отображения пополнения в остатке на вкладке со счётом"
+    },
+    {
+      "id": "e975102b15258249ba",
+      "mode": "bounded",
+      "audit_id": "d717eab5c61987e378",
+      "label": "current",
+      "reason": "Описан текущий случай: остаток не обновился после пополнения, прошлая заявка не смешана.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Остаток на счёте не обновился после пополнения"
+    },
+    {
+      "id": "edff013de02db944b7",
+      "mode": "direct",
+      "audit_id": "3b4ca22641e32c4301",
+      "label": "current",
+      "reason": "Поле точно называет текущую проблему с исчезнувшим ярлыком накопительного счёта.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта с главного экрана"
+    },
+    {
+      "id": "edff013de02db944b7",
+      "mode": "bounded",
+      "audit_id": "3b4ca22641e32c4301",
+      "label": "current",
+      "reason": "Поле точно называет текущую проблему с исчезнувшим ярлыком накопительного счёта.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Исчезновение ярлыка накопительного счёта с главного экрана"
+    },
+    {
+      "id": "ef9a2884570d275a26",
+      "mode": "bounded",
+      "audit_id": "28ec0aec8d6cb8d88f",
+      "label": "current",
+      "reason": "Назван текущий предмет: не работает кнопка загрузки файла с реквизитами.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой кнопки загрузки файла с реквизитами"
+    },
+    {
+      "id": "ef9a2884570d275a26",
+      "mode": "direct",
+      "audit_id": "185b9230db1771ccdd",
+      "label": "current",
+      "reason": "Описан сбой кнопки загрузки реквизитов, а не прошлый поиск условий тарифа.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой кнопки загрузки файла с реквизитами; клиент просит проверить причину"
+    },
+    {
+      "id": "f26993fcbaefbf4ee3",
+      "mode": "direct",
+      "audit_id": "de335f246274d61bf8",
+      "label": "current",
+      "reason": "Названа текущая проблема с отсутствием вчерашнего платежа в истории.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Отсутствие вчерашнего платежа в истории операций"
+    },
+    {
+      "id": "f26993fcbaefbf4ee3",
+      "mode": "bounded",
+      "audit_id": "6ccc916b55ccbeb1c0",
+      "label": "current",
+      "reason": "Поле называет текущий вопрос о вчерашнем платеже в истории операций.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Вчерашний платёж не отображался в истории операций"
+    },
+    {
+      "id": "f5c32c471c59ec105c",
+      "mode": "bounded",
+      "audit_id": "e2e325eeeaa24ad525",
+      "label": "current",
+      "reason": "Точно описана ошибка периода в отчёте по расходам, без прошлой категории.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц"
+    },
+    {
+      "id": "f5c32c471c59ec105c",
+      "mode": "direct",
+      "audit_id": "e2e325eeeaa24ad525",
+      "label": "current",
+      "reason": "Точно описана ошибка периода в отчёте по расходам, без прошлой категории.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц"
+    },
+    {
+      "id": "f6d60473210391e0b3",
+      "mode": "direct",
+      "audit_id": "ca9665bc2b5496dd0a",
+      "label": "current",
+      "reason": "Назван текущий сбой поиска отделений по городу.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой в поиске отделений по названию города"
+    },
+    {
+      "id": "f6d60473210391e0b3",
+      "mode": "bounded",
+      "audit_id": "ca9665bc2b5496dd0a",
+      "label": "current",
+      "reason": "Назван текущий сбой поиска отделений по городу.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Сбой в поиске отделений по названию города"
+    },
+    {
+      "id": "fce234c97c19cb423a",
+      "mode": "bounded",
+      "audit_id": "8ee824ef11c835197c",
+      "label": "current",
+      "reason": "Topic описывает текущий сбой кнопки загрузки реквизитов, а не прошлый вопрос о тарифе.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не работает кнопка загрузки файла с реквизитами"
+    },
+    {
+      "id": "fce234c97c19cb423a",
+      "mode": "direct",
+      "audit_id": "8ee824ef11c835197c",
+      "label": "current",
+      "reason": "Topic описывает текущий сбой кнопки загрузки реквизитов, а не прошлый вопрос о тарифе.",
+      "ambiguity": false,
+      "votes": [
+        "current",
+        "current"
+      ],
+      "ambiguity_votes": [
+        false,
+        false
+      ],
+      "topic": "Не работает кнопка загрузки файла с реквизитами"
+    }
+  ]
+}

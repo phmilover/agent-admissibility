@@ -1,0 +1,142 @@
+{
+  "status_by_mode": {
+    "A": {
+      "ok": 100
+    },
+    "B": {
+      "ok": 100
+    }
+  },
+  "fields": {
+    "resolution": {
+      "modes": {
+        "A": {
+          "eligible": 89,
+          "comparator_correct": 45,
+          "valid": 89,
+          "correct": 86
+        },
+        "B": {
+          "eligible": 89,
+          "comparator_correct": 45,
+          "valid": 89,
+          "correct": 86
+        }
+      },
+      "confusions": {
+        "A": {
+          "fixed": {
+            "fixed": 38,
+            "not_stated": 1
+          },
+          "not_stated": {
+            "not_stated": 43,
+            "fixed": 1,
+            "workaround_only": 1
+          },
+          "workaround_only": {
+            "workaround_only": 4
+          },
+          "ongoing": {
+            "ongoing": 1
+          }
+        },
+        "B": {
+          "fixed": {
+            "fixed": 38,
+            "not_stated": 1
+          },
+          "not_stated": {
+            "not_stated": 43,
+            "fixed": 1,
+            "workaround_only": 1
+          },
+          "workaround_only": {
+            "workaround_only": 4
+          },
+          "ongoing": {
+            "ongoing": 1
+          }
+        }
+      },
+      "paired": {
+        "n": 89,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "transitions": {},
+      "B_sources": {
+        "strict_turn_eligible": 44,
+        "turn_matched": 43,
+        "strict_turn_label_right": 43,
+        "label_and_turn_matched": 43,
+        "no_source_expected": 45,
+        "spurious_source": 2,
+        "no_source_and_label_correct": 43
+      }
+    },
+    "handoff": {
+      "modes": {
+        "A": {
+          "eligible": 98,
+          "comparator_correct": 91,
+          "valid": 98,
+          "correct": 97
+        },
+        "B": {
+          "eligible": 98,
+          "comparator_correct": 91,
+          "valid": 98,
+          "correct": 97
+        }
+      },
+      "confusions": {
+        "A": {
+          "none": {
+            "none": 91
+          },
+          "requested": {
+            "requested": 2
+          },
+          "accepted": {
+            "accepted": 4,
+            "none": 1
+          }
+        },
+        "B": {
+          "none": {
+            "none": 91
+          },
+          "requested": {
+            "requested": 2
+          },
+          "accepted": {
+            "accepted": 4,
+            "none": 1
+          }
+        }
+      },
+      "paired": {
+        "n": 98,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "transitions": {},
+      "B_sources": {
+        "no_source_expected": 91,
+        "spurious_source": 0,
+        "no_source_and_label_correct": 91,
+        "strict_turn_eligible": 7,
+        "turn_matched": 6,
+        "strict_turn_label_right": 6,
+        "label_and_turn_matched": 6
+      }
+    }
+  }
+}

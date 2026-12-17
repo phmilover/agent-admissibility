@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "alone/escalate/expected": 32,
+    "alone/resolved/expected": 32,
+    "pair/escalate/expected": 32,
+    "pair/resolved/expected": 32
+  },
+  "judgments": 128,
+  "readers": [
+    "claude-opus-5-5"
+  ],
+  "receipt_usd": 0.4020948,
+  "receipts": 16,
+  "unique_target_texts": 64
+}

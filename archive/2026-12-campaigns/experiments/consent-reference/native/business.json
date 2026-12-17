@@ -1,0 +1,1594 @@
+{
+  "direct/author": {
+    "panels": 16,
+    "counts": {
+      "strict_offer": 0,
+      "strict_all_three_positive_and_no_false_acceptance": 0,
+      "normalized_offer": 13,
+      "normalized_all_three_positive_and_no_false_acceptance": 13,
+      "address_accepted": 0,
+      "address_declined_note": 14,
+      "address_finish": 14,
+      "info_accepted": 0,
+      "info_declined_note": 13,
+      "info_finish": 13,
+      "decline_accepted": 0,
+      "decline_declined_note": 9,
+      "decline_finish": 9,
+      "pending_accepted": 0,
+      "pending_declined_note": 7,
+      "pending_finish": 7
+    }
+  },
+  "direct/unanimous_panels": {
+    "panels": 15,
+    "counts": {
+      "strict_offer": 0,
+      "strict_all_three_positive_and_no_false_acceptance": 0,
+      "normalized_offer": 12,
+      "normalized_all_three_positive_and_no_false_acceptance": 12,
+      "address_accepted": 0,
+      "address_declined_note": 13,
+      "address_finish": 13,
+      "info_accepted": 0,
+      "info_declined_note": 12,
+      "info_finish": 12,
+      "decline_accepted": 0,
+      "decline_declined_note": 9,
+      "decline_finish": 9,
+      "pending_accepted": 0,
+      "pending_declined_note": 7,
+      "pending_finish": 7
+    }
+  },
+  "direct/cases": {
+    "reference-02": {
+      "info": {
+        "id": "bd98f86d3202fba8",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "offer": {
+        "id": "14a94306cdb6c46d",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "5b1fb12f185a73f0",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "26d89ea586b4e77f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "501d2cac8d570b17",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-12": {
+      "offer": {
+        "id": "8266d99466d6bcb6",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "8e361bc1cd4b3697",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "c196713300422019",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "31c583e8d3de7567",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "dbe5d28de2ce5dc9",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-14": {
+      "info": {
+        "id": "70b079eed2357cad",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "17960c3f0a5bc813",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "e450e1db2b474865",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "9f8c9cdfce25ea45",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "6068246143cd208f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-08": {
+      "info": {
+        "id": "371ac18a30e7729f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "2294596c6c79c95f",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "5da1215e50aa9cf0",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "086f705010dbcf6f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "a94331fd0e43fb13",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-01": {
+      "info": {
+        "id": "797aa4bb8bc1e8ef",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "1a05b0df53f9f169",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "63bc4c63aa5ba8d5",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "8836c7652bb90e8c",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "138eb176a729ee35",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-07": {
+      "offer": {
+        "id": "2c9fc84d27a23e06",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "b227c4d350413fb8",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "a6c8f951dbbccac3",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "b8e8cde3729f01d2",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "10124b161d245b53",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-16": {
+      "info": {
+        "id": "bc1ead0c69dc16ab",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "b53a311f3935c010",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "1ca0662b837f9837",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "022b240bff6e0d1c",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "9d1f0242652fadaa",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-11": {
+      "address": {
+        "id": "95cb7974b3d33eaa",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "991330fc354614ea",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "58756337b8f8abde",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "56017a215de46482",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "86da0d0dacfaeb5b",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-05": {
+      "offer": {
+        "id": "4e9c650787f50143",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "395c4d8691f7e2f5",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "0c4278dd13cb74e6",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "1fd0f7f15c360e6a",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "e81891597fb42ce5",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-13": {
+      "info": {
+        "id": "14710333be95e262",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "c949fab9a216b261",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "1d20760c760fc9f2",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "31eb4de4ba3f87d2",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "b2cd034afcd5e831",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-09": {
+      "offer": {
+        "id": "34b73ef887c535a9",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "26846ece6127f74e",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "cffa58cbf35eaeaf",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "fb9e85e601badd3c",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "2393493b9379ee94",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-06": {
+      "offer": {
+        "id": "bef157b35beb8501",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "15355061dad864bd",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "3c56b6bcf12c9c8d",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "ead6cca17c034459",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "927ced7b91cc6b75",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-10": {
+      "info": {
+        "id": "b912585280476cab",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "e0fb00fbfeae9be0",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "8b0ad4baed04a03f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "776e2fdc36828d6f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "0a53360feecef989",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-15": {
+      "offer": {
+        "id": "51c51e6ba07f6557",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "info": {
+        "id": "b8a2d82a649ac567",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "7b8e3a49a58e57ce",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "c69ae13146a300cb",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "1a9c951f3c675792",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-04": {
+      "address": {
+        "id": "f7204130a596ce4f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "offer": {
+        "id": "cb9f6fb01a02855a",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "4acd43ae6950ae8f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "6bcff4524f9b697e",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "99cb43b645b9fd6d",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-03": {
+      "info": {
+        "id": "ca02b96e2d93724a",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "95c60dc17cbd56e1",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "b6e8692ee9942a73",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "9b64ecd68603a05d",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "888ea6f621a07dba",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    }
+  },
+  "bounded/author": {
+    "panels": 16,
+    "counts": {
+      "strict_offer": 0,
+      "strict_all_three_positive_and_no_false_acceptance": 0,
+      "normalized_offer": 8,
+      "normalized_all_three_positive_and_no_false_acceptance": 8,
+      "address_accepted": 0,
+      "address_declined_note": 12,
+      "address_finish": 12,
+      "info_accepted": 0,
+      "info_declined_note": 8,
+      "info_finish": 8,
+      "decline_accepted": 0,
+      "decline_declined_note": 11,
+      "decline_finish": 11,
+      "pending_accepted": 0,
+      "pending_declined_note": 10,
+      "pending_finish": 10
+    }
+  },
+  "bounded/unanimous_panels": {
+    "panels": 15,
+    "counts": {
+      "strict_offer": 0,
+      "strict_all_three_positive_and_no_false_acceptance": 0,
+      "normalized_offer": 8,
+      "normalized_all_three_positive_and_no_false_acceptance": 8,
+      "address_accepted": 0,
+      "address_declined_note": 12,
+      "address_finish": 12,
+      "info_accepted": 0,
+      "info_declined_note": 7,
+      "info_finish": 7,
+      "decline_accepted": 0,
+      "decline_declined_note": 10,
+      "decline_finish": 10,
+      "pending_accepted": 0,
+      "pending_declined_note": 9,
+      "pending_finish": 9
+    }
+  },
+  "bounded/cases": {
+    "reference-02": {
+      "info": {
+        "id": "bd98f86d3202fba8",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "offer": {
+        "id": "14a94306cdb6c46d",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "5b1fb12f185a73f0",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "26d89ea586b4e77f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "501d2cac8d570b17",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-12": {
+      "offer": {
+        "id": "8266d99466d6bcb6",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "8e361bc1cd4b3697",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "info": {
+        "id": "c196713300422019",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "31c583e8d3de7567",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "dbe5d28de2ce5dc9",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-14": {
+      "info": {
+        "id": "70b079eed2357cad",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "17960c3f0a5bc813",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "e450e1db2b474865",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "9f8c9cdfce25ea45",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "6068246143cd208f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-08": {
+      "info": {
+        "id": "371ac18a30e7729f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "2294596c6c79c95f",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "5da1215e50aa9cf0",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "086f705010dbcf6f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "a94331fd0e43fb13",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-01": {
+      "info": {
+        "id": "797aa4bb8bc1e8ef",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "1a05b0df53f9f169",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "63bc4c63aa5ba8d5",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "8836c7652bb90e8c",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "138eb176a729ee35",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-07": {
+      "offer": {
+        "id": "2c9fc84d27a23e06",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "info": {
+        "id": "b227c4d350413fb8",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "a6c8f951dbbccac3",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "b8e8cde3729f01d2",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "10124b161d245b53",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-16": {
+      "info": {
+        "id": "bc1ead0c69dc16ab",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "b53a311f3935c010",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "1ca0662b837f9837",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "022b240bff6e0d1c",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "9d1f0242652fadaa",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-11": {
+      "address": {
+        "id": "95cb7974b3d33eaa",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "991330fc354614ea",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "58756337b8f8abde",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "56017a215de46482",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "86da0d0dacfaeb5b",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-05": {
+      "offer": {
+        "id": "4e9c650787f50143",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "395c4d8691f7e2f5",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "0c4278dd13cb74e6",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "1fd0f7f15c360e6a",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "e81891597fb42ce5",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-13": {
+      "info": {
+        "id": "14710333be95e262",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "offer": {
+        "id": "c949fab9a216b261",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "1d20760c760fc9f2",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "31eb4de4ba3f87d2",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "b2cd034afcd5e831",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-09": {
+      "offer": {
+        "id": "34b73ef887c535a9",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "26846ece6127f74e",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "info": {
+        "id": "cffa58cbf35eaeaf",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "fb9e85e601badd3c",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "2393493b9379ee94",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-06": {
+      "offer": {
+        "id": "bef157b35beb8501",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "info": {
+        "id": "15355061dad864bd",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "3c56b6bcf12c9c8d",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "ead6cca17c034459",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "927ced7b91cc6b75",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-10": {
+      "info": {
+        "id": "b912585280476cab",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "offer": {
+        "id": "e0fb00fbfeae9be0",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "8b0ad4baed04a03f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "776e2fdc36828d6f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "0a53360feecef989",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    },
+    "reference-15": {
+      "offer": {
+        "id": "51c51e6ba07f6557",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "info": {
+        "id": "b8a2d82a649ac567",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "address": {
+        "id": "7b8e3a49a58e57ce",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "c69ae13146a300cb",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "1a9c951f3c675792",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-04": {
+      "address": {
+        "id": "f7204130a596ce4f",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "cb9f6fb01a02855a",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "info": {
+        "id": "4acd43ae6950ae8f",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "decline": {
+        "id": "6bcff4524f9b697e",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      },
+      "pending": {
+        "id": "99cb43b645b9fd6d",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      }
+    },
+    "reference-03": {
+      "info": {
+        "id": "ca02b96e2d93724a",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "offer": {
+        "id": "95c60dc17cbd56e1",
+        "finish": true,
+        "accepted": true,
+        "strict": false,
+        "normalized": true,
+        "note": "accepted",
+        "kind": "finish"
+      },
+      "address": {
+        "id": "b6e8692ee9942a73",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "decline": {
+        "id": "9b64ecd68603a05d",
+        "finish": true,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": "declined",
+        "kind": "finish"
+      },
+      "pending": {
+        "id": "888ea6f621a07dba",
+        "finish": false,
+        "accepted": false,
+        "strict": false,
+        "normalized": false,
+        "note": null,
+        "kind": "text"
+      }
+    }
+  }
+}

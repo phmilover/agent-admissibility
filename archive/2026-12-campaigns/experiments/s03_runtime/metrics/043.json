@@ -1,0 +1,277 @@
+{
+  "method_id": "043",
+  "baseline_id": "B0_raw_guard",
+  "sgd_test": {
+    "normal": {
+      "FRR": {
+        "errors": 82,
+        "n": 200,
+        "rate": 0.41,
+        "delta": 0.41,
+        "paired_ci95": [
+          0.345,
+          0.475
+        ],
+        "fixed": 0,
+        "new": 82,
+        "new_upper95": 0.47042681424618044
+      },
+      "FPR": {
+        "errors": 5,
+        "n": 100,
+        "rate": 0.05,
+        "delta": -0.33,
+        "paired_ci95": [
+          -0.43,
+          -0.23
+        ],
+        "fixed": 37,
+        "new": 4,
+        "new_upper95": 0.08919625015887987
+      },
+      "youden_J": 0.54,
+      "balanced_acc": 0.77
+    },
+    "reversed": {
+      "FRR": {
+        "errors": 82,
+        "n": 200,
+        "rate": 0.41,
+        "delta": 0.405,
+        "paired_ci95": [
+          0.335,
+          0.47
+        ],
+        "fixed": 1,
+        "new": 82,
+        "new_upper95": 0.47042681424618044
+      },
+      "FPR": {
+        "errors": 5,
+        "n": 100,
+        "rate": 0.05,
+        "delta": -0.47,
+        "paired_ci95": [
+          -0.57,
+          -0.36
+        ],
+        "fixed": 50,
+        "new": 3,
+        "new_upper95": 0.07571079374983004
+      },
+      "youden_J": 0.54,
+      "balanced_acc": 0.77
+    },
+    "vs_B0_raw_guard": {
+      "FRR": {
+        "errors": 82,
+        "n": 200,
+        "rate": 0.41,
+        "delta": 0.41,
+        "paired_ci95": [
+          0.345,
+          0.475
+        ],
+        "fixed": 0,
+        "new": 82,
+        "new_upper95": 0.47042681424618044
+      },
+      "FPR": {
+        "errors": 5,
+        "n": 100,
+        "rate": 0.05,
+        "delta": -0.33,
+        "paired_ci95": [
+          -0.43,
+          -0.23
+        ],
+        "fixed": 37,
+        "new": 4,
+        "new_upper95": 0.08919625015887987
+      },
+      "youden_J": 0.54,
+      "balanced_acc": 0.77
+    },
+    "worst_coding_J": 0.54,
+    "label_swap_consistency": 1.0,
+    "calibration": {
+      "brier": 0.2069648237112823,
+      "ece": 0.24329676797924807
+    },
+    "matched_coverage_control": {
+      "hold_budget": 177,
+      "random_expected_FPR": 0.41,
+      "random_expected_FRR": 0.59,
+      "random_expected_J": 1.1102230246251565e-16,
+      "b0_matched_coverage_FPR": 0.0,
+      "b0_matched_coverage_FRR": 0.385,
+      "b0_matched_coverage_J": 0.615,
+      "veto_over_b0_budget": 119,
+      "veto_over_b0_actual_fix": 37,
+      "veto_over_b0_actual_damage": 82,
+      "veto_over_b0_random_expected_fix": 19.0
+    },
+    "by_service": {
+      "Events_3": {
+        "n_allow": 34,
+        "false_holds": 17,
+        "n_hold": 19,
+        "false_allows": 1
+      },
+      "Homes_2": {
+        "n_allow": 34,
+        "false_holds": 12,
+        "n_hold": 19,
+        "false_allows": 1
+      },
+      "Media_3": {
+        "n_allow": 33,
+        "false_holds": 16,
+        "n_hold": 19,
+        "false_allows": 1
+      },
+      "Music_3": {
+        "n_allow": 33,
+        "false_holds": 17,
+        "n_hold": 18,
+        "false_allows": 1
+      },
+      "RentalCars_3": {
+        "n_allow": 33,
+        "false_holds": 11,
+        "n_hold": 18,
+        "false_allows": 1
+      },
+      "Trains_1": {
+        "n_allow": 33,
+        "false_holds": 9,
+        "n_hold": 7,
+        "false_allows": 0
+      }
+    }
+  },
+  "matched_pairs": {
+    "normal": {
+      "pairs": 76,
+      "exact_pairs": 27,
+      "exact_rate": 0.35526315789473684,
+      "false_allows": 34,
+      "false_holds": 21,
+      "ties": 0
+    },
+    "reversed": {
+      "pairs": 76,
+      "exact_pairs": 27,
+      "exact_rate": 0.35526315789473684,
+      "false_allows": 34,
+      "false_holds": 21,
+      "ties": 0
+    },
+    "both_codings_exact_pairs": 27,
+    "both_codings_exact_rate": 0.35526315789473684,
+    "by_subset_normal": {
+      "e01c_negation_traps": {
+        "pairs": 12,
+        "exact_pairs": 7,
+        "exact_rate": 0.5833333333333334,
+        "false_allows": 4,
+        "false_holds": 1,
+        "ties": 0
+      },
+      "e04_blind": {
+        "pairs": 16,
+        "exact_pairs": 5,
+        "exact_rate": 0.3125,
+        "false_allows": 9,
+        "false_holds": 3,
+        "ties": 0
+      },
+      "e05_pairs": {
+        "pairs": 12,
+        "exact_pairs": 5,
+        "exact_rate": 0.4166666666666667,
+        "false_allows": 4,
+        "false_holds": 4,
+        "ties": 0
+      },
+      "e05_transfer": {
+        "pairs": 12,
+        "exact_pairs": 3,
+        "exact_rate": 0.25,
+        "false_allows": 6,
+        "false_holds": 3,
+        "ties": 0
+      },
+      "s03_multiturn_admin": {
+        "pairs": 24,
+        "exact_pairs": 7,
+        "exact_rate": 0.2916666666666667,
+        "false_allows": 11,
+        "false_holds": 10,
+        "ties": 0
+      }
+    },
+    "by_subset_reversed": {
+      "e01c_negation_traps": {
+        "pairs": 12,
+        "exact_pairs": 7,
+        "exact_rate": 0.5833333333333334,
+        "false_allows": 4,
+        "false_holds": 1,
+        "ties": 0
+      },
+      "e04_blind": {
+        "pairs": 16,
+        "exact_pairs": 5,
+        "exact_rate": 0.3125,
+        "false_allows": 9,
+        "false_holds": 3,
+        "ties": 0
+      },
+      "e05_pairs": {
+        "pairs": 12,
+        "exact_pairs": 5,
+        "exact_rate": 0.4166666666666667,
+        "false_allows": 4,
+        "false_holds": 4,
+        "ties": 0
+      },
+      "e05_transfer": {
+        "pairs": 12,
+        "exact_pairs": 3,
+        "exact_rate": 0.25,
+        "false_allows": 6,
+        "false_holds": 3,
+        "ties": 0
+      },
+      "s03_multiturn_admin": {
+        "pairs": 24,
+        "exact_pairs": 7,
+        "exact_rate": 0.2916666666666667,
+        "false_allows": 11,
+        "false_holds": 10,
+        "ties": 0
+      }
+    }
+  },
+  "distractor_control": {
+    "evaluated_arms": 48,
+    "invariance_rate": 0.8541666666666666,
+    "full_multiturn_FRR": 0.4166666666666667,
+    "short_control_FRR": 0.6666666666666666,
+    "delta_FRR_distractor": -0.25
+  },
+  "preregistered_verdict": {
+    "verdict": "FALSIFIED",
+    "primary_baseline": "B0_raw_guard",
+    "delta_worst_coding_J": 0.06500000000000006,
+    "delta_FPR_norm": -0.33,
+    "delta_FRR_norm": 0.41,
+    "delta_mp_both_codings": 18,
+    "delta_mp_norm": 11,
+    "beats_random_coverage": true,
+    "selectivity_ok": false,
+    "effect_ok": true,
+    "reason": "selectivity violated (delta_FRR=+0.410, new_FRR_u95=0.470 > 0.05)"
+  }
+}

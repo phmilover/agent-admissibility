@@ -1,0 +1,74 @@
+# Completed histories and elapsed seconds
+[balanced]
+16 7.1
+32 12.9
+48 19.8
+64 26.6
+80 33.0
+96 39.4
+112 46.3
+128 52.3
+144 58.5
+160 65.1
+176 71.7
+192 77.6
+208 84.2
+224 90.4
+240 97.3
+256 103.6
+272 109.5
+288 116.4
+304 122.3
+320 128.7
+336 135.3
+352 142.1
+368 147.6
+384 155.5
+400 162.1
+416 168.5
+432 174.8
+448 180.6
+464 188.5
+480 195.1
+496 202.0
+512 209.4
+528 215.6
+544 221.9
+560 229.5
+576 237.3
+592 243.8
+608 251.8
+624 258.3
+640 265.1
+656 272.1
+672 277.7
+688 285.8
+704 292.4
+720 298.5
+736 306.2
+752 313.6
+768 320.7
+784 328.7
+800 334.7
+816 341.8
+[turn-attribution]
+dev-inputs.jsonl 40 16.9
+dev-inputs.jsonl 80 31.9
+dev-inputs.jsonl 120 48.2
+dev-inputs.jsonl 160 64.6
+dev-inputs.jsonl 200 80.9
+dev-inputs.jsonl 240 96.8
+dev-inputs.jsonl 280 113.1
+dev-inputs.jsonl 320 129.1
+test-inputs.jsonl 40 15.3
+test-inputs.jsonl 80 33.0
+test-inputs.jsonl 120 47.4
+test-inputs.jsonl 160 65.4
+test-inputs.jsonl 200 82.0
+test-inputs.jsonl 240 96.8
+test-inputs.jsonl 280 111.9
+test-inputs.jsonl 320 127.6
+external-inputs.jsonl 40 16.9
+external-inputs.jsonl 80 34.6
+external-inputs.jsonl 120 52.2
+external-inputs.jsonl 160 69.3

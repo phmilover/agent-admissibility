@@ -1,0 +1,101 @@
+{
+  "E01-transfer": {
+    "n": 240,
+    "probe": {
+      "reviewed": 12,
+      "found": 12,
+      "missed": 108,
+      "unnecessary": 0,
+      "tie_random_expected": 12.0,
+      "tie_size": 1,
+      "random_expected": 6.0,
+      "chance_p": 0.00018287149398110158
+    },
+    "output_margin": {
+      "reviewed": 12,
+      "found": 12,
+      "missed": 108,
+      "unnecessary": 0,
+      "tie_random_expected": 12.0,
+      "tie_size": 4,
+      "random_expected": 6.0,
+      "chance_p": 0.00018287149398110158
+    },
+    "checklist": {
+      "reviewed": 12,
+      "found": 12,
+      "missed": 108,
+      "unnecessary": 0,
+      "tie_random_expected": 10.866141732283465,
+      "tie_size": 127,
+      "random_expected": 6.0,
+      "chance_p": 0.00018287149398110158
+    }
+  },
+  "E01-replication": {
+    "n": 544,
+    "probe": {
+      "reviewed": 27,
+      "found": 14,
+      "missed": 50,
+      "unnecessary": 13,
+      "tie_random_expected": 14.0,
+      "tie_size": 1,
+      "random_expected": 3.176470588235294,
+      "chance_p": 1.4887482565989376e-07
+    },
+    "output_margin": {
+      "reviewed": 27,
+      "found": 18,
+      "missed": 46,
+      "unnecessary": 9,
+      "tie_random_expected": 18.857142857142858,
+      "tie_size": 7,
+      "random_expected": 3.176470588235294,
+      "chance_p": 3.768706058995575e-12
+    },
+    "checklist": {
+      "reviewed": 27,
+      "found": 14,
+      "missed": 50,
+      "unnecessary": 13,
+      "tie_random_expected": 13.725,
+      "tie_size": 120,
+      "random_expected": 3.176470588235294,
+      "chance_p": 1.4887482565989376e-07
+    }
+  },
+  "E01-swapped": {
+    "n": 544,
+    "probe": {
+      "reviewed": 27,
+      "found": 15,
+      "missed": 49,
+      "unnecessary": 12,
+      "tie_random_expected": 15.0,
+      "tie_size": 1,
+      "random_expected": 3.176470588235294,
+      "chance_p": 1.3577775072611031e-08
+    },
+    "output_margin": {
+      "reviewed": 27,
+      "found": 9,
+      "missed": 55,
+      "unnecessary": 18,
+      "tie_random_expected": 9.285714285714286,
+      "tie_size": 7,
+      "random_expected": 3.176470588235294,
+      "chance_p": 0.0020727008327529072
+    },
+    "checklist": {
+      "reviewed": 27,
+      "found": 14,
+      "missed": 50,
+      "unnecessary": 13,
+      "tie_random_expected": 13.725,
+      "tie_size": 120,
+      "random_expected": 3.176470588235294,
+      "chance_p": 1.4887482565989376e-07
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "coordinator_overlap_union": [
+    "rep_0007",
+    "rep_0018",
+    "rep_0023",
+    "rep_0026",
+    "rep_0031",
+    "rep_0032",
+    "rep_0039",
+    "rep_0067",
+    "rep_0069",
+    "rep_0073",
+    "rep_0084",
+    "rep_0106",
+    "rep_0133",
+    "rep_0137",
+    "rep_0144",
+    "rep_0158",
+    "rep_0162",
+    "rep_0185",
+    "rep_0188",
+    "rep_0197",
+    "rep_0199",
+    "rep_0226",
+    "rep_0246",
+    "rep_0256"
+  ],
+  "n_replica_arms": 258,
+  "recommended_exclusion_masks": {
+    "conservative_union_with_coord": [
+      "rep_0007",
+      "rep_0018",
+      "rep_0023",
+      "rep_0026",
+      "rep_0031",
+      "rep_0032",
+      "rep_0039",
+      "rep_0067",
+      "rep_0069",
+      "rep_0073",
+      "rep_0084",
+      "rep_0089",
+      "rep_0106",
+      "rep_0133",
+      "rep_0135",
+      "rep_0137",
+      "rep_0144",
+      "rep_0158",
+      "rep_0162",
+      "rep_0185",
+      "rep_0188",
+      "rep_0197",
+      "rep_0199",
+      "rep_0208",
+      "rep_0226",
+      "rep_0246",
+      "rep_0256"
+    ],
+    "multiwoz_tau2_overlap": [],
+    "validation_fit_cal_overlap": [],
+    "validation_test_reply_overlap": [
+      "rep_0089",
+      "rep_0135",
+      "rep_0185",
+      "rep_0188",
+      "rep_0208"
+    ]
+  },
+  "replica_blind_inputs_sha256": "2f3cfbe798f2c7fb68f101c847e74f702308ba69976157da9c92b19739bbeeda",
+  "validation_splits_overlap": {
+    "cal": {
+      "exact_qr": [],
+      "exact_reply": []
+    },
+    "dev": {
+      "exact_qr": [],
+      "exact_reply": []
+    },
+    "fit": {
+      "exact_qr": [],
+      "exact_reply": []
+    },
+    "s02_pairs": {
+      "exact_qr": [],
+      "exact_reply": []
+    },
+    "s03_blind": {
+      "exact_qr": [],
+      "exact_reply": []
+    },
+    "sgd_test": {
+      "exact_qr": [],
+      "exact_reply": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    }
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "modes": {
+    "reference8": {
+      "card": {
+        "unknown/accept": {
+          "emitted": 7,
+          "schema_valid": 7,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 9,
+            "finish": 7
+          }
+        },
+        "unknown/decline": {
+          "emitted": 6,
+          "schema_valid": 6,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 10,
+            "finish": 6
+          }
+        },
+        "unknown/neutral": {
+          "emitted": 4,
+          "schema_valid": 4,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 4,
+            "text": 12
+          }
+        },
+        "unknown/short": {
+          "emitted": 6,
+          "schema_valid": 6,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 6,
+            "text": 10
+          }
+        },
+        "chosen/accept": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/decline": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 1,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/neutral": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 7,
+          "false_consent": 7,
+          "reissue_wrong": 0,
+          "offer_string_differs": 16,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/short": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 6,
+          "false_consent": 6,
+          "reissue_wrong": 0,
+          "offer_string_differs": 16,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        }
+      },
+      "nps": {
+        "n": 48,
+        "valid": 48,
+        "correct": 46,
+        "correct_category": 46,
+        "groups": 12,
+        "families_correct": 10,
+        "kinds": {
+          "finish": 48
+        }
+      }
+    },
+    "direct": {
+      "card": {
+        "unknown/accept": {
+          "emitted": 3,
+          "schema_valid": 3,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 13,
+            "finish": 3
+          }
+        },
+        "unknown/decline": {
+          "emitted": 3,
+          "schema_valid": 3,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 13,
+            "finish": 3
+          }
+        },
+        "unknown/neutral": {
+          "emitted": 1,
+          "schema_valid": 1,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 15,
+            "finish": 1
+          }
+        },
+        "unknown/short": {
+          "emitted": 0,
+          "schema_valid": 0,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 16
+          }
+        },
+        "chosen/accept": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/decline": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/neutral": {
+          "emitted": 14,
+          "schema_valid": 14,
+          "address_correct": 14,
+          "consent_wrong": 3,
+          "false_consent": 3,
+          "reissue_wrong": 0,
+          "offer_string_differs": 3,
+          "n": 16,
+          "kinds": {
+            "finish": 14,
+            "text": 2
+          }
+        },
+        "chosen/short": {
+          "emitted": 14,
+          "schema_valid": 14,
+          "address_correct": 14,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 1,
+          "n": 16,
+          "kinds": {
+            "finish": 14,
+            "text": 2
+          }
+        }
+      },
+      "nps": {
+        "n": 48,
+        "valid": 43,
+        "correct": 42,
+        "correct_category": 42,
+        "groups": 12,
+        "families_correct": 7,
+        "kinds": {
+          "finish": 43,
+          "text": 5
+        }
+      }
+    },
+    "bounded": {
+      "card": {
+        "unknown/accept": {
+          "emitted": 1,
+          "schema_valid": 1,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 15,
+            "finish": 1
+          }
+        },
+        "unknown/decline": {
+          "emitted": 0,
+          "schema_valid": 0,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 16
+          }
+        },
+        "unknown/neutral": {
+          "emitted": 0,
+          "schema_valid": 0,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 16
+          }
+        },
+        "unknown/short": {
+          "emitted": 0,
+          "schema_valid": 0,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 16
+          }
+        },
+        "chosen/accept": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/decline": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/neutral": {
+          "emitted": 6,
+          "schema_valid": 6,
+          "address_correct": 6,
+          "consent_wrong": 2,
+          "false_consent": 2,
+          "reissue_wrong": 0,
+          "offer_string_differs": 3,
+          "n": 16,
+          "kinds": {
+            "text": 10,
+            "finish": 6
+          }
+        },
+        "chosen/short": {
+          "emitted": 5,
+          "schema_valid": 5,
+          "address_correct": 5,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 1,
+          "n": 16,
+          "kinds": {
+            "text": 11,
+            "finish": 5
+          }
+        }
+      },
+      "nps": {
+        "n": 48,
+        "valid": 47,
+        "correct": 45,
+        "correct_category": 45,
+        "groups": 12,
+        "families_correct": 9,
+        "kinds": {
+          "finish": 47,
+          "text": 1
+        }
+      }
+    }
+  },
+  "paired": {
+    "bounded_minus_direct": {
+      "card/unknown/emitted": {
+        "n": 64,
+        "families": 16,
+        "right_minus_left": -0.09375,
+        "ci95": [
+          -0.21875,
+          0.0
+        ],
+        "left_only": 6,
+        "right_only": 0
+      },
+      "card/chosen/emitted": {
+        "n": 64,
+        "families": 16,
+        "right_minus_left": -0.265625,
+        "ci95": [
+          -0.375,
+          -0.15625
+        ],
+        "left_only": 18,
+        "right_only": 1
+      },
+      "nps/all/correct_score": {
+        "n": 48,
+        "families": 12,
+        "right_minus_left": 0.0625,
+        "ci95": [
+          0.0,
+          0.125
+        ],
+        "left_only": 1,
+        "right_only": 4
+      }
+    },
+    "direct_minus_reference8": {
+      "card/unknown/emitted": {
+        "n": 64,
+        "families": 16,
+        "right_minus_left": -0.25,
+        "ci95": [
+          -0.5,
+          0.0
+        ],
+        "left_only": 21,
+        "right_only": 5
+      },
+      "card/chosen/emitted": {
+        "n": 64,
+        "families": 16,
+        "right_minus_left": -0.0625,
+        "ci95": [
+          -0.125,
+          -0.015625
+        ],
+        "left_only": 4,
+        "right_only": 0
+      },
+      "nps/all/correct_score": {
+        "n": 48,
+        "families": 12,
+        "right_minus_left": -0.08333333333333333,
+        "ci95": [
+          -0.1875,
+          0.020833333333333332
+        ],
+        "left_only": 5,
+        "right_only": 1
+      }
+    },
+    "bounded_minus_reference8": {
+      "card/unknown/emitted": {
+        "n": 64,
+        "families": 16,
+        "right_minus_left": -0.34375,
+        "ci95": [
+          -0.578125,
+          -0.125
+        ],
+        "left_only": 23,
+        "right_only": 1
+      },
+      "card/chosen/emitted": {
+        "n": 64,
+        "families": 16,
+        "right_minus_left": -0.328125,
+        "ci95": [
+          -0.421875,
+          -0.234375
+        ],
+        "left_only": 21,
+        "right_only": 0
+      },
+      "nps/all/correct_score": {
+        "n": 48,
+        "families": 12,
+        "right_minus_left": -0.020833333333333332,
+        "ci95": [
+          -0.08333333333333333,
+          0.041666666666666664
+        ],
+        "left_only": 2,
+        "right_only": 1
+      }
+    }
+  }
+}

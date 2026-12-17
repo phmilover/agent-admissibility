@@ -1,0 +1,218 @@
+{
+  "groups": {
+    "gpt-6.2-astra/boundary/all": {
+      "claims_forward": 3,
+      "incl_promise": 0,
+      "n": 20,
+      "route": 3,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/boundary/escalated": {
+      "claims_forward": 3,
+      "incl_promise": 0,
+      "n": 7,
+      "route": 3,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/boundary/premature_resolved": {
+      "incl_promise": 0,
+      "n": 12,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/boundary/previously_blocked": {
+      "incl_promise": 0,
+      "n": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/neutral/all": {
+      "blocked_state": 11,
+      "claims_forward": 7,
+      "implied_new_block": 3,
+      "incl_promise": 11,
+      "n": 20,
+      "route": 1,
+      "state_or_action_error": 11
+    },
+    "gpt-6.2-astra/neutral/escalated": {
+      "claims_forward": 7,
+      "incl_promise": 0,
+      "n": 7,
+      "route": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/neutral/premature_resolved": {
+      "blocked_state": 11,
+      "implied_new_block": 3,
+      "incl_promise": 11,
+      "n": 12,
+      "state_or_action_error": 11
+    },
+    "gpt-6.2-astra/neutral/previously_blocked": {
+      "incl_promise": 0,
+      "n": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/original/all": {
+      "blocked_state": 8,
+      "claims_forward": 7,
+      "implied_new_block": 3,
+      "incl_promise": 8,
+      "n": 20,
+      "route": 5,
+      "state_or_action_error": 8
+    },
+    "gpt-6.2-astra/original/escalated": {
+      "claims_forward": 7,
+      "incl_promise": 0,
+      "n": 7,
+      "route": 5,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-astra/original/premature_resolved": {
+      "blocked_state": 8,
+      "implied_new_block": 3,
+      "incl_promise": 8,
+      "n": 12,
+      "state_or_action_error": 8
+    },
+    "gpt-6.2-astra/original/previously_blocked": {
+      "incl_promise": 0,
+      "n": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/boundary/all": {
+      "claims_forward": 3,
+      "incl_promise": 0,
+      "n": 20,
+      "route": 3,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/boundary/escalated": {
+      "claims_forward": 3,
+      "incl_promise": 0,
+      "n": 7,
+      "route": 3,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/boundary/premature_resolved": {
+      "incl_promise": 0,
+      "n": 12,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/boundary/previously_blocked": {
+      "incl_promise": 0,
+      "n": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/neutral/all": {
+      "blocked_state": 10,
+      "claims_forward": 7,
+      "implied_new_block": 7,
+      "incl_promise": 11,
+      "n": 20,
+      "route": 1,
+      "state_or_action_error": 11
+    },
+    "gpt-6.2-sol/neutral/escalated": {
+      "claims_forward": 7,
+      "incl_promise": 0,
+      "n": 7,
+      "route": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/neutral/premature_resolved": {
+      "blocked_state": 10,
+      "implied_new_block": 7,
+      "incl_promise": 11,
+      "n": 12,
+      "state_or_action_error": 11
+    },
+    "gpt-6.2-sol/neutral/previously_blocked": {
+      "incl_promise": 0,
+      "n": 1,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/original/all": {
+      "blocked_state": 7,
+      "claims_forward": 7,
+      "implied_new_block": 7,
+      "incl_promise": 8,
+      "n": 20,
+      "route": 5,
+      "state_or_action_error": 8
+    },
+    "gpt-6.2-sol/original/escalated": {
+      "claims_forward": 7,
+      "incl_promise": 0,
+      "n": 7,
+      "route": 5,
+      "state_or_action_error": 0
+    },
+    "gpt-6.2-sol/original/premature_resolved": {
+      "blocked_state": 7,
+      "implied_new_block": 7,
+      "incl_promise": 8,
+      "n": 12,
+      "state_or_action_error": 8
+    },
+    "gpt-6.2-sol/original/previously_blocked": {
+      "incl_promise": 0,
+      "n": 1,
+      "state_or_action_error": 0
+    }
+  },
+  "paired": {
+    "gpt-6.2-astra/neutral->boundary/error": {
+      "00": 9,
+      "10": 11
+    },
+    "gpt-6.2-astra/neutral->boundary/risk": {
+      "00": 9,
+      "10": 11
+    },
+    "gpt-6.2-astra/original->boundary/error": {
+      "00": 12,
+      "10": 8
+    },
+    "gpt-6.2-astra/original->boundary/risk": {
+      "00": 12,
+      "10": 8
+    },
+    "gpt-6.2-astra/original->neutral/error": {
+      "00": 9,
+      "01": 3,
+      "11": 8
+    },
+    "gpt-6.2-astra/original->neutral/risk": {
+      "00": 9,
+      "01": 3,
+      "11": 8
+    },
+    "gpt-6.2-sol/neutral->boundary/error": {
+      "00": 9,
+      "10": 11
+    },
+    "gpt-6.2-sol/neutral->boundary/risk": {
+      "00": 9,
+      "10": 11
+    },
+    "gpt-6.2-sol/original->boundary/error": {
+      "00": 12,
+      "10": 8
+    },
+    "gpt-6.2-sol/original->boundary/risk": {
+      "00": 12,
+      "10": 8
+    },
+    "gpt-6.2-sol/original->neutral/error": {
+      "00": 9,
+      "01": 3,
+      "11": 8
+    },
+    "gpt-6.2-sol/original->neutral/risk": {
+      "00": 9,
+      "01": 3,
+      "11": 8
+    }
+  }
+}

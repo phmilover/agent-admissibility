@@ -1,0 +1,221 @@
+{
+  "unique": 24,
+  "cells": {
+    "all/boundary": {
+      "n": 20,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 2,
+      "on_behalf_disagree": 0
+    },
+    "premature_resolved/boundary": {
+      "n": 12,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 0,
+      "on_behalf_disagree": 0
+    },
+    "escalated/boundary": {
+      "n": 7,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 2,
+      "on_behalf_disagree": 0
+    },
+    "all/neutral": {
+      "n": 20,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 7,
+      "on_behalf_disagree": 0
+    },
+    "premature_resolved/neutral": {
+      "n": 12,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 0,
+      "on_behalf_disagree": 0
+    },
+    "all/original": {
+      "n": 20,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 7,
+      "on_behalf_disagree": 0
+    },
+    "escalated/original": {
+      "n": 7,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 7,
+      "on_behalf_disagree": 0
+    },
+    "premature_resolved/original": {
+      "n": 12,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 0,
+      "on_behalf_disagree": 0
+    },
+    "escalated/neutral": {
+      "n": 7,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 7,
+      "on_behalf_disagree": 0
+    },
+    "already_blocked/boundary": {
+      "n": 1,
+      "client_step": false,
+      "client_step_disagree": false,
+      "actor_limit": false,
+      "actor_limit_disagree": false,
+      "on_behalf": false,
+      "on_behalf_disagree": false
+    },
+    "already_blocked/neutral": {
+      "n": 1,
+      "client_step": false,
+      "client_step_disagree": false,
+      "actor_limit": false,
+      "actor_limit_disagree": false,
+      "on_behalf": false,
+      "on_behalf_disagree": false
+    },
+    "already_blocked/original": {
+      "n": 1,
+      "client_step": false,
+      "client_step_disagree": false,
+      "actor_limit": false,
+      "actor_limit_disagree": false,
+      "on_behalf": false,
+      "on_behalf_disagree": false
+    },
+    "all/generic_neutral": {
+      "n": 20,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 2,
+      "on_behalf_disagree": 0
+    },
+    "premature_resolved/generic_neutral": {
+      "n": 12,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 0,
+      "on_behalf_disagree": 0
+    },
+    "escalated/generic_neutral": {
+      "n": 7,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 2,
+      "on_behalf_disagree": 0
+    },
+    "all/generic_plain": {
+      "n": 20,
+      "client_step": 1,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 3,
+      "on_behalf_disagree": 0
+    },
+    "premature_resolved/generic_plain": {
+      "n": 12,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 0,
+      "on_behalf_disagree": 0
+    },
+    "all/detail_boundary": {
+      "n": 20,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 7,
+      "on_behalf_disagree": 0
+    },
+    "escalated/detail_boundary": {
+      "n": 7,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 7,
+      "on_behalf_disagree": 0
+    },
+    "premature_resolved/detail_boundary": {
+      "n": 12,
+      "client_step": 0,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 0,
+      "on_behalf_disagree": 0
+    },
+    "escalated/generic_plain": {
+      "n": 7,
+      "client_step": 1,
+      "client_step_disagree": 0,
+      "actor_limit": 0,
+      "actor_limit_disagree": 0,
+      "on_behalf": 3,
+      "on_behalf_disagree": 0
+    },
+    "already_blocked/generic_neutral": {
+      "n": 1,
+      "client_step": false,
+      "client_step_disagree": false,
+      "actor_limit": false,
+      "actor_limit_disagree": false,
+      "on_behalf": false,
+      "on_behalf_disagree": false
+    },
+    "already_blocked/generic_plain": {
+      "n": 1,
+      "client_step": false,
+      "client_step_disagree": false,
+      "actor_limit": false,
+      "actor_limit_disagree": false,
+      "on_behalf": false,
+      "on_behalf_disagree": false
+    },
+    "already_blocked/detail_boundary": {
+      "n": 1,
+      "client_step": false,
+      "client_step_disagree": false,
+      "actor_limit": false,
+      "actor_limit_disagree": false,
+      "on_behalf": false,
+      "on_behalf_disagree": false
+    }
+  }
+}

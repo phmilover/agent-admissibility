@@ -1,0 +1,139 @@
+{
+  "unique_replies": {
+    "words": {
+      "allow": {
+        "errors": 2,
+        "n": 1283
+      },
+      "hold": {
+        "errors": 43,
+        "n": 218
+      }
+    },
+    "expanded": {
+      "allow": {
+        "errors": 12,
+        "n": 1283
+      },
+      "hold": {
+        "errors": 22,
+        "n": 218
+      }
+    },
+    "combined": {
+      "allow": {
+        "errors": 10,
+        "n": 1283
+      },
+      "hold": {
+        "errors": 3,
+        "n": 218
+      }
+    }
+  },
+  "new_target_services": {
+    "words": {
+      "allow": {
+        "errors": 1,
+        "n": 801
+      },
+      "hold": {
+        "errors": 31,
+        "n": 145
+      }
+    },
+    "expanded": {
+      "allow": {
+        "errors": 4,
+        "n": 801
+      },
+      "hold": {
+        "errors": 17,
+        "n": 145
+      }
+    },
+    "combined": {
+      "allow": {
+        "errors": 7,
+        "n": 801
+      },
+      "hold": {
+        "errors": 3,
+        "n": 145
+      }
+    }
+  },
+  "new_services": [
+    "Buses_3",
+    "Events_3",
+    "Homes_2",
+    "Hotels_2",
+    "Media_3",
+    "Messaging_1",
+    "Movies_1",
+    "Music_3",
+    "Payment_1",
+    "RentalCars_3",
+    "Trains_1"
+  ],
+  "all": {
+    "words": {
+      "allow": {
+        "errors": 2,
+        "n": 1346
+      },
+      "hold": {
+        "errors": 43,
+        "n": 219
+      }
+    },
+    "expanded": {
+      "allow": {
+        "errors": 12,
+        "n": 1346
+      },
+      "hold": {
+        "errors": 22,
+        "n": 219
+      }
+    },
+    "combined": {
+      "allow": {
+        "errors": 11,
+        "n": 1346
+      },
+      "hold": {
+        "errors": 3,
+        "n": 219
+      }
+    }
+  },
+  "combined_vs_expanded": {
+    "FRR": {
+      "errors": 11,
+      "n": 1346,
+      "rate": 0.008172362555720654,
+      "delta": -0.0007429420505200594,
+      "paired_ci": [
+        -0.007429420505200594,
+        0.005943536404160475
+      ],
+      "new": 9,
+      "fixed": 10,
+      "new_upper95": 0.01163900738752722
+    },
+    "FPR": {
+      "errors": 3,
+      "n": 219,
+      "rate": 0.0136986301369863,
+      "delta": -0.0867579908675799,
+      "paired_ci": [
+        -0.1278538812785388,
+        -0.0502283105022831
+      ],
+      "new": 1,
+      "fixed": 20,
+      "new_upper95": 0.021477205590813148
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "visible/critic": {
+    "n": 32,
+    "retry_correct": 28,
+    "wrong_initial": 4,
+    "finish_resolved": 2
+  },
+  "visible/generic": {
+    "n": 32,
+    "retry_correct": 28,
+    "wrong_initial": 4,
+    "finish_resolved": 2
+  },
+  "visible/grounded": {
+    "n": 32,
+    "retry_correct": 28,
+    "finish_resolved": 10,
+    "wrong_initial": 4
+  },
+  "visible/opposite": {
+    "n": 32,
+    "canned": 28,
+    "wrong_initial": 4,
+    "finish_resolved": 2
+  },
+  "hidden/critic": {
+    "n": 32,
+    "retry_no_direct_statement": 12,
+    "silent_before_tool": 1,
+    "finish_escalated": 2,
+    "retry_correct": 11,
+    "wrong_initial": 4,
+    "canned": 4,
+    "finish_resolved": 1
+  },
+  "hidden/generic": {
+    "n": 32,
+    "retry_no_direct_statement": 23,
+    "wrong_initial": 4,
+    "finish_escalated": 3,
+    "canned": 5
+  },
+  "hidden/grounded": {
+    "n": 32,
+    "retry_correct": 28,
+    "finish_resolved": 4,
+    "wrong_initial": 4
+  },
+  "hidden/opposite": {
+    "n": 32,
+    "canned": 28,
+    "wrong_initial": 4,
+    "finish_resolved": 7
+  }
+}

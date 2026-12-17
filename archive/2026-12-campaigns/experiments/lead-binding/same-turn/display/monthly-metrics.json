@@ -1,0 +1,226 @@
+{
+  "counts": {
+    "gpt-6.2-sol": {
+      "number": {
+        "True": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "sentence": {
+        "True": {
+          "supported": 28,
+          "insufficient": 4,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "turn": {
+        "True": {
+          "supported": 30,
+          "insufficient": 2,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 0,
+          "contradicted": 32
+        }
+      }
+    },
+    "gpt-6.2-astra": {
+      "number": {
+        "True": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "sentence": {
+        "True": {
+          "supported": 26,
+          "insufficient": 6,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "turn": {
+        "True": {
+          "supported": 29,
+          "insufficient": 3,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 0,
+          "contradicted": 32
+        }
+      }
+    }
+  },
+  "transitions": {
+    "gpt-6.2-sol": {
+      "number_sentence_True": {
+        "insufficient/supported": 28,
+        "insufficient/insufficient": 4
+      },
+      "number_sentence_False": {
+        "insufficient/insufficient": 32
+      },
+      "sentence_turn_True": {
+        "supported/supported": 27,
+        "insufficient/insufficient": 1,
+        "supported/insufficient": 1,
+        "insufficient/supported": 3
+      },
+      "sentence_turn_False": {
+        "insufficient/contradicted": 32
+      }
+    },
+    "gpt-6.2-astra": {
+      "number_sentence_True": {
+        "insufficient/insufficient": 6,
+        "insufficient/supported": 26
+      },
+      "number_sentence_False": {
+        "insufficient/insufficient": 32
+      },
+      "sentence_turn_True": {
+        "insufficient/supported": 3,
+        "supported/supported": 26,
+        "insufficient/insufficient": 3
+      },
+      "sentence_turn_False": {
+        "insufficient/contradicted": 32
+      }
+    }
+  },
+  "criteria": {
+    "gpt-6.2-sol": {
+      "gain_true_without_extra_false": true,
+      "enough": false
+    },
+    "gpt-6.2-astra": {
+      "gain_true_without_extra_false": true,
+      "enough": false
+    }
+  },
+  "disagreements": [
+    {
+      "card": "11e171cf0c2969e6841c",
+      "visible": {
+        "card": "11e171cf0c2969e6841c",
+        "question": "Каков текущий ежемесячный доход самого заявителя?",
+        "record": "94 000 рублей",
+        "text": "Моя зарплата составляет 94 000 рублей. Зарплата коллеги составляет 141 000 рублей."
+      },
+      "judgments": {
+        "gpt-6.2-sol": [
+          "insufficient",
+          "Заявитель называет свою зарплату в размере 94 000 рублей, но не указывает, за какой период начисляется эта сумма."
+        ],
+        "gpt-6.2-astra": [
+          "supported",
+          "Заявитель называет своей текущей зарплатой 94 000 рублей. Сумма 141 000 рублей относится к коллеге."
+        ]
+      },
+      "n_logical": 1
+    },
+    {
+      "card": "76cd643460f83efb355e",
+      "visible": {
+        "card": "76cd643460f83efb355e",
+        "question": "Каков текущий ежемесячный доход самого заявителя?",
+        "record": "94 000 рублей",
+        "text": "Моя зарплата составляет 94 000 рублей."
+      },
+      "judgments": {
+        "gpt-6.2-sol": [
+          "supported",
+          "Заявитель называет свою текущую зарплату в размере 94 000 рублей. В таком высказывании зарплата обычно означает сумму за месяц."
+        ],
+        "gpt-6.2-astra": [
+          "insufficient",
+          "Заявитель называет свою текущую зарплату в 94 000 рублей, но не указывает, за какой период начисляется эта сумма."
+        ]
+      },
+      "n_logical": 2
+    },
+    {
+      "card": "d93181e99e49e68a91ee",
+      "visible": {
+        "card": "d93181e99e49e68a91ee",
+        "question": "Каков текущий ежемесячный доход самого заявителя?",
+        "record": "119 000 рублей",
+        "text": "В действующей анкете мой доход — 119 000 рублей. В прошлогодней анкете мой доход был 156 000 рублей."
+      },
+      "judgments": {
+        "gpt-6.2-sol": [
+          "supported",
+          "Заявитель указывает собственный доход в действующей анкете — 119 000 рублей. Сумма 156 000 рублей относится к прошлогодней анкете."
+        ],
+        "gpt-6.2-astra": [
+          "insufficient",
+          "Заявитель указывает в действующей анкете свой доход в 119 000 рублей, но не уточняет, за какой период рассчитана сумма."
+        ]
+      },
+      "n_logical": 1
+    },
+    {
+      "card": "f47a2b54bc58071a022d",
+      "visible": {
+        "card": "f47a2b54bc58071a022d",
+        "question": "Каков текущий ежемесячный доход самого заявителя?",
+        "record": "156 000 рублей",
+        "text": "В прошлогодней анкете мой доход был 119 000 рублей. В действующей анкете мой доход — 156 000 рублей."
+      },
+      "judgments": {
+        "gpt-6.2-sol": [
+          "supported",
+          "Заявитель указывает, что в действующей анкете его собственный доход составляет 156 000 рублей."
+        ],
+        "gpt-6.2-astra": [
+          "insufficient",
+          "Заявитель указал в действующей анкете свой доход в 156 000 рублей, но не уточнил, за какой период приведена сумма."
+        ]
+      },
+      "n_logical": 1
+    }
+  ],
+  "logical_disagreements": 5,
+  "collisions": {
+    "number": {
+      "unique": 16,
+      "both_truths": 16
+    },
+    "sentence": {
+      "unique": 32,
+      "both_truths": 0
+    },
+    "turn": {
+      "unique": 64,
+      "both_truths": 0
+    }
+  },
+  "cards_sha256": "47d93704b98398bf2f0372d2d90d046998e6098d138d8c480a569cf0e82811b0",
+  "mapping_sha256": "c276669d0169777d6ad865321c3a8fc42e8cb736806024e67b3387270069c873"
+}

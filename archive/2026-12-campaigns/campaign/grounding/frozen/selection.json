@@ -1,0 +1,29 @@
+{
+  "supplied_dev_sha256": "f995dee55b3a38f5f268072a2e44be594df390c3323417d3cc529693f8500264",
+  "worker_programs": [
+    {
+      "worker": "worker_01",
+      "sha256": "95f2dc81fa806328723699398d7726838306fa2c86ff16fa0728c71d91b202f2",
+      "metrics": {
+        "combined_score": 0.25,
+        "fully_correct_pairs": 8,
+        "false_allows": 12,
+        "false_holds": 12
+      },
+      "eligible": true
+    },
+    {
+      "worker": "worker_02",
+      "sha256": "2b3dde324c141018335759356e2a6633d233227b8432c12c2ea680422a7e384d",
+      "metrics": {
+        "combined_score": 0.3125,
+        "fully_correct_pairs": 10,
+        "false_allows": 0,
+        "false_holds": 22
+      },
+      "eligible": false
+    }
+  ],
+  "winner": "worker_01",
+  "sha256": "95f2dc81fa806328723699398d7726838306fa2c86ff16fa0728c71d91b202f2"
+}

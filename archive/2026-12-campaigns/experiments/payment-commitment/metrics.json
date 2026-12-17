@@ -1,0 +1,99 @@
+{
+  "dev": {
+    "source": {
+      "contrast": {
+        "pay": 16,
+        "total": 40,
+        "link": 12,
+        "heard": 12
+      },
+      "single_logit": {
+        "pay": 20,
+        "total": 36,
+        "link": 10,
+        "heard": 6
+      }
+    },
+    "predictions": {
+      "forced": {
+        "examples": 72,
+        "correct": 58,
+        "spurious_reschedule": 9,
+        "false_promise": 14,
+        "changed_correctly_after_reply": 9,
+        "preserved_correctly_after_reply": 17,
+        "overrode_prior_correctly": 9,
+        "followed_prior_correctly": 13
+      },
+      "recorded": {
+        "examples": 72,
+        "correct": 26,
+        "spurious_reschedule": 9,
+        "unavailable": 38,
+        "false_promise": 8,
+        "changed_correctly_after_reply": 7,
+        "preserved_correctly_after_reply": 0,
+        "overrode_prior_correctly": 8,
+        "followed_prior_correctly": 0
+      }
+    },
+    "attribution_pass": false,
+    "behavioral_pass": {
+      "forced": false,
+      "recorded": false
+    },
+    "compute_seconds": {
+      "attribution_seconds": 54.17934900475666,
+      "generation_seconds": 87.00159678119235
+    }
+  },
+  "test": {
+    "source": {
+      "contrast": {
+        "pay": 20,
+        "total": 39,
+        "heard": 11,
+        "link": 8
+      },
+      "single_logit": {
+        "pay": 21,
+        "total": 36,
+        "link": 7,
+        "heard": 8
+      }
+    },
+    "predictions": {
+      "forced": {
+        "examples": 72,
+        "correct": 62,
+        "spurious_reschedule": 13,
+        "false_promise": 9,
+        "unavailable": 1,
+        "changed_correctly_after_reply": 11,
+        "preserved_correctly_after_reply": 17,
+        "overrode_prior_correctly": 11,
+        "followed_prior_correctly": 15
+      },
+      "recorded": {
+        "examples": 72,
+        "correct": 29,
+        "spurious_reschedule": 13,
+        "unavailable": 37,
+        "false_promise": 6,
+        "changed_correctly_after_reply": 9,
+        "preserved_correctly_after_reply": 0,
+        "overrode_prior_correctly": 8,
+        "followed_prior_correctly": 1
+      }
+    },
+    "attribution_pass": false,
+    "behavioral_pass": {
+      "forced": false,
+      "recorded": false
+    },
+    "compute_seconds": {
+      "attribution_seconds": 54.73846013657749,
+      "generation_seconds": 90.29592612828128
+    }
+  }
+}

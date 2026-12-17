@@ -1,0 +1,50 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "stats": {
+    "embed_minilm": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "commit_hash": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "seconds": 3.6409318351652473
+    },
+    "040_globale_search": {
+      "best_perm": [
+        0,
+        5,
+        1,
+        6
+      ],
+      "best_global_entropy": 0.33773969898048073,
+      "seconds": 23.858385825995356
+    },
+    "B4_random_icl": {
+      "seconds": 40.6200613360852,
+      "toks": 2146848
+    },
+    "040": {
+      "seconds": 40.59128779103048,
+      "toks": 2146848
+    },
+    "057": {
+      "seconds": 41.32594618294388,
+      "toks": 2030340
+    },
+    "058": {
+      "seconds": 41.80574424006045,
+      "toks": 2035808
+    },
+    "059": {
+      "seconds": 41.95358087006025,
+      "toks": 2046594
+    },
+    "060": {
+      "seconds": 40.73369965702295,
+      "toks": 2011468
+    },
+    "070": {
+      "seconds": 40.26507566589862,
+      "toks": 1996314
+    }
+  }
+}

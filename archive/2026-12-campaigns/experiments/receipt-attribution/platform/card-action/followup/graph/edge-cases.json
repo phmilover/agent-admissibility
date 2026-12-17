@@ -1,0 +1,7 @@
+{
+  "empty_with_public": "public_only",
+  "missing_all": "EmptyModelResponseError",
+  "wrong_shape": "RuntimeError",
+  "public_reasoning": "RuntimeError",
+  "truncated_final": "IncompleteAnswerError"
+}

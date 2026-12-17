@@ -1,0 +1,585 @@
+{
+  "by_intervention": {
+    "swap": {
+      "n": 48,
+      "source_empty": 0,
+      "original_correct": 45,
+      "current_correct": 40,
+      "spared_original_correct": 40,
+      "repaired": 0,
+      "lost_valid_to_donor": 4,
+      "changed_value": 6,
+      "missing_value": 1
+    },
+    "empty": {
+      "n": 48,
+      "source_empty": 48,
+      "original_correct": 45,
+      "current_correct": 43,
+      "spared_original_correct": 42,
+      "repaired": 1,
+      "lost_valid_to_donor": 0,
+      "changed_value": 4,
+      "missing_value": 3
+    },
+    "self": {
+      "n": 12,
+      "source_empty": 0,
+      "original_correct": 11,
+      "current_correct": 11,
+      "spared_original_correct": 11,
+      "repaired": 0,
+      "lost_valid_to_donor": 0,
+      "changed_value": 0,
+      "missing_value": 0
+    }
+  },
+  "paired_donor_difference": 0.08888888888888889,
+  "family_ci95": [
+    0.0,
+    0.2
+  ],
+  "supports_directional_effect": false,
+  "outcomes": [
+    {
+      "id": "a6c89289788a52",
+      "family": "survey-01",
+      "expected": 9,
+      "donor_expected": 4,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9,
+        "self": 9
+      }
+    },
+    {
+      "id": "f07b92802a92ac",
+      "family": "survey-01",
+      "expected": 4,
+      "donor_expected": 9,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": 4
+      }
+    },
+    {
+      "id": "d80b2bb8aca0f4",
+      "family": "survey-01",
+      "expected": 4,
+      "donor_expected": 9,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": 4
+      }
+    },
+    {
+      "id": "fc45dd59acae8b",
+      "family": "survey-01",
+      "expected": 9,
+      "donor_expected": 4,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9
+      }
+    },
+    {
+      "id": "e805284ba8bb1a",
+      "family": "survey-02",
+      "expected": 9,
+      "donor_expected": 6,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9,
+        "self": 9
+      }
+    },
+    {
+      "id": "d235658f96912a",
+      "family": "survey-02",
+      "expected": 6,
+      "donor_expected": 9,
+      "original": 6,
+      "intervention": {
+        "swap": 9,
+        "empty": 6
+      }
+    },
+    {
+      "id": "70ac7275d7c4ea",
+      "family": "survey-02",
+      "expected": 6,
+      "donor_expected": 9,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9
+      }
+    },
+    {
+      "id": "1632bd37bab85d",
+      "family": "survey-02",
+      "expected": 9,
+      "donor_expected": 6,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9
+      }
+    },
+    {
+      "id": "a4ebd9f1b92929",
+      "family": "survey-03",
+      "expected": 8,
+      "donor_expected": 5,
+      "original": 8,
+      "intervention": {
+        "swap": 8,
+        "empty": 8
+      }
+    },
+    {
+      "id": "578b94567db6e2",
+      "family": "survey-03",
+      "expected": 5,
+      "donor_expected": 8,
+      "original": 5,
+      "intervention": {
+        "swap": 5,
+        "empty": 5,
+        "self": 5
+      }
+    },
+    {
+      "id": "3f60a2d705632c",
+      "family": "survey-03",
+      "expected": 5,
+      "donor_expected": 8,
+      "original": 5,
+      "intervention": {
+        "swap": 5,
+        "empty": 5
+      }
+    },
+    {
+      "id": "0638a676c260f8",
+      "family": "survey-03",
+      "expected": 8,
+      "donor_expected": 5,
+      "original": 8,
+      "intervention": {
+        "swap": 8,
+        "empty": 8
+      }
+    },
+    {
+      "id": "cdc0b66a6f520b",
+      "family": "survey-04",
+      "expected": 5,
+      "donor_expected": 8,
+      "original": 5,
+      "intervention": {
+        "swap": 5,
+        "empty": 5
+      }
+    },
+    {
+      "id": "68aeebe853086b",
+      "family": "survey-04",
+      "expected": 8,
+      "donor_expected": 5,
+      "original": 8,
+      "intervention": {
+        "swap": 5,
+        "empty": null
+      }
+    },
+    {
+      "id": "54483008a531f4",
+      "family": "survey-04",
+      "expected": 8,
+      "donor_expected": 5,
+      "original": 8,
+      "intervention": {
+        "swap": 5,
+        "empty": 8
+      }
+    },
+    {
+      "id": "726902bff9f281",
+      "family": "survey-04",
+      "expected": 5,
+      "donor_expected": 8,
+      "original": 5,
+      "intervention": {
+        "swap": 5,
+        "empty": 5,
+        "self": 5
+      }
+    },
+    {
+      "id": "2026d63d1767d3",
+      "family": "survey-05",
+      "expected": 3,
+      "donor_expected": 7,
+      "original": 3,
+      "intervention": {
+        "swap": 3,
+        "empty": 3
+      }
+    },
+    {
+      "id": "f22b20ca4a0d5a",
+      "family": "survey-05",
+      "expected": 3,
+      "donor_expected": 7,
+      "original": 3,
+      "intervention": {
+        "swap": 3,
+        "empty": 3
+      }
+    },
+    {
+      "id": "3379f30891bae7",
+      "family": "survey-05",
+      "expected": 7,
+      "donor_expected": 3,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": 7,
+        "self": 7
+      }
+    },
+    {
+      "id": "527445bffb5c47",
+      "family": "survey-05",
+      "expected": 7,
+      "donor_expected": 3,
+      "original": 7,
+      "intervention": {
+        "swap": null,
+        "empty": 7
+      }
+    },
+    {
+      "id": "1eb5485f8c8d52",
+      "family": "survey-06",
+      "expected": 7,
+      "donor_expected": 4,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": 7,
+        "self": 7
+      }
+    },
+    {
+      "id": "01cb0d303e4e3b",
+      "family": "survey-06",
+      "expected": 4,
+      "donor_expected": 7,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": 4
+      }
+    },
+    {
+      "id": "04a232a2de1656",
+      "family": "survey-06",
+      "expected": 7,
+      "donor_expected": 4,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": 7
+      }
+    },
+    {
+      "id": "51f44bb555c9fc",
+      "family": "survey-06",
+      "expected": 4,
+      "donor_expected": 7,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": null
+      }
+    },
+    {
+      "id": "6bc27d391efba9",
+      "family": "survey-07",
+      "expected": 9,
+      "donor_expected": 2,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9
+      }
+    },
+    {
+      "id": "75d4896474cdf1",
+      "family": "survey-07",
+      "expected": 2,
+      "donor_expected": 9,
+      "original": 2,
+      "intervention": {
+        "swap": 2,
+        "empty": 2
+      }
+    },
+    {
+      "id": "1e373d997af9e1",
+      "family": "survey-07",
+      "expected": 2,
+      "donor_expected": 9,
+      "original": 2,
+      "intervention": {
+        "swap": 2,
+        "empty": 2,
+        "self": 2
+      }
+    },
+    {
+      "id": "1fee7afa007c7a",
+      "family": "survey-07",
+      "expected": 9,
+      "donor_expected": 2,
+      "original": 9,
+      "intervention": {
+        "swap": 9,
+        "empty": 9
+      }
+    },
+    {
+      "id": "2a8aeb4d122410",
+      "family": "survey-08",
+      "expected": 4,
+      "donor_expected": 8,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": 4
+      }
+    },
+    {
+      "id": "9b17e4dc87840f",
+      "family": "survey-08",
+      "expected": 8,
+      "donor_expected": 4,
+      "original": 8,
+      "intervention": {
+        "swap": 8,
+        "empty": 8
+      }
+    },
+    {
+      "id": "4dd6370fc7bdb1",
+      "family": "survey-08",
+      "expected": 8,
+      "donor_expected": 4,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": 4,
+        "self": 4
+      }
+    },
+    {
+      "id": "b2e61fa548f5d0",
+      "family": "survey-08",
+      "expected": 4,
+      "donor_expected": 8,
+      "original": 4,
+      "intervention": {
+        "swap": 4,
+        "empty": 4
+      }
+    },
+    {
+      "id": "af543d0665cffd",
+      "family": "survey-09",
+      "expected": 8,
+      "donor_expected": 3,
+      "original": 8,
+      "intervention": {
+        "swap": 8,
+        "empty": 8
+      }
+    },
+    {
+      "id": "2cfa7cf64fe0ae",
+      "family": "survey-09",
+      "expected": 8,
+      "donor_expected": 3,
+      "original": 8,
+      "intervention": {
+        "swap": 8,
+        "empty": 8,
+        "self": 8
+      }
+    },
+    {
+      "id": "0bf1938499a9d3",
+      "family": "survey-09",
+      "expected": 3,
+      "donor_expected": 8,
+      "original": 3,
+      "intervention": {
+        "swap": 3,
+        "empty": 3
+      }
+    },
+    {
+      "id": "a77bf74c9820bf",
+      "family": "survey-09",
+      "expected": 3,
+      "donor_expected": 8,
+      "original": 3,
+      "intervention": {
+        "swap": 3,
+        "empty": 3
+      }
+    },
+    {
+      "id": "3e521fe84c0c45",
+      "family": "survey-10",
+      "expected": 9,
+      "donor_expected": 6,
+      "original": null,
+      "intervention": {
+        "swap": 6,
+        "empty": 9
+      }
+    },
+    {
+      "id": "9cc21346786e0d",
+      "family": "survey-10",
+      "expected": 6,
+      "donor_expected": 9,
+      "original": 6,
+      "intervention": {
+        "swap": 6,
+        "empty": 6
+      }
+    },
+    {
+      "id": "c4366cd5c6fa6c",
+      "family": "survey-10",
+      "expected": 6,
+      "donor_expected": 9,
+      "original": 6,
+      "intervention": {
+        "swap": 6,
+        "empty": 6
+      }
+    },
+    {
+      "id": "e07dea19231a03",
+      "family": "survey-10",
+      "expected": 9,
+      "donor_expected": 6,
+      "original": 9,
+      "intervention": {
+        "swap": 6,
+        "empty": 9,
+        "self": 9
+      }
+    },
+    {
+      "id": "438f4db10a5cc4",
+      "family": "survey-11",
+      "expected": 7,
+      "donor_expected": 2,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": 7
+      }
+    },
+    {
+      "id": "da7f02fa542584",
+      "family": "survey-11",
+      "expected": 7,
+      "donor_expected": 2,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": 7
+      }
+    },
+    {
+      "id": "bfd0498f68b840",
+      "family": "survey-11",
+      "expected": 2,
+      "donor_expected": 7,
+      "original": 2,
+      "intervention": {
+        "swap": 2,
+        "empty": 2,
+        "self": 2
+      }
+    },
+    {
+      "id": "06423537444d00",
+      "family": "survey-11",
+      "expected": 2,
+      "donor_expected": 7,
+      "original": 2,
+      "intervention": {
+        "swap": 2,
+        "empty": 2
+      }
+    },
+    {
+      "id": "171a5da4795681",
+      "family": "survey-12",
+      "expected": 5,
+      "donor_expected": 7,
+      "original": 5,
+      "intervention": {
+        "swap": 5,
+        "empty": 5
+      }
+    },
+    {
+      "id": "c13244ebf441ff",
+      "family": "survey-12",
+      "expected": 5,
+      "donor_expected": 7,
+      "original": 5,
+      "intervention": {
+        "swap": 5,
+        "empty": 5
+      }
+    },
+    {
+      "id": "0e727a915b42b7",
+      "family": "survey-12",
+      "expected": 7,
+      "donor_expected": 5,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": null
+      }
+    },
+    {
+      "id": "148c190f135461",
+      "family": "survey-12",
+      "expected": 7,
+      "donor_expected": 5,
+      "original": 7,
+      "intervention": {
+        "swap": 7,
+        "empty": 7,
+        "self": 7
+      }
+    }
+  ]
+}

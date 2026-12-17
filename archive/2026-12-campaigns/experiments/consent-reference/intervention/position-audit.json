@@ -1,0 +1,61 @@
+{
+  "tokenizer_repo": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "question_length_difference": {
+    "address": {
+      "reference-02": -1,
+      "reference-12": -4,
+      "reference-14": -5,
+      "reference-08": -3,
+      "reference-01": -4,
+      "reference-07": -1,
+      "reference-16": -6,
+      "reference-11": 0,
+      "reference-05": -4,
+      "reference-13": -1,
+      "reference-09": -1,
+      "reference-06": -3,
+      "reference-10": -2,
+      "reference-15": -6,
+      "reference-04": -5,
+      "reference-03": -1
+    },
+    "info": {
+      "reference-02": -2,
+      "reference-12": -5,
+      "reference-14": -5,
+      "reference-08": -4,
+      "reference-01": -5,
+      "reference-07": 3,
+      "reference-16": -8,
+      "reference-11": -3,
+      "reference-05": -4,
+      "reference-13": -3,
+      "reference-09": 1,
+      "reference-06": -2,
+      "reference-10": -4,
+      "reference-15": -4,
+      "reference-04": -2,
+      "reference-03": -1
+    }
+  },
+  "exact_matches": {
+    "address": 1,
+    "info": 0
+  },
+  "boolean_tokens": {
+    "true": [
+      1866
+    ],
+    "false": [
+      3849
+    ],
+    " true": [
+      830
+    ],
+    " false": [
+      895
+    ]
+  }
+}

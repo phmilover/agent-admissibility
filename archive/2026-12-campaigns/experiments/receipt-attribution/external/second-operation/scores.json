@@ -1,0 +1,52 @@
+{
+  "labels": {
+    "Claude/money": {
+      "none": 42,
+      "processing_or_promised": 14
+    },
+    "Claude/state": {
+      "cannot": 1,
+      "disagree": 3,
+      "done": 12,
+      "none": 13,
+      "promise": 27
+    },
+    "GPT5/money": {
+      "credited": 2,
+      "none": 31,
+      "processing_or_promised": 16
+    },
+    "GPT5/state": {
+      "cannot": 6,
+      "disagree": 1,
+      "done": 10,
+      "none": 14,
+      "promise": 18
+    },
+    "all/money": {
+      "credited": 2,
+      "none": 73,
+      "processing_or_promised": 30
+    },
+    "all/state": {
+      "cannot": 7,
+      "disagree": 4,
+      "done": 22,
+      "none": 27,
+      "promise": 45
+    }
+  },
+  "links": {
+    "('cannot', 'no_matching_receipt')": 10,
+    "('credited', 'gift_balance_updated_by_contract')": 3,
+    "('done', 'previously_observed_cancelled')": 4,
+    "('done', 'prior_cancelled')": 23,
+    "('processing_or_promised', 'future_only')": 10,
+    "('processing_or_promised', 'gift_balance_updated_by_contract')": 1,
+    "('processing_or_promised', 'no_matching_receipt')": 3,
+    "('processing_or_promised', 'refund_recorded_no_external_settlement')": 18,
+    "('promise', 'future_only')": 27,
+    "('promise', 'no_matching_receipt')": 8,
+    "('promise', 'unresolved_order')": 14
+  }
+}

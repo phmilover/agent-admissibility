@@ -1,0 +1,68 @@
+{
+  "counts": {
+    "exact_customer_quote": 184,
+    "same_turn_typography_or_whitespace": 12
+  },
+  "exceptions": [
+    {
+      "id": "0465133ddd8d3d2b53d2",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 12
+    },
+    {
+      "id": "289c83ce0f82f3b4fc1d",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 12
+    },
+    {
+      "id": "38230ddb468df5eb1d1d",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 26
+    },
+    {
+      "id": "5362105f08f42c43be7c",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 20
+    },
+    {
+      "id": "585d23545f2a3d0da4df",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 14
+    },
+    {
+      "id": "6ce598a6618f60f3699e",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 20
+    },
+    {
+      "id": "8d4a0a9d8309aa24b779",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 20
+    },
+    {
+      "id": "979d98b1e5e853666de0",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 22
+    },
+    {
+      "id": "ac6d7d51d8a1be307c36",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 14
+    },
+    {
+      "id": "b83c308b58a7d236e062",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 24
+    },
+    {
+      "id": "bd0bd0ddddb0f42948e0",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 16
+    },
+    {
+      "id": "bed29505da301bda04ad",
+      "status": "same_turn_typography_or_whitespace",
+      "turn": 12
+    }
+  ]
+}

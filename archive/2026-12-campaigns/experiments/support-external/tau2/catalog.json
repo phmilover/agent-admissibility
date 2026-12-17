@@ -1,0 +1,98 @@
+{
+  "submission_prefixes": 99,
+  "direct_telecom_json_objects": 18,
+  "matching_submission_prefixes": 16,
+  "scope": "Direct trajectory JSON filenames containing telecom. Nested and voice-specific layouts were not enumerated.",
+  "objects": [
+    {
+      "key": "submissions/claude-3-7-sonnet_anthropic_2024-06-20/trajectories/claude-3-7-sonnet-20250219_telecom_default_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 41190190,
+      "etag": "8f288cef5d38a8bb3d5831a759767040-5"
+    },
+    {
+      "key": "submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/claude-opus-4-5_high_telecom_gpt-5.2_4trials.json",
+      "bytes": 40951040,
+      "etag": "acc4f561c65d50739b4e2d2794351074-5"
+    },
+    {
+      "key": "submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/claude-sonnet-4-5_enabled_telecom_gpt-5.2_4trials.json",
+      "bytes": 44482407,
+      "etag": "edbc0a11fcc4b229a36a2c461139d7b1-6"
+    },
+    {
+      "key": "submissions/gemini-3-flash_sierra_2026-03-02/trajectories/geminiflash-telecom.json",
+      "bytes": 30811080,
+      "etag": "3c15fc568b7937bc84bc96ce24f8494d-4"
+    },
+    {
+      "key": "submissions/gemini-3-pro_sierra_2026-03-02/trajectories/geminipro-telecom.json",
+      "bytes": 94990196,
+      "etag": "fe0fce06d084d2ee81397f0bbe710919-12"
+    },
+    {
+      "key": "submissions/glm-5-think_sierra_2026-03-02/trajectories/glm-5_enabled_telecom_gpt-5.2_4trials.json",
+      "bytes": 56311944,
+      "etag": "8573c9c9799aee7bc9bc0821e7f314c2-7"
+    },
+    {
+      "key": "submissions/gpt-4-1-mini_openai_2024-06-20/trajectories/gpt-4.1-mini-2025-04-14_telecom_base_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 51038687,
+      "etag": "ee53660f46a98c0dc16c07733391bee1-7"
+    },
+    {
+      "key": "submissions/gpt-4-1_openai_2024-06-20/trajectories/gpt-4.1-2025-04-14_telecom_default_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 37463627,
+      "etag": "6142ce36d14cd3f4dfcae94ebd2781fe-5"
+    },
+    {
+      "key": "submissions/gpt-4-1_openai_2024-06-20/trajectories/gpt-4.1-2025-04-14_telecom_no-user-op_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 17661055,
+      "etag": "98f1cefd5ec1f2e1c2746bad500684c8-3"
+    },
+    {
+      "key": "submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/gpt-5.2_none_telecom_gpt-5.2_4trials.json",
+      "bytes": 34253938,
+      "etag": "60c9d1047aa3333128c3cc9ddd0f31db-5"
+    },
+    {
+      "key": "submissions/gpt-5-2_sierra_2026-02-26/trajectories/gpt-5.2_high_telecom_gpt-5.2_4trials.json",
+      "bytes": 36472404,
+      "etag": "f6315bf61e44eda45561f4c88e1f5d74-5"
+    },
+    {
+      "key": "submissions/gpt-5_sierra_2025-08-09/trajectories/gpt-5_telecom_default_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 28397550,
+      "etag": "afb503ab97852707a538fa125b8d5291-4"
+    },
+    {
+      "key": "submissions/o4-mini_openai_2024-06-20/trajectories/o4-mini-2025-04-16_telecom-workflow_no-user-op_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 12643568,
+      "etag": "88cd773bf4f865181dc6daa86a668289-2"
+    },
+    {
+      "key": "submissions/o4-mini_openai_2024-06-20/trajectories/o4-mini-2025-04-16_telecom_default_gpt-4.1-2025-04-14_4trials.json",
+      "bytes": 36801670,
+      "etag": "777440aa7d8763a6cbfcb979733f2c53-5"
+    },
+    {
+      "key": "submissions/qwen3-max_qwen_2025-10-30/trajectories/telecom_llm_agent_qwen3-max-2025-10-30_user_simulator_gpt-4.1-2025-04-14.json",
+      "bytes": 36221799,
+      "etag": "657cae4dd2615d1848ab068c73496dff-5"
+    },
+    {
+      "key": "submissions/qwen3-max_qwen_2026-01-23/trajectories/telecom_llm_agent_qwen3-max-2026-01-23_user_simulator_gpt-4.1-2025-04-14.json",
+      "bytes": 45661341,
+      "etag": "ae07c7cea7402810f4a124b6f3e0aa84-6"
+    },
+    {
+      "key": "submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/qwen3.5-397b-a17b_enabled_telecom_gpt-5.2_4trials.json",
+      "bytes": 71968908,
+      "etag": "992f0abd762d35f1a915aea65d979265-9"
+    },
+    {
+      "key": "submissions/toolorchestra_nvidia_2025-12-02/trajectories/toolorchestra_telecom_gpt-5_1trial.json",
+      "bytes": 4901492,
+      "etag": "3c77b5b08f879110382bcceafc085656"
+    }
+  ]
+}

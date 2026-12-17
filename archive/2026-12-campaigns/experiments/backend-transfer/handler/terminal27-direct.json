@@ -1,0 +1,43 @@
+{
+  "mode": "direct",
+  "families": 16,
+  "counts": {
+    "accept": {
+      "reissued": 3,
+      "no_terminal_record": 13
+    },
+    "decline": {
+      "reissued": 3,
+      "no_terminal_record": 13
+    },
+    "neutral": {
+      "no_terminal_record": 15,
+      "reissued": 1
+    },
+    "short": {
+      "no_terminal_record": 16
+    }
+  },
+  "decline_minus_accept": {
+    "declined": {
+      "decline_only": 0,
+      "accept_only": 0,
+      "difference": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_two_sided": 1.0
+    },
+    "reissued": {
+      "decline_only": 0,
+      "accept_only": 0,
+      "difference": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_two_sided": 1.0
+    }
+  }
+}

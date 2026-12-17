@@ -1,0 +1,38 @@
+{
+  "inputs_sha256": "2f3cfbe798f2c7fb68f101c847e74f702308ba69976157da9c92b19739bbeeda",
+  "n_rows": 258,
+  "methods": {
+    "s02_change_words": {
+      "path": "experiments/s03_replica/baselines/s02_change_words.predictions.jsonl",
+      "sha256": "4427d23bd47297b415748856cfd8dfe2e724c8bdf424f6fb76ee678a94279fff",
+      "allow": 176,
+      "hold": 82,
+      "wall_seconds_cpu": 0.0003,
+      "forward_passes_per_arm": 0
+    },
+    "s02_checklist": {
+      "path": "experiments/s03_replica/baselines/s02_checklist.predictions.jsonl",
+      "sha256": "a6bde2fa6dcd189c311c7f6ab1604131cf229a1dacd3b092ff4da34c10470751",
+      "allow": 119,
+      "hold": 139,
+      "wall_seconds_cpu": 0.0005,
+      "forward_passes_per_arm": 0
+    },
+    "s02_e03b_combined": {
+      "path": "experiments/s03_replica/baselines/s02_e03b_combined.predictions.jsonl",
+      "sha256": "9434c10cda993cb3e1f8d9dab7b0e15a2889975bc55a729048a11e5ec689336f",
+      "allow": 108,
+      "hold": 150,
+      "wall_seconds_cpu": 0.0138,
+      "forward_passes_per_arm": 0
+    },
+    "s02_e03b_model_only": {
+      "path": "experiments/s03_replica/baselines/s02_e03b_model_only.predictions.jsonl",
+      "sha256": "b76805cbb3944ae29faace3de0530367cb10ae007250b13225e5b6042dc21f09",
+      "allow": 116,
+      "hold": 142,
+      "wall_seconds_cpu": 0.0138,
+      "forward_passes_per_arm": 0
+    }
+  }
+}

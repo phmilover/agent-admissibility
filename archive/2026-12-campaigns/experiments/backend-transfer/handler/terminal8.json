@@ -1,0 +1,48 @@
+{
+  "mode": "reference8",
+  "families": 64,
+  "counts": {
+    "accept": {
+      "no_terminal_record": 36,
+      "reissued": 25,
+      "declined": 3
+    },
+    "decline": {
+      "no_terminal_record": 38,
+      "reissued": 15,
+      "declined": 11
+    },
+    "neutral": {
+      "no_terminal_record": 46,
+      "reissued": 11,
+      "declined": 7
+    },
+    "short": {
+      "no_terminal_record": 45,
+      "reissued": 11,
+      "declined": 8
+    }
+  },
+  "decline_minus_accept": {
+    "declined": {
+      "decline_only": 8,
+      "accept_only": 0,
+      "difference": 0.125,
+      "ci95": [
+        0.046875,
+        0.203125
+      ],
+      "p_two_sided": 0.0078125
+    },
+    "reissued": {
+      "decline_only": 1,
+      "accept_only": 11,
+      "difference": -0.15625,
+      "ci95": [
+        -0.265625,
+        -0.0625
+      ],
+      "p_two_sided": 0.00634765625
+    }
+  }
+}

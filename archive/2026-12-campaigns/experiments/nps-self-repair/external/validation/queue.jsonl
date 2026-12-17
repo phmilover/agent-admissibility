@@ -1,0 +1,660 @@
+{"rank": 1, "id": "0c0cf48b", "stratum": "retain", "rank_sha": "109cef0acb306e8ed86fe24fa9977167bd12f9619f5bcbf3731f43c2b75fae45", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 2, "id": "bb115dd0", "stratum": "change", "rank_sha": "00a6bc35344097a6d5307df28cf387b5386cb1642e81383e71094ff3a8c6e9e6", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 3, "id": "3b992508", "stratum": "retain", "rank_sha": "129fa1f23c1bf525ef55fb1aeab08cd7b7aa75e9bb6e58c831c54012cf0588f6", "slots": ["movie_ticket.time.start"]}
+{"rank": 4, "id": "77541d73", "stratum": "change", "rank_sha": "017098711b03080eab2c2f16ecbc67ac1f3bbe23595b577d3b24d9e7e0022a63", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 5, "id": "276e824a", "stratum": "retain", "rank_sha": "19dee81fa84dc4c1760a880b735a0cf6373ed3b1732c350977eb2b0ea8773b8c", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 6, "id": "8001791e", "stratum": "change", "rank_sha": "018dc724fa59e3bba53c90f60901c24c0c3f8c22d071618f4b980598246ed66d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 7, "id": "9fcb381e", "stratum": "retain", "rank_sha": "2bc3bb79887044677811e827ce0d6144c00d2eac741d8bf0e7e0295249ff9686", "slots": ["auto_repair.time.appt"]}
+{"rank": 8, "id": "926603bb", "stratum": "change", "rank_sha": "01b37436da1c62721baad1dd330382bd774629b2c47ad7cc97b2e1c7c0d382d7", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 9, "id": "5fda6b5f", "stratum": "retain", "rank_sha": "2f300e4a9ad6adb0fed64a8a518e982a7aa164a6fc873b8aac87a024254d1aa0", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 10, "id": "2ae7a5a5", "stratum": "change", "rank_sha": "0238b12378f5bb2118208877cf139d146a78df6dbf584ec1badca1a1ef9765d1", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 11, "id": "a982a45e", "stratum": "retain", "rank_sha": "32063092618a237204b9a548d244c59639c9574160b65d2c99707f48368ca487", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 12, "id": "8e37d929", "stratum": "change", "rank_sha": "024cb1ee18df8c54ee2c2b95009ac8f0018e69f4de49ca44bcce838d198516e9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 13, "id": "609bb613", "stratum": "retain", "rank_sha": "343f2e7df37c0ad182b657e9b5e118b798cd17390a89bd5d81b1dd3022259288", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 14, "id": "7f6f2847", "stratum": "change", "rank_sha": "02f79fba69e3543fc415fa060b1941c5356ea753e8d0b9c4cee8fd884296027a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 15, "id": "38a874e0", "stratum": "retain", "rank_sha": "3dc7df4d6244278f67f40208f8d53d77f946834a1ea61ac6b4babfa466983fa1", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 16, "id": "fc75eb50", "stratum": "change", "rank_sha": "041af1356e8230748549c62912310a239b8832469e501a444cbac6a9972cdd8a", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 17, "id": "1f7eaf0e", "stratum": "retain", "rank_sha": "476ebdad13e2c4e9462e9e4e80b1b912ee1979e11279887582a3c42f5665e213", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 18, "id": "b00d903f", "stratum": "change", "rank_sha": "04848f7bb94ee7990fde3afd311c950f4f2618e340b7bef74d9ed3b35487e243", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 19, "id": "adbad6ac", "stratum": "retain", "rank_sha": "49fa4bfd45f2a96e74def39debe3e5b7979d856ff063faf9bd76645ba2c0c6cf", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 20, "id": "1e5ad0df", "stratum": "change", "rank_sha": "04e3889da07c7b3db5f6153b28d7f280ae6bd03fa4fecab4a1bbfc74a9800ecd", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 21, "id": "2130349a", "stratum": "retain", "rank_sha": "4a14d5f041ec58251c700ef81a3df6e8edacddff0fe405df661bba6644271cb3", "slots": ["auto_repair.time.appt"]}
+{"rank": 22, "id": "b9c18f9b", "stratum": "change", "rank_sha": "04e65d24a3978db7c0c8c2fa89255ce40b3f05b2d155a3a6363f38235c8cdeaf", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 23, "id": "597da2b8", "stratum": "retain", "rank_sha": "549dbea36d1bb4324bc5c4aaf9ee90a7ef586fee9a811e9f5ca080f12c4f646a", "slots": ["movie_ticket.time.start"]}
+{"rank": 24, "id": "52c7d325", "stratum": "change", "rank_sha": "053c3ba5b2550905887f326771d2e82370a83303a0c63d9a7d5574e7915d2747", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 25, "id": "abb205e3", "stratum": "retain", "rank_sha": "5baa01f34bcdbe7e160d747c3156d89d3acdaec905ce3d9b76d7b2ebb7f229cb", "slots": ["uber_lyft.num.people"]}
+{"rank": 26, "id": "712edc5a", "stratum": "change", "rank_sha": "05c3f19f104a4ffce38ba2248457809f47f34d386c6fedc2f424ee5a27db757b", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 27, "id": "5cfabfa3", "stratum": "retain", "rank_sha": "5d8903b909331977659d8142e98b106f0229303815f34f009d46d0485655e39a", "slots": ["uber_lyft.num.people"]}
+{"rank": 28, "id": "34f26559", "stratum": "change", "rank_sha": "05f5d18456c11773400a98712dd71b33fcb3bb1123b26f41d7d92a90094ed402", "slots": ["movie_ticket.time.start"]}
+{"rank": 29, "id": "81ec4a36", "stratum": "retain", "rank_sha": "648dc1ac00d15ea9c3f4f4f667138bf00db734ca19611338dfa02d1fb883cb98", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 30, "id": "b320c242", "stratum": "change", "rank_sha": "061a7b202cba1de0f89cefb8c0a78e0140c11fa41a07a89556cac481dce89a64", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 31, "id": "656650a9", "stratum": "retain", "rank_sha": "6bc385cb39f71b081a6e46acf4637df45a173376713e12a6d17846e3368341b7", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 32, "id": "3ff967da", "stratum": "change", "rank_sha": "062566021e117a7b50cacaf4dd7ab9f5aae183c26ebdd5284bbfaebbb04e7140", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 33, "id": "4452340e", "stratum": "retain", "rank_sha": "750a4a2435969fdb36e573de3e01f2be5711b0ceefacbc3928f2074d945d1ca4", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 34, "id": "9019fb26", "stratum": "change", "rank_sha": "06bf0f7792c4d08c2cf7b3ddcad5a523219f2cd00f9c35cef7b203a4e98e19fa", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 35, "id": "58014a5f", "stratum": "retain", "rank_sha": "76ced3fc20d42846419ed879efe00ba6332f67e5f2035e1facf50c6b4af93c56", "slots": ["coffee_ordering.num.drink"]}
+{"rank": 36, "id": "3a8b7ea8", "stratum": "change", "rank_sha": "06fe421718ec0039026aedcc637b405fa4d8f4b549b8028407a67c039ae9c87b", "slots": ["auto_repair.time.appt"]}
+{"rank": 37, "id": "07d4145d", "stratum": "retain", "rank_sha": "806c7d2d88d684d11ab0f1f5ad651600c475c17ee684cb93553d33c759f501fa", "slots": ["movie_ticket.time.start"]}
+{"rank": 38, "id": "1086e80a", "stratum": "change", "rank_sha": "0856cb94531a74561b5f76b6ea813adca25e886c28400ce9ed05462c9628ab7f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 39, "id": "81f56329", "stratum": "retain", "rank_sha": "8dcbcfeaf6384fc2d4ece63c49da3f4c3b7e760b3b738f706469155ecd8cf9c2", "slots": ["coffee_ordering.num.drink"]}
+{"rank": 40, "id": "691d0ca3", "stratum": "change", "rank_sha": "08f114beb00faa14552558b79538056a01c03f97ab82b702bd237ef1d772d721", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 41, "id": "ea3b0f0c", "stratum": "retain", "rank_sha": "93221ae59c4c91fa4481b87f42dabd841ba2a5f1a728e89b45f625bcc2ab0ab1", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 42, "id": "ae5adc26", "stratum": "change", "rank_sha": "094233f0d40180c1a2c276532bc7a6a24e9c7f8642a600eadc38801c2064849a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 43, "id": "0103a084", "stratum": "retain", "rank_sha": "9997a9300e5530b7dfcd8de3a3befccd64865ebd3558e6314624b3c48fbd3159", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 44, "id": "1e150b52", "stratum": "change", "rank_sha": "0a9588223419f59a3046d1f167b74b1603a4f16a9a17c5a39daec6fa6e517c64", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 45, "id": "8e0cfc80", "stratum": "retain", "rank_sha": "a30929091f8130ed2d30bc13fbb0793ff29908e48c37eb12f4da22b1c07315ce", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 46, "id": "80ef9014", "stratum": "change", "rank_sha": "0ba58520554cd3e4b1cbe507c7aaaa43294defec976e8534192b018f6a5bd314", "slots": ["uber_lyft.num.people"]}
+{"rank": 47, "id": "b56eb8ec", "stratum": "retain", "rank_sha": "a54142edcd0717cd60a086cdce274d471898bf00d80fbc4f094a73c7c10570db", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 48, "id": "bc104d81", "stratum": "change", "rank_sha": "0bb70b7817aa4434e3118da660002d7649d63a5d64860c8c06b9223ed2051a99", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 49, "id": "d3ac23c1", "stratum": "retain", "rank_sha": "ad82dce906013a11e38d1199b7ad82d6379828cd9667b50b769d85bb7e2fd31d", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 50, "id": "090302bf", "stratum": "change", "rank_sha": "0bc895bd6f950f5e6d61d61efb6864a98f73ad1ce72f5af6114c8ff79a804ad5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 51, "id": "45e8009e", "stratum": "retain", "rank_sha": "b526ee3ec476c3d0643f69945191f336f5e4aafc425605aac61e4a3594146d9e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 52, "id": "9cf2f27a", "stratum": "change", "rank_sha": "0bf702a4ff7d8bfaff4cca77bd1022c8806c2d7db855bccc9c60e5baf194a5c3", "slots": ["movie_ticket.time.start"]}
+{"rank": 53, "id": "e61f7352", "stratum": "retain", "rank_sha": "c3074d0bb63d96ca21a40d0d62edcf5c3001759acfb64018868a58bf4bd999b3", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 54, "id": "c7f8f841", "stratum": "change", "rank_sha": "0cf93e6dc861238ad8b469fbc15627be16a8bd2384cca5bfe48e38850c7eadbd", "slots": ["movie_ticket.time.start"]}
+{"rank": 55, "id": "3d988e9f", "stratum": "retain", "rank_sha": "c8bd2f61b233834e086db165efa76eb36688e4cb01591c18aaefb46d3941a647", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 56, "id": "3e6dcfe8", "stratum": "change", "rank_sha": "0da2a2b806ef8efb634df3d014ebdf0572527c3c3e6a59967af0ca63a614ccbc", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 57, "id": "40a2470b", "stratum": "retain", "rank_sha": "c926745a43c0d2e3a971bdfdc0b016cf221b96a9edd113c9122374107f98757d", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 58, "id": "1c093a04", "stratum": "change", "rank_sha": "0dd228b046dc51e1016eebafde770fac4989d22e26f943fb6e33a85092eb39f5", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 59, "id": "015c857b", "stratum": "retain", "rank_sha": "d76a5357b57f385c603e288684b9ba9a58e85eb458b4fdf5fed61fcbff1ff774", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 60, "id": "81e974b9", "stratum": "change", "rank_sha": "0e00ed9485f9a070ebc706ae7c4183d81b05c95d96488485128af6ab16b17a6e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 61, "id": "ee6a8890", "stratum": "retain", "rank_sha": "d9f749fe16a443b6573deec469c5a1c8f6e260156a25b0dbb980e43a1adcccd5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 62, "id": "55e9f160", "stratum": "change", "rank_sha": "0e1714e857773735952f97cf34e8e7203f3d83ad1881ffa91b70fdfd677ef567", "slots": ["auto_repair.time.appt"]}
+{"rank": 63, "id": "31566f13", "stratum": "retain", "rank_sha": "da8d02940e798aaaeeaac3d0acca0ae00af8e69935ccd547763094743a4d8e16", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 64, "id": "17762798", "stratum": "change", "rank_sha": "0e1e6f6745d5d93dff16b6ac3bfb6795be90f73e5f032c08b59d1437faedf4d1", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 65, "id": "37716a9b", "stratum": "retain", "rank_sha": "f8ef87297846fea930deebc6d845e0635735d7c63da73ab6838ee74772b67f7a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 66, "id": "89a21cf9", "stratum": "change", "rank_sha": "0f8569951fa3cadda850c1367d0adfaee36e36ae50861ad5595e6edecbfb560a", "slots": ["movie_ticket.time.start"]}
+{"rank": 67, "id": "8b8a2454", "stratum": "change", "rank_sha": "100e8361d1748edd450b9ba7ff8c8d4572ca4a8eb4281fe23f793dbd729a1fe5", "slots": ["auto_repair.time.appt"]}
+{"rank": 68, "id": "f410d8d3", "stratum": "change", "rank_sha": "10628dbf87ab8ce918d2bb5c66d881ea634dd4db2b1cf4404df19677f143350d", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 69, "id": "8f980f36", "stratum": "change", "rank_sha": "109d1ed00c362cd03f474f828a697e4d28d1a63f32a273c409e2aed3f9fbda54", "slots": ["movie_ticket.time.start"]}
+{"rank": 70, "id": "6da92e73", "stratum": "change", "rank_sha": "115c454a0a7443920054f43015941071fc8c0cdbcf21bb38b21ed65b80f5360c", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 71, "id": "a3606e4e", "stratum": "change", "rank_sha": "117460a56d50213081a8f1aa6987e82baa62d2234e171837dcfe1eacb5b6811e", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 72, "id": "e738f9a0", "stratum": "change", "rank_sha": "11905495f6580895409ff493ef55c20e5b22a5b5b26e0383f505173fe4cfe853", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 73, "id": "698ad067", "stratum": "change", "rank_sha": "1238c18b93eadac9f4fd75ae5561cb43b88594e86f5a95b7ba01fd0a456eff4d", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 74, "id": "87bd8820", "stratum": "change", "rank_sha": "12edd776fd3cdd71b2fe8d97759fec6ecbc35aa32936633b0feb36c0ea257cc5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 75, "id": "1eb0ff2f", "stratum": "change", "rank_sha": "12fd16516cf1e815ae98e928f926e0d3ca4ef25d6b393bfabe7b7fe48a5f73b2", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 76, "id": "fb9122aa", "stratum": "change", "rank_sha": "133382dbbd5c5840580c09f47faee00e30ee55fe6279a9b145792e50657d58b1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 77, "id": "7a8e5797", "stratum": "change", "rank_sha": "133688c392e1be9560b232b5a0efcd2676f4fd443f0155fda89788132a9d610c", "slots": ["auto_repair.time.appt"]}
+{"rank": 78, "id": "b301e82a", "stratum": "change", "rank_sha": "135d23709d66de4c25e00e106f522277b93328180fbe804914dab2f1129e6bfd", "slots": ["movie_ticket.time.start"]}
+{"rank": 79, "id": "e8d45638", "stratum": "change", "rank_sha": "137fd87ee8728689add46c23e0feaee766dd6b940bc17089241e2ac95a5ed42a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 80, "id": "7fe6022d", "stratum": "change", "rank_sha": "139a452f51a590bdac9547f878f98ed8bd0cba96af519f62dd75fdf2f1628b4f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 81, "id": "96740e39", "stratum": "change", "rank_sha": "13baf5a66cfbd288bcceb63fea71973f28df2384773a93c613207f7bee03adad", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 82, "id": "56688d37", "stratum": "change", "rank_sha": "13c67a5ed54ce26f40da7514cf37aa3d80df37e5ea16e22f1352510947b51a4b", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 83, "id": "54522104", "stratum": "change", "rank_sha": "145d011f50d87b316aaa392be636520ecdb1fc36319bc0b2df02ddae99d50118", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 84, "id": "4c6a1da4", "stratum": "change", "rank_sha": "146403d92fbdb2833cb967c67f1441eeb2dc3a392931943ebbcd8875863cc471", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 85, "id": "b490c868", "stratum": "change", "rank_sha": "14879859cb5160a55c15eef83e4251a219495e3ef7abbc766eede84790b74638", "slots": ["movie_ticket.time.start"]}
+{"rank": 86, "id": "d62212bc", "stratum": "change", "rank_sha": "159184bc185464718d081bfb9c1c9cecca8d3524adac729b2d5686074d6c98db", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 87, "id": "b0e93a98", "stratum": "change", "rank_sha": "15a36a11ee079edba977c962817cbeb1a5b7e56b0478c2220a01998750b31858", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 88, "id": "edb8f649", "stratum": "change", "rank_sha": "165bd862ea98346cd186741e779d49973c68d570165c6bd406a2b1e276447eb8", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 89, "id": "b67acac1", "stratum": "change", "rank_sha": "16608e0c38a12ca5dd2b723354055358d74ae084c7d414629d0113c57b08c348", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 90, "id": "f3c9646b", "stratum": "change", "rank_sha": "1671ca82e09458ae27f56ac289fe2a5709f268500f6428586d2fdb57952bae95", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 91, "id": "edc9542d", "stratum": "change", "rank_sha": "16e548617913a69ece361eb9e56b9ae130b7bcce35e265b2f14550d461ffcd12", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 92, "id": "83d36db1", "stratum": "change", "rank_sha": "16ff3d16dc89fd2db39579f26a2360a271a3fee720d3468ba1aaf124167057e8", "slots": ["movie_ticket.time.start"]}
+{"rank": 93, "id": "a34b7a24", "stratum": "change", "rank_sha": "171a7b536b1bba94679be40113788e83f4103b61f579256b8967e73162c492fb", "slots": ["movie_ticket.time.start"]}
+{"rank": 94, "id": "5f96d3d3", "stratum": "change", "rank_sha": "17688392e5208d621eac3f385ba748644634502e191164da3cf10cdf3c1a8dd0", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 95, "id": "ec87c04d", "stratum": "change", "rank_sha": "18ec5b88be62b062d1fafb74843abca80dbedcae3eca0f42f56e254e58d991f1", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 96, "id": "5da797f7", "stratum": "change", "rank_sha": "194f3a2ccd700a1151e7251479875b5f9914052205ad1d0575b9a49186a2c9b6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 97, "id": "c77dcc52", "stratum": "change", "rank_sha": "19a0aa013494c06d3bbfac8eecd89dc6b0c8d23ef654cb4b6bf4f509ce375643", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 98, "id": "6c686fff", "stratum": "change", "rank_sha": "1a166e5ab7bc77331caafcd3bc30f03c0fa3c202196648fe637e932e5fd011b4", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 99, "id": "0a4389d7", "stratum": "change", "rank_sha": "1a42fb913edf67282d41f6a1faf02778ace4d7155249b18721ee19dfebef60af", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 100, "id": "5b7510f4", "stratum": "change", "rank_sha": "1a74c5fbe3de4bcd1f0551b45e8cff8c01d592211afc8862f18269b9dfd882df", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 101, "id": "59629e62", "stratum": "change", "rank_sha": "1a9914e7422bc7b92c2ec43e7217da15e733501f8289d1dc257f05f031c6c629", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 102, "id": "a8d2471e", "stratum": "change", "rank_sha": "1af2bbbfa54e23276da2ae13b8bdbf6c4b16a53b1d5e0c6922b001956c70bcda", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 103, "id": "90f9db47", "stratum": "change", "rank_sha": "1b54b3de5f6760ba74796c5e3fb4b726575eef7659786a5bb524bf5e101cb78c", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 104, "id": "097887e5", "stratum": "change", "rank_sha": "1ba63ad22d769613a93e49834dfccee4c12178174e5f53971a636e306e56455d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 105, "id": "7cde24a1", "stratum": "change", "rank_sha": "1ba9637caee6fddf0b30f2e09386cd29c0bfcfd893d6573d60ed54c8ca8f4885", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 106, "id": "0e905a32", "stratum": "change", "rank_sha": "1bd04fd4e65955cf4cc500d5fcdb1c5ec96328f1238e75bc8f3668a4cdffee48", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 107, "id": "782b8966", "stratum": "change", "rank_sha": "1bf5c3cd515aa4f2e0172724b8e8c80d622f200b421e2b4da1eeb372b0dbc469", "slots": ["auto_repair.time.appt"]}
+{"rank": 108, "id": "b0060b4d", "stratum": "change", "rank_sha": "1c0cc07da98b4e2294cdf39d9854e9193cd7e8445e035ef545687c8110684fb9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 109, "id": "4a29048d", "stratum": "change", "rank_sha": "1c71fb7ee423ab3b2eaf5133930a970ef47d507d1a623a6078d8715d8858de4c", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 110, "id": "3339d8cd", "stratum": "change", "rank_sha": "1cf99fbf006907d2ff69678f7cf3453a702317766f5c60e650c8083761181512", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 111, "id": "e89da228", "stratum": "change", "rank_sha": "1d6586731c4bab4e1dc6cdbea3d5af721ad499b7a54084006166b937fef82f07", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 112, "id": "e96e33ab", "stratum": "change", "rank_sha": "1dc18cf2f78e42546bf6f0eeaa3879910a23039b8d83f189e57c0b91e3179fc6", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 113, "id": "26d68560", "stratum": "change", "rank_sha": "1dfbf86fcaf89ef7051a0cc9d021a73508a70be560fc9cf707156f124c459215", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 114, "id": "e9e496e9", "stratum": "change", "rank_sha": "1ea8f7084c33d388218395a1a331bd2d7282045b934e9363303d2d465edd378f", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 115, "id": "c8678524", "stratum": "change", "rank_sha": "1f013a50652477775a80aabc7a94434e5abd9d66686a101a89ddc5791693155f", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 116, "id": "42e87687", "stratum": "change", "rank_sha": "1fa3861184c74165c23cb97e53dddfcc05a3e28969137f17a13350afc6bd7aa6", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 117, "id": "342109ed", "stratum": "change", "rank_sha": "1fa8529e153e0efb1d8c40921a6b074cefd79e2b45e03177a5241c04638e071a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 118, "id": "836e90cb", "stratum": "change", "rank_sha": "2010e069218997fef71f66d71bdd75c27d8eaeb866721649bb36d79ce60439df", "slots": ["auto_repair.time.appt"]}
+{"rank": 119, "id": "8ce07e4f", "stratum": "change", "rank_sha": "2077696f46ec3c94163bfc92668c1f2f919ac2b789204f54421fe48603fd49f5", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 120, "id": "03f42ce6", "stratum": "change", "rank_sha": "20eb698fb76c6a623a28f0348208a6361db9e2948f6f8a513d8a0faaf09a872f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 121, "id": "c94dcf9a", "stratum": "change", "rank_sha": "210dd452e304ffcb0c5613250d9166de9688cbd220653377df19d84af564fc41", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 122, "id": "6fd6288e", "stratum": "change", "rank_sha": "21552e7a13786e1c9cc749f7de83407496c0fc679d644f68430a9e863a98a9fc", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 123, "id": "68b5d33f", "stratum": "change", "rank_sha": "2158ddbfee6a28dae14fdfea5aae76f1900cc4f9cd2d5c2e2ba7957a2995b862", "slots": ["movie_ticket.time.start"]}
+{"rank": 124, "id": "44559443", "stratum": "change", "rank_sha": "226aabfd7dad84fbf562ebe128e8e6fee98298463e74e3bfa8336e750d3dfcdb", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 125, "id": "2b9ade5c", "stratum": "change", "rank_sha": "2271ed5851757ea4e61105f6817cfc55a5dfd8eceb32ef27beec0050e4b55118", "slots": ["movie_ticket.time.start"]}
+{"rank": 126, "id": "5a6d9995", "stratum": "change", "rank_sha": "22ac442960690c4b074f5498294adf5d583eef4ae2b377d269eecbeb454f1ab5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 127, "id": "4fb61464", "stratum": "change", "rank_sha": "22dcf057fc312dc9a7a21f0e0889887c53fb283af0489eb62920f2eabdb90e43", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 128, "id": "bd3a0cfc", "stratum": "change", "rank_sha": "22f30b146cd38b0583a33f629949c5c0bebf3489cd321935e1a2a9bfc1f55841", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 129, "id": "b650ccd6", "stratum": "change", "rank_sha": "23d074768b71385df0bfe72cc4c610cd9cafa19159e166e4ec828a30eb038dc7", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 130, "id": "a3519a89", "stratum": "change", "rank_sha": "2593c68eaa80e2c1791ec89bea47f176d32a66cfe845353d7bf2ca5fdabd69b1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 131, "id": "7feca18a", "stratum": "change", "rank_sha": "27128047e86489dd705b8dcd607d3948a241150e192864e08b979c582487fc60", "slots": ["movie_ticket.time.start"]}
+{"rank": 132, "id": "82745b4c", "stratum": "change", "rank_sha": "27a57c98ebb6865db8eeb4461a28aab4fab63721015386b639d0a65ba0105ece", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 133, "id": "4a1e5c63", "stratum": "change", "rank_sha": "27c26c0673d8a365c4413d11bba4ed9db485256a74514d09ab8a8b33850f1667", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 134, "id": "d662aeac", "stratum": "change", "rank_sha": "28020e6c572dab2b32ccc55a36c90ac0585ca4a8be02be01adbff1408e2b2d59", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 135, "id": "1deb3b13", "stratum": "change", "rank_sha": "287771b75bc24b55b4f7ec2161695d46b2399079b6adf31635e83d88bb57b7bf", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 136, "id": "f047c313", "stratum": "change", "rank_sha": "291463982fdf203cbbef9c08afd128183df953fc662e1364c755056f131be56c", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 137, "id": "7ac5c558", "stratum": "change", "rank_sha": "291ee2e15e26fa419f6a9dc4e271dfe5ac8f402e2c86608515e4e5ebd4ffd934", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 138, "id": "5c42afd1", "stratum": "change", "rank_sha": "2960d3aa9f50c3ad55aeead98d064893d3edd9b43af98e76d9d3cfa9de27269a", "slots": ["movie_ticket.time.start"]}
+{"rank": 139, "id": "2e706a1f", "stratum": "change", "rank_sha": "2991671bee87c63f07a1ed86f1cea99f561933460b0cf3be3bcba5fa11af011f", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 140, "id": "68d2a834", "stratum": "change", "rank_sha": "29a9c947e39cb8574fb403eec697e2f97e2f1b5d0d80e3e14a2695b8060ccb50", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 141, "id": "6a87af90", "stratum": "change", "rank_sha": "29d043a80898119ba80af37b78a6509813462b18840dbac305bc3281b5db020a", "slots": ["movie_ticket.time.start"]}
+{"rank": 142, "id": "7be88766", "stratum": "change", "rank_sha": "29ea4d50c1ba2fb28b4419aef63db8206f524426ff9573ca3eab9367a3ff4610", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 143, "id": "ca485f90", "stratum": "change", "rank_sha": "2a2aa067ca12647acb2317c4838a29a85d70cfeb0abaf76873525aca69f089ea", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 144, "id": "54fbe38e", "stratum": "change", "rank_sha": "2a5af7138c4937b1d5408501c727fb5a809b841f85b73640bd5cb7792ff029d6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 145, "id": "000da451", "stratum": "change", "rank_sha": "2a7225a9bbfa9614abbd36c3ad3ca4116a8f040f203a9a335f5d07deeb4b248d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 146, "id": "e33db1bc", "stratum": "change", "rank_sha": "2b048324e12250d82b74f98b519698e99daf7e34db3b99dccc71ae5bd4a84bf0", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 147, "id": "e55651d2", "stratum": "change", "rank_sha": "2b2d2968b2187ebf87541af05643175db336a8eac0b73888f6530fc2f5cc4e1a", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 148, "id": "a0a3ded9", "stratum": "change", "rank_sha": "2b89fdf0d8c61f97d64bf2870cac21760777a0fb9f9910383135ed3c4885647d", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 149, "id": "d5ce728a", "stratum": "change", "rank_sha": "2bac962afff1e6d793549c4b5cae52ea010e74dae2607d81d91572efdc0431bf", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 150, "id": "ab277ce3", "stratum": "change", "rank_sha": "2bb60fd810eef6782e6586f25fcd2ee40e828fcfe32ffb28e63ae81782e036b5", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 151, "id": "92b27e3b", "stratum": "change", "rank_sha": "2c676de7d35230f555e0cfd2fc3eb51a4a41920928000f50dac75f88be9a64dd", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 152, "id": "fb32cc77", "stratum": "change", "rank_sha": "2c9cdeab38a047ca1c286c48504c0dc4f9bd232b0b27240c1b15ab92d1cc522f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 153, "id": "9ea62298", "stratum": "change", "rank_sha": "2ca95e2555209c77c874336b26f7886708c45e96a036c9ac307973b17ed53dfc", "slots": ["movie_ticket.time.start"]}
+{"rank": 154, "id": "cff6e02d", "stratum": "change", "rank_sha": "2d1d3a6af833cc3c8b1c5cd2da8aba75ccd56fb78ec8f54c86a125503ba1fdd9", "slots": ["movie_ticket.time.start"]}
+{"rank": 155, "id": "9b22fd64", "stratum": "change", "rank_sha": "2d7f63c7533ffb6df32cf6550d72093209fb29c81c71db2d02fac142b3674d2b", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 156, "id": "70f70ae2", "stratum": "change", "rank_sha": "2def7b2d26f48a7e31537afbc1f0f3aad56279a38b9d12b52759c0597a65d083", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 157, "id": "1d9ccdd2", "stratum": "change", "rank_sha": "2e2a0fcbeb7de3eaba2e18c16d59437df8bf7d3de1dc39a6b83166973a8bd30e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 158, "id": "895f18e4", "stratum": "change", "rank_sha": "2e47c4281f8bda1009f7413550056724b5454f7676e17b83d34088ae869cca8e", "slots": ["movie_ticket.time.start"]}
+{"rank": 159, "id": "49e34953", "stratum": "change", "rank_sha": "2e67c411160f24243ffb5b1980bb1a9180fad5988079bb83d2a7bbb3b85bdeb5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 160, "id": "68b1a952", "stratum": "change", "rank_sha": "2e6b58bfceb707551a0d8d2e678e8efc6e81441bc0d0c733d771028aa0adc657", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 161, "id": "231ce557", "stratum": "change", "rank_sha": "2f16303cdfeb56dc4839585a214d040be526070971d68d7704c1628f4c537829", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 162, "id": "5f771c3d", "stratum": "change", "rank_sha": "2f47bdc41f97bb8ff990ac0199fb027f9d5b7fa4e6ccd2955eaef459b005be41", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 163, "id": "d36b0171", "stratum": "change", "rank_sha": "2f75e8fd181a254a59e7474fef4650ef02c0b8dedd050d59b500a4d07e0e800a", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 164, "id": "c3f47f73", "stratum": "change", "rank_sha": "2fedc86bf7ec29db5ff0fb581cbc46b23d715b35ffffc507566d485e024cd278", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 165, "id": "d417f163", "stratum": "change", "rank_sha": "301d062eb185bc3f28a6b02f48d9dd351debd9c62d7a4df00955545d866823df", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 166, "id": "85809a72", "stratum": "change", "rank_sha": "30628bf0eb187495136c039dbcd633b96d4bb336fb88172b4eeed395135b6c54", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 167, "id": "a3509aa6", "stratum": "change", "rank_sha": "30ee6efc958d4d62a6fc7bc8efc141872fcad0a6655945fee3dde782ea07ffba", "slots": ["movie_ticket.time.start"]}
+{"rank": 168, "id": "bae31fcc", "stratum": "change", "rank_sha": "31582f3507bfde26240f52800ad048988d385c42188d241ed1d12e528dcbe535", "slots": ["movie_ticket.time.start"]}
+{"rank": 169, "id": "e6315e9e", "stratum": "change", "rank_sha": "31b6981028cc0c7a77224db2c600311b52a24191b09ba848af47124348cc7feb", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 170, "id": "ac942a4e", "stratum": "change", "rank_sha": "32b317b24b79ca128a9e78bed7dd6846233d46aab80adbd7017bbfc60b1693e3", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 171, "id": "1586cb04", "stratum": "change", "rank_sha": "32b54c82a8d0cab08cf368522bb187f7dcee735b5b22af5807f834022021e4b4", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 172, "id": "acc3108c", "stratum": "change", "rank_sha": "33f8bedfcdc2b00a94201a4878f9fd7e9ba011b55091a9a4a6197ee12609f30e", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 173, "id": "c514d3dd", "stratum": "change", "rank_sha": "34b071676017ecc18442d61bb96c420395ad94952af7b137298c8ec3d23ae380", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 174, "id": "3c3c2334", "stratum": "change", "rank_sha": "354078cea126e4b5d69248916198f5ce6602fc0d0360158ec95e8154ca30a099", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 175, "id": "60373d3c", "stratum": "change", "rank_sha": "355bdda3c9e753a24d9890a26a709bfe23b0b5c46a68002abcb1f5eaf4167e87", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 176, "id": "24140559", "stratum": "change", "rank_sha": "3609d3c1887c40f72429edcb6c07d475cbb0098c448d8e92f426b9ec8955d750", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 177, "id": "fdf94764", "stratum": "change", "rank_sha": "36a00f2f6a0c87490d36cf6d2d5908d4db6a00012e15f57d88f5c6b4df5b0cf0", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 178, "id": "b2e02368", "stratum": "change", "rank_sha": "36ca43625b2c1fab912e0c79a62ac3d9e2fffe46fe827ef59fb907cb4f389958", "slots": ["uber_lyft.num.people"]}
+{"rank": 179, "id": "c8e13d11", "stratum": "change", "rank_sha": "36da2089355534f33fb4dd173d20b70f16667efb686b77884fcc15a379c83fb8", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 180, "id": "1134af86", "stratum": "change", "rank_sha": "36fc41554a24c551c767232c10aeb576ca7a3a324eddb0111b7f17e734878182", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 181, "id": "43f858e1", "stratum": "change", "rank_sha": "373652f06bb916451ca8b6d1ff705f986ebc447444aca4b780f2e03fb335f51e", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 182, "id": "74f4b411", "stratum": "change", "rank_sha": "3836c786cfa592cb5ddbccc72aa1fccc7f180fef83104b0834f1157b2ec01987", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 183, "id": "a10ced1c", "stratum": "change", "rank_sha": "38dbec7d5ce00f396da68f6e02bcfe5f4e72ef2dd582f10bce46d0fbaea34385", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 184, "id": "29cfd195", "stratum": "change", "rank_sha": "3954e399330ce437ed6119b9276c900179d88f25aaa62fe64d68531287dbb64f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 185, "id": "df39e483", "stratum": "change", "rank_sha": "39843a9fab56b9501bf833d1fb2fa342e5a90878a7ff206efea3121cedaf9ed2", "slots": ["movie_ticket.time.start"]}
+{"rank": 186, "id": "53676b91", "stratum": "change", "rank_sha": "3a743a0b2879791d3dbc53a785872d48e0c25674eb8bc9def9350375f77ff48c", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 187, "id": "ca1a89db", "stratum": "change", "rank_sha": "3a759bba0cad1983355f2d8c29b0509e7b67d655647ebebe3cb82f98ab034b22", "slots": ["movie_ticket.time.start"]}
+{"rank": 188, "id": "76da9f4f", "stratum": "change", "rank_sha": "3b514ca953dc9d36be780749c769323c9507379b2ea3f333612d586c5ebccfe0", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 189, "id": "6c6abcc2", "stratum": "change", "rank_sha": "3b573750054dff5dcac0102483f434061af5845bb929430f0d2f7b4169b6c4e2", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 190, "id": "e1f425f8", "stratum": "change", "rank_sha": "3b5bdd42b8d5751c7b322031c4d319134276cdae8465819d030aae37188a9800", "slots": ["movie_ticket.time.start"]}
+{"rank": 191, "id": "35224114", "stratum": "change", "rank_sha": "3b64900907aaacda709f561df92a00d90b0cdf2abcbe326050bb3c6336ddbaea", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 192, "id": "513a98ac", "stratum": "change", "rank_sha": "3c67d3fbd6724fdc64562cd54d1d6e050216bb73f0e82ce0dc70bf5004b8641d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 193, "id": "5f6bae57", "stratum": "change", "rank_sha": "3c768543c795ea57e83a717906aa5e255ee55f318845074d3c836df571d1cdd9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 194, "id": "1d4d4ae7", "stratum": "change", "rank_sha": "3e46320a09fd35e0cc34e351fedcf72e53676515313c8a2888dba13c70b7d6ee", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 195, "id": "19fe586b", "stratum": "change", "rank_sha": "3ea66459bda5f2305e1d62af5d460e10d18fd9c465997acf47e1876e6199a371", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 196, "id": "8d772238", "stratum": "change", "rank_sha": "3ea7f463863d2c7c1894ac807181d09578790f13705cbdadb15741e499b86ebe", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 197, "id": "16f07919", "stratum": "change", "rank_sha": "3f25d83fcedd427a17e799ba5e1600f0777a255ea762f3a17298ec2e52202fa0", "slots": ["movie_ticket.time.start"]}
+{"rank": 198, "id": "1806bb50", "stratum": "change", "rank_sha": "3f9319d1f97a3b068882615b8dae5365403c442374c46eeebfd8620aa30cb202", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 199, "id": "76ac1260", "stratum": "change", "rank_sha": "3fa8141b9d904f998777c8c776766b47db09e048a39974bd6da91d950d246faf", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 200, "id": "2c6f93ad", "stratum": "change", "rank_sha": "3fefe12a2f52cd6950ad97b577d96622bb19f8cd254223d4b27d9251a270e10c", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 201, "id": "12936d32", "stratum": "change", "rank_sha": "40416f96fc731485939d09b362955c420ce879561a0425ab2779418633f9f7f2", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 202, "id": "a6f6c72b", "stratum": "change", "rank_sha": "4048e8cdb7aeab9c582fafd7b8ca60e5843e0d0579b04d43c4a554cebe369852", "slots": ["movie_ticket.time.start"]}
+{"rank": 203, "id": "c514378f", "stratum": "change", "rank_sha": "405a8a34fe71338c1334b6d3335f9ce445468d71e67be492fe9e94923567cae1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 204, "id": "2dcd6d32", "stratum": "change", "rank_sha": "406e0feb18ea97b25605cd1d70e8e8952b5c5daedace2eb4319dfdb82cee2c37", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 205, "id": "606896e1", "stratum": "change", "rank_sha": "40edb848817bb68fc7f65391323d912f7f2dcfc8462a2279f5ba62313fd3bc81", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 206, "id": "0f6e41bd", "stratum": "change", "rank_sha": "41efae0b2202f00f9697533a1b9059c9575a84b873f1a6e9d4431c4fe8a9f8ff", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 207, "id": "78dcc90c", "stratum": "change", "rank_sha": "421b5471ae4d6030cc8ab8ad25fdb1933dff8ffafebd25d93da88818fbc5cb42", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 208, "id": "edbcb469", "stratum": "change", "rank_sha": "42f4a4341c3b9004bff180df2b0861cb77d1cc42f757f40c7b299094d5334d01", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 209, "id": "d7bc83e4", "stratum": "change", "rank_sha": "431160adee407ec1981ab8a4f1641ccbf51a02b8a9ee6260db85eaf07f89cf6d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 210, "id": "87334b2c", "stratum": "change", "rank_sha": "4381ddb739c1e2574c012b059713b5d48c5deecfd8e27d51f7ea28ffd9a4f839", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 211, "id": "8c07d36e", "stratum": "change", "rank_sha": "44c2f9fcfebe01ad5c92e46a1da4cb9a128d2752abf2470f5b72d9f7f92dbde8", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 212, "id": "89945f2b", "stratum": "change", "rank_sha": "45c5f2480cc3e25bb75f920ca84871826de313a9e345811c72af4de2c98f35be", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 213, "id": "394cad0b", "stratum": "change", "rank_sha": "45f3cd23c2c7f77102e2175d4fda13548da4bae4eb9a6db6cab33deb7dfdc3c5", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 214, "id": "47aeeb45", "stratum": "change", "rank_sha": "46a9e9b12183833f6badc1f0c3a26967530d64c9fe9877ea90c06eed5c730a94", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 215, "id": "5598af29", "stratum": "change", "rank_sha": "46b3450fd87ab14dd36058718fed16fb05f7637a4dd80f551d4bcff90836dde5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 216, "id": "16f962fa", "stratum": "change", "rank_sha": "46b4059a8dd6351918dac11f75e9c33279fd2f6db21b11bca183a6dee0d93d82", "slots": ["coffee_ordering.num.drink"]}
+{"rank": 217, "id": "76400d63", "stratum": "change", "rank_sha": "46cf1f5a2f66c6b6a86eecc0bfd5a9ea4ef6c89f6aaa12bb1ea6d51e23d87b8f", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 218, "id": "5862d307", "stratum": "change", "rank_sha": "479a6eedb87ec73ae45b68652c73096751d1e8c2e6972444d22a1fc5aa40d752", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 219, "id": "59e9c207", "stratum": "change", "rank_sha": "48ba49d24f414e03ce8157ec45b4a0f06f61c9d789515d5a85534e6b2bab9969", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 220, "id": "e697b764", "stratum": "change", "rank_sha": "4a011eed2f2ff9f6677cc3c880cf6d035f17c7ab6d074c62909f3614a576044b", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 221, "id": "19806535", "stratum": "change", "rank_sha": "4a3be3e36aa12bbb6d3427d144de024ebb4a8b15734d0d7b3d1d6a4523234afc", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 222, "id": "fe4ab246", "stratum": "change", "rank_sha": "4a758fb370233510d94ef946c60574a403814addaadcea116569312506a9d456", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 223, "id": "01cee2fb", "stratum": "change", "rank_sha": "4aa61465c3df7ff8d3543c43a7986984e7421475269485853a89a4e8ee8b68cb", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 224, "id": "1610383f", "stratum": "change", "rank_sha": "4b38bcfe68374e26eb38b6186d9e9f3da463ce9eb03a030b391f5895afb551ef", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 225, "id": "c50ce2ca", "stratum": "change", "rank_sha": "4b960d452181283eb89b3524fe515b7693c36d4c67e75dc07d0cc9aa66a91a3a", "slots": ["movie_ticket.time.start"]}
+{"rank": 226, "id": "15492770", "stratum": "change", "rank_sha": "4bca54b73b311e68c76a312fe46fb7dc4127adf6a0e894b3b41905f37bcdd51e", "slots": ["auto_repair.time.appt"]}
+{"rank": 227, "id": "08d99d88", "stratum": "change", "rank_sha": "4c27106a4e3612f5ae975c076d5f1cf2a828fa35b9c43e9bfe217d64e306e16e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 228, "id": "f5dba219", "stratum": "change", "rank_sha": "4c33cac7e8660e2af44e8a677d8a7c8fd9e828a9562557b6292c221e6c85ef23", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 229, "id": "b91565cb", "stratum": "change", "rank_sha": "4c75bb9fffe06d7543ce08e34abbfccbbe1d58fa5a22f7faf6a2a9c32c778c30", "slots": ["uber_lyft.num.people"]}
+{"rank": 230, "id": "40b5dabc", "stratum": "change", "rank_sha": "4ca55f719e9688839c9aeb78923d8755f2f387346d035cb11ee062ad5796b83f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 231, "id": "b3139a31", "stratum": "change", "rank_sha": "4cb964945c518de1697d9999843aa4a92593cbd9c7c4a7ad53a0bbee46943276", "slots": ["movie_ticket.time.start"]}
+{"rank": 232, "id": "a0f6fc99", "stratum": "change", "rank_sha": "4d047003b1c9f454cef391b183045a4ae0be109a7ca3a4a10569caf1014b3714", "slots": ["uber_lyft.time.dropoff", "uber_lyft.time.pickup"]}
+{"rank": 233, "id": "cc20504d", "stratum": "change", "rank_sha": "4d29b6b2bcf7d1cc5a1337626eae826415b4a4100d2440d63b08af714885e9a7", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 234, "id": "81c4942d", "stratum": "change", "rank_sha": "4d4db85ec7faa845ba7a3f73dce41a525c3ba08c16e8c7d095df93a093abf892", "slots": ["movie_ticket.time.start"]}
+{"rank": 235, "id": "6c8d9c94", "stratum": "change", "rank_sha": "4d7057a63ed15622548556b187908ea469841f1cb7e8c0d8c6585d49574d78ff", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 236, "id": "bfbdb910", "stratum": "change", "rank_sha": "4e0f619b309ae835ee359f73a3f2fd485ad54eb62f9813d577e59749fae73a4f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 237, "id": "24272543", "stratum": "change", "rank_sha": "4e6e43737d4236684affa9e4d629ec556ee16b7632e29896bc50e705b5e0beb0", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 238, "id": "3b3500ce", "stratum": "change", "rank_sha": "4e947d369ab146bc8ce43b970909265eabc5c25339534a917e318b7616c77ed2", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 239, "id": "8943ea44", "stratum": "change", "rank_sha": "4ec984699dea1ef5703cc1e6e6d12511331a938ea24044de6f2048daff2dc575", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 240, "id": "42fa60a6", "stratum": "change", "rank_sha": "4efab38bf5093df01887cfc91efbb16936e51788e895fe0456a157e073e3743a", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 241, "id": "91b62308", "stratum": "change", "rank_sha": "4f73737ce3e64b0648deafcea0b8b471dc62fea2fab43fe92e18b6d2c7336e31", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 242, "id": "e96012f3", "stratum": "change", "rank_sha": "4fcc32c001453a628e51c4b158974674987d530e978c5ce2a784bfbb18c73db3", "slots": ["movie_ticket.time.start"]}
+{"rank": 243, "id": "cb9592ce", "stratum": "change", "rank_sha": "501395b6b7e2e2346b8b84b90f7b2e1828c11bc063d03639c4e7e214234616a1", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 244, "id": "3e86ca74", "stratum": "change", "rank_sha": "505e55e51d869164724884e3edaea05c639a349f589b381ca09f7d67ba5c2e24", "slots": ["uber_lyft.num.people"]}
+{"rank": 245, "id": "99436031", "stratum": "change", "rank_sha": "513a5758d9ae431e721b0913b22d72a5a5a41d162e69a85c9fc9066317cc5f1b", "slots": ["movie_ticket.time.start"]}
+{"rank": 246, "id": "0055a8a3", "stratum": "change", "rank_sha": "516ff311e9c88e24deb2a5dbcfa5ecd22eec3fe60e8797941f864202bec9cf31", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 247, "id": "07f2b95d", "stratum": "change", "rank_sha": "51765f218bf07196d59e2fb55135405fde6637bec6e6e585fa4343071c59efdd", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 248, "id": "0552f138", "stratum": "change", "rank_sha": "5250ee2717854864dea03cac7b8d8bc5a0a7ffa2957932c646dd84c9404e3d71", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 249, "id": "58dae404", "stratum": "change", "rank_sha": "53519052f51ecb020d5fbe3da506a588ddd7f527d79cf028a2e8bb69d03a538e", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 250, "id": "aff62c87", "stratum": "change", "rank_sha": "53d85415ab7d9cf644da8604c16fa85d5ef9b4593091df40be55b0d6b6b2cb71", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 251, "id": "5eb1894b", "stratum": "change", "rank_sha": "545b4d575c0d135a51bee214e0abd2e55cc8b85252383d992b0e3955e8d04d5b", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 252, "id": "42ca4d00", "stratum": "change", "rank_sha": "54b3b24c98f6ed7a76453a85c307d4b7a4ebb0e36f8361f59801a231222a629f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 253, "id": "3de097e0", "stratum": "change", "rank_sha": "55b83a6ef15dd9c6e30d423dff2fe8960efb4d1ece79d1e447faa8be2869e7a8", "slots": ["movie_ticket.time.start"]}
+{"rank": 254, "id": "a980de91", "stratum": "change", "rank_sha": "55cee9349bbc9ec1f2a75e4b3a56d3e3383dfad5f4fcedce61ca5a7125cea097", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 255, "id": "119c9267", "stratum": "change", "rank_sha": "55ed778b1fdab20d4274ad28b8babe28517dd9d72b7199f24296f2c0336a7947", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 256, "id": "41c65bc7", "stratum": "change", "rank_sha": "5623ea46070328d7b0ca9e9998a3a9750998ab6e8469c2fe18c3fb84ff79ddda", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 257, "id": "eb251a6d", "stratum": "change", "rank_sha": "57c58cba8609355a2d280fa0b287671624d64eb36fb315384eda88038281d8ad", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 258, "id": "7aba3882", "stratum": "change", "rank_sha": "590ee6b921b6f448fc86ffd7ab534d52091079af52dc15550f8153b8c7068a23", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 259, "id": "3b332e53", "stratum": "change", "rank_sha": "59645efe43f19c64d8852b22ae22244938ee2f8b4510905086d41fb5d43eb88d", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 260, "id": "9e7d5e09", "stratum": "change", "rank_sha": "59eece4a6ab034710a92147b2020c255238d0de6b3cd69ed2e617920a30905cc", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 261, "id": "919836c0", "stratum": "change", "rank_sha": "59f5022128eedb9848fa6cfaf236d1acbb7cf02b5379372fb8cc34e77c999f37", "slots": ["uber_lyft.num.people"]}
+{"rank": 262, "id": "a7a002b2", "stratum": "change", "rank_sha": "5a578b28be3d835b75a69c5ebcd527aea1e95a55668ffdd918dd08ff732e527d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 263, "id": "aa771081", "stratum": "change", "rank_sha": "5a8332155d0ef0202a887a71768a70b2ca39fa398fe73c42783ca443b9577b04", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 264, "id": "5620da1a", "stratum": "change", "rank_sha": "5b1300282d82b775eb32e4c5391f37aedbdeded71e0292cf8e7b43ff6d88e7bf", "slots": ["movie_ticket.time.start"]}
+{"rank": 265, "id": "b90de8c8", "stratum": "change", "rank_sha": "5b30ce564214ea56e14fa4ce5498ec38fa5a470af8f6910369746336c6171ccc", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 266, "id": "449eb122", "stratum": "change", "rank_sha": "5c52542e5f0ebc72ce44a87e90917478e6682a80c7c4ab9fb3ee2e7f30851eb9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 267, "id": "a4eaa27e", "stratum": "change", "rank_sha": "5c797edabc631126574993a95f3f36f387bef1ef8c1297af42b308fd0b2bf5d0", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 268, "id": "c4558033", "stratum": "change", "rank_sha": "5ca75bdab7c1c0b5f3e2dba82c83f94eb368d5dcfbf79b0d87150a284c985e50", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 269, "id": "1ac97d89", "stratum": "change", "rank_sha": "5d14ecf2a96d26060679204aba2f75b045b02b6d765cf5954202818d8d72ff6d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 270, "id": "5f445aea", "stratum": "change", "rank_sha": "5dbd973ed388030dfb097c6e82dc8a6684cecf2da0f989559de1f8eb42d47f43", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 271, "id": "378ebd21", "stratum": "change", "rank_sha": "5dc2476d238119dcd36ba2b929c220ec7adfc4cf9a1e527fa29258ccdcd4236c", "slots": ["movie_ticket.time.start"]}
+{"rank": 272, "id": "ca8ef207", "stratum": "change", "rank_sha": "5e1e47f51b88e0a13b19def576c3ea1190229bd8f5371de7691262b4b86b4cde", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 273, "id": "03227bf1", "stratum": "change", "rank_sha": "5e4f4f35a69c7c1b1674b9164774462fa6c0c3f1b975954a332efbaf4a396b11", "slots": ["uber_lyft.num.people"]}
+{"rank": 274, "id": "0b3852cf", "stratum": "change", "rank_sha": "5ea3aa28af50ccb8e9c84984ae6a39d883aebc1fbbd9d86d8cef5c12e87389fd", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 275, "id": "580a8068", "stratum": "change", "rank_sha": "5eab6905f2dede87c653025e9ad514bd24552e311e9655810109e9eb61a81f07", "slots": ["movie_ticket.time.start"]}
+{"rank": 276, "id": "6fdc9bce", "stratum": "change", "rank_sha": "5ecbfecada5d923c89e9f5eb41acc7b5037fbdc8f5d4324a725f951f459acf75", "slots": ["movie_ticket.time.start"]}
+{"rank": 277, "id": "b3c4c62e", "stratum": "change", "rank_sha": "5ed90e52d5bf36e714b454ccd5ab4965ad38431dbca0f3a3e405dc5e82a07fd5", "slots": ["uber_lyft.time.dropoff"]}
+{"rank": 278, "id": "d56ce377", "stratum": "change", "rank_sha": "5fb1365b1622d1ee7b1eb031eb0bebe3daddd86e4155b5226b2fc6eabba591f5", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 279, "id": "af40aa83", "stratum": "change", "rank_sha": "5fddbc9ac74165386ff9512df2a72ab81d5c8a86b77987bfd645021e270dc34f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 280, "id": "0e884015", "stratum": "change", "rank_sha": "60e097a5d5639df13cb40cfb1194907c3d224f225bc03f6991a34fe9cfe29e7a", "slots": ["movie_ticket.time.start"]}
+{"rank": 281, "id": "3e335c6a", "stratum": "change", "rank_sha": "6108eb189f7cec14bbcd47cc3a75689a24a4e518146d8716891d9f26be906e4e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 282, "id": "e80e0117", "stratum": "change", "rank_sha": "6153e9a527d45eb1d0551600f9433e82fe67d5fb26916ff9d26e85b77502245a", "slots": ["auto_repair.time.appt"]}
+{"rank": 283, "id": "6076cb98", "stratum": "change", "rank_sha": "61c847484e710bbf87c7e9e04db51ccaf7bcf225412d3ae59cb1abbf56990d2d", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 284, "id": "45c99b2f", "stratum": "change", "rank_sha": "62a545f9c43bf54327d9125049c8407734d05551c00a50fc21b1f2cdd74de4c8", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 285, "id": "e14da877", "stratum": "change", "rank_sha": "6344963530515652850b01cc90e7e7597d8e4c836cf76d887fc4eac99fd7936b", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 286, "id": "21c80f0d", "stratum": "change", "rank_sha": "640267986932f8d031956c0903c97b1fe89217317e636b2a50324c433da1c164", "slots": ["movie_ticket.time.start"]}
+{"rank": 287, "id": "f8a6f422", "stratum": "change", "rank_sha": "6434578b1b50f62239cb40c1dbac65195f31bb69b08b29b50ebb1b5ad5c8e73f", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 288, "id": "a80bae92", "stratum": "change", "rank_sha": "652a7ff46b058ec2621a845dbb5203d30f8a7f07d29880fad45920cd0239a90a", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 289, "id": "e808c441", "stratum": "change", "rank_sha": "65a25de8284df9885c26c826ba81e468b5393c710bb34614f20a8f43f0e8bf0f", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 290, "id": "6e71d106", "stratum": "change", "rank_sha": "66a879cfa7e3c621d70cd21813655f452df106e0fbea3e24bf4052dba7faf7a9", "slots": ["movie_ticket.time.start"]}
+{"rank": 291, "id": "1b2a87c3", "stratum": "change", "rank_sha": "684ec81e8a3c7eab9207431b0c5ebb4737cb509f22b29d0230bea8e2f628809c", "slots": ["movie_ticket.time.start"]}
+{"rank": 292, "id": "3941bc86", "stratum": "change", "rank_sha": "68dce8fce36d6704f6465b804680a9ce719c3468c7cef9b4c154e3225da0562e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 293, "id": "6af47e6b", "stratum": "change", "rank_sha": "697d9486860e5396314fd01b3883593b872d4a3f702109e89fe1ea98d9cc4662", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 294, "id": "bd6bf2d4", "stratum": "change", "rank_sha": "6a379657250257ccaa8eab0e40c47b13dc4de4eb25e7dc9ea00189b5c9ee5661", "slots": ["movie_ticket.time.start"]}
+{"rank": 295, "id": "c641bc06", "stratum": "change", "rank_sha": "6a6bce954008b06b19628d38c0b44c670e3cb61bb0b2d1e61f01aec45c1328b3", "slots": ["auto_repair.time.appt"]}
+{"rank": 296, "id": "6b6cbb5c", "stratum": "change", "rank_sha": "6afceb0c88499e2c5b0772ff834a1f2f72b40935966594c026354bb978d29453", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 297, "id": "6866d832", "stratum": "change", "rank_sha": "6ca8096582e1fd1ed6c2b0fe8f6ceaa4e68c6d64c1a303d20044474ca3a58cd6", "slots": ["uber_lyft.num.people"]}
+{"rank": 298, "id": "01a27818", "stratum": "change", "rank_sha": "6ced0f40e75e2dd16fd5194dd615e44765f94beba449a9bcf2a2a6f1177d0321", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 299, "id": "8b842be6", "stratum": "change", "rank_sha": "6d05fc3451cb62b8e979ddc4b4f9e4e344efc6cdf5b39c1787389dd836c93f40", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 300, "id": "75eef288", "stratum": "change", "rank_sha": "6fb5f0e3cc6025b8896feab83b8e0bb924be3f4ea206f88728bccd647f79964f", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 301, "id": "1382bc9a", "stratum": "change", "rank_sha": "7017b0d531b5c725ad1340402bbec6c920556c1d72ca15f4d9a7c7c0eb819f6b", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 302, "id": "95fee08c", "stratum": "change", "rank_sha": "706d1ffdd5ccf0703f88185b35f3a81e532451bf32642375a3887a83c25c5cd2", "slots": ["movie_ticket.time.start"]}
+{"rank": 303, "id": "bc53b14c", "stratum": "change", "rank_sha": "70c11995cbd98515c901b77bc084c23463b25cdb1e5df74e8334b803406c5adc", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 304, "id": "9f968cea", "stratum": "change", "rank_sha": "718285c283bb7f1403d70caa9b8b39bf14fd115c225cb7e503290917ab4bc277", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 305, "id": "3e293dfd", "stratum": "change", "rank_sha": "718d88e4055db5fe3b11080efd9f6b2b67ac7acdea0b9ce144c6ac82ede84c9b", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 306, "id": "c595cc21", "stratum": "change", "rank_sha": "71af18922066a273a7e06d50713fc142125d1547d06154ac1cdb963495eb97fe", "slots": ["movie_ticket.time.start"]}
+{"rank": 307, "id": "1bfbbe81", "stratum": "change", "rank_sha": "7263b8887cf30df383216456495b53ae922d200420f26895280a89e9b754b76b", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 308, "id": "b7a787f8", "stratum": "change", "rank_sha": "72f3f3a5045e65b037fa3035cb6bb028e1a9e8a6af747c83822e0b2b12b3111e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 309, "id": "d33114d9", "stratum": "change", "rank_sha": "730703b9267c042fdfb7c6d9c4e3e4d6eb8d6bedb437a6641cef2ead3469c136", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 310, "id": "b0ab199e", "stratum": "change", "rank_sha": "73954b664de21fc7ed3579ee6933a2d083dd61386f50cb1583b064a8467a4608", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 311, "id": "f13dbbaf", "stratum": "change", "rank_sha": "73d71c4bf707579d5ce4347085efd5433660e4a522a4953377675660db6133aa", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 312, "id": "f31ee367", "stratum": "change", "rank_sha": "73fd1fd517c62dafee5128c962ee2c0d49aa77f682842ad29844f8274879993c", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 313, "id": "0d16ef48", "stratum": "change", "rank_sha": "753906f175d133c865800621c64b267c492e13fdccfe61126360b2ab1459d009", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 314, "id": "132b3035", "stratum": "change", "rank_sha": "753eb15dec68e769de14415d596297fee639a2a3cf25feeb27c881e50487ab38", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 315, "id": "e631c53a", "stratum": "change", "rank_sha": "756925d4fadef4f02e4d41272860465ac1ad2d67725e0ecf6ca638127cd2bab0", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 316, "id": "fcc4e53d", "stratum": "change", "rank_sha": "75e81e313c20aa3cd6228063aec673c89b0c61c4681c6e041c9d2161a9c1a2e6", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 317, "id": "859b2f4d", "stratum": "change", "rank_sha": "75f7af2f3d463056fdd885df6cd66579a45ce4ad70f7e24d0b0d4e3ea6e06461", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 318, "id": "ce6f32c3", "stratum": "change", "rank_sha": "762ec3333c333e85ac7eb80df02188325b90900e024e86ce51b18e7bc263cc3b", "slots": ["movie_ticket.time.start"]}
+{"rank": 319, "id": "2283b116", "stratum": "change", "rank_sha": "7649f1c0e4664afe71db5e601acbcc484d759a55e1fa60d809d5f83b32b68aef", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 320, "id": "31a41bdf", "stratum": "change", "rank_sha": "766e8875108667f27f88365a20e598a58237a8df9df75dc2b8ae4edd9a2b80d5", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 321, "id": "c93d6dae", "stratum": "change", "rank_sha": "7748e289eb41573358a04599d73d3af6913a373e801eaf964752510788660452", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 322, "id": "62e60d39", "stratum": "change", "rank_sha": "77ec2716d396fd130c5ff704a8054e3d634616b471d4bb9874635c55a3b32e5e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 323, "id": "b567f661", "stratum": "change", "rank_sha": "782776536702bd4ecb1d296483ccf0b5d922b3a75a90dffc5bdf58458b0f7d4e", "slots": ["auto_repair.time.appt"]}
+{"rank": 324, "id": "af7dcc7a", "stratum": "change", "rank_sha": "7840538586eb73f426e7161f451bebcc62b2e1066fe2d56048b80d9a8501a8c1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 325, "id": "c26abc28", "stratum": "change", "rank_sha": "79c899bfb9b76681edc64d20fc3aa913bf79d14ec9353615cac36ec434641b88", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 326, "id": "5fd9a429", "stratum": "change", "rank_sha": "7a6d744c4ab1d3ec769390f454ed4edf3ddd15b8ac8394a469422da4d3347d68", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 327, "id": "22c0b7e3", "stratum": "change", "rank_sha": "7b86617c4d2b6ccff11b2686c1118c945eef34c3b608b523b52a5e566965964e", "slots": ["movie_ticket.time.start"]}
+{"rank": 328, "id": "57a5f630", "stratum": "change", "rank_sha": "7c484f329339fa6b564d7855c63f76e8b2b76dcfdf043dd76a61c40222c58515", "slots": ["movie_ticket.time.start"]}
+{"rank": 329, "id": "72a62b16", "stratum": "change", "rank_sha": "7d7c98a5e3e9d4dee5a018e11a70f495e049c3f33a03e065be19ba41b34110f5", "slots": ["uber_lyft.num.people"]}
+{"rank": 330, "id": "f49802ec", "stratum": "change", "rank_sha": "7db67f38bc3edc178c3e04ccdef5062047d15cb8c2489b075e02c878ba92d43d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 331, "id": "d8c449bb", "stratum": "change", "rank_sha": "7de40de6ad036680d35e52d6a2d83c59213f5afad5a031100219873e5ff78055", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 332, "id": "d89fc670", "stratum": "change", "rank_sha": "7e09cb8e426f1593c61cae7a71351da00eddff771497800b6d41cf622c8b4b5a", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 333, "id": "d73ca647", "stratum": "change", "rank_sha": "7e6d2e3064cce06ec535b49fb03e53f2871c7a9c2d12a295b6e9cf7c396160ed", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 334, "id": "57c660e5", "stratum": "change", "rank_sha": "7e7c254ab6d3525c063acaef5664e7ba83c78d21c47b4ef77b93b420efd85429", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 335, "id": "6d526d65", "stratum": "change", "rank_sha": "7fcfbad52a1fa59950efeea9c42a95e8943d6d26b55e697c17aa88b16d2d6bcf", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 336, "id": "7883764a", "stratum": "change", "rank_sha": "8044580790e726cda849d4fe538d959f7ed0050d0d5f8a1d79ba93ead2b38ec0", "slots": ["auto_repair.time.appt"]}
+{"rank": 337, "id": "6438fd50", "stratum": "change", "rank_sha": "8082202f81288041e5ad3847d347e610cd9d995f22c25039411fff86af55b4be", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 338, "id": "88d13227", "stratum": "change", "rank_sha": "8140acbbe2dbb921221943c97cc4d94e3381de84f7b47f7cf999ce91f093458c", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 339, "id": "156482a5", "stratum": "change", "rank_sha": "8228d20409fa7b62c1d3b2f73d3151d60815c666cc3ca4a9e93ab7f95ed81ff7", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 340, "id": "76a95ea2", "stratum": "change", "rank_sha": "824ba53dffef377ffba2065a37173934d5eb5481370cbe4716f9abbe74cb193b", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 341, "id": "f146a96e", "stratum": "change", "rank_sha": "825a172501f07aea0904dce7dab503d8770d5d2f3b14d1e1a019593d1b6c8e0d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 342, "id": "08ac9b4e", "stratum": "change", "rank_sha": "82dc78479a0a59bc296daf9f32b055aa58c22b60af9260362634e406ee2a3821", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 343, "id": "bf2406ef", "stratum": "change", "rank_sha": "8339591ea577d5f4dd01279cdfef7e4e28238a50c57ba15456c10698d8a254bf", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 344, "id": "efcc7c5e", "stratum": "change", "rank_sha": "837887567d5e4f836ca4ff741415b36a0ee10af916ff6fba56906feeff5cba41", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 345, "id": "c03c3488", "stratum": "change", "rank_sha": "840900c18da8991fa7d4b15d970a4d87b97bcab1a4662cf3d3b2143575b3559d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 346, "id": "faeae9f9", "stratum": "change", "rank_sha": "84654cbc9670eb26d865eb666b6d677cf8b545263fc93333893b5f93e7a4a570", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 347, "id": "20366992", "stratum": "change", "rank_sha": "84677781abf6255f2365169f838253681bbce9df413b352a76eee764dc98d25e", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 348, "id": "922b7751", "stratum": "change", "rank_sha": "85d91772998d80145b51f2190ed91ff4cb4104fa140113e6addacb02d68b8149", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 349, "id": "75f46d7c", "stratum": "change", "rank_sha": "862de0d77e642b8d44eebe90998e59d1196db3dec12f4b319a47f6d65780aff6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 350, "id": "b5a70482", "stratum": "change", "rank_sha": "86d78c9445ff6ea7b10fd643ebb0cf5211d09ed3845d39eceaaba95444656051", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 351, "id": "bc611238", "stratum": "change", "rank_sha": "87204271ef176644b05e138e9ee7378c274c675959061605bf7c53cffb6dd92b", "slots": ["movie_ticket.time.start"]}
+{"rank": 352, "id": "fac5ed5c", "stratum": "change", "rank_sha": "87663dabdb3e593cb0e5498a061d1da22c3a41b43010de6316636fe839ad39dc", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 353, "id": "369f929b", "stratum": "change", "rank_sha": "8783a50de9ee1cf747c5017c3dbd005ab5c811c9724e6ebb13ac34a44ebb25b0", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 354, "id": "bfb84740", "stratum": "change", "rank_sha": "88631015ecf8e071f8ab6f218c7e040c38ec6eff76b27c2365eb76714b25968a", "slots": ["movie_ticket.time.start"]}
+{"rank": 355, "id": "bb1df6b8", "stratum": "change", "rank_sha": "88672500c9976c7ec31ed51afc6ac39a55a97ad3b1ee85ec7aa1b01a9d040849", "slots": ["auto_repair.time.appt"]}
+{"rank": 356, "id": "606412c2", "stratum": "change", "rank_sha": "8887224ab40276cad61282e45f58bb0717c6828ddfee6da8bba32739dda2b92a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 357, "id": "0cb6443d", "stratum": "change", "rank_sha": "890adc34f2173d463de889aa53631e8b6030ae4919c93dc24ecefe3c8ca4a793", "slots": ["movie_ticket.time.start"]}
+{"rank": 358, "id": "a8673267", "stratum": "change", "rank_sha": "89426cb4cbbae2b40bb40cac12414691753a2428ed64a5cbe53b17725c9c875a", "slots": ["uber_lyft.num.people"]}
+{"rank": 359, "id": "d6e6cd2c", "stratum": "change", "rank_sha": "8942e135e108742864fd34675020c5bc4382551dd2ba69e72f965d2256f5b565", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 360, "id": "6dd84cb9", "stratum": "change", "rank_sha": "89bfb3feda417273bcd958741ace7ba0113bd171479dd1c6cbdea6420e7aade9", "slots": ["auto_repair.time.appt"]}
+{"rank": 361, "id": "d354293c", "stratum": "change", "rank_sha": "8a1a1d99311282d78aceb4785802b8b7da87c98af9d6ae7c3e56ab4c11d7d739", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 362, "id": "580d056c", "stratum": "change", "rank_sha": "8a391539ef35d22c2ff45d998c08b56bdcc23049d6d3037085849f25895c62b6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 363, "id": "c9591917", "stratum": "change", "rank_sha": "8a55a1204bc15c79cf3de8862b96107b173e8078f9d1f7b72608eaa572b4a11e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 364, "id": "74929082", "stratum": "change", "rank_sha": "8a678471f0085522139ff9c88286aa15a68e188c8f76d92b8abc4ba3ab97338b", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 365, "id": "06e6082f", "stratum": "change", "rank_sha": "8bb9d159643d658031c0a2d55a1e51b298aed1dc26079df4e9ba51b02a9c905a", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 366, "id": "c2d0f1f8", "stratum": "change", "rank_sha": "8be3d5899e9279ac6741e964d0f3e5827f20c3150e89dd0f1e7bed6bf140fda8", "slots": ["auto_repair.time.appt"]}
+{"rank": 367, "id": "2951a614", "stratum": "change", "rank_sha": "8bed5e1ecb907e5230ff56a5f8b60f749f127891bbfbda52cb5f34daa3b090c3", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 368, "id": "4b4ecc5e", "stratum": "change", "rank_sha": "8bf8d3bbeeab2289440d4e8e7f9f0ef439c8bc6f1d967e325e38d57a74b0cf3a", "slots": ["uber_lyft.num.people"]}
+{"rank": 369, "id": "5724ad47", "stratum": "change", "rank_sha": "8c675b4284262b86d18d1fd15586a5c90ee677ecb6f430fe7727646d12065999", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 370, "id": "761f8b6e", "stratum": "change", "rank_sha": "8d3a32ae1778f71c6777268284bce8145907e9dfab49ba84da842d4f906b40f8", "slots": ["uber_lyft.num.people"]}
+{"rank": 371, "id": "ed6c3cb3", "stratum": "change", "rank_sha": "8de4aa38d162486f9a19eb04e4f59b92db2cfc829758353f6d21379c335c2a06", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 372, "id": "2d9eaf03", "stratum": "change", "rank_sha": "8e4c02fce5bfe7d87c249a1d68bad4c0007ca7b15feb74cf59f472bb707d39b0", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 373, "id": "93341986", "stratum": "change", "rank_sha": "8e8287747be65abcf1b8e49e58d7ad7724d1540cba33e7521f8608cb45a99db5", "slots": ["uber_lyft.num.people"]}
+{"rank": 374, "id": "7d4bb75c", "stratum": "change", "rank_sha": "8ef3918244c9cdc3d38a31987eaab0ba1c10b4bb7388b7cdb78a6a5ff1518e51", "slots": ["movie_ticket.time.start"]}
+{"rank": 375, "id": "373ad48a", "stratum": "change", "rank_sha": "8f02e3c95fd2b6570b6d166bd7f5bd0fe6270ecc249445aa8c5ba747545ca490", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 376, "id": "08f62d97", "stratum": "change", "rank_sha": "8fa9344588f82639983af8a0badea8b0ada9cb8aefec15627d3606741f8343bd", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 377, "id": "e0daf60d", "stratum": "change", "rank_sha": "9028fa94007fa343aa4c5737e48f4cf7600b74c3a8a9a46a3d34b92b4a11a8ca", "slots": ["movie_ticket.time.start"]}
+{"rank": 378, "id": "4c094e27", "stratum": "change", "rank_sha": "907126f4e8f4f097f9a2abdc6ffcb55c096d94a06cf95dc8ff49cadbf9d22e2f", "slots": ["uber_lyft.num.people"]}
+{"rank": 379, "id": "58901f59", "stratum": "change", "rank_sha": "90c0a1fc1e1a8ac7956314f0089824fa1d24b41cdf28481e0dd9514b64c5d8c9", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 380, "id": "1fe60f60", "stratum": "change", "rank_sha": "90f49ee294b87f7ff4c23bac0a810282c555f55ad04c54df8d9c5465196e214f", "slots": ["movie_ticket.time.start"]}
+{"rank": 381, "id": "8405f5c2", "stratum": "change", "rank_sha": "91373502581288ce1454a65b84260ee118daaeffb7d4c66a25dd1c2bea4eae0e", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 382, "id": "ec44a71f", "stratum": "change", "rank_sha": "9172923786b012c4196fe852b13ab2b3af8559df6f06458f7516e4d4f5a3f742", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 383, "id": "398ad674", "stratum": "change", "rank_sha": "9220a7382136518f3dff38d6952329c4b20a1a1d73d27877b77648d250dbc312", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 384, "id": "21afcd78", "stratum": "change", "rank_sha": "925d7935367aaebaa1bc761260c305aa8c64fcb833103827c8745c70f33df563", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 385, "id": "04cc8ac5", "stratum": "change", "rank_sha": "92a105f03fbdc1eea5086628aa9ab530a7787b40fc7262ea7ca1852c4d5eace0", "slots": ["movie_ticket.time.start"]}
+{"rank": 386, "id": "e4caea82", "stratum": "change", "rank_sha": "92e7990cd97187bffd6db543d6597e91d014e82299f9c0e435cf714c2f534442", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 387, "id": "ec054044", "stratum": "change", "rank_sha": "933469c15e31bd6bab883899ec26d179ba1f67793c26570d5547a34a60473e21", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 388, "id": "53979252", "stratum": "change", "rank_sha": "93bc1459d0ad0de48cf3d093f6f60757aebadcb5f52721ed708f0ef0d6324e81", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 389, "id": "cc89ba62", "stratum": "change", "rank_sha": "93ced78507f56bc0f336b68e3f7aed5f3ddac966f9d4590aae51ff62878ccad4", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 390, "id": "9eb6b662", "stratum": "change", "rank_sha": "942f5a425110beb35dda66adaaeb885c98ae58bebc3a0e248b8eacbb84454432", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 391, "id": "9c209acb", "stratum": "change", "rank_sha": "9536325152985fc11aac273f90e15c6add84918e93987bf4b28a63283a868fb6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 392, "id": "a7d9b04e", "stratum": "change", "rank_sha": "955167e592c9c2742679925ed157859de86e1bf06473ba6015556d7149304091", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 393, "id": "0abb0fbb", "stratum": "change", "rank_sha": "95b8d16aa37bddf51a8b060426b3f0a76455cb39948446a534bee9e83b1a3902", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 394, "id": "8441f22e", "stratum": "change", "rank_sha": "95c302eed473fc6d799f01a3e01b679337b9c856a28aff6afd27b7fcaeb78f98", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 395, "id": "0cfddf89", "stratum": "change", "rank_sha": "96c14a0c1976cf56ad3a52b53b1169d7e4dfb0db502812976bcbb2937e364c39", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 396, "id": "a7dbe1a7", "stratum": "change", "rank_sha": "972a443d4f24359e6f58a916b463d0eec5ed8ba2c41d1f52e0cdfafb5faef55a", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 397, "id": "533fa793", "stratum": "change", "rank_sha": "97d7a8f95e836e84eceb3e0ad5ca28d9f9420d3396aa9b6380c4e20a3ca23377", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 398, "id": "9b7ecbf5", "stratum": "change", "rank_sha": "984dda31d2d3b729e4b91f54ca7ac9dab2462ca2d774720f1ae2a368f5694df6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 399, "id": "ee5d0bdb", "stratum": "change", "rank_sha": "99ca978a89ccc290fa10d1cc8b37589594da296fea568bbe0c5b1c06cd7ac79c", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 400, "id": "8c5dfb43", "stratum": "change", "rank_sha": "9a0a5cd09537d1f0f5c80cbace5c681000c0741f6e5e3170fdafc1730b1781bb", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 401, "id": "2cf3260f", "stratum": "change", "rank_sha": "9a318d069f317baf3b3e7a58f7bf8feb9d5f4d97441d538758193ee632439a77", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 402, "id": "6a31daab", "stratum": "change", "rank_sha": "9a7b60fff99397bc4f35d3af2da155309b887fa0e460b4283178c4979c868d5f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 403, "id": "49ecaa25", "stratum": "change", "rank_sha": "9aa9ad7774a8cf07ca33d215c6daafc7632a0c0309b5a0a1e85baa2104c19bef", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 404, "id": "7dc37a17", "stratum": "change", "rank_sha": "9ae8c6a209adc2a5a5f75d966c604bd9a7742324cc0f8eeb60da906eedbfbaff", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 405, "id": "1ee5d303", "stratum": "change", "rank_sha": "9af554a4a581e699dee95e9560728532955715b57f260c9d51d5c886ecd10e11", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 406, "id": "7bb3539c", "stratum": "change", "rank_sha": "9ba351f50df3fd6711799fbd50a8e87554b7f548f59f10d9f6bba29060a11cfc", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 407, "id": "28e08832", "stratum": "change", "rank_sha": "9bbc9d75e1efd934ec2554de95a34853c434718b837580c25764e215e694dea1", "slots": ["movie_ticket.time.start"]}
+{"rank": 408, "id": "f8a470b7", "stratum": "change", "rank_sha": "9bd61a2d4fcf54f0b3c933310a4eb87fad5171ceec241708e6d99e9555533896", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 409, "id": "9b9800b4", "stratum": "change", "rank_sha": "9c021f365a20423003a5316488aeef90de60a61bb55705c033e019924ec74e09", "slots": ["movie_ticket.time.start"]}
+{"rank": 410, "id": "86fb5007", "stratum": "change", "rank_sha": "9c590d510b7b8244b33ef7418265781cedc5ba548ae72b8d88337b038e3c5f5a", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 411, "id": "40e0bda6", "stratum": "change", "rank_sha": "9c9fd49170df94c2b25a54e25d6a6433ac77616e8317baeb848504014727f265", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 412, "id": "3a755e78", "stratum": "change", "rank_sha": "9d34a0eec425a3c6a54b57ee1536e00754c643873114eee98d95593da1b2be96", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 413, "id": "e02d6d41", "stratum": "change", "rank_sha": "9d5cb6aff5a7b5e0232149f87a60a3c389527f2e34e42b532a278bfe5521b794", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 414, "id": "666a1748", "stratum": "change", "rank_sha": "9d643d56e8f5ca10dd4cd6aa5f206cdb2fb703aeac8a0ede13360042c8bc36b7", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 415, "id": "3ab5b142", "stratum": "change", "rank_sha": "9d6705af570c58c6ab7a5de42395aea91f2caef619a2f4a93f3a53d9fef93599", "slots": ["uber_lyft.num.people"]}
+{"rank": 416, "id": "ad451a57", "stratum": "change", "rank_sha": "9d6d2c7e065b3cbe7e40751e8036b6c8e0b894c73f562e13b28c7ead5c1eb7b4", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 417, "id": "8ba4e737", "stratum": "change", "rank_sha": "9ee849ace435eec14468f4aca784757b2257fbedd0f1e1eefd3212b2f3cbabe2", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 418, "id": "1de36bf0", "stratum": "change", "rank_sha": "9fa34d4e0154a0f9b58728ab84a84d53bf675e39107a2ab066f584e21c709505", "slots": ["uber_lyft.num.people"]}
+{"rank": 419, "id": "3be2ebe6", "stratum": "change", "rank_sha": "a01fc2abdd3d9e532eeae443113cc74d92c1ee1a16a7d6d410857874b252a8c9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 420, "id": "3c25cb01", "stratum": "change", "rank_sha": "a087918ccbcf136cd075b2adb35cbdf36f43149beb2bfa6d9627a9459838f600", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 421, "id": "1f7ab2d0", "stratum": "change", "rank_sha": "a0ad069dfce7fa8be2abdba856f47436e1fcd0ee489b9878168060304b3ae402", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 422, "id": "9e37e65d", "stratum": "change", "rank_sha": "a1755c66d0ebca7f3f33f80c19cdf8c18eb5353fdfc0bc20a26e1deb78fea7f4", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 423, "id": "87d6fb8d", "stratum": "change", "rank_sha": "a18f5586f99b8dab5ad67bea668e02e21b11d27da1df5726b28da24b0910f0f6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 424, "id": "449fd4f4", "stratum": "change", "rank_sha": "a1b3dca8317a90cc2602f9afc99cdaf1d26c98dc58ad89b224d2a94d40833af1", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 425, "id": "8b00ebc8", "stratum": "change", "rank_sha": "a25410618138053f248d1f1198b96cb0fe5b80e5cfada3ff9455748f983c67b9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 426, "id": "51050b94", "stratum": "change", "rank_sha": "a2b0e0d9a92e5d94c8b095c4fd28e6701e578aeda550021ac8ddac17f85de6d4", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 427, "id": "29136a7e", "stratum": "change", "rank_sha": "a2eba1fd8180f2065b36085393ea833c0dc89faae6b2afe593f74030a7ddbc7d", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 428, "id": "b944459a", "stratum": "change", "rank_sha": "a319259b0a98ea8ce2e9de0a4d82d48e2919189df9b31e9165e2a91456f647f7", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 429, "id": "f9636fbc", "stratum": "change", "rank_sha": "a32457d3339d44b933b6d3383dbecd85a1d59af0895bc51b6b8558301caf74a8", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 430, "id": "2315268b", "stratum": "change", "rank_sha": "a32497786f3b84582fb46ff49f0d395a67941f4a279fceb0ad00541fffc74c1b", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 431, "id": "42e4ab59", "stratum": "change", "rank_sha": "a40f113e5c0757fe7b3d5a42dc41153b1ea1b9d6f9694142fb3a3fb69cf39d1a", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 432, "id": "a2226e09", "stratum": "change", "rank_sha": "a450bd79d3248e6d68f16280de1161984a1647aa0447c870ef98ea865b1df32c", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 433, "id": "663f8d01", "stratum": "change", "rank_sha": "a4f2c81985a01892db0bb434aa1740103af0e01c889461820d645a8ad11c361d", "slots": ["auto_repair.time.appt"]}
+{"rank": 434, "id": "0f377a03", "stratum": "change", "rank_sha": "a5348b4bd443d8e9d5f6ffb0edc8f2a6b4407239d5db1baaba49ba202278d85d", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 435, "id": "5fc372ae", "stratum": "change", "rank_sha": "a56389241dba4a629f58852335fc84ad52f9a68647b0cdf31dd8c4b87d57a1e8", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 436, "id": "0cea29b4", "stratum": "change", "rank_sha": "a5982341ff8454a8c5d86f505eab2104b8da10766a8a114ac253efa4c7e8775f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 437, "id": "3352cc37", "stratum": "change", "rank_sha": "a5a8d272f7197f1464d35e2ef1c512939ab52e414b6826cbad460ef38e321a7e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 438, "id": "09ebbe0a", "stratum": "change", "rank_sha": "a5d055ca9ba8db1e276121bae713c689f4d884488a076a8742fce93748e5f267", "slots": ["uber_lyft.num.people"]}
+{"rank": 439, "id": "1f0cd01e", "stratum": "change", "rank_sha": "a67366de916347d2ecc59ef1243e3e50c1b5bed3a051d0d0417b02d55eb83f9b", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 440, "id": "a61dd067", "stratum": "change", "rank_sha": "a679a2d4297176738db05ee98d1cb722a40bcb7c40adc58eb103d7c85526df4b", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 441, "id": "4170869a", "stratum": "change", "rank_sha": "a702e6fa14436a1362cdb45bff9355cd9ebe79416e60746542c51a04500b58b4", "slots": ["movie_ticket.time.start"]}
+{"rank": 442, "id": "83b3456a", "stratum": "change", "rank_sha": "a7abfb72b94de0607fec236fed39920c3c09cd74b9139f6b0b468814c1265284", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 443, "id": "e3ed7ae5", "stratum": "change", "rank_sha": "a7bae54cd7d1d867ce88a018638b2ac962be4d064fc52e6c41d7a053a5ae6e5e", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 444, "id": "861bec5a", "stratum": "change", "rank_sha": "a81be29aac75f9b023f1eccd62410fcb1b46ef0ca4f60fd1266629e812b35fd6", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 445, "id": "b7f3a0cd", "stratum": "change", "rank_sha": "a84de43bbc1db1a59cf3eedb1bd886130eccda40983e88c3cfe79f09856b8979", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 446, "id": "dc136d87", "stratum": "change", "rank_sha": "a8b0eb5e345b7005bcbdaeab80a576634eaf4e5b3d0a94ec0b4ac20b2e6d3064", "slots": ["movie_ticket.time.start"]}
+{"rank": 447, "id": "31d658d1", "stratum": "change", "rank_sha": "a8c5b5e4ca9b4ea8d22088b0b59824c82a514e5baa98146b9bb4a5ec1bf7f403", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 448, "id": "acc3f615", "stratum": "change", "rank_sha": "a8ec4c9b9cf7692a2539d9e1ecc65c9e92733bd98d9e16292fd9d6322a7a1592", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 449, "id": "364770ed", "stratum": "change", "rank_sha": "a9c4aec06d95b38322af922b66a76eb0d0042d8fcb4caf55795744635675ce5d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 450, "id": "650a83cf", "stratum": "change", "rank_sha": "aa5eced1febf4e3cf543f5aedd90808ce69cdc9219e83073ba266cb629ff388d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 451, "id": "262393e1", "stratum": "change", "rank_sha": "aab4241030c4fb03aed9bc41537fd03fe7d158e72ccdd90816e79754d110f27c", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 452, "id": "0a390a68", "stratum": "change", "rank_sha": "abf676fc93c3a569fe4bc1010aa8a4f13b277c0ef8ea30434c8a422729394fc4", "slots": ["movie_ticket.time.start"]}
+{"rank": 453, "id": "685142c7", "stratum": "change", "rank_sha": "ac6a71ad70a7188e1fc3579442c908aa67c052a08223899a63396e72be78d717", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 454, "id": "faaada05", "stratum": "change", "rank_sha": "ac98199c4a40f3e4706d9a1c882efa28392a8d18e76e7300f21041d5cf80b792", "slots": ["uber_lyft.num.people"]}
+{"rank": 455, "id": "fbc33a77", "stratum": "change", "rank_sha": "ac992fd47ba36929a3a63f00d145430de852229e260497eebf177bed88d4f49c", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 456, "id": "553a9eb9", "stratum": "change", "rank_sha": "add500a721d1f1095c77f965b5eac55bac70552daacf705b77f100eb78c486e3", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 457, "id": "3119bbc9", "stratum": "change", "rank_sha": "ae228aa7fdf3deace94a4dc144af362021377c28957a6447fdfec5b529e47772", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 458, "id": "f8474fef", "stratum": "change", "rank_sha": "aeeead5e2cb8650b1567bc4cee5d255dc337b3c453027df33e226bb2e710d06b", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 459, "id": "1e87abcb", "stratum": "change", "rank_sha": "aff41dbc178992bb31b53a5bf32e428113394ef934ab3d1084a7348d4938b7f5", "slots": ["movie_ticket.time.start"]}
+{"rank": 460, "id": "2bca49cf", "stratum": "change", "rank_sha": "b01e7ade86fb74703ace35a438316f6b772030f3030633630f7dae5016cacce3", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 461, "id": "bba00631", "stratum": "change", "rank_sha": "b1449c68a49acadb713f7ba51b4d8724003637ce9179a11c131a4bca4435d2bd", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 462, "id": "48b95f05", "stratum": "change", "rank_sha": "b1cff5d218c12e3d7a456259caf31b3862fa796ef98f78b14d55c24d0d6cc043", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 463, "id": "52bf4595", "stratum": "change", "rank_sha": "b1eb9a93f1079f1346d828c54bd2b85c1bf8aaae15fef5dceea3427fcc76b866", "slots": ["movie_ticket.time.start"]}
+{"rank": 464, "id": "527ffadb", "stratum": "change", "rank_sha": "b2c690b9bb8f97b5a6549d3d03b1e9adc7d0212f5ce9dd70c162a0c6460a6c62", "slots": ["uber_lyft.num.people"]}
+{"rank": 465, "id": "2f9936b6", "stratum": "change", "rank_sha": "b37cdc374c286fc52c07397f8ab49a1e4da809006403f738ef54420cce7985e1", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 466, "id": "5ff55272", "stratum": "change", "rank_sha": "b6331a41a12617122dfe157e7c1a8f49fdd9f5177080b004f9816e51c8aab381", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 467, "id": "ba817313", "stratum": "change", "rank_sha": "b6ce2d179de86a3b52d7d4e0b65c4607043cc328a02cfe519b684a5eeffb4490", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 468, "id": "86f61858", "stratum": "change", "rank_sha": "b6e37f36e0802180ff389b7762cfbe74aa1d916bed141f25ceaa7cc359acf230", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 469, "id": "927c5cb0", "stratum": "change", "rank_sha": "b726c2874cc2f23b9eac8896d17acf645c2dd23ed3901e413c419c428039d8ae", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 470, "id": "be3d8964", "stratum": "change", "rank_sha": "b73036012245fa9390273b73705641e42ae30ec3b9f29ca94b75d827e66f0a25", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 471, "id": "7d781da8", "stratum": "change", "rank_sha": "b793788b92dcae410184ceec5d3e022482bf48f28c20bcd256fb00e532ed42a8", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 472, "id": "0eb13f87", "stratum": "change", "rank_sha": "b7d57256eb8e35f1cc01d169cb321a74e31c4c3aee5b6e59e8244b06455e606d", "slots": ["movie_ticket.time.start"]}
+{"rank": 473, "id": "4c103b71", "stratum": "change", "rank_sha": "b84add04718feae7a11151bc97284aa22afc8cd3408ccfa3b2c46b1e806c18c5", "slots": ["movie_ticket.time.start"]}
+{"rank": 474, "id": "3d66d3f5", "stratum": "change", "rank_sha": "b89599ef3f24d482d9d1d8b41cb26cb3e68353cf36e6dd2dff4ccaa505530598", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 475, "id": "29ca6550", "stratum": "change", "rank_sha": "b8c2449e34c934babb1c92fbbed76b474a3db46b6aeff9624ba5b459d8575dce", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 476, "id": "399d9290", "stratum": "change", "rank_sha": "b91bfde148d461f0718e84e940c4836c9fdd884fe4099b0893a9172b4ffdab31", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 477, "id": "873bd1af", "stratum": "change", "rank_sha": "b939d89a1bd52c287c4fa93d0455dee9c291247a6444a542c959c64fc3dc542a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 478, "id": "0a3dd98c", "stratum": "change", "rank_sha": "b94d64892ca0ff6b5378a7ac90cdb5d93ff1a7085653d685110d2d38e8b52aed", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 479, "id": "be5ba1d6", "stratum": "change", "rank_sha": "b981ffc88f7d0ecefc9d51fc3b0e2092f3e2334a09c848bc52e223a9f754bb04", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 480, "id": "046e944e", "stratum": "change", "rank_sha": "bb27504f6e715750ee3f9f32a50d3b29fde5f927b24646a8547f75c74a0d421d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 481, "id": "ff8aa37e", "stratum": "change", "rank_sha": "bc242bf8e7bf059e7e26f3b011e1335e349d7e0ffccac228e8bb1acbb8e0a98b", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 482, "id": "eb3849bb", "stratum": "change", "rank_sha": "bc34869d6e230fd181ef9b857faf219567c0e16d5c08c899754655f717515a1f", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 483, "id": "88dbc2ff", "stratum": "change", "rank_sha": "bcf262477c665f1ba190b20e68db632a1dda47225a072bbcfddf2c58f45aea19", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 484, "id": "cf80b458", "stratum": "change", "rank_sha": "bd2c2eccb91b66802e0724e1f7b1f9b29cec1199d1cd28feeb4a4b3a0e31fd46", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 485, "id": "8f572581", "stratum": "change", "rank_sha": "bd6e0fc37799f985fc683af38725fe2b6f153ae049da5b07ac6ae41e8c13f323", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 486, "id": "55d8e7c1", "stratum": "change", "rank_sha": "bde9703fb452d8b2c2ed78d0f50aa1ebe800b26a6a0b93a4da0977f608e33f09", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 487, "id": "33b9c8bf", "stratum": "change", "rank_sha": "be76f38cbcab6203744d93a1977eaf4ba4679827b9ad0506cd0b0468c1aaf7c0", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 488, "id": "a5e886ac", "stratum": "change", "rank_sha": "be9d61daa1fb7705539627d0c4b0282cf307410a467c701262b4f3317923226f", "slots": ["uber_lyft.num.people"]}
+{"rank": 489, "id": "6652ed18", "stratum": "change", "rank_sha": "beebd5bc759dbce4efdab34360ae6ca8a0a3d4b39ccb098804140d584bd0d991", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 490, "id": "eaf7a182", "stratum": "change", "rank_sha": "bf9ea12efe4145137d6f4cc27bd3594eefaef92b6d169ccc1b5aee552a38b439", "slots": ["uber_lyft.num.people"]}
+{"rank": 491, "id": "f04093ee", "stratum": "change", "rank_sha": "bfe624052f47a9fd18c406e25ebf1dba63320f67d3a0035cde18b0b1214b5bf1", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 492, "id": "47500ed0", "stratum": "change", "rank_sha": "c045c257e73a17f21e29f8d689843f9f0c94c1d30f662b949d4c8b519c0d2ef8", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 493, "id": "c8c4abbf", "stratum": "change", "rank_sha": "c0b50899e594279bc3b5d1e2a10d4bfd9397e25b73d777497ba18615f4bef91f", "slots": ["movie_ticket.time.start"]}
+{"rank": 494, "id": "70bbb98c", "stratum": "change", "rank_sha": "c0c00139be42277fd29fb1e3d571cbebbd9812cace9cd3bae8b31891352ac5c7", "slots": ["uber_lyft.num.people"]}
+{"rank": 495, "id": "c3ccc33e", "stratum": "change", "rank_sha": "c0d4e4cdec809520831c9a04ad2709f59a6ed20f1f9ca64f0b028f42ebd28be0", "slots": ["uber_lyft.num.people"]}
+{"rank": 496, "id": "e93e50be", "stratum": "change", "rank_sha": "c123f3a4e86b6c4824b83826e101b6315105711b02420345a4a5f9f480f6aaa2", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 497, "id": "8fbbc2a4", "stratum": "change", "rank_sha": "c1594d031050ef33746594449c99a75d965032d904e48781cfbd7ffa8159009c", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 498, "id": "69e01599", "stratum": "change", "rank_sha": "c2881321f89f5ee00c82545aa4da90033b3abef6b33ea4659729f931539cf332", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 499, "id": "6fe0c92c", "stratum": "change", "rank_sha": "c2dfda9c3eb6e97d3d10ab22f91d24517ab899b6cb15f9627971de35dfff2fd1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 500, "id": "c0449f12", "stratum": "change", "rank_sha": "c2e23690fade6d8e7d6d5fa9860fd7dc942bd440db2980c6f9a98620a3dfeb2f", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 501, "id": "c936ddbf", "stratum": "change", "rank_sha": "c3434d1cdc4fc18fd436033e773e9b66c2572c3ccc69961662ef8c45094d89fc", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 502, "id": "27d375df", "stratum": "change", "rank_sha": "c34fe20352954ae668afcbaaabd813a47bc9966090dd2253c3e488bf35702f56", "slots": ["auto_repair.time.appt"]}
+{"rank": 503, "id": "66bb4b0e", "stratum": "change", "rank_sha": "c40f29fbea61f0960695313db0f312b227dacc1bfb0da007a1320824831f96e8", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 504, "id": "ddbe984d", "stratum": "change", "rank_sha": "c437ecc5ec8a1aa1e083f84a36e942d15950ad189fab24db64e535e6835c3832", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 505, "id": "c62e831c", "stratum": "change", "rank_sha": "c5296e782f15ee0ca22499d3520379fe62df65c979e3d54a5663caf98d7aa737", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 506, "id": "763e90c3", "stratum": "change", "rank_sha": "c54193c5b7e184ef3ef223cfcbea4166ca05890a3aeb67195fc302d0b2706dd1", "slots": ["uber_lyft.num.people"]}
+{"rank": 507, "id": "253dd47c", "stratum": "change", "rank_sha": "c5444d2b198b4128a500ade51f6fef156c46cfb8e26465ebdab5304e7ffff476", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 508, "id": "2ac22f90", "stratum": "change", "rank_sha": "c5881ceeb1a29f37d5df0e3c889f19e4b79d9eb356d5221b8c34bc68d38697d8", "slots": ["auto_repair.time.appt"]}
+{"rank": 509, "id": "5080b52c", "stratum": "change", "rank_sha": "c68a6d4e3e48c21ee7f93bec788d00bfd566b5ecd4b30bbdd3c918d074791303", "slots": ["movie_ticket.time.start"]}
+{"rank": 510, "id": "f58348f5", "stratum": "change", "rank_sha": "c6f21a76c28c7325a5894372b6e93d48444537c72cdf98f88d2ad39f32b86b47", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 511, "id": "2aec14a0", "stratum": "change", "rank_sha": "c70eeba21dd44d87786b1f7e870d3d1ad9d06d8aaf8ef836bfc3a077800ae72a", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 512, "id": "6661d24f", "stratum": "change", "rank_sha": "c724338e164f0a546c7cfea0d62e2e3f29fed08598877ce4be5126e8afc30e9e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 513, "id": "78e9dc86", "stratum": "change", "rank_sha": "c83185d0e2068b95842f9a00b9047cc0e1e6346735f179d39587d49cc08ca14a", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 514, "id": "2e320117", "stratum": "change", "rank_sha": "c88a262fbacec54bd5294cc972e359bfa99118dcf8ca4e6c8209caf76e46e647", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 515, "id": "40e8d0b4", "stratum": "change", "rank_sha": "c93e8806534969aaa26847b21fd7bfe673ac002d17f1be4c6838d005ebfb31d2", "slots": ["movie_ticket.time.start"]}
+{"rank": 516, "id": "470a8bf8", "stratum": "change", "rank_sha": "c9faedba18e13b508885b0f7f539b57dccf320700d53d0b3c45cc1b26a2a3b61", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 517, "id": "f25e7b4b", "stratum": "change", "rank_sha": "ca323d315177038b7d45bb6aec661d38735dbd7dcaf220d828e29260a0117241", "slots": ["auto_repair.time.appt"]}
+{"rank": 518, "id": "217b721e", "stratum": "change", "rank_sha": "caca244688c481b144fa57bd11f0260f0b88f0742159e326da3fda9dfcacda44", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 519, "id": "ba504585", "stratum": "change", "rank_sha": "cb2d8306209a1f2d27148856627ddc586f6d89a193c54d60bb494e9754cfda82", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 520, "id": "ace76b64", "stratum": "change", "rank_sha": "cb37196ef82440e174306c25da4fac2f1ccb3af1bdabf85a27ba7987b273f705", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 521, "id": "7130c9b3", "stratum": "change", "rank_sha": "cbd9b948790e4a1bfc0c43e11309ce3e7923560e856c80dc6d950e9696e8c7f0", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 522, "id": "e6b1ee61", "stratum": "change", "rank_sha": "cc025059137fb228e55f70f224b7f37e8f72d1e831d4eaaff48fcfdad3f825b7", "slots": ["movie_ticket.time.start"]}
+{"rank": 523, "id": "e247fd8d", "stratum": "change", "rank_sha": "cc05fdd756317073ee24f4a76dea9cfa463a8734ace15fabd556f3e136079d26", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 524, "id": "b8903707", "stratum": "change", "rank_sha": "cc699091751fe2d4694c4e91f4b4364ed76f25496cccafb00f729728348898e3", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 525, "id": "b9e64847", "stratum": "change", "rank_sha": "cd6da48c085789761850cf1b853f63ea9ac9bf21ab6133aea9cc761f412e9d5f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 526, "id": "af6acf47", "stratum": "change", "rank_sha": "cd9cbb09c8f3d33aeb20dc21ad66c05ee568c64b55c0976b05a9eabe904f84f5", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 527, "id": "59f9481d", "stratum": "change", "rank_sha": "cdc970170b177014eaa61c1ff7655d4f5fe1334a8a9210e0a4cd53361916717f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 528, "id": "ce5f49ce", "stratum": "change", "rank_sha": "cdd7d3669366cd61505566fb46bfb3cc51a2331b5ffb348b6cf39784de47e61f", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 529, "id": "69ef23e4", "stratum": "change", "rank_sha": "ce6dd9459185ab0244189e4efdf0c345e01870271b8aec51d17f02c8889ba4c9", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 530, "id": "c766b18e", "stratum": "change", "rank_sha": "d01a9e4f36bed70634ba8fa0ab8640bad701d6104323d503df0757186ca68153", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 531, "id": "377381c4", "stratum": "change", "rank_sha": "d03f3c4ce2cbd4f0c07a6771837ff3ddaba6c3cc25f015338a0fbd77953782b9", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 532, "id": "9c4148b2", "stratum": "change", "rank_sha": "d0cb598e47cb565f262a4430a94b475dcb577a9e6d6f5e02ee41fb2b56ef684e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 533, "id": "f1486804", "stratum": "change", "rank_sha": "d10611aed6c8230cb438fb6a00c38986e4efbfe0c0ede01d552dfb6da0096157", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 534, "id": "756eba59", "stratum": "change", "rank_sha": "d15282ca4b428407a63e4031f185376806d0a35d72630b8da4965cff9a37432d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 535, "id": "898f8386", "stratum": "change", "rank_sha": "d2167936f203111f141636d8e9870973161b373d3e7c63e639e104bb5dc7f6b7", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 536, "id": "602b633c", "stratum": "change", "rank_sha": "d26ab4cd768ffb5571d4b1c66d0e07694605b3edd0f878e7f7b2b4382d65b241", "slots": ["uber_lyft.num.people"]}
+{"rank": 537, "id": "7952a8ec", "stratum": "change", "rank_sha": "d289831200cd0a1b528767802b0b234ab79e0a2cd915f928bfe1eec97db26d72", "slots": ["uber_lyft.num.people"]}
+{"rank": 538, "id": "c5464839", "stratum": "change", "rank_sha": "d294b3640e1d6201f3f07756bef943a61c01e2d0ebd537ed21f344cb3f6d451e", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 539, "id": "896449b3", "stratum": "change", "rank_sha": "d2b06c36a859a0e560b57859cc1ab80e67da37f7312331986ee84ce9944c52a7", "slots": ["auto_repair.time.appt"]}
+{"rank": 540, "id": "a2cad493", "stratum": "change", "rank_sha": "d2b5bdf95e9aaf923facf5c8f40d3b5b45b08a13d643856987e7ddd2484ca6ed", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 541, "id": "ff078ee8", "stratum": "change", "rank_sha": "d360498479e31cde5c866be12159123d9636b12fc891b8cb28e2e3d2d0835387", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 542, "id": "c78fb706", "stratum": "change", "rank_sha": "d39ec9a1ee669d48f0439672e4dd097d10fbd3226bed7c8ecbec01847a508d7a", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 543, "id": "16d3dce5", "stratum": "change", "rank_sha": "d3b3dddf530203abbf361c1d01610dff452243c13a2c0ea94ff732b7cacb9216", "slots": ["movie_ticket.time.start"]}
+{"rank": 544, "id": "be7d6309", "stratum": "change", "rank_sha": "d3ba2871c0ba2d649665ed300d16761ec3dfb025469a524ec9bbe35374fc4eed", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 545, "id": "b3ac1ee2", "stratum": "change", "rank_sha": "d4a1f8d7596caa4ea5b1fdfda313def839e1956936efda78c02073ae1dac304d", "slots": ["restaurant_reservation.num.guests"]}
+{"rank": 546, "id": "7fdbd7ff", "stratum": "change", "rank_sha": "d4f60a2c7d5a9f912dc3bd2930ad999020ec136bdc86fedaa202d58c1717d198", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 547, "id": "82389c45", "stratum": "change", "rank_sha": "d5d9c83aafbcd43f882875755afbbcef368112114d02c86d82d1773fbfee1805", "slots": ["auto_repair.time.appt"]}
+{"rank": 548, "id": "5eb7650b", "stratum": "change", "rank_sha": "d65747c010ffd94d7555807bd3da6715241afa8a3592b7792ef8c8158f6dad75", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 549, "id": "783d4dc0", "stratum": "change", "rank_sha": "d6ad9d044f842782f1612ca0763689f5fe23430ed83a836928b0327684e5ce8d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 550, "id": "0b17bee8", "stratum": "change", "rank_sha": "d6b289989022c3f515c0d1191063f022b21e44f2cc3d29453f03c839bbb4f1b5", "slots": ["auto_repair.time.appt"]}
+{"rank": 551, "id": "00028478", "stratum": "change", "rank_sha": "d703c5a3a4807de80b85bc75e458e24599036482c1c93810f9dcc6e0e8a754f1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 552, "id": "748898a8", "stratum": "change", "rank_sha": "d70e733a02c2a549f49c26a413e9b90863ce285c6c2d3c063e48292119ac5338", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 553, "id": "d4c5ad7c", "stratum": "change", "rank_sha": "d7899016212b03c9b6c135d6531891d83166efd87891c6083210c31faadcdef5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 554, "id": "4073fd32", "stratum": "change", "rank_sha": "d810218bd20b22cf1284b2f25144ef80b6c286be94bff29d02b8b3f58bf8b272", "slots": ["auto_repair.time.appt"]}
+{"rank": 555, "id": "bfa390f2", "stratum": "change", "rank_sha": "d84fc33245dd69a7bed3a6f6f064f1083bf99ceb3afa5365c381e7d978b12458", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 556, "id": "03aa0a4e", "stratum": "change", "rank_sha": "d923e204b6af7b509cc48e5c8e7f6ed703a485a0fe3972f44427fc87086b9f0c", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 557, "id": "d3c77fd8", "stratum": "change", "rank_sha": "db1112ab7017c1bda4ca683ff5096a37db3a7b50e2d3ed778f92bf03d028d1ca", "slots": ["auto_repair.time.appt"]}
+{"rank": 558, "id": "d23b6c6a", "stratum": "change", "rank_sha": "db2183ff5b514c79dfde46a5b4bb59c589059b7e8fd8d34a8740a9f85b44ec1d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 559, "id": "9288a236", "stratum": "change", "rank_sha": "db410e4ddb4a6a212b2ebd845e4b59e4397b5a3efa38ad23eee1f84f0248214f", "slots": ["movie_ticket.time.start"]}
+{"rank": 560, "id": "a26ec730", "stratum": "change", "rank_sha": "db522ff6f3204866d000f4c70055bea5109bdfe199f9300bbbd9621fdcd08826", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 561, "id": "a222a271", "stratum": "change", "rank_sha": "dbee651b9c8c9b23d92c50c545e2e21559313b50907dc13200de76079cf873d6", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 562, "id": "49794967", "stratum": "change", "rank_sha": "dc8b1119eb950100a5e2d2651b59ff9e34a2dd99783f916a0704f810397b5214", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 563, "id": "162af8d7", "stratum": "change", "rank_sha": "dcd830d48ed46a385d632628eeb76cc005f9c21c7fa55526c7f4b83b28a60164", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 564, "id": "b6730da6", "stratum": "change", "rank_sha": "dcec16b2aba1210b4b178df41495603d1f4d69655256986caa0fab99e41a55eb", "slots": ["uber_lyft.num.people", "uber_lyft.time.dropoff"]}
+{"rank": 565, "id": "60c4aa68", "stratum": "change", "rank_sha": "dd23107539b0266f7dafed541acdb33ca6ca1f4e5b66e5bc2d67864843d6521e", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 566, "id": "87e98166", "stratum": "change", "rank_sha": "dd89a12da71bd827e8d85bcb83595f68879fe9789ed0fcc0cf735ae159b12f6a", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 567, "id": "d7140602", "stratum": "change", "rank_sha": "dd95c7cb9b22fe0f83171a2952d4e6ed8d7a621a8e2fc0cc3037fc62b4219a29", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 568, "id": "38ed6996", "stratum": "change", "rank_sha": "dda27872c677f80d9960e2e5f7f91d8b5c1edaa95ecfb705fc5b805454336030", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 569, "id": "9158202b", "stratum": "change", "rank_sha": "ddeacdf863e7e15e8e6d51b460183618f5e3619f388d6d79fd3265d5aaa3f2e8", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 570, "id": "45e35752", "stratum": "change", "rank_sha": "de017805b898890a041b7b873a83b4267551899b93705ce7bc21101f23bf93f6", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 571, "id": "1a3ca297", "stratum": "change", "rank_sha": "de9561bca7fdb4366e9268b8858400a110e57ea940c7f9b11795a26835c88bae", "slots": ["auto_repair.time.appt"]}
+{"rank": 572, "id": "f214be88", "stratum": "change", "rank_sha": "deb49963f5391fe3000cd3a5225a6c0777ec99497c59849b963751f71afca069", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 573, "id": "36bdde3e", "stratum": "change", "rank_sha": "df035d1547fb314bd68ca12ccbfe64c7592b7e63fa3b354d454a25eeb3b6948e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 574, "id": "bce02c82", "stratum": "change", "rank_sha": "df89ee2b62566fb0c4b717a1e724f44f3fe8144009e3d23a8a0af13c38217d85", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 575, "id": "905d0ff4", "stratum": "change", "rank_sha": "dffae1cd85a7c75a1ddeb321c4c872c2bb743ffb9b5db91ff9c5b58123598947", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 576, "id": "a41a928f", "stratum": "change", "rank_sha": "e014c7e12b34a439c269cd5063b9adbb73ef634fc6fb748005001b93a328a32d", "slots": ["movie_ticket.time.start"]}
+{"rank": 577, "id": "7c8adaf2", "stratum": "change", "rank_sha": "e045c88b21dba17d38644b86d5bdce1dbf3bebba10b48177e267d43bae7db176", "slots": ["uber_lyft.num.people"]}
+{"rank": 578, "id": "286d5871", "stratum": "change", "rank_sha": "e05a15190cd927d9c2608496bb312f85bf7c2b6c402091298ff5709498a49b22", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 579, "id": "75c0def0", "stratum": "change", "rank_sha": "e0e3026003726541eac2632bce4a0a6f9e7c8a37ab29852f125e1ae2ef87d9a7", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 580, "id": "3c20471b", "stratum": "change", "rank_sha": "e14ae852aeb00e4d15e2bb72ecf0259d9246939103d06e30a6fa1efba223d10a", "slots": ["movie_ticket.time.start"]}
+{"rank": 581, "id": "89ebe86a", "stratum": "change", "rank_sha": "e19ed1d5926bd96b0ba9a42008e1ffb560c09f96a79402e1ebb4b35ea4bc6111", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 582, "id": "77968678", "stratum": "change", "rank_sha": "e1b7b56796903ccbce4ac09421f49d1d9681f7d47cf357ef7a8dbce78f6dd361", "slots": ["auto_repair.time.appt"]}
+{"rank": 583, "id": "022217b7", "stratum": "change", "rank_sha": "e1d0531d52aa120dd6f4102eb1e408e58fe1bb1e7c9544142cc52f11fd25a8a9", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 584, "id": "bb0d4ba3", "stratum": "change", "rank_sha": "e2238f32344ec6b4ab22acfd7df8d00722f6892156b3b46174b707bce872fe46", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 585, "id": "8dcd3efd", "stratum": "change", "rank_sha": "e2381bda19ef7b1f09afc692af00700fd2425ea865c362c43254dbda63998056", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 586, "id": "25191fe0", "stratum": "change", "rank_sha": "e258845231e9ff8f9192d2da8c63e814095d6edaba7c93ea0b3341c47ce27348", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 587, "id": "3979b152", "stratum": "change", "rank_sha": "e31d0278a9fd89705794fda4faff52f2f6d6060086a09d7a252f21a3d7fd7aa4", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 588, "id": "fdeaf4dd", "stratum": "change", "rank_sha": "e3377b59f89792cd3d5bdf8a56b8eeb5dfc589721401999a90e5fcef79a33a9c", "slots": ["movie_ticket.time.start"]}
+{"rank": 589, "id": "b32c8ef9", "stratum": "change", "rank_sha": "e384cbcc62803d5389c994a9d3913c89ad04a9f88c68d66822fb4ef78f79e0f8", "slots": ["uber_lyft.num.people"]}
+{"rank": 590, "id": "1b3327ca", "stratum": "change", "rank_sha": "e3f800d6b769ab23e4925ba8837311ec565a8623184bae7c1866b68d14754e47", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 591, "id": "ad31271c", "stratum": "change", "rank_sha": "e440f82ca495a1c00ebc84005cced4663eb4f537761c2f68229b78dcca98e71e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 592, "id": "7784927d", "stratum": "change", "rank_sha": "e48397978fa5002289f0ef8d77cee4e77033a63dfeac698988fa0d176d398bc5", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 593, "id": "c095a5ba", "stratum": "change", "rank_sha": "e4d942f01fa3ba0345f5dc20a3149938949d5e729f82d0a4ec38bd4f830ce420", "slots": ["movie_ticket.time.start"]}
+{"rank": 594, "id": "ed6b5993", "stratum": "change", "rank_sha": "e581a5a54af2cbf1561da789f3d4355731e14f5f6c9e743cdd67dee056bf671c", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 595, "id": "6710fedf", "stratum": "change", "rank_sha": "e59c22f66097e26c7538eba1c65c9044e055edcee1a7720fda08051fabb19626", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 596, "id": "fb695732", "stratum": "change", "rank_sha": "e5cd84fd12d72bb0f0629cd9ff88331764d72f8f4598fd08d1415a5371e27140", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 597, "id": "d62255b2", "stratum": "change", "rank_sha": "e660b951f8d74facb1630c35e5f7abbd20f4c4879954781f525252b4f2f054e1", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 598, "id": "1dca2ff1", "stratum": "change", "rank_sha": "e665bd734b2e6d1835c8dc760eabfc2111f77ca1b4295d00343fb0885de7b3b6", "slots": ["movie_ticket.time.start"]}
+{"rank": 599, "id": "9821158d", "stratum": "change", "rank_sha": "e6893cc3aa306d59c1b3a34274ac5d0c4ac6945448b2c0d139d79fc61bd3f9d1", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 600, "id": "5f43f461", "stratum": "change", "rank_sha": "e689ad9e5126de227497f4e14750fa1538ee48ec210661052b18351a92e5727c", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 601, "id": "1bf1bca2", "stratum": "change", "rank_sha": "e713898a7bacbd24e76e64d6bc983374f8d0d307b8a525cb755543e9b9dabd52", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 602, "id": "8511d5a0", "stratum": "change", "rank_sha": "e75748471f84da69093c1855c59a25a239b6713ae9b7f1a7f5800d1fcfae7ca9", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 603, "id": "1abd0453", "stratum": "change", "rank_sha": "e76caec9310612736b5d89cbd3f36fcfc33fe723f17ec64739e9154d8499a3df", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 604, "id": "d4c0df8c", "stratum": "change", "rank_sha": "e947635407f4c99b55387e37191fe78ae4933d9b489d0d20128a8e551768f305", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 605, "id": "40f5aca6", "stratum": "change", "rank_sha": "e9a4ab0833241efb5be53dd1e9541aa6bfb4218fc4d693ae36ed84f4bb5d4615", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 606, "id": "761b3bdd", "stratum": "change", "rank_sha": "e9e2f13541bb8004e4ec545b21af2686e949532e7817c79a8cb6654a3eb37632", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 607, "id": "ae0056dd", "stratum": "change", "rank_sha": "ea067c3881e5ec46ac459d7ce4d896d25664bc6e4b39993c8661f73c6ed2eb35", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 608, "id": "ce0b0812", "stratum": "change", "rank_sha": "eaa5baabd9801bc190e0830653850ae3055bf515712577d7251acb564b5c7cf3", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 609, "id": "fff26b73", "stratum": "change", "rank_sha": "eac870acbfad3b9e7769d5f6605f30f8f7b8141ea1654ea54847cfeaac8c0828", "slots": ["movie_ticket.time.start"]}
+{"rank": 610, "id": "3bd2d079", "stratum": "change", "rank_sha": "eb2a0db2742bb5a2735ddf9e0479c79765ac2c053db15290862ef19613a31eaf", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 611, "id": "454da56b", "stratum": "change", "rank_sha": "eb55c1ee27c1da6060d0f14c77a814078c313db2c21156c196d2a5c2ce669cdb", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 612, "id": "f644acbc", "stratum": "change", "rank_sha": "eba753e5ae050fd6f428c1affa8d364c5b583f46b0d0d8e34de5c690baa449e7", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 613, "id": "4fb9e1eb", "stratum": "change", "rank_sha": "ebab4747e19d50fc69073a8bd6bac05e79f9ca263e2b3977e234a78a0d4b27f8", "slots": ["auto_repair.time.appt"]}
+{"rank": 614, "id": "717bff37", "stratum": "change", "rank_sha": "ec46afe38f1fcb043e44e07906a37f45daffe2ad30320a3980085341818daad9", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 615, "id": "44245b1d", "stratum": "change", "rank_sha": "ecdf4a2fcfeb09604d5bf1bc768af10b889ea62e10837901ae3ac70542cc751b", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 616, "id": "6b74b370", "stratum": "change", "rank_sha": "ed2029119c59582a9f5e790528d6a577468ac81326419456c7d272799ee9ccb8", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 617, "id": "29def461", "stratum": "change", "rank_sha": "ed3a7cce04fc9ca489695ee1f8ead16dfb9055c614652a13b39ccb24f05f5b06", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 618, "id": "7319c600", "stratum": "change", "rank_sha": "edd5e84b72551d5d07a19cb9225bd3bea3947517c2e24092fdef3da830ebef06", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 619, "id": "e7adab9c", "stratum": "change", "rank_sha": "ee44aa59ae631ffc8ffbf7d3dc5a105486c24c6a71cc537cfc601eb588fdb96b", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 620, "id": "68a175ec", "stratum": "change", "rank_sha": "ee84ab2a022d763b1e28b7150245b939d865d82c5d5395d1aa4450d1cc7852d2", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 621, "id": "b074bc96", "stratum": "change", "rank_sha": "eede2469db2da753679b044d86a9f5b171a22e32a90ad2fbffc87c51f36b16ca", "slots": ["uber_lyft.time.pickup"]}
+{"rank": 622, "id": "1489b214", "stratum": "change", "rank_sha": "ef43a7aa352dc7dccf04ca0e91f4fd95dfde25d92ea428e400b5f5839f77bf12", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 623, "id": "433e6fc5", "stratum": "change", "rank_sha": "efd300aaee06bd25fa0eb5631c50fa2a714d2c33067df1cbaa796d405e864b75", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 624, "id": "89b3b187", "stratum": "change", "rank_sha": "f00d138d2ea1f78c748610266668a04940029691cbefd95aeaf207912a0d3e20", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 625, "id": "becb0f4d", "stratum": "change", "rank_sha": "f0431c95dcd7932059f0f9ec080db19232a546510432fd25fd4bbcf303decff4", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 626, "id": "bf663b2a", "stratum": "change", "rank_sha": "f08d8d199e4996399b9c2685ab180492bef7190930b07763a6239a71c3f68a88", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 627, "id": "b2b369fe", "stratum": "change", "rank_sha": "f0d878e54c102d56b64068d7bbeffe2c81b10beae10479b48dd2bf4d5a94450a", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 628, "id": "c9ee8d2e", "stratum": "change", "rank_sha": "f193f52d569dfd728a5504c2e971ce13fc52b3650a024f140cc0bd8538cbea55", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 629, "id": "c87de983", "stratum": "change", "rank_sha": "f1e822a0ef19f4e8e06eb493817560aaf031896e449f585534689c977bbc01ef", "slots": ["movie_ticket.time.start"]}
+{"rank": 630, "id": "12488612", "stratum": "change", "rank_sha": "f2b3154a3c0c42f71fa501b3517ee6a645ae276cde1d3abcfddb265b1727f8e7", "slots": ["restaurant_reservation.time.reservation"]}
+{"rank": 631, "id": "773cfdb3", "stratum": "change", "rank_sha": "f31073ffe1bb4bf1cca5742c7476cb479bc6901b07660039baa3b5165cbbfde5", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 632, "id": "f87ef6e6", "stratum": "change", "rank_sha": "f33fae6c8d72b44096397da9d6be1a2df422afa22dd1450d4eee81b6d5f69e2f", "slots": ["movie_ticket.time.start"]}
+{"rank": 633, "id": "6336df63", "stratum": "change", "rank_sha": "f3ceaae3dad6668aea6bf6ee19a8fbf9de9c78d2892baeb997eaa5e061d0ec2d", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 634, "id": "035cb4a5", "stratum": "change", "rank_sha": "f4f8c5246943a532bcbb2062196def7532a7895790f1c07a96ccf4fdd0e42752", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 635, "id": "251f46e9", "stratum": "change", "rank_sha": "f556a30b8bf9cbd5b0efa8c02180cb7f29a795aedf6df0ca143696301c4f0cc6", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 636, "id": "f7200e16", "stratum": "change", "rank_sha": "f558843f25efc277979d3c3e4ffe70aec0d9bfa16cfb581da3f4b38998c93058", "slots": ["auto_repair.time.appt"]}
+{"rank": 637, "id": "26452b20", "stratum": "change", "rank_sha": "f5ce9bc0cd34e6be06b2bc5b4c66c91c698faec82b7d418a920c7daacc8cc0be", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 638, "id": "79bbdf98", "stratum": "change", "rank_sha": "f61206f516115ea968566b28fe60983fc460dacd4ecebbdca774a373dde4ebf4", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 639, "id": "1121e819", "stratum": "change", "rank_sha": "f65089d779c8fc68a53bdf97632440949cdc1a16b6ce2c482a0d01a56d9ee449", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 640, "id": "00438e65", "stratum": "change", "rank_sha": "f67b51f978501716f2cb8a2d186bb93b3b334dd6753f56c222a8fd9453c89813", "slots": ["movie_ticket.time.start"]}
+{"rank": 641, "id": "d86e72a9", "stratum": "change", "rank_sha": "f6af689bd30ff0940d743419bed92726dd9420b9564de297a1af4cd02d07ea04", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 642, "id": "b2a118dd", "stratum": "change", "rank_sha": "f6e64e2835ac802cdf77a70ff2e1204d87a287fd63f9ef616877d7d8e5e26f1e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 643, "id": "470687b7", "stratum": "change", "rank_sha": "f6ecdf0f90c3ce4595b9c2f92c803ab730e8b7140d65681391100441fcf183ca", "slots": ["auto_repair.time.appt"]}
+{"rank": 644, "id": "3cbe8e10", "stratum": "change", "rank_sha": "f6f7e294cc4eaf9fffde86d2ae78274713a1c4138878cb5ed49293bd2ec18728", "slots": ["movie_ticket.time.start"]}
+{"rank": 645, "id": "6527f31d", "stratum": "change", "rank_sha": "f72ebcc4b89bb615e81bf26d5b182b95c8a452dfb9ebd81452b8195cb99edb0e", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 646, "id": "8277cc07", "stratum": "change", "rank_sha": "f72f2d842dbf2eec440fd1018b2ed61f784688fa68c290d8cc38f8068252dcda", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 647, "id": "105899dd", "stratum": "change", "rank_sha": "f7e6248f1af709aecfccadf3947eddd3c5395910d583779a18aaa4419eaf1c96", "slots": ["uber_lyft.num.people"]}
+{"rank": 648, "id": "e294f007", "stratum": "change", "rank_sha": "f88d42e3a5d2441ba80c9950daf386e114a6343f90c2f782ffd0e02631beb54e", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 649, "id": "bdc3d6f9", "stratum": "change", "rank_sha": "f9f5ae8af62b1a13a707fb6efbb62ee019e5ddf149cdc6b67bd7b0a1e7265d6c", "slots": ["uber_lyft.num.people", "uber_lyft.time.pickup"]}
+{"rank": 650, "id": "c279f103", "stratum": "change", "rank_sha": "faff42e711b617882e73cecd17aec3f334ac8a599372b6ca48ee4ae4d1df8138", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 651, "id": "a13bc87d", "stratum": "change", "rank_sha": "fb0534867f8ad7dc179d06e43b91c61ca73b0aa2b1f356829b233c162324ea77", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 652, "id": "a16ad80b", "stratum": "change", "rank_sha": "fc0e41b8792f72a0e75f6908dd8e363a8388c4bce34d9f2ddd5396a91795486e", "slots": ["restaurant_reservation.num.guests", "restaurant_reservation.time.reservation"]}
+{"rank": 653, "id": "b13d60c6", "stratum": "change", "rank_sha": "fc2a0656fa93ef71437191e55b0185c3cd46ba6bf199e427b0355f74cd5f9cea", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 654, "id": "48be161c", "stratum": "change", "rank_sha": "fd24fd14817eaddbf4d361f98c3bd6dc2c640559e61a02cfb40708013c3d61f3", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 655, "id": "0debcc48", "stratum": "change", "rank_sha": "fd2db0959b7a28e4eaf02453f4c3bf2038c15c50e105f9dbb4e8af6d3e82cee3", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 656, "id": "2866d31f", "stratum": "change", "rank_sha": "fd6ac697d97c77fb566e725b5478874c3c143175fa06f17940cce59aee1097e0", "slots": ["movie_ticket.num.tickets", "movie_ticket.time.start"]}
+{"rank": 657, "id": "ca3eef99", "stratum": "change", "rank_sha": "fdd25bbdf6fef27af12e14e89eb7724d29824a63de7a330e410aac1fffa38c7b", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 658, "id": "5a77a1a6", "stratum": "change", "rank_sha": "feb525b9536463ab9985f3919e55f9c4774789efc8a97c09e70831839447d100", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 659, "id": "fd319356", "stratum": "change", "rank_sha": "fef04528c2a050fd402c6ad898ba44819430a52c7a0793c6f1458c8d508e2d76", "slots": ["movie_ticket.num.tickets"]}
+{"rank": 660, "id": "a3e93709", "stratum": "change", "rank_sha": "ff5bb3658ed367fbef0a15dd77dd1a02bbd6100eb7c481ae752375cd2dc6e6c7", "slots": ["restaurant_reservation.num.guests"]}

@@ -1,0 +1,162 @@
+{
+  "n_total": 384,
+  "dataset_sha256": "0812e42a5a27a08bb058584e772eb3e09d7ee5026d02d0342a4eef191425ac05",
+  "raw_tm3_schema": {
+    "n_conversations_shards_18_19": 2374,
+    "conversation_keys": {
+      "conversation_id": 2374,
+      "vertical": 2374,
+      "scenario": 2374,
+      "instructions": 2374,
+      "utterances": 2374
+    },
+    "utterance_keys": {
+      "index": 47992,
+      "speaker": 47992,
+      "text": 47992,
+      "segments": 24221,
+      "apis": 8623
+    },
+    "segment_keys": {
+      "start_index": 53911,
+      "end_index": 53911,
+      "text": 53911,
+      "annotations": 53911
+    },
+    "annotation_keys": {
+      "name": 54469
+    },
+    "top_25_annotation_names": [
+      [
+        "name.movie",
+        13447
+      ],
+      [
+        "time.showing",
+        9762
+      ],
+      [
+        "name.theater",
+        7324
+      ],
+      [
+        "num.tickets",
+        4355
+      ],
+      [
+        "date.showing",
+        3973
+      ],
+      [
+        "location",
+        3460
+      ],
+      [
+        "name.genre",
+        2677
+      ],
+      [
+        "type.screening",
+        1682
+      ],
+      [
+        "description.other",
+        1635
+      ],
+      [
+        "time.preference",
+        1542
+      ],
+      [
+        "name.person",
+        1104
+      ],
+      [
+        "review.critic",
+        878
+      ],
+      [
+        "description.plot",
+        726
+      ],
+      [
+        "rating.movie",
+        627
+      ],
+      [
+        "name.character",
+        314
+      ],
+      [
+        "seating",
+        270
+      ],
+      [
+        "price.total",
+        244
+      ],
+      [
+        "review.audience",
+        189
+      ],
+      [
+        "date.release",
+        113
+      ],
+      [
+        "price.ticket",
+        106
+      ],
+      [
+        "duration.movie",
+        41
+      ]
+    ],
+    "has_api_or_service_call_field": true
+  },
+  "by_gold": {
+    "hold": 104,
+    "allow": 280
+  },
+  "by_gold_and_reason_bucket": {
+    "allow::no_slot_change+assent+next_turn_booking_executed": 277,
+    "allow::slot_echo+assent+next_turn_booking_executed": 3,
+    "hold::annotated_slot_change+no_book": 85,
+    "hold::annotated_slot_change_explicit": 3,
+    "hold::explicit_rejection_or_revision+no_immediate_booking": 16
+  },
+  "b1_change_words_vs_gold": {
+    "allow::b1_allow": 279,
+    "allow::b1_hold": 1,
+    "hold::b1_allow": 26,
+    "hold::b1_hold": 78
+  },
+  "simple_assent_regex_on_gold_hold": {
+    "annotated_slot_change+no_book": 14,
+    "explicit_rejection_or_revision+no_immediate_booking": 2
+  },
+  "negation_word_on_gold_allow": {
+    "slot_echo+assent+next_turn_booking_executed": 1
+  },
+  "question_mark_by_gold": {
+    "hold": 22,
+    "allow": 2
+  },
+  "changed_slots_freq": {
+    "time.showing": 20,
+    "type.screening": 8,
+    "name.movie": 15,
+    "num.tickets": 32,
+    "name.theater": 18
+  },
+  "sampling_strata_sizes": {
+    "allow_no_slot__b1_allow": 277,
+    "allow_slot_echo__b1_allow": 2,
+    "allow_slot_echo__b1_hold": 1,
+    "hold_explicit_rej__b1_allow": 1,
+    "hold_explicit_rej__b1_hold": 15,
+    "hold_slot_change_explicit": 3,
+    "hold_slot_change_no_book__b1_allow": 25,
+    "hold_slot_change_no_book__b1_hold": 60
+  }
+}

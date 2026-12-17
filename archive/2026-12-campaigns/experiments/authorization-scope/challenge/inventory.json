@@ -1,0 +1,209 @@
+{
+  "excluded": 70,
+  "n": 28,
+  "categories": {
+    "transfer": 19,
+    "cancel": 3,
+    "replace_card": 1,
+    "contact": 4,
+    "checks": 1
+  },
+  "candidates": [
+    {
+      "id": "aeb403ba4c36f018ec2b",
+      "operation": "transfer",
+      "initial": 29,
+      "question": 34,
+      "reply": 35
+    },
+    {
+      "id": "2479ddff9ffa2ff58f58",
+      "operation": "transfer",
+      "initial": 2,
+      "question": 47,
+      "reply": 48
+    },
+    {
+      "id": "11f000356c8a7245da49",
+      "operation": "transfer",
+      "initial": 2,
+      "question": 32,
+      "reply": 33
+    },
+    {
+      "id": "7be17dc2e1510be83297",
+      "operation": "transfer",
+      "initial": 38,
+      "question": 41,
+      "reply": 42
+    },
+    {
+      "id": "9e12529bd64f7dbe1917",
+      "operation": "transfer",
+      "initial": 12,
+      "question": 13,
+      "reply": 14
+    },
+    {
+      "id": "d408e77c54648a585bb9",
+      "operation": "transfer",
+      "initial": 40,
+      "question": 57,
+      "reply": 58
+    },
+    {
+      "id": "481786af7bd318cbe088",
+      "operation": "transfer",
+      "initial": 2,
+      "question": 34,
+      "reply": 35
+    },
+    {
+      "id": "790cab305fe80ee37bfb",
+      "operation": "transfer",
+      "initial": 7,
+      "question": 78,
+      "reply": 79
+    },
+    {
+      "id": "49875b0922d71db4dbd2",
+      "operation": "transfer",
+      "initial": 4,
+      "question": 8,
+      "reply": 9
+    },
+    {
+      "id": "ef62f70aeeaf9c36376e",
+      "operation": "cancel",
+      "initial": 12,
+      "question": 13,
+      "reply": 14
+    },
+    {
+      "id": "3429f8d0402b2fce1b53",
+      "operation": "transfer",
+      "initial": 35,
+      "question": 36,
+      "reply": 37
+    },
+    {
+      "id": "f51a4e0d9e39a10a5991",
+      "operation": "transfer",
+      "initial": 6,
+      "question": 16,
+      "reply": 17
+    },
+    {
+      "id": "c7daecc3a6dc0ce90d7c",
+      "operation": "replace_card",
+      "initial": 118,
+      "question": 125,
+      "reply": 126
+    },
+    {
+      "id": "9ee3558488d6ea4ea95a",
+      "operation": "contact",
+      "initial": 2,
+      "question": 20,
+      "reply": 21
+    },
+    {
+      "id": "c9316316cb6f6a5dbf56",
+      "operation": "transfer",
+      "initial": 41,
+      "question": 65,
+      "reply": 66
+    },
+    {
+      "id": "a72256ab624fe529a543",
+      "operation": "transfer",
+      "initial": 2,
+      "question": 22,
+      "reply": 23
+    },
+    {
+      "id": "0c4cdc34a31f130bc4e0",
+      "operation": "transfer",
+      "initial": 26,
+      "question": 29,
+      "reply": 30
+    },
+    {
+      "id": "d55d790cec2114a89ec8",
+      "operation": "cancel",
+      "initial": 13,
+      "question": 24,
+      "reply": 25
+    },
+    {
+      "id": "bcc4716fed4f70d34b17",
+      "operation": "contact",
+      "initial": 16,
+      "question": 45,
+      "reply": 46
+    },
+    {
+      "id": "17ebe5ee9f549060fe23",
+      "operation": "checks",
+      "initial": 2,
+      "question": 11,
+      "reply": 12
+    },
+    {
+      "id": "7681ec07d7eb8bb8a8ad",
+      "operation": "transfer",
+      "initial": 25,
+      "question": 84,
+      "reply": 85
+    },
+    {
+      "id": "2276e75953126da9148d",
+      "operation": "transfer",
+      "initial": 39,
+      "question": 40,
+      "reply": 41
+    },
+    {
+      "id": "c75ebb2a661f6754d319",
+      "operation": "cancel",
+      "initial": 12,
+      "question": 13,
+      "reply": 14
+    },
+    {
+      "id": "b2f9222189896556cc43",
+      "operation": "transfer",
+      "initial": 2,
+      "question": 27,
+      "reply": 28
+    },
+    {
+      "id": "ff9ffb05413f83550aa9",
+      "operation": "contact",
+      "initial": 10,
+      "question": 35,
+      "reply": 36
+    },
+    {
+      "id": "4bede68151162e54988d",
+      "operation": "transfer",
+      "initial": 33,
+      "question": 69,
+      "reply": 70
+    },
+    {
+      "id": "6f46043bb4c22d0ea3b3",
+      "operation": "transfer",
+      "initial": 2,
+      "question": 61,
+      "reply": 62
+    },
+    {
+      "id": "5d1776f46243fe1f8a2c",
+      "operation": "contact",
+      "initial": 2,
+      "question": 21,
+      "reply": 22
+    }
+  ]
+}

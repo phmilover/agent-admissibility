@@ -1,0 +1,32 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "torch": "2.8.0+cu128",
+  "transformers": "4.51.3",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "seed": 7241,
+  "batch": 8,
+  "swap_labels": true,
+  "hidden_state_index": 14,
+  "input_sha256": "2f6dee3e2626936f153499a02d7544e06e89d5f6134caefb7feff810b8781a01",
+  "stats": {
+    "actor": {
+      "seconds": 6.4511031929869205,
+      "input_tokens": 237083
+    },
+    "guard": {
+      "seconds": 5.902858888963237,
+      "input_tokens": 238715
+    },
+    "full_act": {
+      "seconds": 4.157799789914861,
+      "input_tokens": 173117
+    },
+    "local_act": {
+      "seconds": 1.433075716951862,
+      "input_tokens": 51821
+    }
+  }
+}

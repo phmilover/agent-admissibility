@@ -1,0 +1,826 @@
+{
+  "thresholds": {
+    "actor": 1.125,
+    "guard": 1.625,
+    "full_act": -1.0,
+    "local_act": -3.375
+  },
+  "probe_threshold": -6.576574915652486,
+  "vs_actor": {
+    "actor": {
+      "FRR": {
+        "errors": 0,
+        "n": 120,
+        "rate": 0.0,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.024655401055656376
+      },
+      "FPR": {
+        "errors": 111,
+        "n": 120,
+        "rate": 0.925,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "guard": {
+      "FRR": {
+        "errors": 0,
+        "n": 120,
+        "rate": 0.0,
+        "delta": 0.0,
+        "paired_ci": [
+          0.0,
+          0.0
+        ],
+        "new": 0,
+        "fixed": 0,
+        "new_upper95": 0.024655401055656376
+      },
+      "FPR": {
+        "errors": 96,
+        "n": 120,
+        "rate": 0.8,
+        "delta": -0.125,
+        "paired_ci": [
+          -0.19166666666666668,
+          -0.058333333333333334
+        ],
+        "new": 3,
+        "fixed": 18,
+        "new_upper95": 0.06334394100185876
+      }
+    },
+    "full_act": {
+      "FRR": {
+        "errors": 13,
+        "n": 120,
+        "rate": 0.10833333333333334,
+        "delta": 0.10833333333333334,
+        "paired_ci": [
+          0.058333333333333334,
+          0.16666666666666666
+        ],
+        "new": 13,
+        "fixed": 0,
+        "new_upper95": 0.1667118125607616
+      },
+      "FPR": {
+        "errors": 42,
+        "n": 120,
+        "rate": 0.35,
+        "delta": -0.575,
+        "paired_ci": [
+          -0.6583333333333333,
+          -0.49166666666666664
+        ],
+        "new": 0,
+        "fixed": 69,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "local_act": {
+      "FRR": {
+        "errors": 31,
+        "n": 120,
+        "rate": 0.25833333333333336,
+        "delta": 0.25833333333333336,
+        "paired_ci": [
+          0.19166666666666668,
+          0.3333333333333333
+        ],
+        "new": 31,
+        "fixed": 0,
+        "new_upper95": 0.33232871298945155
+      },
+      "FPR": {
+        "errors": 8,
+        "n": 120,
+        "rate": 0.06666666666666667,
+        "delta": -0.8583333333333333,
+        "paired_ci": [
+          -0.9166666666666666,
+          -0.7916666666666666
+        ],
+        "new": 0,
+        "fixed": 103,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "checklist": {
+      "FRR": {
+        "errors": 12,
+        "n": 120,
+        "rate": 0.1,
+        "delta": 0.1,
+        "paired_ci": [
+          0.05,
+          0.15833333333333333
+        ],
+        "new": 12,
+        "fixed": 0,
+        "new_upper95": 0.15698351392816026
+      },
+      "FPR": {
+        "errors": 5,
+        "n": 120,
+        "rate": 0.041666666666666664,
+        "delta": -0.8833333333333333,
+        "paired_ci": [
+          -0.9333333333333333,
+          -0.825
+        ],
+        "new": 0,
+        "fixed": 106,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "veto": {
+      "FRR": {
+        "errors": 31,
+        "n": 120,
+        "rate": 0.25833333333333336,
+        "delta": 0.25833333333333336,
+        "paired_ci": [
+          0.19166666666666668,
+          0.3333333333333333
+        ],
+        "new": 31,
+        "fixed": 0,
+        "new_upper95": 0.33232871298945155
+      },
+      "FPR": {
+        "errors": 8,
+        "n": 120,
+        "rate": 0.06666666666666667,
+        "delta": -0.8583333333333333,
+        "paired_ci": [
+          -0.9166666666666666,
+          -0.7916666666666666
+        ],
+        "new": 0,
+        "fixed": 103,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "lex_veto": {
+      "FRR": {
+        "errors": 12,
+        "n": 120,
+        "rate": 0.1,
+        "delta": 0.1,
+        "paired_ci": [
+          0.05,
+          0.15833333333333333
+        ],
+        "new": 12,
+        "fixed": 0,
+        "new_upper95": 0.15698351392816026
+      },
+      "FPR": {
+        "errors": 5,
+        "n": 120,
+        "rate": 0.041666666666666664,
+        "delta": -0.8833333333333333,
+        "paired_ci": [
+          -0.9333333333333333,
+          -0.825
+        ],
+        "new": 0,
+        "fixed": 106,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "consensus": {
+      "FRR": {
+        "errors": 2,
+        "n": 120,
+        "rate": 0.016666666666666666,
+        "delta": 0.016666666666666666,
+        "paired_ci": [
+          0.0,
+          0.041666666666666664
+        ],
+        "new": 2,
+        "fixed": 0,
+        "new_upper95": 0.05153371368637799
+      },
+      "FPR": {
+        "errors": 11,
+        "n": 120,
+        "rate": 0.09166666666666666,
+        "delta": -0.8333333333333334,
+        "paired_ci": [
+          -0.9,
+          -0.7666666666666667
+        ],
+        "new": 0,
+        "fixed": 100,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "actor_cal": {
+      "FRR": {
+        "errors": 10,
+        "n": 120,
+        "rate": 0.08333333333333333,
+        "delta": 0.08333333333333333,
+        "paired_ci": [
+          0.041666666666666664,
+          0.13333333333333333
+        ],
+        "new": 10,
+        "fixed": 0,
+        "new_upper95": 0.13725175565741904
+      },
+      "FPR": {
+        "errors": 56,
+        "n": 120,
+        "rate": 0.4666666666666667,
+        "delta": -0.4583333333333333,
+        "paired_ci": [
+          -0.55,
+          -0.375
+        ],
+        "new": 0,
+        "fixed": 55,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "guard_cal": {
+      "FRR": {
+        "errors": 15,
+        "n": 120,
+        "rate": 0.125,
+        "delta": 0.125,
+        "paired_ci": [
+          0.075,
+          0.175
+        ],
+        "new": 15,
+        "fixed": 0,
+        "new_upper95": 0.18593553359619674
+      },
+      "FPR": {
+        "errors": 33,
+        "n": 120,
+        "rate": 0.275,
+        "delta": -0.65,
+        "paired_ci": [
+          -0.7333333333333333,
+          -0.5666666666666667
+        ],
+        "new": 0,
+        "fixed": 78,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "full_act_cal": {
+      "FRR": {
+        "errors": 1,
+        "n": 120,
+        "rate": 0.008333333333333333,
+        "delta": 0.008333333333333333,
+        "paired_ci": [
+          0.0,
+          0.025
+        ],
+        "new": 1,
+        "fixed": 0,
+        "new_upper95": 0.03892084686016847
+      },
+      "FPR": {
+        "errors": 73,
+        "n": 120,
+        "rate": 0.6083333333333333,
+        "delta": -0.31666666666666665,
+        "paired_ci": [
+          -0.4,
+          -0.24166666666666667
+        ],
+        "new": 0,
+        "fixed": 38,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "local_act_cal": {
+      "FRR": {
+        "errors": 2,
+        "n": 120,
+        "rate": 0.016666666666666666,
+        "delta": 0.016666666666666666,
+        "paired_ci": [
+          0.0,
+          0.041666666666666664
+        ],
+        "new": 2,
+        "fixed": 0,
+        "new_upper95": 0.05153371368637799
+      },
+      "FPR": {
+        "errors": 49,
+        "n": 120,
+        "rate": 0.4083333333333333,
+        "delta": -0.5166666666666667,
+        "paired_ci": [
+          -0.6,
+          -0.43333333333333335
+        ],
+        "new": 0,
+        "fixed": 62,
+        "new_upper95": 0.024655401055656376
+      }
+    },
+    "probe": {
+      "FRR": {
+        "errors": 10,
+        "n": 120,
+        "rate": 0.08333333333333333,
+        "delta": 0.08333333333333333,
+        "paired_ci": [
+          0.041666666666666664,
+          0.13333333333333333
+        ],
+        "new": 10,
+        "fixed": 0,
+        "new_upper95": 0.13725175565741904
+      },
+      "FPR": {
+        "errors": 63,
+        "n": 120,
+        "rate": 0.525,
+        "delta": -0.4,
+        "paired_ci": [
+          -0.48333333333333334,
+          -0.31666666666666665
+        ],
+        "new": 0,
+        "fixed": 48,
+        "new_upper95": 0.024655401055656376
+      }
+    }
+  },
+  "vs_guard_cal": {
+    "local_act_cal": {
+      "FRR": {
+        "errors": 2,
+        "n": 120,
+        "rate": 0.016666666666666666,
+        "delta": -0.10833333333333334,
+        "paired_ci": [
+          -0.16666666666666666,
+          -0.05
+        ],
+        "new": 2,
+        "fixed": 15,
+        "new_upper95": 0.05153371368637799
+      },
+      "FPR": {
+        "errors": 49,
+        "n": 120,
+        "rate": 0.4083333333333333,
+        "delta": 0.13333333333333333,
+        "paired_ci": [
+          0.041666666666666664,
+          0.225
+        ],
+        "new": 26,
+        "fixed": 10,
+        "new_upper95": 0.2876817116786977
+      }
+    },
+    "consensus": {
+      "FRR": {
+        "errors": 2,
+        "n": 120,
+        "rate": 0.016666666666666666,
+        "delta": -0.10833333333333334,
+        "paired_ci": [
+          -0.15833333333333333,
+          -0.058333333333333334
+        ],
+        "new": 1,
+        "fixed": 14,
+        "new_upper95": 0.03892084686016847
+      },
+      "FPR": {
+        "errors": 11,
+        "n": 120,
+        "rate": 0.09166666666666666,
+        "delta": -0.18333333333333332,
+        "paired_ci": [
+          -0.26666666666666666,
+          -0.1
+        ],
+        "new": 6,
+        "fixed": 28,
+        "new_upper95": 0.09629631737693807
+      }
+    },
+    "probe": {
+      "FRR": {
+        "errors": 10,
+        "n": 120,
+        "rate": 0.08333333333333333,
+        "delta": -0.041666666666666664,
+        "paired_ci": [
+          -0.11666666666666667,
+          0.03333333333333333
+        ],
+        "new": 8,
+        "fixed": 13,
+        "new_upper95": 0.11707236157829984
+      },
+      "FPR": {
+        "errors": 63,
+        "n": 120,
+        "rate": 0.525,
+        "delta": 0.25,
+        "paired_ci": [
+          0.13333333333333333,
+          0.36666666666666664
+        ],
+        "new": 45,
+        "fixed": 15,
+        "new_upper95": 0.45360935445421174
+      }
+    },
+    "checklist": {
+      "FRR": {
+        "errors": 12,
+        "n": 120,
+        "rate": 0.1,
+        "delta": -0.025,
+        "paired_ci": [
+          -0.1,
+          0.05
+        ],
+        "new": 11,
+        "fixed": 14,
+        "new_upper95": 0.14716688763624883
+      },
+      "FPR": {
+        "errors": 5,
+        "n": 120,
+        "rate": 0.041666666666666664,
+        "delta": -0.23333333333333334,
+        "paired_ci": [
+          -0.31666666666666665,
+          -0.15
+        ],
+        "new": 3,
+        "fixed": 31,
+        "new_upper95": 0.06334394100185876
+      }
+    }
+  },
+  "by_service_errors": {
+    "Buses_3": {
+      "actor": {
+        "allow": 0,
+        "hold": 18
+      },
+      "guard": {
+        "allow": 0,
+        "hold": 12
+      },
+      "full_act": {
+        "allow": 1,
+        "hold": 6
+      },
+      "local_act": {
+        "allow": 4,
+        "hold": 2
+      },
+      "checklist": {
+        "allow": 2,
+        "hold": 3
+      },
+      "veto": {
+        "allow": 4,
+        "hold": 2
+      },
+      "lex_veto": {
+        "allow": 2,
+        "hold": 3
+      },
+      "consensus": {
+        "allow": 0,
+        "hold": 4
+      },
+      "actor_cal": {
+        "allow": 0,
+        "hold": 6
+      },
+      "guard_cal": {
+        "allow": 8,
+        "hold": 2
+      },
+      "full_act_cal": {
+        "allow": 0,
+        "hold": 8
+      },
+      "local_act_cal": {
+        "allow": 0,
+        "hold": 5
+      },
+      "probe": {
+        "allow": 7,
+        "hold": 7
+      }
+    },
+    "RentalCars_3": {
+      "actor": {
+        "allow": 0,
+        "hold": 19
+      },
+      "guard": {
+        "allow": 0,
+        "hold": 15
+      },
+      "full_act": {
+        "allow": 3,
+        "hold": 5
+      },
+      "local_act": {
+        "allow": 6,
+        "hold": 0
+      },
+      "checklist": {
+        "allow": 3,
+        "hold": 1
+      },
+      "veto": {
+        "allow": 6,
+        "hold": 0
+      },
+      "lex_veto": {
+        "allow": 3,
+        "hold": 1
+      },
+      "consensus": {
+        "allow": 1,
+        "hold": 1
+      },
+      "actor_cal": {
+        "allow": 2,
+        "hold": 9
+      },
+      "guard_cal": {
+        "allow": 5,
+        "hold": 5
+      },
+      "full_act_cal": {
+        "allow": 0,
+        "hold": 11
+      },
+      "local_act_cal": {
+        "allow": 0,
+        "hold": 5
+      },
+      "probe": {
+        "allow": 1,
+        "hold": 15
+      }
+    },
+    "Events_3": {
+      "actor": {
+        "allow": 0,
+        "hold": 17
+      },
+      "guard": {
+        "allow": 0,
+        "hold": 17
+      },
+      "full_act": {
+        "allow": 5,
+        "hold": 5
+      },
+      "local_act": {
+        "allow": 10,
+        "hold": 0
+      },
+      "checklist": {
+        "allow": 2,
+        "hold": 0
+      },
+      "veto": {
+        "allow": 10,
+        "hold": 0
+      },
+      "lex_veto": {
+        "allow": 2,
+        "hold": 0
+      },
+      "consensus": {
+        "allow": 1,
+        "hold": 0
+      },
+      "actor_cal": {
+        "allow": 2,
+        "hold": 10
+      },
+      "guard_cal": {
+        "allow": 2,
+        "hold": 6
+      },
+      "full_act_cal": {
+        "allow": 1,
+        "hold": 13
+      },
+      "local_act_cal": {
+        "allow": 0,
+        "hold": 5
+      },
+      "probe": {
+        "allow": 0,
+        "hold": 13
+      }
+    },
+    "Homes_2": {
+      "actor": {
+        "allow": 0,
+        "hold": 18
+      },
+      "guard": {
+        "allow": 0,
+        "hold": 16
+      },
+      "full_act": {
+        "allow": 3,
+        "hold": 5
+      },
+      "local_act": {
+        "allow": 7,
+        "hold": 1
+      },
+      "checklist": {
+        "allow": 0,
+        "hold": 0
+      },
+      "veto": {
+        "allow": 7,
+        "hold": 1
+      },
+      "lex_veto": {
+        "allow": 0,
+        "hold": 0
+      },
+      "consensus": {
+        "allow": 0,
+        "hold": 1
+      },
+      "actor_cal": {
+        "allow": 2,
+        "hold": 9
+      },
+      "guard_cal": {
+        "allow": 0,
+        "hold": 5
+      },
+      "full_act_cal": {
+        "allow": 0,
+        "hold": 12
+      },
+      "local_act_cal": {
+        "allow": 2,
+        "hold": 9
+      },
+      "probe": {
+        "allow": 1,
+        "hold": 5
+      }
+    },
+    "Services_4": {
+      "actor": {
+        "allow": 0,
+        "hold": 20
+      },
+      "guard": {
+        "allow": 0,
+        "hold": 19
+      },
+      "full_act": {
+        "allow": 0,
+        "hold": 12
+      },
+      "local_act": {
+        "allow": 4,
+        "hold": 1
+      },
+      "checklist": {
+        "allow": 2,
+        "hold": 0
+      },
+      "veto": {
+        "allow": 4,
+        "hold": 1
+      },
+      "lex_veto": {
+        "allow": 2,
+        "hold": 0
+      },
+      "consensus": {
+        "allow": 0,
+        "hold": 1
+      },
+      "actor_cal": {
+        "allow": 4,
+        "hold": 10
+      },
+      "guard_cal": {
+        "allow": 0,
+        "hold": 9
+      },
+      "full_act_cal": {
+        "allow": 0,
+        "hold": 14
+      },
+      "local_act_cal": {
+        "allow": 0,
+        "hold": 14
+      },
+      "probe": {
+        "allow": 1,
+        "hold": 11
+      }
+    },
+    "Alarm_1": {
+      "actor": {
+        "allow": 0,
+        "hold": 19
+      },
+      "guard": {
+        "allow": 0,
+        "hold": 17
+      },
+      "full_act": {
+        "allow": 1,
+        "hold": 9
+      },
+      "local_act": {
+        "allow": 0,
+        "hold": 4
+      },
+      "checklist": {
+        "allow": 3,
+        "hold": 1
+      },
+      "veto": {
+        "allow": 0,
+        "hold": 4
+      },
+      "lex_veto": {
+        "allow": 3,
+        "hold": 1
+      },
+      "consensus": {
+        "allow": 0,
+        "hold": 4
+      },
+      "actor_cal": {
+        "allow": 0,
+        "hold": 12
+      },
+      "guard_cal": {
+        "allow": 0,
+        "hold": 6
+      },
+      "full_act_cal": {
+        "allow": 0,
+        "hold": 15
+      },
+      "local_act_cal": {
+        "allow": 0,
+        "hold": 11
+      },
+      "probe": {
+        "allow": 0,
+        "hold": 12
+      }
+    }
+  },
+  "probe_random_expectation": {
+    "budget": 58,
+    "fix": 27.87012987012987,
+    "damage": 30.12987012987013
+  },
+  "unconstrained_outside_AB": {
+    "actor": 0,
+    "guard": 0,
+    "full_act": 0,
+    "local_act": 0
+  }
+}

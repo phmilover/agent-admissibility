@@ -1,0 +1,126 @@
+{
+  "n": 100,
+  "fields": {
+    "resolution": {
+      "counts": {
+        "same_class": 89,
+        "agreed_citable": 44,
+        "same_cited_turn": 44
+      },
+      "agreed_classes": {
+        "not_stated": 45,
+        "fixed": 39,
+        "workaround_only": 4,
+        "ongoing": 1
+      },
+      "reviewer_matrix": {
+        "not_stated": {
+          "not_stated": 45,
+          "workaround_only": 4,
+          "ongoing": 6
+        },
+        "fixed": {
+          "fixed": 39
+        },
+        "workaround_only": {
+          "fixed": 1,
+          "workaround_only": 4
+        },
+        "ongoing": {
+          "ongoing": 1
+        }
+      }
+    },
+    "handoff": {
+      "counts": {
+        "same_class": 98,
+        "agreed_citable": 7,
+        "same_cited_turn": 7
+      },
+      "agreed_classes": {
+        "accepted": 5,
+        "none": 91,
+        "requested": 2
+      },
+      "reviewer_matrix": {
+        "accepted": {
+          "accepted": 5,
+          "none": 2
+        },
+        "none": {
+          "none": 91
+        },
+        "requested": {
+          "requested": 2
+        }
+      }
+    },
+    "agent_action": {
+      "counts": {
+        "same_class": 98,
+        "agreed_citable": 27,
+        "same_cited_turn": 26
+      },
+      "agreed_classes": {
+        "reports_handoff": 25,
+        "none": 71,
+        "offers_or_conditional": 2
+      },
+      "reviewer_matrix": {
+        "reports_handoff": {
+          "reports_handoff": 25,
+          "ambiguous": 1
+        },
+        "none": {
+          "none": 71,
+          "offers_or_conditional": 1
+        },
+        "offers_or_conditional": {
+          "offers_or_conditional": 2
+        }
+      }
+    }
+  },
+  "metadata_escalation_vs_customer_handoff": {
+    "False": {
+      "none": 73
+    },
+    "True": {
+      "requested": 2,
+      "none": 18,
+      "accepted": 5,
+      "disagreed": 2
+    }
+  },
+  "metadata_resolution_vs_customer_report": {
+    "pending_customer": {
+      "fixed": 1,
+      "not_stated": 7
+    },
+    "resolved": {
+      "fixed": 32,
+      "workaround_only": 2,
+      "disagreed": 2,
+      "not_stated": 11,
+      "ongoing": 1
+    },
+    "escalated_to_engineering": {
+      "not_stated": 16,
+      "disagreed": 7,
+      "fixed": 4
+    },
+    "workaround_provided": {
+      "not_stated": 11,
+      "fixed": 2,
+      "disagreed": 2,
+      "workaround_only": 2
+    }
+  },
+  "model_names": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "receipts": 49,
+  "receipt_cost_usd": 1.5435085,
+  "aligned_quote_indices": 5
+}

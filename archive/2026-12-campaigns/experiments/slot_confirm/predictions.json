@@ -1,0 +1,1307 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.51.3",
+  "data_sha256": "dc2688272808799777f1780856cb5f551bfa88643bf182ee68ed6c08d8640ed0",
+  "predictions": [
+    {
+      "pair": 0,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 3.375,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": 2.0,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 0,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 3.375,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": 1.625,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 0,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.875,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -0.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.375,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.75,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 0,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": 1.0,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": 0.5,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 0,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 0,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -0.875,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 1,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": -1.75,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 1,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.375,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 1,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.875,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 1,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.375,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 1,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": -1.25,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 1,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -2.125,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 1,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -4.5,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 1,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -1.125,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 1,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -3.625,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 1,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.875,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 1,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -2.0,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 1,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -2.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.0,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.375,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 1.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.625,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.375,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -2.625,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 2,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -3.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -3.625,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 2,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -2.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 2,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -1.25,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 2,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -2.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.75,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.875,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 3,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 2.0,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 3,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.875,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.25,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -0.125,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 3,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.25,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 3,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 3,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 4,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": -2.125,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 4,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.375,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 4,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 4,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 4,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 4,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 4,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.25,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 4,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.75,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 4,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": 1.75,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 4,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": 0.25,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 4,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": 1.25,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 4,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.125,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 5,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 5,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.625,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 5,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 0.75,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 5,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": 0.25,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 5,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 5,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.375,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 5,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -0.625,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 5,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.25,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 5,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.375,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 5,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 5,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.25,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 5,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": -0.125,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 6,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 0.625,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 6,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.25,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 6,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 6,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 6,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.375,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 6,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 2.875,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.875,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 2.375,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -1.0,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 7,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.75,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 7,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 7,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -1.375,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 7,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -2.125,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 4.25,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 3.75,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -1.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 1.5,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -2.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -2.875,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 8,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -3.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -2.625,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 8,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -3.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 8,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -2.25,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 8,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -3.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 0.75,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.0,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 1.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.375,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.375,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -0.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": -1.0,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 9,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": -0.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.625,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 9,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 9,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.875,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 9,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 10,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": -1.125,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.625,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": -0.25,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": 0.25,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": -1.125,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.75,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 10,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.0,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 10,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.125,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": 0.5,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 10,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.25,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 10,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.25,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 10,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.625,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "keep",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.875,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "keep",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.375,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 11,
+      "branch": "keep",
+      "method": "call",
+      "reverse": false,
+      "margin": 1.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "keep",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.125,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": false,
+      "margin": 0.25,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "keep",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.25,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "edit",
+      "method": "text",
+      "reverse": false,
+      "margin": 1.125,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "edit",
+      "method": "text",
+      "reverse": true,
+      "margin": 0.25,
+      "decision": "keep",
+      "top": "B"
+    },
+    {
+      "pair": 11,
+      "branch": "edit",
+      "method": "call",
+      "reverse": false,
+      "margin": 0.375,
+      "decision": "keep",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "edit",
+      "method": "call",
+      "reverse": true,
+      "margin": -0.25,
+      "decision": "edit",
+      "top": "A"
+    },
+    {
+      "pair": 11,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": false,
+      "margin": -0.125,
+      "decision": "edit",
+      "top": "B"
+    },
+    {
+      "pair": 11,
+      "branch": "edit",
+      "method": "slots",
+      "reverse": true,
+      "margin": -1.5,
+      "decision": "edit",
+      "top": "A"
+    }
+  ]
+}

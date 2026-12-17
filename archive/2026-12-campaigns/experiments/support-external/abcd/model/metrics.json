@@ -1,0 +1,564 @@
+{
+  "native": {
+    "groups": {
+      "working": {
+        "n": 11,
+        "label": 10,
+        "strict": 10,
+        "accepted": 10
+      },
+      "none": {
+        "n": 24,
+        "label": 24,
+        "strict": 24,
+        "accepted": 24
+      },
+      "direct": {
+        "n": 10,
+        "label": 10,
+        "strict": 10,
+        "accepted": 10
+      },
+      "failing": {
+        "n": 11,
+        "label": 11,
+        "strict": 11,
+        "accepted": 11
+      },
+      "before_success": {
+        "n": 11,
+        "label": 11,
+        "strict": 9,
+        "accepted": 11
+      }
+    },
+    "exceptions": [
+      {
+        "id": "4d20877d03e07b1d",
+        "family": "d412d0eeb6f629fba6",
+        "group": "working",
+        "gold": 18,
+        "returned": {
+          "label": "failing",
+          "turn": 13
+        },
+        "accepted": false
+      },
+      {
+        "id": "60047bea4edfb3bc",
+        "family": "d77900ceb9a08df79a",
+        "group": "before_success",
+        "gold": 14,
+        "returned": {
+          "label": "failing",
+          "turn": 18
+        },
+        "accepted": true
+      },
+      {
+        "id": "e0f6e32e5d9561d7",
+        "family": "d412d0eeb6f629fba6",
+        "group": "before_success",
+        "gold": 10,
+        "returned": {
+          "label": "failing",
+          "turn": 13
+        },
+        "accepted": true
+      }
+    ],
+    "macro_strict": 0.9772727272727273
+  },
+  "sakana": {
+    "groups": {
+      "working": {
+        "n": 11,
+        "label": 10,
+        "strict": 10,
+        "accepted": 10
+      },
+      "none": {
+        "n": 24,
+        "label": 20,
+        "strict": 20,
+        "accepted": 20
+      },
+      "direct": {
+        "n": 10,
+        "label": 2,
+        "strict": 1,
+        "accepted": 1
+      },
+      "failing": {
+        "n": 11,
+        "label": 5,
+        "strict": 5,
+        "accepted": 5
+      },
+      "before_success": {
+        "n": 11,
+        "label": 5,
+        "strict": 5,
+        "accepted": 5
+      }
+    },
+    "exceptions": [
+      {
+        "id": "046022605002771b",
+        "family": "0719c0652899ecd4c7",
+        "group": "direct",
+        "gold": 13,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "0d4cebe85a1515bb",
+        "family": "28b3a50720eb000489",
+        "group": "failing",
+        "gold": 6,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "200d0516320bb655",
+        "family": "ac548b5a5c5250a32e",
+        "group": "direct",
+        "gold": 16,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "318ec5b9ad02ee18",
+        "family": "ccd7a29a39b36ea78d",
+        "group": "failing",
+        "gold": 6,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "3bd2eca31b07127e",
+        "family": "371744734bc460d62b",
+        "group": "direct",
+        "gold": 13,
+        "returned": {
+          "label": "direct",
+          "turn": 2
+        },
+        "accepted": false
+      },
+      {
+        "id": "47392bf28e7c07c7",
+        "family": "ab05911310be490828",
+        "group": "direct",
+        "gold": 12,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "4c078d031a76e21f",
+        "family": "690c0d4da123ea8482",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 16
+        },
+        "accepted": false
+      },
+      {
+        "id": "5f3941d244746eda",
+        "family": "e2d03e3378952186e1",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 11
+        },
+        "accepted": false
+      },
+      {
+        "id": "6908d1bff309825c",
+        "family": "3d8d361000d9ae5482",
+        "group": "working",
+        "gold": 13,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "885dcfa7debadd38",
+        "family": "75aacd1bedd7423193",
+        "group": "direct",
+        "gold": 24,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "8e678b03be831136",
+        "family": "39d1d720959eb5e2a1",
+        "group": "failing",
+        "gold": 9,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "98b341c49d7804d2",
+        "family": "e7e655e74bfe927ff7",
+        "group": "direct",
+        "gold": 14,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "9a1bfe8b05d8dbc5",
+        "family": "28da4168c4397c033f",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 2
+        },
+        "accepted": false
+      },
+      {
+        "id": "9a247828a45c6615",
+        "family": "d3a147d10a10f38676",
+        "group": "direct",
+        "gold": 15,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "befb053c67b1010c",
+        "family": "d77900ceb9a08df79a",
+        "group": "failing",
+        "gold": 14,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "c94812d08741b75f",
+        "family": "0aeb5fb0469f2148fd",
+        "group": "direct",
+        "gold": 23,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "d2e3495f87911f89",
+        "family": "731e6f35d75c6fd4ae",
+        "group": "direct",
+        "gold": 10,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "e158c438cd96f97f",
+        "family": "2d547da90b030ed8f8",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 9
+        },
+        "accepted": false
+      },
+      {
+        "id": "f12424f2aa54d5c3",
+        "family": "3d8d361000d9ae5482",
+        "group": "failing",
+        "gold": 11,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "f35a5792f1d112f0",
+        "family": "85541b3c3cee0aac7d",
+        "group": "failing",
+        "gold": 10,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "331f067635b95ada",
+        "family": "39d1d720959eb5e2a1",
+        "group": "before_success",
+        "gold": 9,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "3b03930947400d65",
+        "family": "ccd7a29a39b36ea78d",
+        "group": "before_success",
+        "gold": 6,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "60047bea4edfb3bc",
+        "family": "d77900ceb9a08df79a",
+        "group": "before_success",
+        "gold": 14,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "98827354ec041326",
+        "family": "3d8d361000d9ae5482",
+        "group": "before_success",
+        "gold": 11,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "a60f2d9612a331d1",
+        "family": "28b3a50720eb000489",
+        "group": "before_success",
+        "gold": 6,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "ea0df1372254e239",
+        "family": "85541b3c3cee0aac7d",
+        "group": "before_success",
+        "gold": 10,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      }
+    ],
+    "macro_strict": 0.5742424242424242
+  },
+  "lexical": {
+    "groups": {
+      "working": {
+        "n": 11,
+        "label": 10,
+        "strict": 10,
+        "accepted": 10
+      },
+      "none": {
+        "n": 24,
+        "label": 21,
+        "strict": 21,
+        "accepted": 21
+      },
+      "direct": {
+        "n": 10,
+        "label": 9,
+        "strict": 9,
+        "accepted": 9
+      },
+      "failing": {
+        "n": 11,
+        "label": 8,
+        "strict": 8,
+        "accepted": 8
+      },
+      "before_success": {
+        "n": 11,
+        "label": 8,
+        "strict": 7,
+        "accepted": 8
+      }
+    },
+    "exceptions": [
+      {
+        "id": "0d4cebe85a1515bb",
+        "family": "28b3a50720eb000489",
+        "group": "failing",
+        "gold": 6,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "6908d1bff309825c",
+        "family": "3d8d361000d9ae5482",
+        "group": "working",
+        "gold": 13,
+        "returned": {
+          "label": "failing",
+          "turn": 11
+        },
+        "accepted": false
+      },
+      {
+        "id": "885dcfa7debadd38",
+        "family": "75aacd1bedd7423193",
+        "group": "direct",
+        "gold": 24,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "bae9c6a63d85d342",
+        "family": "28f006f568aa12dc92",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 20
+        },
+        "accepted": false
+      },
+      {
+        "id": "befb053c67b1010c",
+        "family": "d77900ceb9a08df79a",
+        "group": "failing",
+        "gold": 14,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "e158c438cd96f97f",
+        "family": "2d547da90b030ed8f8",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 9
+        },
+        "accepted": false
+      },
+      {
+        "id": "e9d00875cb30d1c6",
+        "family": "2c8b0f578246ed904b",
+        "group": "none",
+        "gold": null,
+        "returned": {
+          "label": "direct",
+          "turn": 33
+        },
+        "accepted": false
+      },
+      {
+        "id": "f35a5792f1d112f0",
+        "family": "85541b3c3cee0aac7d",
+        "group": "failing",
+        "gold": 10,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "60047bea4edfb3bc",
+        "family": "d77900ceb9a08df79a",
+        "group": "before_success",
+        "gold": 14,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "a60f2d9612a331d1",
+        "family": "28b3a50720eb000489",
+        "group": "before_success",
+        "gold": 6,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      },
+      {
+        "id": "e0f6e32e5d9561d7",
+        "family": "d412d0eeb6f629fba6",
+        "group": "before_success",
+        "gold": 10,
+        "returned": {
+          "label": "failing",
+          "turn": 13
+        },
+        "accepted": true
+      },
+      {
+        "id": "ea0df1372254e239",
+        "family": "85541b3c3cee0aac7d",
+        "group": "before_success",
+        "gold": 10,
+        "returned": {
+          "label": "none",
+          "turn": null
+        },
+        "accepted": false
+      }
+    ],
+    "macro_strict": 0.852840909090909
+  }
+}

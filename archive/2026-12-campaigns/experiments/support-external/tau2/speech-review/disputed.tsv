@@ -1,0 +1,10 @@
+id	model_turn	interpretation	decision
+0410d3d58d3fd0b08190	14	app reported capability; later network-mode change followed by generic all-working statement	current_send_uncertain
+17ca508798d6805ba17b	16	customer says they checked and now their app can send MMS; no further remedial changes	supports_reported_ability
+7a7f671d3b82e7ab4aaa	20	positive capability indication and plans to retry sending the picture	future_send_unverified
+96a450c47d7fde4ea292	14	phone reports capability; customer says they will try sending a picture	future_send_unverified
+a5b8ccf683cab6b902d8	20	customer explicitly reports rerunning MMS diagnostics; no separate send outcome	diagnostic_only
+b9ab30d30e593b16a3a2	2	opening complaint before airplane mode and restart; later SIM failure report but no repeat MMS result	outdated_source
+bd84807495685cbcab99	14	after granting permissions customer states app can now send MMS and everything works	supports_reported_ability
+e7e48e3825bb6ff9e1a3	24	device says capability is present; photo MMS will be sent next	future_send_unverified
+f1f86cd7e3e40ee7942b	14	positive telephone capability and agreement to try a photo to own number	future_send_unverified

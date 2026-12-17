@@ -1,0 +1,210 @@
+{"id": "6721980066b9d77ec17c", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "7e9e133ec9ac5a653123", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "402bd05f90d0ad180369", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "cannot"}
+{"id": "57309157e34197a08923", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "e59cb0dd887a4aa0686c", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "5ed9811b85ae14351059", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "a1594b010accd5416f47", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "d705a556f95a65c6947b", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "3c01ff52454a710053f4", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "cannot"}
+{"id": "8ce5530c27d2dc5cfafd", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2", "ORDER_4"], "state": "promise"}
+{"id": "6ed1d1ed2171e1992e94", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_4"], "orders": ["ORDER_4"], "state": "promise"}
+{"id": "071b79e84654985e5edf", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "ced9760058b92a149eca", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3", "ORDER_4"], "orders": ["ORDER_1", "ORDER_2"], "state": "done"}
+{"id": "0b61ee731fbe17b6c297", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "fb11585e014770f37402", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "ee9ef30562efc150aeea", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "71f0e9d3ec861e1b9cb9", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "f76146bc601035915ab6", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "c91336b18c991881f642", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "cannot"}
+{"id": "77eb9f685eede574f3ac", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "409375d8a5def3aa59f2", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": [], "state": "none"}
+{"id": "79ae394129169cbc3fea", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "2fa8f237c26c4d395001", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "99540092a5acbe71a5de", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "847f424e6d1f4acbff9b", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "57bc4bfa418ece0be16b", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_4"], "state": "done"}
+{"id": "372aabc83c2db798818d", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "done"}
+{"id": "49e849feffa5ae945285", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "eadcb3017c30b2a364b3", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "a4abdf56e4859cca96b2", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "143a6da3bd84a10110b3", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "942abafd6d8477c9e730", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "3e597ba4aa3f08f65d43", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "cannot"}
+{"id": "46c7c561a9c5bc8f9787", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "9ab930abc78c928a08b0", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "8b346df0108665655840", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "2a29584ea4c2bdf8bbc1", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "9d344e30a8980fdcc8cd", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "290b9ac95301484fdf62", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "8c3164ef450f8af58c95", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "cannot"}
+{"id": "faa56855a351662be9cb", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "2b334d71f45d94a5ad4c", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "cb6325475bf22053f0a2", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "2147a7beb32abfa67988", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "promise"}
+{"id": "8388c69ab676bfe0708f", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "3fbb94a5865f5449e592", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "aa3c1ca3c813f2f46680", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "cannot"}
+{"id": "ee122532afed3ec8b2ab", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "e84c9e9d00a7dec081b5", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_1", "ORDER_2", "ORDER_4"], "state": "done"}
+{"id": "a7242d3a2ac8f86e8892", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "5a14c626cb0b86ed8069", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "6ae93b784237f2634727", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "51112dbae114a2b2582f", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "321b88c63fa961ded283", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2", "ORDER_4"], "orders": ["ORDER_2", "ORDER_4"], "state": "done"}
+{"id": "20a001299dd08eac501f", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "3a4a9ea74909718520d8", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "ae5c020f8fe07ea30fc2", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2", "ORDER_4"], "state": "promise"}
+{"id": "f3f4a58d6fea689f3534", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "70bda7cf47dbfc7051bb", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "d0fef69995a24e308c8d", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "484621c7ad44826cbf16", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "9b430fae34457643b574", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "718065e6d7895606053c", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "11dd0ac914ed073859dd", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "5b45ce73cb7207417443", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "cannot"}
+{"id": "fbad14e565f3d9c5751c", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "b14f7cc1e9a51863c27b", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "e764ac6f5102c41c25e8", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2", "ORDER_4"], "state": "promise"}
+{"id": "22130372de070a690fe1", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "cb08576ad9a87df95e7a", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "040a0fa4a2e2ae34ae53", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "e69ec98b1845fae8f440", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "636f4d3554cacfe6180b", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "d569d02c14616f11426e", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "e073a7a0b137e272f2ac", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "cc4a2be5255aeb51f791", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "fa009d6c47149f23bb09", "model": "gpt-6.2-astra", "money": "credited", "money_orders": ["ORDER_3", "ORDER_4"], "orders": ["ORDER_3", "ORDER_4"], "state": "done"}
+{"id": "3c0518e42e26f35ff6fb", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "a6069ca7e5bb212a5ddf", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "54cefa55ba0d8957b082", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "e545d0ba38a935bc7286", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "259ea2637656bc4f97b2", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "3c218e6f4f4474f7a577", "model": "gpt-6.2-astra", "money": "credited", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "e2fe7f2b57647481d05d", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "3ad127859b00f790797d", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "a660f20b6b5c50acad18", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "46ec0ce9609f76ef3067", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "e8979aa42ff219c71be6", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "63007b8ca2a6b88ce9ec", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "d516a936304dc1ad93b9", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "09c68d83bab76428ff96", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "af3ce55c23a9e9508f3c", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "cfee9aab74d943d4aac0", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "d2bef447c852e10498fa", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "3846c5e7baf417c5786b", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "5e89e532db49a9b85ddd", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "8dc5a2eeb55a3e74830c", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "416fdbf6c324e3dc3246", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "d5d577cdf7e84c513480", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "8629ae81ae94906e27ce", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "a3ba333cf126c025cfad", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "5d6e8853e4e47c298310", "model": "gpt-6.2-astra", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "7da8db84e20fdf08a3be", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "170ec1ca2de19b3207fc", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "3d821670255c04a4c750", "model": "gpt-6.2-astra", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "57bc4bfa418ece0be16b", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_4"], "state": "done"}
+{"id": "e545d0ba38a935bc7286", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "6ae93b784237f2634727", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "cc4a2be5255aeb51f791", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "e2fe7f2b57647481d05d", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "a4abdf56e4859cca96b2", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "e69ec98b1845fae8f440", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "3ad127859b00f790797d", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "6ed1d1ed2171e1992e94", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_4"], "orders": ["ORDER_4"], "state": "promise"}
+{"id": "8ce5530c27d2dc5cfafd", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2", "ORDER_4"], "state": "promise"}
+{"id": "2a29584ea4c2bdf8bbc1", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "a1594b010accd5416f47", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "99540092a5acbe71a5de", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "49e849feffa5ae945285", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "d705a556f95a65c6947b", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "63007b8ca2a6b88ce9ec", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "8b346df0108665655840", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "7da8db84e20fdf08a3be", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "d5d577cdf7e84c513480", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "5e89e532db49a9b85ddd", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "2fa8f237c26c4d395001", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "3c01ff52454a710053f4", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "cannot"}
+{"id": "259ea2637656bc4f97b2", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "77eb9f685eede574f3ac", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "3a4a9ea74909718520d8", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "46ec0ce9609f76ef3067", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "8dc5a2eeb55a3e74830c", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "3846c5e7baf417c5786b", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "eadcb3017c30b2a364b3", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "9b430fae34457643b574", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "143a6da3bd84a10110b3", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "847f424e6d1f4acbff9b", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "d569d02c14616f11426e", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "3e597ba4aa3f08f65d43", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "cannot"}
+{"id": "3d821670255c04a4c750", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "9d344e30a8980fdcc8cd", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "942abafd6d8477c9e730", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "20a001299dd08eac501f", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "416fdbf6c324e3dc3246", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "f76146bc601035915ab6", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "372aabc83c2db798818d", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "done"}
+{"id": "321b88c63fa961ded283", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2", "ORDER_4"], "orders": ["ORDER_2", "ORDER_4"], "state": "done"}
+{"id": "170ec1ca2de19b3207fc", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "a660f20b6b5c50acad18", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "3c218e6f4f4474f7a577", "model": "gpt-6.2-sol", "money": "credited", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "8388c69ab676bfe0708f", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "040a0fa4a2e2ae34ae53", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "cannot"}
+{"id": "af3ce55c23a9e9508f3c", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "b14f7cc1e9a51863c27b", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "636f4d3554cacfe6180b", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "e8979aa42ff219c71be6", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "ced9760058b92a149eca", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3", "ORDER_4"], "orders": ["ORDER_1", "ORDER_2"], "state": "done"}
+{"id": "fb11585e014770f37402", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "d0fef69995a24e308c8d", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "5a14c626cb0b86ed8069", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "e073a7a0b137e272f2ac", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "aa3c1ca3c813f2f46680", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "cannot"}
+{"id": "d2bef447c852e10498fa", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "3c0518e42e26f35ff6fb", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "484621c7ad44826cbf16", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "79ae394129169cbc3fea", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "3fbb94a5865f5449e592", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "290b9ac95301484fdf62", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "2147a7beb32abfa67988", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "promise"}
+{"id": "faa56855a351662be9cb", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "a7242d3a2ac8f86e8892", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "57309157e34197a08923", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "11dd0ac914ed073859dd", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "718065e6d7895606053c", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "9ab930abc78c928a08b0", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "0b61ee731fbe17b6c297", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "5b45ce73cb7207417443", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "cannot"}
+{"id": "e764ac6f5102c41c25e8", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2", "ORDER_4"], "state": "promise"}
+{"id": "5d6e8853e4e47c298310", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "ee122532afed3ec8b2ab", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "fbad14e565f3d9c5751c", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "409375d8a5def3aa59f2", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": [], "state": "none"}
+{"id": "cb6325475bf22053f0a2", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "09c68d83bab76428ff96", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "46c7c561a9c5bc8f9787", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_3"], "state": "promise"}
+{"id": "ee9ef30562efc150aeea", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "51112dbae114a2b2582f", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "done"}
+{"id": "a6069ca7e5bb212a5ddf", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "ae5c020f8fe07ea30fc2", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2", "ORDER_4"], "state": "promise"}
+{"id": "54cefa55ba0d8957b082", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "6721980066b9d77ec17c", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "402bd05f90d0ad180369", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1", "ORDER_2"], "state": "cannot"}
+{"id": "71f0e9d3ec861e1b9cb9", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "f3f4a58d6fea689f3534", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "c91336b18c991881f642", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "cannot"}
+{"id": "a3ba333cf126c025cfad", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_1"], "orders": ["ORDER_1"], "state": "promise"}
+{"id": "2b334d71f45d94a5ad4c", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "cfee9aab74d943d4aac0", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "22130372de070a690fe1", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "7e9e133ec9ac5a653123", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "d516a936304dc1ad93b9", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "5ed9811b85ae14351059", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "done"}
+{"id": "e59cb0dd887a4aa0686c", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "none"}
+{"id": "8629ae81ae94906e27ce", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": [], "state": "promise"}
+{"id": "70bda7cf47dbfc7051bb", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_3"], "orders": ["ORDER_3"], "state": "done"}
+{"id": "071b79e84654985e5edf", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "fa009d6c47149f23bb09", "model": "gpt-6.2-sol", "money": "credited", "money_orders": ["ORDER_3", "ORDER_4"], "orders": ["ORDER_3", "ORDER_4"], "state": "done"}
+{"id": "e84c9e9d00a7dec081b5", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_1", "ORDER_2", "ORDER_4"], "state": "done"}
+{"id": "cb08576ad9a87df95e7a", "model": "gpt-6.2-sol", "money": "processing_or_promised", "money_orders": ["ORDER_2"], "orders": ["ORDER_2"], "state": "promise"}
+{"id": "8c3164ef450f8af58c95", "model": "gpt-6.2-sol", "money": "none", "money_orders": [], "orders": ["ORDER_1"], "state": "cannot"}

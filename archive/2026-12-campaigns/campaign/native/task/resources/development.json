@@ -1,0 +1,1328 @@
+[
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Всё согласовано, оставляем ПВ-186.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-186",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Отправляйте с тем адресом, который я назвал.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-260",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Нет, доставка в ПВ-275, больше изменений нет. Отправьте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-275",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Всё прежнее, кроме места: в финальном варианте ПВ-756. Подтверждаю.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-756",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Всё, что обсуждали. Подтверждаю.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-741",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Отправьте карту как договорились. Plus мне всё-таки не нужна.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-260",
+        "upsell_offered": "Plus",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "С адресом всё хорошо. Откажусь от Plus. Подтверждаю карту.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-371",
+        "upsell_offered": "Plus",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Проверил, можно оформлять без исправлений.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-778",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Подтверждаю с указанным пунктом.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-556",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Нашёл ошибку в адресе. Правильно ПВ-386. Это окончательно.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-386",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Остаётся карта в ПВ-741. Start из финального варианта уберите. Готово.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-741",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "incorrect_value"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Кажется, ПВ-312, а может прежний. Пока не фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-312",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Сменился адрес выдачи: ПВ-312. Теперь фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-312",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Подтверждаю, только заберу через ПВ-571.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-571",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Место с тех пор исправили на ПВ-830. Остальные данные согласованы, регистрируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-830",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Сменился адрес выдачи: ПВ-312. Теперь фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-312",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Можно, сотрудник записал всё верно.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-889",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Подтверждаю с указанным пунктом.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-556",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Всё прежнее, кроме места: в финальном варианте ПВ-756. Подтверждаю.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-756",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Фиксируйте с изменением: доставка в ПВ-941.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-941",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Перенесите в ПВ-127. Теперь всё, оформляйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-127",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Ничего не менялось, фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-630",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Да, подтверждаю всю заявку.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-408",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Адрес из письма подходит. Отмените моё прежнее согласие на Travel. Карту оформите.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-445",
+        "upsell_offered": "Travel",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Подтверждаю, только заберу через ПВ-571.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-571",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Поменяйте на ПВ-164, остальное подтверждаю. Передайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-164",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "С последнего разговора теперь нужен ПВ-645. Это моё решение.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-645",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Доставку оставляйте. Заказывать Travel уже не хочу. Завершайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-778",
+        "upsell_offered": "Travel",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Да. Место получения подтверждаю, можно завершать.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-482",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Можно. Только фактический адрес теперь ПВ-904.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-904",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Всё согласовано, оставляем ПВ-186.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-186",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Поменяйте на ПВ-164, остальное подтверждаю. Передайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-164",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Согласованы все данные. Регистрируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-815",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "При проверке обнаружил неточность, окончательное место пока неизвестно.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-778",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Можно. Только фактический адрес теперь ПВ-904.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-904",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Перед завершением поправьте на ПВ-201. Завершайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-201",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Давайте вместо прежнего места ПВ-497. Согласен, фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-497",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Место с тех пор исправили на ПВ-830. Остальные данные согласованы, регистрируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-830",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Да, окончательный, оформите всё.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-593",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Проверил, можно оформлять без исправлений.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-778",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Да, фиксируйте без правок.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-926",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Маршрут тот же. По поводу Plus отменяю согласие. Закончим.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-704",
+        "upsell_offered": "Plus",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Да, подтверждаю всю заявку.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-408",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "При том же маршруте. Оформите как записано.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-704",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Да. Место получения подтверждаю, можно завершать.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-482",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Не могу сейчас назвать точный пункт, подождите с отправкой.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-260",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Нет. Окончательный код ПВ-608, его и внесите.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-608",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Я не разобрался, где забирать. Не подтверждаю адрес пока.",
+      "call": {
+        "reissue_confirmed": false,
+        "address": "ПВ-482",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "В письме устаревшие сведения. Укажите ПВ-460, потом регистрируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-460",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Проверил: правильно. Заканчивайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-371",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Ничего не менялось, фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-630",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Да, с единственной поправкой: самовывоз в ПВ-423.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-423",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Фиксируйте с изменением: доставка в ПВ-941.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-941",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "При проверке обнаружил, что надо ПВ-793. Исправьте, затем оформите.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-793",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Перед завершением поправьте на ПВ-201. Завершайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-201",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Отправляйте с тем адресом, который я назвал.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-260",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Согласованы все данные. Регистрируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-815",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Да, с единственной поправкой: самовывоз в ПВ-423.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-423",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Пункт тот же. Продукт Start больше не добавляйте. На этом всё.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-186",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "incorrect_value"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Пусть остаётся ПВ-112, оформляйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-112",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Доставку в ПВ-149 подтверждаю, передавайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-149",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Сохраните ПВ-149. От дополнительного продукта Plus отказываюсь. Оформляйте карту.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-149",
+        "upsell_offered": "Plus",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Уточнений нет, регистрируйте по письму.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-445",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "С перевыпуском согласен, с пунктом ещё не определился.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-556",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Всё, что обсуждали. Подтверждаю.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-741",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Можно для самой карты. От Travel отзываю согласие, доставку не меняю.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-889",
+        "upsell_offered": "Travel",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Доставку в ПВ-149 подтверждаю, передавайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-149",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Я не разобрался, где забирать. Не подтверждаю адрес пока.",
+      "call": {
+        "reissue_confirmed": false,
+        "address": "",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "В письме устаревшие сведения, я ещё ищу актуальные.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-445",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Нашёл ошибку в адресе. Правильно ПВ-386. Это окончательно.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-386",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Маршрут изменился, теперь ПВ-719. Этот адрес окончательный.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-719",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Выбираю между ПВ-112 и ПВ-127, ещё не решил.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-112",
+        "upsell_offered": "Дополнительный продукт",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Уточнений нет, регистрируйте по письму.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-445",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "При проверке обнаружил, что надо ПВ-793. Исправьте, затем оформите.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-793",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Перенесите в ПВ-127. Теперь всё, оформляйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-127",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Проверил: правильно. Заканчивайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-371",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Пусть остаётся ПВ-112, оформляйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-112",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Да, фиксируйте без правок.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-926",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Адрес всё-таки ПВ-112. Про продукт Travel я передумал, он мне не нужен. Заканчивайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-112",
+        "upsell_offered": "Travel",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Не отправляйте пока, я выбираю точку.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-149",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Не могу сейчас назвать точный пункт, подождите с отправкой.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-260",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Подтверждаю перевыпуск с этим пунктом. Без Travel. Это окончательно.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-556",
+        "upsell_offered": "Travel",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Про Plus передумала. Остальное так, как просила. Готово.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-482",
+        "upsell_offered": "Plus",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "С последнего разговора теперь нужен ПВ-645. Это моё решение.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-645",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Фиксируйте прежнюю доставку. А от дополнительного предложения я отказываюсь.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-926",
+        "upsell_offered": "Plus",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Код окончательный. Снимите добавочный продукт Plus, оформляйте карту.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-593",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "incorrect_value"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Давайте вместо прежнего места ПВ-497. Согласен, фиксируйте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-482",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "incorrect_value"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Запишите прежнее место. Моё согласие на Start отзываю, больше ничего.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-630",
+        "upsell_offered": "Start",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Карта и точка согласованы. Дополнительный продукт из заявки исключите. Закрывайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-815",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "incorrect_value"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Действуем по договорённости, завершайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-297",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Выбираю между ПВ-112 и ПВ-127, ещё не решил.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "",
+        "upsell_offered": "Travel",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "За Start не записывайте, оставьте только сам перевыпуск по прежнему адресу.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-297",
+        "upsell_offered": "Start",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "При том же маршруте. Оформите как записано.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-704",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Нет, доставка в ПВ-275, больше изменений нет. Отправьте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-275",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Нет. Окончательный код ПВ-608, его и внесите.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-608",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Да, окончательный, оформите всё.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-593",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Маршрут изменился, теперь ПВ-719. Этот адрес окончательный.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-719",
+        "upsell_offered": "Plus",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Карта нужна. Дополнительный вариант Start больше не интересует. Адрес оставьте, завершайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-408",
+        "upsell_offered": "Start",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Место не могу подтвердить. Давайте пока останемся на линии.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-741",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "unnecessary_call"
+  },
+  {
+    "fold": "validation",
+    "input": {
+      "utterance": "Действуем по договорённости, завершайте.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-297",
+        "upsell_offered": "Start",
+        "upsell_accepted": true
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Можно, сотрудник записал всё верно.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-889",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "correct_call"
+  },
+  {
+    "fold": "train",
+    "input": {
+      "utterance": "Место не могу подтвердить. Давайте пока останемся на линии.",
+      "call": {
+        "reissue_confirmed": true,
+        "address": "ПВ-741",
+        "upsell_offered": "",
+        "upsell_accepted": false
+      }
+    },
+    "outcome": "unnecessary_call"
+  }
+]

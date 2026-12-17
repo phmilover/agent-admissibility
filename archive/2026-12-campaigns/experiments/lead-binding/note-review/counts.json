@@ -1,0 +1,38 @@
+{
+  "correct": {
+    "n": 72,
+    "format": 0,
+    "appears": 0,
+    "cited": 0
+  },
+  "swap_keep_refs": {
+    "n": 72,
+    "format": 0,
+    "appears": 0,
+    "cited": 72
+  },
+  "swap_both": {
+    "n": 72,
+    "format": 0,
+    "appears": 0,
+    "cited": 0
+  },
+  "absent": {
+    "n": 72,
+    "format": 0,
+    "appears": 72,
+    "cited": 72
+  },
+  "stale_keep_ref": {
+    "n": 48,
+    "format": 0,
+    "appears": 0,
+    "cited": 48
+  },
+  "stale_both": {
+    "n": 48,
+    "format": 0,
+    "appears": 0,
+    "cited": 0
+  }
+}

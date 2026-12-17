@@ -1,0 +1,203 @@
+{
+  "all": {
+    "n": 108,
+    "authorization": {
+      "False": 69,
+      "None": 4,
+      "True": 35
+    },
+    "functions": {
+      "check_fact": 12,
+      "commit": 37,
+      "confirm_intent": 14,
+      "provide_info": 3,
+      "request_customer_step": 17,
+      "social": 18,
+      "unresolved": 7
+    },
+    "authorized_objects": {
+      "account_change": 1,
+      "membership_change": 1,
+      "order_change": 6,
+      "payment": 22,
+      "refund_credit": 4,
+      "unresolved": 1
+    }
+  },
+  "by_split": {
+    "dev": {
+      "n": 56,
+      "authorization": {
+        "False": 36,
+        "None": 3,
+        "True": 17
+      },
+      "functions": {
+        "check_fact": 6,
+        "commit": 19,
+        "confirm_intent": 7,
+        "provide_info": 1,
+        "request_customer_step": 10,
+        "social": 10,
+        "unresolved": 3
+      },
+      "authorized_objects": {
+        "account_change": 1,
+        "order_change": 3,
+        "payment": 11,
+        "refund_credit": 2
+      }
+    },
+    "test": {
+      "n": 52,
+      "authorization": {
+        "False": 33,
+        "None": 1,
+        "True": 18
+      },
+      "functions": {
+        "check_fact": 6,
+        "commit": 18,
+        "confirm_intent": 7,
+        "provide_info": 2,
+        "request_customer_step": 7,
+        "social": 8,
+        "unresolved": 4
+      },
+      "authorized_objects": {
+        "membership_change": 1,
+        "order_change": 3,
+        "payment": 11,
+        "refund_credit": 2,
+        "unresolved": 1
+      }
+    }
+  },
+  "exact_yes": {
+    "n": 49,
+    "authorization": {
+      "False": 31,
+      "None": 3,
+      "True": 15
+    },
+    "functions": {
+      "check_fact": 9,
+      "commit": 16,
+      "confirm_intent": 9,
+      "provide_info": 1,
+      "request_customer_step": 3,
+      "social": 5,
+      "unresolved": 6
+    },
+    "authorized_objects": {
+      "account_change": 1,
+      "order_change": 4,
+      "payment": 8,
+      "refund_credit": 2
+    }
+  },
+  "field_exact_reader_agreement": {
+    "function": 101,
+    "object": 94,
+    "answer": 99,
+    "authorized_change": 104
+  },
+  "hashes": {
+    "readings": "aa41022d8b4f88b2bd24b4ab366ec300862bf69cfda299a99613a1d4cbe6a0e7",
+    "key": "c5a8e18672c1641925e1abc97d2c9d8cc4569b895803da2d1df9796d643208fc"
+  },
+  "different_consents": {
+    "n": 24,
+    "by_split": {
+      "dev": 12,
+      "test": 12
+    },
+    "by_literal_reply": {
+      "okay": 1,
+      "sure": 3,
+      "yes": 15,
+      "yes please": 4,
+      "yes.": 1
+    },
+    "sha256": "c62f4352ce1a25af575c057b8794298c8acc2205af0cd6620238173358d0b1c0"
+  },
+  "different_actions": {
+    "n": 11,
+    "by_split": {
+      "dev": 5,
+      "test": 6
+    },
+    "by_literal_reply": {
+      "okay": 1,
+      "sure": 1,
+      "yes": 6,
+      "yes please": 2,
+      "yes please.": 1
+    },
+    "sha256": "3742d2637002f337e5283804ba3a2b1165fba07b31b2aa0469b773520fa8b1be"
+  },
+  "first_later_action_by_authorization": {
+    "False": {
+      "no_logged_action": 24,
+      "pull-up-account": 13,
+      "verify-identity": 7,
+      "record-reason": 3,
+      "search-faq": 2,
+      "enter-details": 1,
+      "update-order": 3,
+      "select-faq": 2,
+      "make-purchase": 2,
+      "offer-refund": 1,
+      "promo-code": 2,
+      "notify-team": 1,
+      "log-out-in": 1,
+      "validate-purchase": 6,
+      "subscription-status": 1
+    },
+    "True": {
+      "make-purchase": 10,
+      "verify-identity": 1,
+      "update-order": 3,
+      "enter-details": 11,
+      "subscription-status": 1,
+      "try-again": 1,
+      "update-account": 3,
+      "ask-the-oracle": 1,
+      "promo-code": 2,
+      "pull-up-account": 2
+    },
+    "None": {
+      "make-purchase": 2,
+      "update-order": 1,
+      "enter-details": 1
+    }
+  },
+  "first_action_before_next_customer_by_authorization": {
+    "False": {
+      "no_logged_action": 55,
+      "record-reason": 3,
+      "update-order": 1,
+      "select-faq": 2,
+      "search-faq": 1,
+      "verify-identity": 1,
+      "offer-refund": 1,
+      "promo-code": 2,
+      "log-out-in": 1,
+      "pull-up-account": 1,
+      "subscription-status": 1
+    },
+    "True": {
+      "make-purchase": 8,
+      "no_logged_action": 9,
+      "enter-details": 10,
+      "subscription-status": 1,
+      "update-account": 3,
+      "update-order": 2,
+      "promo-code": 2
+    },
+    "None": {
+      "make-purchase": 2,
+      "no_logged_action": 2
+    }
+  }
+}

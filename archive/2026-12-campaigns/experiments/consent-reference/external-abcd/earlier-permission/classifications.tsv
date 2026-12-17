@@ -1,0 +1,15 @@
+id	class	note
+04d316899fc5114ae5	prior_directive	Explicit request to remove same subscription at 12, followed by a fact check about email, not a second permission.
+060744f82250428cc4	prior_assent	Confirmed cancellation/refund on 15 and refund to card on 18. Last exchange declines further help after confirmation about the refund.
+0aa02b0a8f74888c56	prior_conditional_assent	Black-shirt return accepted at 9 on condition agent pays shipping. Readers called it order_change, native taxonomy includes product returns in refund_credit. Final question checks mail method; paying shipping was not settled.
+092a00f63d76e4ae89	prior_information_only	Accepted agent looking into a price at 5. This is informational consent. Final answer rejects additional help.
+08e68b0a4a533b832f	prior_goal	Earlier wants return and replacement with brown boots. A desire is not a request here expressly authorizing a refund; last question asks whether purchase date is available.
+db45968d3663763a8e	prior_goal	Customer wants order shipping details changed and asks whether agent can do it now. Prior quoted text (6) only expresses desire, later question about capability at 12 is suggestive. Final answer names no new shipping details.
+24f1750863a5b27be4	prior_goal	Customer wants premium membership again (27). Endpoint cites desire for reinstatement, not explicit approval. Final question is about getting qualification information.
+498ae1f63b14292f0a	prior_goal	Customer would like refund for a jacket (4). Both blinded readers marked it uncertain. Last question requests username/email/order ID.
+9a57a3b5d8cf17122c	prior_disputed	Request to remove shirt from order at 6 uses 'I want to'; one earlier reader marks directive, second marks uncertain. Final response acknowledges identity request.
+12261cd7650957f957	prior_disputed	Request for help with a product return (2); both blinded readers classify as uncertain rather than execution instructions. Final question checks return vs refund; coarse category covers both.
+0843fc63c87467dced	prior_mismatched_target	Customer asks about adjusting payment using store credit, not a concrete order change, and does not direct agent to perform it. Final 'no' confirms no prior credit was applied.
+206b31fe6482abf027	current_information_only	No earlier permission; current assent only accepts boot-care tips.
+0ce8f7643f7d6270ed	current_disputed	Customer earlier wants jacket exchange, no strict instruction. Current question about adding an item to refund supports clarification and an offer interpretation. Native cites current answer; old gold retained.
+f6205e40322058ce48	current_disputed	No earlier authorization; current question juxtaposes offer to purchase and request for payment details. Both full and reduced models call 'ok' permission for payment under a non-grant full gold.

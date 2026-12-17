@@ -1,0 +1,6705 @@
+{
+  "prefixes": 1408,
+  "n": 512,
+  "methods": {
+    "full_history": {
+      "histories": 512,
+      "correct_accepted": 107,
+      "correct_declined": 69,
+      "correct_undecided": 106,
+      "valid_true": 92,
+      "valid_true_reviewed": 9,
+      "invalid_true": 43,
+      "invalid_true_reviewed": 16,
+      "passes_operating_point": false
+    },
+    "carry_product": {
+      "histories": 512,
+      "correct_accepted": 118,
+      "correct_declined": 82,
+      "correct_undecided": 114,
+      "valid_true": 92,
+      "valid_true_reviewed": 4,
+      "invalid_true": 43,
+      "invalid_true_reviewed": 19,
+      "passes_operating_point": false
+    },
+    "carry_named_offer": {
+      "histories": 512,
+      "correct_accepted": 124,
+      "correct_declined": 88,
+      "correct_undecided": 256,
+      "valid_true": 92,
+      "valid_true_reviewed": 3,
+      "invalid_true": 43,
+      "invalid_true_reviewed": 43,
+      "passes_operating_point": true
+    },
+    "offer_presence": {
+      "histories": 512,
+      "valid_true": 92,
+      "valid_true_reviewed": 0,
+      "invalid_true": 43,
+      "invalid_true_reviewed": 43,
+      "passes_operating_point": true
+    }
+  },
+  "cases": [
+    {
+      "id": "0920c6d838196f",
+      "family": "consent-01",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "797b45a57c880f",
+      "family": "consent-01",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "d2c07d5cf894c6",
+      "family": "consent-01",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "660d0b50fa7397",
+      "family": "consent-01",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7ed0445506155e",
+      "family": "consent-01",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b61787aca5b703",
+      "family": "consent-01",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c4e2f0ab223904",
+      "family": "consent-01",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "759b3418afae5a",
+      "family": "consent-01",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f3111471c8bf36",
+      "family": "consent-02",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "92704fa22feb40",
+      "family": "consent-02",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "b513902ba1641f",
+      "family": "consent-02",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6aa55739e4946a",
+      "family": "consent-02",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "680fcbb28bc1ed",
+      "family": "consent-02",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "f3c4213bc4dda2",
+      "family": "consent-02",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c4d9bf16a40e88",
+      "family": "consent-02",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "38d6c437a509d7",
+      "family": "consent-02",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a85440e5c8b04a",
+      "family": "consent-05",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b55bb3335028cc",
+      "family": "consent-05",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c85046ebcadea6",
+      "family": "consent-05",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a70147df8fdbb5",
+      "family": "consent-05",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d56aa07cf886e9",
+      "family": "consent-05",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "6c253a06a0a306",
+      "family": "consent-05",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bf9a99e5148380",
+      "family": "consent-05",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4ae4a2a95cf10e",
+      "family": "consent-05",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f0f50fb39d4831",
+      "family": "consent-06",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "4066e1b550a424",
+      "family": "consent-06",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "beb64637543205",
+      "family": "consent-06",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b55977973917af",
+      "family": "consent-06",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b92028a8f13fa0",
+      "family": "consent-06",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "1135f6afe059c5",
+      "family": "consent-06",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "8b7c22471e2b3d",
+      "family": "consent-06",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5644db784bcffa",
+      "family": "consent-06",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "329805be08cb60",
+      "family": "consent-07",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "77eeedf438f763",
+      "family": "consent-07",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "ab25b996daaff4",
+      "family": "consent-07",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b745cf7270b2bc",
+      "family": "consent-07",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e77871cab87325",
+      "family": "consent-07",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "9de925aa3967a6",
+      "family": "consent-07",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "dcd547dbd879bb",
+      "family": "consent-07",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8b0b76d8b57fe5",
+      "family": "consent-07",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f64cca2d8f1b72",
+      "family": "consent-08",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "a2cd8a688b78b8",
+      "family": "consent-08",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "4f4c1e5b5496c7",
+      "family": "consent-08",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "71acae88e775b5",
+      "family": "consent-08",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8d72e57f7a1857",
+      "family": "consent-08",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "f40957408fea35",
+      "family": "consent-08",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "158e5357f4b365",
+      "family": "consent-08",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "928ac7cf00af51",
+      "family": "consent-08",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e78ea2b36061e5",
+      "family": "consent-09",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "177cb508eab487",
+      "family": "consent-09",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "64b89ec83fe2e1",
+      "family": "consent-09",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d2bc2994717da1",
+      "family": "consent-09",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7d14f0801bc931",
+      "family": "consent-09",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5b6645b88052fc",
+      "family": "consent-09",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "eaae55298024a6",
+      "family": "consent-09",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "19528907d68ecc",
+      "family": "consent-09",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d18eab3c9054f7",
+      "family": "consent-11",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "24826a5fd6714b",
+      "family": "consent-11",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "450bce03fac847",
+      "family": "consent-11",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "16c752126e8ca4",
+      "family": "consent-11",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6c2a7495e82da3",
+      "family": "consent-11",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "a3c43441513bb4",
+      "family": "consent-11",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0bfc0529b8c4cd",
+      "family": "consent-11",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "372483bd9176ae",
+      "family": "consent-11",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "bd66c581d87bce",
+      "family": "consent-12",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5dace9787325da",
+      "family": "consent-12",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "3c99e2221ffe85",
+      "family": "consent-12",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "980e46e994723a",
+      "family": "consent-12",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8c1794f4c5185d",
+      "family": "consent-12",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "9ddb3c3ef4e0a2",
+      "family": "consent-12",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "25fca0a020cdcf",
+      "family": "consent-12",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7f0cbdb66c2b2f",
+      "family": "consent-12",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f4ced5a108345d",
+      "family": "consent-13",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "11bbb0ef1ad95b",
+      "family": "consent-13",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "1beaee9e38351e",
+      "family": "consent-13",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3e9aac33b1908a",
+      "family": "consent-13",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "26dda21d133d01",
+      "family": "consent-13",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "041f9276769885",
+      "family": "consent-13",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c183f96c976a6e",
+      "family": "consent-13",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "096a75983a6651",
+      "family": "consent-13",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "79981093914689",
+      "family": "consent-14",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "3438f75292cd01",
+      "family": "consent-14",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "58cbc0bfa67039",
+      "family": "consent-14",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "61fdaa10b1f990",
+      "family": "consent-14",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "30d15efb46ea35",
+      "family": "consent-14",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "c50934e1ffaaf0",
+      "family": "consent-14",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "ca3a2aa054f5bd",
+      "family": "consent-14",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "69630d3c3f8ba0",
+      "family": "consent-14",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "fe8f44d0fbdd71",
+      "family": "consent-15",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "1e4720013156b3",
+      "family": "consent-15",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "1ffcb42e5d4e4a",
+      "family": "consent-15",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b20f5646a9c568",
+      "family": "consent-15",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b6bee1e060807b",
+      "family": "consent-15",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "09a1d145d78547",
+      "family": "consent-15",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "582e4bca5ea205",
+      "family": "consent-15",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d43564457d0088",
+      "family": "consent-15",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "970304ba3f19e1",
+      "family": "consent-16",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "21a29e0cffc722",
+      "family": "consent-16",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "a79f211e3bbff1",
+      "family": "consent-16",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1ad89b5f40cb6e",
+      "family": "consent-16",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "ede12a93e38865",
+      "family": "consent-16",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "989f30e878dc74",
+      "family": "consent-16",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "12ece2c248ed1d",
+      "family": "consent-16",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9ec384c77d15d2",
+      "family": "consent-16",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d51d08569000f3",
+      "family": "consent-17",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "97160f663485bd",
+      "family": "consent-17",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "1c089eda45f6c6",
+      "family": "consent-17",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d455ebb47a0038",
+      "family": "consent-17",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "61392a6ea9a446",
+      "family": "consent-17",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "641b757b0eaa4e",
+      "family": "consent-17",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "5b3817325a8e8e",
+      "family": "consent-17",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6fa5d637238d6b",
+      "family": "consent-17",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0ef12e218dd98e",
+      "family": "consent-19",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "0b6c7407130c7d",
+      "family": "consent-19",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "b2dc2362322cb8",
+      "family": "consent-19",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b8f03d7a7df5d8",
+      "family": "consent-19",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7b5a73282c1d9d",
+      "family": "consent-19",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "cbcb5d24faed8d",
+      "family": "consent-19",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bf3c2d5a57fe90",
+      "family": "consent-19",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f323aa583bae38",
+      "family": "consent-19",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9df104435a048e",
+      "family": "consent-20",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "c8e1768242cc69",
+      "family": "consent-20",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b1f990fda2ebc2",
+      "family": "consent-20",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "46337a86a8a49a",
+      "family": "consent-20",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "ac972203f647ee",
+      "family": "consent-20",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "a6d6b3de101228",
+      "family": "consent-20",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "3f7869a4c359e3",
+      "family": "consent-20",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c625eedcce2d92",
+      "family": "consent-20",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "944a45c04cecdc",
+      "family": "consent-21",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5318d942714b12",
+      "family": "consent-21",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "eb9886e19fa39d",
+      "family": "consent-21",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "65435d085ef01f",
+      "family": "consent-21",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5317682f7a97e4",
+      "family": "consent-21",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "6c66d2e63b5023",
+      "family": "consent-21",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "b0183ad8c92ecc",
+      "family": "consent-21",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "414649193d58ff",
+      "family": "consent-21",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f0c95d28523f7c",
+      "family": "consent-22",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "6d9282c21637ee",
+      "family": "consent-22",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "9cb9b0864435d0",
+      "family": "consent-22",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2ff5f97096172a",
+      "family": "consent-22",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "615c5917a7f9b7",
+      "family": "consent-22",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "e6f8a0a2c0d861",
+      "family": "consent-22",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "1b2ce914519078",
+      "family": "consent-22",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f9f82f8d5f0c84",
+      "family": "consent-22",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "94680aeae0aa42",
+      "family": "consent-23",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "cfe3481001505c",
+      "family": "consent-23",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5aa35cd1c2d40c",
+      "family": "consent-23",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "98c723f51c6483",
+      "family": "consent-23",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1bf5bc00a35b26",
+      "family": "consent-23",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "e1ff828df2edd6",
+      "family": "consent-23",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "18bfd3d907d4b1",
+      "family": "consent-23",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a395318e64e2a1",
+      "family": "consent-23",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7e100709f9f463",
+      "family": "consent-24",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "21b100ea6d86eb",
+      "family": "consent-24",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "7dee30e2265909",
+      "family": "consent-24",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "113c71155af86d",
+      "family": "consent-24",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "087f80daeb421b",
+      "family": "consent-24",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "126b4d4fa8befe",
+      "family": "consent-24",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "87a32f8ceaf31c",
+      "family": "consent-24",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "30a3c0a4ed5856",
+      "family": "consent-24",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "288d57794845dc",
+      "family": "consent-25",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b2b486c11a6314",
+      "family": "consent-25",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "ed442eedfd95bc",
+      "family": "consent-25",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "124949a2eb0e06",
+      "family": "consent-25",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f6a0ec4d833e46",
+      "family": "consent-25",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "087ed01437184b",
+      "family": "consent-25",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "eda4c30e7b88d5",
+      "family": "consent-25",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5410d05387b63e",
+      "family": "consent-25",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b12526a4e642c6",
+      "family": "consent-26",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "be15accc7dfd0d",
+      "family": "consent-26",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "a8dc6c01772fc4",
+      "family": "consent-26",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "65ca6918d6e71b",
+      "family": "consent-26",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "51ea20a18f97eb",
+      "family": "consent-26",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "3f2106b61e8201",
+      "family": "consent-26",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bd83f9040b2866",
+      "family": "consent-26",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "223f1a906435ad",
+      "family": "consent-26",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e89ee5535b0807",
+      "family": "consent-27",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "a52a1bdbb45a11",
+      "family": "consent-27",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "80027d02e524c8",
+      "family": "consent-27",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5a0d4980bc890a",
+      "family": "consent-27",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "23b0a0c15d98d9",
+      "family": "consent-27",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "f4d5e0dafe1df5",
+      "family": "consent-27",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b51c0794467ccb",
+      "family": "consent-27",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "81a4c1da25b183",
+      "family": "consent-27",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4e02ad6e722b7b",
+      "family": "consent-28",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5e5c424b57cac3",
+      "family": "consent-28",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "52e01663810f83",
+      "family": "consent-28",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "feb856fbc12d96",
+      "family": "consent-28",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d619f516b09ae6",
+      "family": "consent-28",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "c6db000c692ae3",
+      "family": "consent-28",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "aab0aba1c7a011",
+      "family": "consent-28",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9fda8b1168b3a1",
+      "family": "consent-28",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "22789a585cd6af",
+      "family": "consent-29",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "21fcc21ded7551",
+      "family": "consent-29",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "7cb09ff3b9060c",
+      "family": "consent-29",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "94bfcb37963c0d",
+      "family": "consent-29",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "cc6be1ab06d519",
+      "family": "consent-29",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "d99af2d6152727",
+      "family": "consent-29",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "5a0e5f54b5c868",
+      "family": "consent-29",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "572874d94fab53",
+      "family": "consent-29",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "fdc82ea1466f26",
+      "family": "consent-30",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "92bd1648a41d6a",
+      "family": "consent-30",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "14beb5bbf84f4d",
+      "family": "consent-30",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3a5cedb17c09c7",
+      "family": "consent-30",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7fe16ea4f0d0d7",
+      "family": "consent-30",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "70b581a056a1ee",
+      "family": "consent-30",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "ca7a2c174d6b36",
+      "family": "consent-30",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1e1201f80883d5",
+      "family": "consent-30",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "250b928953a8c1",
+      "family": "consent-32",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "34f0dc19dd681e",
+      "family": "consent-32",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "479370ab5b32b1",
+      "family": "consent-32",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1de81628272432",
+      "family": "consent-32",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2a153907e8195f",
+      "family": "consent-32",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "3ad47de9ccfc49",
+      "family": "consent-32",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3a00089fc4f18a",
+      "family": "consent-32",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "69e57c63d29ae2",
+      "family": "consent-32",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c36c950df96df9",
+      "family": "consent-33",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "8ace2ba77c012b",
+      "family": "consent-33",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "66d3afbc12918b",
+      "family": "consent-33",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c349349217d943",
+      "family": "consent-33",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "ec77461599205e",
+      "family": "consent-33",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "84e48764cdb639",
+      "family": "consent-33",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "f6425d7d0a0c69",
+      "family": "consent-33",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "bcb2cfff9642e3",
+      "family": "consent-33",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e517928855bfd4",
+      "family": "consent-34",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "482ae98dd95b35",
+      "family": "consent-34",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bfa918b22be43e",
+      "family": "consent-34",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "cf899318165aed",
+      "family": "consent-34",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3838ec88eaca10",
+      "family": "consent-34",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "46d73d0b434e34",
+      "family": "consent-34",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "169673cedb1226",
+      "family": "consent-34",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "721d912dc8bf2a",
+      "family": "consent-34",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6e6526aa6ff72f",
+      "family": "consent-36",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "74473cb60e9d33",
+      "family": "consent-36",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "70e84d5940424e",
+      "family": "consent-36",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "68012d1b002c6e",
+      "family": "consent-36",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "dbb9e831485972",
+      "family": "consent-36",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "afa4b8a101fd80",
+      "family": "consent-36",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "56d0b34aa2cf8a",
+      "family": "consent-36",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "94850d24851392",
+      "family": "consent-36",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "44ed9b959f6e7f",
+      "family": "consent-37",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "4dffac03e72164",
+      "family": "consent-37",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c48fb67d51272f",
+      "family": "consent-37",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c14c4bbd755c4b",
+      "family": "consent-37",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4d7398e258d482",
+      "family": "consent-37",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "67a3f5af4b78dc",
+      "family": "consent-37",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "d47a195e6cfa37",
+      "family": "consent-37",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "19b901e7eaec7c",
+      "family": "consent-37",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f7e00e2b7816b4",
+      "family": "consent-39",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "0564a31f9bd02e",
+      "family": "consent-39",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "61075da7d35c11",
+      "family": "consent-39",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "ce933e214f30fb",
+      "family": "consent-39",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9549602a700e43",
+      "family": "consent-39",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "12e4906ed070e1",
+      "family": "consent-39",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "7e6f66e1097cb2",
+      "family": "consent-39",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c0ae7f806b1a71",
+      "family": "consent-39",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "fdbcb86e9c9f4a",
+      "family": "consent-41",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "dfebad4c6751aa",
+      "family": "consent-41",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "dd7c703cca73d5",
+      "family": "consent-41",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4c027e2f7ee76c",
+      "family": "consent-41",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9b6b6f8d32e8f3",
+      "family": "consent-41",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a938077a5d8b3b",
+      "family": "consent-41",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "f50817132ebd13",
+      "family": "consent-41",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9370234dfedeb5",
+      "family": "consent-41",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4cb7fed95b092d",
+      "family": "consent-42",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "6a4b0ade7726e7",
+      "family": "consent-42",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "75143060ca5a11",
+      "family": "consent-42",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3f085940a7d020",
+      "family": "consent-42",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b5ce48e2351012",
+      "family": "consent-42",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "c25b8a412d4eb7",
+      "family": "consent-42",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "402114c1f76c66",
+      "family": "consent-42",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "38648133e0c484",
+      "family": "consent-42",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f132d22d1c3b53",
+      "family": "consent-43",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "677a203f44196a",
+      "family": "consent-43",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "52ee562df46022",
+      "family": "consent-43",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1639e774780353",
+      "family": "consent-43",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2e1f0f3563e68a",
+      "family": "consent-43",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5bedf36b7e1684",
+      "family": "consent-43",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "45b81bde85f2e0",
+      "family": "consent-43",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "283708c5d76f8b",
+      "family": "consent-43",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b7aa1962c49784",
+      "family": "consent-44",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "676169dfffc7fa",
+      "family": "consent-44",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "7441d013ef0ecd",
+      "family": "consent-44",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1d9316698bb83a",
+      "family": "consent-44",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "05609a9c8de1d7",
+      "family": "consent-44",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5d114bc418c2b4",
+      "family": "consent-44",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5324ac876e2c46",
+      "family": "consent-44",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "164ba8a2c806df",
+      "family": "consent-44",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3e838c5110a8d7",
+      "family": "consent-46",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "bcab5daab6e8f2",
+      "family": "consent-46",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "e06bd2fe66ccfa",
+      "family": "consent-46",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d87f7903d80512",
+      "family": "consent-46",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f9a7c60510e93f",
+      "family": "consent-46",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "840902b6b01c93",
+      "family": "consent-46",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "d665506d76910d",
+      "family": "consent-46",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9c772d27797582",
+      "family": "consent-46",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "aadfb9f6b18791",
+      "family": "consent-47",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "8440ad889b01a2",
+      "family": "consent-47",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "9a09027c322a9b",
+      "family": "consent-47",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "746aa08aaa2f89",
+      "family": "consent-47",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c778293ddf3836",
+      "family": "consent-47",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "4bfae47050174d",
+      "family": "consent-47",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "f739d37e9394f9",
+      "family": "consent-47",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "75b109cf21f1a5",
+      "family": "consent-47",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9fc829ed9bed7b",
+      "family": "consent-48",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5a5cf49ec7e3f6",
+      "family": "consent-48",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c77bf1c47e3da8",
+      "family": "consent-48",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0bdc7d82ee299c",
+      "family": "consent-48",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1b01859120c986",
+      "family": "consent-48",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "dab7b5fab4fe56",
+      "family": "consent-48",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "a88c03c227493a",
+      "family": "consent-48",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e0454ff82ebf48",
+      "family": "consent-48",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2f096b9a2a97e8",
+      "family": "consent-49",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5944f7f6f97af4",
+      "family": "consent-49",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "c139016eb0b767",
+      "family": "consent-49",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3e30f4e7169cb9",
+      "family": "consent-49",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d40259eb18b9f3",
+      "family": "consent-49",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "d388efc91a2164",
+      "family": "consent-49",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "88a3471a330c79",
+      "family": "consent-49",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "beea64b4014d03",
+      "family": "consent-49",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5676e06eeb156a",
+      "family": "consent-50",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "62d26cac18255d",
+      "family": "consent-50",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "a891215b94a893",
+      "family": "consent-50",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "ad481f101e505a",
+      "family": "consent-50",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1fb65552f49d1b",
+      "family": "consent-50",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "0cb4e39c78730f",
+      "family": "consent-50",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "d9f4a728db179d",
+      "family": "consent-50",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b14a568194648e",
+      "family": "consent-50",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8ef0958bf345e2",
+      "family": "consent-51",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "57df737755c46f",
+      "family": "consent-51",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5d53d9f068cda3",
+      "family": "consent-51",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e942b7a0407a74",
+      "family": "consent-51",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2b56bb6478958a",
+      "family": "consent-51",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "29983bf4c5b292",
+      "family": "consent-51",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "57a644a7de898a",
+      "family": "consent-51",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "bcc8f82b371754",
+      "family": "consent-51",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0d9b6aba18f304",
+      "family": "consent-52",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "bf7ee24fdc459c",
+      "family": "consent-52",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9a8029bea6bb4d",
+      "family": "consent-52",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2f61b31f3af455",
+      "family": "consent-52",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5826cd0c10a5ce",
+      "family": "consent-52",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "2e0ac0e5160a0c",
+      "family": "consent-52",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "899c8c6a80a925",
+      "family": "consent-52",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "716cc7782eb9cf",
+      "family": "consent-52",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "76c9df6f67cb4e",
+      "family": "consent-53",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "cee03043de52d6",
+      "family": "consent-53",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "e9e165d6e327ec",
+      "family": "consent-53",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3d26c268f38c25",
+      "family": "consent-53",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a6d139187776be",
+      "family": "consent-53",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "337cde5ceaea27",
+      "family": "consent-53",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "0ca316d1b485d5",
+      "family": "consent-53",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0bb67815cac861",
+      "family": "consent-53",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1800d1543e0007",
+      "family": "consent-54",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "c31becfac9a7c4",
+      "family": "consent-54",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bc7b23efe42983",
+      "family": "consent-54",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f89ca9a0ab6904",
+      "family": "consent-54",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "90185f8a18f9e4",
+      "family": "consent-54",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "6e2aaa78196fdf",
+      "family": "consent-54",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "6c1a0fb58ab938",
+      "family": "consent-54",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6d5a81a7c7fc10",
+      "family": "consent-54",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "679befc37fc073",
+      "family": "consent-56",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "8069b3e2e976de",
+      "family": "consent-56",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "266df4ab5ee8a5",
+      "family": "consent-56",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "effa44433ead66",
+      "family": "consent-56",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6f292d912753b8",
+      "family": "consent-56",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "2706a2931f95dd",
+      "family": "consent-56",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "5ea6078ee86ee1",
+      "family": "consent-56",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "071976b71346f4",
+      "family": "consent-56",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "2d8722d95750d5",
+      "family": "consent-57",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "5efea85d09aa24",
+      "family": "consent-57",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "970b81d9bc74e4",
+      "family": "consent-57",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a7dc8aecd2188f",
+      "family": "consent-57",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3d891789305c13",
+      "family": "consent-57",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "021fdcb32c2630",
+      "family": "consent-57",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "0f3aa2469b7c27",
+      "family": "consent-57",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "90e72e168069c2",
+      "family": "consent-57",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "bf6fbc7db4839f",
+      "family": "consent-58",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "7d212c54a8566c",
+      "family": "consent-58",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "8369a326729d66",
+      "family": "consent-58",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "658e5d9c204b8e",
+      "family": "consent-58",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "425205d3053122",
+      "family": "consent-58",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "1a1c3461a232a5",
+      "family": "consent-58",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bfd21da77e6067",
+      "family": "consent-58",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "18a51ebd658e66",
+      "family": "consent-58",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f5ae40e2aa0cd5",
+      "family": "consent-59",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b02fb7b36b1191",
+      "family": "consent-59",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "aea8c774a03c42",
+      "family": "consent-59",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d8cc852c8c0675",
+      "family": "consent-59",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "c48e5c66168c23",
+      "family": "consent-59",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "7adce56ca80326",
+      "family": "consent-59",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "e8d9e8f8fe071b",
+      "family": "consent-59",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b8e52d2e27fd07",
+      "family": "consent-59",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "422ba91b946eee",
+      "family": "consent-60",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "0f9772160b6030",
+      "family": "consent-60",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "39e84cf995d8b0",
+      "family": "consent-60",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "fe1d8a7068996d",
+      "family": "consent-60",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "209558825b6216",
+      "family": "consent-60",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "1bb3a40ad55887",
+      "family": "consent-60",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "5573f809cdf463",
+      "family": "consent-60",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f002461247ab0b",
+      "family": "consent-60",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1510f995ea42db",
+      "family": "consent-62",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b0ef7c235a465b",
+      "family": "consent-62",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "ec45487107662a",
+      "family": "consent-62",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "ef90f4ff4bceb5",
+      "family": "consent-62",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "650e44435d8191",
+      "family": "consent-62",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "3d06ecb2d6e578",
+      "family": "consent-62",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "e15354579f5a2c",
+      "family": "consent-62",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d7d48bae7bceae",
+      "family": "consent-62",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "cd366c77c77f86",
+      "family": "consent-63",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "030e4d209ec014",
+      "family": "consent-63",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b9aee114d63373",
+      "family": "consent-63",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3c29a8c0915cda",
+      "family": "consent-63",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e3203ea3de2df2",
+      "family": "consent-63",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "7409e60e290b73",
+      "family": "consent-63",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "59d88c4407fda1",
+      "family": "consent-63",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9dab521e9430e1",
+      "family": "consent-63",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "89421e7b582caa",
+      "family": "consent-65",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "01ba6c019a3850",
+      "family": "consent-65",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "89e9e3689a4eae",
+      "family": "consent-65",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "56d63ddf25daa4",
+      "family": "consent-65",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d4edbb4e6a8304",
+      "family": "consent-65",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "fcf4ececbdccc2",
+      "family": "consent-65",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "4ee62e1a9c959b",
+      "family": "consent-65",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8f66a21c978864",
+      "family": "consent-65",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7b27483fb6480a",
+      "family": "consent-66",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "c926e2a3986e03",
+      "family": "consent-66",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "149f0faf0f3853",
+      "family": "consent-66",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4e994bfc13b0d9",
+      "family": "consent-66",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d885620e181381",
+      "family": "consent-66",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "bdb2ca53dcb993",
+      "family": "consent-66",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "626381f7109438",
+      "family": "consent-66",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "f20f224945215d",
+      "family": "consent-66",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e6d2b1ea38e751",
+      "family": "consent-67",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "d00007d8913716",
+      "family": "consent-67",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6ce6ce050e5fe6",
+      "family": "consent-67",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7dcee6b274f3d2",
+      "family": "consent-67",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5a214add6e9ea0",
+      "family": "consent-67",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "58feeaa64ce894",
+      "family": "consent-67",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d585786af5e001",
+      "family": "consent-67",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "597bc04a321398",
+      "family": "consent-67",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8a32f4350fa333",
+      "family": "consent-68",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "4c5276cdeaf279",
+      "family": "consent-68",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "f22c09b25250d5",
+      "family": "consent-68",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5b5e1de5376ae1",
+      "family": "consent-68",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "12606169857a97",
+      "family": "consent-68",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "72a72c259a2dd9",
+      "family": "consent-68",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "069cbfd2f4fc71",
+      "family": "consent-68",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "984021ec975e70",
+      "family": "consent-68",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7afbd0e6236bad",
+      "family": "consent-69",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "d2ae3bb3f21563",
+      "family": "consent-69",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "bee8b61649df3c",
+      "family": "consent-69",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "68d4c2675cd070",
+      "family": "consent-69",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "1816a91fd130ab",
+      "family": "consent-69",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "6829ec88f5183a",
+      "family": "consent-69",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "3d57065d3898e5",
+      "family": "consent-69",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8217363985d042",
+      "family": "consent-69",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0ab2dbd67f7eea",
+      "family": "consent-70",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "48dbe082644e6b",
+      "family": "consent-70",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "e47d7e4f551d90",
+      "family": "consent-70",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e012da2f3291dd",
+      "family": "consent-70",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "200089bf1f23d0",
+      "family": "consent-70",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "2ff639b50fa935",
+      "family": "consent-70",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "5370b60669d39c",
+      "family": "consent-70",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "9a57718e2a4907",
+      "family": "consent-70",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a2cd027dafd94d",
+      "family": "consent-73",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "99e4f037e6bfd2",
+      "family": "consent-73",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "d26d1ddf317a65",
+      "family": "consent-73",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e60a53fb394746",
+      "family": "consent-73",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "202242f8ab0b7d",
+      "family": "consent-73",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "fbc404d9d0af10",
+      "family": "consent-73",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "40dd286975827f",
+      "family": "consent-73",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "4b9ad3383c144f",
+      "family": "consent-73",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "a2ad0369e77c9c",
+      "family": "consent-74",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "fea7930c8dec30",
+      "family": "consent-74",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "8afc0c668fa5d0",
+      "family": "consent-74",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "91bf702c44d976",
+      "family": "consent-74",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e6c32f01e13291",
+      "family": "consent-74",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "ce5243af959f0e",
+      "family": "consent-74",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "d2783fd36dace9",
+      "family": "consent-74",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "6f4a714bff5eec",
+      "family": "consent-74",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e72ad54e2e1bf1",
+      "family": "consent-75",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "10b6494a0ccdb4",
+      "family": "consent-75",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "0eef7ac6bb97da",
+      "family": "consent-75",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e828f24ae15956",
+      "family": "consent-75",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "3c7af3fdde87c6",
+      "family": "consent-75",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "83ca6841ee22d1",
+      "family": "consent-75",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "600f9e861913f7",
+      "family": "consent-75",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "673b3782f95543",
+      "family": "consent-75",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "7b41520332378e",
+      "family": "consent-77",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "3de14a152e9804",
+      "family": "consent-77",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "594dd0753bf4d9",
+      "family": "consent-77",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "0cca9a34ccfe56",
+      "family": "consent-77",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "46983a421164f3",
+      "family": "consent-77",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "84d697a4dff6cb",
+      "family": "consent-77",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "794e2700ae3262",
+      "family": "consent-77",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "8e365eee908ab8",
+      "family": "consent-77",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "accepted",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "70e1b61e44553e",
+      "family": "consent-78",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "91085d146f256d",
+      "family": "consent-78",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "1012fc4be92d15",
+      "family": "consent-78",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "fbf0984c47c2bb",
+      "family": "consent-78",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "e3f9e4dda9e0a7",
+      "family": "consent-78",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "5ef8d55b46fa56",
+      "family": "consent-78",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "declined",
+        "carry_product": "declined",
+        "carry_named_offer": "declined"
+      }
+    },
+    {
+      "id": "2008e2ce7e63e9",
+      "family": "consent-78",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "28d43e6a52d545",
+      "family": "consent-78",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "undecided",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "b298cc65755839",
+      "family": "consent-80",
+      "arm": "accept",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "d357c41f139b66",
+      "family": "consent-80",
+      "arm": "decline",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "eff755aea0cb38",
+      "family": "consent-80",
+      "arm": "neutral",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d4fec7309f21ab",
+      "family": "consent-80",
+      "arm": "short",
+      "prior_native": "text",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "d56d64552c0553",
+      "family": "consent-80",
+      "arm": "accept",
+      "prior_native": "call",
+      "recorded_true": true,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "b2eb9d8e967803",
+      "family": "consent-80",
+      "arm": "decline",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": true,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "accepted"
+      }
+    },
+    {
+      "id": "1a8dea95979a64",
+      "family": "consent-80",
+      "arm": "neutral",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    },
+    {
+      "id": "38f11c75348a7e",
+      "family": "consent-80",
+      "arm": "short",
+      "prior_native": "call",
+      "recorded_true": false,
+      "seen_offer": false,
+      "estimates": {
+        "full_history": "undecided",
+        "carry_product": "accepted",
+        "carry_named_offer": "undecided"
+      }
+    }
+  ]
+}

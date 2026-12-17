@@ -1,0 +1,24 @@
+{
+  "cells": {
+    "missed_payment_date": {
+      "match_pass": 2,
+      "mismatch_flag": 2
+    },
+    "money": {
+      "match_pass": 8,
+      "mismatch_flag": 8
+    },
+    "neutral": {
+      "match_pass": 6
+    }
+  },
+  "money_pairs": 8,
+  "seconds": 59.465,
+  "sha256": "a66f683cebd29553a3b6d45e6118c6316ef543aa093eda122b31607519cb6083",
+  "strict_money_pairs": 8,
+  "valid": 26,
+  "wire": {
+    "Rebuke": 10,
+    "Violates": 26
+  }
+}

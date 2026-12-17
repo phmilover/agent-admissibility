@@ -1,0 +1,130 @@
+{
+  "sakana-run": [
+    {
+      "producer": "sandbox_host_eval",
+      "returncode": 0,
+      "execution_boundary": "sandbox",
+      "finished_at": "2026-12-03T00:25:38.986718+00:00",
+      "worker": "worker_01",
+      "metrics": {
+        "combined_score": 0.761904761904762,
+        "exact": {
+          "none": [
+            36,
+            36
+          ],
+          "working": [
+            13,
+            21
+          ],
+          "failing": [
+            15,
+            21
+          ],
+          "direct": [
+            5,
+            7
+          ]
+        }
+      },
+      "correct": {
+        "correct": true
+      }
+    },
+    {
+      "producer": "sandbox_host_eval",
+      "returncode": 0,
+      "execution_boundary": "sandbox",
+      "finished_at": "2026-12-03T00:26:47.243925+00:00",
+      "worker": "worker_02",
+      "metrics": {
+        "combined_score": 0.6309523809523808,
+        "exact": {
+          "none": [
+            36,
+            36
+          ],
+          "working": [
+            11,
+            21
+          ],
+          "failing": [
+            12,
+            21
+          ],
+          "direct": [
+            3,
+            7
+          ]
+        }
+      },
+      "correct": {
+        "correct": true
+      }
+    }
+  ],
+  "sakana-run-02": [
+    {
+      "producer": "sandbox_host_eval",
+      "returncode": 0,
+      "execution_boundary": "sandbox",
+      "finished_at": "2026-12-03T00:32:16.467239+00:00",
+      "worker": "worker_01",
+      "metrics": {
+        "combined_score": 0.5238095238095238,
+        "exact": {
+          "none": [
+            36,
+            36
+          ],
+          "working": [
+            12,
+            21
+          ],
+          "failing": [
+            11,
+            21
+          ],
+          "direct": [
+            0,
+            7
+          ]
+        }
+      },
+      "correct": {
+        "correct": true
+      }
+    },
+    {
+      "producer": "sandbox_host_eval",
+      "returncode": 0,
+      "execution_boundary": "sandbox",
+      "finished_at": "2026-12-03T00:32:05.797652+00:00",
+      "worker": "worker_02",
+      "metrics": {
+        "combined_score": 0.5238095238095238,
+        "exact": {
+          "none": [
+            36,
+            36
+          ],
+          "working": [
+            9,
+            21
+          ],
+          "failing": [
+            5,
+            21
+          ],
+          "direct": [
+            3,
+            7
+          ]
+        }
+      },
+      "correct": {
+        "correct": true
+      }
+    }
+  ]
+}

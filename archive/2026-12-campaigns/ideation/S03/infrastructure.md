@@ -1,0 +1,5 @@
+# S03 research pod
+
+RunPod ID `hhzokx59ecl59i`, name `multiturn-admissibility-lab`. Created through Safari in the existing account on 2 December 2026, Moscow time. One NVIDIA RTX PRO 6000 Blackwell Server Edition (97,887 MiB reported by nvidia-smi). The container uses the same RunPod image as E05, `runpod/pytorch:1.5.0-cu1281-torch280-ubuntu2404`, with 500 GB container disk. At deployment the console quoted $2.69/hour compute plus $0.069/hour disk. The user requested keeping the pod powered on across runs. Re-read current pricing and connection information in the console after migration.
+
+Shared environment is `/workspace/s03/env`, Python 3.12.3, torch 2.8.0+cu128, transformers 4.51.3, accelerate 1.6.0. Cached model is Qwen/Qwen2.5-1.5B-Instruct at 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. Agent subdirectories are isolated under /workspace/s03. Serialize inference with flock on /workspace/s03/gpu.lock. Copy artifacts to the research worktree before considering an experiment retained. Container disk is ephemeral across stop/replacement.

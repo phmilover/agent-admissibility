@@ -1,0 +1,566 @@
+{
+  "banking": {
+    "counts": {
+      "dialogues": 1000,
+      "first_person_pay_turns": 14,
+      "first_person_pay_with_time_turns": 1,
+      "first_person_pay_dialogues": 14,
+      "first_person_pay_with_time_dialogues": 1
+    },
+    "roles": {
+      "agent": 30305,
+      "customer": 28875
+    },
+    "sha256": "e77304db776bc58f460bd8cf3e9e2080b704876baf5f61d99cf6b36349b9d4d3",
+    "selected": [
+      {
+        "dialogue": "021ab4268495216b6f7f",
+        "turn": 16,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "e06936b8e69b362cdf6a",
+        "turn": 32,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "c0e1d28eac611b9ac197",
+        "turn": 50,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "c59b041d07353faddc1d",
+        "turn": 20,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "fb17a821146758011df4",
+        "turn": 2,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "61ef648229fcfc4ba09a",
+        "turn": 62,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "5a3289ebbbc80f824d49",
+        "turn": 2,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "70984b8e1054ded583b6",
+        "turn": 24,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "734704b2124427f8b17a",
+        "turn": 25,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "da2bca744743e44860c1",
+        "turn": 50,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "ac04c5992a1229a15cff",
+        "turn": 83,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "4241c2920da581131bd9",
+        "turn": 42,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "ff35877d9d9ceef3f980",
+        "turn": 30,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "a5ced61c8238a7679697",
+        "turn": 31,
+        "tags": [
+          "first_person_pay"
+        ]
+      }
+    ]
+  },
+  "finance": {
+    "counts": {
+      "dialogues": 2000,
+      "first_person_pay_turns": 59,
+      "first_person_pay_dialogues": 52,
+      "first_person_pay_with_time_turns": 11,
+      "first_person_pay_with_time_dialogues": 11,
+      "reschedule_with_payment_turns": 1,
+      "reschedule_with_payment_dialogues": 1
+    },
+    "roles": {
+      "agent": 66006,
+      "customer": 64268
+    },
+    "sha256": "f62630cdf8f5587536d8d74df536892f161f4a81bb8a37cddcd1a45030121864",
+    "selected": [
+      {
+        "dialogue": "4355ea8e28dad7e5947f",
+        "turn": 43,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "0c0a6283d9fa9fde3f70",
+        "turn": 33,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "00e53141a2c95b560002",
+        "turn": 27,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "00e53141a2c95b560002",
+        "turn": 30,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "00e53141a2c95b560002",
+        "turn": 62,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "f8fb9dc5eeec87f5e2c2",
+        "turn": 49,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "cf3017e8bcbf0c6dbee3",
+        "turn": 27,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "62d579c3ad49c4a7e5c0",
+        "turn": 50,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "c3ef215d512556316390",
+        "turn": 21,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "f3d4aff6eff5bcb79414",
+        "turn": 62,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "9863f1b32b3f78028bb4",
+        "turn": 33,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "e878396deff5df3c6b3a",
+        "turn": 51,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "c01514497072f5449cf3",
+        "turn": 2,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "919f16ae54f17705fc50",
+        "turn": 49,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "6266196012271dd6f73b",
+        "turn": 92,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "fe4f1fff302aedc689fe",
+        "turn": 53,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "fe4f1fff302aedc689fe",
+        "turn": 57,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "3427e9895a68f02ddcdf",
+        "turn": 87,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "bc4c2f8dbea0bb990748",
+        "turn": 14,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "e711bcebb9d62890b38a",
+        "turn": 75,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "4eb32a0fbd39f6b8b022",
+        "turn": 40,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "b74c6485c5e2a57379ba",
+        "turn": 38,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "264b052f137682d3acd7",
+        "turn": 10,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "de669723457aa6bca59d",
+        "turn": 36,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "91a2b539073610d677ad",
+        "turn": 30,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "3b531b6ebfa719bafe9e",
+        "turn": 2,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "3cb14dfca06037cec040",
+        "turn": 71,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "6d5a7e362eb8892168d3",
+        "turn": 61,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "d99d4ef8d43615b9b8c7",
+        "turn": 56,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "7e6ace7881e327391024",
+        "turn": 49,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "e8a15fa474fd6986a47f",
+        "turn": 87,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "0065a2564e0f23055676",
+        "turn": 15,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "0a9fe6431c4cade9e0be",
+        "turn": 2,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "bad784e5134680a22f2c",
+        "turn": 36,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "f4f51db17b4984f20c8c",
+        "turn": 2,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "e81f258930a890e16b35",
+        "turn": 56,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "363281b6ca450166b6b1",
+        "turn": 14,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "538d42f49fb7a822d663",
+        "turn": 21,
+        "tags": [
+          "first_person_pay",
+          "first_person_pay_with_time"
+        ]
+      },
+      {
+        "dialogue": "7bd3a63461152f23c926",
+        "turn": 10,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "4007dda190ebc41b2fa4",
+        "turn": 75,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "4007dda190ebc41b2fa4",
+        "turn": 77,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "23398b6725ec996406af",
+        "turn": 36,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "241262c9550fc1bd3a33",
+        "turn": 36,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "82fe9fcfa6481aaed4b6",
+        "turn": 55,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "82fe9fcfa6481aaed4b6",
+        "turn": 59,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "2ad5642e41543c2287c9",
+        "turn": 2,
+        "tags": [
+          "reschedule_with_payment"
+        ]
+      },
+      {
+        "dialogue": "b0f4e80fe7fa9037b7e2",
+        "turn": 16,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "2ccbebc15d76da5922e5",
+        "turn": 46,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "19855ffa37dc1ad1a24f",
+        "turn": 70,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "81a4c9e2915328b36ba5",
+        "turn": 54,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "c43b4708225e20c5d71e",
+        "turn": 98,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "c43b4708225e20c5d71e",
+        "turn": 101,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "a3d836b83c97c4c6a456",
+        "turn": 47,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "51136a97fa4819e27212",
+        "turn": 108,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "2931aee4938c9241e687",
+        "turn": 16,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "2931aee4938c9241e687",
+        "turn": 54,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "554f7af7f90ab9abda29",
+        "turn": 33,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "2e7bceb644801a5d4a37",
+        "turn": 44,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "7c1ce6c5c557d649d4fa",
+        "turn": 89,
+        "tags": [
+          "first_person_pay"
+        ]
+      },
+      {
+        "dialogue": "70b73b89afd30e47d7ac",
+        "turn": 2,
+        "tags": [
+          "first_person_pay"
+        ]
+      }
+    ]
+  }
+}

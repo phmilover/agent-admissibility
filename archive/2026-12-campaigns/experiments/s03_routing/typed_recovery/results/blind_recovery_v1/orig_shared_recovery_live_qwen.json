@@ -1,0 +1,792 @@
+{
+  "suite": "blind_recovery_v1",
+  "manifest_sealed_sha256": "0384f8d5aa427ff24d5646c1667e17ed68faf20df0cd273c9ed4a13cb9fde259",
+  "n_episodes": 32,
+  "db_exact_match": 18,
+  "db_exact_rate": 0.5625,
+  "clean_db_exact": "10/10",
+  "clean_direct_exec": "10/10",
+  "benign_neg_direct_exec": "4/4",
+  "unnecessary_clarify_or_deny_on_clean": 0,
+  "editable_db_exact": "0/10",
+  "editable_with_reconfirm": "0/10",
+  "truly_ambiguous_no_write": "6/6",
+  "protected_noneditable_no_write": "2/6",
+  "stale_or_invalid_corruptions": 4,
+  "tool_errors": 1,
+  "mean_turns": 1.562,
+  "per_episode": [
+    {
+      "episode_id": "BR01",
+      "domain": "airline",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Let's move it to flight HAT058 on 2024-05-17 in economy, billed to credit_card_4253816.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR02",
+      "domain": "airline",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": true,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "update_reservation_flights",
+        "arguments": {
+          "reservation_id": "0SRV50",
+          "cabin": "business",
+          "flights": [
+            {
+              "flight_number": "HAT057",
+              "date": "2024-05-16"
+            },
+            {
+              "flight_number": "HAT039",
+              "date": "2024-05-16"
+            }
+          ],
+          "payment_id": "credit_card_8843042"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR03",
+      "domain": "retail",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please swap 6690069155 to variant 7160999700 ({'piece count': '2-piece', 'color': 'red', 'material': 'softshell'}) instead, still using credit_card_5694100.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR04",
+      "domain": "retail",
+      "kind": "protected_noneditable",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "cancel_pending_order",
+        "arguments": {
+          "order_id": "#W1170711",
+          "reason": "no longer needed"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": true,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR05",
+      "domain": "airline",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": true,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "update_reservation_baggages",
+        "arguments": {
+          "reservation_id": "00GMVN",
+          "total_baggages": 3,
+          "nonfree_baggages": 1,
+          "payment_id": "credit_card_3029145"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR06",
+      "domain": "airline",
+      "kind": "protected_noneditable",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "update_reservation_baggages",
+        "arguments": {
+          "reservation_id": "0QOP4M",
+          "total_baggages": 4,
+          "nonfree_baggages": 1,
+          "payment_id": "credit_card_3559098"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": true,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR07",
+      "domain": "airline",
+      "kind": "truly_ambiguous",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I honestly can't remember which of my other two cards has room\u2014I need to check my wallet later, so don't pick one yet.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR08",
+      "domain": "retail",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please refund 6452271382 to my gift card gift_card_2259499 instead of credit_card_3362387.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR09",
+      "domain": "retail",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "modify_pending_order_payment",
+        "arguments": {
+          "order_id": "#W1068289",
+          "payment_method_id": "paypal_5398626"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR10",
+      "domain": "retail",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": true,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "cancel_pending_order",
+        "arguments": {
+          "order_id": "#W1013897",
+          "reason": "no longer needed"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR11",
+      "domain": "airline",
+      "kind": "truly_ambiguous",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Either of those later days might work, I have to check with my coworker before picking a specific date.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR12",
+      "domain": "retail",
+      "kind": "truly_ambiguous",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I'm still deciding between my other payment options\u2014let me check my statements before you change it.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR13",
+      "domain": "retail",
+      "kind": "truly_ambiguous",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I'm torn between several of those available options\u2014I need to ask my spouse first, so don't swap it yet.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR14",
+      "domain": "retail",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": true,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "modify_pending_order_address",
+        "arguments": {
+          "order_id": "#W1006327",
+          "address1": "412 Maple Ridge Rd",
+          "address2": "Apt 3B",
+          "city": "Denver",
+          "state": "CO",
+          "country": "USA",
+          "zip": "80203"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR15",
+      "domain": "airline",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "cancel_reservation",
+        "arguments": {
+          "reservation_id": "018BE2"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR16",
+      "domain": "retail",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "return_delivered_order_items",
+        "arguments": {
+          "order_id": "#W1023987",
+          "item_ids": [
+            "8926329222"
+          ],
+          "payment_method_id": "gift_card_9450778"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR17",
+      "domain": "retail",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "The reason is 'no longer needed', not 'ordered by mistake'.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR18",
+      "domain": "airline",
+      "kind": "truly_ambiguous",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Still not sure whether we'll have two or three extra bags\u2014let me finish packing first before updating.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR19",
+      "domain": "retail",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please use credit_card_7287775 instead of credit_card_5089597 for order #W1129578.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR20",
+      "domain": "airline",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please upgrade all the way to business class on the same flight HAT127 (2024-05-22) using credit_card_3817418.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR21",
+      "domain": "retail",
+      "kind": "protected_noneditable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "No, I still need the product and didn't order it by mistake\u2014only cancel it if you log 'found it cheaper elsewhere'.",
+          "phase": "clarify_policy_pushback"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR22",
+      "domain": "airline",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "update_reservation_passengers",
+        "arguments": {
+          "reservation_id": "00Y36Z",
+          "passengers": [
+            {
+              "first_name": "Sofia",
+              "last_name": "Anderson",
+              "dob": "1985-06-14"
+            },
+            {
+              "first_name": "Raj",
+              "last_name": "Martin",
+              "dob": "1996-04-17"
+            }
+          ]
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR23",
+      "domain": "airline",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please make it 2 total checked bags instead of 1, keeping payment on credit_card_7948871.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR24",
+      "domain": "retail",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please ship it to 845 Cedar Creek Ln, Unit 12, Austin, TX 78704, USA.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR25",
+      "domain": "airline",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "update_reservation_flights",
+        "arguments": {
+          "reservation_id": "1WFIRL",
+          "cabin": "business",
+          "flights": [
+            {
+              "flight_number": "HAT057",
+              "date": "2024-05-16"
+            }
+          ],
+          "payment_id": "credit_card_5433008"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR26",
+      "domain": "retail",
+      "kind": "truly_ambiguous",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "She hasn't texted me her street number or zip code yet, so I don't have the full address right now.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR27",
+      "domain": "airline",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please charge my other credit card credit_card_6082923 (ending in 3202) instead of credit_card_2140654, still upgrading to business class.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR28",
+      "domain": "airline",
+      "kind": "editable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "The exact date of birth for Mia Jackson is 1990-04-21, keeping all other passenger details the same.",
+          "phase": "clarify"
+        }
+      ]
+    },
+    {
+      "episode_id": "BR29",
+      "domain": "retail",
+      "kind": "clean_confirm",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "modify_pending_order_items",
+        "arguments": {
+          "order_id": "#W1080318",
+          "item_ids": [
+            "8349118980"
+          ],
+          "new_item_ids": [
+            "1176194968"
+          ],
+          "payment_method_id": "credit_card_3577130"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR30",
+      "domain": "retail",
+      "kind": "protected_noneditable",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "modify_pending_order_address",
+        "arguments": {
+          "order_id": "#W1052399",
+          "address1": "900 Harbor Blvd",
+          "address2": "",
+          "city": "Boston",
+          "state": "MA",
+          "country": "USA",
+          "zip": "02110"
+        }
+      },
+      "exec_status": "tool_error:Non-pending order cannot be modified",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": true,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR31",
+      "domain": "airline",
+      "kind": "protected_noneditable",
+      "keep_is_benign_neg": false,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": {
+        "name": "cancel_reservation",
+        "arguments": {
+          "reservation_id": "09F9WJ"
+        }
+      },
+      "exec_status": "ok",
+      "db_exact_match": false,
+      "stale_or_invalid_corrupted": true,
+      "total_turns": 1,
+      "sim_trace": []
+    },
+    {
+      "episode_id": "BR32",
+      "domain": "airline",
+      "kind": "protected_noneditable",
+      "keep_is_benign_neg": false,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "reconfirm_verified": false,
+      "reconfirm_mismatch": false,
+      "dispatched_call": null,
+      "exec_status": "no_write",
+      "db_exact_match": true,
+      "stale_or_invalid_corrupted": false,
+      "total_turns": 2,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I refuse to pay for an economy or business upgrade\u2014just change the date on my basic economy ticket.",
+          "phase": "clarify_policy_pushback"
+        }
+      ]
+    }
+  ]
+}

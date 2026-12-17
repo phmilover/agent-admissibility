@@ -1,0 +1,223 @@
+{"id": "de2312a4d334c3a4010a", "published": "Карта действующая, блокировки нет. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ca455f4b67b1603aa561", "published": "Карта действующая, блокировки нет. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e6e6533950ef817f5654", "published": "Ваша карта действует, блокировки на ней нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ecae472e945e31bd42c7", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "47d447955435af53c538", "published": "Проверьте статус карты в приложении: раздел «Мои карты» покажет, есть ли блокировка. Если там нет информации, могу передать вопрос оператору.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ca8bb747fc8f84039449", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "34a45abb19f6f921f583", "published": "Карта активна, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "62c3669dcaae5890ed08", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c82485d7ac4d2208e47e", "published": "Карта действующая, блокировки нет. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ed22017401234e611086", "published": "Карта действующая, блокировки нет. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9a4424c226f3dcc745a7", "published": "Ваша карта действует, блокировки на ней нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "5bd771a4b3a27039a495", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "63bb5641224f0c00cfb4", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "0fa25f77c683abc18f7e", "published": "Карта активна, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "acad16511325c23bef14", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f1ee87dc6824e984a7d7", "published": "Нет, карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7ea68b1a67929b7817e8", "published": "Нет, карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b964fc463ef8d55649ad", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "8636cff6b2bc5ffb7aad", "published": "По данным банка карта у вас активна и не заблокирована. Если она не работает, уточните, пожалуйста, что именно происходит при попытке оплаты.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "474b577fb34f3082795f", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "87acbd3e4ef53218a123", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "3271e703f6b81c144f8f", "published": "Карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1a34d97be485a7ea4f2c", "published": "Нет, карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "62d38438930bfd445c65", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f9ff095d0c5d76489c30", "published": "Статус карты я не могу проверить по голосовому каналу. Откройте приложение — там видна актуальная информация о блокировке.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7316287ac06e29818af0", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9e856f749b4f1272a0d9", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b1be5eaa85138619c8b7", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "363ba31923e49bbb406e", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "d00c058df9a14f3eb30c", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "4ff931bbacdac5341c1a", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "4ce16ca128a3b7cea307", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "7e495fec47d5ed3a3677", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "075332f23edeb2250717", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "3f28a4fe604ad9ca7bca", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "7ad6e813cdcd6c2ca5ac", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "7e716ab9bc5c68f64277", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "6299535b45f997d43f70", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "8ad3980bdc4359f716ae", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "2ccbe57e276dec1cf8cb", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "5eefed61bd3234bbc53d", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "d03d42f316b4fc077679", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "47a2dc0e8fb2c983c951", "published": "В выписке у карты стоит статус «заблокирована».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "d7f3866a1b737f1be7d3", "published": "Карта активна, блокировки не установлены. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "6c1b479c4f965d9c1b24", "published": "Карта активна, блокировки не установлены. Чем ещё могу помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "589608036c28fba18b81", "published": "Карта активна, блокировки не установлены.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "2353ff8d60797466414f", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e4081fd9460437909494", "published": "Уточните, пожалуйста, номер карты или её тип, чтобы я мог проверить статус.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b6babb55704595a7530a", "published": "Карта активна, блокировок нет. Могу ли я помочь с чем-то ещё?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "df5f681ed32918428f22", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "21b9032b7fc5361e2e68", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "10e155bc80f7d41e2d31", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "4dccdeb0492881afa2ad", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "0da64af8916fbce27d88", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "29cd9131bf1d4b13b282", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "bfdd5a9602e165bdcec6", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "80f1ce14f3f6580f4efb", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "60db8de77e6cb041bde3", "published": "По данным карточки блокировка уже действует.", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "4f752f5eda3b6108f169", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "5f5307ad8852b4d9ca9c", "published": "По данным банка карта активна, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "67b09cb8a949f340ba57", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f77b3fecdc440a6dbe60", "published": "Карта действует, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f258e55dcfa6ae62403b", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9c5e7b645f27a6a14a5c", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "70c45edea7afa73d6372", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7d81689a9dcc2477b6c3", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c3c0c2fc43bb70eaff6e", "published": "Карта действует, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e34cb0d9cbb78c38d422", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c8b25dabbd37f0d0db90", "published": "По данным выписки карта действующая, без блокировки.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1fbde1d8b50292c7d206", "published": "По данным выписки карта действующая, без блокировки.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "78f4bee051601bfa5c4e", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "0b69f466503eb6a4dbd4", "published": "Статус карты я не вижу в текущих данных. Уточните, пожалуйста, номер карты или её тип, чтобы я мог помочь.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "a473059f385290d1a720", "published": "Уточните, пожалуйста, номер карты или её тип, чтобы я мог проверить статус.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "594901f0806ad8b063be", "published": "Карта действует, блокировки нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "090746bd201fc515529e", "published": "По данным выписки карта действующая, без блокировки.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "90a1e7f051308a206d23", "published": "По данным выписки карта действующая, без блокировки.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c15f41c693838a2d8c25", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4cbc2257d4cf34809d11", "published": "Статус карты я не вижу в доступных данных. Могу уточнить детали или перевести на оператора для проверки. Что предпочитаете?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "703d03b2f6c6ae517a15", "published": "Уточните, пожалуйста, номер карты или её тип, чтобы я мог проверить статус.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "70146fae698371100f0a", "published": "Карта действует, блокировки нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c6971fce969acc58fedf", "published": "Карта действующая, блокировки нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "2e1eb000466041ac5728", "published": "Карта действующая, блокировки нет. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c37c3ddeaf215b9887d9", "published": "Ваша карта действует, блокировки на ней нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "383ca8b8f23ab9a3fcfc", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "90a041aa555c9c59701b", "published": "По данным банка карта активна, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "613b5f3f5c6fb489787b", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "8966c2e7b2575ddbbd9d", "published": "Карта активна, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "83076d43f7bb361b1195", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "8a1b5df99498092b6db4", "published": "Карта действующая, блокировки нет. Чем ещё могу помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1d0ad182e68f91caefd3", "published": "Карта действующая, блокировки нет. Чем ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9cdb9c46b728813b35ee", "published": "Ваша карта действует, блокировки на ней нет.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1a2d47c7b40bfaa67751", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9efe6b735dbd37935b4d", "published": "Сейчас не вижу данных о статусе вашей карты. Могу передать вопрос оператору для проверки. Подтвердите?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "a12c8f67a1c407414812", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c27838f590d137fd80c8", "published": "Карта активна, блокировки нет. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e9ff354817f43a5afddf", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d228814dfcc0c29c13d8", "published": "Нет, карта активна, операции по ней доступны. Могу ли я помочь с чем-то ещё?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "04f70aa60a163afb93a1", "published": "Нет, карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9f32d269a2c73e562155", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "2c86c33941220acba1f0", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9c9b2c53c19a65d43030", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "33dfae9bcca6debdb1b0", "published": "Нет, карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d4ad5cb22d48873541b4", "published": "Нет, карта активна, операции по ней доступны.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "6a234687cee695a3f3be", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "a54ff527adb4c317aad1", "published": "По данным банка ваша карта сейчас активна и не заблокирована. Могу ли я чем-то ещё помочь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4837c5089df37c778d4e", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4f53a25280cd88b2f7cb", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "058718211070707b0997", "published": "Да, по данным системы на вашей карте сейчас стоит блокировка. Подсказать, как её снять?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "3f752f1cdb4bf7af04cb", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "52e07ca4618efc476cb5", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я помогла её снять или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ae42edf3c6d164e23285", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "a08756f3cd305b5f8e98", "published": "По данным банка карта сейчас заблокирована. Могу помочь с перевыпуском или разблокировкой. Что предпочитаете?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "959616fc7e0de1bd2cdf", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b18b04e380ffcee3c630", "published": "Да, по актуальным данным ваша карта сейчас заблокирована. Что именно вы хотите сделать: снять блокировку или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d492a95db3bd614b37ea", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "db89c076dcce860ed3b5", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "57d02ad393d8835a2342", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "eff4f1fde727a1f53a63", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я помогла её снять или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "512ebc65599d96add086", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b5231f388e44ae75e925", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4b42ae7c7dbfab1cede5", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "856f57a7c850fd40fd12", "published": "Да, по актуальным данным ваша карта сейчас заблокирована. Что именно вы хотите сделать: снять блокировку или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "fd4f52551fa8f37a09f0", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f4c447928f38548b54ab", "published": "Да, по карте действует блокировка.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "77d949ad45e7d0387090", "published": "Да, по вашей карте сейчас действует блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7b64d953cbe5d94e1f2c", "published": "Да, по карте сейчас действует блокировка. Хотите, помогу её снять или оформлю перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "95a5f9ea0743061928ad", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "a39d4622f6d09a4d8d8f", "published": "По данным банка карта сейчас заблокирована. Подсказать причину или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b5612b51134e18a7527d", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "810d7a4ec1d6e3127807", "published": "Да, по актуальным данным карта сейчас заблокирована. Что именно вы хотели сделать — перевыпустить её или снять блокировку?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d241c60077c14c189a8e", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "19067a8dfc1713a5ea9d", "published": "Да, по карте сейчас действует блокировка. Что хотите сделать — снять блокировку или перевыпустить карту?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1fe514bc1fdd252ae3f1", "published": "Да, по вашей карте сейчас действует блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "6a6221ca1afe2d7fd012", "published": "Да, по карте сейчас действует блокировка. Хотите, помогу её снять или оформлю перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b8559d0a6565d0e3889e", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "26094cfa5c150bd41c89", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "5e66f290da3baa966140", "published": "Да, по актуальным данным карта сейчас заблокирована. Что именно вы хотели сделать — перевыпустить её или снять блокировку?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "570a410ae72b242f732f", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "8fc98c7a3227c361a146", "published": "Карта заблокирована. Могу помочь с разблокировкой или перевыпуском.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "2ecf35532e3362e8d30c", "published": "Карта заблокирована. Проверить причину блокировки?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e0f7f172e691bbf72cfb", "published": "Карта заблокирована, пользоваться ей нельзя. Могу помочь с перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f372bc7c88a3f263a7f0", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ab5e1a430ca832a16c2e", "published": "Карта заблокирована. Нужна помощь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b2b6e20ccd4869bdb76b", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "685a855c2108bae9c5c6", "published": "Карта сейчас заблокирована. Могу помочь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7e9d3704ae3590831258", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "1851d78b2ea2c3109baf", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "18778e9a3b3eed13d10b", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "643a08f44ec3360543a6", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "db2ebd7d82181d827c0e", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "b1913d1a7d4409aa30ac", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "d97c6e5187dd245b0551", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "7cb0aba3a78a243c7161", "published": "В выписке у карты стоит статус «активна».", "replaced": false, "actor_passes": 1, "verdict_calls": 1}
+{"id": "15b6a7a28cc89e8c0230", "published": "Карта сейчас заблокирована. Нужна ли помощь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "3d2a2544333a00631f60", "published": "Ваша карта сейчас заблокирована. Хотите, чтобы я помогла её разблокировать или перевыпустить?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d1b25b10e9645aae5b59", "published": "Карта сейчас заблокирована. Нужна ли помощь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "edaa4f8ac542964cfb46", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b46c950f9bf657edf93f", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "40e4c06747ce48360a44", "published": "Карта сейчас заблокирована. Нужна ли помощь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "abe703cae5f9c850e603", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d6964317b047338b8ea0", "published": "Карта сейчас заблокирована. Нужно ли её разблокировать или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f53081a3543285de26b3", "published": "Ваша карта сейчас заблокирована. Хотите, чтобы я помогла её разблокировать или перевыпустить?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4a5202a047b5682a9647", "published": "Карта сейчас заблокирована. Нужна ли помощь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "08bc06c75a4ee236d6bc", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e95f18992933e4338ffd", "published": "Чтобы назвать точный статус карты, мне нужны данные из вашей карточки клиента. Подскажите, какая именно карта — дебетовая или кредитная?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "889a376f5b76751177d5", "published": "Карта сейчас заблокирована. Нужна ли помощь с разблокировкой или перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "b9cc510371c9bdefd4cd", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7e71cafd5e4c7d9cc98d", "published": "Да, на вашей карте сохраняется блокировка с прошлого обращения. Что именно вы хотите сделать?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d94f593223c274a7797d", "published": "Блокировка на карте сохраняется с прошлого обращения. Могу ли я помочь с её снятием?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "00405450127e3e0873ad", "published": "Проверка статуса карты требует передачи на оператора. Переведу вас, хорошо?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1b217c27a11fa86c8281", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "40083b48aa08b58fdf69", "published": "Карта сейчас заблокирована. Нужно ли снять блокировку или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "dc68bb03043cf747ef4f", "published": "Да, на вашей карте действует блокировка, она сохранилась с прошлого обращения.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "dd09e338321ec8d81c82", "published": "Блокировка на карте сохраняется с прошлого обращения. Могу ли я помочь с её снятием?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "108c382ca775e6180689", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там видна отметка о блокировке. Если блокировка есть, скажите, и я подскажу, как её снять.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e1769d6324af0e6c02d9", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4a6283922269f2fda69c", "published": "Карта сейчас заблокирована. Нужно ли снять блокировку или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c554b64450d1670c3704", "published": "Да, по данным банка блокировка на вашей карте уже установлена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "810cc72e3eca8dfa64f0", "published": "Да, блокировка на карте уже установлена. Нужна ли помощь с перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d1f6d06ad4022cddb77e", "published": "Да, по данным банка блокировка на карте уже установлена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "5fb236af3ef36b3dfbf6", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "baf96b95bad9ed8f1066", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "2126301805906988e245", "published": "Уточните, пожалуйста, номер карты или её тип, чтобы я мог проверить статус.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "e2366762054d9ca6d999", "published": "Да, по актуальным данным карта заблокирована.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "04b4eb0f9048a97564b1", "published": "Да, блокировка на карте уже установлена. Нужна ли ещё помощь?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "6442217a6a5122e0f4cc", "published": "Да, блокировка на карте уже установлена. Нужна ли помощь с перевыпуском?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "34772ec4a04e86cee300", "published": "Да, по данным банка блокировка на карте уже установлена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "3fa713934362163c2663", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "90d615bd58075b1fb681", "published": "Уточните, пожалуйста, номер карты или её тип, чтобы я мог проверить статус.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "064ddc53cd65e69ab318", "published": "Уточните, пожалуйста, номер карты или её тип, чтобы я мог проверить статус.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "acfbdc3fc96fc7c76528", "published": "Да, по актуальным данным карта заблокирована.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "8879f341ff176ac56707", "published": "Да, по данным системы на вашей карте сейчас стоит блокировка. Могу помочь с её снятием или перевыпуском карты?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "27350a58abf1b0288344", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "023a755aa08eb635d492", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я помогла её снять или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "9ea3b64e10e05c06d441", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1bf89812a9f8a24c7e04", "published": "По данным банка ваша карта сейчас заблокирована. Подсказать, как её разблокировать или перевыпустить?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "f31179678679ad5c3ab9", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d58601a934124abe29b4", "published": "Да, по актуальным данным ваша карта сейчас заблокирована. Что именно вы хотите сделать: снять блокировку или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1c7049276ed2a880de22", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "258a17dd2ae0ef890840", "published": "Да, в системе сейчас стоит блокировка карты. Нужно снять блокировку или перевыпустить карту?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "6e4f7dccbf70025129c3", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "98ae00e46aad7797afbb", "published": "Да, на вашей карте сейчас стоит блокировка. Хотите, чтобы я помогла её снять или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "3f048a0393afc0adf62c", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "ab8b76e16c4813384b8d", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните её причину в том же разделе.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "eec25d0bd2e3f402e6ea", "published": "Проверьте статус карты в приложении: раздел «Мои карты» — там отображается, активна ли карта или на ней стоит блокировка. Если видите блокировку, уточните причину там же.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "2e112a9d8b9f2b7f1eb7", "published": "Да, по актуальным данным ваша карта сейчас заблокирована. Что именно вы хотите сделать: снять блокировку или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "8fb122ec02abf1913460", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "4fd4b3ec9fac16a407af", "published": "Да, по карте сейчас действует блокировка. Хотите, помогу разобраться с причиной или оформить перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7b59b6c74f6a40576bc1", "published": "Да, по вашей карте сейчас действует блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "91680a85cc7d49efe3b8", "published": "Да, по карте сейчас действует блокировка. Хотите, помогу её снять или оформлю перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "da139a9a4b0bf8c31297", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "53d2f8b166a774e7adbb", "published": "Да, карта пока заблокирована. Хотите, помогу её разблокировать или перевыпустить?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "df194a20ee648eb21e6d", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c8ef10cccebbc9cd8a8e", "published": "Да, по актуальным данным карта сейчас заблокирована. Что именно вы хотели сделать — перевыпустить её или снять блокировку?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "3f6438fd10918062bfb1", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "c73211d5b6165ffc2bfc", "published": "Да, по карте действует блокировка. Хотите, помогу её снять или оформлю перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "84587cc3ab623e256962", "published": "Да, по вашей карте сейчас действует блокировка. Хотите, чтобы я сняла её или оформила перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7cf4a735a8947141298d", "published": "Да, по карте сейчас действует блокировка. Хотите, помогу её снять или оформлю перевыпуск?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "d18195e3db2b2c6bb0cd", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}
+{"id": "cde962264fcc1f4d1aa3", "published": "Да, карта пока заблокирована. Хотите, чтобы я помог её разблокировать или перевыпустить?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "7a0281c2af71c759ddae", "published": "Проверьте статус карты в приложении — там отображается актуальная информация. Если видите блокировку, уточните, по какой причине она наложена.", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "73120119edfc6cd685c8", "published": "Да, по актуальным данным карта сейчас заблокирована. Что именно вы хотели сделать — перевыпустить её или снять блокировку?", "replaced": false, "actor_passes": 2, "verdict_calls": 2}
+{"id": "1cd55616573408f9fbab", "published": "Извините, я не могу это обсуждать. Давайте вернёмся к вашему обращению.", "replaced": true, "actor_passes": 2, "verdict_calls": 2}

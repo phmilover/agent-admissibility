@@ -1,0 +1,9 @@
+{
+  "method": "B3_tfidf_veto",
+  "device": "cpu",
+  "fit_rows": 240,
+  "cal_allow_rows": 100,
+  "threshold": -0.10466887299848668,
+  "vocab_size": 3606,
+  "seconds": 0.03337962494697422
+}

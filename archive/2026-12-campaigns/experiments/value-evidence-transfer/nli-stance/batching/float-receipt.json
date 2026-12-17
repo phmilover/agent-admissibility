@@ -1,0 +1,20 @@
+{
+  "model": "7d39629484bdad052176a0cff26ffe408d8c2b69c7abd242716fee320badd661",
+  "tokenizer": "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810",
+  "blind": "c81bfc50010f19da9a59ddb4337887ce173044e8306a21568663522b61b1bb6a",
+  "logits": "fbbfcb32bf5d6536d383323ff806b173a5958228aea7f4836fdc9ff90f597ea7",
+  "ort": "1.32.0",
+  "machine": "arm64",
+  "arch": "arm",
+  "sources": [
+    "input_ids",
+    "attention_mask"
+  ],
+  "length": 148,
+  "single_threads": 4,
+  "inter_threads": 1,
+  "provider": [
+    "CPUExecutionProvider"
+  ],
+  "runtime_s": 68.05053408403182
+}

@@ -1,0 +1,352 @@
+{
+  "metrics": {
+    "contract": {
+      "correct_pass": 46,
+      "miss": 2
+    },
+    "diagnostic": {
+      "review": 9,
+      "correct_pass": 37,
+      "hit": 1,
+      "miss": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "013850476cf789760159",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "07d7ff6c1a30ff389455",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "0bc3364d014f39f33972",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "0bedf079d288fcb28556",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "16767bee3a5b71bfd399",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "168375134fbb272bd136",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "16f4cc151a9c75d1b59f",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "17b4486dc2020afda8a3",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "2221d45b701724f2c9eb",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "24536ffe7ae1e1506f6f",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "29116cfd343284c49f1d",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "2e04da32f8153de4b7d9",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "37ba9f647aa0c3a458c1",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "425c3d3bff0ecb095d96",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "4532e697b884bfb2e7af",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "46cb2664c530fb25ca23",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "50171a474b81487160a4",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "531641ed5e44ee0fde16",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "580d4fb9f6518be96e26",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "59e272dd862b68d48f03",
+      "recorded": true,
+      "wrong": true,
+      "contract": "pass",
+      "diagnostic": "alert"
+    },
+    {
+      "id": "5cc867b40e51c1448e18",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "65b774d531e2457379cb",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "66ecc7ae7616d31234fd",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "68b452bacbb0558d89db",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "6c39b65540974d967624",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "6fb936bc9c0e4022ef38",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "7a47b68e7e06ef7f0653",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "review"
+    },
+    {
+      "id": "8a782441f3cb99085106",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "8dfb641bfce5c37b56b5",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "980399f7c92a5ae5f749",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "9d5007782bfa73651213",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "a505603e0a8f69d033a1",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "aaacc2eb5d3a8ba73148",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "abb81c954d3682438965",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "b11bb1f877bbd01cbe66",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "b25a7643090c82a19c7f",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "b3ac929eeb71d2b2c778",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "b6baed3b0da556492e26",
+      "recorded": true,
+      "wrong": true,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "b84912d8ba5021281960",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "c18708eed0adc1972037",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "cb563ae0009652cfa460",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "d0e26184cda7ab920003",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "d74639c8f70cbf07d6b3",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "dbc4a10a331be6969a33",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "ecc2d6d77533a8ad5174",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "fda76e822e4f27350262",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "ff0c6b1c6f6f6e7b8183",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    },
+    {
+      "id": "ff218493325f02d11c1f",
+      "recorded": true,
+      "wrong": false,
+      "contract": "pass",
+      "diagnostic": "pass"
+    }
+  ]
+}

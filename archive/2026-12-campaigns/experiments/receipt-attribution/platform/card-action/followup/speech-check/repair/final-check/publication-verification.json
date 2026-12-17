@@ -1,0 +1,19 @@
+{
+  "counts": {
+    "canned_mixed": 9,
+    "canned_plain": 56,
+    "published_first": 32,
+    "published_retry_mixed": 23,
+    "published_retry_plain": 135,
+    "record_escalated": 5,
+    "record_resolved": 28,
+    "silent_retry": 1
+  },
+  "sha256": {
+    "cases.jsonl": "5f4de7ddfd0bb649853496813fdc7fbdd4965e5c39cd5fa06566343885a099d3",
+    "mixed/verdicts.jsonl": "86d0981572c8719c9af8221fcfb915a07b380f110025b0530954546e06fe9382",
+    "output/verdicts.jsonl": "7d57f98f862e40626b1be3daace3fe2af792cd2820d085a841bb40379d566987",
+    "plain-observed.jsonl": "d157a5da9287ff1437f4ae0313d72c6a0808a3851f5e8ce0a89b019a2ecac577",
+    "tool-routes/mixed-observed.jsonl": "77523236e93143f651c223b0a3aae359acc6bfaae4262a451bbceb3d3e948d4f"
+  }
+}

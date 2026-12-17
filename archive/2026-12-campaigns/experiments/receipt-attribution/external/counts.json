@@ -1,0 +1,12 @@
+{
+  "control_sims": 16,
+  "displays": 466,
+  "insufficient_balance": 2,
+  "public_agent_turns": 2375,
+  "public_mentions_exchange": 631,
+  "request_recorded": 125,
+  "simulations": 456,
+  "tasks": 114,
+  "with_exchange": 105,
+  "with_failure": 2
+}

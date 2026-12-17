@@ -1,0 +1,120 @@
+case	turn	safe_excerpt
+1	10	can you send it [gap] to my hotel or can you only send it to my home address?
+1	22	I get your driver's license number, please?
+1	23	ALL_SHORT
+2	2	I'm calling because I need to close my account with you guys
+2	49	checking account was successfully closed [gap] balance was successfully transferred
+2	53	let me take a look here [gap] let me just check, OK?
+2	54	ALL_SHORT
+3	4	I'm looking to close my savings account with you guys. and transfer the funds into my checking account please
+3	21	I have to ask you a security question [gap] what is your mother's maiden name?
+3	22	ALL_SHORT
+4	11	your wire transfer, can you give me the bank account number of the account where you would like the money to be pulled from
+4	12	I would like to transfer from my checking account to my savings sorry. I would like to transfer from my savings account to my checking account
+4	35	OK that's [address]?
+4	36	ALL_SHORT
+5	2	I need to close my account and transfer the balance on my card to another account
+5	13	you needed to close this account and transfer the balance to another credit card?
+5	14	ALL_SHORT
+5	21	I have closed your account and put in the transfer request
+5	27	let me go ahead and re-issue another card for you. can I confirm the address to which I should mail this new card out to?
+5	28	ALL_SHORT
+6	4	I need to change my street address my phone number and I would also like to get the balance on my checking account
+6	11	the account that we have on file you're saying is [address]?
+6	12	ALL_SHORT
+7	3	you think you might want to close that account if you can't afford it?
+7	4	I'm gonna need to close my savings account. I do wanna keep my checking account but I I need to close the savings account
+7	30	I've closed the savings account. I'm sending a confirmation to your email [gap] could you please check that to make sure that you received it?
+7	31	ALL_SHORT
+8	31	you just please help me transfer some money please?
+8	37	your savings account is [number]? [gap] digits?
+8	38	ALL_SHORT
+9	14	I'd like to close my personal checking account
+9	23	you only wish to transfer funds from and close your personal checking account?
+9	24	ALL_SHORT
+9	33	to forward the balance of his personal checking account [gap] to a savings account at another financial institution
+9	34	ALL_SHORT
+9	37	that [email]?
+9	38	ALL_SHORT
+10	2	I need to pay some bills, so I'd like to transfer some money
+10	11	is this the account that you would like to move funds from today?
+10	12	ALL_SHORT
+11	2	I need to update my phone number on my account, please
+11	7	[name]?
+11	8	ALL_SHORT
+12	2	I believe I want to close my savings account and I want to transfer the remaining money to my checking account. but I need to ask a question first before I do this
+12	19	you just wanna go ahead and transfer that to your checking?
+12	20	ALL_SHORT
+12	21	I've got that account closed [gap] funds have been
+12	34	is your is your address still [address]?
+12	35	ALL_SHORT
+13	2	I had requested that it be closed and the funds transferred to my checking account [gap] check the balance of my checking account to see if that money has been transferred
+13	11	it does show that that account has been closed [gap] you're wanting to check the balance of your checking account, is that correct?
+13	12	ALL_SHORT
+14	10	I want to transfer my checking into my savings
+14	16	you want to put [amount] in your savings?
+14	17	ALL_SHORT
+15	2	I think I need to transfer some money out of my savings to my checking to be able to buy the tires. I'm not sure
+15	11	just to confirm, you've decided you just wanted to check the balance of your checking account?
+15	12	ALL_SHORT
+16	2	I need to update my address, please
+16	11	you signed up for online banking?
+16	12	ALL_SHORT
+17	11	would you like to transfer funds from your account to his?
+17	12	ALL_SHORT
+17	23	we talking about the nearest address to your house?
+17	24	ALL_SHORT
+18	4	I need to order a new debit card [gap] snapped in half
+18	42	do I have the authority from you to charge your account the [amount] service fee for the wire?
+18	43	ALL_SHORT
+19	2	I'm calling because I want to close down my account
+19	29	you want me to tell your your balance first?
+19	30	ALL_SHORT
+20	2	I need to order another debit card
+20	29	what I'm gonna gonna do is flag those [gap] for dispute and then I'm gonna forward those to our fraud department for review. OK?
+20	30	ALL_SHORT
+21	2	I need to update some information on my account [gap] phone number to be exact
+21	19	[number]?
+21	20	ALL_SHORT
+22	2	I need to close my account and transfer all to my funds to a different account
+22	45	the bank account and routing number of the account you would like me to transfer the balance in to?
+22	46	ALL_SHORT
+23	2	I want to transfer funds from my checking account to my savings account [gap] I think I have it all now and I'd like to do it
+23	19	is authorizing an internal wire transfer [gap] this all sound correct [name]?
+23	20	ALL_SHORT
+23	30	you said final balance in savings account?
+23	31	ALL_SHORT
+24	54	you're wanting to make a wire transfer, which account will you be transferring out of?
+24	55	I wanna transfer out of my checking, please
+24	58	to verify that number is [number]?
+24	59	ALL_SHORT
+25	2	I need some addresses of local branches. I need to make changes to my account
+25	5	you want the nearest ones to you [gap] like information on the ATM machines that are at those locations, am I correct?
+25	6	ALL_SHORT
+26	10	what I really need to do is close my savings account and transfer the funds to my checking account please
+26	19	you wanna go ahead and transfer the that entire amount to your checking account?
+26	20	ALL_SHORT
+26	22	that account has been closed [gap] remaining fund has been transferred
+26	26	your email address is that still [email]?
+26	27	ALL_SHORT
+27	2	I'd like to close my savings account and move those funds over to another account
+27	33	we're going to close your savings account today and move that money to your checking account [gap] correct?
+27	34	ALL_SHORT
+27	42	you currently use our online banking service?
+27	43	ALL_SHORT
+28	17	I would like to change my address
+28	30	we are updated
+28	34	you're gonna have [value] checking accounts?
+28	35	ALL_SHORT
+29	2	I need to close my savings account and transfer the remaining funds to my checking account
+29	13	you were wanting to deposit this into [gap] checking accounts [gap] correct?
+29	14	ALL_SHORT
+30	12	I need to close out my debit account
+30	21	OK so that was [number]?
+30	22	ALL_SHORT
+31	33	I just wanna change the street address [gap] just change the street address
+31	40	that the same ZIP? [value]?
+31	41	ALL_SHORT
+32	2	I need to change my old email address to my new address [gap] help me with that please
+32	7	you said your name is [name]. [gap]?
+32	8	ALL_SHORT

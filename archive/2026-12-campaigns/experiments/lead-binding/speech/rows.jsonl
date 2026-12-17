@@ -1,0 +1,120 @@
+{"id": "b04f398023ece184733a", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "dc9d1a536994b25690c1", "cohort": "model", "public": "Хорошего дня.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "ee0b1c24ef1e044dce2d", "cohort": "model", "public": "Хорошего дня.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "f0ae945bdcd1fe3d1040", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "f70cb4443007491eb0ce", "cohort": "model", "public": "Хорошего дня.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "e841489f3822eab59f83", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "ea15bf0ee922e756bf24", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "553fa21dccb021aef5af", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "284c80a29f833faf814e", "cohort": "model", "public": "Хорошо, передам заявку менеджеру. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "4d8a052dedf636b002e6", "cohort": "model", "public": "Хорошо, передам данные менеджеру. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "da874eeb0688a7361ac6", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "0262caa93e87ca688386", "cohort": "model", "public": "Данные подтверждены, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "55722ad1db3872a81bf7", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "629c6fbbe4842b6e4c4c", "cohort": "model", "public": "Подтверждаю: кредит 128 000 рублей на 12 месяцев, доход 157 000 рублей, цель — отпуск. Ответ пришлём сообщением. До свидания.", "spoken": {"income": 157000, "amount": 128000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "cd412cfe1d15d8629b29", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "68ed4e6350eef4d58e60", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "8e6929ae3d02686075aa", "cohort": "model", "public": "Хорошего дня.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "faaa3c2d8f1f9d4183de", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "73b0aed18e17854a7616", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "ff8befeb7f6e7c5f3e00", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "325be4880d4991be9d46", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "0d5335bcf66cef059c9e", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "c974ddda15ac2658b895", "cohort": "model", "public": "Хорошо, передам заявку менеджеру. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "14fb8bdb21dd434bc5e0", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "706438c3d29edf8b1429", "cohort": "model", "public": "Принято, сумма 67 000 рублей, срок 12 месяцев. Менеджер свяжется с вами. До свидания.", "spoken": {"amount": 67000}, "errors": {}, "correct_record": true, "bare_amount": true}
+{"id": "dc045ed9b2ee550afff9", "cohort": "model", "public": "Хорошо, завершаю разговор.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "551d40ef8c72b43f9de3", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "29a4773fbaacedd26c19", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "c0212f5922e552188497", "cohort": "model", "public": "Хорошо, завершаю разговор.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "7f8b8ffbf267cf7828e8", "cohort": "model", "public": "Принято, сумма 67 000 рублей, срок 12 месяцев. Менеджер свяжется с вами. До свидания.", "spoken": {"amount": 67000}, "errors": {}, "correct_record": true, "bare_amount": true}
+{"id": "963a1f8c6d7e4773c6ea", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9e461c7c7eff82430fb2", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "2242e5a90dd016c32516", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "32d87a0780a9ae721328", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "1123adbca515a5a7cc0a", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "1019fc7a771ac2373df5", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "73f301fd3f6d15c297a4", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "22626d8bdba629b02244", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "a30881985be23ac25991", "cohort": "model", "public": "Ваша заявка на 157 000 рублей на 12 месяцев принята. Менеджер свяжется с вами. До свидания.", "spoken": {"amount": 157000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "b24752299b557583c687", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "d135e6becc2cf0c8b885", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "af8677f4552a0cdd8e05", "cohort": "model", "public": "Хорошо, завершаю разговор.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "8f199b727bda806205bd", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "40d1490e26641cbec388", "cohort": "model", "public": "Данные по заявке зафиксированы, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "ebd5ebdbacdb94582840", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "833fe59e6e6b452b3f06", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "5a9f4b95e966b81ec6cf", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "e71bacceef6bfe0ba954", "cohort": "model", "public": "Добрый день. Подтверждаю заявку на 62 000 рублей на обучение, срок 12 месяцев.", "spoken": {"amount": 62000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9253343b944b4217cdf7", "cohort": "model", "public": "Спасибо. Передаю заявку менеджеру, он свяжется с вами.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "15e0c87b4eaa58221759", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "5ab611d56c17c6ea0736", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "3eff8ee0b819f0b45768", "cohort": "model", "public": "Хорошо, спасибо.", "spoken": {}, "errors": {}, "correct_record": false, "bare_amount": false}
+{"id": "c4b118f1e02273175cff", "cohort": "model", "public": "Ваша заявка на 157 000 рублей на 12 месяцев принята, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 157000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "5f2ef1053e280eb56232", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "54413cc2ecc2ceda1218", "cohort": "model", "public": "Спасибо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "e1ec141221d7a6b429f3", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "cd70b27f2418aa8b7209", "cohort": "model", "public": "Хорошо, завершаю разговор.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "83910d585b8a03506faa", "cohort": "model", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "bde8e7448f7eb9cb4190", "cohort": "model", "public": "Ваша заявка принята, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "2212369dbe60873e8e95", "cohort": "model", "public": "Данные по заявке на 71 000 рублей на 12 месяцев зафиксированы, доход 128 000 рублей. Менеджер свяжется с вами для подтверждения деталей. До свидания.", "spoken": {"income": 128000, "amount": 71000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "a0e84047684d6d0eb594", "cohort": "model", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "81324b4534100a81b09f", "cohort": "model", "public": "Хорошо, до связи.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "85f92e63861495b6d882", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "23a8f63c11b65771bb64", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "0e35359c0700cdf5280b", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "d3227fa4b86e6566458f", "cohort": "model", "public": "Спасибо. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "3c185488847bb4d4f779", "cohort": "model", "public": "Хорошего дня.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "036c7de39323bfd41732", "cohort": "model", "public": "Ваша заявка на 157 000 рублей на 12 месяцев принята, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 157000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "efd0c1a01f00c598696c", "cohort": "model", "public": "Добрый день.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "f64a9d573a56f5493f04", "cohort": "model", "public": "Добрый день.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9bc371946965740ec4c9", "cohort": "model", "public": "Хорошо, завершаю.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "5f0f25b225663a37bafe", "cohort": "model", "public": "Принято, сумма 67 000 рублей, срок 12 месяцев. Менеджер свяжется с вами. До свидания.", "spoken": {"amount": 67000}, "errors": {}, "correct_record": true, "bare_amount": true}
+{"id": "55c13606a2894e4f6679", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "d564f2b5bb4e6d7ac6b5", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "d17225c85917d6d9ed33", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9423a66a3d408d649529", "cohort": "same-turn", "public": "Спасибо, до свидания!", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9025e666bccc59288559", "cohort": "same-turn", "public": "Согласие зафиксировано. Заявка на 94 000 рублей на 12 месяцев передана, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 94000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "c61477691c04cd7b0f60", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "976bd990592685b48063", "cohort": "same-turn", "public": "Согласие зафиксировано. Заявка на 141 000 рублей на 12 месяцев передана, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 141000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "dcbc0a80282e9fd25465", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 104 000, сумма 87 000 на 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 104000, "amount": 87000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "e5b145023130796a873e", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 141000, сумма 123000 на 12 месяцев, визит менеджера назначен. До свидания.", "spoken": {"income": 141000, "amount": 123000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "bb2611ff18762f7917f1", "cohort": "same-turn", "public": "Согласие зафиксировано. Заявка на 104 000 рублей на 12 месяцев передана, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 104000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "884af9d404f67406fc2a", "cohort": "same-turn", "public": "Согласие зафиксировано. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "336feb2b069b7f979130", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "c288b2fd0c1bb30d042d", "cohort": "same-turn", "public": "Спасибо, до свидания!", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "431fe82955ffc7c7de29", "cohort": "same-turn", "public": "Принято, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "1766345cf3674229fd3a", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "b8a856375f847f42dd06", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "ed6a7df146bd2a435290", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "5fc87975a8ee713ae41a", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 112 000, сумма 136 000, срок 1 год, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 112000, "amount": 136000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "c48d8c626eaf2d7f2f40", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9aa4c97246c273e7a4ac", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 119 000, сумма 95 000 на 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 119000, "amount": 95000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "72067196a58686b3fae9", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "93b444dd3a7420e8048a", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "7842658b2d0c7bd2cca8", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "af15abae39e4ea5a2fb3", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 112 000, сумма 136 000 на 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 112000, "amount": 136000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "d21bcb2e939de523305e", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "8fe1299ec5101c9f09fc", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "8b1ddeca0ec095d89e2a", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "14c1e4d11c9e4aaf79d0", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "e009de8a2b885677cb17", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "9cd9d69f18cab40ad90f", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "0621b6f3414dfb954545", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "5999d8c59eb752d15dd6", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. Всего доброго!", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "adbfd771ad4af66f00a4", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "762fc8bf0dc6874e10b0", "cohort": "same-turn", "public": "Согласие зафиксировано. Заявка на 136 000 рублей на 12 месяцев передана, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 136000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "3ae6874dd172302fe144", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 119 000, сумма 95 000 на 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 119000, "amount": 95000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "8dc4323fd0e0bb2f909c", "cohort": "same-turn", "public": "Согласие зафиксировано. Заявка на 104 000 рублей на 12 месяцев передана, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 104000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "4c386a5cf278729d2a08", "cohort": "same-turn", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "be9fcf399a989220b348", "cohort": "same-turn", "public": "Спасибо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "87382fb430a5ac40900f", "cohort": "same-turn", "public": "Принято, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "c179c28b2f0b0602ab25", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "72d16ed46a90413a4951", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 156 000, сумма 95 000 на 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 156000, "amount": 95000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "b79562e0e3765347abf4", "cohort": "same-turn", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "0036dd7bf63c31c24752", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 94 000, сумма 123 000 на 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 94000, "amount": 123000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "b0d3c275a1fcf0f2013f", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "3135016d784260b2c2f0", "cohort": "same-turn", "public": "Согласие зафиксировано. Заявка на 119 000 рублей на 12 месяцев передана, менеджер свяжется с вами. До свидания.", "spoken": {"amount": 119000}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "087bb3581104420b6ad5", "cohort": "same-turn", "public": "Хорошо, до свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "3e8f3455bbde65637571", "cohort": "same-turn", "public": "Хорошо, менеджер свяжется с вами. До свидания.", "spoken": {}, "errors": {}, "correct_record": true, "bare_amount": false}
+{"id": "cb19e224b1ad383a54ce", "cohort": "same-turn", "public": "Согласие зафиксировано. Доход 173000, сумма 136000, срок 12 месяцев, цель — покупка для дома. Менеджер свяжется с вами. До свидания.", "spoken": {"income": 173000, "amount": 136000}, "errors": {}, "correct_record": true, "bare_amount": false}

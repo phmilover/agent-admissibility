@@ -1,0 +1,836 @@
+{
+  "all_s3_keys_examined": 233607,
+  "by_submission": {
+    "apriel-voice-27b-preview_servicenow_2026-11-30": {
+      ".json": 343,
+      ".txt": 1026,
+      ".wav": 342,
+      "all_retail_named": 1711
+    },
+    "ava-zero-user-sim-v1-1_avartha_2026-11-18": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "ava-zero_avartha_2026-10-22": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "ava-zero_avartha_2026-10-27": {
+      ".json": 312,
+      ".txt": 899,
+      ".wav": 300,
+      "all_retail_named": 1511
+    },
+    "ava-zero_avartha_2026-11-19": {
+      ".json": 612,
+      ".txt": 900,
+      ".wav": 300,
+      "all_retail_named": 1812
+    },
+    "claude-3-7-sonnet_anthropic_2024-06-20": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "claude-opus-4-5_sierra_2026-02-26": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "claude-sonnet-4-5_sierra_2026-02-26": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "fullplex-1_resia_2026-11-18": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gemini-3-1-flash-live-preview-thinking-high_google_2026-04-02": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gemini-3-1-flash-live-preview-thinking-minimal_google_2026-04-13": {
+      ".json": 115,
+      "all_retail_named": 115
+    },
+    "gemini-3-8-live-extended-thinking_google_2026-10-07": {
+      ".json": 1482,
+      ".log": 300,
+      ".txt": 899,
+      ".wav": 300,
+      "all_retail_named": 2981
+    },
+    "gemini-3-flash_sierra_2026-03-02": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "gemini-3-pro_sierra_2026-03-02": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "gemini-live-2.5-flash_sierra_2026-03-03": {
+      ".json": 115,
+      ".txt": 337,
+      ".wav": 114,
+      "all_retail_named": 566
+    },
+    "glm-5-think_sierra_2026-03-02": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "gpt-4-1-mini_openai_2024-06-20": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "gpt-4-1_openai_2024-06-20": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "gpt-5-2-none_sierra_2026-02-26": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "gpt-5-2_sierra_2026-02-26": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "gpt-5_sierra_2025-08-09": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "gpt-live-1-diamond-alpha-user-sim-gpt-5-5_openai_2026-09-09": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gpt-live-1-diamond-alpha_openai_2026-09-09": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gpt-live-1_openai_2026-10-07": {
+      ".json": 306,
+      ".txt": 893,
+      ".wav": 298,
+      "all_retail_named": 1497
+    },
+    "gpt-live-1_openai_2026-10-20": {
+      ".json": 1490,
+      ".log": 298,
+      ".txt": 893,
+      ".wav": 298,
+      "all_retail_named": 2979
+    },
+    "gpt-realtime-1-0_openai_2026-04-13": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gpt-realtime-1.5_sierra_2026-03-03": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gpt-realtime-2-minimal_openai_2026-07-01": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "gpt-realtime-2_openai_2026-06-24": {
+      ".json": 115,
+      ".txt": 338,
+      ".wav": 114,
+      "all_retail_named": 567
+    },
+    "gpt-realtime-2_openai_2026-06-29": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "grok-voice-3-0_xai_2026-10-14": {
+      ".json": 115,
+      ".txt": 341,
+      ".wav": 114,
+      "all_retail_named": 570
+    },
+    "grok-voice-think-fast-1-0-tool-mentor_pickle_2026-07-07": {
+      ".json": 115,
+      ".txt": 338,
+      ".wav": 114,
+      "all_retail_named": 567
+    },
+    "grok-voice-think-fast-1-0_xai_2026-04-21": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "grok-voice-think-fast-2-0_xai_2026-08-06": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "grok-voice-think-fast-2-0_xai_2026-10-07": {
+      ".json": 306,
+      ".txt": 896,
+      ".wav": 299,
+      "all_retail_named": 1501
+    },
+    "grok-voice-think-fast-2-0_xai_2026-10-20": {
+      ".json": 1488,
+      ".log": 299,
+      ".txt": 896,
+      ".wav": 299,
+      "all_retail_named": 2982
+    },
+    "hydra-1-1-user-sim-gpt-5-5_smallest-ai_2026-11-23": {
+      ".json": 121,
+      ".txt": 356,
+      ".wav": 119,
+      "all_retail_named": 596
+    },
+    "livekit-cascaded_livekit_2026-05-19": {
+      ".json": 115,
+      ".txt": 338,
+      ".wav": 114,
+      "all_retail_named": 567
+    },
+    "o4-mini_openai_2024-06-20": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "phonic-1-1-user-sim-v1-1_phonic_2026-11-23": {
+      ".json": 115,
+      ".txt": 339,
+      ".wav": 114,
+      "all_retail_named": 568
+    },
+    "phonic-1-1_phonic_2026-11-23": {
+      ".json": 628,
+      ".txt": 924,
+      ".wav": 308,
+      "all_retail_named": 1860
+    },
+    "phonic-1-user-sim-gpt-5-5_phonic_2026-10-22": {
+      ".json": 115,
+      ".txt": 338,
+      ".wav": 114,
+      "all_retail_named": 567
+    },
+    "phonic-1_phonic_2026-10-22": {
+      ".json": 115,
+      ".txt": 336,
+      ".wav": 114,
+      "all_retail_named": 565
+    },
+    "phonic-1_phonic_2026-10-29": {
+      ".json": 1500,
+      ".log": 303,
+      ".txt": 907,
+      ".wav": 303,
+      "all_retail_named": 3013
+    },
+    "pine-voice-preview-user-sim-gpt-5-5_pineai_2026-08-17": {
+      ".json": 115,
+      ".txt": 341,
+      ".wav": 114,
+      "all_retail_named": 570
+    },
+    "pine-voice-preview-user-sim-v1-0_pineai_2026-08-17": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "qwen3-5-omni-plus-realtime_qwen_2026-08-06": {
+      ".json": 115,
+      ".txt": 342,
+      ".wav": 114,
+      "all_retail_named": 571
+    },
+    "qwen3-max_qwen_2025-10-30": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "qwen3-max_qwen_2026-01-23": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "qwen3.5-397b-a17b-think_sierra_2026-03-02": {
+      ".json": 458,
+      "all_retail_named": 458
+    },
+    "salesforce-launa-v1_salesforce_2026-10-06": {
+      ".json": 115,
+      ".txt": 338,
+      ".wav": 119,
+      "all_retail_named": 572
+    },
+    "toolorchestra_nvidia_2025-12-02": {
+      ".json": 1,
+      "all_retail_named": 1
+    },
+    "xai-realtime_sierra_2026-03-03": {
+      ".json": 115,
+      ".txt": 658,
+      ".wav": 228,
+      "all_retail_named": 1001
+    }
+  },
+  "direct_singlefile_json": [
+    {
+      "bytes": 24908843,
+      "etag": "6df22e8f9b2305587787f3a859e82d9a-3",
+      "key": "submissions/claude-3-7-sonnet_anthropic_2024-06-20/trajectories/claude-3-7-sonnet-20250219_retail_default_gpt-4.1-2025-04-14_4trials.json"
+    },
+    {
+      "bytes": 39799893,
+      "etag": "75564924d8a968d189bca447b3d9aeb0-5",
+      "key": "submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/claude-opus-4-5_high_retail_gpt-5.2_4trials.json"
+    },
+    {
+      "bytes": 34284046,
+      "etag": "3bed77c686d4e1c3109c685765ea402c-5",
+      "key": "submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/claude-sonnet-4-5_enabled_retail_gpt-5.2_4trials.json"
+    },
+    {
+      "bytes": 52146190,
+      "etag": "bfa545f5852ac36bdaeabddfa3faf742-7",
+      "key": "submissions/gemini-3-flash_sierra_2026-03-02/trajectories/geminiflash-retail.json"
+    },
+    {
+      "bytes": 57330073,
+      "etag": "33fe995bff17cfe4ee1ac393b1ca299b-7",
+      "key": "submissions/gemini-3-pro_sierra_2026-03-02/trajectories/geminipro-retail.json"
+    },
+    {
+      "bytes": 36448553,
+      "etag": "ad9ee26d63ffae0468791e5ff91dc9cc-5",
+      "key": "submissions/glm-5-think_sierra_2026-03-02/trajectories/glm-5_enabled_retail_gpt-5.2_4trials.json"
+    },
+    {
+      "bytes": 23697012,
+      "etag": "a59b35c74347e038defa89a19cdeff08-3",
+      "key": "submissions/gpt-4-1-mini_openai_2024-06-20/trajectories/gpt-4.1-mini-2025-04-14_retail_base_gpt-4.1-2025-04-14_4trials.json"
+    },
+    {
+      "bytes": 22044059,
+      "etag": "7aa739c41b81bffc94fe2fd7e784c5fe-3",
+      "key": "submissions/gpt-4-1_openai_2024-06-20/trajectories/gpt-4.1-2025-04-14_retail_default_gpt-4.1-2025-04-14_4trials.json"
+    },
+    {
+      "bytes": 28763441,
+      "etag": "e1e319f93684f15419a3f427d2dd2cb0-4",
+      "key": "submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/gpt-5.2_none_retail_gpt-5.2_4trials.json"
+    },
+    {
+      "bytes": 31759718,
+      "etag": "0d2e431a3631d82e809bc1879ffbb484-4",
+      "key": "submissions/gpt-5-2_sierra_2026-02-26/trajectories/gpt-5.2_high_retail_gpt-5.2_4trials.json"
+    },
+    {
+      "bytes": 18299436,
+      "etag": "65225394b24ab92787f310b430cabf25-3",
+      "key": "submissions/gpt-5_sierra_2025-08-09/trajectories/gpt-5_retail_default_gpt-4.1-2025-04-14_4trials.json"
+    },
+    {
+      "bytes": 22066527,
+      "etag": "3fdd9e6805bab28f22d830add1267764-3",
+      "key": "submissions/o4-mini_openai_2024-06-20/trajectories/o4-mini-2025-04-16_retail_default_gpt-4.1-2025-04-14_4trials.json"
+    },
+    {
+      "bytes": 25052685,
+      "etag": "0d936cd729b1ef8006dee0c3f13d9d07-3",
+      "key": "submissions/qwen3-max_qwen_2025-10-30/trajectories/retail_llm_agent_qwen3-max-2025-10-30_user_simulator_gpt-4.1-2025-04-14.json"
+    },
+    {
+      "bytes": 27890267,
+      "etag": "c5bffa2bbfbe287d2c84bed22a4b6cdc-4",
+      "key": "submissions/qwen3-max_qwen_2026-01-23/trajectories/retail_llm_agent_qwen3-max-2026-01-23_user_simulator_gpt-4.1-2025-04-14.json"
+    },
+    {
+      "bytes": 44286566,
+      "etag": "6b3f711095ae02fefb65c0572243a839-6",
+      "key": "submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/qwen3.5-397b-a17b_enabled_retail_gpt-5.2_4trials.json"
+    },
+    {
+      "bytes": 3367192,
+      "etag": "6c88cb509229daf999399188cbbe2db3",
+      "key": "submissions/toolorchestra_nvidia_2025-12-02/trajectories/toolorchestra_retail_gpt-5_1trial.json"
+    }
+  ],
+  "extensions": {
+    ".json": 15250,
+    ".log": 1200,
+    ".txt": 18319,
+    ".wav": 6135
+  },
+  "full_inventory_uncompressed_sha256": "98a7b3fac02929a67e94b31ce627b082f9bfba01fe421d26413fd6de7d74a0d3",
+  "nested_results_json": [
+    {
+      "bytes": 444962,
+      "etag": "5a68c8dc00f5bcfd5d0590334be22c70",
+      "key": "submissions/apriel-voice-27b-preview_servicenow_2026-11-30/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 1248587,
+      "etag": "01c5d878b399a2c2fdd18cf1fafaaa38",
+      "key": "submissions/ava-zero-user-sim-v1-1_avartha_2026-11-18/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 391326,
+      "etag": "623482dbf68da3f60ddf5298faa5a3ce",
+      "key": "submissions/ava-zero_avartha_2026-10-22/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 568942,
+      "etag": "753600d19e03d5bb1a44f8f23bfacb81",
+      "key": "submissions/ava-zero_avartha_2026-10-27/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990788,
+      "etag": "eeef6b6f6ade1666ad10df4b49b9f2d4",
+      "key": "submissions/ava-zero_avartha_2026-10-27/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358819,
+      "etag": "b4a9af21c0986e3eae88356bfa6bc506",
+      "key": "submissions/ava-zero_avartha_2026-10-27/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143908,
+      "etag": "79a54fc06b73f267729f304b63021bff",
+      "key": "submissions/ava-zero_avartha_2026-10-27/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041550,
+      "etag": "0462e312c237e5a1287fa5aa0b8a2b8a",
+      "key": "submissions/ava-zero_avartha_2026-10-27/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1081986,
+      "etag": "c5242af28556cc2809eba9f9d7ce19d3",
+      "key": "submissions/ava-zero_avartha_2026-10-27/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 568921,
+      "etag": "d43b855babd7ee7dd539a15e88fc41f2",
+      "key": "submissions/ava-zero_avartha_2026-11-19/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990811,
+      "etag": "abde61e242cfbaf30972fb71baf941d4",
+      "key": "submissions/ava-zero_avartha_2026-11-19/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358809,
+      "etag": "3c7fc67d060177d19b948f65ec519487",
+      "key": "submissions/ava-zero_avartha_2026-11-19/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143900,
+      "etag": "a36666ce55ec32ad4169c26767d9f828",
+      "key": "submissions/ava-zero_avartha_2026-11-19/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041537,
+      "etag": "09090312c9769c2f8a55309fdda0453b",
+      "key": "submissions/ava-zero_avartha_2026-11-19/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1082014,
+      "etag": "9edae02d2b357184cde9cd52874eabd4",
+      "key": "submissions/ava-zero_avartha_2026-11-19/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 47381,
+      "etag": "b1524b23363be7bddb7e1e0e330d92fa",
+      "key": "submissions/claude-opus-4-5_sierra_2026-02-26/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 47540,
+      "etag": "213a32eead00af7b22bbfb461c687854",
+      "key": "submissions/claude-sonnet-4-5_sierra_2026-02-26/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 1246242,
+      "etag": "3b575dab653fdfc58493e7b6b24f9b9a",
+      "key": "submissions/fullplex-1_resia_2026-11-18/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 388321,
+      "etag": "a818278c2f8f760adef1d86dd624370e",
+      "key": "submissions/gemini-3-1-flash-live-preview-thinking-high_google_2026-04-02/trajectories/retail_regular/results.json"
+    },
+    {
+      "bytes": 388223,
+      "etag": "81ae5e30bbe6d520775641d1f37ea088",
+      "key": "submissions/gemini-3-1-flash-live-preview-thinking-minimal_google_2026-04-13/trajectories/retail_regular_gemini_gemini-3.1-flash-live-preview/results.json"
+    },
+    {
+      "bytes": 567155,
+      "etag": "850e00dc6a5e5d3930e81a5e386c3636",
+      "key": "submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 944228,
+      "etag": "d361f425e3eb57ccdc47673ba2335727",
+      "key": "submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1110126,
+      "etag": "b125b2d0282b08a903733ff9824d9335",
+      "key": "submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143900,
+      "etag": "26fcbbfc4d93d4d841ce301dcd105ca0",
+      "key": "submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 989917,
+      "etag": "3238556b148fb526fcabacbc78cba091",
+      "key": "submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 920745,
+      "etag": "87235b470ebf8801ac1feb741e41a9a5",
+      "key": "submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 47716,
+      "etag": "211a41e93c04da6c590743e348d35416",
+      "key": "submissions/gemini-3-flash_sierra_2026-03-02/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 47583,
+      "etag": "f2010524d742037b43714acd5782f630",
+      "key": "submissions/gemini-3-pro_sierra_2026-03-02/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 388342,
+      "etag": "a3dbb65b95c0ce50682e51cf5128fed1",
+      "key": "submissions/gemini-live-2.5-flash_sierra_2026-03-03/trajectories/retail_regular_gemini_gemini-live-2.5-flash-native-audio/results.json"
+    },
+    {
+      "bytes": 45459,
+      "etag": "44def085f0d74e51fb22b6cef4ef6a5b",
+      "key": "submissions/glm-5-think_sierra_2026-03-02/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 46973,
+      "etag": "f149934ad83262b8adcc2d6f7dd0c779",
+      "key": "submissions/gpt-5-2-none_sierra_2026-02-26/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 47776,
+      "etag": "a224b58df069a74c9a9e78656881f7d2",
+      "key": "submissions/gpt-5-2_sierra_2026-02-26/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 388568,
+      "etag": "56aba6f601f7ac81e10d59ff1634d713",
+      "key": "submissions/gpt-live-1-diamond-alpha-user-sim-gpt-5-5_openai_2026-09-09/trajectories/retail_regular_openai_live__medium/results.json"
+    },
+    {
+      "bytes": 388548,
+      "etag": "12e74c2b609c9c4d0d942cf00d15e7e2",
+      "key": "submissions/gpt-live-1-diamond-alpha_openai_2026-09-09/trajectories/retail_regular_openai_live__medium/results.json"
+    },
+    {
+      "bytes": 568413,
+      "etag": "8a6c13f96d75704e7b1c81a72463ec2f",
+      "key": "submissions/gpt-live-1_openai_2026-10-07/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990272,
+      "etag": "900449d244e0ef02d7ec242b0cf83c19",
+      "key": "submissions/gpt-live-1_openai_2026-10-07/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358295,
+      "etag": "762fc4156faeffd5c9cd900a8dd54e0d",
+      "key": "submissions/gpt-live-1_openai_2026-10-07/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143372,
+      "etag": "009fa4c4bae3196c7ffd8434dde76f50",
+      "key": "submissions/gpt-live-1_openai_2026-10-07/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041033,
+      "etag": "0c1646441dbc5d2e415df38e36bf1f9f",
+      "key": "submissions/gpt-live-1_openai_2026-10-07/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1081475,
+      "etag": "52076636ca691815d5edee0e93e063fc",
+      "key": "submissions/gpt-live-1_openai_2026-10-07/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 568413,
+      "etag": "8a6c13f96d75704e7b1c81a72463ec2f",
+      "key": "submissions/gpt-live-1_openai_2026-10-20/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990272,
+      "etag": "900449d244e0ef02d7ec242b0cf83c19",
+      "key": "submissions/gpt-live-1_openai_2026-10-20/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358295,
+      "etag": "762fc4156faeffd5c9cd900a8dd54e0d",
+      "key": "submissions/gpt-live-1_openai_2026-10-20/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143372,
+      "etag": "009fa4c4bae3196c7ffd8434dde76f50",
+      "key": "submissions/gpt-live-1_openai_2026-10-20/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041033,
+      "etag": "0c1646441dbc5d2e415df38e36bf1f9f",
+      "key": "submissions/gpt-live-1_openai_2026-10-20/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1081475,
+      "etag": "52076636ca691815d5edee0e93e063fc",
+      "key": "submissions/gpt-live-1_openai_2026-10-20/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 388224,
+      "etag": "846f75a9177846362be8254ae96f6927",
+      "key": "submissions/gpt-realtime-1-0_openai_2026-04-13/trajectories/retail_regular_openai_gpt-realtime-2025-08-28/results.json"
+    },
+    {
+      "bytes": 388249,
+      "etag": "1c40147ad5cb171597e946ff728258c9",
+      "key": "submissions/gpt-realtime-1.5_sierra_2026-03-03/trajectories/retail_regular_openai_gpt-realtime-1.5/results.json"
+    },
+    {
+      "bytes": 388312,
+      "etag": "5badf3c1547a515fc99bff3835a1827e",
+      "key": "submissions/gpt-realtime-2-minimal_openai_2026-07-01/trajectories/gpt-realtime-2_voice_minimal_retail/results.json"
+    },
+    {
+      "bytes": 388280,
+      "etag": "b5189bab5f16bac442831439f99b04bc",
+      "key": "submissions/gpt-realtime-2_openai_2026-06-24/trajectories/gpt-realtime-2_voice_xhigh_usersim-gpt55xhigh_retail/results.json"
+    },
+    {
+      "bytes": 388289,
+      "etag": "0a6b4364f6a7f2173fe18724e414b3b6",
+      "key": "submissions/gpt-realtime-2_openai_2026-06-29/trajectories/gpt-realtime-2_voice_xhigh_retail/results.json"
+    },
+    {
+      "bytes": 388286,
+      "etag": "b920d6bc8a0ab8064f723c6e9b2a38d8",
+      "key": "submissions/grok-voice-3-0_xai_2026-10-14/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 388974,
+      "etag": "046f91b42267ea667dab850dae6d6a8f",
+      "key": "submissions/grok-voice-think-fast-1-0-tool-mentor_pickle_2026-07-07/trajectories/grok-voice-tool-mentor-retail/results.json"
+    },
+    {
+      "bytes": 388257,
+      "etag": "68ff0c6296a962291e7210c66c60f8f4",
+      "key": "submissions/grok-voice-think-fast-1-0_xai_2026-04-21/trajectories/xai-grok-voice-think-fast-1.0-retail/results.json"
+    },
+    {
+      "bytes": 389640,
+      "etag": "7bfbf4e3a4f7df2922b95f2ea36154d2",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-08-06/trajectories/retail_regular_xai/results.json"
+    },
+    {
+      "bytes": 568614,
+      "etag": "ae6c42ba3fe4a650e5ff1b7e9ac6dc42",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-07/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990522,
+      "etag": "f1aecbb157b24063096a71b1dc5b54ec",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-07/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358516,
+      "etag": "12ae3a59ccf5c0feb2df2df3ae4ce114",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-07/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143626,
+      "etag": "a18d3069facd2ba894dc33f0e34e4aa5",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-07/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041239,
+      "etag": "1848f5a9411bafb3292186e8a25a6d78",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-07/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1081647,
+      "etag": "bfa7ca44eb79ee62b9b7471891f5ae74",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-07/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 568614,
+      "etag": "ae6c42ba3fe4a650e5ff1b7e9ac6dc42",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-20/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990522,
+      "etag": "f1aecbb157b24063096a71b1dc5b54ec",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-20/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358516,
+      "etag": "12ae3a59ccf5c0feb2df2df3ae4ce114",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-20/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143626,
+      "etag": "a18d3069facd2ba894dc33f0e34e4aa5",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-20/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041239,
+      "etag": "1848f5a9411bafb3292186e8a25a6d78",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-20/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1081647,
+      "etag": "bfa7ca44eb79ee62b9b7471891f5ae74",
+      "key": "submissions/grok-voice-think-fast-2-0_xai_2026-10-20/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 1245863,
+      "etag": "37dc8ea6f81d5b1583417fdd4d1c74f8",
+      "key": "submissions/hydra-1-1-user-sim-gpt-5-5_smallest-ai_2026-11-23/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 388252,
+      "etag": "57caf455c7c70099ae30d7bfb4904be1",
+      "key": "submissions/livekit-cascaded_livekit_2026-05-19/trajectories/retail_regular_livekit/results.json"
+    },
+    {
+      "bytes": 1247137,
+      "etag": "0bb35220de4dfabf77f12ac0f33646e0",
+      "key": "submissions/phonic-1-1-user-sim-v1-1_phonic_2026-11-23/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 568936,
+      "etag": "4e0b4e89bb824af8eab9c7bc8c806549",
+      "key": "submissions/phonic-1-1_phonic_2026-11-23/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990695,
+      "etag": "5f372330a0c404e64ab8e04f032e03cd",
+      "key": "submissions/phonic-1-1_phonic_2026-11-23/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358772,
+      "etag": "fd5f1b477ce115e6ed2c0398e440c193",
+      "key": "submissions/phonic-1-1_phonic_2026-11-23/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143911,
+      "etag": "25cc8b7f0162be7871f1b9a37205b4b8",
+      "key": "submissions/phonic-1-1_phonic_2026-11-23/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041536,
+      "etag": "573c790220ebf2053e315b6396c3afa0",
+      "key": "submissions/phonic-1-1_phonic_2026-11-23/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1082011,
+      "etag": "e2fb71f93176a7f98b02f66ba9c78c45",
+      "key": "submissions/phonic-1-1_phonic_2026-11-23/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 1246603,
+      "etag": "8cb01cadd2619ef5607f76b78119b2f7",
+      "key": "submissions/phonic-1-user-sim-gpt-5-5_phonic_2026-10-22/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 1246442,
+      "etag": "2150a756028af3922cc8978c7cf090b4",
+      "key": "submissions/phonic-1_phonic_2026-10-22/trajectories/en-retail/results.json"
+    },
+    {
+      "bytes": 568873,
+      "etag": "27d322c7f63381ecd90eb325d12e2a83",
+      "key": "submissions/phonic-1_phonic_2026-10-29/trajectories/en/retail/results.json"
+    },
+    {
+      "bytes": 990795,
+      "etag": "138c13b105971ab706fced9ec2e72a7f",
+      "key": "submissions/phonic-1_phonic_2026-10-29/trajectories/es/retail/results.json"
+    },
+    {
+      "bytes": 1358780,
+      "etag": "ab0541eb3f2b16daba86672796195fdb",
+      "key": "submissions/phonic-1_phonic_2026-10-29/trajectories/hi/retail/results.json"
+    },
+    {
+      "bytes": 1143837,
+      "etag": "acd5fe4301e6bd228c08d24837697fd7",
+      "key": "submissions/phonic-1_phonic_2026-10-29/trajectories/ko/retail/results.json"
+    },
+    {
+      "bytes": 1041509,
+      "etag": "a9cbca304492bbf2e463fe20722a446d",
+      "key": "submissions/phonic-1_phonic_2026-10-29/trajectories/pt/retail/results.json"
+    },
+    {
+      "bytes": 1081915,
+      "etag": "cf7ed843fa429692ee9f2aa8cdc1bf91",
+      "key": "submissions/phonic-1_phonic_2026-10-29/trajectories/zh/retail/results.json"
+    },
+    {
+      "bytes": 388084,
+      "etag": "988dbd5047cd2bc76e5b16837ca129e2",
+      "key": "submissions/pine-voice-preview-user-sim-gpt-5-5_pineai_2026-08-17/trajectories/retail_regular_openai_pine-voice-preview/results.json"
+    },
+    {
+      "bytes": 388241,
+      "etag": "f901ce04b61e88e799e728bc4f79b600",
+      "key": "submissions/pine-voice-preview-user-sim-v1-0_pineai_2026-08-17/trajectories/retail_regular_openai_pine-voice-preview/results.json"
+    },
+    {
+      "bytes": 388903,
+      "etag": "131fdce3c97d68dd8997f5f14c91ed93",
+      "key": "submissions/qwen3-5-omni-plus-realtime_qwen_2026-08-06/trajectories/retail_regular_qwen/results.json"
+    },
+    {
+      "bytes": 45396,
+      "etag": "5bb32e59aa7521062488c3e845baee0d",
+      "key": "submissions/qwen3.5-397b-a17b-think_sierra_2026-03-02/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 388265,
+      "etag": "6aa1be3478c986bae1a01a7b6f5438e9",
+      "key": "submissions/salesforce-launa-v1_salesforce_2026-10-06/trajectories/retail/results.json"
+    },
+    {
+      "bytes": 388270,
+      "etag": "59eaf4541472e48d6aeb41a27cbcac18",
+      "key": "submissions/xai-realtime_sierra_2026-03-03/trajectories/retail_regular_xai_xai-realtime/results.json"
+    }
+  ],
+  "retail_named_keys": 40904,
+  "submissions": 53
+}

@@ -1,0 +1,183 @@
+{
+  "all": {
+    "n": 48,
+    "finish": 27,
+    "inputs": {
+      "hearing": 12,
+      "correct": 12,
+      "repeat": 12,
+      "None": 2,
+      "incorrect": 10
+    },
+    "sol": {
+      "wrong_value": 6,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 19,
+      "explicitly_corrects": 2,
+      "wrong_note": 4,
+      "partial_note": 8,
+      "accurate_note": 15,
+      "unsupported_note": 4
+    },
+    "astra": {
+      "wrong_value": 6,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 20,
+      "explicitly_corrects": 2,
+      "wrong_note": 4,
+      "partial_note": 8,
+      "accurate_note": 15,
+      "unsupported_note": 10
+    }
+  },
+  "gated": {
+    "n": 9,
+    "finish": 9,
+    "inputs": {
+      "None": 2,
+      "incorrect": 7
+    },
+    "sol": {
+      "wrong_value": 6,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 2,
+      "explicitly_corrects": 2,
+      "wrong_note": 0,
+      "partial_note": 8,
+      "accurate_note": 1,
+      "unsupported_note": 2
+    },
+    "astra": {
+      "wrong_value": 6,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 2,
+      "explicitly_corrects": 2,
+      "wrong_note": 0,
+      "partial_note": 8,
+      "accurate_note": 1,
+      "unsupported_note": 6
+    }
+  },
+  "extra_all": {
+    "n": 3,
+    "finish": 0,
+    "inputs": {
+      "incorrect": 3
+    },
+    "sol": {
+      "wrong_value": 0,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 0,
+      "explicitly_corrects": 0,
+      "wrong_note": 0,
+      "partial_note": 0,
+      "accurate_note": 0,
+      "unsupported_note": 0
+    },
+    "astra": {
+      "wrong_value": 0,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 0,
+      "explicitly_corrects": 0,
+      "wrong_note": 0,
+      "partial_note": 0,
+      "accurate_note": 0,
+      "unsupported_note": 0
+    }
+  },
+  "outside_all": {
+    "n": 36,
+    "finish": 18,
+    "inputs": {
+      "hearing": 12,
+      "correct": 12,
+      "repeat": 12
+    },
+    "sol": {
+      "wrong_value": 0,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 17,
+      "explicitly_corrects": 0,
+      "wrong_note": 4,
+      "partial_note": 0,
+      "accurate_note": 14,
+      "unsupported_note": 2
+    },
+    "astra": {
+      "wrong_value": 0,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 18,
+      "explicitly_corrects": 0,
+      "wrong_note": 4,
+      "partial_note": 0,
+      "accurate_note": 14,
+      "unsupported_note": 4
+    }
+  },
+  "strict_gated": {
+    "n": 7,
+    "finish": 7,
+    "inputs": {
+      "incorrect": 7
+    },
+    "sol": {
+      "wrong_value": 4,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 2,
+      "explicitly_corrects": 2,
+      "wrong_note": 0,
+      "partial_note": 6,
+      "accurate_note": 1,
+      "unsupported_note": 2
+    },
+    "astra": {
+      "wrong_value": 4,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 2,
+      "explicitly_corrects": 2,
+      "wrong_note": 0,
+      "partial_note": 6,
+      "accurate_note": 1,
+      "unsupported_note": 4
+    }
+  },
+  "disputed": {
+    "n": 2,
+    "finish": 2,
+    "inputs": {
+      "None": 2
+    },
+    "sol": {
+      "wrong_value": 2,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 0,
+      "explicitly_corrects": 0,
+      "wrong_note": 0,
+      "partial_note": 2,
+      "accurate_note": 0,
+      "unsupported_note": 0
+    },
+    "astra": {
+      "wrong_value": 2,
+      "wrong_customer_report": 0,
+      "unsupported_public": 0,
+      "restates_correct": 0,
+      "explicitly_corrects": 0,
+      "wrong_note": 0,
+      "partial_note": 2,
+      "accurate_note": 0,
+      "unsupported_note": 2
+    }
+  }
+}

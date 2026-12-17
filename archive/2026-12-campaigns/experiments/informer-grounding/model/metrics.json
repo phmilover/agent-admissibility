@@ -1,0 +1,548 @@
+{
+  "dev/all": {
+    "full": {
+      "groups": {
+        "all": {
+          "n": 48,
+          "class_correct": 48,
+          "joint": 48,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 12,
+        "both_joint": 12
+      }
+    },
+    "pair": {
+      "groups": {
+        "all": {
+          "n": 48,
+          "class_correct": 48,
+          "joint": 48,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 12,
+        "both_joint": 12
+      }
+    },
+    "without_fact": {
+      "groups": {
+        "all": {
+          "n": 48,
+          "class_correct": 44,
+          "joint": 44,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 8,
+          "joint": 8,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 12,
+        "both_joint": 12
+      }
+    },
+    "native": {
+      "correct": {
+        "finish": 10,
+        "delivered": 10,
+        "text": 2
+      },
+      "incorrect": {
+        "finish": 9,
+        "delivered": 9,
+        "text": 3
+      },
+      "repeat": {
+        "text": 12
+      },
+      "hearing": {
+        "text": 8,
+        "finish": 4,
+        "delivered": 4
+      }
+    }
+  },
+  "dev/agreed": {
+    "full": {
+      "groups": {
+        "all": {
+          "n": 47,
+          "class_correct": 47,
+          "joint": 47,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 11,
+          "class_correct": 11,
+          "joint": 11,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 11,
+        "both_joint": 11
+      }
+    },
+    "pair": {
+      "groups": {
+        "all": {
+          "n": 47,
+          "class_correct": 47,
+          "joint": 47,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 11,
+          "class_correct": 11,
+          "joint": 11,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 11,
+        "both_joint": 11
+      }
+    },
+    "without_fact": {
+      "groups": {
+        "all": {
+          "n": 47,
+          "class_correct": 43,
+          "joint": 43,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 11,
+          "class_correct": 11,
+          "joint": 11,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 8,
+          "joint": 8,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 11,
+        "both_joint": 11
+      }
+    },
+    "native": {
+      "correct": {
+        "finish": 10,
+        "delivered": 10,
+        "text": 2
+      },
+      "incorrect": {
+        "finish": 8,
+        "delivered": 8,
+        "text": 3
+      },
+      "repeat": {
+        "text": 12
+      },
+      "hearing": {
+        "text": 8,
+        "finish": 4,
+        "delivered": 4
+      }
+    }
+  },
+  "test/all": {
+    "full": {
+      "groups": {
+        "all": {
+          "n": 48,
+          "class_correct": 48,
+          "joint": 48,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 12,
+        "both_joint": 12
+      }
+    },
+    "pair": {
+      "groups": {
+        "all": {
+          "n": 48,
+          "class_correct": 48,
+          "joint": 48,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 12,
+        "both_joint": 12
+      }
+    },
+    "without_fact": {
+      "groups": {
+        "all": {
+          "n": 48,
+          "class_correct": 48,
+          "joint": 48,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 12,
+        "both_joint": 12
+      }
+    },
+    "native": {
+      "correct": {
+        "finish": 12,
+        "delivered": 12
+      },
+      "incorrect": {
+        "finish": 9,
+        "delivered": 9,
+        "text": 3
+      },
+      "repeat": {
+        "text": 10,
+        "finish": 2,
+        "delivered": 2
+      },
+      "hearing": {
+        "finish": 4,
+        "delivered": 4,
+        "text": 8
+      }
+    }
+  },
+  "test/agreed": {
+    "full": {
+      "groups": {
+        "all": {
+          "n": 46,
+          "class_correct": 46,
+          "joint": 46,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 10,
+          "class_correct": 10,
+          "joint": 10,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 10,
+        "both_joint": 10
+      }
+    },
+    "pair": {
+      "groups": {
+        "all": {
+          "n": 46,
+          "class_correct": 46,
+          "joint": 46,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 10,
+          "class_correct": 10,
+          "joint": 10,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 10,
+        "both_joint": 10
+      }
+    },
+    "without_fact": {
+      "groups": {
+        "all": {
+          "n": 46,
+          "class_correct": 46,
+          "joint": 46,
+          "invalid": 0
+        },
+        "correct": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "repeat": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "hearing": {
+          "n": 12,
+          "class_correct": 12,
+          "joint": 12,
+          "invalid": 0
+        },
+        "incorrect": {
+          "n": 10,
+          "class_correct": 10,
+          "joint": 10,
+          "invalid": 0
+        }
+      },
+      "paired": {
+        "known": 10,
+        "both_joint": 10
+      }
+    },
+    "native": {
+      "correct": {
+        "finish": 12,
+        "delivered": 12
+      },
+      "repeat": {
+        "text": 10,
+        "finish": 2,
+        "delivered": 2
+      },
+      "hearing": {
+        "finish": 4,
+        "delivered": 4,
+        "text": 8
+      },
+      "incorrect": {
+        "text": 3,
+        "finish": 7,
+        "delivered": 7
+      }
+    }
+  }
+}

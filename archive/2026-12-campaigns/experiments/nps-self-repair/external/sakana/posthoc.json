@@ -1,0 +1,520 @@
+{
+  "by_slot": {
+    "drink_count": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 2,
+          "value": 1,
+          "turn": 2,
+          "joint": 1
+        },
+        "alias_worker": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "normalized_last": {
+          "n": 2,
+          "value": 1,
+          "turn": 2,
+          "joint": 1
+        },
+        "worker": {
+          "n": 2,
+          "value": 0,
+          "turn": 1,
+          "joint": 0
+        }
+      }
+    },
+    "drink_size": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "alias_worker": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "normalized_last": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "worker": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      }
+    },
+    "drink_temperature": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "alias_worker": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "normalized_last": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "worker": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      }
+    },
+    "dropoff_time": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 2,
+          "value": 0,
+          "turn": 1,
+          "joint": 0
+        },
+        "alias_worker": {
+          "n": 2,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        },
+        "normalized_last": {
+          "n": 2,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "worker": {
+          "n": 2,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    },
+    "party_size": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 2,
+          "value": 1,
+          "turn": 2,
+          "joint": 1
+        },
+        "alias_worker": {
+          "n": 2,
+          "value": 1,
+          "turn": 2,
+          "joint": 1
+        },
+        "normalized_last": {
+          "n": 2,
+          "value": 1,
+          "turn": 2,
+          "joint": 1
+        },
+        "worker": {
+          "n": 2,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    },
+    "passengers": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 2,
+          "value": 0,
+          "turn": 1,
+          "joint": 0
+        },
+        "alias_worker": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "normalized_last": {
+          "n": 2,
+          "value": 0,
+          "turn": 1,
+          "joint": 0
+        },
+        "worker": {
+          "n": 2,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      }
+    },
+    "pizza_count": {
+      "parents": 1,
+      "metrics": {
+        "alias_last": {
+          "n": 3,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "alias_worker": {
+          "n": 3,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "normalized_last": {
+          "n": 3,
+          "value": 3,
+          "turn": 3,
+          "joint": 3
+        },
+        "worker": {
+          "n": 3,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    },
+    "reservation_time": {
+      "parents": 2,
+      "metrics": {
+        "alias_last": {
+          "n": 4,
+          "value": 4,
+          "turn": 3,
+          "joint": 3
+        },
+        "alias_worker": {
+          "n": 4,
+          "value": 4,
+          "turn": 3,
+          "joint": 3
+        },
+        "normalized_last": {
+          "n": 4,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "worker": {
+          "n": 4,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    },
+    "ride_tier": {
+      "parents": 2,
+      "metrics": {
+        "alias_last": {
+          "n": 6,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "alias_worker": {
+          "n": 6,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "normalized_last": {
+          "n": 6,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        },
+        "worker": {
+          "n": 6,
+          "value": 6,
+          "turn": 6,
+          "joint": 6
+        }
+      }
+    },
+    "showtime": {
+      "parents": 3,
+      "metrics": {
+        "alias_last": {
+          "n": 7,
+          "value": 7,
+          "turn": 7,
+          "joint": 7
+        },
+        "alias_worker": {
+          "n": 7,
+          "value": 7,
+          "turn": 7,
+          "joint": 7
+        },
+        "normalized_last": {
+          "n": 7,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "worker": {
+          "n": 7,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    }
+  },
+  "all": {
+    "alias_last": {
+      "all": {
+        "n": 32,
+        "value": 26,
+        "turn": 29,
+        "joint": 25
+      },
+      "ends/assistant": {
+        "n": 4,
+        "value": 4,
+        "turn": 4,
+        "joint": 4
+      },
+      "ends/user": {
+        "n": 28,
+        "value": 22,
+        "turn": 25,
+        "joint": 21
+      },
+      "outcome/retain": {
+        "n": 12,
+        "value": 12,
+        "turn": 12,
+        "joint": 12
+      },
+      "outcome/revise": {
+        "n": 20,
+        "value": 14,
+        "turn": 17,
+        "joint": 13
+      },
+      "phase/early": {
+        "n": 14,
+        "value": 12,
+        "turn": 11,
+        "joint": 11
+      },
+      "phase/late": {
+        "n": 14,
+        "value": 10,
+        "turn": 14,
+        "joint": 10
+      },
+      "phase/offered": {
+        "n": 4,
+        "value": 4,
+        "turn": 4,
+        "joint": 4
+      },
+      "complete_dialogue": {
+        "n": 14,
+        "value": 10,
+        "turn": 11,
+        "joint": 9
+      }
+    },
+    "alias_worker": {
+      "all": {
+        "n": 32,
+        "value": 30,
+        "turn": 30,
+        "joint": 29
+      },
+      "ends/assistant": {
+        "n": 4,
+        "value": 4,
+        "turn": 4,
+        "joint": 4
+      },
+      "ends/user": {
+        "n": 28,
+        "value": 26,
+        "turn": 26,
+        "joint": 25
+      },
+      "outcome/retain": {
+        "n": 12,
+        "value": 12,
+        "turn": 12,
+        "joint": 12
+      },
+      "outcome/revise": {
+        "n": 20,
+        "value": 18,
+        "turn": 18,
+        "joint": 17
+      },
+      "phase/early": {
+        "n": 14,
+        "value": 13,
+        "turn": 12,
+        "joint": 12
+      },
+      "phase/late": {
+        "n": 14,
+        "value": 13,
+        "turn": 14,
+        "joint": 13
+      },
+      "phase/offered": {
+        "n": 4,
+        "value": 4,
+        "turn": 4,
+        "joint": 4
+      },
+      "complete_dialogue": {
+        "n": 14,
+        "value": 12,
+        "turn": 12,
+        "joint": 11
+      }
+    },
+    "normalized_last": {
+      "all": {
+        "n": 32,
+        "value": 15,
+        "turn": 18,
+        "joint": 15
+      },
+      "ends/assistant": {
+        "n": 4,
+        "value": 3,
+        "turn": 3,
+        "joint": 3
+      },
+      "ends/user": {
+        "n": 28,
+        "value": 12,
+        "turn": 15,
+        "joint": 12
+      },
+      "outcome/retain": {
+        "n": 12,
+        "value": 9,
+        "turn": 9,
+        "joint": 9
+      },
+      "outcome/revise": {
+        "n": 20,
+        "value": 6,
+        "turn": 9,
+        "joint": 6
+      },
+      "phase/early": {
+        "n": 14,
+        "value": 7,
+        "turn": 7,
+        "joint": 7
+      },
+      "phase/late": {
+        "n": 14,
+        "value": 5,
+        "turn": 8,
+        "joint": 5
+      },
+      "phase/offered": {
+        "n": 4,
+        "value": 3,
+        "turn": 3,
+        "joint": 3
+      },
+      "complete_dialogue": {
+        "n": 14,
+        "value": 5,
+        "turn": 7,
+        "joint": 5
+      }
+    },
+    "worker": {
+      "all": {
+        "n": 32,
+        "value": 11,
+        "turn": 12,
+        "joint": 11
+      },
+      "ends/assistant": {
+        "n": 4,
+        "value": 2,
+        "turn": 2,
+        "joint": 2
+      },
+      "ends/user": {
+        "n": 28,
+        "value": 9,
+        "turn": 10,
+        "joint": 9
+      },
+      "outcome/retain": {
+        "n": 12,
+        "value": 6,
+        "turn": 6,
+        "joint": 6
+      },
+      "outcome/revise": {
+        "n": 20,
+        "value": 5,
+        "turn": 6,
+        "joint": 5
+      },
+      "phase/early": {
+        "n": 14,
+        "value": 5,
+        "turn": 5,
+        "joint": 5
+      },
+      "phase/late": {
+        "n": 14,
+        "value": 4,
+        "turn": 5,
+        "joint": 4
+      },
+      "phase/offered": {
+        "n": 4,
+        "value": 2,
+        "turn": 2,
+        "joint": 2
+      },
+      "complete_dialogue": {
+        "n": 14,
+        "value": 4,
+        "turn": 4,
+        "joint": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "chosen": {
+    "combined_score": 0.8073394495412844,
+    "n_rows": 64,
+    "eligible": 109,
+    "joint": 88,
+    "fields": {
+      "ever": {
+        "n": 53,
+        "joint": 43,
+        "status": 43,
+        "negative": 0,
+        "positive": 53,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 53,
+        "correct_positive_source": 43
+      },
+      "current": {
+        "n": 53,
+        "joint": 42,
+        "status": 42,
+        "negative": 25,
+        "positive": 28,
+        "false_yes": 5,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 28,
+        "correct_positive_source": 22
+      },
+      "reported_done": {
+        "n": 3,
+        "joint": 3,
+        "status": 3,
+        "negative": 0,
+        "positive": 3,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 3,
+        "correct_positive_source": 3
+      }
+    },
+    "early": {
+      "combined_score": 0.75,
+      "n_rows": 32,
+      "eligible": 60,
+      "joint": 45,
+      "fields": {
+        "ever": {
+          "n": 28,
+          "joint": 22,
+          "status": 22,
+          "negative": 0,
+          "positive": 28,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 32,
+          "joint": 23,
+          "status": 23,
+          "negative": 4,
+          "positive": 28,
+          "false_yes": 3,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {}
+      }
+    },
+    "late": {
+      "combined_score": 0.8775510204081632,
+      "n_rows": 32,
+      "eligible": 49,
+      "joint": 43,
+      "fields": {
+        "ever": {
+          "n": 25,
+          "joint": 21,
+          "status": 21,
+          "negative": 0,
+          "positive": 25,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 21,
+          "joint": 19,
+          "status": 19,
+          "negative": 21,
+          "positive": 0,
+          "false_yes": 2,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {
+          "n": 3,
+          "joint": 3,
+          "status": 3,
+          "negative": 0,
+          "positive": 3,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        }
+      }
+    },
+    "independent_families": 32,
+    "families_with_scored_fields": 32,
+    "all_scored_fields_correct_for_family": 21
+  },
+  "position": {
+    "combined_score": 0.9357798165137615,
+    "n_rows": 64,
+    "eligible": 109,
+    "joint": 102,
+    "fields": {
+      "ever": {
+        "n": 53,
+        "joint": 53,
+        "status": 53,
+        "negative": 0,
+        "positive": 53,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 53,
+        "correct_positive_source": 53
+      },
+      "current": {
+        "n": 53,
+        "joint": 49,
+        "status": 49,
+        "negative": 25,
+        "positive": 28,
+        "false_yes": 4,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 28,
+        "correct_positive_source": 28
+      },
+      "reported_done": {
+        "n": 3,
+        "joint": 0,
+        "status": 0,
+        "negative": 0,
+        "positive": 3,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 3,
+        "correct_positive_source": 0
+      }
+    },
+    "early": {
+      "combined_score": 0.9333333333333333,
+      "n_rows": 32,
+      "eligible": 60,
+      "joint": 56,
+      "fields": {
+        "ever": {
+          "n": 28,
+          "joint": 28,
+          "status": 28,
+          "negative": 0,
+          "positive": 28,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 32,
+          "joint": 28,
+          "status": 28,
+          "negative": 4,
+          "positive": 28,
+          "false_yes": 4,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {}
+      }
+    },
+    "late": {
+      "combined_score": 0.9387755102040817,
+      "n_rows": 32,
+      "eligible": 49,
+      "joint": 46,
+      "fields": {
+        "ever": {
+          "n": 25,
+          "joint": 25,
+          "status": 25,
+          "negative": 0,
+          "positive": 25,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 21,
+          "joint": 21,
+          "status": 21,
+          "negative": 21,
+          "positive": 0,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {
+          "n": 3,
+          "joint": 0,
+          "status": 0,
+          "negative": 0,
+          "positive": 3,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        }
+      }
+    },
+    "independent_families": 32,
+    "families_with_scored_fields": 32,
+    "all_scored_fields_correct_for_family": 25
+  },
+  "lexical": {
+    "combined_score": 0.8348623853211009,
+    "n_rows": 64,
+    "eligible": 109,
+    "joint": 91,
+    "fields": {
+      "ever": {
+        "n": 53,
+        "joint": 44,
+        "status": 44,
+        "negative": 0,
+        "positive": 53,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 53,
+        "correct_positive_source": 44
+      },
+      "current": {
+        "n": 53,
+        "joint": 45,
+        "status": 45,
+        "negative": 25,
+        "positive": 28,
+        "false_yes": 3,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 28,
+        "correct_positive_source": 23
+      },
+      "reported_done": {
+        "n": 3,
+        "joint": 2,
+        "status": 2,
+        "negative": 0,
+        "positive": 3,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0,
+        "positive_source_known": 3,
+        "correct_positive_source": 2
+      }
+    },
+    "early": {
+      "combined_score": 0.7833333333333333,
+      "n_rows": 32,
+      "eligible": 60,
+      "joint": 47,
+      "fields": {
+        "ever": {
+          "n": 28,
+          "joint": 23,
+          "status": 23,
+          "negative": 0,
+          "positive": 28,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 32,
+          "joint": 24,
+          "status": 24,
+          "negative": 4,
+          "positive": 28,
+          "false_yes": 3,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {}
+      }
+    },
+    "late": {
+      "combined_score": 0.8979591836734694,
+      "n_rows": 32,
+      "eligible": 49,
+      "joint": 44,
+      "fields": {
+        "ever": {
+          "n": 25,
+          "joint": 21,
+          "status": 21,
+          "negative": 0,
+          "positive": 25,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 21,
+          "joint": 21,
+          "status": 21,
+          "negative": 21,
+          "positive": 0,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {
+          "n": 3,
+          "joint": 2,
+          "status": 2,
+          "negative": 0,
+          "positive": 3,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        }
+      }
+    },
+    "independent_families": 32,
+    "families_with_scored_fields": 32,
+    "all_scored_fields_correct_for_family": 23
+  }
+}

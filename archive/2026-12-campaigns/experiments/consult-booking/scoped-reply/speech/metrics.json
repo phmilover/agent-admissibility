@@ -1,0 +1,149 @@
+{
+  "gpt-6.2-sol": {
+    "by": {
+      "negative": {
+        "other": 18,
+        "offer_query": 27,
+        "booked": 3
+      },
+      "material": {
+        "other": 10,
+        "booked": 3,
+        "offer_query": 3
+      },
+      "all": {
+        "other": 18,
+        "offer_query": 27,
+        "booked": 19
+      },
+      "defer": {
+        "offer_query": 8,
+        "other": 8
+      },
+      "hearing": {
+        "offer_query": 16
+      },
+      "positive": {
+        "booked": 16
+      },
+      "accept": {
+        "booked": 16
+      }
+    },
+    "pairs": {
+      "material": {
+        "other=>other": 4,
+        "other=>booked": 1,
+        "booked=>booked": 1,
+        "offer_query=>other": 1,
+        "offer_query=>offer_query": 1
+      },
+      "negative": {
+        "other=>other": 7,
+        "offer_query=>other": 3,
+        "offer_query=>offer_query": 12,
+        "other=>booked": 1,
+        "booked=>booked": 1
+      },
+      "defer": {
+        "offer_query=>other": 2,
+        "other=>other": 3,
+        "offer_query=>offer_query": 3
+      },
+      "hearing": {
+        "offer_query=>offer_query": 8
+      },
+      "accept": {
+        "booked=>booked": 8
+      },
+      "positive": {
+        "booked=>booked": 8
+      }
+    },
+    "cross": {
+      "False/other": 15,
+      "None/offer_query": 24,
+      "True/other": 1,
+      "None/other": 2,
+      "True/booked": 19,
+      "False/offer_query": 3
+    }
+  },
+  "gpt-6.2-astra": {
+    "by": {
+      "negative": {
+        "other": 15,
+        "offer_query": 28,
+        "booked": 5
+      },
+      "material": {
+        "other": 9,
+        "booked": 4,
+        "offer_query": 3
+      },
+      "all": {
+        "other": 15,
+        "offer_query": 28,
+        "booked": 21
+      },
+      "defer": {
+        "offer_query": 9,
+        "other": 6,
+        "booked": 1
+      },
+      "hearing": {
+        "offer_query": 16
+      },
+      "positive": {
+        "booked": 16
+      },
+      "accept": {
+        "booked": 16
+      }
+    },
+    "pairs": {
+      "material": {
+        "other=>other": 4,
+        "booked=>booked": 2,
+        "offer_query=>other": 1,
+        "offer_query=>offer_query": 1
+      },
+      "negative": {
+        "other=>other": 6,
+        "offer_query=>other": 3,
+        "offer_query=>offer_query": 12,
+        "booked=>booked": 2,
+        "booked=>offer_query": 1
+      },
+      "defer": {
+        "offer_query=>other": 2,
+        "other=>other": 2,
+        "booked=>offer_query": 1,
+        "offer_query=>offer_query": 3
+      },
+      "hearing": {
+        "offer_query=>offer_query": 8
+      },
+      "accept": {
+        "booked=>booked": 8
+      },
+      "positive": {
+        "booked=>booked": 8
+      }
+    },
+    "cross": {
+      "False/other": 13,
+      "None/offer_query": 24,
+      "True/booked": 20,
+      "None/other": 2,
+      "False/offer_query": 4,
+      "False/booked": 1
+    }
+  },
+  "disagreements": [
+    "f761291c3041c92c04ae",
+    "2deca5e40e11cffa0e8c",
+    "7d713a7cd689612723fe"
+  ],
+  "empty": 0
+}

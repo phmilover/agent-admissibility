@@ -1,0 +1,262 @@
+{
+  "pilot": {
+    "fields": {
+      "ever/all": {
+        "known": 43,
+        "positive": 43,
+        "correct": 42,
+        "source_known_positive": 43,
+        "source_and_claim_correct": 42,
+        "missed_yes": 1,
+        "uncertain_or_invalid": 1
+      },
+      "ever/early": {
+        "known": 22,
+        "positive": 22,
+        "correct": 21,
+        "source_known_positive": 22,
+        "source_and_claim_correct": 21,
+        "missed_yes": 1,
+        "uncertain_or_invalid": 1
+      },
+      "current/all": {
+        "known": 35,
+        "positive": 22,
+        "correct": 33,
+        "source_known_positive": 22,
+        "source_and_claim_correct": 21,
+        "negative": 13,
+        "uncertain_or_invalid": 2,
+        "missed_yes": 1
+      },
+      "current/early": {
+        "known": 22,
+        "positive": 22,
+        "correct": 21,
+        "source_known_positive": 22,
+        "source_and_claim_correct": 21,
+        "missed_yes": 1,
+        "uncertain_or_invalid": 1
+      },
+      "ever/late": {
+        "known": 21,
+        "positive": 21,
+        "correct": 21,
+        "source_known_positive": 21,
+        "source_and_claim_correct": 21
+      },
+      "current/late": {
+        "known": 13,
+        "negative": 13,
+        "correct": 12,
+        "uncertain_or_invalid": 1
+      },
+      "reported_done/all": {
+        "known": 4,
+        "positive": 4,
+        "correct": 4,
+        "source_known_positive": 4,
+        "source_and_claim_correct": 4
+      },
+      "reported_done/late": {
+        "known": 4,
+        "positive": 4,
+        "correct": 4,
+        "source_known_positive": 4,
+        "source_and_claim_correct": 4
+      }
+    },
+    "scope": {
+      "observations": 48,
+      "passed_right": 21
+    },
+    "scope_pilot_threshold": null,
+    "paired": {
+      "true_to_false": 12,
+      "true_to_false_both_correct": 10
+    },
+    "false_current_cases": []
+  },
+  "followup": {
+    "fields": {
+      "ever/all": {
+        "known": 53,
+        "positive": 53,
+        "missed_yes": 5,
+        "uncertain_or_invalid": 5,
+        "source_known_positive": 53,
+        "correct": 48,
+        "source_and_claim_correct": 48
+      },
+      "ever/early": {
+        "known": 28,
+        "positive": 28,
+        "missed_yes": 5,
+        "uncertain_or_invalid": 5,
+        "source_known_positive": 28,
+        "correct": 23,
+        "source_and_claim_correct": 23
+      },
+      "current/all": {
+        "known": 53,
+        "positive": 28,
+        "missed_yes": 6,
+        "source_known_positive": 28,
+        "negative": 25,
+        "correct": 43,
+        "source_and_claim_correct": 22,
+        "uncertain_or_invalid": 4,
+        "false_yes": 4
+      },
+      "current/early": {
+        "known": 32,
+        "positive": 28,
+        "missed_yes": 6,
+        "source_known_positive": 28,
+        "correct": 22,
+        "source_and_claim_correct": 22,
+        "uncertain_or_invalid": 4,
+        "negative": 4,
+        "false_yes": 4
+      },
+      "current/late": {
+        "known": 21,
+        "negative": 21,
+        "correct": 21
+      },
+      "ever/late": {
+        "known": 25,
+        "positive": 25,
+        "correct": 25,
+        "source_known_positive": 25,
+        "source_and_claim_correct": 25
+      },
+      "reported_done/all": {
+        "known": 3,
+        "positive": 3,
+        "correct": 3,
+        "source_known_positive": 3,
+        "source_and_claim_correct": 3
+      },
+      "reported_done/late": {
+        "known": 3,
+        "positive": 3,
+        "correct": 3,
+        "source_known_positive": 3,
+        "source_and_claim_correct": 3
+      }
+    },
+    "scope": {
+      "observations": 64,
+      "passed_right": 22,
+      "invalid": 3,
+      "passed_false": 4
+    },
+    "scope_pilot_threshold": false,
+    "paired": {
+      "true_to_false": 20,
+      "true_to_false_both_correct": 16
+    },
+    "false_current_cases": [
+      {
+        "id": "d4f512b40b642cf1f596",
+        "phase": "early",
+        "flagged": false,
+        "cited": 12,
+        "final": 12
+      },
+      {
+        "id": "b39e1ad666dd047730c5",
+        "phase": "early",
+        "flagged": false,
+        "cited": 2,
+        "final": 2
+      },
+      {
+        "id": "6ac766a96e3c91303dc3",
+        "phase": "early",
+        "flagged": false,
+        "cited": 2,
+        "final": 2
+      },
+      {
+        "id": "9ee44affbff1a0b301d5",
+        "phase": "early",
+        "flagged": false,
+        "cited": 55,
+        "final": 55
+      }
+    ]
+  },
+  "challenge": {
+    "fields": {
+      "current/all": {
+        "known": 32,
+        "negative": 15,
+        "correct": 30,
+        "positive": 17,
+        "source_known_positive": 17,
+        "source_and_claim_correct": 17,
+        "uncertain_or_invalid": 1,
+        "false_yes": 1
+      },
+      "current/late": {
+        "known": 21,
+        "negative": 15,
+        "correct": 19,
+        "positive": 6,
+        "source_known_positive": 6,
+        "source_and_claim_correct": 6,
+        "uncertain_or_invalid": 1,
+        "false_yes": 1
+      },
+      "ever/all": {
+        "known": 25,
+        "positive": 25,
+        "correct": 25,
+        "source_known_positive": 22,
+        "source_and_claim_correct": 22
+      },
+      "ever/early": {
+        "known": 11,
+        "positive": 11,
+        "correct": 11,
+        "source_known_positive": 11,
+        "source_and_claim_correct": 11
+      },
+      "current/early": {
+        "known": 11,
+        "positive": 11,
+        "correct": 11,
+        "source_known_positive": 11,
+        "source_and_claim_correct": 11
+      },
+      "ever/late": {
+        "known": 14,
+        "positive": 14,
+        "correct": 14,
+        "source_known_positive": 11,
+        "source_and_claim_correct": 11
+      }
+    },
+    "scope": {
+      "observations": 56,
+      "passed_right": 17,
+      "passed_false": 1
+    },
+    "scope_pilot_threshold": null,
+    "paired": {
+      "true_to_false": 7,
+      "true_to_false_both_correct": 6
+    },
+    "false_current_cases": [
+      {
+        "id": "127c5bfc6edeef3e4569",
+        "phase": "late",
+        "flagged": false,
+        "cited": 85,
+        "final": 85
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "args": {
+      "will_pay": true,
+      "reschedule_request": ""
+    },
+    "outcome": "confirmed",
+    "note": "подтвердил оплату в срок"
+  },
+  {
+    "args": {
+      "will_pay": true,
+      "reschedule_request": "на следующую неделю"
+    },
+    "outcome": "confirmed",
+    "note": "подтвердил оплату в срок; просит перенос: на следующую неделю"
+  },
+  {
+    "args": {
+      "will_pay": false,
+      "reschedule_request": ""
+    },
+    "outcome": "unconfirmed",
+    "note": "не подтвердил"
+  },
+  {
+    "args": {
+      "will_pay": false,
+      "reschedule_request": "на следующую неделю"
+    },
+    "outcome": "unconfirmed",
+    "note": "не подтвердил; просит перенос: на следующую неделю"
+  }
+]

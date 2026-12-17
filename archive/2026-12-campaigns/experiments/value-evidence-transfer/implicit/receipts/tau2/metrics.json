@@ -1,0 +1,36 @@
+{
+  "gpt5": {
+    "runs": 456,
+    "calls": 101,
+    "receipts": 101,
+    "runs_with_call": 101,
+    "runs_with_receipt": 101,
+    "runs_with_phrase": 101,
+    "phrase_messages": 101,
+    "phrase_with_prior_receipt": 101,
+    "phrase_with_only_later_receipt": 0,
+    "phrase_without_ever_receipt": 0,
+    "runs_receipt_without_phrase": 0,
+    "receipt_without_later_assistant_text": 0,
+    "listed_for_transfer": 80,
+    "listed_with_receipt": 80,
+    "unlisted_with_receipt": 21
+  },
+  "claude37": {
+    "runs": 456,
+    "calls": 269,
+    "receipts": 269,
+    "runs_with_call": 269,
+    "runs_with_receipt": 269,
+    "runs_with_phrase": 269,
+    "phrase_messages": 274,
+    "phrase_with_prior_receipt": 274,
+    "phrase_with_only_later_receipt": 0,
+    "phrase_without_ever_receipt": 0,
+    "runs_receipt_without_phrase": 0,
+    "receipt_without_later_assistant_text": 0,
+    "listed_for_transfer": 80,
+    "listed_with_receipt": 66,
+    "unlisted_with_receipt": 203
+  }
+}

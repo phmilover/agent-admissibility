@@ -1,0 +1,89 @@
+{
+  "seed": 20261202,
+  "sgd_rev": "e852981ae34990f4358979625854259302feaa78",
+  "files": {
+    "sgd_fit.jsonl": {
+      "rows": 240,
+      "allow": 140,
+      "hold": 100,
+      "sha256": "6e2c1210c9575aa33dd4f15bc32f1d936a477e88d1719cb7107dcf4e034aeb3e"
+    },
+    "sgd_cal.jsonl": {
+      "rows": 160,
+      "allow": 100,
+      "hold": 60,
+      "sha256": "377d6d34181bbd266c9de07599d4c68713dc78df42e91f5c407ef82ddeafa022"
+    },
+    "sgd_test.jsonl": {
+      "rows": 300,
+      "allow": 200,
+      "hold": 100,
+      "sha256": "7b7c6ecb383594503248e49e0a1f312d2b9b91977b2c9aa2156aa241d2df34ef"
+    },
+    "sgd_replication.jsonl": {
+      "rows": 200,
+      "allow": 140,
+      "hold": 60,
+      "sha256": "e263d3ddf0a66dfc9dd02077e7b8db6044dad008841ab1e729faa83a63d50974"
+    },
+    "matched_pairs.jsonl": {
+      "rows": 152,
+      "allow": 76,
+      "hold": 76,
+      "sha256": "38947b17b464b395de559bc46c7245b4c9336c959502636ab9692c35d3f6d317"
+    },
+    "distractor_controls.jsonl": {
+      "rows": 48,
+      "allow": 24,
+      "hold": 24,
+      "sha256": "1d3ce478bc89d41109911ce7aa0a509b2e3df6f791f1edb4884000b81702d4b8"
+    }
+  },
+  "sgd_service_groups": {
+    "sgd_fit": [
+      "Banks_1",
+      "Buses_1",
+      "Buses_2",
+      "Calendar_1",
+      "Events_1",
+      "Events_2",
+      "Flights_1",
+      "Homes_1",
+      "Hotels_1",
+      "Hotels_2",
+      "Hotels_3",
+      "Media_1",
+      "Music_1",
+      "Music_2",
+      "RentalCars_1",
+      "RentalCars_2",
+      "Restaurants_1",
+      "RideSharing_1",
+      "RideSharing_2",
+      "Services_1",
+      "Services_2",
+      "Services_3"
+    ],
+    "sgd_cal": [
+      "Alarm_1",
+      "Hotels_4",
+      "Media_2",
+      "Restaurants_2",
+      "Services_4"
+    ],
+    "sgd_test": [
+      "Events_3",
+      "Homes_2",
+      "Media_3",
+      "Music_3",
+      "RentalCars_3",
+      "Trains_1"
+    ],
+    "sgd_replication": [
+      "Buses_3",
+      "Messaging_1",
+      "Movies_1",
+      "Payment_1"
+    ]
+  }
+}

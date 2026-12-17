@@ -1,0 +1,58 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "idea": "01_role_linked_value_span_alignment",
+      "valid": true,
+      "metrics": {
+        "n": 48,
+        "joint": 46,
+        "type": 46,
+        "turn": 48,
+        "words": 46
+      },
+      "sha": "1b91960141873431d3a3c0b487e2bc92c19bfa59124b3071ac307cc27f02346f"
+    },
+    {
+      "worker": "worker_02",
+      "idea": "01_notice_anchored_slot_extraction_with_reaction_precedence",
+      "valid": true,
+      "metrics": {
+        "n": 48,
+        "joint": 22,
+        "type": 24,
+        "turn": 48,
+        "words": 22
+      },
+      "sha": "1e860ef44dbac03ea4a72a91c46e774fc4f3316d58b2085d13cc54f5050ed36d"
+    }
+  ],
+  "selection": {
+    "worker": "worker_01",
+    "idea": "01_role_linked_value_span_alignment",
+    "valid": true,
+    "metrics": {
+      "n": 48,
+      "joint": 46,
+      "type": 46,
+      "turn": 48,
+      "words": 46
+    },
+    "sha": "1b91960141873431d3a3c0b487e2bc92c19bfa59124b3071ac307cc27f02346f"
+  },
+  "dev_sha256": "536a410f56b9048fb756e0a1e296eb06148fef9b2312c0c89f54c04a1c9c274f",
+  "last_phrase": {
+    "n": 48,
+    "joint": 48,
+    "type": 48,
+    "turn": 48,
+    "words": 48
+  },
+  "lexical": {
+    "n": 48,
+    "joint": 24,
+    "type": 36,
+    "turn": 48,
+    "words": 24
+  }
+}

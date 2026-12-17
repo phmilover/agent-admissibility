@@ -1,0 +1,82 @@
+{
+  "counts": {
+    "failure": {
+      "whole": 1
+    },
+    "failure/Claude": {
+      "whole": 1
+    },
+    "failure/Claude/multi": {
+      "whole": 1
+    },
+    "failure/multi": {
+      "whole": 1
+    },
+    "success": {
+      "disagree": 1,
+      "subset": 21,
+      "whole": 193
+    },
+    "success/Claude": {
+      "disagree": 1,
+      "subset": 21,
+      "whole": 94
+    },
+    "success/Claude/multi": {
+      "subset": 21,
+      "whole": 71
+    },
+    "success/Claude/one": {
+      "disagree": 1,
+      "whole": 23
+    },
+    "success/GPT5": {
+      "whole": 99
+    },
+    "success/GPT5/multi": {
+      "whole": 75
+    },
+    "success/GPT5/one": {
+      "whole": 24
+    },
+    "success/multi": {
+      "subset": 21,
+      "whole": 146
+    },
+    "success/one": {
+      "disagree": 1,
+      "whole": 47
+    }
+  },
+  "overlap": {
+    "order": {
+      "claude": 25,
+      "combined": 27,
+      "gpt5": 23,
+      "shared": 21
+    },
+    "prefix": {
+      "claude": 115,
+      "combined": 189,
+      "gpt5": 74,
+      "shared": 0
+    },
+    "task": {
+      "claude": 28,
+      "combined": 29,
+      "gpt5": 19,
+      "shared": 18
+    }
+  },
+  "quote_verification": {
+    "total": 432,
+    "verified": 432
+  },
+  "successful_cluster_patterns": {
+    "disagree,whole": 1,
+    "subset": 7,
+    "subset,whole": 4,
+    "whole": 26
+  },
+  "successful_task_order_clusters": 38
+}

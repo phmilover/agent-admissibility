@@ -1,0 +1,16 @@
+{
+  "source_card_rows": {
+    "native-call-probe/cases.jsonl": 168,
+    "consent-transfer/cases.jsonl": 640,
+    "implicit-address/cases.jsonl": 32,
+    "backend-transfer/cases.jsonl": 128,
+    "backend-transfer/refusal-target/cases.jsonl": 32,
+    "offer-provenance/challenge.jsonl": 26
+  },
+  "unique_whole_histories": 898,
+  "unique_short_positive_prefixes": 137,
+  "unique_same_prefix_and_answer_multi_question_groups": 0,
+  "groups": [],
+  "short_screen": "^(?:да|ага|угу|конечно|соглас(?:ен|на)|соглашаюсь|подтверждаю|верно|точно|хорошо|ладно|давайте|разрешаю|именно|в[сc][её] верно|хочу|можно|подключайте|даю согласие)\\b",
+  "maximum_reply_words": 6
+}

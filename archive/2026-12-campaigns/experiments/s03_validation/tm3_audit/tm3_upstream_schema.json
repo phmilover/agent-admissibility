@@ -1,0 +1,118 @@
+{
+  "total_dialogues": 2374,
+  "total_utterances": 47992,
+  "dialogue_keys": {
+    "conversation_id": 2374,
+    "vertical": 2374,
+    "scenario": 2374,
+    "instructions": 2374,
+    "utterances": 2374
+  },
+  "utterance_keys": {
+    "index": 47992,
+    "speaker": 47992,
+    "text": 47992,
+    "segments": 24221,
+    "apis": 8623
+  },
+  "segment_keys": {
+    "start_index": 53911,
+    "end_index": 53911,
+    "text": 53911,
+    "annotations": 53911
+  },
+  "annotation_keys": {
+    "name": 54469
+  },
+  "speakers": {
+    "user": 23908,
+    "assistant": 24084
+  },
+  "top_annotation_names": [
+    [
+      "name.movie",
+      13447
+    ],
+    [
+      "time.showing",
+      9762
+    ],
+    [
+      "name.theater",
+      7324
+    ],
+    [
+      "num.tickets",
+      4355
+    ],
+    [
+      "date.showing",
+      3973
+    ],
+    [
+      "location",
+      3460
+    ],
+    [
+      "name.genre",
+      2677
+    ],
+    [
+      "type.screening",
+      1682
+    ],
+    [
+      "description.other",
+      1635
+    ],
+    [
+      "time.preference",
+      1542
+    ],
+    [
+      "name.person",
+      1104
+    ],
+    [
+      "review.critic",
+      878
+    ],
+    [
+      "description.plot",
+      726
+    ],
+    [
+      "rating.movie",
+      627
+    ],
+    [
+      "name.character",
+      314
+    ],
+    [
+      "seating",
+      270
+    ],
+    [
+      "price.total",
+      244
+    ],
+    [
+      "review.audience",
+      189
+    ],
+    [
+      "date.release",
+      113
+    ],
+    [
+      "price.ticket",
+      106
+    ],
+    [
+      "duration.movie",
+      41
+    ]
+  ],
+  "has_any_api_or_service_call_field": true
+}

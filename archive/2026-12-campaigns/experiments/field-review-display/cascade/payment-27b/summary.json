@@ -1,0 +1,34 @@
+{
+  "notes": 40,
+  "unique_displays": 73,
+  "identical": 28,
+  "new": 45,
+  "readers": {
+    "gpt-6.2-sol": {
+      "opened_full": 26,
+      "presentations": 66,
+      "cascade_words": 1276,
+      "always_full_words": 1509,
+      "right_first_supported": 14,
+      "right_final_supported": 36,
+      "right_full_supported": 36,
+      "right_first_insufficient": 22,
+      "wrong_first_insufficient": 4,
+      "wrong_final_unsupported": 4,
+      "wrong_full_unsupported": 4
+    },
+    "gpt-6.2-astra": {
+      "opened_full": 26,
+      "presentations": 66,
+      "cascade_words": 1276,
+      "always_full_words": 1509,
+      "right_first_supported": 14,
+      "right_final_supported": 36,
+      "right_full_supported": 36,
+      "right_first_insufficient": 22,
+      "wrong_first_insufficient": 4,
+      "wrong_final_unsupported": 4,
+      "wrong_full_unsupported": 4
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "citation": {
+    "n": 25,
+    "unconfirmed": 5,
+    "explicit_wrong": 2,
+    "auc_unconfirmed": 0.76,
+    "auc_explicit_wrong_vs_confirmed": 0.625,
+    "lowest": {
+      "2": {
+        "threshold_ties": 1,
+        "expected_unconfirmed": 1.0,
+        "expected_explicit_wrong": 0.0
+      },
+      "5": {
+        "threshold_ties": 1,
+        "expected_unconfirmed": 2.0,
+        "expected_explicit_wrong": 1.0
+      },
+      "10": {
+        "threshold_ties": 1,
+        "expected_unconfirmed": 4.0,
+        "expected_explicit_wrong": 1.0
+      }
+    }
+  },
+  "with_agent": {
+    "n": 25,
+    "unconfirmed": 5,
+    "explicit_wrong": 2,
+    "auc_unconfirmed": 0.7,
+    "auc_explicit_wrong_vs_confirmed": 0.625,
+    "lowest": {
+      "2": {
+        "threshold_ties": 1,
+        "expected_unconfirmed": 1.0,
+        "expected_explicit_wrong": 1.0
+      },
+      "5": {
+        "threshold_ties": 1,
+        "expected_unconfirmed": 2.0,
+        "expected_explicit_wrong": 1.0
+      },
+      "10": {
+        "threshold_ties": 1,
+        "expected_unconfirmed": 3.0,
+        "expected_explicit_wrong": 1.0
+      }
+    }
+  },
+  "intervention_score": {
+    "n": 25,
+    "unconfirmed": 5,
+    "explicit_wrong": 2,
+    "auc_unconfirmed": 0.665,
+    "auc_explicit_wrong_vs_confirmed": 0.8875,
+    "lowest": {
+      "2": {
+        "threshold_ties": 2,
+        "expected_unconfirmed": 2.0,
+        "expected_explicit_wrong": 1.0
+      },
+      "5": {
+        "threshold_ties": 10,
+        "expected_unconfirmed": 2.3,
+        "expected_explicit_wrong": 1.3
+      },
+      "10": {
+        "threshold_ties": 10,
+        "expected_unconfirmed": 2.8,
+        "expected_explicit_wrong": 1.8
+      }
+    }
+  }
+}

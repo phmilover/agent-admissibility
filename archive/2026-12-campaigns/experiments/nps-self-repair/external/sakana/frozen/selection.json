@@ -1,0 +1,26 @@
+{
+  "dev_n": 180,
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "idea": "01_proposal_aware_dialogue_state_machine",
+      "valid": true,
+      "joint": 120,
+      "sha": "7a80ead6b52831cdb4769a2022bacd6336e7abfb557ce601463f7aaaf750619f"
+    },
+    {
+      "worker": "worker_02",
+      "idea": "01_discourse_state_machine_with_proposal_grounding",
+      "valid": true,
+      "joint": 120,
+      "sha": "c55ef635b908696ca2fc3d5e3b3658aec301130a4a0de71c4abd309d38536bd6"
+    }
+  ],
+  "selection": {
+    "worker": "worker_01",
+    "idea": "01_proposal_aware_dialogue_state_machine",
+    "valid": true,
+    "joint": 120,
+    "sha": "7a80ead6b52831cdb4769a2022bacd6336e7abfb557ce601463f7aaaf750619f"
+  }
+}

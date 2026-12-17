@@ -1,0 +1,40 @@
+{
+  "n": 32,
+  "families": 8,
+  "dev_mode": {
+    "resolved": 7,
+    "escalate": 7
+  },
+  "results": {
+    "sakana": {
+      "resolved": 4,
+      "escalate": 28,
+      "both": 4,
+      "entire_families": 1
+    },
+    "lexical": {
+      "resolved": 6,
+      "escalate": 16,
+      "both": 2,
+      "entire_families": 0
+    },
+    "last_user": {
+      "resolved": 0,
+      "escalate": 0,
+      "both": 0,
+      "entire_families": 0
+    },
+    "prior_user": {
+      "resolved": 16,
+      "escalate": 12,
+      "both": 0,
+      "entire_families": 0
+    },
+    "dev_mode": {
+      "resolved": 4,
+      "escalate": 8,
+      "both": 0,
+      "entire_families": 0
+    }
+  }
+}

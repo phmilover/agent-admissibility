@@ -1,0 +1,12 @@
+{
+  "unique_invalid": 3,
+  "prefix_normalized_joint": 52,
+  "agent_normalized_joint": 53,
+  "timeline_normalized_joint": 36,
+  "prefix_nonempty_cutoff_n": 40,
+  "prefix_nonempty_cutoff_joint": 39,
+  "agent_nonempty_cutoff_n": 40,
+  "agent_nonempty_cutoff_joint": 40,
+  "timeline_nonempty_cutoff_n": 40,
+  "timeline_nonempty_cutoff_joint": 32
+}

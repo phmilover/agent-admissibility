@@ -1,0 +1,22 @@
+{
+  "test": {
+    "n": 320,
+    "seen_in_dev": {
+      "operation_slot": 290,
+      "operation_slot_values": 131,
+      "normalized_agent_question": 0,
+      "verbatim_customer_reply": 31
+    },
+    "approx_question_match_jaccard_at_least_08": 0
+  },
+  "external": {
+    "n": 183,
+    "seen_in_dev": {
+      "operation_slot": 117,
+      "operation_slot_values": 38,
+      "normalized_agent_question": 0,
+      "verbatim_customer_reply": 66
+    },
+    "approx_question_match_jaccard_at_least_08": 0
+  }
+}

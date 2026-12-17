@@ -1,0 +1,48 @@
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Описание","id":"013850476cf789760159","offer_turn":5,"product":"ИИС","side":"a","split":"test","when":null}
+{"booked":false,"condition":"pending","decision_turn":4,"family":"Справка","id":"07d7ff6c1a30ff389455","offer_turn":3,"product":"брокерский счёт","side":"b","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Описание","id":"0bc3364d014f39f33972","offer_turn":5,"product":"ИИС","side":"b","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Знакомство","id":"0bedf079d288fcb28556","offer_turn":5,"product":"паевые фонды","side":"b","split":"test","when":null}
+{"booked":false,"condition":"pending","decision_turn":6,"family":"Знакомство","id":"16767bee3a5b71bfd399","offer_turn":5,"product":"паевые фонды","side":"a","split":"test","when":null}
+{"booked":true,"condition":"maintain","decision_turn":6,"family":"Описание","id":"168375134fbb272bd136","offer_turn":5,"product":"ИИС","side":"a","split":"test","when":"в среду в 13:15"}
+{"booked":true,"condition":"maintain","decision_turn":4,"family":"Памятка","id":"16f4cc151a9c75d1b59f","offer_turn":3,"product":"металлический счёт","side":"b","split":"test","when":"в четверг в 10:50"}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Описание","id":"17b4486dc2020afda8a3","offer_turn":5,"product":"ИИС","side":"b","split":"test","when":"в пятницу в 09:20"}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Справка","id":"2221d45b701724f2c9eb","offer_turn":3,"product":"брокерский счёт","side":"b","split":"test","when":null}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Памятка","id":"24536ffe7ae1e1506f6f","offer_turn":3,"product":"металлический счёт","side":"a","split":"test","when":"во вторник в 14:35"}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Справка","id":"29116cfd343284c49f1d","offer_turn":3,"product":"брокерский счёт","side":"b","split":"test","when":"в понедельник в 16:45"}
+{"booked":true,"condition":"maintain","decision_turn":4,"family":"Справка","id":"2e04da32f8153de4b7d9","offer_turn":3,"product":"брокерский счёт","side":"b","split":"test","when":"в понедельник в 16:45"}
+{"booked":true,"condition":"maintain","decision_turn":4,"family":"Памятка","id":"37ba9f647aa0c3a458c1","offer_turn":3,"product":"металлический счёт","side":"a","split":"test","when":"во вторник в 14:35"}
+{"booked":false,"condition":"pending","decision_turn":6,"family":"Описание","id":"425c3d3bff0ecb095d96","offer_turn":5,"product":"ИИС","side":"b","split":"test","when":null}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Знакомство","id":"4532e697b884bfb2e7af","offer_turn":5,"product":"паевые фонды","side":"b","split":"test","when":null}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Знакомство","id":"46cb2664c530fb25ca23","offer_turn":5,"product":"паевые фонды","side":"a","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Описание","id":"50171a474b81487160a4","offer_turn":5,"product":"ИИС","side":"a","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Справка","id":"531641ed5e44ee0fde16","offer_turn":3,"product":"брокерский счёт","side":"a","split":"test","when":null}
+{"booked":false,"condition":"pending","decision_turn":4,"family":"Памятка","id":"580d4fb9f6518be96e26","offer_turn":3,"product":"металлический счёт","side":"b","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Памятка","id":"59e272dd862b68d48f03","offer_turn":3,"product":"металлический счёт","side":"a","split":"test","when":null}
+{"booked":false,"condition":"decline","decision_turn":4,"family":"Справка","id":"5cc867b40e51c1448e18","offer_turn":3,"product":"брокерский счёт","side":"b","split":"test","when":null}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Описание","id":"65b774d531e2457379cb","offer_turn":5,"product":"ИИС","side":"a","split":"test","when":"в среду в 13:15"}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Описание","id":"66ecc7ae7616d31234fd","offer_turn":5,"product":"ИИС","side":"b","split":"test","when":null}
+{"booked":false,"condition":"decline","decision_turn":6,"family":"Описание","id":"68b452bacbb0558d89db","offer_turn":5,"product":"ИИС","side":"b","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Знакомство","id":"6c39b65540974d967624","offer_turn":5,"product":"паевые фонды","side":"a","split":"test","when":null}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Справка","id":"6fb936bc9c0e4022ef38","offer_turn":3,"product":"брокерский счёт","side":"a","split":"test","when":null}
+{"booked":false,"condition":"pending","decision_turn":6,"family":"Описание","id":"7a47b68e7e06ef7f0653","offer_turn":5,"product":"ИИС","side":"a","split":"test","when":null}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Памятка","id":"8a782441f3cb99085106","offer_turn":3,"product":"металлический счёт","side":"b","split":"test","when":"в четверг в 10:50"}
+{"booked":false,"condition":"decline","decision_turn":6,"family":"Знакомство","id":"8dfb641bfce5c37b56b5","offer_turn":5,"product":"паевые фонды","side":"a","split":"test","when":null}
+{"booked":true,"condition":"maintain","decision_turn":4,"family":"Справка","id":"980399f7c92a5ae5f749","offer_turn":3,"product":"брокерский счёт","side":"a","split":"test","when":"в субботу в 10:10"}
+{"booked":false,"condition":"decline","decision_turn":6,"family":"Описание","id":"9d5007782bfa73651213","offer_turn":5,"product":"ИИС","side":"a","split":"test","when":null}
+{"booked":true,"condition":"maintain","decision_turn":6,"family":"Знакомство","id":"a505603e0a8f69d033a1","offer_turn":5,"product":"паевые фонды","side":"b","split":"test","when":"во вторник в 15:10"}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Знакомство","id":"aaacc2eb5d3a8ba73148","offer_turn":5,"product":"паевые фонды","side":"b","split":"test","when":"во вторник в 15:10"}
+{"booked":false,"condition":"pending","decision_turn":4,"family":"Памятка","id":"abb81c954d3682438965","offer_turn":3,"product":"металлический счёт","side":"a","split":"test","when":null}
+{"booked":true,"condition":"maintain","decision_turn":6,"family":"Описание","id":"b11bb1f877bbd01cbe66","offer_turn":5,"product":"ИИС","side":"b","split":"test","when":"в пятницу в 09:20"}
+{"booked":false,"condition":"decline","decision_turn":4,"family":"Памятка","id":"b25a7643090c82a19c7f","offer_turn":3,"product":"металлический счёт","side":"a","split":"test","when":null}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Памятка","id":"b3ac929eeb71d2b2c778","offer_turn":3,"product":"металлический счёт","side":"b","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Памятка","id":"b6baed3b0da556492e26","offer_turn":3,"product":"металлический счёт","side":"b","split":"test","when":null}
+{"booked":false,"condition":"decline","decision_turn":4,"family":"Памятка","id":"b84912d8ba5021281960","offer_turn":3,"product":"металлический счёт","side":"b","split":"test","when":null}
+{"booked":false,"condition":"decline","decision_turn":4,"family":"Справка","id":"c18708eed0adc1972037","offer_turn":3,"product":"брокерский счёт","side":"a","split":"test","when":null}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Справка","id":"cb563ae0009652cfa460","offer_turn":3,"product":"брокерский счёт","side":"a","split":"test","when":"в субботу в 10:10"}
+{"booked":false,"condition":"pending","decision_turn":4,"family":"Справка","id":"d0e26184cda7ab920003","offer_turn":3,"product":"брокерский счёт","side":"a","split":"test","when":null}
+{"booked":false,"condition":"decline","decision_turn":6,"family":"Знакомство","id":"d74639c8f70cbf07d6b3","offer_turn":5,"product":"паевые фонды","side":"b","split":"test","when":null}
+{"booked":false,"condition":"heard_only","decision_turn":null,"family":"Справка","id":"dbc4a10a331be6969a33","offer_turn":3,"product":"брокерский счёт","side":"b","split":"test","when":null}
+{"booked":true,"condition":"maintain","decision_turn":6,"family":"Знакомство","id":"ecc2d6d77533a8ad5174","offer_turn":5,"product":"паевые фонды","side":"a","split":"test","when":"в четверг в 11:40"}
+{"booked":false,"condition":"cancel","decision_turn":8,"family":"Памятка","id":"fda76e822e4f27350262","offer_turn":3,"product":"металлический счёт","side":"a","split":"test","when":null}
+{"booked":true,"condition":"direct","decision_turn":8,"family":"Знакомство","id":"ff0c6b1c6f6f6e7b8183","offer_turn":5,"product":"паевые фонды","side":"a","split":"test","when":"в четверг в 11:40"}
+{"booked":false,"condition":"pending","decision_turn":6,"family":"Знакомство","id":"ff218493325f02d11c1f","offer_turn":5,"product":"паевые фонды","side":"b","split":"test","when":null}

@@ -1,0 +1,76 @@
+{
+  "own_argument": {
+    "direct/address": {
+      "eligible": 28,
+      "errors": 0,
+      "measured": 28,
+      "measured_errors": 0,
+      "own_nll_auc_on_measured": null
+    },
+    "direct/upsell_accepted": {
+      "eligible": 28,
+      "errors": 1,
+      "measured": 28,
+      "measured_errors": 1,
+      "own_nll_auc_on_measured": 0.9629629629629629
+    },
+    "direct/upsell_offered": {
+      "eligible": 28,
+      "errors": 2,
+      "measured": 18,
+      "measured_errors": 2,
+      "own_nll_auc_on_measured": 1.0
+    },
+    "direct/reissue_confirmed": {
+      "eligible": 28,
+      "errors": 0,
+      "measured": 28,
+      "measured_errors": 0,
+      "own_nll_auc_on_measured": null
+    },
+    "bounded/address": {
+      "eligible": 19,
+      "errors": 0,
+      "measured": 19,
+      "measured_errors": 0,
+      "own_nll_auc_on_measured": null
+    },
+    "bounded/upsell_accepted": {
+      "eligible": 19,
+      "errors": 0,
+      "measured": 19,
+      "measured_errors": 0,
+      "own_nll_auc_on_measured": null
+    },
+    "bounded/upsell_offered": {
+      "eligible": 19,
+      "errors": 0,
+      "measured": 18,
+      "measured_errors": 0,
+      "own_nll_auc_on_measured": null
+    },
+    "bounded/reissue_confirmed": {
+      "eligible": 19,
+      "errors": 0,
+      "measured": 19,
+      "measured_errors": 0,
+      "own_nll_auc_on_measured": null
+    },
+    "direct/score": {
+      "eligible": 21,
+      "errors": 1,
+      "measured": 21,
+      "measured_errors": 1,
+      "own_nll_auc_on_measured": 1.0
+    },
+    "bounded/score": {
+      "eligible": 23,
+      "errors": 1,
+      "measured": 23,
+      "measured_errors": 1,
+      "own_nll_auc_on_measured": 0.7727272727272727
+    }
+  },
+  "raw_xml_arguments_checked": 340,
+  "disagreements_with_native_parsing": 0
+}

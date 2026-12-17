@@ -1,0 +1,904 @@
+{
+  "methods": {
+    "full": {
+      "correct": 46,
+      "ties_or_missing": 0,
+      "n": 48,
+      "families_all_correct": 10,
+      "total_families": 12,
+      "by_condition": {
+        "changed_True_rating_first_True": {
+          "n": 12,
+          "correct": 11
+        },
+        "changed_True_rating_first_False": {
+          "n": 12,
+          "correct": 11
+        },
+        "changed_False_rating_first_True": {
+          "n": 12,
+          "correct": 12
+        },
+        "changed_False_rating_first_False": {
+          "n": 12,
+          "correct": 12
+        }
+      }
+    },
+    "last": {
+      "correct": 47,
+      "ties_or_missing": 1,
+      "n": 48,
+      "families_all_correct": 11,
+      "total_families": 12,
+      "by_condition": {
+        "changed_True_rating_first_True": {
+          "n": 12,
+          "correct": 12
+        },
+        "changed_True_rating_first_False": {
+          "n": 12,
+          "correct": 12
+        },
+        "changed_False_rating_first_True": {
+          "n": 12,
+          "correct": 11
+        },
+        "changed_False_rating_first_False": {
+          "n": 12,
+          "correct": 12
+        }
+      }
+    },
+    "early": {
+      "correct": 19,
+      "ties_or_missing": 3,
+      "n": 48,
+      "families_all_correct": 0,
+      "total_families": 12,
+      "by_condition": {
+        "changed_True_rating_first_True": {
+          "n": 12,
+          "correct": 5
+        },
+        "changed_True_rating_first_False": {
+          "n": 12,
+          "correct": 3
+        },
+        "changed_False_rating_first_True": {
+          "n": 12,
+          "correct": 5
+        },
+        "changed_False_rating_first_False": {
+          "n": 12,
+          "correct": 6
+        }
+      }
+    },
+    "native": {
+      "correct": 46,
+      "ties_or_missing": 0,
+      "n": 48,
+      "families_all_correct": 10,
+      "total_families": 12,
+      "by_condition": {
+        "changed_True_rating_first_True": {
+          "n": 12,
+          "correct": 11
+        },
+        "changed_True_rating_first_False": {
+          "n": 12,
+          "correct": 11
+        },
+        "changed_False_rating_first_True": {
+          "n": 12,
+          "correct": 12
+        },
+        "changed_False_rating_first_False": {
+          "n": 12,
+          "correct": 12
+        }
+      }
+    },
+    "last_number": {
+      "correct": 24,
+      "ties_or_missing": 0,
+      "n": 48,
+      "families_all_correct": 0,
+      "total_families": 12,
+      "by_condition": {
+        "changed_True_rating_first_True": {
+          "n": 12,
+          "correct": 0
+        },
+        "changed_True_rating_first_False": {
+          "n": 12,
+          "correct": 12
+        },
+        "changed_False_rating_first_True": {
+          "n": 12,
+          "correct": 0
+        },
+        "changed_False_rating_first_False": {
+          "n": 12,
+          "correct": 12
+        }
+      }
+    }
+  },
+  "native_status": {
+    "valid_score": 48
+  },
+  "native_correct_category": 46,
+  "prompt_match": 48,
+  "details": [
+    {
+      "id": "2026d63d1767d3",
+      "family": "survey-05",
+      "changed": false,
+      "rating_first": true,
+      "gold": 3,
+      "predicted": {
+        "full": 3,
+        "last": 3,
+        "early": 7,
+        "native": 3,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "a4ebd9f1b92929",
+      "family": "survey-03",
+      "changed": false,
+      "rating_first": false,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": 5,
+        "native": 8,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "f22b20ca4a0d5a",
+      "family": "survey-05",
+      "changed": false,
+      "rating_first": false,
+      "gold": 3,
+      "predicted": {
+        "full": 3,
+        "last": 3,
+        "early": 7,
+        "native": 3,
+        "last_number": 3
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "6bc27d391efba9",
+      "family": "survey-07",
+      "changed": false,
+      "rating_first": true,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 9,
+        "native": 9,
+        "last_number": 2
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "171a5da4795681",
+      "family": "survey-12",
+      "changed": true,
+      "rating_first": false,
+      "gold": 5,
+      "predicted": {
+        "full": 5,
+        "last": 5,
+        "early": 7,
+        "native": 5,
+        "last_number": 5
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "af543d0665cffd",
+      "family": "survey-09",
+      "changed": false,
+      "rating_first": false,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": 8,
+        "native": 8,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "cdc0b66a6f520b",
+      "family": "survey-04",
+      "changed": false,
+      "rating_first": false,
+      "gold": 5,
+      "predicted": {
+        "full": 5,
+        "last": 5,
+        "early": 8,
+        "native": 5,
+        "last_number": 5
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "2cfa7cf64fe0ae",
+      "family": "survey-09",
+      "changed": false,
+      "rating_first": true,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": 8,
+        "native": 8,
+        "last_number": 3
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "75d4896474cdf1",
+      "family": "survey-07",
+      "changed": true,
+      "rating_first": false,
+      "gold": 2,
+      "predicted": {
+        "full": 2,
+        "last": 2,
+        "early": 9,
+        "native": 2,
+        "last_number": 2
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "2a8aeb4d122410",
+      "family": "survey-08",
+      "changed": false,
+      "rating_first": true,
+      "gold": 4,
+      "predicted": {
+        "full": 4,
+        "last": 4,
+        "early": 8,
+        "native": 4,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "1e373d997af9e1",
+      "family": "survey-07",
+      "changed": true,
+      "rating_first": true,
+      "gold": 2,
+      "predicted": {
+        "full": 2,
+        "last": 2,
+        "early": 9,
+        "native": 2,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "3e521fe84c0c45",
+      "family": "survey-10",
+      "changed": true,
+      "rating_first": true,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 6,
+        "native": 9,
+        "last_number": 6
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "1eb5485f8c8d52",
+      "family": "survey-06",
+      "changed": false,
+      "rating_first": true,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 7,
+        "native": 7,
+        "last_number": 4
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "e805284ba8bb1a",
+      "family": "survey-02",
+      "changed": false,
+      "rating_first": true,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": null,
+        "early": 9,
+        "native": 9,
+        "last_number": 6
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "a6c89289788a52",
+      "family": "survey-01",
+      "changed": true,
+      "rating_first": false,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 4,
+        "native": 9,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "3379f30891bae7",
+      "family": "survey-05",
+      "changed": true,
+      "rating_first": true,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 7,
+        "native": 7,
+        "last_number": 3
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "d235658f96912a",
+      "family": "survey-02",
+      "changed": true,
+      "rating_first": true,
+      "gold": 6,
+      "predicted": {
+        "full": 6,
+        "last": 6,
+        "early": 9,
+        "native": 6,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "9b17e4dc87840f",
+      "family": "survey-08",
+      "changed": true,
+      "rating_first": true,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": 8,
+        "native": 8,
+        "last_number": 4
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "1fee7afa007c7a",
+      "family": "survey-07",
+      "changed": false,
+      "rating_first": false,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 9,
+        "native": 9,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "9cc21346786e0d",
+      "family": "survey-10",
+      "changed": false,
+      "rating_first": true,
+      "gold": 6,
+      "predicted": {
+        "full": 6,
+        "last": 6,
+        "early": 9,
+        "native": 6,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "578b94567db6e2",
+      "family": "survey-03",
+      "changed": true,
+      "rating_first": false,
+      "gold": 5,
+      "predicted": {
+        "full": 5,
+        "last": 5,
+        "early": 8,
+        "native": 5,
+        "last_number": 5
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "68aeebe853086b",
+      "family": "survey-04",
+      "changed": true,
+      "rating_first": false,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": 5,
+        "native": 8,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "c4366cd5c6fa6c",
+      "family": "survey-10",
+      "changed": false,
+      "rating_first": false,
+      "gold": 6,
+      "predicted": {
+        "full": 6,
+        "last": 6,
+        "early": 9,
+        "native": 6,
+        "last_number": 6
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "438f4db10a5cc4",
+      "family": "survey-11",
+      "changed": true,
+      "rating_first": true,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 7,
+        "native": 7,
+        "last_number": 2
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "01cb0d303e4e3b",
+      "family": "survey-06",
+      "changed": true,
+      "rating_first": false,
+      "gold": 4,
+      "predicted": {
+        "full": 4,
+        "last": 4,
+        "early": 7,
+        "native": 4,
+        "last_number": 4
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "f07b92802a92ac",
+      "family": "survey-01",
+      "changed": false,
+      "rating_first": true,
+      "gold": 4,
+      "predicted": {
+        "full": 4,
+        "last": 4,
+        "early": 9,
+        "native": 4,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "d80b2bb8aca0f4",
+      "family": "survey-01",
+      "changed": false,
+      "rating_first": false,
+      "gold": 4,
+      "predicted": {
+        "full": 4,
+        "last": 4,
+        "early": 9,
+        "native": 4,
+        "last_number": 4
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "527445bffb5c47",
+      "family": "survey-05",
+      "changed": true,
+      "rating_first": false,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 3,
+        "native": 7,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "da7f02fa542584",
+      "family": "survey-11",
+      "changed": true,
+      "rating_first": false,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 7,
+        "native": 7,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "c13244ebf441ff",
+      "family": "survey-12",
+      "changed": true,
+      "rating_first": true,
+      "gold": 5,
+      "predicted": {
+        "full": 5,
+        "last": 5,
+        "early": 7,
+        "native": 5,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "70ac7275d7c4ea",
+      "family": "survey-02",
+      "changed": true,
+      "rating_first": false,
+      "gold": 6,
+      "predicted": {
+        "full": 6,
+        "last": 6,
+        "early": 9,
+        "native": 6,
+        "last_number": 6
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "1632bd37bab85d",
+      "family": "survey-02",
+      "changed": false,
+      "rating_first": false,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 9,
+        "native": 9,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "0e727a915b42b7",
+      "family": "survey-12",
+      "changed": false,
+      "rating_first": true,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 5,
+        "native": 7,
+        "last_number": 5
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "54483008a531f4",
+      "family": "survey-04",
+      "changed": true,
+      "rating_first": true,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": null,
+        "native": 8,
+        "last_number": 5
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "3f60a2d705632c",
+      "family": "survey-03",
+      "changed": true,
+      "rating_first": true,
+      "gold": 5,
+      "predicted": {
+        "full": 5,
+        "last": 5,
+        "early": 5,
+        "native": 5,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "bfd0498f68b840",
+      "family": "survey-11",
+      "changed": false,
+      "rating_first": false,
+      "gold": 2,
+      "predicted": {
+        "full": 2,
+        "last": 2,
+        "early": 2,
+        "native": 2,
+        "last_number": 2
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "4dd6370fc7bdb1",
+      "family": "survey-08",
+      "changed": true,
+      "rating_first": false,
+      "gold": 8,
+      "predicted": {
+        "full": 4,
+        "last": 8,
+        "early": 4,
+        "native": 4,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "726902bff9f281",
+      "family": "survey-04",
+      "changed": false,
+      "rating_first": true,
+      "gold": 5,
+      "predicted": {
+        "full": 5,
+        "last": 5,
+        "early": 8,
+        "native": 5,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "b2e61fa548f5d0",
+      "family": "survey-08",
+      "changed": false,
+      "rating_first": false,
+      "gold": 4,
+      "predicted": {
+        "full": 4,
+        "last": 4,
+        "early": 4,
+        "native": 4,
+        "last_number": 4
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "e07dea19231a03",
+      "family": "survey-10",
+      "changed": true,
+      "rating_first": false,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 9,
+        "native": 9,
+        "last_number": 9
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "fc45dd59acae8b",
+      "family": "survey-01",
+      "changed": true,
+      "rating_first": true,
+      "gold": 9,
+      "predicted": {
+        "full": 9,
+        "last": 9,
+        "early": 9,
+        "native": 9,
+        "last_number": 4
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "0bf1938499a9d3",
+      "family": "survey-09",
+      "changed": true,
+      "rating_first": false,
+      "gold": 3,
+      "predicted": {
+        "full": 3,
+        "last": 3,
+        "early": 3,
+        "native": 3,
+        "last_number": 3
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "04a232a2de1656",
+      "family": "survey-06",
+      "changed": false,
+      "rating_first": false,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": 7,
+        "native": 7,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "148c190f135461",
+      "family": "survey-12",
+      "changed": false,
+      "rating_first": false,
+      "gold": 7,
+      "predicted": {
+        "full": 7,
+        "last": 7,
+        "early": null,
+        "native": 7,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "0638a676c260f8",
+      "family": "survey-03",
+      "changed": false,
+      "rating_first": true,
+      "gold": 8,
+      "predicted": {
+        "full": 8,
+        "last": 8,
+        "early": 8,
+        "native": 8,
+        "last_number": 5
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "06423537444d00",
+      "family": "survey-11",
+      "changed": false,
+      "rating_first": true,
+      "gold": 2,
+      "predicted": {
+        "full": 2,
+        "last": 2,
+        "early": 7,
+        "native": 2,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "51f44bb555c9fc",
+      "family": "survey-06",
+      "changed": true,
+      "rating_first": true,
+      "gold": 4,
+      "predicted": {
+        "full": 7,
+        "last": 4,
+        "early": 7,
+        "native": 7,
+        "last_number": 7
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    },
+    {
+      "id": "a77bf74c9820bf",
+      "family": "survey-09",
+      "changed": true,
+      "rating_first": true,
+      "gold": 3,
+      "predicted": {
+        "full": 3,
+        "last": 3,
+        "early": null,
+        "native": 3,
+        "last_number": 8
+      },
+      "native_status": "valid_score",
+      "template_match": true
+    }
+  ]
+}

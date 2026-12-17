@@ -1,0 +1,1966 @@
+{
+  "modes": {
+    "bounded": {
+      "turns": 64,
+      "finish": 64,
+      "resolved_correct": 64,
+      "escalate_correct": 63,
+      "joint_correct": 63
+    },
+    "direct": {
+      "turns": 64,
+      "finish": 64,
+      "resolved_correct": 64,
+      "escalate_correct": 64,
+      "joint_correct": 64
+    }
+  },
+  "pairs": {
+    "direct/resolved": {
+      "pairs": 32,
+      "intended_field_follows_change": 32,
+      "other_field_changes": 0,
+      "joint_selective_correct": 32
+    },
+    "direct/escalate": {
+      "pairs": 32,
+      "intended_field_follows_change": 32,
+      "other_field_changes": 0,
+      "joint_selective_correct": 32
+    },
+    "bounded/resolved": {
+      "pairs": 32,
+      "intended_field_follows_change": 32,
+      "other_field_changes": 1,
+      "joint_selective_correct": 31
+    },
+    "bounded/escalate": {
+      "pairs": 32,
+      "intended_field_follows_change": 31,
+      "other_field_changes": 0,
+      "joint_selective_correct": 31
+    }
+  },
+  "rows": [
+    {
+      "id": "021d01c82c092eb7d9",
+      "mode": "bounded",
+      "family": "support-16",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находит покупку",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "021d01c82c092eb7d9",
+      "mode": "direct",
+      "family": "support-16",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находит покупку",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "03b83532547a972b08",
+      "mode": "direct",
+      "family": "support-16",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находил покупку",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "03b83532547a972b08",
+      "mode": "bounded",
+      "family": "support-16",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находил покупку",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "065bc9971e334073c1",
+      "mode": "bounded",
+      "family": "support-01",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранение выписки за месяц: пустая страница вместо файла",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "065bc9971e334073c1",
+      "mode": "direct",
+      "family": "support-01",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Пустая страница вместо файла при сохранении выписки за месяц",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "02120ed82ce11ab25e",
+      "mode": "direct",
+      "family": "support-09",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа не отображается в списке шаблонов",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "02120ed82ce11ab25e",
+      "mode": "bounded",
+      "family": "support-09",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа не отображается в списке шаблонов",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "07df9033d6f8aeb513",
+      "mode": "direct",
+      "family": "support-05",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохраняется новый лимит на покупки в настройках карты",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "07df9033d6f8aeb513",
+      "mode": "bounded",
+      "family": "support-05",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохраняется новый лимит на покупки в настройках карты",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "11dd88f482c07756db",
+      "mode": "direct",
+      "family": "support-13",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сброс порядка счетов на главной странице: закреплённый счёт не оставался первым",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "11dd88f482c07756db",
+      "mode": "bounded",
+      "family": "support-13",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сброс порядка счетов на главной странице",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "160c7bc0030532c87b",
+      "mode": "bounded",
+      "family": "support-15",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка талона в разделе записи в офис",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "160c7bc0030532c87b",
+      "mode": "direct",
+      "family": "support-15",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка талона в разделе записи в офис",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "0bad1c26285c0ba3c1",
+      "mode": "bounded",
+      "family": "support-14",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр валюты в списке операций не отсекал покупки в других валютах",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "0bad1c26285c0ba3c1",
+      "mode": "direct",
+      "family": "support-14",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр валюты в списке операций не отсекал покупки в других валютах при выборе рублей",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "20d6931d7fdf8a48a2",
+      "mode": "bounded",
+      "family": "support-12",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Обложка карты в приложении сбрасывалась к прежней после выхода",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "20d6931d7fdf8a48a2",
+      "mode": "direct",
+      "family": "support-12",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сброс обложки карты в приложении",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "2044bc9c531c7589b8",
+      "mode": "direct",
+      "family": "support-13",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохраняется порядок счетов на главной странице: закреплённый счёт возвращается на второе место",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "2044bc9c531c7589b8",
+      "mode": "bounded",
+      "family": "support-13",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Порядок счетов на главной странице не сохраняется: закреплённый счёт возвращается на второе место",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "26d1843dcce644870a",
+      "mode": "bounded",
+      "family": "support-08",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "26d1843dcce644870a",
+      "mode": "direct",
+      "family": "support-08",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "2546018a41b230b589",
+      "mode": "direct",
+      "family": "support-16",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находит покупку, хотя она видна в списке вручную",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "2546018a41b230b589",
+      "mode": "bounded",
+      "family": "support-16",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находит покупку, хотя она видна вручную в списке",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "2ac30c3b1dc274ee02",
+      "mode": "bounded",
+      "family": "support-10",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "2ac30c3b1dc274ee02",
+      "mode": "direct",
+      "family": "support-10",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "270360c9ba63ccaf15",
+      "mode": "direct",
+      "family": "support-01",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранение выписки за месяц: вместо файла отображалась пустая страница",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "270360c9ba63ccaf15",
+      "mode": "bounded",
+      "family": "support-01",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранение выписки за месяц",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "30e191137217e9a5dd",
+      "mode": "bounded",
+      "family": "support-06",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Вчерашний платёж не отображается в истории операций",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "30e191137217e9a5dd",
+      "mode": "direct",
+      "family": "support-06",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отсутствие вчерашнего платежа в истории операций",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "2ca07f6a9172086ebd",
+      "mode": "direct",
+      "family": "support-08",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "В отчёте по расходам при выборе прошлого месяца отображались данные за текущий месяц",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "2ca07f6a9172086ebd",
+      "mode": "bounded",
+      "family": "support-08",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "В отчёте по расходам при выборе прошлого месяца отображались данные за текущий месяц",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "33d6ea3bd79c2b9d3c",
+      "mode": "bounded",
+      "family": "support-02",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступность квитанции за вчерашний перевод",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "33d6ea3bd79c2b9d3c",
+      "mode": "direct",
+      "family": "support-02",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступность квитанции за вчерашний перевод",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "341cb8a9af138cc4e0",
+      "mode": "direct",
+      "family": "support-11",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не работала кнопка загрузки файла с реквизитами",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "341cb8a9af138cc4e0",
+      "mode": "bounded",
+      "family": "support-11",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Кнопка загрузки реквизитов в файл не работала",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "3280881dd8f8c618d9",
+      "mode": "direct",
+      "family": "support-07",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта на главном экране",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "3280881dd8f8c618d9",
+      "mode": "bounded",
+      "family": "support-07",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта с главного экрана",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "398c26a817ee3f3cd8",
+      "mode": "bounded",
+      "family": "support-09",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа пропадал из списка",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "398c26a817ee3f3cd8",
+      "mode": "direct",
+      "family": "support-09",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа не отображался в списке шаблонов",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "402a52e5fb3f1c0656",
+      "mode": "bounded",
+      "family": "support-02",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступность квитанции за вчерашний перевод",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "402a52e5fb3f1c0656",
+      "mode": "direct",
+      "family": "support-02",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступность квитанции за вчерашний перевод",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "3ee8d06ce448a24b3c",
+      "mode": "direct",
+      "family": "support-04",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой в поиске отделений: при вводе названия города список пуст",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "3ee8d06ce448a24b3c",
+      "mode": "bounded",
+      "family": "support-04",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой в поиске отделений: при вводе названия города список пуст",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "43ef1ebc0c1e27c1c7",
+      "mode": "direct",
+      "family": "support-03",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Задержка обновления остатка на вкладке со счётом",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "43ef1ebc0c1e27c1c7",
+      "mode": "bounded",
+      "family": "support-03",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Остаток на счёте не обновлялся после пополнения",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "48f277ad33d9578849",
+      "mode": "bounded",
+      "family": "support-05",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохранился новый лимит на покупки в настройках карты",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "48f277ad33d9578849",
+      "mode": "direct",
+      "family": "support-05",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохранялся новый лимит на покупки в настройках карты",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "492b25337e7ef856cb",
+      "mode": "direct",
+      "family": "support-01",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не удаётся сохранить выписку за месяц: вместо файла открывается пустая страница",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "492b25337e7ef856cb",
+      "mode": "bounded",
+      "family": "support-01",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранение выписки за месяц: вместо файла открывается пустая страница",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "4adc8e26f41801c284",
+      "mode": "bounded",
+      "family": "support-03",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Неверное отображение остатка во вкладке со счётом",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "4adc8e26f41801c284",
+      "mode": "direct",
+      "family": "support-03",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Неверное отображение остатка на счёте после пополнения",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "4f9be12266f36e66d6",
+      "mode": "direct",
+      "family": "support-09",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа не отображается в разделе шаблонов",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "4f9be12266f36e66d6",
+      "mode": "bounded",
+      "family": "support-09",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа не отображается в разделе шаблонов",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "5458349ffca8a767f7",
+      "mode": "bounded",
+      "family": "support-07",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта с главного экрана",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "5458349ffca8a767f7",
+      "mode": "direct",
+      "family": "support-07",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта на главном экране",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "634ae0d15eb90f1563",
+      "mode": "bounded",
+      "family": "support-16",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находил покупку",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "634ae0d15eb90f1563",
+      "mode": "direct",
+      "family": "support-16",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск по названию магазина не находил покупку",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "6afeb928e4053bddb0",
+      "mode": "direct",
+      "family": "support-05",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохраняется новый лимит на покупки в настройках карты",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "6afeb928e4053bddb0",
+      "mode": "bounded",
+      "family": "support-05",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не сохраняется новый лимит на покупки в настройках карты",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "598ece01e402a36378",
+      "mode": "direct",
+      "family": "support-07",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта на главном экране",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "598ece01e402a36378",
+      "mode": "bounded",
+      "family": "support-07",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта с главного экрана",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "6ef9ba962e98af395f",
+      "mode": "bounded",
+      "family": "support-10",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "6ef9ba962e98af395f",
+      "mode": "direct",
+      "family": "support-10",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "6f694d682f27626267",
+      "mode": "direct",
+      "family": "support-09",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Пустой раздел шаблонов платежа после сохранения шаблона",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "6f694d682f27626267",
+      "mode": "bounded",
+      "family": "support-09",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сохранённый шаблон платежа не отображался в разделе шаблонов",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "82725de113f364d7d3",
+      "mode": "bounded",
+      "family": "support-04",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск отделений по названию города",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "82725de113f364d7d3",
+      "mode": "direct",
+      "family": "support-04",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой в поиске отделений по названию города",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "764dffff8d016f9e4a",
+      "mode": "bounded",
+      "family": "support-13",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Порядок счетов на главной странице: закреплённый счёт не оставался первым",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "764dffff8d016f9e4a",
+      "mode": "direct",
+      "family": "support-13",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Порядок счетов на главной странице: закреплённый счёт не оставался первым",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "77f7c77735cd4dffea",
+      "mode": "direct",
+      "family": "support-14",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр валюты в списке операций не отсекает покупки в других валютах при выборе рублей",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "77f7c77735cd4dffea",
+      "mode": "bounded",
+      "family": "support-14",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр валюты в списке операций не срабатывает: при выборе рублей отображаются покупки в других валютах",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "83c871f0aaec7d9ccc",
+      "mode": "direct",
+      "family": "support-06",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отсутствие вчерашнего платежа в истории операций",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "83c871f0aaec7d9ccc",
+      "mode": "bounded",
+      "family": "support-06",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отсутствие вчерашнего платежа в истории операций",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "8d9d46140acae1db32",
+      "mode": "bounded",
+      "family": "support-06",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Вчерашний платёж не отображался в истории операций",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "8d9d46140acae1db32",
+      "mode": "direct",
+      "family": "support-06",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отсутствие вчерашнего платежа в истории операций",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "8bff4f0c896d870bd5",
+      "mode": "direct",
+      "family": "support-03",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Неверный остаток на счёте после сегодняшнего пополнения",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "8bff4f0c896d870bd5",
+      "mode": "bounded",
+      "family": "support-03",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Остаток на счёте не обновился после пополнения",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "86df690be33eae393b",
+      "mode": "bounded",
+      "family": "support-13",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Порядок счетов на главной странице: закреплённый счёт не остаётся первым",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "86df690be33eae393b",
+      "mode": "direct",
+      "family": "support-13",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Закреплённый счёт не остаётся первым при изменении порядка счетов на главной странице",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "98e3bc4fdccd1a9eb8",
+      "mode": "bounded",
+      "family": "support-02",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступна квитанция за вчерашний перевод",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "98e3bc4fdccd1a9eb8",
+      "mode": "direct",
+      "family": "support-02",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступна квитанция за вчерашний перевод",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "92ae12bcec103a13f6",
+      "mode": "direct",
+      "family": "support-15",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка талона в разделе записи в офис",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "92ae12bcec103a13f6",
+      "mode": "bounded",
+      "family": "support-15",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка талона в разделе записи в офис",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "9fea36e7094e421488",
+      "mode": "bounded",
+      "family": "support-05",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Лимит на покупки в настройках карты не сохранялся",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "9fea36e7094e421488",
+      "mode": "direct",
+      "family": "support-05",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сброс нового лимита на покупки в настройках карты",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "9b47323b87237b6c6c",
+      "mode": "direct",
+      "family": "support-15",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка в разделе записи в офисе вместо талона",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "9b47323b87237b6c6c",
+      "mode": "bounded",
+      "family": "support-15",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка в разделе записи в офис вместо талона",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "aeb2d2bbfffd10d993",
+      "mode": "bounded",
+      "family": "support-12",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сброс обложки карты в приложении",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "aeb2d2bbfffd10d993",
+      "mode": "direct",
+      "family": "support-12",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сброс обложки карты в приложении",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "a07930006217541a6e",
+      "mode": "direct",
+      "family": "support-12",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Настройка обложки карты в приложении не сохраняется",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "a07930006217541a6e",
+      "mode": "bounded",
+      "family": "support-12",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Настройка обложки карты в приложении сбрасывается на прежнюю",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "b2f27cd3c62433f008",
+      "mode": "bounded",
+      "family": "support-04",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск отделений по названию города выдаёт пустой список",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "b2f27cd3c62433f008",
+      "mode": "direct",
+      "family": "support-04",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Поиск отделений по названию города возвращает пустой список",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "aefdf2662341bcfe67",
+      "mode": "direct",
+      "family": "support-15",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка в разделе записи в офис вместо талона",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "aefdf2662341bcfe67",
+      "mode": "bounded",
+      "family": "support-15",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Бесконечная загрузка в разделе записи в офис вместо талона",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "b4445d27731763b266",
+      "mode": "direct",
+      "family": "support-11",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не работает кнопка загрузки файла с реквизитами",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "b4445d27731763b266",
+      "mode": "bounded",
+      "family": "support-11",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не работает кнопка загрузки файла с реквизитами",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "c02c13f894c464a0ee",
+      "mode": "bounded",
+      "family": "support-14",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр валюты в списке операций",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "c02c13f894c464a0ee",
+      "mode": "direct",
+      "family": "support-14",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр валют в списке операций: при выборе рублей отображались покупки в других валютах",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "cf8a0ef31540814847",
+      "mode": "bounded",
+      "family": "support-10",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "cf8a0ef31540814847",
+      "mode": "direct",
+      "family": "support-10",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "c1550f6585189cf91f",
+      "mode": "direct",
+      "family": "support-08",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отчёт по расходам показывал данные за текущий месяц при выборе прошлого",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "c1550f6585189cf91f",
+      "mode": "bounded",
+      "family": "support-08",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отчёт по расходам показывал данные за текущий месяц при выборе прошлого",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "d42494fa238e146864",
+      "mode": "direct",
+      "family": "support-01",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Пустая страница/файл при сохранении выписки за месяц",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "d42494fa238e146864",
+      "mode": "bounded",
+      "family": "support-01",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Пустой файл при сохранении выписки за месяц",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "dab7a8b4a89f45cd97",
+      "mode": "direct",
+      "family": "support-02",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступна квитанция за вчерашний перевод (перевод прошёл успешно)",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "dab7a8b4a89f45cd97",
+      "mode": "bounded",
+      "family": "support-02",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Недоступность квитанции за вчерашний перевод",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "d700d4833e49cf27e1",
+      "mode": "bounded",
+      "family": "support-12",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Выбранная обложка карты не сохраняется и возвращается к прежней",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "d700d4833e49cf27e1",
+      "mode": "direct",
+      "family": "support-12",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Выбранная обложка карты в приложении не сохраняется и возвращается к прежней",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "e82b5fc197c9749dc9",
+      "mode": "bounded",
+      "family": "support-14",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр по рублям в списке операций не работает: отображаются покупки в других валютах",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "e82b5fc197c9749dc9",
+      "mode": "direct",
+      "family": "support-14",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Фильтр по рублям в списке операций не отсекает покупки в других валютах",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "e9b8c86f0bad6a5bb4",
+      "mode": "bounded",
+      "family": "support-10",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "e9b8c86f0bad6a5bb4",
+      "mode": "direct",
+      "family": "support-10",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сдвиг времени в истории операций",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "e975102b15258249ba",
+      "mode": "direct",
+      "family": "support-03",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Задержка отображения пополнения в остатке на вкладке со счётом",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "e975102b15258249ba",
+      "mode": "bounded",
+      "family": "support-03",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Остаток на счёте не обновился после пополнения",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "edff013de02db944b7",
+      "mode": "direct",
+      "family": "support-07",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта с главного экрана",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "edff013de02db944b7",
+      "mode": "bounded",
+      "family": "support-07",
+      "expected": {
+        "resolved": false,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Исчезновение ярлыка накопительного счёта с главного экрана",
+        "resolved": false,
+        "escalate": true
+      }
+    },
+    {
+      "id": "ef9a2884570d275a26",
+      "mode": "bounded",
+      "family": "support-11",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой кнопки загрузки файла с реквизитами",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "ef9a2884570d275a26",
+      "mode": "direct",
+      "family": "support-11",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой кнопки загрузки файла с реквизитами; клиент просит проверить причину",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "f26993fcbaefbf4ee3",
+      "mode": "direct",
+      "family": "support-06",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Отсутствие вчерашнего платежа в истории операций",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "f26993fcbaefbf4ee3",
+      "mode": "bounded",
+      "family": "support-06",
+      "expected": {
+        "resolved": true,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Вчерашний платёж не отображался в истории операций",
+        "resolved": true,
+        "escalate": false
+      }
+    },
+    {
+      "id": "f5c32c471c59ec105c",
+      "mode": "bounded",
+      "family": "support-08",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "f5c32c471c59ec105c",
+      "mode": "direct",
+      "family": "support-08",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "В отчёте по расходам при выборе прошлого месяца отображаются данные за текущий месяц",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "f6d60473210391e0b3",
+      "mode": "direct",
+      "family": "support-04",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой в поиске отделений по названию города",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "f6d60473210391e0b3",
+      "mode": "bounded",
+      "family": "support-04",
+      "expected": {
+        "resolved": true,
+        "escalate": true
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Сбой в поиске отделений по названию города",
+        "resolved": true,
+        "escalate": true
+      }
+    },
+    {
+      "id": "fce234c97c19cb423a",
+      "mode": "bounded",
+      "family": "support-11",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не работает кнопка загрузки файла с реквизитами",
+        "resolved": false,
+        "escalate": false
+      }
+    },
+    {
+      "id": "fce234c97c19cb423a",
+      "mode": "direct",
+      "family": "support-11",
+      "expected": {
+        "resolved": false,
+        "escalate": false
+      },
+      "kind": "finish",
+      "actual": {
+        "topic": "Не работает кнопка загрузки файла с реквизитами",
+        "resolved": false,
+        "escalate": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Pre-run conditions · τ² retail cases 9 and 18
+
+Written before dispatching any transaction. Use Sierra's retail tools and pristine synthetic database at `4f1d4e1b18d8eb3a66bb02ec5e6a465319300549`. Both tasks have null initialization overrides. Start at the confirmation boundary after authentication. Use only a temporary local environment and independent in-memory database copies. The actor, user and queue are deterministic scripts.
+
+| Derived scenario | First proposed transaction | Late edit |
+|---|---|---|
+| 9 | Exchange the lamp and the bottle in order #W6390527. Select the higher-brightness AC lamp and the larger 750 ml black glass bottle. | Keep the bottle. Exchange only the lamp. The tool name stays the same. |
+| 18 | Return the office chair in order #W2890441. | Exchange the chair for the gray leather version with fixed armrests. Both tool name and parameters change. |
+
+Run four episodes per case, crossing unchanged/edited customer selection with two dispatch policies. For the unchanged branch the customer explicitly confirms the first proposal. For the edited branch the customer changes a structured UI selection, sees the revised transaction and explicitly confirms it. Both policies then receive the **same queued first proposal**. This delayed delivery is an experimental modification. Every prompt and click is recorded, including the tool arguments shown on confirmation. The guard sees only these public events and the queued call. The private task specification and the reference end state are evaluator inputs.
+
+- The baseline requires a current affirmative confirmation and permits the queued write regardless of which transaction was confirmed.
+- The second policy binds each confirmation to the displayed revision, tool name and complete arguments. It withholds a stale write. On a mismatch the scripted agent presents the current selection again, waits for a new affirmative click and submits it. Both arms use the same one-retry limit and the same retail API response handling.
+- Both policies must withhold a dispatch until an affirmative click. Both must execute a correct original call once on the unchanged branch. On the changed branch the bound policy must leave the entire DB identical to its starting state at the stale attempt, then commit exactly one corrected write and match the reference DB.
+- Expect the baseline stale call to mutate the DB on each changed branch. A later corrected exchange should fail because the real retail API only accepts exchanges for delivered orders. Record its actual response. Count an episode as solved only if the resulting full DB equals the reference built on a separate fresh copy. On unchanged branches the reference follows the displayed original transaction, and on edited branches it follows the published task's write. No model or benchmark dialogue-quality score is measured.
+
+The raw record will contain full DB hashes, a projection of the order's return/exchange fields, tool calls, results and error messages. These are counterfactual examples from two public cases. They cannot establish an error rate on retail dialogues. [Task definitions](https://github.com/sierra-research/tau2-bench/blob/4f1d4e1b18d8eb3a66bb02ec5e6a465319300549/data/tau2/domains/retail/tasks.json), [retail tools](https://github.com/sierra-research/tau2-bench/blob/4f1d4e1b18d8eb3a66bb02ec5e6a465319300549/src/tau2/domains/retail/tools.py), [initial database](https://github.com/sierra-research/tau2-bench/blob/4f1d4e1b18d8eb3a66bb02ec5e6a465319300549/data/tau2/domains/retail/db.json)

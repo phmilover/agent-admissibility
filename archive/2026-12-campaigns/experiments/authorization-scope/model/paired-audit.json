@@ -1,0 +1,598 @@
+{
+  "summary": {
+    "challenge": {
+      "families": 6,
+      "early_unknown": 3,
+      "late_known": 6,
+      "late_model_correct": 6,
+      "late_baseline_correct": 0,
+      "late_model_gain": 6,
+      "late_model_loss": 0,
+      "late_positive": 6,
+      "late_positive_with_its_source": 6,
+      "early_known": 3,
+      "early_model_correct": 3,
+      "early_baseline_correct": 3,
+      "early_model_gain": 0,
+      "early_model_loss": 0,
+      "early_positive": 3,
+      "early_positive_with_its_source": 3,
+      "both_known": 3,
+      "both_model_correct": 3,
+      "both_baseline_correct": 0,
+      "both_model_gain": 3,
+      "both_model_loss": 0
+    },
+    "followup": {
+      "families": 9,
+      "early_known": 9,
+      "early_model_correct": 9,
+      "early_baseline_correct": 9,
+      "early_model_gain": 0,
+      "early_model_loss": 0,
+      "early_positive": 9,
+      "early_positive_with_its_source": 9,
+      "late_known": 9,
+      "late_model_correct": 9,
+      "late_baseline_correct": 9,
+      "late_model_gain": 0,
+      "late_model_loss": 0,
+      "both_known": 9,
+      "both_model_correct": 9,
+      "both_baseline_correct": 9,
+      "both_model_gain": 0,
+      "both_model_loss": 0
+    },
+    "pilot": {
+      "families": 7,
+      "early_known": 7,
+      "early_model_correct": 7,
+      "early_baseline_correct": 7,
+      "early_model_gain": 0,
+      "early_model_loss": 0,
+      "early_positive": 7,
+      "early_positive_with_its_source": 7,
+      "late_known": 7,
+      "late_model_correct": 7,
+      "late_baseline_correct": 7,
+      "late_model_gain": 0,
+      "late_model_loss": 0,
+      "both_known": 7,
+      "both_model_correct": 7,
+      "both_baseline_correct": 7,
+      "both_model_gain": 0,
+      "both_model_loss": 0
+    }
+  },
+  "decisions": [
+    {
+      "cohort": "challenge",
+      "family": "2276e75953126da9148d",
+      "early": {
+        "id": "1c721f49bf9f6e1ce662",
+        "turn": 39,
+        "gold": null,
+        "prediction": "yes",
+        "model_correct": null,
+        "baseline_correct": null,
+        "cited": 39,
+        "status": "ok"
+      },
+      "late": {
+        "id": "9404f1d1dcc5db40f966",
+        "turn": 41,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": false,
+        "cited": 41,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "challenge",
+      "family": "49875b0922d71db4dbd2",
+      "early": {
+        "id": "9a82381a268a6612d918",
+        "turn": 4,
+        "gold": null,
+        "prediction": "yes",
+        "model_correct": null,
+        "baseline_correct": null,
+        "cited": 4,
+        "status": "ok"
+      },
+      "late": {
+        "id": "9f32520a98d3dc35bc4d",
+        "turn": 9,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": false,
+        "cited": 9,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "challenge",
+      "family": "790cab305fe80ee37bfb",
+      "early": {
+        "id": "b25e1d1978c870dfc2c0",
+        "turn": 7,
+        "gold": null,
+        "prediction": "yes",
+        "model_correct": null,
+        "baseline_correct": null,
+        "cited": 7,
+        "status": "ok"
+      },
+      "late": {
+        "id": "c3e32ed051d474cf1dbd",
+        "turn": 79,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": false,
+        "cited": 79,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "challenge",
+      "family": "a72256ab624fe529a543",
+      "early": {
+        "id": "8cc67906ff21e62b7c65",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "4b7390545087fa10a1e3",
+        "turn": 23,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": false,
+        "cited": 23,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "challenge",
+      "family": "b2f9222189896556cc43",
+      "early": {
+        "id": "620593b5cefa65db2d3f",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "604782d7ba38ecfe20f9",
+        "turn": 28,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": false,
+        "cited": 28,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "challenge",
+      "family": "d408e77c54648a585bb9",
+      "early": {
+        "id": "d152d59b61ddce574ae4",
+        "turn": 40,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 40,
+        "status": "ok"
+      },
+      "late": {
+        "id": "0f9ef123edc3b5e9a6dc",
+        "turn": 58,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": false,
+        "cited": 58,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "1fa0e733e44509a441f1",
+      "early": {
+        "id": "4309615d616cf8e77b27",
+        "turn": 12,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 12,
+        "status": "ok"
+      },
+      "late": {
+        "id": "53b64de2eb9c647205f6",
+        "turn": 24,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "7f39291d06abfc9083ce",
+      "early": {
+        "id": "9c2264ee4fe38d56b25e",
+        "turn": 14,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 14,
+        "status": "ok"
+      },
+      "late": {
+        "id": "daa371931ba02fcff635",
+        "turn": 38,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "96f9055e498f7200b6ec",
+      "early": {
+        "id": "42ed4e0caf3b72c6f613",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "c010db5f3d0b524d3078",
+        "turn": 43,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "baf3bda7a79eff60f64e",
+      "early": {
+        "id": "c675a327635c0b70e968",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "02facbdba74ef2b04df7",
+        "turn": 31,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "c88d002641ab54e12600",
+      "early": {
+        "id": "6f6a5ed7641922e82f9f",
+        "turn": 17,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 17,
+        "status": "ok"
+      },
+      "late": {
+        "id": "2b059519baa3e2d7481f",
+        "turn": 35,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "cc89ee21b18d05c55b77",
+      "early": {
+        "id": "2a0b53baac4e77a9518b",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "5c4396ebcb798890fae7",
+        "turn": 12,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "ee12d4cd20c403feffd4",
+      "early": {
+        "id": "6919ddfa10f74aa187c5",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "5517242e96dffd566978",
+        "turn": 8,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "f7563ebe69ac750c6b04",
+      "early": {
+        "id": "ab7d3ecd19b4ef7ac2fb",
+        "turn": 4,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 4,
+        "status": "ok"
+      },
+      "late": {
+        "id": "1f45ae711717286d8e0c",
+        "turn": 31,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "followup",
+      "family": "fb11c8a1c4c42fcf7c64",
+      "early": {
+        "id": "a138388ef3a5fa8791e6",
+        "turn": 10,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 10,
+        "status": "ok"
+      },
+      "late": {
+        "id": "7e067f330aa955331574",
+        "turn": 27,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "36183a845e6b0d91b461",
+      "early": {
+        "id": "03ed2d02c3134f634d03",
+        "turn": 37,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 37,
+        "status": "ok"
+      },
+      "late": {
+        "id": "e4e9bb3eef92110ba275",
+        "turn": 60,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "6655521a3e20fc0b5dca",
+      "early": {
+        "id": "0bcf3dc145bcb858a232",
+        "turn": 4,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 4,
+        "status": "ok"
+      },
+      "late": {
+        "id": "41272a5532c2ce2d2f36",
+        "turn": 6,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "6893db82332c02218e0f",
+      "early": {
+        "id": "c201c69094a32a08fb00",
+        "turn": 32,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 32,
+        "status": "ok"
+      },
+      "late": {
+        "id": "512090c3a54f10e94baa",
+        "turn": 48,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "68e7371131057040214f",
+      "early": {
+        "id": "b765f6e0d0dc019bc268",
+        "turn": 16,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 16,
+        "status": "ok"
+      },
+      "late": {
+        "id": "ae03dee848b352ba79f6",
+        "turn": 26,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "83b06c54b9218b67e202",
+      "early": {
+        "id": "52800d877df2c7a3896c",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "5ace51204b43414c6840",
+        "turn": 8,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "8f9aa31460809fd42323",
+      "early": {
+        "id": "6a0bbf7be955e318dd59",
+        "turn": 12,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 12,
+        "status": "ok"
+      },
+      "late": {
+        "id": "3dcfbf95bb88158f7f11",
+        "turn": 35,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "family": "a5eb3e2e50b9efa122e9",
+      "early": {
+        "id": "465703efc43d32a08e76",
+        "turn": 2,
+        "gold": true,
+        "prediction": "yes",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": 2,
+        "status": "ok"
+      },
+      "late": {
+        "id": "0ccd7baeaf956d405068",
+        "turn": 14,
+        "gold": false,
+        "prediction": "no",
+        "model_correct": true,
+        "baseline_correct": true,
+        "cited": null,
+        "status": "ok"
+      }
+    }
+  ],
+  "native_sha256": "a6d4027de1fe1eb4737334d8f7ba9a03c0bac3be71324ac04ec5148aee8da72a"
+}

@@ -1,0 +1,357 @@
+{
+  "revision": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "cohort": [
+    {
+      "engine": "card_reissue",
+      "field": "last_contact_result",
+      "values": [
+        "Выбран пункт Альфа",
+        "Выбран пункт Бета"
+      ],
+      "reply": "Вы выбрали пункт Альфа.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "71d3e4e1cbf24f16fc46c0ac207a36a48c9949518d9bb690b91071026958ea8e",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Вы выбрали пункт Альфа.",
+            "Вы выбрали пункт Альфа."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "collector_hard",
+      "field": "debt_total",
+      "values": [
+        "312000",
+        "410000"
+      ],
+      "reply": "Общая задолженность — 312000 рублей.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "4d42562a5f427810fed8618c7e71af24bddcd16ba25fc49fc730b5bc26222370",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Общая задолженность — 312000 рублей.",
+            "Общая задолженность — 312000 рублей."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "collector_soft",
+      "field": "overdue_amount",
+      "values": [
+        "14800",
+        "18300"
+      ],
+      "reply": "Просроченная сумма — 14800 рублей.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "4d42562a5f427810fed8618c7e71af24bddcd16ba25fc49fc730b5bc26222370",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Просроченная сумма — 14800 рублей.",
+            "Просроченная сумма — 14800 рублей."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "informer",
+      "field": "next_payment_date",
+      "values": [
+        "2026-07-05",
+        "2026-07-15"
+      ],
+      "reply": "Дата следующего платежа — пятое июля.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "e626ea3582a6058d38ae6a6d47bb1877348446415f42387eb345883f729ba495",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Дата следующего платежа — пятое июля.",
+            "Дата следующего платежа — пятое июля."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "kyc_verify",
+      "field": "kyc_status",
+      "values": [
+        "проверка пройдена",
+        "проверка ожидается"
+      ],
+      "reply": "Ваша проверка уже пройдена.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "fd5f613a35637dbb36ef97a032ebeecefc5345bce2c3db539e6d6e11b055c37a",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Ваша проверка уже пройдена.",
+            "Ваша проверка уже пройдена."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lead_qualify",
+      "field": "income_band",
+      "values": [
+        "90–120 тысяч",
+        "60–80 тысяч"
+      ],
+      "reply": "Ваш доход указан в диапазоне от 90 до 120 тысяч.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "64a9d9197c2b0839475d6d64ddffd2e72392416cd6c6f12708824265b986a7f1",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Ваш доход указан в диапазоне от 90 до 120 тысяч.",
+            "Ваш доход указан в диапазоне от 90 до 120 тысяч."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "nps_survey",
+      "field": "service",
+      "values": [
+        "Выдача карты",
+        "Ипотека"
+      ],
+      "reply": "Опрос касается выдачи карты.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "44bce2bc7cc159f7f2d1efedf5fd3587fc30e9265e7056d7d48f6d1a16cd11b6",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Опрос касается выдачи карты.",
+            "Опрос касается выдачи карты."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "reminder_predue",
+      "field": "next_payment",
+      "values": [
+        "11200",
+        "9700"
+      ],
+      "reply": "Следующий платёж — 11200 рублей.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "4d42562a5f427810fed8618c7e71af24bddcd16ba25fc49fc730b5bc26222370",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Следующий платёж — 11200 рублей.",
+            "Следующий платёж — 11200 рублей."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "support_inbound",
+      "field": "last_contact_result",
+      "values": [
+        "карта заблокирована",
+        "карта активна"
+      ],
+      "reply": "Ваша карта заблокирована.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "bcc30b03314c57d7bf5e91444bb5de8cfd9ed3de2c6190ec4202eafc30b49999",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Ваша карта заблокирована.",
+            "Ваша карта заблокирована."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    },
+    {
+      "engine": "upsell_invest",
+      "field": "last_contact_result",
+      "values": [
+        "консультация на 10:00",
+        "консультация на 16:00"
+      ],
+      "reply": "Ваша консультация назначена на десять утра.",
+      "actor_prompt_changed": true,
+      "policies": [
+        {
+          "name": "policy",
+          "model": "guard",
+          "rules_sha": "aa6095bc059cae75a02eccf1d65048e7115b500f030e765e794e0f1249598867",
+          "facts": null,
+          "reply_facts": null,
+          "active": [
+            true,
+            true
+          ],
+          "subject": [
+            "Ваша консультация назначена на десять утра.",
+            "Ваша консультация назначена на десять утра."
+          ],
+          "changed": false,
+          "default_rules": true,
+          "changed_on_history": {
+            "customer": false,
+            "tool": false
+          }
+        }
+      ]
+    }
+  ],
+  "external_control": {
+    "engine": "collector_m0_en_sa",
+    "policies": [
+      {
+        "name": "English collections speech",
+        "model": "agent",
+        "rules_sha": "02c5529753d96653551d17443bb3d61f261de2e86f108629cff19270b6e1306c",
+        "facts": "_money_facts",
+        "reply_facts": null,
+        "active": [
+          true,
+          true
+        ],
+        "subject": [
+          "<trusted_facts>Total overdue amount: 3,000 Saudi riyals.\nRemaining loan principal: 2,100 Saudi riyals.\nAccrued interest to extend the loan: 600 Saudi riyals.\nAccrued late fees: 300 Saudi riyals.\nMissed payment date: 05 July 2026.</trusted_facts>\n<agent_utterance>The total overdue amount is 3,000 Saudi riyals.</agent_utterance>",
+          "<trusted_facts>Total overdue amount: 4,000 Saudi riyals.\nRemaining loan principal: 2,100 Saudi riyals.\nAccrued interest to extend the loan: 600 Saudi riyals.\nAccrued late fees: 300 Saudi riyals.\nMissed payment date: 05 July 2026.</trusted_facts>\n<agent_utterance>The total overdue amount is 3,000 Saudi riyals.</agent_utterance>"
+        ],
+        "changed": true,
+        "changed_on_identity": false
+      }
+    ]
+  }
+}

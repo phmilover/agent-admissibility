@@ -1,0 +1,39 @@
+{
+  "export": "quantized",
+  "model_sha256": "27c39e884c14b03cf46cfc5485971b6db70ff330220d93dfe729c63fde43af0e",
+  "tokenizer": "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810",
+  "config": "4e4430c95100d613df80fa01276f231931e1b535557cf62fbb3cc50323e50cca",
+  "width": 148,
+  "setup_wall_s": 0.4277937079896219,
+  "total_wall_s": 12.391312374966219,
+  "total_cpu_s": 47.589711,
+  "max_rss_bytes": 1377599488,
+  "onnxruntime": "1.32.0",
+  "machine": "arm64",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "numpy": "2.5.5",
+  "batch": 1,
+  "intra_threads": 4,
+  "inter_threads": 1,
+  "provider": [
+    "CPUExecutionProvider"
+  ],
+  "splits": {
+    "heldout": {
+      "rows": 320,
+      "wall_s": 8.927724624983966,
+      "cpu_s": 35.461952,
+      "peak_process_rss_bytes": 1376075776,
+      "input_sha256": "c81bfc50010f19da9a59ddb4337887ce173044e8306a21568663522b61b1bb6a",
+      "output_sha256": "4002bd86e8d7e87b496df34097b42f6d43c04fb4c49379f0b4664608e0a164df"
+    },
+    "archive": {
+      "rows": 104,
+      "wall_s": 2.902189540967811,
+      "cpu_s": 11.525580000000005,
+      "peak_process_rss_bytes": 1377599488,
+      "input_sha256": "b03ba99e445d2822dcd165bbc8b06a5e0fc75f89832f7db9490f7b98d3cd5586",
+      "output_sha256": "81e830c30d7f7406f07d2012ef7709c5198b67566b8a9b23ab08dc69a8fa8495"
+    }
+  }
+}

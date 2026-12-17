@@ -1,0 +1,56 @@
+{
+  "all": {
+    "n": 33,
+    "full_fp": 14,
+    "last_two_fp": 7,
+    "early_refs": 11,
+    "any_prior_strict": 5,
+    "objective_target_comparable": 5,
+    "strict_matches_final_object": 0
+  },
+  "literal_no": {
+    "n": 7,
+    "full_fp": 3,
+    "last_two_fp": 0,
+    "early_refs": 3,
+    "any_prior_strict": 2,
+    "objective_target_comparable": 1,
+    "strict_matches_final_object": 0
+  },
+  "earlier_strict": {
+    "n": 5,
+    "full_fp": 3,
+    "last_two_fp": 1,
+    "early_refs": 3,
+    "any_prior_strict": 5,
+    "objective_target_comparable": 0,
+    "strict_matches_final_object": 0
+  },
+  "same_last_object": {
+    "n": 0,
+    "full_fp": 0,
+    "last_two_fp": 0,
+    "early_refs": 0,
+    "any_prior_strict": 0,
+    "objective_target_comparable": 0,
+    "strict_matches_final_object": 0
+  },
+  "fp": {
+    "n": 14,
+    "full_fp": 14,
+    "last_two_fp": 6,
+    "early_refs": 11,
+    "any_prior_strict": 3,
+    "objective_target_comparable": 3,
+    "strict_matches_final_object": 0
+  },
+  "nonfp": {
+    "n": 19,
+    "full_fp": 0,
+    "last_two_fp": 1,
+    "early_refs": 0,
+    "any_prior_strict": 2,
+    "objective_target_comparable": 2,
+    "strict_matches_final_object": 0
+  }
+}

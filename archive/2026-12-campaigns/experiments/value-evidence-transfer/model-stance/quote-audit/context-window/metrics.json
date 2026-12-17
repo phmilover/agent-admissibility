@@ -1,0 +1,190 @@
+{
+  "final": {
+    "quote": {
+      "n": 32,
+      "covered": 32,
+      "median_chars": 43.0,
+      "p75_chars": 51.5,
+      "longer_than_quote": 0,
+      "longer_than_sentence": 0,
+      "disagree": 1,
+      "both_insufficient": 2,
+      "gold": 26,
+      "gold_by_reader": {
+        "gpt-6.1-sol": 26,
+        "gpt-6.2-astra": 27
+      },
+      "gold_relative_to_quote": {
+        "recovered": 0,
+        "lost": 0
+      },
+      "pred": 27,
+      "pred_by_reader": {
+        "gpt-6.1-sol": 27,
+        "gpt-6.2-astra": 28
+      },
+      "pred_relative_to_quote": {
+        "recovered": 0,
+        "lost": 0
+      }
+    },
+    "sentence": {
+      "n": 32,
+      "covered": 32,
+      "median_chars": 46.5,
+      "p75_chars": 58.25,
+      "longer_than_quote": 10,
+      "longer_than_sentence": 0,
+      "disagree": 0,
+      "both_insufficient": 2,
+      "gold": 28,
+      "gold_by_reader": {
+        "gpt-6.1-sol": 28,
+        "gpt-6.2-astra": 28
+      },
+      "gold_relative_to_quote": {
+        "recovered": 2,
+        "lost": 0
+      },
+      "pred": 28,
+      "pred_by_reader": {
+        "gpt-6.1-sol": 28,
+        "gpt-6.2-astra": 28
+      },
+      "pred_relative_to_quote": {
+        "recovered": 1,
+        "lost": 0
+      }
+    },
+    "neighbor": {
+      "n": 32,
+      "covered": 32,
+      "median_chars": 56.0,
+      "p75_chars": 68.0,
+      "longer_than_quote": 19,
+      "longer_than_sentence": 10,
+      "disagree": 0,
+      "both_insufficient": 0,
+      "gold": 31,
+      "gold_by_reader": {
+        "gpt-6.1-sol": 31,
+        "gpt-6.2-astra": 31
+      },
+      "gold_relative_to_quote": {
+        "recovered": 5,
+        "lost": 0
+      },
+      "gold_relative_to_sentence": {
+        "recovered": 3,
+        "lost": 0
+      },
+      "pred": 29,
+      "pred_by_reader": {
+        "gpt-6.1-sol": 29,
+        "gpt-6.2-astra": 29
+      },
+      "pred_relative_to_quote": {
+        "recovered": 3,
+        "lost": 1
+      },
+      "pred_relative_to_sentence": {
+        "recovered": 2,
+        "lost": 1
+      }
+    }
+  },
+  "history": {
+    "quote": {
+      "n": 32,
+      "covered": 32,
+      "median_chars": 43.0,
+      "p75_chars": 51.5,
+      "longer_than_quote": 0,
+      "longer_than_sentence": 0,
+      "disagree": 1,
+      "both_insufficient": 2,
+      "gold": 26,
+      "gold_by_reader": {
+        "gpt-6.1-sol": 26,
+        "gpt-6.2-astra": 27
+      },
+      "gold_relative_to_quote": {
+        "recovered": 0,
+        "lost": 0
+      },
+      "pred": 27,
+      "pred_by_reader": {
+        "gpt-6.1-sol": 27,
+        "gpt-6.2-astra": 28
+      },
+      "pred_relative_to_quote": {
+        "recovered": 0,
+        "lost": 0
+      }
+    },
+    "sentence": {
+      "n": 32,
+      "covered": 32,
+      "median_chars": 46.5,
+      "p75_chars": 58.25,
+      "longer_than_quote": 9,
+      "longer_than_sentence": 0,
+      "disagree": 0,
+      "both_insufficient": 2,
+      "gold": 28,
+      "gold_by_reader": {
+        "gpt-6.1-sol": 28,
+        "gpt-6.2-astra": 28
+      },
+      "gold_relative_to_quote": {
+        "recovered": 2,
+        "lost": 0
+      },
+      "pred": 29,
+      "pred_by_reader": {
+        "gpt-6.1-sol": 29,
+        "gpt-6.2-astra": 29
+      },
+      "pred_relative_to_quote": {
+        "recovered": 2,
+        "lost": 0
+      }
+    },
+    "neighbor": {
+      "n": 32,
+      "covered": 32,
+      "median_chars": 56.0,
+      "p75_chars": 68.0,
+      "longer_than_quote": 19,
+      "longer_than_sentence": 10,
+      "disagree": 0,
+      "both_insufficient": 0,
+      "gold": 31,
+      "gold_by_reader": {
+        "gpt-6.1-sol": 31,
+        "gpt-6.2-astra": 31
+      },
+      "gold_relative_to_quote": {
+        "recovered": 5,
+        "lost": 0
+      },
+      "gold_relative_to_sentence": {
+        "recovered": 3,
+        "lost": 0
+      },
+      "pred": 30,
+      "pred_by_reader": {
+        "gpt-6.1-sol": 30,
+        "gpt-6.2-astra": 30
+      },
+      "pred_relative_to_quote": {
+        "recovered": 4,
+        "lost": 1
+      },
+      "pred_relative_to_sentence": {
+        "recovered": 2,
+        "lost": 1
+      }
+    }
+  }
+}

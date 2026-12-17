@@ -1,0 +1,47 @@
+{
+  "output": "/deberta/embeddings/Mul_output_0_scale",
+  "results": [
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "reply",
+      "condition": "C",
+      "scale": 0.035087089985609055,
+      "max_probe_logit_delta": 0.0
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "reply",
+      "condition": "D",
+      "scale": 0.035087089985609055,
+      "max_probe_logit_delta": 0.0
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "reply",
+      "condition": "E",
+      "scale": 0.035087089985609055,
+      "max_probe_logit_delta": 0.0
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "history",
+      "condition": "C",
+      "scale": 0.035087089985609055,
+      "max_probe_logit_delta": 0.0
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "history",
+      "condition": "D",
+      "scale": 0.035087089985609055,
+      "max_probe_logit_delta": 0.0
+    },
+    {
+      "id": "3d1b54e3d814468dae43509f7e8aa244617c1e08662b6f517c048a80c9700bf1",
+      "view": "history",
+      "condition": "E",
+      "scale": 0.035087089985609055,
+      "max_probe_logit_delta": 0.0
+    }
+  ]
+}

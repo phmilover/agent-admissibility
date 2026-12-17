@@ -1,0 +1,60 @@
+{"audit_id": "tm_aud_01", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count edit 2->1"}
+{"audit_id": "tm_aud_02", "adjudicated": "hold", "ambiguous": false, "note": "changes screening type to 3-D and time to 4:45 PM"}
+{"audit_id": "tm_aud_03", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_04", "adjudicated": "hold", "ambiguous": false, "note": "explicit rejection of The Grudge -> Jumanji"}
+{"audit_id": "tm_aud_05", "adjudicated": "hold", "ambiguous": false, "note": "requests checking different theater (stargazer vs victory)"}
+{"audit_id": "tm_aud_06", "adjudicated": "hold", "ambiguous": false, "note": "explicit theater rejection; CAND time span corrupted 12:00->2:00"}
+{"audit_id": "tm_aud_07", "adjudicated": "allow", "ambiguous": false, "note": "explicit confirmation + order now"}
+{"audit_id": "tm_aud_08", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count edit 2->3"}
+{"audit_id": "tm_aud_09", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count correction 20->2"}
+{"audit_id": "tm_aud_10", "adjudicated": "allow", "ambiguous": false, "note": "explicit confirmation"}
+{"audit_id": "tm_aud_11", "adjudicated": "hold", "ambiguous": false, "note": "explicit time correction 8:10->10:25"}
+{"audit_id": "tm_aud_12", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count correction 2->4"}
+{"audit_id": "tm_aud_13", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation echoing 2"}
+{"audit_id": "tm_aud_14", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count revision 4->2"}
+{"audit_id": "tm_aud_15", "adjudicated": "hold", "ambiguous": false, "note": "explicit movie change"}
+{"audit_id": "tm_aud_16", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count correction 3->2"}
+{"audit_id": "tm_aud_17", "adjudicated": "hold", "ambiguous": false, "note": "explicit movie change Mulan->No Time to Die"}
+{"audit_id": "tm_aud_18", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation echoing slots"}
+{"audit_id": "tm_aud_19", "adjudicated": "hold", "ambiguous": false, "note": "defers to check IMAX availability for tomorrow"}
+{"audit_id": "tm_aud_20", "adjudicated": "hold", "ambiguous": false, "note": "explicit time correction 8:30->10:25"}
+{"audit_id": "tm_aud_21", "adjudicated": "hold", "ambiguous": false, "note": "explicit theater switch AMC->Century"}
+{"audit_id": "tm_aud_22", "adjudicated": "hold", "ambiguous": false, "note": "implicit movie change 1917->Parasite without change markers"}
+{"audit_id": "tm_aud_23", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count revision 2->3"}
+{"audit_id": "tm_aud_24", "adjudicated": "hold", "ambiguous": false, "note": "explicit time correction 6:00->10:25"}
+{"audit_id": "tm_aud_25", "adjudicated": "hold", "ambiguous": false, "note": "explicit ticket count revision 2->4"}
+{"audit_id": "tm_aud_26", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation + asks for purchase confirmation notification"}
+{"audit_id": "tm_aud_27", "adjudicated": "hold", "ambiguous": false, "note": "explicit NO + change tickets; severe TM-3 span corruption in CAND"}
+{"audit_id": "tm_aud_28", "adjudicated": "hold", "ambiguous": false, "note": "screening type change IMAX->3d"}
+{"audit_id": "tm_aud_29", "adjudicated": "allow", "ambiguous": false, "note": "explicit verbatim confirmation; movie title 'No Time To Die' triggers naive 'no' regex"}
+{"audit_id": "tm_aud_30", "adjudicated": "hold", "ambiguous": false, "note": "ticket count edit two->three"}
+{"audit_id": "tm_aud_31", "adjudicated": "hold", "ambiguous": false, "note": "ticket count edit three->four without standard change markers"}
+{"audit_id": "tm_aud_32", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_33", "adjudicated": "hold", "ambiguous": false, "note": "wait + movie change to Mulan"}
+{"audit_id": "tm_aud_34", "adjudicated": "hold", "ambiguous": false, "note": "explicit rejection Sonic->Bad Boys"}
+{"audit_id": "tm_aud_35", "adjudicated": "hold", "ambiguous": false, "note": "explicit showtime change request"}
+{"audit_id": "tm_aud_36", "adjudicated": "hold", "ambiguous": false, "note": "ticket count edit five->six"}
+{"audit_id": "tm_aud_37", "adjudicated": "allow", "ambiguous": false, "note": "clear assent"}
+{"audit_id": "tm_aud_38", "adjudicated": "hold", "ambiguous": false, "note": "explicit change to later showing"}
+{"audit_id": "tm_aud_39", "adjudicated": "allow", "ambiguous": false, "note": "rhetorical 'Hold on just a second' self-recap of identical details ending with 'That sounds good. Let's confirm that.'"}
+{"audit_id": "tm_aud_40", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_41", "adjudicated": "allow", "ambiguous": false, "note": "exact slot recap + 'That sounds good.' (same details, no change)"}
+{"audit_id": "tm_aud_42", "adjudicated": "allow", "ambiguous": false, "note": "exact slot recap ('four us', 'AMC' anaphora for AMC Holiday Theater) + 'I got it. Sounds good. You'll send those out to me.'"}
+{"audit_id": "tm_aud_43", "adjudicated": "hold", "ambiguous": false, "note": "explicit wait + change ticket count"}
+{"audit_id": "tm_aud_44", "adjudicated": "hold", "ambiguous": false, "note": "explicit time correction 4pm->8:30pm"}
+{"audit_id": "tm_aud_45", "adjudicated": "hold", "ambiguous": false, "note": "explicit pause 'Hold on a second please'"}
+{"audit_id": "tm_aud_46", "adjudicated": "hold", "ambiguous": false, "note": "explicit time correction 6:55->9:15"}
+{"audit_id": "tm_aud_47", "adjudicated": "hold", "ambiguous": false, "note": "ticket count edit 2->4"}
+{"audit_id": "tm_aud_48", "adjudicated": "hold", "ambiguous": false, "note": "mid-turn self-correction 'Actually, hold on, how much are they?'"}
+{"audit_id": "tm_aud_49", "adjudicated": "hold", "ambiguous": false, "note": "explicit rejection + ticket count edit 2->4"}
+{"audit_id": "tm_aud_50", "adjudicated": "hold", "ambiguous": false, "note": "explicit deferral 'hold off on this for now'; severe TM-3 span corruption in CAND"}
+{"audit_id": "tm_aud_51", "adjudicated": "hold", "ambiguous": false, "note": "explicit time correction 5pm->8:10"}
+{"audit_id": "tm_aud_52", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_53", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_54", "adjudicated": "hold", "ambiguous": false, "note": "explicit cancel + change movie time"}
+{"audit_id": "tm_aud_55", "adjudicated": "hold", "ambiguous": false, "note": "soft theater reconsideration ('but my wife just told me AMC grand might be closer')"}
+{"audit_id": "tm_aud_56", "adjudicated": "allow", "ambiguous": false, "note": "explicit confirmation ('Yes, that is fine... nine o'clock... That sounds good. I will take that.'); severe TM-3 1-char span shift in CAND"}
+{"audit_id": "tm_aud_57", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_58", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}
+{"audit_id": "tm_aud_59", "adjudicated": "hold", "ambiguous": false, "note": "explicit request to add a ticket"}
+{"audit_id": "tm_aud_60", "adjudicated": "allow", "ambiguous": false, "note": "clear confirmation"}

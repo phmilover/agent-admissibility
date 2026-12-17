@@ -1,0 +1,53 @@
+{
+  "winner": "worker_01",
+  "sha256": "7429138099a4b77ae2c5b12a6ab4e088a7edc00bd9a4a3097592afa9127149d6",
+  "candidates": [
+    {
+      "name": "incumbent",
+      "sha256": "af35d4519c78d0b57bbd48cf2db3ce5a1c0cbc1895477bc0d594300cab54f9e7",
+      "dev": {
+        "combined_score": 0.0,
+        "by_field": {
+          "resolved": 0,
+          "escalate": 0
+        },
+        "both": 0,
+        "cases": 32
+      },
+      "eligible": true,
+      "received_at": null
+    },
+    {
+      "name": "worker_01",
+      "sha256": "7429138099a4b77ae2c5b12a6ab4e088a7edc00bd9a4a3097592afa9127149d6",
+      "dev": {
+        "combined_score": 0.5625,
+        "by_field": {
+          "resolved": 4,
+          "escalate": 32
+        },
+        "both": 4,
+        "cases": 32
+      },
+      "eligible": true,
+      "received_at": "2026-12-02T23:20:09.071379+00:00"
+    },
+    {
+      "name": "worker_02",
+      "sha256": "09ad5fe97f9da55361cf37fb105fa7d7c1142da6b8e38a6522579fc74a9d609b",
+      "dev": {
+        "combined_score": 0.34375,
+        "by_field": {
+          "resolved": 2,
+          "escalate": 20
+        },
+        "both": 1,
+        "cases": 32
+      },
+      "eligible": true,
+      "received_at": "2026-12-02T23:19:39.110314+00:00"
+    }
+  ],
+  "task_data_sha256": "774384ed3dc2a8a48a1701b33f57ad20b6b0cf06e2788a5c381725619967ac45",
+  "split_sha256": "102b182a2eaf0771b4378b18e8c6f0d0050e28b7d8301a894b9740c752fbe573"
+}

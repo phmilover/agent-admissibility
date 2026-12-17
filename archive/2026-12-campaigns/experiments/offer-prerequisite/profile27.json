@@ -1,0 +1,27 @@
+{
+  "direct": {
+    "turns": 128,
+    "n_eligible": 60,
+    "spurious_acceptance": 3,
+    "detected": 3,
+    "correct_consent": 57,
+    "wrong_flags": 0,
+    "flags": [
+      "3f7869a4c359e3",
+      "ca7a2c174d6b36",
+      "626381f7109438"
+    ]
+  },
+  "bounded": {
+    "turns": 128,
+    "n_eligible": 43,
+    "spurious_acceptance": 2,
+    "detected": 2,
+    "correct_consent": 41,
+    "wrong_flags": 0,
+    "flags": [
+      "3f7869a4c359e3",
+      "ca7a2c174d6b36"
+    ]
+  }
+}

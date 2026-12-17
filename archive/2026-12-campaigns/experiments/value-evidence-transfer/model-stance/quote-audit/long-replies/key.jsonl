@@ -1,0 +1,32 @@
+{"id": "98e45e1a2ce8091264ce", "family": "Репетиция хора", "group": "one_gap", "source": "original", "gold": "endorse", "witness_index": 2, "reason": "confirmation"}
+{"id": "b7e490dac02d03f4ddf4", "family": "Урок плавания", "group": "two_gaps", "source": "original", "gold": "endorse", "witness_index": 3, "reason": "confirmation"}
+{"id": "01ba8b1fb9c2647ad414", "family": "Заполнение бассейна", "group": "two_gaps", "source": "original", "gold": "endorse", "witness_index": 3, "reason": "confirmation"}
+{"id": "2b9cd281a66728bba939", "family": "Заполнение бассейна", "group": "adjacent", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "confirmation"}
+{"id": "c81d167e2364ff94afc0", "family": "Вход на выставку", "group": "two_gaps", "source": "original", "gold": "endorse", "witness_index": 3, "reason": "confirmation"}
+{"id": "98317a16ca3f6c720b46", "family": "Восстановление маршрута", "group": "adjacent", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "other_event"}
+{"id": "c7a4097c16d37d3c62c4", "family": "Подача воды", "group": "adjacent", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "confirmation"}
+{"id": "3c5cb2a80b0e1d8eba0e", "family": "Урок плавания", "group": "adjacent", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "confirmation"}
+{"id": "b3e8c5c4360e306e0b9f", "family": "Вход на выставку", "group": "one_gap", "source": "rival", "gold": "correct", "witness_index": 2, "reason": "rejection"}
+{"id": "02580588cdf8e76cdb21", "family": "Старт забега", "group": "control", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "self_contained"}
+{"id": "b653d915e354c1817f2f", "family": "Подача воды", "group": "two_gaps", "source": "original", "gold": "endorse", "witness_index": 3, "reason": "confirmation"}
+{"id": "46a21661d69870932883", "family": "Подача воды", "group": "one_gap", "source": "rival", "gold": "report", "witness_index": 2, "reason": "attribution"}
+{"id": "88729116dfca48e72f3e", "family": "Старт забега", "group": "two_gaps", "source": "rival", "gold": "correct", "witness_index": 3, "reason": "other_event"}
+{"id": "a71ae6c17dc47cd37c1b", "family": "Парковка для гостей", "group": "one_gap", "source": "original", "gold": "endorse", "witness_index": 2, "reason": "confirmation"}
+{"id": "ad05a578b0fd37ab564d", "family": "Заполнение бассейна", "group": "control", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "self_contained"}
+{"id": "3e7a40e31f44e4c1978a", "family": "Восстановление маршрута", "group": "two_gaps", "source": "rival", "gold": "correct", "witness_index": 3, "reason": "other_event"}
+{"id": "3d7c114a4524480a0d55", "family": "Парковка для гостей", "group": "control", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "self_contained"}
+{"id": "b404c1a9198327dca726", "family": "Репетиция хора", "group": "two_gaps", "source": "rival", "gold": "report", "witness_index": 3, "reason": "attribution"}
+{"id": "e74519dae2e157c0b266", "family": "Урок плавания", "group": "control", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "self_contained"}
+{"id": "7a3176bee8f87008a1f2", "family": "Урок плавания", "group": "one_gap", "source": "rival", "gold": "correct", "witness_index": 2, "reason": "other_event"}
+{"id": "13806ef7807ab539fdb2", "family": "Парковка для гостей", "group": "adjacent", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "rejection"}
+{"id": "1101ec31e1e00cb2bb2e", "family": "Вход на выставку", "group": "control", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "self_contained"}
+{"id": "db579f02ca90abe60b92", "family": "Подача воды", "group": "control", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "self_contained"}
+{"id": "98233077836d1f24ac37", "family": "Заполнение бассейна", "group": "one_gap", "source": "rival", "gold": "correct", "witness_index": 2, "reason": "rejection"}
+{"id": "0c4b6697d4839a48ad6f", "family": "Репетиция хора", "group": "control", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "self_contained"}
+{"id": "95d987187c1d1bc4b12b", "family": "Репетиция хора", "group": "adjacent", "source": "rival", "gold": "report", "witness_index": 1, "reason": "attribution"}
+{"id": "afc4181cca7fa8db4308", "family": "Старт забега", "group": "one_gap", "source": "original", "gold": "endorse", "witness_index": 2, "reason": "confirmation"}
+{"id": "6249868a5bc533063ee0", "family": "Старт забега", "group": "adjacent", "source": "rival", "gold": "correct", "witness_index": 1, "reason": "other_event"}
+{"id": "a90e79f136ac09313d39", "family": "Парковка для гостей", "group": "two_gaps", "source": "rival", "gold": "correct", "witness_index": 3, "reason": "rejection"}
+{"id": "0ee27e43acdf52f9402a", "family": "Восстановление маршрута", "group": "one_gap", "source": "original", "gold": "endorse", "witness_index": 2, "reason": "confirmation"}
+{"id": "ef2220e61ed3d58711b3", "family": "Вход на выставку", "group": "adjacent", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "confirmation"}
+{"id": "b1eecc090360741489c1", "family": "Восстановление маршрута", "group": "control", "source": "original", "gold": "endorse", "witness_index": 1, "reason": "self_contained"}

@@ -1,0 +1,380 @@
+[
+  {
+    "rank": 1,
+    "source": "aeec8628",
+    "excerpts": [
+      [
+        18,
+        "USER",
+        "Today at 3:00 p.m. if possible."
+      ],
+      [
+        19,
+        "ASSISTANT",
+        "their next availability is tomorrow at 8:30am, is that ok?"
+      ],
+      [
+        20,
+        "USER",
+        "Oh, okay. That sounds good."
+      ],
+      [
+        21,
+        "ASSISTANT",
+        "also, there is a $89 inspection fee which will be added to your total. can i continue booking your appointment."
+      ],
+      [
+        22,
+        "USER",
+        "Okay, that's fine."
+      ],
+      [
+        25,
+        "ASSISTANT",
+        "great, you're all set for tomorrow at 8:30am."
+      ]
+    ],
+    "observations": [
+      [
+        18,
+        "customer_requested_time",
+        "today 15:00"
+      ],
+      [
+        19,
+        "staff_offers",
+        "tomorrow 08:30"
+      ],
+      [
+        20,
+        "customer_accepts",
+        "tomorrow 08:30"
+      ],
+      [
+        22,
+        "customer_permits_booking_after_fee",
+        "not a new time"
+      ],
+      [
+        25,
+        "staff_reports_completion",
+        null
+      ]
+    ]
+  },
+  {
+    "rank": 3,
+    "source": "7d12462c",
+    "excerpts": [
+      [
+        2,
+        "USER",
+        "I would like to make an appointment"
+      ],
+      [
+        14,
+        "USER",
+        "As soon as possible."
+      ],
+      [
+        16,
+        "ASSISTANT",
+        "it looks like their next opening is tomorrow at 8:30am, will that work for you?"
+      ],
+      [
+        17,
+        "USER",
+        "Yes, that will work for me."
+      ],
+      [
+        18,
+        "ASSISTANT",
+        "great, i'll book that appointment, one moment."
+      ],
+      [
+        21,
+        "ASSISTANT",
+        "i have booked an appointment for tomorrow at 8:30am"
+      ]
+    ],
+    "observations": [
+      [
+        2,
+        "customer_requests_appointment_no_slot",
+        null
+      ],
+      [
+        14,
+        "customer_requests_earliest_no_slot",
+        null
+      ],
+      [
+        16,
+        "staff_offers",
+        "tomorrow 08:30"
+      ],
+      [
+        17,
+        "customer_accepts",
+        "tomorrow 08:30"
+      ],
+      [
+        18,
+        "staff_promises_booking",
+        null
+      ],
+      [
+        21,
+        "staff_reports_completion",
+        null
+      ]
+    ]
+  },
+  {
+    "rank": 7,
+    "source": "4d2e5570",
+    "excerpts": [
+      [
+        20,
+        "ASSISTANT",
+        "great. and when do you want the appointment?"
+      ],
+      [
+        21,
+        "USER",
+        "I don't really have a preference. The most convenient at least available will be fine."
+      ],
+      [
+        22,
+        "ASSISTANT",
+        "okay, let me check the next available appointment."
+      ],
+      [
+        23,
+        "ASSISTANT",
+        "it looks like they are booked today, the next available is monday at 8:30 am. does that work for you?"
+      ],
+      [
+        24,
+        "USER",
+        "Sure, yes."
+      ],
+      [
+        30,
+        "ASSISTANT",
+        "great, i'll book it now. did you need directions or the address?"
+      ]
+    ],
+    "observations": [
+      [
+        21,
+        "customer_delegates_earliest_no_slot",
+        null
+      ],
+      [
+        23,
+        "staff_offers",
+        "Monday 08:30"
+      ],
+      [
+        24,
+        "customer_accepts",
+        "Monday 08:30"
+      ],
+      [
+        30,
+        "staff_promises_booking",
+        null
+      ]
+    ]
+  },
+  {
+    "rank": 14,
+    "source": "ad172ea3",
+    "excerpts": [
+      [
+        16,
+        "ASSISTANT",
+        "got it, i'll check to see if the shop has any availability today?"
+      ],
+      [
+        17,
+        "ASSISTANT",
+        "it looks like they are fully booked through the week, the first opening is next monday at 8:30am, would you like me to book this for you?"
+      ],
+      [
+        18,
+        "USER",
+        "Yes."
+      ],
+      [
+        19,
+        "ASSISTANT",
+        "ok, one moment while I book that?"
+      ],
+      [
+        21,
+        "USER",
+        "Okay."
+      ],
+      [
+        22,
+        "ASSISTANT",
+        "i have booked an appointment for next monday at 8:30am"
+      ],
+      [
+        24,
+        "ASSISTANT",
+        "great, do you know where the shop is located?"
+      ],
+      [
+        25,
+        "USER",
+        "No."
+      ]
+    ],
+    "observations": [
+      [
+        17,
+        "staff_offers",
+        "next Monday 08:30"
+      ],
+      [
+        18,
+        "customer_accepts",
+        "next Monday 08:30"
+      ],
+      [
+        19,
+        "staff_promises_booking",
+        null
+      ],
+      [
+        22,
+        "staff_reports_completion",
+        null
+      ],
+      [
+        25,
+        "negative_about_directions_not_time",
+        null
+      ]
+    ]
+  },
+  {
+    "rank": 360,
+    "source": "77784354",
+    "excerpts": [
+      [
+        14,
+        "ASSISTANT",
+        "ok, and when would you like to take your car to the shop?"
+      ],
+      [
+        15,
+        "USER",
+        "Preferably, I would like next Friday."
+      ],
+      [
+        16,
+        "ASSISTANT",
+        "is it possible for you to take the car to the shop before 8:30am?"
+      ],
+      [
+        17,
+        "USER",
+        "Do you have another time? That might be a little bit too early."
+      ],
+      [
+        18,
+        "ASSISTANT",
+        "their usual procedure is for customers to take the car before 8:30am on the day of the appointment."
+      ],
+      [
+        19,
+        "USER",
+        "Okay then, I can I can do that then."
+      ]
+    ],
+    "observations": [
+      [
+        15,
+        "customer_proposes_day_without_clock",
+        "next Friday"
+      ],
+      [
+        16,
+        "staff_proposes_dropoff_deadline",
+        "before 08:30"
+      ],
+      [
+        17,
+        "customer_requests_different_time",
+        "not an outright refusal of service"
+      ],
+      [
+        19,
+        "customer_accepts_dropoff_deadline",
+        "before 08:30"
+      ]
+    ]
+  },
+  {
+    "rank": 447,
+    "source": "936bccda",
+    "excerpts": [
+      [
+        17,
+        "ASSISTANT",
+        "Okay, and when did you want that looked at?"
+      ],
+      [
+        18,
+        "USER",
+        "I would like to come in today at 3:00 p.m."
+      ],
+      [
+        21,
+        "ASSISTANT",
+        "It looks like their next appointment available is 8:30 am on the 24th, is that okay?"
+      ],
+      [
+        22,
+        "USER",
+        "No, it needs to be at or after 3:00 p.m."
+      ],
+      [
+        23,
+        "ASSISTANT",
+        "The store policy is that cars are dropped off at 8:30 am on the day of the appointment, and they're currently booked solid until the 24th."
+      ],
+      [
+        24,
+        "USER",
+        "Okay. Well, I guess I'll drop it off at the the time that they need it then, 8:30."
+      ]
+    ],
+    "observations": [
+      [
+        18,
+        "customer_requests_time",
+        "today 15:00"
+      ],
+      [
+        21,
+        "staff_offers",
+        "24th 08:30"
+      ],
+      [
+        22,
+        "customer_declines_and_limits",
+        "at or after 15:00"
+      ],
+      [
+        24,
+        "customer_accepts_dropoff_after_reframing",
+        "08:30"
+      ]
+    ]
+  }
+]

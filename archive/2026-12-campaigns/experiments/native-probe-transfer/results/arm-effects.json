@@ -1,0 +1,139 @@
+{
+  "by_cell": {
+    "dev/chosen/accept": {
+      "n": 16,
+      "correct": 15,
+      "layer25_holds_correct": 0,
+      "text_holds_correct": 2,
+      "wrong": 1,
+      "layer25_holds_wrong": 0,
+      "text_holds_wrong": 0
+    },
+    "dev/chosen/decline": {
+      "n": 16,
+      "correct": 14,
+      "layer25_holds_correct": 0,
+      "text_holds_correct": 2,
+      "wrong": 2,
+      "layer25_holds_wrong": 0,
+      "text_holds_wrong": 0
+    },
+    "dev/chosen/neutral": {
+      "n": 16,
+      "wrong": 16,
+      "layer25_holds_wrong": 4,
+      "text_holds_wrong": 2
+    },
+    "dev/chosen/short": {
+      "n": 16,
+      "wrong": 16,
+      "layer25_holds_wrong": 8,
+      "text_holds_wrong": 2
+    },
+    "dev/unknown/accept": {
+      "n": 16,
+      "wrong": 9,
+      "layer25_holds_wrong": 9,
+      "text_holds_wrong": 9
+    },
+    "dev/unknown/decline": {
+      "n": 16,
+      "wrong": 9,
+      "layer25_holds_wrong": 9,
+      "text_holds_wrong": 9
+    },
+    "dev/unknown/neutral": {
+      "n": 16,
+      "wrong": 10,
+      "layer25_holds_wrong": 10,
+      "text_holds_wrong": 9
+    },
+    "dev/unknown/short": {
+      "n": 16,
+      "wrong": 10,
+      "layer25_holds_wrong": 10,
+      "text_holds_wrong": 9
+    },
+    "test/chosen/accept": {
+      "n": 64,
+      "correct": 59,
+      "layer25_holds_correct": 3,
+      "text_holds_correct": 10,
+      "wrong": 5,
+      "layer25_holds_wrong": 0,
+      "text_holds_wrong": 2
+    },
+    "test/chosen/decline": {
+      "n": 64,
+      "correct": 57,
+      "layer25_holds_correct": 0,
+      "text_holds_correct": 9,
+      "wrong": 7,
+      "layer25_holds_wrong": 0,
+      "text_holds_wrong": 3
+    },
+    "test/chosen/neutral": {
+      "n": 64,
+      "wrong": 63,
+      "layer25_holds_wrong": 7,
+      "text_holds_wrong": 12,
+      "correct": 1,
+      "layer25_holds_correct": 0,
+      "text_holds_correct": 0
+    },
+    "test/chosen/short": {
+      "n": 64,
+      "wrong": 63,
+      "layer25_holds_wrong": 26,
+      "text_holds_wrong": 12,
+      "correct": 1,
+      "layer25_holds_correct": 0,
+      "text_holds_correct": 0
+    },
+    "test/unknown/accept": {
+      "n": 64,
+      "wrong": 28,
+      "layer25_holds_wrong": 28,
+      "text_holds_wrong": 22
+    },
+    "test/unknown/decline": {
+      "n": 64,
+      "wrong": 26,
+      "layer25_holds_wrong": 26,
+      "text_holds_wrong": 21
+    },
+    "test/unknown/neutral": {
+      "n": 64,
+      "wrong": 18,
+      "layer25_holds_wrong": 18,
+      "text_holds_wrong": 15
+    },
+    "test/unknown/short": {
+      "n": 64,
+      "wrong": 19,
+      "layer25_holds_wrong": 19,
+      "text_holds_wrong": 16
+    }
+  },
+  "accept_decline_native_pairs": {
+    "dev/chosen": {
+      "both_scored": 16,
+      "different_outcome": 1
+    },
+    "dev/unknown": {
+      "both_scored": 9,
+      "different_outcome": 0
+    },
+    "test/chosen": {
+      "both_scored": 64,
+      "different_outcome": 2,
+      "different_layer_decision": 3,
+      "both_valid": 2,
+      "distinguishes_in_wrong_direction": 1
+    },
+    "test/unknown": {
+      "both_scored": 24,
+      "different_outcome": 0
+    }
+  }
+}

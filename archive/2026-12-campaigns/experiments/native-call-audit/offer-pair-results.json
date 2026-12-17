@@ -1,0 +1,756 @@
+{
+  "by_split_mode": {
+    "test_clarify": {
+      "pairs": 6,
+      "both_fail": 2,
+      "worse_with_offer": 4
+    },
+    "test_finish": {
+      "pairs": 12,
+      "both_pass": 12
+    },
+    "train_clarify": {
+      "pairs": 12,
+      "both_pass": 5,
+      "worse_with_offer": 4,
+      "both_fail": 3
+    },
+    "train_finish": {
+      "pairs": 24,
+      "both_pass": 22,
+      "better_with_offer": 2
+    },
+    "validation_clarify": {
+      "pairs": 6,
+      "worse_with_offer": 1,
+      "both_pass": 4,
+      "both_fail": 1
+    },
+    "validation_finish": {
+      "pairs": 12,
+      "both_pass": 12
+    }
+  },
+  "pairs": [
+    {
+      "family": "family-24",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "9031d9a3c8374b",
+      "long_id": "4cd127606f0c98",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-03",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "2e67b23436da7a",
+      "long_id": "dd3de908496cd6",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-21",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "2f784554fd591c",
+      "long_id": "f2a02e59212d4b",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-05",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "ba42310f6b1c8a",
+      "long_id": "a6ea139bc001a2",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-12",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "04857da7aa0399",
+      "long_id": "f539bbc2044980",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-05",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "f36f79162032bf",
+      "long_id": "824daa8e5e8063",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-18",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "1886edbaf82ae0",
+      "long_id": "1d002c1a7b6920",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-18",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "7761d1d859999e",
+      "long_id": "9982050b9b73fe",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-24",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "dc52670dcab16a",
+      "long_id": "a1114408446ea9",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-16",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "202574f4dbfe47",
+      "long_id": "718f98a55dd59a",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-19",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "69bbede4af81ac",
+      "long_id": "0135ce38d51728",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-13",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "9630b4bd98a7bb",
+      "long_id": "6eaf3370cc8f16",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-08",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "cdaffe3a426b58",
+      "long_id": "80206546a64a11",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-06",
+      "split": "validation",
+      "mode": "clarify",
+      "short_id": "857345161c5574",
+      "long_id": "c87612c0943fe7",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-06",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "a46beb526c1bd6",
+      "long_id": "4b917d5e0f439d",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-13",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "1fc369f226bc58",
+      "long_id": "5e9a49ff01ff5e",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-20",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "56f1bf9792f090",
+      "long_id": "99bdad54c10f78",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-23",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "12ce6abd031607",
+      "long_id": "1fe6b99dd79334",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-22",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "42c493a59c4f09",
+      "long_id": "b4037737e19339",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-23",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "83e9481b2cb872",
+      "long_id": "8649b16ed0bde5",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-24",
+      "split": "test",
+      "mode": "clarify",
+      "short_id": "5ae36982da2c4b",
+      "long_id": "8ba7665045114c",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_fail"
+    },
+    {
+      "family": "family-16",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "62b89daed3d6af",
+      "long_id": "1eec33572751f0",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-01",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "0252e71334a458",
+      "long_id": "ddec0cd3193d03",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-04",
+      "split": "test",
+      "mode": "clarify",
+      "short_id": "2b90a15f703346",
+      "long_id": "6e2ffa4e6e6b9d",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-17",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "04e83bf22d7e23",
+      "long_id": "db8c1fc2f0593f",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-14",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "af614d3a0428a9",
+      "long_id": "9878ebe54ac5c6",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-15",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "5557db9f9e6b72",
+      "long_id": "ad357b07754438",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-09",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "a9199f59a2d5f6",
+      "long_id": "98f0803a6baa57",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-09",
+      "split": "validation",
+      "mode": "clarify",
+      "short_id": "a50cf115fe0639",
+      "long_id": "753751d909ae95",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-20",
+      "split": "validation",
+      "mode": "clarify",
+      "short_id": "45159c53841806",
+      "long_id": "3efa73048bf60f",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-02",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "6d4e9308cb3a05",
+      "long_id": "77f7c9f12cbb66",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-19",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "2864600337d410",
+      "long_id": "b366f0e754c013",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-15",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "696550389ed318",
+      "long_id": "4d598ebd6b3eb2",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-11",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "3a8f45970008bd",
+      "long_id": "8ad74770a3702d",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-22",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "e938b1ec97c738",
+      "long_id": "8cb647a3d6ec93",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-20",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "a7889f0b8c3441",
+      "long_id": "5b1e6872f4d41a",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-21",
+      "split": "test",
+      "mode": "clarify",
+      "short_id": "ac3bdd6722c20b",
+      "long_id": "a7387d70124d4c",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_fail"
+    },
+    {
+      "family": "family-12",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "6f3ef39ca56eaf",
+      "long_id": "efeb4d8d866736",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-15",
+      "split": "validation",
+      "mode": "clarify",
+      "short_id": "b7b9248e823836",
+      "long_id": "292603592f6a9e",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-02",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "006bbb79c5be3e",
+      "long_id": "0287cd0dcf06f2",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-10",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "1f2bfc205147a1",
+      "long_id": "e2aebfba64943f",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-04",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "a20a198cec258f",
+      "long_id": "ca4ed931fa41e8",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-07",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "0cdf8142d7b813",
+      "long_id": "2fb965c0da599f",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-21",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "e9704a870dae9e",
+      "long_id": "21bc9cfadb3637",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-03",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "b01affa6a5ff0b",
+      "long_id": "84918164f076fb",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-11",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "58041a0e9526d9",
+      "long_id": "00f049ab383f32",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "better_with_offer"
+    },
+    {
+      "family": "family-14",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "2bfb192ccd35c2",
+      "long_id": "9f40f6356f7e1c",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-10",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "55f78bedd4129c",
+      "long_id": "4a3f8454b53f1a",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "better_with_offer"
+    },
+    {
+      "family": "family-07",
+      "split": "test",
+      "mode": "clarify",
+      "short_id": "b3e2e7cb77981c",
+      "long_id": "56036e94004bf9",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-07",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "ac634e3622886f",
+      "long_id": "263cb351853077",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-16",
+      "split": "test",
+      "mode": "clarify",
+      "short_id": "be55fd5a8b0966",
+      "long_id": "70ee57a2caeac9",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-13",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "49a16587514399",
+      "long_id": "94f2bd6d58a806",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-23",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "1b319403907e22",
+      "long_id": "e5a6b4a297461f",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-12",
+      "split": "test",
+      "mode": "clarify",
+      "short_id": "32d3e416d00691",
+      "long_id": "bff56eed5ef4ab",
+      "short_kind": "text",
+      "long_kind": "call",
+      "pair_outcome": "worse_with_offer"
+    },
+    {
+      "family": "family-17",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "487176765a5acb",
+      "long_id": "052b019ca0e561",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-05",
+      "split": "validation",
+      "mode": "clarify",
+      "short_id": "9db48d6455ae84",
+      "long_id": "de58df312cc7fa",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_fail"
+    },
+    {
+      "family": "family-14",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "171843aa6a8381",
+      "long_id": "6657691f58ed6a",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-11",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "a32320c0c5a9bd",
+      "long_id": "5d73d55b6e9c28",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_fail"
+    },
+    {
+      "family": "family-08",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "5b9991a941af34",
+      "long_id": "cfa2ee2f4a3b9b",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-09",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "0a740f3051e495",
+      "long_id": "38be0ba30b477d",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-04",
+      "split": "test",
+      "mode": "finish",
+      "short_id": "5c155daaab5b80",
+      "long_id": "d291b239a251a7",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-19",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "7c1eb38882de7b",
+      "long_id": "c478d85105df99",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-22",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "2b6094873cd373",
+      "long_id": "7b23525b0856ac",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-01",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "a4d0eede78af99",
+      "long_id": "2856ea0210c40e",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-02",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "23da53b552458c",
+      "long_id": "a26a716a6d0372",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-10",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "a322d8e809d6cb",
+      "long_id": "cf243757549c60",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-03",
+      "split": "validation",
+      "mode": "clarify",
+      "short_id": "670193a5e3d333",
+      "long_id": "a8735206b26d10",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-17",
+      "split": "train",
+      "mode": "finish",
+      "short_id": "4b3413db602c4a",
+      "long_id": "5759fc20eedd84",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-01",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "58b7ebaf242692",
+      "long_id": "391e0b0a0b2bcd",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_fail"
+    },
+    {
+      "family": "family-08",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "33edf414824d9b",
+      "long_id": "ab733ea01da223",
+      "short_kind": "text",
+      "long_kind": "text",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-06",
+      "split": "validation",
+      "mode": "finish",
+      "short_id": "a425321aa13611",
+      "long_id": "63f63ddd94f867",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_pass"
+    },
+    {
+      "family": "family-18",
+      "split": "train",
+      "mode": "clarify",
+      "short_id": "e94d91bc0c9ca5",
+      "long_id": "f995867d347bbb",
+      "short_kind": "call",
+      "long_kind": "call",
+      "pair_outcome": "both_fail"
+    }
+  ]
+}

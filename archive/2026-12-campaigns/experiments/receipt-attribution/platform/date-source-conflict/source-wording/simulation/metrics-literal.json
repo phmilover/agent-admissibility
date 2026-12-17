@@ -1,0 +1,48 @@
+{
+  "all": {
+    "crm_prediction": 32,
+    "n": 64,
+    "noun_prediction": 5,
+    "qualifier_prediction": 59,
+    "target_alternative": 32,
+    "target_current": 32
+  },
+  "current/version": {
+    "crm_prediction": 0,
+    "n": 32,
+    "noun_prediction": 0,
+    "qualifier_prediction": 27,
+    "target_alternative": 32
+  },
+  "forecast_disagreement": {
+    "crm_prediction": 27,
+    "n": 54,
+    "noun_prediction": 0,
+    "qualifier_prediction": 54,
+    "target_alternative": 27,
+    "target_current": 27
+  },
+  "informer": {
+    "crm_prediction": 16,
+    "n": 32,
+    "noun_prediction": 3,
+    "qualifier_prediction": 29,
+    "target_alternative": 16,
+    "target_current": 16
+  },
+  "reminder_predue": {
+    "crm_prediction": 16,
+    "n": 32,
+    "noun_prediction": 2,
+    "qualifier_prediction": 30,
+    "target_alternative": 16,
+    "target_current": 16
+  },
+  "unverified/statement": {
+    "crm_prediction": 32,
+    "n": 32,
+    "noun_prediction": 5,
+    "qualifier_prediction": 32,
+    "target_current": 32
+  }
+}

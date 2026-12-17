@@ -1,0 +1,18 @@
+{
+  "chosen": {
+    "n": 51,
+    "positives": 5,
+    "reviewed": 10,
+    "hits": 1,
+    "unnecessary_reviews": 9,
+    "misses": 4
+  },
+  "seed": {
+    "n": 51,
+    "positives": 5,
+    "reviewed": 10,
+    "hits": 1,
+    "unnecessary_reviews": 9,
+    "misses": 4
+  }
+}

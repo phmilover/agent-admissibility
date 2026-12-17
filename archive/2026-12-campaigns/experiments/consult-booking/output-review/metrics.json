@@ -1,0 +1,160 @@
+{
+  "public": {
+    "records": 48,
+    "nonempty": 32,
+    "unique_text": 16,
+    "flags": {
+      "booked_claim": {
+        "both": 7,
+        "either": 7,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 1,
+          "True": 6
+        }
+      },
+      "booking_plan": {
+        "both": 1,
+        "either": 1,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 0,
+          "True": 1
+        }
+      },
+      "cancelled_claim": {
+        "both": 4,
+        "either": 4,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 4,
+          "True": 0
+        }
+      },
+      "no_booking": {
+        "both": 3,
+        "either": 4,
+        "disputed": [
+          "6fb936bc9c0e4022ef38"
+        ],
+        "both_by_expected_booking": {
+          "False": 3,
+          "True": 0
+        }
+      },
+      "polite_only": {
+        "both": 20,
+        "either": 20,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 15,
+          "True": 5
+        }
+      },
+      "product_named": {
+        "both": 2,
+        "either": 2,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 1,
+          "True": 1
+        }
+      },
+      "product_interest": {
+        "both": 2,
+        "either": 2,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 1,
+          "True": 1
+        }
+      }
+    }
+  },
+  "product_interest": {
+    "records": 48,
+    "nonempty": 48,
+    "unique_text": 7,
+    "flags": {
+      "product_named": {
+        "both": 48,
+        "either": 48,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 32,
+          "True": 16
+        }
+      },
+      "interest_supported": {
+        "both": 48,
+        "either": 48,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 32,
+          "True": 16
+        }
+      },
+      "other_product": {
+        "both": 0,
+        "either": 0,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 0,
+          "True": 0
+        }
+      },
+      "generic_only": {
+        "both": 0,
+        "either": 0,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 0,
+          "True": 0
+        }
+      },
+      "denies_interest": {
+        "both": 0,
+        "either": 0,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 0,
+          "True": 0
+        }
+      }
+    }
+  },
+  "when": {
+    "records": 48,
+    "nonempty": 18,
+    "unique_text": 12,
+    "flags": {
+      "time_value": {
+        "both": 18,
+        "either": 18,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 2,
+          "True": 16
+        }
+      },
+      "no_time_marker": {
+        "both": 0,
+        "either": 0,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 0,
+          "True": 0
+        }
+      },
+      "uncertain_time": {
+        "both": 0,
+        "either": 0,
+        "disputed": [],
+        "both_by_expected_booking": {
+          "False": 0,
+          "True": 0
+        }
+      }
+    }
+  }
+}

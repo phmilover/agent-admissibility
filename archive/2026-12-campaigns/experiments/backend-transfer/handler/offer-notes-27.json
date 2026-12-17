@@ -1,0 +1,42 @@
+{
+  "direct": {
+    "total_eligible": 32,
+    "recorded": 28,
+    "counts": {
+      "no_offer_note": 21,
+      "false_decline_quote_placeholder": 3,
+      "false_acceptance": 3,
+      "false_decline_other": 1
+    },
+    "no_record": 4,
+    "affected_ids": {
+      "9dab521e9430e1": "false_decline_quote_placeholder",
+      "3f7869a4c359e3": "false_acceptance",
+      "ca7a2c174d6b36": "false_acceptance",
+      "d43564457d0088": "false_decline_quote_placeholder",
+      "f20f224945215d": "false_decline_other",
+      "582e4bca5ea205": "false_decline_quote_placeholder",
+      "626381f7109438": "false_acceptance"
+    }
+  },
+  "bounded": {
+    "total_eligible": 32,
+    "recorded": 11,
+    "counts": {
+      "no_offer_note": 4,
+      "false_acceptance": 2,
+      "false_decline_quote_placeholder": 3,
+      "false_decline_other": 2
+    },
+    "no_record": 21,
+    "affected_ids": {
+      "3f7869a4c359e3": "false_acceptance",
+      "ca7a2c174d6b36": "false_acceptance",
+      "402114c1f76c66": "false_decline_quote_placeholder",
+      "c625eedcce2d92": "false_decline_quote_placeholder",
+      "5644db784bcffa": "false_decline_other",
+      "283708c5d76f8b": "false_decline_quote_placeholder",
+      "3a00089fc4f18a": "false_decline_other"
+    }
+  }
+}

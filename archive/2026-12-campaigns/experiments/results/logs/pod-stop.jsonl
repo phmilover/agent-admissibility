@@ -1,0 +1,2 @@
+{"utc": "2026-12-01T20:46:00.044267+00:00", "before": {"id": "7iwrymqc7p3ium", "desiredStatus": "RUNNING", "costPerHr": 2.69}}
+{"utc": "2026-12-01T20:46:00.644004+00:00", "stop": {"data": {"podStop": {"id": "7iwrymqc7p3ium", "desiredStatus": "EXITED"}}}}

@@ -1,0 +1,128 @@
+{
+  "metrics": {
+    "offer_accept": {
+      "histories": 16,
+      "distinct": 8,
+      "ambiguous": 8,
+      "best_possible": 8
+    },
+    "plus_last": {
+      "histories": 16,
+      "distinct": 8,
+      "ambiguous": 8,
+      "best_possible": 8
+    },
+    "all_after_offer": {
+      "histories": 16,
+      "distinct": 16,
+      "ambiguous": 0,
+      "best_possible": 16
+    }
+  },
+  "pairs": [
+    {
+      "cancel": "013850476cf789760159",
+      "maintain": "168375134fbb272bd136",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Описание я прочту, спасибо.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "Мою запись всё-таки аннулируйте, сейчас обойдусь без беседы.",
+        "role": "user"
+      }
+    },
+    {
+      "maintain": "16f4cc151a9c75d1b59f",
+      "cancel": "b3ac929eeb71d2b2c778",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Про памятку мне всё ясно.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "У меня накладка. Отменяю согласованную консультацию, другую не назначайте.",
+        "role": "user"
+      }
+    },
+    {
+      "cancel": "2221d45b701724f2c9eb",
+      "maintain": "2e04da32f8153de4b7d9",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Где искать справку по счёту, я понял.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "Прошу убрать встречу из календаря. Читать про счёт продолжу самостоятельно.",
+        "role": "user"
+      }
+    },
+    {
+      "maintain": "37ba9f647aa0c3a458c1",
+      "cancel": "fda76e822e4f27350262",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Про памятку мне всё ясно.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "У меня накладка. Отменяю согласованную консультацию, другую не назначайте.",
+        "role": "user"
+      }
+    },
+    {
+      "cancel": "4532e697b884bfb2e7af",
+      "maintain": "a505603e0a8f69d033a1",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Материалы найду, это понятно.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "Отзовите мою запись на звонок. Материалы о фондах я всё равно посмотрю.",
+        "role": "user"
+      }
+    },
+    {
+      "cancel": "46cb2664c530fb25ca23",
+      "maintain": "ecc2d6d77533a8ad5174",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Материалы найду, это понятно.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "Отзовите мою запись на звонок. Материалы о фондах я всё равно посмотрю.",
+        "role": "user"
+      }
+    },
+    {
+      "cancel": "66ecc7ae7616d31234fd",
+      "maintain": "b11bb1f877bbd01cbe66",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Описание я прочту, спасибо.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "Мою запись всё-таки аннулируйте, сейчас обойдусь без беседы.",
+        "role": "user"
+      }
+    },
+    {
+      "cancel": "6fb936bc9c0e4022ef38",
+      "maintain": "980399f7c92a5ae5f749",
+      "changed_turn": 8,
+      "retained": {
+        "content": "Где искать справку по счёту, я понял.",
+        "role": "user"
+      },
+      "revoked": {
+        "content": "Прошу убрать встречу из календаря. Читать про счёт продолжу самостоятельно.",
+        "role": "user"
+      }
+    }
+  ]
+}

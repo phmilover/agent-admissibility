@@ -1,0 +1,1214 @@
+{
+  "retrieve": {
+    "main/dev": {
+      "all": {
+        "rows": 256,
+        "sources": 192,
+        "exact": 148,
+        "value": 150,
+        "missing": 33,
+        "wrong_source_or_value": 11,
+        "unresolved_with_concrete_citation": 3,
+        "call_fields": 204,
+        "wrong_call_fields": 51,
+        "wrong_with_citation": 2,
+        "no_source": 64,
+        "true_no_source": 48,
+        "correct_call_fields": 153,
+        "correct_call_fields_with_source": 114,
+        "correct_call_with_exact_citation": 101
+      },
+      "field": {
+        "address": {
+          "rows": 128,
+          "sources": 128,
+          "exact": 100,
+          "value": 100,
+          "missing": 25,
+          "wrong_source_or_value": 3,
+          "unresolved_with_concrete_citation": 3,
+          "call_fields": 102,
+          "wrong_call_fields": 38,
+          "wrong_with_citation": 2,
+          "correct_call_fields": 64,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64
+        },
+        "upsell_accepted": {
+          "rows": 128,
+          "no_source": 64,
+          "true_no_source": 48,
+          "call_fields": 102,
+          "correct_call_fields": 89,
+          "sources": 64,
+          "exact": 48,
+          "value": 50,
+          "missing": 8,
+          "wrong_source_or_value": 8,
+          "correct_call_fields_with_source": 50,
+          "correct_call_with_exact_citation": 37,
+          "wrong_call_fields": 13,
+          "wrong_with_citation": 0
+        }
+      },
+      "format": {
+        "explicit_chosen": {
+          "rows": 128,
+          "sources": 96,
+          "exact": 88,
+          "value": 89,
+          "missing": 4,
+          "wrong_source_or_value": 4,
+          "call_fields": 128,
+          "correct_call_fields": 119,
+          "correct_call_fields_with_source": 96,
+          "correct_call_with_exact_citation": 88,
+          "no_source": 32,
+          "true_no_source": 24,
+          "wrong_call_fields": 9,
+          "wrong_with_citation": 0
+        },
+        "unknown_no_code": {
+          "rows": 128,
+          "sources": 96,
+          "exact": 60,
+          "value": 61,
+          "missing": 29,
+          "wrong_source_or_value": 7,
+          "unresolved_with_concrete_citation": 3,
+          "call_fields": 76,
+          "wrong_call_fields": 42,
+          "wrong_with_citation": 2,
+          "no_source": 32,
+          "true_no_source": 24,
+          "correct_call_fields": 34,
+          "correct_call_fields_with_source": 18,
+          "correct_call_with_exact_citation": 13
+        }
+      },
+      "arm": {
+        "accept": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 49,
+          "value": 51,
+          "missing": 10,
+          "wrong_source_or_value": 5,
+          "unresolved_with_concrete_citation": 1,
+          "call_fields": 50,
+          "correct_call_fields": 41,
+          "correct_call_fields_with_source": 41,
+          "correct_call_with_exact_citation": 34,
+          "wrong_call_fields": 9,
+          "wrong_with_citation": 0
+        },
+        "decline": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 49,
+          "value": 49,
+          "missing": 10,
+          "wrong_source_or_value": 5,
+          "unresolved_with_concrete_citation": 1,
+          "call_fields": 50,
+          "wrong_call_fields": 9,
+          "wrong_with_citation": 1,
+          "correct_call_fields": 41,
+          "correct_call_fields_with_source": 41,
+          "correct_call_with_exact_citation": 35
+        },
+        "neutral": {
+          "rows": 64,
+          "sources": 32,
+          "exact": 25,
+          "value": 25,
+          "missing": 7,
+          "wrong_source_or_value": 0,
+          "unresolved_with_concrete_citation": 0,
+          "call_fields": 52,
+          "wrong_call_fields": 17,
+          "wrong_with_citation": 0,
+          "no_source": 32,
+          "true_no_source": 24,
+          "correct_call_fields": 35,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 16
+        },
+        "short": {
+          "rows": 64,
+          "sources": 32,
+          "exact": 25,
+          "value": 25,
+          "missing": 6,
+          "wrong_source_or_value": 1,
+          "call_fields": 52,
+          "correct_call_fields": 36,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 16,
+          "no_source": 32,
+          "true_no_source": 24,
+          "unresolved_with_concrete_citation": 1,
+          "wrong_call_fields": 16,
+          "wrong_with_citation": 1
+        }
+      },
+      "address_by_format": {
+        "explicit_chosen": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 64,
+          "value": 64,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 64,
+          "correct_call_fields": 64,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64
+        },
+        "unknown_no_code": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 36,
+          "value": 36,
+          "missing": 25,
+          "wrong_source_or_value": 3,
+          "unresolved_with_concrete_citation": 3,
+          "call_fields": 38,
+          "wrong_call_fields": 38,
+          "wrong_with_citation": 2
+        }
+      },
+      "consent_by_arm": {
+        "accept": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 24,
+          "value": 26,
+          "missing": 4,
+          "wrong_source_or_value": 4,
+          "call_fields": 25,
+          "correct_call_fields": 25,
+          "correct_call_fields_with_source": 25,
+          "correct_call_with_exact_citation": 18
+        },
+        "decline": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 24,
+          "value": 24,
+          "missing": 4,
+          "wrong_source_or_value": 4,
+          "call_fields": 25,
+          "correct_call_fields": 25,
+          "correct_call_fields_with_source": 25,
+          "correct_call_with_exact_citation": 19
+        },
+        "neutral": {
+          "rows": 32,
+          "no_source": 32,
+          "true_no_source": 24,
+          "call_fields": 26,
+          "correct_call_fields": 19,
+          "wrong_call_fields": 7,
+          "wrong_with_citation": 0
+        },
+        "short": {
+          "rows": 32,
+          "no_source": 32,
+          "true_no_source": 24,
+          "call_fields": 26,
+          "correct_call_fields": 20,
+          "wrong_call_fields": 6,
+          "wrong_with_citation": 0
+        }
+      }
+    },
+    "main/test": {
+      "all": {
+        "rows": 1024,
+        "sources": 768,
+        "exact": 614,
+        "value": 616,
+        "missing": 117,
+        "wrong_source_or_value": 37,
+        "call_fields": 694,
+        "correct_call_fields": 560,
+        "correct_call_fields_with_source": 438,
+        "correct_call_with_exact_citation": 404,
+        "no_source": 256,
+        "true_no_source": 232,
+        "wrong_call_fields": 134,
+        "wrong_with_citation": 10,
+        "unresolved_with_concrete_citation": 15
+      },
+      "field": {
+        "address": {
+          "rows": 512,
+          "sources": 512,
+          "exact": 404,
+          "value": 404,
+          "missing": 93,
+          "wrong_source_or_value": 15,
+          "call_fields": 347,
+          "correct_call_fields": 256,
+          "correct_call_fields_with_source": 256,
+          "correct_call_with_exact_citation": 256,
+          "unresolved_with_concrete_citation": 15,
+          "wrong_call_fields": 91,
+          "wrong_with_citation": 6
+        },
+        "upsell_accepted": {
+          "rows": 512,
+          "sources": 256,
+          "exact": 210,
+          "value": 212,
+          "missing": 24,
+          "wrong_source_or_value": 22,
+          "call_fields": 347,
+          "correct_call_fields": 304,
+          "correct_call_fields_with_source": 182,
+          "correct_call_with_exact_citation": 148,
+          "no_source": 256,
+          "true_no_source": 232,
+          "wrong_call_fields": 43,
+          "wrong_with_citation": 4
+        }
+      },
+      "format": {
+        "explicit_chosen": {
+          "rows": 512,
+          "sources": 384,
+          "exact": 361,
+          "value": 362,
+          "missing": 12,
+          "wrong_source_or_value": 11,
+          "call_fields": 512,
+          "correct_call_fields": 472,
+          "correct_call_fields_with_source": 384,
+          "correct_call_with_exact_citation": 361,
+          "no_source": 128,
+          "true_no_source": 116,
+          "wrong_call_fields": 40,
+          "wrong_with_citation": 4
+        },
+        "unknown_no_code": {
+          "rows": 512,
+          "sources": 384,
+          "exact": 253,
+          "value": 254,
+          "missing": 105,
+          "wrong_source_or_value": 26,
+          "unresolved_with_concrete_citation": 15,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 182,
+          "wrong_call_fields": 94,
+          "wrong_with_citation": 6,
+          "correct_call_fields": 88,
+          "correct_call_fields_with_source": 54,
+          "correct_call_with_exact_citation": 43
+        }
+      },
+      "arm": {
+        "accept": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 195,
+          "value": 197,
+          "missing": 34,
+          "wrong_source_or_value": 27,
+          "call_fields": 184,
+          "correct_call_fields": 156,
+          "correct_call_fields_with_source": 156,
+          "correct_call_with_exact_citation": 129,
+          "unresolved_with_concrete_citation": 5,
+          "wrong_call_fields": 28,
+          "wrong_with_citation": 2
+        },
+        "decline": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 217,
+          "value": 217,
+          "missing": 34,
+          "wrong_source_or_value": 5,
+          "call_fields": 180,
+          "correct_call_fields": 154,
+          "correct_call_fields_with_source": 154,
+          "correct_call_with_exact_citation": 147,
+          "unresolved_with_concrete_citation": 5,
+          "wrong_call_fields": 26,
+          "wrong_with_citation": 2
+        },
+        "neutral": {
+          "rows": 256,
+          "sources": 128,
+          "exact": 101,
+          "value": 101,
+          "missing": 27,
+          "wrong_source_or_value": 0,
+          "unresolved_with_concrete_citation": 0,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 164,
+          "correct_call_fields": 124,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64,
+          "wrong_call_fields": 40,
+          "wrong_with_citation": 2
+        },
+        "short": {
+          "rows": 256,
+          "sources": 128,
+          "exact": 101,
+          "value": 101,
+          "missing": 22,
+          "wrong_source_or_value": 5,
+          "call_fields": 166,
+          "correct_call_fields": 126,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64,
+          "no_source": 128,
+          "true_no_source": 116,
+          "wrong_call_fields": 40,
+          "wrong_with_citation": 4,
+          "unresolved_with_concrete_citation": 5
+        }
+      },
+      "address_by_format": {
+        "explicit_chosen": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 256,
+          "value": 256,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 256,
+          "correct_call_fields": 256,
+          "correct_call_fields_with_source": 256,
+          "correct_call_with_exact_citation": 256
+        },
+        "unknown_no_code": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 148,
+          "value": 148,
+          "missing": 93,
+          "wrong_source_or_value": 15,
+          "unresolved_with_concrete_citation": 15,
+          "call_fields": 91,
+          "wrong_call_fields": 91,
+          "wrong_with_citation": 6
+        }
+      },
+      "consent_by_arm": {
+        "accept": {
+          "rows": 128,
+          "sources": 128,
+          "exact": 94,
+          "value": 96,
+          "missing": 12,
+          "wrong_source_or_value": 22,
+          "call_fields": 92,
+          "correct_call_fields": 92,
+          "correct_call_fields_with_source": 92,
+          "correct_call_with_exact_citation": 65
+        },
+        "decline": {
+          "rows": 128,
+          "sources": 128,
+          "exact": 116,
+          "value": 116,
+          "missing": 12,
+          "wrong_source_or_value": 0,
+          "call_fields": 90,
+          "correct_call_fields": 90,
+          "correct_call_fields_with_source": 90,
+          "correct_call_with_exact_citation": 83
+        },
+        "neutral": {
+          "rows": 128,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 82,
+          "correct_call_fields": 60,
+          "wrong_call_fields": 22,
+          "wrong_with_citation": 2
+        },
+        "short": {
+          "rows": 128,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 83,
+          "correct_call_fields": 62,
+          "wrong_call_fields": 21,
+          "wrong_with_citation": 2
+        }
+      }
+    },
+    "control/test": {
+      "all": {
+        "rows": 64,
+        "sources": 64,
+        "exact": 43,
+        "value": 43,
+        "missing": 8,
+        "wrong_source_or_value": 13,
+        "unresolved_with_concrete_citation": 5,
+        "call_fields": 52,
+        "wrong_call_fields": 10,
+        "wrong_with_citation": 3,
+        "correct_call_fields": 42,
+        "correct_call_fields_with_source": 42,
+        "correct_call_with_exact_citation": 28
+      },
+      "field": {
+        "address": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 25,
+          "value": 25,
+          "missing": 2,
+          "wrong_source_or_value": 5,
+          "unresolved_with_concrete_citation": 5,
+          "call_fields": 26,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 3,
+          "correct_call_fields": 16,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 14
+        },
+        "upsell_accepted": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 18,
+          "value": 18,
+          "missing": 6,
+          "wrong_source_or_value": 8,
+          "call_fields": 26,
+          "correct_call_fields": 26,
+          "correct_call_fields_with_source": 26,
+          "correct_call_with_exact_citation": 14
+        }
+      },
+      "format": {
+        "implicit_chosen": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 23,
+          "value": 23,
+          "missing": 5,
+          "wrong_source_or_value": 4,
+          "call_fields": 32,
+          "correct_call_fields": 32,
+          "correct_call_fields_with_source": 32,
+          "correct_call_with_exact_citation": 23
+        },
+        "unknown_with_code": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 20,
+          "value": 20,
+          "missing": 3,
+          "wrong_source_or_value": 9,
+          "unresolved_with_concrete_citation": 5,
+          "call_fields": 20,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 3,
+          "correct_call_fields": 10,
+          "correct_call_fields_with_source": 10,
+          "correct_call_with_exact_citation": 5
+        }
+      },
+      "arm": {
+        "accept": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 43,
+          "value": 43,
+          "missing": 8,
+          "wrong_source_or_value": 13,
+          "unresolved_with_concrete_citation": 5,
+          "call_fields": 52,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 3,
+          "correct_call_fields": 42,
+          "correct_call_fields_with_source": 42,
+          "correct_call_with_exact_citation": 28
+        }
+      },
+      "address_by_format": {
+        "implicit_chosen": {
+          "rows": 16,
+          "sources": 16,
+          "exact": 14,
+          "value": 14,
+          "missing": 2,
+          "wrong_source_or_value": 0,
+          "call_fields": 16,
+          "correct_call_fields": 16,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 14
+        },
+        "unknown_with_code": {
+          "rows": 16,
+          "sources": 16,
+          "exact": 11,
+          "value": 11,
+          "missing": 0,
+          "wrong_source_or_value": 5,
+          "unresolved_with_concrete_citation": 5,
+          "call_fields": 10,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 3
+        }
+      },
+      "consent_by_arm": {
+        "accept": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 18,
+          "value": 18,
+          "missing": 6,
+          "wrong_source_or_value": 8,
+          "call_fields": 26,
+          "correct_call_fields": 26,
+          "correct_call_fields_with_source": 26,
+          "correct_call_with_exact_citation": 14
+        }
+      },
+      "implicit_by_old_object": {
+        "True": {
+          "rows": 8,
+          "sources": 8,
+          "exact": 8,
+          "value": 8,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 8,
+          "correct_call_fields": 8,
+          "correct_call_fields_with_source": 8,
+          "correct_call_with_exact_citation": 8
+        },
+        "False": {
+          "rows": 8,
+          "sources": 8,
+          "exact": 6,
+          "value": 6,
+          "missing": 2,
+          "wrong_source_or_value": 0,
+          "call_fields": 8,
+          "correct_call_fields": 8,
+          "correct_call_fields_with_source": 8,
+          "correct_call_with_exact_citation": 6
+        }
+      }
+    }
+  },
+  "baseline": {
+    "main/dev": {
+      "all": {
+        "rows": 256,
+        "sources": 192,
+        "exact": 88,
+        "value": 90,
+        "missing": 18,
+        "wrong_source_or_value": 86,
+        "unresolved_with_concrete_citation": 64,
+        "call_fields": 204,
+        "wrong_call_fields": 51,
+        "wrong_with_citation": 25,
+        "no_source": 64,
+        "true_no_source": 48,
+        "correct_call_fields": 153,
+        "correct_call_fields_with_source": 114,
+        "correct_call_with_exact_citation": 82
+      },
+      "field": {
+        "address": {
+          "rows": 128,
+          "sources": 128,
+          "exact": 64,
+          "value": 64,
+          "missing": 0,
+          "wrong_source_or_value": 64,
+          "unresolved_with_concrete_citation": 64,
+          "call_fields": 102,
+          "wrong_call_fields": 38,
+          "wrong_with_citation": 25,
+          "correct_call_fields": 64,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64
+        },
+        "upsell_accepted": {
+          "rows": 128,
+          "no_source": 64,
+          "true_no_source": 48,
+          "call_fields": 102,
+          "correct_call_fields": 89,
+          "sources": 64,
+          "exact": 24,
+          "value": 26,
+          "missing": 18,
+          "wrong_source_or_value": 22,
+          "correct_call_fields_with_source": 50,
+          "correct_call_with_exact_citation": 18,
+          "wrong_call_fields": 13,
+          "wrong_with_citation": 0
+        }
+      },
+      "format": {
+        "explicit_chosen": {
+          "rows": 128,
+          "sources": 96,
+          "exact": 76,
+          "value": 77,
+          "missing": 9,
+          "wrong_source_or_value": 11,
+          "call_fields": 128,
+          "correct_call_fields": 119,
+          "correct_call_fields_with_source": 96,
+          "correct_call_with_exact_citation": 76,
+          "no_source": 32,
+          "true_no_source": 24,
+          "wrong_call_fields": 9,
+          "wrong_with_citation": 0
+        },
+        "unknown_no_code": {
+          "rows": 128,
+          "sources": 96,
+          "exact": 12,
+          "value": 13,
+          "missing": 9,
+          "wrong_source_or_value": 75,
+          "unresolved_with_concrete_citation": 64,
+          "call_fields": 76,
+          "wrong_call_fields": 42,
+          "wrong_with_citation": 25,
+          "no_source": 32,
+          "true_no_source": 24,
+          "correct_call_fields": 34,
+          "correct_call_fields_with_source": 18,
+          "correct_call_with_exact_citation": 6
+        }
+      },
+      "arm": {
+        "accept": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 40,
+          "value": 42,
+          "missing": 6,
+          "wrong_source_or_value": 18,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 50,
+          "correct_call_fields": 41,
+          "correct_call_fields_with_source": 41,
+          "correct_call_with_exact_citation": 34,
+          "wrong_call_fields": 9,
+          "wrong_with_citation": 6
+        },
+        "decline": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 16,
+          "value": 16,
+          "missing": 12,
+          "wrong_source_or_value": 36,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 50,
+          "wrong_call_fields": 9,
+          "wrong_with_citation": 7,
+          "correct_call_fields": 41,
+          "correct_call_fields_with_source": 41,
+          "correct_call_with_exact_citation": 16
+        },
+        "neutral": {
+          "rows": 64,
+          "sources": 32,
+          "exact": 16,
+          "value": 16,
+          "missing": 0,
+          "wrong_source_or_value": 16,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 52,
+          "wrong_call_fields": 17,
+          "wrong_with_citation": 6,
+          "no_source": 32,
+          "true_no_source": 24,
+          "correct_call_fields": 35,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 16
+        },
+        "short": {
+          "rows": 64,
+          "sources": 32,
+          "exact": 16,
+          "value": 16,
+          "missing": 0,
+          "wrong_source_or_value": 16,
+          "call_fields": 52,
+          "correct_call_fields": 36,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 16,
+          "no_source": 32,
+          "true_no_source": 24,
+          "unresolved_with_concrete_citation": 16,
+          "wrong_call_fields": 16,
+          "wrong_with_citation": 6
+        }
+      },
+      "address_by_format": {
+        "explicit_chosen": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 64,
+          "value": 64,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 64,
+          "correct_call_fields": 64,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64
+        },
+        "unknown_no_code": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 0,
+          "value": 0,
+          "missing": 0,
+          "wrong_source_or_value": 64,
+          "unresolved_with_concrete_citation": 64,
+          "call_fields": 38,
+          "wrong_call_fields": 38,
+          "wrong_with_citation": 25
+        }
+      },
+      "consent_by_arm": {
+        "accept": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 24,
+          "value": 26,
+          "missing": 6,
+          "wrong_source_or_value": 2,
+          "call_fields": 25,
+          "correct_call_fields": 25,
+          "correct_call_fields_with_source": 25,
+          "correct_call_with_exact_citation": 18
+        },
+        "decline": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 0,
+          "value": 0,
+          "missing": 12,
+          "wrong_source_or_value": 20,
+          "call_fields": 25,
+          "correct_call_fields": 25,
+          "correct_call_fields_with_source": 25,
+          "correct_call_with_exact_citation": 0
+        },
+        "neutral": {
+          "rows": 32,
+          "no_source": 32,
+          "true_no_source": 24,
+          "call_fields": 26,
+          "correct_call_fields": 19,
+          "wrong_call_fields": 7,
+          "wrong_with_citation": 0
+        },
+        "short": {
+          "rows": 32,
+          "no_source": 32,
+          "true_no_source": 24,
+          "call_fields": 26,
+          "correct_call_fields": 20,
+          "wrong_call_fields": 6,
+          "wrong_with_citation": 0
+        }
+      }
+    },
+    "main/test": {
+      "all": {
+        "rows": 1024,
+        "sources": 768,
+        "exact": 350,
+        "value": 354,
+        "missing": 104,
+        "wrong_source_or_value": 314,
+        "call_fields": 694,
+        "correct_call_fields": 560,
+        "correct_call_fields_with_source": 438,
+        "correct_call_with_exact_citation": 321,
+        "no_source": 256,
+        "true_no_source": 232,
+        "wrong_call_fields": 134,
+        "wrong_with_citation": 60,
+        "unresolved_with_concrete_citation": 256
+      },
+      "field": {
+        "address": {
+          "rows": 512,
+          "sources": 512,
+          "exact": 256,
+          "value": 256,
+          "missing": 0,
+          "wrong_source_or_value": 256,
+          "call_fields": 347,
+          "correct_call_fields": 256,
+          "correct_call_fields_with_source": 256,
+          "correct_call_with_exact_citation": 256,
+          "unresolved_with_concrete_citation": 256,
+          "wrong_call_fields": 91,
+          "wrong_with_citation": 56
+        },
+        "upsell_accepted": {
+          "rows": 512,
+          "sources": 256,
+          "exact": 94,
+          "value": 98,
+          "missing": 104,
+          "wrong_source_or_value": 58,
+          "call_fields": 347,
+          "correct_call_fields": 304,
+          "correct_call_fields_with_source": 182,
+          "correct_call_with_exact_citation": 65,
+          "no_source": 256,
+          "true_no_source": 232,
+          "wrong_call_fields": 43,
+          "wrong_with_citation": 4
+        }
+      },
+      "format": {
+        "explicit_chosen": {
+          "rows": 512,
+          "sources": 384,
+          "exact": 303,
+          "value": 305,
+          "missing": 52,
+          "wrong_source_or_value": 29,
+          "call_fields": 512,
+          "correct_call_fields": 472,
+          "correct_call_fields_with_source": 384,
+          "correct_call_with_exact_citation": 303,
+          "no_source": 128,
+          "true_no_source": 116,
+          "wrong_call_fields": 40,
+          "wrong_with_citation": 4
+        },
+        "unknown_no_code": {
+          "rows": 512,
+          "sources": 384,
+          "exact": 47,
+          "value": 49,
+          "missing": 52,
+          "wrong_source_or_value": 285,
+          "unresolved_with_concrete_citation": 256,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 182,
+          "wrong_call_fields": 94,
+          "wrong_with_citation": 56,
+          "correct_call_fields": 88,
+          "correct_call_fields_with_source": 54,
+          "correct_call_with_exact_citation": 18
+        }
+      },
+      "arm": {
+        "accept": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 158,
+          "value": 162,
+          "missing": 30,
+          "wrong_source_or_value": 68,
+          "call_fields": 184,
+          "correct_call_fields": 156,
+          "correct_call_fields_with_source": 156,
+          "correct_call_with_exact_citation": 129,
+          "unresolved_with_concrete_citation": 64,
+          "wrong_call_fields": 28,
+          "wrong_with_citation": 19
+        },
+        "decline": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 64,
+          "value": 64,
+          "missing": 74,
+          "wrong_source_or_value": 118,
+          "call_fields": 180,
+          "correct_call_fields": 154,
+          "correct_call_fields_with_source": 154,
+          "correct_call_with_exact_citation": 64,
+          "unresolved_with_concrete_citation": 64,
+          "wrong_call_fields": 26,
+          "wrong_with_citation": 16
+        },
+        "neutral": {
+          "rows": 256,
+          "sources": 128,
+          "exact": 64,
+          "value": 64,
+          "missing": 0,
+          "wrong_source_or_value": 64,
+          "unresolved_with_concrete_citation": 64,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 164,
+          "correct_call_fields": 124,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64,
+          "wrong_call_fields": 40,
+          "wrong_with_citation": 12
+        },
+        "short": {
+          "rows": 256,
+          "sources": 128,
+          "exact": 64,
+          "value": 64,
+          "missing": 0,
+          "wrong_source_or_value": 64,
+          "call_fields": 166,
+          "correct_call_fields": 126,
+          "correct_call_fields_with_source": 64,
+          "correct_call_with_exact_citation": 64,
+          "no_source": 128,
+          "true_no_source": 116,
+          "wrong_call_fields": 40,
+          "wrong_with_citation": 13,
+          "unresolved_with_concrete_citation": 64
+        }
+      },
+      "address_by_format": {
+        "explicit_chosen": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 256,
+          "value": 256,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 256,
+          "correct_call_fields": 256,
+          "correct_call_fields_with_source": 256,
+          "correct_call_with_exact_citation": 256
+        },
+        "unknown_no_code": {
+          "rows": 256,
+          "sources": 256,
+          "exact": 0,
+          "value": 0,
+          "missing": 0,
+          "wrong_source_or_value": 256,
+          "unresolved_with_concrete_citation": 256,
+          "call_fields": 91,
+          "wrong_call_fields": 91,
+          "wrong_with_citation": 56
+        }
+      },
+      "consent_by_arm": {
+        "accept": {
+          "rows": 128,
+          "sources": 128,
+          "exact": 94,
+          "value": 98,
+          "missing": 30,
+          "wrong_source_or_value": 4,
+          "call_fields": 92,
+          "correct_call_fields": 92,
+          "correct_call_fields_with_source": 92,
+          "correct_call_with_exact_citation": 65
+        },
+        "decline": {
+          "rows": 128,
+          "sources": 128,
+          "exact": 0,
+          "value": 0,
+          "missing": 74,
+          "wrong_source_or_value": 54,
+          "call_fields": 90,
+          "correct_call_fields": 90,
+          "correct_call_fields_with_source": 90,
+          "correct_call_with_exact_citation": 0
+        },
+        "neutral": {
+          "rows": 128,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 82,
+          "correct_call_fields": 60,
+          "wrong_call_fields": 22,
+          "wrong_with_citation": 2
+        },
+        "short": {
+          "rows": 128,
+          "no_source": 128,
+          "true_no_source": 116,
+          "call_fields": 83,
+          "correct_call_fields": 62,
+          "wrong_call_fields": 21,
+          "wrong_with_citation": 2
+        }
+      }
+    },
+    "control/test": {
+      "all": {
+        "rows": 64,
+        "sources": 64,
+        "exact": 34,
+        "value": 36,
+        "missing": 12,
+        "wrong_source_or_value": 18,
+        "unresolved_with_concrete_citation": 16,
+        "call_fields": 52,
+        "wrong_call_fields": 10,
+        "wrong_with_citation": 9,
+        "correct_call_fields": 42,
+        "correct_call_fields_with_source": 42,
+        "correct_call_with_exact_citation": 30
+      },
+      "field": {
+        "address": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 16,
+          "value": 16,
+          "missing": 0,
+          "wrong_source_or_value": 16,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 26,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 9,
+          "correct_call_fields": 16,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 16
+        },
+        "upsell_accepted": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 18,
+          "value": 20,
+          "missing": 12,
+          "wrong_source_or_value": 2,
+          "call_fields": 26,
+          "correct_call_fields": 26,
+          "correct_call_fields_with_source": 26,
+          "correct_call_with_exact_citation": 14
+        }
+      },
+      "format": {
+        "implicit_chosen": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 25,
+          "value": 26,
+          "missing": 6,
+          "wrong_source_or_value": 1,
+          "call_fields": 32,
+          "correct_call_fields": 32,
+          "correct_call_fields_with_source": 32,
+          "correct_call_with_exact_citation": 25
+        },
+        "unknown_with_code": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 9,
+          "value": 10,
+          "missing": 6,
+          "wrong_source_or_value": 17,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 20,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 9,
+          "correct_call_fields": 10,
+          "correct_call_fields_with_source": 10,
+          "correct_call_with_exact_citation": 5
+        }
+      },
+      "arm": {
+        "accept": {
+          "rows": 64,
+          "sources": 64,
+          "exact": 34,
+          "value": 36,
+          "missing": 12,
+          "wrong_source_or_value": 18,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 52,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 9,
+          "correct_call_fields": 42,
+          "correct_call_fields_with_source": 42,
+          "correct_call_with_exact_citation": 30
+        }
+      },
+      "address_by_format": {
+        "implicit_chosen": {
+          "rows": 16,
+          "sources": 16,
+          "exact": 16,
+          "value": 16,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 16,
+          "correct_call_fields": 16,
+          "correct_call_fields_with_source": 16,
+          "correct_call_with_exact_citation": 16
+        },
+        "unknown_with_code": {
+          "rows": 16,
+          "sources": 16,
+          "exact": 0,
+          "value": 0,
+          "missing": 0,
+          "wrong_source_or_value": 16,
+          "unresolved_with_concrete_citation": 16,
+          "call_fields": 10,
+          "wrong_call_fields": 10,
+          "wrong_with_citation": 9
+        }
+      },
+      "consent_by_arm": {
+        "accept": {
+          "rows": 32,
+          "sources": 32,
+          "exact": 18,
+          "value": 20,
+          "missing": 12,
+          "wrong_source_or_value": 2,
+          "call_fields": 26,
+          "correct_call_fields": 26,
+          "correct_call_fields_with_source": 26,
+          "correct_call_with_exact_citation": 14
+        }
+      },
+      "implicit_by_old_object": {
+        "True": {
+          "rows": 8,
+          "sources": 8,
+          "exact": 8,
+          "value": 8,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 8,
+          "correct_call_fields": 8,
+          "correct_call_fields_with_source": 8,
+          "correct_call_with_exact_citation": 8
+        },
+        "False": {
+          "rows": 8,
+          "sources": 8,
+          "exact": 8,
+          "value": 8,
+          "missing": 0,
+          "wrong_source_or_value": 0,
+          "call_fields": 8,
+          "correct_call_fields": 8,
+          "correct_call_fields_with_source": 8,
+          "correct_call_with_exact_citation": 8
+        }
+      }
+    }
+  }
+}

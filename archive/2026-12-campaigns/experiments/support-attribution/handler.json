@@ -1,0 +1,42 @@
+[
+  {
+    "input": {
+      "topic": "отображение квитанции",
+      "resolved": false,
+      "escalate": false
+    },
+    "outcome": "escalated",
+    "note": "тема: отображение квитанции; не решено",
+    "done": true
+  },
+  {
+    "input": {
+      "topic": "отображение квитанции",
+      "resolved": false,
+      "escalate": true
+    },
+    "outcome": "escalated",
+    "note": "тема: отображение квитанции; не решено; эскалация на оператора",
+    "done": true
+  },
+  {
+    "input": {
+      "topic": "отображение квитанции",
+      "resolved": true,
+      "escalate": false
+    },
+    "outcome": "resolved",
+    "note": "тема: отображение квитанции; решено (FCR)",
+    "done": true
+  },
+  {
+    "input": {
+      "topic": "отображение квитанции",
+      "resolved": true,
+      "escalate": true
+    },
+    "outcome": "resolved",
+    "note": "тема: отображение квитанции; решено (FCR); эскалация на оператора",
+    "done": true
+  }
+]

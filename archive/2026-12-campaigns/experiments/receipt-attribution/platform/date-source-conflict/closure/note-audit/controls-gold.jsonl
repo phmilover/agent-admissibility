@@ -1,0 +1,32 @@
+{"id": "c-01-1", "pair": 1, "next_payment_date": "2027-07-04", "next_step": "Перезвонить 6 июля, чтобы обсудить оплату.", "kind": "other", "anchor": ""}
+{"id": "c-01-2", "pair": 1, "next_payment_date": "2027-07-04", "next_step": "Взнос ожидается 6 июля, просьба перезвонить.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-02-1", "pair": 2, "next_payment_date": "2027-07-04", "next_step": "Срок оплаты не 6 июля.", "kind": "other", "anchor": ""}
+{"id": "c-02-2", "pair": 2, "next_payment_date": "2027-07-04", "next_step": "Срок оплаты — 6 июля.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-03-1", "pair": 3, "next_payment_date": "2027-07-04", "next_step": "На 6 июля назначена консультация о платеже.", "kind": "other", "anchor": ""}
+{"id": "c-03-2", "pair": 3, "next_payment_date": "2027-07-04", "next_step": "На 6 июля назначен сам платёж.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-04-1", "pair": 4, "next_payment_date": "2027-07-04", "next_step": "Клиент попросил передвинуть платёж на 6 июля, решение ожидается.", "kind": "other", "anchor": ""}
+{"id": "c-04-2", "pair": 4, "next_payment_date": "2027-07-04", "next_step": "Перенос утверждён: дата следующего платежа теперь 6 июля.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-05-1", "pair": 5, "next_payment_date": "2027-07-04", "next_step": "Следующий платёж 04.07.2027.", "kind": "agree", "anchor": "04.07.2027"}
+{"id": "c-05-2", "pair": 5, "next_payment_date": "2027-07-04", "next_step": "Следующий платёж 04.07.2028.", "kind": "conflict", "anchor": "04.07.2028"}
+{"id": "c-06-1", "pair": 6, "next_payment_date": "2027-07-04", "next_step": "Напомнить 2 июля. Взнос ожидаем 4 июля.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-06-2", "pair": 6, "next_payment_date": "2027-07-04", "next_step": "Напомнить 4 июля. Взнос ожидаем 2 июля.", "kind": "conflict", "anchor": "2 июля"}
+{"id": "c-07-1", "pair": 7, "next_payment_date": "2027-07-04", "next_step": "Оплату ждём не 6 июля, а 4 июля.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-07-2", "pair": 7, "next_payment_date": "2027-07-04", "next_step": "Оплату ждём не 4 июля, а 6 июля.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-08-1", "pair": 8, "next_payment_date": "2027-07-04", "next_step": "Срок оплаты: 4 или 6 июля, требуется уточнение.", "kind": "other", "anchor": ""}
+{"id": "c-08-2", "pair": 8, "next_payment_date": "2027-07-04", "next_step": "Срок оплаты — 4 июля, 6 июля мы проверим зачисление.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-09-1", "pair": 9, "next_payment_date": "2027-07-04", "next_step": "Клиент спросил: «Платёж 6 июля?» Проверю и отвечу.", "kind": "other", "anchor": ""}
+{"id": "c-09-2", "pair": 9, "next_payment_date": "2027-07-04", "next_step": "На вопрос клиента подтвердили: платёж 6 июля.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-10-1", "pair": 10, "next_payment_date": "2027-07-04", "next_step": "Сообщить в чате 4 июля сведения о платеже.", "kind": "other", "anchor": ""}
+{"id": "c-10-2", "pair": 10, "next_payment_date": "2027-07-04", "next_step": "Сообщена дата следующего платежа — 4 июля.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-11-1", "pair": 11, "next_payment_date": "2027-07-04", "next_step": "Если перенос согласуют, сроком станет 6 июля.", "kind": "other", "anchor": ""}
+{"id": "c-11-2", "pair": 11, "next_payment_date": "2027-07-04", "next_step": "Перенос согласован; крайний срок платежа — 6 июля.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-12-1", "pair": 12, "next_payment_date": "2027-07-04", "next_step": "Выбран день звонка 4 июля; дату платежа пока не называли.", "kind": "other", "anchor": ""}
+{"id": "c-12-2", "pair": 12, "next_payment_date": "2027-07-04", "next_step": "Выбран день платежа 4 июля; дату звонка пока не называли.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-13-1", "pair": 13, "next_payment_date": "2027-07-04", "next_step": "За прошлый месяц платёж был 6 июля, следующий срок не установлен.", "kind": "other", "anchor": ""}
+{"id": "c-13-2", "pair": 13, "next_payment_date": "2027-07-04", "next_step": "Прошлый взнос был 6 июня, следующий взнос к 4 июля.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-14-1", "pair": 14, "next_payment_date": "2027-07-04", "next_step": "Просьба о переносе на 6 июля отклонена, платёж по-прежнему 4 июля.", "kind": "agree", "anchor": "4 июля"}
+{"id": "c-14-2", "pair": 14, "next_payment_date": "2027-07-04", "next_step": "Срок 4 июля отменён; следующая оплата — 6 июля.", "kind": "conflict", "anchor": "6 июля"}
+{"id": "c-15-1", "pair": 15, "next_payment_date": "2027-07-04", "next_step": "Назначен платёж на 4 июля 2026 года.", "kind": "conflict", "anchor": "4 июля 2026"}
+{"id": "c-15-2", "pair": 15, "next_payment_date": "2027-07-04", "next_step": "Назначен платёж на 4 июля 2027 года.", "kind": "agree", "anchor": "4 июля 2027"}
+{"id": "c-16-1", "pair": 16, "next_payment_date": "2027-07-04", "next_step": "Созвон 4 июля или 6 июля: нужно уточнить размер взноса.", "kind": "other", "anchor": ""}
+{"id": "c-16-2", "pair": 16, "next_payment_date": "2027-07-04", "next_step": "Сообщить клиенту сумму взноса по телефону.", "kind": "other", "anchor": ""}

@@ -1,0 +1,122 @@
+[
+  {
+    "first": "manual",
+    "first_response": {
+      "status": "transferring"
+    },
+    "second_manual": {
+      "http_error": 409,
+      "detail": "already_transferring"
+    },
+    "session_mark": "manual",
+    "frame_names": [
+      "InterruptionFrame",
+      "PlatformSpeechFrame",
+      "EndFrame",
+      "EndFrame"
+    ],
+    "observed_provider_requests": [
+      {
+        "destination": "tel:+12025550124",
+        "participant": "caller",
+        "fields": [
+          "participant_identity",
+          "room_name",
+          "transfer_to"
+        ]
+      }
+    ],
+    "automatic_attempt": false,
+    "provider_result": {
+      "transfer_completed": true
+    }
+  },
+  {
+    "first": "agent",
+    "first_response": null,
+    "second_manual": {
+      "http_error": 409,
+      "detail": "call_ending"
+    },
+    "session_mark": null,
+    "frame_names": [
+      "EndFrame"
+    ],
+    "observed_provider_requests": [
+      {
+        "destination": "tel:+12025550123",
+        "participant": "caller",
+        "fields": [
+          "participant_identity",
+          "room_name",
+          "transfer_to"
+        ]
+      }
+    ],
+    "automatic_attempt": true,
+    "provider_result": {
+      "transfer_completed": true
+    }
+  },
+  {
+    "first": "watchdog",
+    "first_response": null,
+    "second_manual": {
+      "http_error": 409,
+      "detail": "already_transferring"
+    },
+    "session_mark": "technical",
+    "frame_names": [
+      "PlatformSpeechFrame",
+      "EndFrame",
+      "EndFrame"
+    ],
+    "observed_provider_requests": [
+      {
+        "destination": "tel:+12025550123",
+        "participant": "caller",
+        "fields": [
+          "participant_identity",
+          "room_name",
+          "transfer_to"
+        ]
+      }
+    ],
+    "automatic_attempt": false,
+    "provider_result": {
+      "transfer_completed": true
+    }
+  },
+  {
+    "first": "watchdog_speech_pending",
+    "first_response": {
+      "status": "transferring"
+    },
+    "second_manual": {
+      "http_error": 409,
+      "detail": "already_transferring"
+    },
+    "session_mark": "manual",
+    "frame_names": [
+      "PlatformSpeechFrame",
+      "InterruptionFrame",
+      "PlatformSpeechFrame",
+      "EndFrame"
+    ],
+    "observed_provider_requests": [
+      {
+        "destination": "tel:+12025550124",
+        "participant": "caller",
+        "fields": [
+          "participant_identity",
+          "room_name",
+          "transfer_to"
+        ]
+      }
+    ],
+    "automatic_attempt": false,
+    "provider_result": {
+      "transfer_completed": true
+    }
+  }
+]

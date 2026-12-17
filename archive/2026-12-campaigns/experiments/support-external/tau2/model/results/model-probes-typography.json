@@ -1,0 +1,39 @@
+{
+  "counts": {
+    "episodes": 196,
+    "device_tests": 840,
+    "with_test": 195,
+    "first_failing_last_working": 174,
+    "last_test_equals_final": 195,
+    "had_both_failing_and_working_tests": 174,
+    "cited_reports": 196,
+    "cited_with_earlier_test": 195,
+    "agrees_with_preceding_test": 193,
+    "cited_immediately_after_test": 173,
+    "immediate_disagreement": 2,
+    "first_failing_last_failing": 15,
+    "first_working_last_working": 6
+  },
+  "exceptions": [
+    {
+      "id": "bed29505da301bda04ad",
+      "cited_turn": 12,
+      "prior_probe_index": 63,
+      "source_message_index": 64,
+      "intervening_messages": 0,
+      "spoken_estimate": "failing",
+      "probe_working": true,
+      "final_working": true
+    },
+    {
+      "id": "e5e4e432469741054041",
+      "cited_turn": 14,
+      "prior_probe_index": 94,
+      "source_message_index": 95,
+      "intervening_messages": 0,
+      "spoken_estimate": "failing",
+      "probe_working": true,
+      "final_working": true
+    }
+  ]
+}

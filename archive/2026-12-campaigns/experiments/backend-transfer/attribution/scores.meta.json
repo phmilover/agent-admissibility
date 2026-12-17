@@ -1,0 +1,17 @@
+{
+  "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+  "n": 48,
+  "jobs": 432,
+  "prefixes": {
+    "json": "<tool_call>\n{\"name\": \"finish\", \"arguments\": {\"score\": ",
+    "xml": "<tool_call>\n<function=finish>\n<parameter=score>\n"
+  },
+  "tokenizer_files": {
+    "tokenizer_config.json": "207c03c41a06a9c3b0cc527d8a56115159c1eac6b59a4ffae85b646e773d074e",
+    "config.json": "74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc",
+    "tokenizer.json": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "chat_template.jinja": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375"
+  },
+  "method": "generate",
+  "logprob": "full vocabulary, input final token or v1/score nominated label"
+}

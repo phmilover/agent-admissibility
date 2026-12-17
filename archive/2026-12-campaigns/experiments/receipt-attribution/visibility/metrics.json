@@ -1,0 +1,116 @@
+{
+  "agent_message": {
+    "scenarios": 8,
+    "unambiguous_scenarios": 0,
+    "max_correct": 3,
+    "classes": 1,
+    "cases": [
+      [
+        "bridge_answer",
+        "browser",
+        "no_target",
+        "caller_left",
+        "refer_ok",
+        "refer_rejected",
+        "bridge_rejected",
+        "bridge_timeout"
+      ]
+    ]
+  },
+  "settled_outcome": {
+    "scenarios": 8,
+    "unambiguous_scenarios": 0,
+    "max_correct": 4,
+    "classes": 2,
+    "cases": [
+      [
+        "bridge_answer",
+        "browser",
+        "refer_ok"
+      ],
+      [
+        "no_target",
+        "caller_left",
+        "refer_rejected",
+        "bridge_rejected",
+        "bridge_timeout"
+      ]
+    ]
+  },
+  "entire_settled": {
+    "scenarios": 8,
+    "unambiguous_scenarios": 0,
+    "max_correct": 4,
+    "classes": 2,
+    "cases": [
+      [
+        "bridge_answer",
+        "browser",
+        "refer_ok"
+      ],
+      [
+        "no_target",
+        "caller_left",
+        "refer_rejected",
+        "bridge_rejected",
+        "bridge_timeout"
+      ]
+    ]
+  },
+  "transport_flags": {
+    "scenarios": 8,
+    "unambiguous_scenarios": 4,
+    "max_correct": 7,
+    "classes": 5,
+    "cases": [
+      [
+        "bridge_answer"
+      ],
+      [
+        "browser"
+      ],
+      [
+        "no_target",
+        "refer_rejected",
+        "bridge_rejected",
+        "bridge_timeout"
+      ],
+      [
+        "caller_left"
+      ],
+      [
+        "refer_ok"
+      ]
+    ]
+  },
+  "rpc_and_transport_flags": {
+    "scenarios": 8,
+    "unambiguous_scenarios": 8,
+    "max_correct": 8,
+    "classes": 7,
+    "cases": [
+      [
+        "bridge_answer"
+      ],
+      [
+        "browser"
+      ],
+      [
+        "no_target"
+      ],
+      [
+        "caller_left"
+      ],
+      [
+        "refer_ok"
+      ],
+      [
+        "refer_rejected"
+      ],
+      [
+        "bridge_rejected",
+        "bridge_timeout"
+      ]
+    ]
+  }
+}

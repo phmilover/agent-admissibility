@@ -1,0 +1,56 @@
+{"id": "1031cac7b69acbfc", "model": "astra", "view": "bare", "slot": "size", "value": "small", "source_turn": 2, "ambiguous_target": true}
+{"id": "1031cac7b69acbfc", "model": "astra", "view": "hint", "slot": "drink size", "value": "small", "source_turn": 2, "ambiguous_target": false}
+{"id": "29b0ed0a77556dbc", "model": "astra", "view": "bare", "slot": "first pizza variety", "value": "Buffalo chicken", "source_turn": 1, "ambiguous_target": true}
+{"id": "29b0ed0a77556dbc", "model": "astra", "view": "hint", "slot": "number of pizzas", "value": "4", "source_turn": 1, "ambiguous_target": false}
+{"id": "347d935b79a302d8", "model": "astra", "view": "bare", "slot": "pickup_time", "value": "9:00 p.m. tonight", "source_turn": 1, "ambiguous_target": true}
+{"id": "347d935b79a302d8", "model": "astra", "view": "hint", "slot": "ride type", "value": "Uber Pool", "source_turn": 1, "ambiguous_target": false}
+{"id": "50498ed173a9f2d5", "model": "astra", "view": "bare", "slot": "beverage", "value": "iced cappuccino", "source_turn": 1, "ambiguous_target": true}
+{"id": "50498ed173a9f2d5", "model": "astra", "view": "hint", "slot": "quantity of drinks", "value": "2", "source_turn": 1, "ambiguous_target": false}
+{"id": "5b774343da6925a7", "model": "astra", "view": "bare", "slot": "showtime", "value": "9:25 PM", "source_turn": 4, "ambiguous_target": true}
+{"id": "5b774343da6925a7", "model": "astra", "view": "hint", "slot": "showtime", "value": "9:25 PM", "source_turn": 4, "ambiguous_target": false}
+{"id": "70a79f7548a0b6b7", "model": "astra", "view": "bare", "slot": "size", "value": "XL", "source_turn": 1, "ambiguous_target": true}
+{"id": "70a79f7548a0b6b7", "model": "astra", "view": "hint", "slot": "ride type", "value": "XL", "source_turn": 1, "ambiguous_target": false}
+{"id": "7356afdcdfdeed6b", "model": "astra", "view": "bare", "slot": "vehicle drop-off deadline", "value": "by 8:30 am", "source_turn": 6, "ambiguous_target": true}
+{"id": "7356afdcdfdeed6b", "model": "astra", "view": "hint", "slot": "drop-off time", "value": "8:30 am", "source_turn": 6, "ambiguous_target": false}
+{"id": "7f64407c837a3926", "model": "astra", "view": "bare", "slot": "show time", "value": "8:00 PM", "source_turn": 2, "ambiguous_target": false}
+{"id": "7f64407c837a3926", "model": "astra", "view": "hint", "slot": "showtime", "value": "8:00pm", "source_turn": 2, "ambiguous_target": false}
+{"id": "897c22696bbf6562", "model": "astra", "view": "bare", "slot": "party_size", "value": "4", "source_turn": 2, "ambiguous_target": false}
+{"id": "897c22696bbf6562", "model": "astra", "view": "hint", "slot": "passenger count", "value": "4", "source_turn": 2, "ambiguous_target": false}
+{"id": "90b0a986ac7caee2", "model": "astra", "view": "bare", "slot": "party_size", "value": "2", "source_turn": 3, "ambiguous_target": true}
+{"id": "90b0a986ac7caee2", "model": "astra", "view": "hint", "slot": "booking party size", "value": "2", "source_turn": 3, "ambiguous_target": false}
+{"id": "b2a0a57e8b948149", "model": "astra", "view": "bare", "slot": "dining time", "value": "5:30 p.m.", "source_turn": 4, "ambiguous_target": true}
+{"id": "b2a0a57e8b948149", "model": "astra", "view": "hint", "slot": "reservation time", "value": "5:30 p.m.", "source_turn": 4, "ambiguous_target": false}
+{"id": "e498937bbf1775b2", "model": "astra", "view": "bare", "slot": "showtime", "value": "6:30pm", "source_turn": 3, "ambiguous_target": false}
+{"id": "e498937bbf1775b2", "model": "astra", "view": "hint", "slot": "showtime", "value": "6:30 pm", "source_turn": 3, "ambiguous_target": false}
+{"id": "f712c6ff44997cd8", "model": "astra", "view": "bare", "slot": "drink temperature", "value": "iced", "source_turn": 2, "ambiguous_target": false}
+{"id": "f712c6ff44997cd8", "model": "astra", "view": "hint", "slot": "drink temperature", "value": "iced", "source_turn": 2, "ambiguous_target": false}
+{"id": "f85c5740d52f65ea", "model": "astra", "view": "bare", "slot": "time", "value": "7:00 pm", "source_turn": 4, "ambiguous_target": false}
+{"id": "f85c5740d52f65ea", "model": "astra", "view": "hint", "slot": "reservation time", "value": "7:00 PM", "source_turn": 4, "ambiguous_target": false}
+{"id": "1031cac7b69acbfc", "model": "sol", "view": "bare", "slot": "size and milk type", "value": "small with almond milk", "source_turn": 2, "ambiguous_target": true}
+{"id": "1031cac7b69acbfc", "model": "sol", "view": "hint", "slot": "drink size", "value": "small", "source_turn": 2, "ambiguous_target": false}
+{"id": "29b0ed0a77556dbc", "model": "sol", "view": "bare", "slot": "first pizza type", "value": "Buffalo chicken", "source_turn": 1, "ambiguous_target": true}
+{"id": "29b0ed0a77556dbc", "model": "sol", "view": "hint", "slot": "number of pizzas", "value": "4", "source_turn": 1, "ambiguous_target": false}
+{"id": "347d935b79a302d8", "model": "sol", "view": "bare", "slot": "ride time", "value": "9:00 p.m. tonight", "source_turn": 1, "ambiguous_target": true}
+{"id": "347d935b79a302d8", "model": "sol", "view": "hint", "slot": "ride type", "value": "Uber Pool", "source_turn": 1, "ambiguous_target": false}
+{"id": "50498ed173a9f2d5", "model": "sol", "view": "bare", "slot": "drink", "value": "iced cappuccino", "source_turn": 1, "ambiguous_target": true}
+{"id": "50498ed173a9f2d5", "model": "sol", "view": "hint", "slot": "quantity of drinks", "value": "2", "source_turn": 1, "ambiguous_target": false}
+{"id": "5b774343da6925a7", "model": "sol", "view": "bare", "slot": "showtime", "value": "9:25", "source_turn": 4, "ambiguous_target": true}
+{"id": "5b774343da6925a7", "model": "sol", "view": "hint", "slot": "showtime", "value": "9:25 PM", "source_turn": 4, "ambiguous_target": false}
+{"id": "70a79f7548a0b6b7", "model": "sol", "view": "bare", "slot": "size", "value": "XL", "source_turn": 1, "ambiguous_target": true}
+{"id": "70a79f7548a0b6b7", "model": "sol", "view": "hint", "slot": "ride type", "value": "XL", "source_turn": 1, "ambiguous_target": false}
+{"id": "7356afdcdfdeed6b", "model": "sol", "view": "bare", "slot": "car drop-off deadline", "value": "by 8:30 am", "source_turn": 6, "ambiguous_target": true}
+{"id": "7356afdcdfdeed6b", "model": "sol", "view": "hint", "slot": "drop-off time", "value": "by 8:30 am", "source_turn": 6, "ambiguous_target": false}
+{"id": "7f64407c837a3926", "model": "sol", "view": "bare", "slot": "showtime", "value": "8:00pm", "source_turn": 2, "ambiguous_target": false}
+{"id": "7f64407c837a3926", "model": "sol", "view": "hint", "slot": "showtime", "value": "8:00pm", "source_turn": 2, "ambiguous_target": false}
+{"id": "897c22696bbf6562", "model": "sol", "view": "bare", "slot": "party size", "value": "4 people", "source_turn": 2, "ambiguous_target": false}
+{"id": "897c22696bbf6562", "model": "sol", "view": "hint", "slot": "passenger count", "value": "4", "source_turn": 2, "ambiguous_target": false}
+{"id": "90b0a986ac7caee2", "model": "sol", "view": "bare", "slot": "party size", "value": "2", "source_turn": 3, "ambiguous_target": true}
+{"id": "90b0a986ac7caee2", "model": "sol", "view": "hint", "slot": "booking party size", "value": "two", "source_turn": 3, "ambiguous_target": false}
+{"id": "b2a0a57e8b948149", "model": "sol", "view": "bare", "slot": "dining time", "value": "5:30 p.m.", "source_turn": 4, "ambiguous_target": true}
+{"id": "b2a0a57e8b948149", "model": "sol", "view": "hint", "slot": "reservation time", "value": "5:30 p.m.", "source_turn": 4, "ambiguous_target": false}
+{"id": "e498937bbf1775b2", "model": "sol", "view": "bare", "slot": "showtime", "value": "6:30", "source_turn": 3, "ambiguous_target": false}
+{"id": "e498937bbf1775b2", "model": "sol", "view": "hint", "slot": "showtime", "value": "6:30pm", "source_turn": 3, "ambiguous_target": false}
+{"id": "f712c6ff44997cd8", "model": "sol", "view": "bare", "slot": "drink temperature", "value": "iced", "source_turn": 2, "ambiguous_target": false}
+{"id": "f712c6ff44997cd8", "model": "sol", "view": "hint", "slot": "drink temperature", "value": "iced", "source_turn": 2, "ambiguous_target": false}
+{"id": "f85c5740d52f65ea", "model": "sol", "view": "bare", "slot": "appointment time", "value": "7:00 PM", "source_turn": 4, "ambiguous_target": false}
+{"id": "f85c5740d52f65ea", "model": "sol", "view": "hint", "slot": "reservation time", "value": "7:00 PM", "source_turn": 4, "ambiguous_target": false}

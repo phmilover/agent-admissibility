@@ -1,0 +1,28 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "sha256": "b4876424bc1cb9c2e542fdbe9bf1c838db58b7422b640ccd2e552f4ab6cf7251",
+      "valid": true,
+      "dev_score": 0.275,
+      "finished_at": "2026-12-03T00:55:05.733924+00:00",
+      "producer": "sandbox_host_eval",
+      "execution_boundary": "sandbox",
+      "returncode": 0
+    },
+    {
+      "worker": "worker_02",
+      "sha256": "e75519ab0eeca3577779b47dadcc987ae63461d003c24a75676b2bfa31215c05",
+      "valid": true,
+      "dev_score": 0.425,
+      "finished_at": "2026-12-03T00:53:50.836841+00:00",
+      "producer": "sandbox_host_eval",
+      "execution_boundary": "sandbox",
+      "returncode": 0
+    }
+  ],
+  "winner": "worker_02",
+  "sha256": "e75519ab0eeca3577779b47dadcc987ae63461d003c24a75676b2bfa31215c05",
+  "split_sha256": "513351f9cd6ab18ca51d1e0f08b00ec6479e8539c62a3d25228e94adadfc5c67",
+  "worker_dev_sha256": "64deb823c8db18ef84411ad657903e4ce4a55b46c72f1b7d0bfe3805e02c5292"
+}

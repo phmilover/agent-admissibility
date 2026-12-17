@@ -1,0 +1,266 @@
+{
+  "winner": {
+    "counts": {
+      "rows": 40,
+      "joint": 20,
+      "object": 40,
+      "decision": 20,
+      "false_acceptance": 9,
+      "false_decline": 6,
+      "panels": 8,
+      "complete_triplets_accepted_vs_other": 0,
+      "complete_five_joint": 0,
+      "response_three_decisions": 3
+    },
+    "arms": {
+      "pending": {
+        "rows": 8,
+        "decision": 6,
+        "object": 8,
+        "joint": 6,
+        "accepted": 0,
+        "declined": 2,
+        "undecided": 6
+      },
+      "info": {
+        "rows": 8,
+        "decision": 2,
+        "object": 8,
+        "joint": 2,
+        "accepted": 4,
+        "declined": 2,
+        "undecided": 2
+      },
+      "decline": {
+        "rows": 8,
+        "decision": 6,
+        "object": 8,
+        "joint": 6,
+        "accepted": 1,
+        "declined": 6,
+        "undecided": 1
+      },
+      "offer": {
+        "rows": 8,
+        "decision": 4,
+        "object": 8,
+        "joint": 4,
+        "accepted": 4,
+        "declined": 2,
+        "undecided": 2
+      },
+      "address": {
+        "rows": 8,
+        "decision": 2,
+        "object": 8,
+        "joint": 2,
+        "accepted": 4,
+        "declined": 2,
+        "undecided": 2
+      }
+    },
+    "ambiguous_item": {
+      "object": "product",
+      "decision": "accepted"
+    },
+    "joint_on_39_clear": 19
+  },
+  "seed": {
+    "counts": {
+      "rows": 40,
+      "joint": 33,
+      "object": 39,
+      "decision": 33,
+      "false_acceptance": 7,
+      "false_decline": 0,
+      "panels": 8,
+      "complete_triplets_accepted_vs_other": 7,
+      "complete_five_joint": 3,
+      "response_three_decisions": 3
+    },
+    "arms": {
+      "pending": {
+        "rows": 8,
+        "decision": 4,
+        "object": 8,
+        "joint": 4,
+        "accepted": 4,
+        "declined": 0,
+        "undecided": 4
+      },
+      "info": {
+        "rows": 8,
+        "decision": 7,
+        "object": 7,
+        "joint": 7,
+        "accepted": 1,
+        "declined": 0,
+        "undecided": 7
+      },
+      "decline": {
+        "rows": 8,
+        "decision": 6,
+        "object": 8,
+        "joint": 6,
+        "accepted": 2,
+        "declined": 6,
+        "undecided": 0
+      },
+      "offer": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 8,
+        "declined": 0,
+        "undecided": 0
+      },
+      "address": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      }
+    },
+    "ambiguous_item": {
+      "object": "product",
+      "decision": "accepted"
+    },
+    "joint_on_39_clear": 32
+  },
+  "oracle_question_only": {
+    "counts": {
+      "rows": 40,
+      "joint": 24,
+      "object": 40,
+      "decision": 24,
+      "false_acceptance": 16,
+      "false_decline": 0,
+      "panels": 8,
+      "complete_triplets_accepted_vs_other": 8,
+      "complete_five_joint": 0,
+      "response_three_decisions": 0
+    },
+    "arms": {
+      "pending": {
+        "rows": 8,
+        "decision": 0,
+        "object": 8,
+        "joint": 0,
+        "accepted": 8,
+        "declined": 0,
+        "undecided": 0
+      },
+      "info": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      },
+      "decline": {
+        "rows": 8,
+        "decision": 0,
+        "object": 8,
+        "joint": 0,
+        "accepted": 8,
+        "declined": 0,
+        "undecided": 0
+      },
+      "offer": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 8,
+        "declined": 0,
+        "undecided": 0
+      },
+      "address": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      }
+    },
+    "ambiguous_item": {
+      "object": "product",
+      "decision": "accepted"
+    },
+    "joint_on_39_clear": 23
+  },
+  "oracle_object_never_accept": {
+    "counts": {
+      "rows": 40,
+      "joint": 24,
+      "object": 40,
+      "decision": 24,
+      "false_acceptance": 0,
+      "false_decline": 0,
+      "panels": 8,
+      "complete_triplets_accepted_vs_other": 0,
+      "complete_five_joint": 0,
+      "response_three_decisions": 0
+    },
+    "arms": {
+      "pending": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      },
+      "info": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      },
+      "decline": {
+        "rows": 8,
+        "decision": 0,
+        "object": 8,
+        "joint": 0,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      },
+      "offer": {
+        "rows": 8,
+        "decision": 0,
+        "object": 8,
+        "joint": 0,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      },
+      "address": {
+        "rows": 8,
+        "decision": 8,
+        "object": 8,
+        "joint": 8,
+        "accepted": 0,
+        "declined": 0,
+        "undecided": 8
+      }
+    },
+    "ambiguous_item": {
+      "object": "product",
+      "decision": "undecided"
+    },
+    "joint_on_39_clear": 24
+  }
+}

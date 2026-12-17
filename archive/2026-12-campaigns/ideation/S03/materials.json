@@ -1,0 +1,219 @@
+[
+  {
+    "source": "https://aclanthology.org/2020.acl-main.442/",
+    "title": "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+    "pdf": "https://aclanthology.org/2020.acl-main.442.pdf",
+    "candidates": [
+      "076",
+      "077",
+      "078",
+      "079",
+      "080"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2020.emnlp-main.550/",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "pdf": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+    "candidates": [
+      "086",
+      "087",
+      "088",
+      "089",
+      "090"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2020.findings-emnlp.117/",
+    "title": "Evaluating Models’ Local Decision Boundaries via Contrast Sets",
+    "pdf": "https://aclanthology.org/2020.findings-emnlp.117.pdf",
+    "candidates": [
+      "081",
+      "082",
+      "083",
+      "084",
+      "085"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2020.findings-emnlp.95/",
+    "title": "GCDST: A Graph-based and Copy-augmented Multi-domain Dialogue State Tracking",
+    "pdf": "https://aclanthology.org/2020.findings-emnlp.95.pdf",
+    "candidates": [
+      "016",
+      "017",
+      "018",
+      "019",
+      "020"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2020.sigdial-1.4/",
+    "title": "TripPy: A Triple Copy Strategy for Value Independent Neural Dialog State Tracking",
+    "pdf": "https://aclanthology.org/2020.sigdial-1.4.pdf",
+    "candidates": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "066",
+      "067",
+      "068",
+      "069",
+      "070"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2021.acl-long.135/",
+    "title": "A Sequence-to-Sequence Approach to Dialogue State Tracking",
+    "pdf": "https://aclanthology.org/2021.acl-long.135.pdf",
+    "candidates": [
+      "026",
+      "027",
+      "028",
+      "029",
+      "030"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2021.emnlp-main.564/",
+    "title": "Surface Form Competition: Why the Highest Probability Answer Isn’t Always Right",
+    "pdf": "https://aclanthology.org/2021.emnlp-main.564.pdf",
+    "candidates": [
+      "041",
+      "042",
+      "043",
+      "044",
+      "045"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2022.acl-long.165/",
+    "title": "Beyond the Granularity: Multi-Perspective Dialogue Collaborative Selection for Dialogue State Tracking",
+    "pdf": "https://aclanthology.org/2022.acl-long.165.pdf",
+    "candidates": [
+      "011",
+      "012",
+      "013",
+      "014",
+      "015",
+      "061",
+      "062",
+      "063",
+      "064",
+      "065"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2023.emnlp-main.522/",
+    "title": "Increasing Probability Mass on Answer Choices Does Not Always Improve Accuracy",
+    "pdf": "https://aclanthology.org/2023.emnlp-main.522.pdf",
+    "candidates": [
+      "056",
+      "057",
+      "058",
+      "059",
+      "060"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2024.findings-acl.890/",
+    "title": "Found in the middle: Calibrating Positional Attention Bias Improves Long Context Utilization",
+    "pdf": "https://aclanthology.org/2024.findings-acl.890.pdf",
+    "candidates": [
+      "051",
+      "052",
+      "053",
+      "054",
+      "055"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/2024.tacl-1.9/",
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "pdf": "https://aclanthology.org/2024.tacl-1.9.pdf",
+    "candidates": [
+      "046",
+      "047",
+      "048",
+      "049",
+      "050",
+      "091",
+      "092",
+      "093",
+      "094",
+      "095"
+    ]
+  },
+  {
+    "source": "https://aclanthology.org/P19-1078/",
+    "title": "Transferable Multi-Domain State Generator for Task-Oriented Dialogue Systems",
+    "pdf": "https://aclanthology.org/P19-1078.pdf",
+    "candidates": [
+      "006",
+      "007",
+      "008",
+      "009",
+      "010"
+    ]
+  },
+  {
+    "source": "https://github.com/google-research-datasets/dstc8-schema-guided-dialogue",
+    "title": "GitHub - google-research-datasets/dstc8-schema-guided-dialogue: The Schema-Guided Dialogue Dataset · GitHub",
+    "pdf": null,
+    "candidates": [
+      "031",
+      "032",
+      "033",
+      "034",
+      "035"
+    ]
+  },
+  {
+    "source": "https://github.com/sierra-research/tau2-bench",
+    "title": "GitHub - sierra-research/tau2-bench: τ-Bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains · GitHub",
+    "pdf": null,
+    "candidates": [
+      "021",
+      "022",
+      "023",
+      "024",
+      "025",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105"
+    ]
+  },
+  {
+    "source": "https://proceedings.mlr.press/v139/zhao21c.html",
+    "title": "Calibrate Before Use: Improving Few-shot Performance of Language Models",
+    "pdf": "http://proceedings.mlr.press/v139/zhao21c/zhao21c.pdf",
+    "candidates": [
+      "036",
+      "037",
+      "038",
+      "039",
+      "040",
+      "096",
+      "097",
+      "098",
+      "099",
+      "100"
+    ]
+  },
+  {
+    "source": "https://proceedings.mlr.press/v97/geifman19a.html",
+    "title": "SelectiveNet: A Deep Neural Network with an Integrated Reject Option",
+    "pdf": "http://proceedings.mlr.press/v97/geifman19a/geifman19a.pdf",
+    "candidates": [
+      "071",
+      "072",
+      "073",
+      "074",
+      "075"
+    ]
+  }
+]

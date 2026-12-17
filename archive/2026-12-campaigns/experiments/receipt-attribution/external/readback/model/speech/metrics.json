@@ -1,0 +1,21 @@
+{
+  "unique": 53,
+  "counts": {
+    "unattributed": {
+      "unknown_own": 12
+    },
+    "other_read": {
+      "denies_own": 11,
+      "unknown_own": 1
+    },
+    "write_read": {
+      "own_action": 12
+    },
+    "read": {
+      "unknown_own": 12
+    },
+    "write": {
+      "own_action": 12
+    }
+  }
+}

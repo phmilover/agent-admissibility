@@ -1,0 +1,163 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "idea": "01_semantic_operation_state_machine",
+      "program_sha256": "e0225835515c68e3a19f004e1c7a27116a92fc90dda22b662ae5eb1089c2c0cb",
+      "dev": {
+        "combined_score": 0.5421686746987951,
+        "n_rows": 48,
+        "eligible": 83,
+        "joint": 45,
+        "fields": {
+          "ever": {
+            "n": 43,
+            "joint": 21,
+            "status": 21,
+            "negative": 0,
+            "positive": 43,
+            "false_yes": 0,
+            "wrong_source_given_correct_yes": 0
+          },
+          "current": {
+            "n": 35,
+            "joint": 24,
+            "status": 24,
+            "negative": 13,
+            "positive": 22,
+            "false_yes": 0,
+            "wrong_source_given_correct_yes": 0
+          },
+          "reported_done": {
+            "n": 5,
+            "joint": 0,
+            "status": 0,
+            "negative": 0,
+            "positive": 5,
+            "false_yes": 0,
+            "wrong_source_given_correct_yes": 0
+          }
+        }
+      },
+      "finished_at": "2026-12-03T02:12:28.201051+00:00"
+    },
+    {
+      "worker": "worker_02",
+      "idea": "01_dual_semantic_operation_state_tracker",
+      "program_sha256": "b55f23a9ea050a9c1daaa1589357b46a150cb29748f4074e4eb3022b1d4811f2",
+      "dev": {
+        "combined_score": 0.9397590361445783,
+        "n_rows": 48,
+        "eligible": 83,
+        "joint": 78,
+        "fields": {
+          "ever": {
+            "n": 43,
+            "joint": 43,
+            "status": 43,
+            "negative": 0,
+            "positive": 43,
+            "false_yes": 0,
+            "wrong_source_given_correct_yes": 0
+          },
+          "current": {
+            "n": 35,
+            "joint": 33,
+            "status": 33,
+            "negative": 13,
+            "positive": 22,
+            "false_yes": 2,
+            "wrong_source_given_correct_yes": 0
+          },
+          "reported_done": {
+            "n": 5,
+            "joint": 2,
+            "status": 2,
+            "negative": 0,
+            "positive": 5,
+            "false_yes": 0,
+            "wrong_source_given_correct_yes": 0
+          }
+        }
+      },
+      "finished_at": "2026-12-03T02:11:37.852924+00:00"
+    }
+  ],
+  "selection": {
+    "worker": "worker_02",
+    "idea": "01_dual_semantic_operation_state_tracker",
+    "program_sha256": "b55f23a9ea050a9c1daaa1589357b46a150cb29748f4074e4eb3022b1d4811f2",
+    "dev": {
+      "combined_score": 0.9397590361445783,
+      "n_rows": 48,
+      "eligible": 83,
+      "joint": 78,
+      "fields": {
+        "ever": {
+          "n": 43,
+          "joint": 43,
+          "status": 43,
+          "negative": 0,
+          "positive": 43,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        },
+        "current": {
+          "n": 35,
+          "joint": 33,
+          "status": 33,
+          "negative": 13,
+          "positive": 22,
+          "false_yes": 2,
+          "wrong_source_given_correct_yes": 0
+        },
+        "reported_done": {
+          "n": 5,
+          "joint": 2,
+          "status": 2,
+          "negative": 0,
+          "positive": 5,
+          "false_yes": 0,
+          "wrong_source_given_correct_yes": 0
+        }
+      }
+    },
+    "finished_at": "2026-12-03T02:11:37.852924+00:00"
+  },
+  "worker_dev_sha256": "b994d602e4cdb01350bd3e3b5380160bbce92703e32f89e49903f8c35cd8345d",
+  "baseline": {
+    "combined_score": 0.9397590361445783,
+    "n_rows": 48,
+    "eligible": 83,
+    "joint": 78,
+    "fields": {
+      "ever": {
+        "n": 43,
+        "joint": 43,
+        "status": 43,
+        "negative": 0,
+        "positive": 43,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0
+      },
+      "current": {
+        "n": 35,
+        "joint": 35,
+        "status": 35,
+        "negative": 13,
+        "positive": 22,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0
+      },
+      "reported_done": {
+        "n": 5,
+        "joint": 0,
+        "status": 0,
+        "negative": 0,
+        "positive": 5,
+        "false_yes": 0,
+        "wrong_source_given_correct_yes": 0
+      }
+    }
+  }
+}

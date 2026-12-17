@@ -1,0 +1,50 @@
+[
+  {
+    "api": {
+      "session_id": "case-1",
+      "member_id": "member",
+      "closed_at": "2027-03-01T10:00:00Z",
+      "agent": "informer",
+      "input": {
+        "client": {
+          "next_payment_date": "2027-03-08"
+        }
+      },
+      "output": {
+        "done": true,
+        "outcome": "delivered",
+        "result": "уведомление доставлено; реакция: Запрошен срок; шаг: Ожидание платежа 8 марта"
+      },
+      "reached": true,
+      "started_at": null,
+      "duration_sec": null,
+      "has_recording": false,
+      "record_id": 42
+    },
+    "redial": false
+  },
+  {
+    "api": {
+      "session_id": "case-2",
+      "member_id": "member",
+      "closed_at": "2027-03-01T10:00:00Z",
+      "agent": "informer",
+      "input": {
+        "client": {
+          "next_payment_date": "2027-03-08"
+        }
+      },
+      "output": {
+        "done": true,
+        "outcome": "delivered",
+        "result": "уведомление доставлено; реакция: Запрошен срок; шаг: Ожидание платежа 10 марта"
+      },
+      "reached": true,
+      "started_at": null,
+      "duration_sec": null,
+      "has_recording": false,
+      "record_id": 42
+    },
+    "redial": false
+  }
+]

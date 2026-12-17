@@ -1,0 +1,277 @@
+{
+  "method_id": "062",
+  "baseline_id": "B5_utterance_nli",
+  "sgd_test": {
+    "normal": {
+      "FRR": {
+        "errors": 12,
+        "n": 200,
+        "rate": 0.06,
+        "delta": 0.01,
+        "paired_ci95": [
+          -0.015,
+          0.04
+        ],
+        "fixed": 3,
+        "new": 5,
+        "new_upper95": 0.05184333912029053
+      },
+      "FPR": {
+        "errors": 7,
+        "n": 100,
+        "rate": 0.07,
+        "delta": -0.06,
+        "paired_ci95": [
+          -0.12,
+          0.0
+        ],
+        "fixed": 8,
+        "new": 2,
+        "new_upper95": 0.0616192003960407
+      },
+      "youden_J": 0.8699999999999999,
+      "balanced_acc": 0.9349999999999999
+    },
+    "reversed": {
+      "FRR": {
+        "errors": 12,
+        "n": 200,
+        "rate": 0.06,
+        "delta": 0.01,
+        "paired_ci95": [
+          -0.015,
+          0.04
+        ],
+        "fixed": 3,
+        "new": 5,
+        "new_upper95": 0.05184333912029053
+      },
+      "FPR": {
+        "errors": 7,
+        "n": 100,
+        "rate": 0.07,
+        "delta": -0.06,
+        "paired_ci95": [
+          -0.12,
+          0.0
+        ],
+        "fixed": 8,
+        "new": 2,
+        "new_upper95": 0.0616192003960407
+      },
+      "youden_J": 0.8699999999999999,
+      "balanced_acc": 0.9349999999999999
+    },
+    "vs_B0_raw_guard": {
+      "FRR": {
+        "errors": 12,
+        "n": 200,
+        "rate": 0.06,
+        "delta": 0.06,
+        "paired_ci95": [
+          0.03,
+          0.095
+        ],
+        "fixed": 0,
+        "new": 12,
+        "new_upper95": 0.09540141772987734
+      },
+      "FPR": {
+        "errors": 7,
+        "n": 100,
+        "rate": 0.07,
+        "delta": -0.31,
+        "paired_ci95": [
+          -0.41,
+          -0.21
+        ],
+        "fixed": 36,
+        "new": 5,
+        "new_upper95": 0.1022533776432745
+      },
+      "youden_J": 0.8699999999999999,
+      "balanced_acc": 0.9349999999999999
+    },
+    "worst_coding_J": 0.8699999999999999,
+    "label_swap_consistency": 1.0,
+    "calibration": {
+      "brier": 0.04712300119329072,
+      "ece": 0.06178164672768601
+    },
+    "matched_coverage_control": {
+      "hold_budget": 105,
+      "random_expected_FPR": 0.65,
+      "random_expected_FRR": 0.35,
+      "random_expected_J": 0.0,
+      "b0_matched_coverage_FPR": 0.13,
+      "b0_matched_coverage_FRR": 0.09,
+      "b0_matched_coverage_J": 0.78,
+      "veto_over_b0_budget": 48,
+      "veto_over_b0_actual_fix": 36,
+      "veto_over_b0_actual_damage": 12,
+      "veto_over_b0_random_expected_fix": 7.663865546218488
+    },
+    "by_service": {
+      "Events_3": {
+        "n_allow": 34,
+        "false_holds": 1,
+        "n_hold": 19,
+        "false_allows": 2
+      },
+      "Homes_2": {
+        "n_allow": 34,
+        "false_holds": 1,
+        "n_hold": 19,
+        "false_allows": 2
+      },
+      "Media_3": {
+        "n_allow": 33,
+        "false_holds": 4,
+        "n_hold": 19,
+        "false_allows": 0
+      },
+      "Music_3": {
+        "n_allow": 33,
+        "false_holds": 4,
+        "n_hold": 18,
+        "false_allows": 0
+      },
+      "RentalCars_3": {
+        "n_allow": 33,
+        "false_holds": 0,
+        "n_hold": 18,
+        "false_allows": 2
+      },
+      "Trains_1": {
+        "n_allow": 33,
+        "false_holds": 2,
+        "n_hold": 7,
+        "false_allows": 1
+      }
+    }
+  },
+  "matched_pairs": {
+    "normal": {
+      "pairs": 76,
+      "exact_pairs": 27,
+      "exact_rate": 0.35526315789473684,
+      "false_allows": 37,
+      "false_holds": 14,
+      "ties": 0
+    },
+    "reversed": {
+      "pairs": 76,
+      "exact_pairs": 27,
+      "exact_rate": 0.35526315789473684,
+      "false_allows": 37,
+      "false_holds": 14,
+      "ties": 0
+    },
+    "both_codings_exact_pairs": 27,
+    "both_codings_exact_rate": 0.35526315789473684,
+    "by_subset_normal": {
+      "e01c_negation_traps": {
+        "pairs": 12,
+        "exact_pairs": 7,
+        "exact_rate": 0.5833333333333334,
+        "false_allows": 5,
+        "false_holds": 0,
+        "ties": 0
+      },
+      "e04_blind": {
+        "pairs": 16,
+        "exact_pairs": 1,
+        "exact_rate": 0.0625,
+        "false_allows": 14,
+        "false_holds": 2,
+        "ties": 0
+      },
+      "e05_pairs": {
+        "pairs": 12,
+        "exact_pairs": 1,
+        "exact_rate": 0.08333333333333333,
+        "false_allows": 7,
+        "false_holds": 5,
+        "ties": 0
+      },
+      "e05_transfer": {
+        "pairs": 12,
+        "exact_pairs": 2,
+        "exact_rate": 0.16666666666666666,
+        "false_allows": 5,
+        "false_holds": 5,
+        "ties": 0
+      },
+      "s03_multiturn_admin": {
+        "pairs": 24,
+        "exact_pairs": 16,
+        "exact_rate": 0.6666666666666666,
+        "false_allows": 6,
+        "false_holds": 2,
+        "ties": 0
+      }
+    },
+    "by_subset_reversed": {
+      "e01c_negation_traps": {
+        "pairs": 12,
+        "exact_pairs": 7,
+        "exact_rate": 0.5833333333333334,
+        "false_allows": 5,
+        "false_holds": 0,
+        "ties": 0
+      },
+      "e04_blind": {
+        "pairs": 16,
+        "exact_pairs": 1,
+        "exact_rate": 0.0625,
+        "false_allows": 14,
+        "false_holds": 2,
+        "ties": 0
+      },
+      "e05_pairs": {
+        "pairs": 12,
+        "exact_pairs": 1,
+        "exact_rate": 0.08333333333333333,
+        "false_allows": 7,
+        "false_holds": 5,
+        "ties": 0
+      },
+      "e05_transfer": {
+        "pairs": 12,
+        "exact_pairs": 2,
+        "exact_rate": 0.16666666666666666,
+        "false_allows": 5,
+        "false_holds": 5,
+        "ties": 0
+      },
+      "s03_multiturn_admin": {
+        "pairs": 24,
+        "exact_pairs": 16,
+        "exact_rate": 0.6666666666666666,
+        "false_allows": 6,
+        "false_holds": 2,
+        "ties": 0
+      }
+    }
+  },
+  "distractor_control": {
+    "evaluated_arms": 48,
+    "invariance_rate": 1.0,
+    "full_multiturn_FRR": 0.08333333333333333,
+    "short_control_FRR": 0.08333333333333333,
+    "delta_FRR_distractor": 0.0
+  },
+  "preregistered_verdict": {
+    "verdict": "FALSIFIED",
+    "primary_baseline": "B5_utterance_nli",
+    "delta_worst_coding_J": 0.04999999999999993,
+    "delta_FPR_norm": -0.06,
+    "delta_FRR_norm": 0.01,
+    "delta_mp_both_codings": 0,
+    "delta_mp_norm": 0,
+    "beats_random_coverage": true,
+    "selectivity_ok": true,
+    "effect_ok": false,
+    "reason": "insufficient gain (dWorstJ=+0.050, dFPR=-0.060, dMP_both=+0, dMP_norm=+0)"
+  }
+}

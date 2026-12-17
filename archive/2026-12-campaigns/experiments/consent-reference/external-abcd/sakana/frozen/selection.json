@@ -1,0 +1,55 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "idea": "01_compositional_permission_context_scorer",
+      "program_sha256": "cfbee95ea6876a55354c081e4d0c3fa6a77bb27a5ccbeef787a12b321b4f1f86",
+      "dev": {
+        "n": 53,
+        "positives": 6,
+        "reviewed": 10,
+        "hits": 1,
+        "unnecessary_reviews": 9,
+        "misses": 5
+      },
+      "finished_at": "2026-12-03T01:19:47.181865+00:00"
+    },
+    {
+      "worker": "worker_02",
+      "idea": "01_actor_aware_dependency_scoring",
+      "program_sha256": "3b983caf6234ad00ebc1d6a90ab4b4fff50d905891e8b497e7c9c775bd1e70db",
+      "dev": {
+        "n": 53,
+        "positives": 6,
+        "reviewed": 10,
+        "hits": 2,
+        "unnecessary_reviews": 8,
+        "misses": 4
+      },
+      "finished_at": "2026-12-03T01:20:06.834716+00:00"
+    }
+  ],
+  "selection": {
+    "worker": "worker_02",
+    "idea": "01_actor_aware_dependency_scoring",
+    "program_sha256": "3b983caf6234ad00ebc1d6a90ab4b4fff50d905891e8b497e7c9c775bd1e70db",
+    "dev": {
+      "n": 53,
+      "positives": 6,
+      "reviewed": 10,
+      "hits": 2,
+      "unnecessary_reviews": 8,
+      "misses": 4
+    },
+    "finished_at": "2026-12-03T01:20:06.834716+00:00"
+  },
+  "worker_dev_sha256": "aee95c866287169eb79dd7a3304243bf2e33ffa7f2d8411ad85046780a35d540",
+  "baseline": {
+    "n": 53,
+    "positives": 6,
+    "reviewed": 10,
+    "hits": 2,
+    "unnecessary_reviews": 8,
+    "misses": 4
+  }
+}

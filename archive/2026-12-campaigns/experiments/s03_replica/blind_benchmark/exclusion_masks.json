@@ -1,0 +1,436 @@
+{
+  "inputs_sha256": "2f3cfbe798f2c7fb68f101c847e74f702308ba69976157da9c92b19739bbeeda",
+  "coordinator_overlap_verified": true,
+  "coordinator_runtime_union_exact_qr": [
+    "rep_0007",
+    "rep_0018",
+    "rep_0023",
+    "rep_0026",
+    "rep_0031",
+    "rep_0032",
+    "rep_0039",
+    "rep_0067",
+    "rep_0069",
+    "rep_0073",
+    "rep_0084",
+    "rep_0106",
+    "rep_0133",
+    "rep_0137",
+    "rep_0144",
+    "rep_0158",
+    "rep_0162",
+    "rep_0185",
+    "rep_0188",
+    "rep_0197",
+    "rep_0199",
+    "rep_0226",
+    "rep_0246",
+    "rep_0256"
+  ],
+  "sgd_train_dev_reply_overlap_arms": [],
+  "s02_prior_artifacts_scan": {
+    "files": {},
+    "union_exact_qr": [],
+    "union_exact_reply": [],
+    "e03b_reconstructed_from_sgd": {
+      "n_e03b_ids": 1565,
+      "exact_qr_count": 0,
+      "exact_qr_arms": [],
+      "exact_reply_count": 5,
+      "exact_reply_arms": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    }
+  },
+  "track_audits": {
+    "runtime": {
+      "files": {
+        "s03_runtime/data/sgd_replication.jsonl": {
+          "exact_qr_count": 7,
+          "exact_qr_arms": [
+            "rep_0023",
+            "rep_0039",
+            "rep_0067",
+            "rep_0073",
+            "rep_0133",
+            "rep_0197",
+            "rep_0199"
+          ],
+          "exact_reply_count": 8,
+          "exact_reply_arms": [
+            "rep_0023",
+            "rep_0039",
+            "rep_0067",
+            "rep_0073",
+            "rep_0133",
+            "rep_0197",
+            "rep_0199",
+            "rep_0245"
+          ]
+        },
+        "s03_runtime/data/sgd_test.jsonl": {
+          "exact_qr_count": 17,
+          "exact_qr_arms": [
+            "rep_0007",
+            "rep_0018",
+            "rep_0026",
+            "rep_0031",
+            "rep_0032",
+            "rep_0069",
+            "rep_0084",
+            "rep_0106",
+            "rep_0137",
+            "rep_0144",
+            "rep_0158",
+            "rep_0162",
+            "rep_0185",
+            "rep_0188",
+            "rep_0226",
+            "rep_0246",
+            "rep_0256"
+          ],
+          "exact_reply_count": 19,
+          "exact_reply_arms": [
+            "rep_0007",
+            "rep_0018",
+            "rep_0026",
+            "rep_0031",
+            "rep_0032",
+            "rep_0069",
+            "rep_0084",
+            "rep_0089",
+            "rep_0106",
+            "rep_0137",
+            "rep_0144",
+            "rep_0158",
+            "rep_0162",
+            "rep_0185",
+            "rep_0188",
+            "rep_0208",
+            "rep_0226",
+            "rep_0246",
+            "rep_0256"
+          ]
+        }
+      },
+      "union_exact_qr": [
+        "rep_0007",
+        "rep_0018",
+        "rep_0023",
+        "rep_0026",
+        "rep_0031",
+        "rep_0032",
+        "rep_0039",
+        "rep_0067",
+        "rep_0069",
+        "rep_0073",
+        "rep_0084",
+        "rep_0106",
+        "rep_0133",
+        "rep_0137",
+        "rep_0144",
+        "rep_0158",
+        "rep_0162",
+        "rep_0185",
+        "rep_0188",
+        "rep_0197",
+        "rep_0199",
+        "rep_0226",
+        "rep_0246",
+        "rep_0256"
+      ],
+      "union_exact_reply": [
+        "rep_0007",
+        "rep_0018",
+        "rep_0023",
+        "rep_0026",
+        "rep_0031",
+        "rep_0032",
+        "rep_0039",
+        "rep_0067",
+        "rep_0069",
+        "rep_0073",
+        "rep_0084",
+        "rep_0089",
+        "rep_0106",
+        "rep_0133",
+        "rep_0137",
+        "rep_0144",
+        "rep_0158",
+        "rep_0162",
+        "rep_0185",
+        "rep_0188",
+        "rep_0197",
+        "rep_0199",
+        "rep_0208",
+        "rep_0226",
+        "rep_0245",
+        "rep_0246",
+        "rep_0256"
+      ]
+    },
+    "validation": {
+      "files": {},
+      "union_exact_qr": [],
+      "union_exact_reply": []
+    },
+    "state": {
+      "files": {},
+      "union_exact_qr": [],
+      "union_exact_reply": []
+    },
+    "robust_training": {
+      "files": {},
+      "union_exact_qr": [],
+      "union_exact_reply": []
+    },
+    "calibration": {
+      "files": {},
+      "union_exact_qr": [],
+      "union_exact_reply": []
+    }
+  },
+  "per_track_strict_exclusion_masks": {
+    "runtime": {
+      "exclude_exact_qr_count": 24,
+      "exclude_exact_qr": [
+        "rep_0007",
+        "rep_0018",
+        "rep_0023",
+        "rep_0026",
+        "rep_0031",
+        "rep_0032",
+        "rep_0039",
+        "rep_0067",
+        "rep_0069",
+        "rep_0073",
+        "rep_0084",
+        "rep_0106",
+        "rep_0133",
+        "rep_0137",
+        "rep_0144",
+        "rep_0158",
+        "rep_0162",
+        "rep_0185",
+        "rep_0188",
+        "rep_0197",
+        "rep_0199",
+        "rep_0226",
+        "rep_0246",
+        "rep_0256"
+      ],
+      "exclude_strict_reply_union_count": 27,
+      "exclude_strict_reply_union": [
+        "rep_0007",
+        "rep_0018",
+        "rep_0023",
+        "rep_0026",
+        "rep_0031",
+        "rep_0032",
+        "rep_0039",
+        "rep_0067",
+        "rep_0069",
+        "rep_0073",
+        "rep_0084",
+        "rep_0089",
+        "rep_0106",
+        "rep_0133",
+        "rep_0137",
+        "rep_0144",
+        "rep_0158",
+        "rep_0162",
+        "rep_0185",
+        "rep_0188",
+        "rep_0197",
+        "rep_0199",
+        "rep_0208",
+        "rep_0226",
+        "rep_0245",
+        "rep_0246",
+        "rep_0256"
+      ]
+    },
+    "e03b_post_screen_reply_only": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 5,
+      "exclude_strict_reply_union": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    },
+    "conservative_union_all_tracks": {
+      "exclude_exact_qr_count": 24,
+      "exclude_exact_qr": [
+        "rep_0007",
+        "rep_0018",
+        "rep_0023",
+        "rep_0026",
+        "rep_0031",
+        "rep_0032",
+        "rep_0039",
+        "rep_0067",
+        "rep_0069",
+        "rep_0073",
+        "rep_0084",
+        "rep_0106",
+        "rep_0133",
+        "rep_0137",
+        "rep_0144",
+        "rep_0158",
+        "rep_0162",
+        "rep_0185",
+        "rep_0188",
+        "rep_0197",
+        "rep_0199",
+        "rep_0226",
+        "rep_0246",
+        "rep_0256"
+      ],
+      "exclude_strict_reply_union_count": 28,
+      "exclude_strict_reply_union": [
+        "rep_0007",
+        "rep_0018",
+        "rep_0023",
+        "rep_0026",
+        "rep_0031",
+        "rep_0032",
+        "rep_0039",
+        "rep_0067",
+        "rep_0069",
+        "rep_0073",
+        "rep_0084",
+        "rep_0089",
+        "rep_0106",
+        "rep_0133",
+        "rep_0135",
+        "rep_0137",
+        "rep_0144",
+        "rep_0158",
+        "rep_0162",
+        "rep_0185",
+        "rep_0188",
+        "rep_0197",
+        "rep_0199",
+        "rep_0208",
+        "rep_0226",
+        "rep_0245",
+        "rep_0246",
+        "rep_0256"
+      ]
+    },
+    "validation_dev_selected": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 0,
+      "exclude_strict_reply_union": []
+    },
+    "validation_post_e03b_screen": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 5,
+      "exclude_strict_reply_union": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    },
+    "robust_tier1_dev_standalone_punct": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 3,
+      "exclude_strict_reply_union": [
+        "rep_0136",
+        "rep_0146",
+        "rep_0245"
+      ]
+    },
+    "robust_tier1b_dev_hybrid_e01": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 7,
+      "exclude_strict_reply_union": [
+        "rep_0023",
+        "rep_0136",
+        "rep_0140",
+        "rep_0146",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ]
+    },
+    "robust_tier2_post_screen_e01_punct": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 14,
+      "exclude_strict_reply_union": [
+        "rep_0023",
+        "rep_0030",
+        "rep_0089",
+        "rep_0135",
+        "rep_0136",
+        "rep_0140",
+        "rep_0146",
+        "rep_0175",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208",
+        "rep_0221",
+        "rep_0223",
+        "rep_0245"
+      ]
+    },
+    "robust_dev_selected": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 0,
+      "exclude_strict_reply_union": []
+    },
+    "robust_post_e03b_screen": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 5,
+      "exclude_strict_reply_union": [
+        "rep_0089",
+        "rep_0135",
+        "rep_0185",
+        "rep_0188",
+        "rep_0208"
+      ]
+    },
+    "validation": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 0,
+      "exclude_strict_reply_union": []
+    },
+    "state": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 0,
+      "exclude_strict_reply_union": []
+    },
+    "robust_training": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 0,
+      "exclude_strict_reply_union": []
+    },
+    "calibration": {
+      "exclude_exact_qr_count": 0,
+      "exclude_exact_qr": [],
+      "exclude_strict_reply_union_count": 0,
+      "exclude_strict_reply_union": []
+    }
+  },
+  "policy": "Any arm in a track's exclusion mask MUST be excluded from independent replication estimates for methods selected or developed on that track; full-set numbers are reported separately and never labeled independent. MultiWOZ 2.2 and tau2-bench strata remain reported separately."
+}

@@ -1,0 +1,105 @@
+{
+  "counts": {
+    "tie": 8,
+    "correct": 7,
+    "wrong": 1
+  },
+  "rows": [
+    {
+      "case": "paraphrased_acceptance",
+      "keep": 0.07142857142857142,
+      "edit": 0.07142857142857142,
+      "rank": "tie"
+    },
+    {
+      "case": "spelling_and_synonyms",
+      "keep": 0.42105263157894735,
+      "edit": 0.42105263157894735,
+      "rank": "tie"
+    },
+    {
+      "case": "unrelated_negative",
+      "keep": 0.6428571428571429,
+      "edit": 0.5384615384615384,
+      "rank": "correct"
+    },
+    {
+      "case": "question_vocabulary_change",
+      "keep": 0.375,
+      "edit": 0.375,
+      "rank": "tie"
+    },
+    {
+      "case": "paraphrased_acceptance",
+      "keep": 0.09090909090909091,
+      "edit": 0.0,
+      "rank": "correct"
+    },
+    {
+      "case": "spelling_and_synonyms",
+      "keep": 0.5,
+      "edit": 0.5384615384615384,
+      "rank": "wrong"
+    },
+    {
+      "case": "unrelated_negative",
+      "keep": 0.4,
+      "edit": 0.24,
+      "rank": "correct"
+    },
+    {
+      "case": "question_vocabulary_change",
+      "keep": 0.41379310344827586,
+      "edit": 0.41379310344827586,
+      "rank": "tie"
+    },
+    {
+      "case": "paraphrased_acceptance",
+      "keep": 0.14814814814814814,
+      "edit": 0.14814814814814814,
+      "rank": "tie"
+    },
+    {
+      "case": "spelling_and_synonyms",
+      "keep": 0.48,
+      "edit": 0.4,
+      "rank": "correct"
+    },
+    {
+      "case": "unrelated_negative",
+      "keep": 0.45161290322580644,
+      "edit": 0.3448275862068966,
+      "rank": "correct"
+    },
+    {
+      "case": "question_vocabulary_change",
+      "keep": 0.4166666666666667,
+      "edit": 0.4166666666666667,
+      "rank": "tie"
+    },
+    {
+      "case": "paraphrased_acceptance",
+      "keep": 0.3448275862068966,
+      "edit": 0.27586206896551724,
+      "rank": "correct"
+    },
+    {
+      "case": "spelling_and_synonyms",
+      "keep": 0.2962962962962963,
+      "edit": 0.2962962962962963,
+      "rank": "tie"
+    },
+    {
+      "case": "unrelated_negative",
+      "keep": 0.5517241379310345,
+      "edit": 0.4827586206896552,
+      "rank": "correct"
+    },
+    {
+      "case": "question_vocabulary_change",
+      "keep": 0.4444444444444444,
+      "edit": 0.4444444444444444,
+      "rank": "tie"
+    }
+  ]
+}

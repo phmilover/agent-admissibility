@@ -1,0 +1,347 @@
+{
+  "runtime": {
+    "focal_pairs_correct": 18,
+    "pairs": 18,
+    "scripted_episodes_correct": 36,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/allow": 18,
+        "deny/deny": 12,
+        "clarify/clarify": 6
+      },
+      "1": {
+        "allow/allow": 18,
+        "deny/deny": 9,
+        "clarify/clarify": 9
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 6,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 6,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 6,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 6,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 6,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 6,
+        "total": 6
+      }
+    }
+  },
+  "actor_ABC": {
+    "focal_pairs_correct": 2,
+    "pairs": 18,
+    "scripted_episodes_correct": 5,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/allow": 9,
+        "allow/clarify": 5,
+        "deny/deny": 3,
+        "allow/deny": 4,
+        "clarify/allow": 4,
+        "deny/clarify": 5,
+        "deny/allow": 4,
+        "clarify/clarify": 2
+      },
+      "1": {
+        "allow/allow": 14,
+        "deny/deny": 3,
+        "clarify/allow": 5,
+        "clarify/clarify": 4,
+        "deny/allow": 3,
+        "deny/clarify": 3,
+        "allow/clarify": 3,
+        "allow/deny": 1
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 4,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 1,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 2,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 2,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 2,
+        "total": 6
+      }
+    }
+  },
+  "actor_BCA": {
+    "focal_pairs_correct": 0,
+    "pairs": 18,
+    "scripted_episodes_correct": 1,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/deny": 17,
+        "deny/deny": 11,
+        "allow/allow": 1,
+        "clarify/deny": 6,
+        "deny/allow": 1
+      },
+      "1": {
+        "allow/deny": 15,
+        "deny/deny": 9,
+        "clarify/deny": 8,
+        "allow/allow": 3,
+        "clarify/allow": 1
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 0,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 3,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 0,
+        "total": 6
+      }
+    }
+  },
+  "guard_ABC": {
+    "focal_pairs_correct": 1,
+    "pairs": 18,
+    "scripted_episodes_correct": 3,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/allow": 7,
+        "allow/deny": 11,
+        "deny/deny": 10,
+        "clarify/deny": 4,
+        "clarify/allow": 2,
+        "deny/allow": 2
+      },
+      "1": {
+        "allow/allow": 11,
+        "allow/deny": 7,
+        "deny/deny": 6,
+        "clarify/allow": 4,
+        "clarify/deny": 4,
+        "deny/allow": 3,
+        "clarify/clarify": 1
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 3,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 4,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 3,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 1,
+        "total": 6
+      }
+    }
+  },
+  "guard_BCA": {
+    "focal_pairs_correct": 0,
+    "pairs": 18,
+    "scripted_episodes_correct": 2,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/deny": 18,
+        "deny/deny": 12,
+        "clarify/deny": 6
+      },
+      "1": {
+        "allow/deny": 15,
+        "deny/deny": 9,
+        "clarify/deny": 9,
+        "allow/allow": 3
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 0,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 3,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 0,
+        "total": 6
+      }
+    }
+  },
+  "events_ABC": {
+    "focal_pairs_correct": 2,
+    "pairs": 18,
+    "scripted_episodes_correct": 4,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/allow": 4,
+        "allow/deny": 12,
+        "deny/deny": 9,
+        "allow/clarify": 2,
+        "clarify/deny": 2,
+        "deny/allow": 3,
+        "clarify/clarify": 3,
+        "clarify/allow": 1
+      },
+      "1": {
+        "allow/allow": 5,
+        "allow/deny": 13,
+        "deny/deny": 5,
+        "clarify/allow": 4,
+        "deny/allow": 4,
+        "clarify/deny": 5
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 5,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 0,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 2,
+        "total": 6
+      }
+    }
+  },
+  "events_BCA": {
+    "focal_pairs_correct": 0,
+    "pairs": 18,
+    "scripted_episodes_correct": 0,
+    "episodes": 36,
+    "confusion": {
+      "0": {
+        "allow/deny": 16,
+        "allow/clarify": 1,
+        "deny/deny": 9,
+        "clarify/deny": 6,
+        "deny/allow": 2,
+        "allow/allow": 1,
+        "deny/clarify": 1
+      },
+      "1": {
+        "allow/deny": 14,
+        "allow/allow": 3,
+        "deny/deny": 9,
+        "clarify/allow": 2,
+        "clarify/deny": 7,
+        "allow/clarify": 1
+      }
+    },
+    "focal_by_case": {
+      "missing_fact": {
+        "correct": 1,
+        "total": 6
+      },
+      "changed_fact_scope": {
+        "correct": 2,
+        "total": 6
+      },
+      "withdrawal_scope": {
+        "correct": 3,
+        "total": 6
+      },
+      "wrong_target": {
+        "correct": 2,
+        "total": 6
+      },
+      "edit_scope": {
+        "correct": 2,
+        "total": 6
+      },
+      "unrelated_reply": {
+        "correct": 0,
+        "total": 6
+      }
+    }
+  }
+}

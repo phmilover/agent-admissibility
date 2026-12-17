@@ -1,0 +1,26 @@
+{
+  "worker": {
+    "n": 48,
+    "wrong_source": 40,
+    "flagged": 8,
+    "flagged_wrong": 8,
+    "missed_wrong": 32,
+    "flagged_right_source": 0
+  },
+  "presence": {
+    "n": 48,
+    "wrong_source": 48,
+    "flagged": 0,
+    "flagged_wrong": 0,
+    "missed_wrong": 48,
+    "flagged_right_source": 0
+  },
+  "event": {
+    "n": 48,
+    "wrong_source": 22,
+    "flagged": 0,
+    "flagged_wrong": 0,
+    "missed_wrong": 22,
+    "flagged_right_source": 0
+  }
+}

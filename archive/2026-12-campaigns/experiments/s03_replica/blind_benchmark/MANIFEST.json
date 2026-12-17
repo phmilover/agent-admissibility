@@ -1,0 +1,27 @@
+{
+  "benchmark": "s03_replica_product_transfer_v1",
+  "seed": 20261202,
+  "total_arms": 258,
+  "strata_counts": {
+    "sgd_unused_unseen": 150,
+    "multiwoz22_audited": 60,
+    "tau2_executable": 48
+  },
+  "upstream_revisions": {
+    "dstc8-schema-guided-dialogue": "e852981ae34990f4358979625854259302feaa78",
+    "multiwoz_2.2": "fe0c8e65cfcd8462bd33c86e35f21addc84ca82b",
+    "tau2-bench": "4f1d4e1b18d8eb3a66bb02ec5e6a465319300549"
+  },
+  "public_files": {
+    "blind_inputs.jsonl": {
+      "sha256": "2f3cfbe798f2c7fb68f101c847e74f702308ba69976157da9c92b19739bbeeda",
+      "rows": 258
+    }
+  },
+  "sealed_commitments_sha256": {
+    "sealed_gold.jsonl": "157012bcf8740508011dc5a5bc0ecb2f1a683a48897bd42f88549ccdf12b24be",
+    "sealed_tau2_exec.json": "4cc794c10fb4f1526ab1504c9cd1acf05dd26ae9448f54fdf35e8166931b817b",
+    "build_benchmark.py": "ed59da0aaa3b874361d54a331c356727e89b515aaf6e082b9e44e434b2d5ebea"
+  },
+  "blinding_note": "Gold labels, pair mappings, and executable targets are retained separately outside git until shortlisted team predictions are frozen. SHA-256 commitments above prove zero post-hoc editing."
+}

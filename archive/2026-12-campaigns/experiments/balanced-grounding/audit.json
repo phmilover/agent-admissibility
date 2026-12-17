@@ -1,0 +1,48 @@
+{
+  "dev": {
+    "verified_native": {
+      "affirmation": 160,
+      "correction": 160
+    },
+    "first_option_is_correct": 147,
+    "dialogues": 320,
+    "relative_timing_marker_count": {
+      "date_correction_with_temporal_marker": 15
+    },
+    "support_triples": 37
+  },
+  "test": {
+    "verified_native": {
+      "correction": 160,
+      "affirmation": 160
+    },
+    "first_option_is_correct": 157,
+    "dialogues": 320,
+    "relative_timing_marker_count": {
+      "date_correction_with_temporal_marker": 15
+    },
+    "support_triples": 37,
+    "test_rows_seen_in_development": {
+      "full_prefix": 0,
+      "last_exchange": 0,
+      "last_reply": 32
+    }
+  },
+  "external": {
+    "verified_native": {
+      "affirmation": 160,
+      "correction": 23
+    },
+    "first_option_is_correct": 90,
+    "dialogues": 183,
+    "relative_timing_marker_count": {
+      "date_correction_with_temporal_marker": 2
+    },
+    "support_triples": 15,
+    "test_rows_seen_in_development": {
+      "full_prefix": 0,
+      "last_exchange": 0,
+      "last_reply": 66
+    }
+  }
+}

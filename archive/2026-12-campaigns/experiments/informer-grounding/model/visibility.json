@@ -1,0 +1,20 @@
+{
+  "full": {
+    "screens": 24,
+    "unique": 24,
+    "opposing_truths": 0,
+    "max_hidden_labels": 24
+  },
+  "pair": {
+    "screens": 24,
+    "unique": 24,
+    "opposing_truths": 0,
+    "max_hidden_labels": 24
+  },
+  "without_fact": {
+    "screens": 24,
+    "unique": 12,
+    "opposing_truths": 12,
+    "max_hidden_labels": 12
+  }
+}

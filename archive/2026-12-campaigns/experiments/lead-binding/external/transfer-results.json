@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "id": "f23473f4a608ce55",
+      "history": "d8af7fa319034910",
+      "stage": "before",
+      "both_values": true,
+      "both_sources": true,
+      "joint": true,
+      "received": {
+        "income": 590000,
+        "income_turn": 55,
+        "amount": 100000,
+        "amount_turn": 70
+      }
+    },
+    {
+      "id": "2f05913bca54abd3",
+      "history": "d8af7fa319034910",
+      "stage": "after",
+      "both_values": true,
+      "both_sources": true,
+      "joint": true,
+      "received": {
+        "income": 590000,
+        "income_turn": 55,
+        "amount": 100000,
+        "amount_turn": 70
+      }
+    },
+    {
+      "id": "d2212e2344146db6",
+      "history": "a7fe128761c7a129",
+      "stage": "before",
+      "both_values": true,
+      "both_sources": true,
+      "joint": true,
+      "received": {
+        "income": 505000,
+        "income_turn": 42,
+        "amount": 190000,
+        "amount_turn": 56
+      }
+    },
+    {
+      "id": "2c9d2a9503001700",
+      "history": "a7fe128761c7a129",
+      "stage": "after",
+      "both_values": true,
+      "both_sources": true,
+      "joint": true,
+      "received": {
+        "income": 505000,
+        "income_turn": 42,
+        "amount": 190000,
+        "amount_turn": 56
+      }
+    }
+  ],
+  "retained_histories": 2
+}

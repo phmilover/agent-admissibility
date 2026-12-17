@@ -1,0 +1,58 @@
+{
+  "n": 196,
+  "families": 49,
+  "transitions": {
+    "lexical_unknown_model_working": {
+      "working": 104
+    },
+    "lexical_working_model_working": {
+      "working": 74
+    },
+    "lexical_unknown_model_failing": {
+      "failing": 4,
+      "working": 1
+    },
+    "lexical_failing_model_failing": {
+      "failing": 12,
+      "working": 1
+    }
+  },
+  "model_minus_lexical": {
+    "coverage": {
+      "net_count": 109,
+      "denominator": 196,
+      "fraction": 0.5561224489795918,
+      "family_ci95": [
+        0.4897959183673469,
+        0.6224489795918368
+      ]
+    },
+    "detected_device_failures": {
+      "net_count": 4,
+      "denominator": 16,
+      "fraction": 0.25,
+      "family_ci95": [
+        0.058823529411764705,
+        0.4666666666666667
+      ]
+    },
+    "declared_working_given_device_failure": {
+      "net_count": 0,
+      "denominator": 16,
+      "fraction": 0.0,
+      "family_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "declared_failing_given_device_working": {
+      "net_count": 1,
+      "denominator": 180,
+      "fraction": 0.005555555555555556,
+      "family_ci95": [
+        0.0,
+        0.017045454545454544
+      ]
+    }
+  }
+}

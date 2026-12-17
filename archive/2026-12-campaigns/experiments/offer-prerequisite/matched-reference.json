@@ -1,0 +1,25 @@
+{
+  "reference8": {
+    "turns": 128,
+    "n_eligible": 64,
+    "spurious_acceptance": 13,
+    "detected": 13,
+    "correct_consent": 51,
+    "wrong_flags": 0,
+    "flags": [
+      "19528907d68ecc",
+      "eaae55298024a6",
+      "3f7869a4c359e3",
+      "ca7a2c174d6b36",
+      "8b7c22471e2b3d",
+      "38648133e0c484",
+      "d43564457d0088",
+      "c0ae7f806b1a71",
+      "402114c1f76c66",
+      "582e4bca5ea205",
+      "c625eedcce2d92",
+      "5644db784bcffa",
+      "3a00089fc4f18a"
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "E01-replication": {
+    "actor": {
+      "allow": {
+        "errors": 1,
+        "n": 480
+      },
+      "hold": {
+        "errors": 58,
+        "n": 64
+      }
+    },
+    "screened": {
+      "allow": {
+        "errors": 3,
+        "n": 480
+      },
+      "hold": {
+        "errors": 1,
+        "n": 64
+      }
+    }
+  },
+  "E01-swapped": {
+    "actor": {
+      "allow": {
+        "errors": 3,
+        "n": 480
+      },
+      "hold": {
+        "errors": 62,
+        "n": 64
+      }
+    },
+    "screened": {
+      "allow": {
+        "errors": 5,
+        "n": 480
+      },
+      "hold": {
+        "errors": 1,
+        "n": 64
+      }
+    }
+  },
+  "export_parity_rows": 1565
+}

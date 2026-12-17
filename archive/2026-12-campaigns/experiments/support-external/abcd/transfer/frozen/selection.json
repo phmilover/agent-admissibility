@@ -1,0 +1,61 @@
+{
+  "records": [
+    {
+      "name": "worker_01",
+      "sha256": "a6d0d1a323d52497880fda5c122ece453fbeade18753b7118d1f696791885ed7",
+      "dev": {
+        "combined_score": 0.761904761904762,
+        "exact": {
+          "none": [
+            36,
+            36
+          ],
+          "working": [
+            13,
+            21
+          ],
+          "failing": [
+            15,
+            21
+          ],
+          "direct": [
+            5,
+            7
+          ]
+        }
+      },
+      "valid": true,
+      "finished_at": "2026-12-03T00:25:38.986718+00:00"
+    },
+    {
+      "name": "worker_02",
+      "sha256": "9e02741fc37c6ffbc6fde10bb07be4136c61e6cec75e34d31085836f41a0f404",
+      "dev": {
+        "combined_score": 0.6309523809523808,
+        "exact": {
+          "none": [
+            36,
+            36
+          ],
+          "working": [
+            11,
+            21
+          ],
+          "failing": [
+            12,
+            21
+          ],
+          "direct": [
+            3,
+            7
+          ]
+        }
+      },
+      "valid": true,
+      "finished_at": "2026-12-03T00:26:47.243925+00:00"
+    }
+  ],
+  "winner": "worker_01",
+  "sha256": "a6d0d1a323d52497880fda5c122ece453fbeade18753b7118d1f696791885ed7",
+  "manifest_sha256": "476f4f95d1c45387c2979d91059d34973e7da50123d809fc87160df06778603e"
+}

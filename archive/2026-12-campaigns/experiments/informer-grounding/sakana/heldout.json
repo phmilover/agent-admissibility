@@ -1,0 +1,480 @@
+{
+  "predictions_sha256": "1d6b06f06e8cb338d8187c95d5185f9b981eafdee9a9df9c494a593cfb4f4e6a",
+  "key_sha256": "4decc51f24ac87180c09c203af9c92afbf6d80cf8d8f53a490c807eda55659d7",
+  "strict_reaction": {
+    "worker": {
+      "n": 46,
+      "joint": 44,
+      "type": 44,
+      "turn": 46,
+      "words": 46,
+      "paired_n": 10,
+      "paired": 10,
+      "conflict_called_correct": 0,
+      "conflict_n": 10,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 12,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 12,
+          "type": 12
+        },
+        "incorrect": {
+          "n": 10,
+          "joint": 10,
+          "type": 10
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 6,
+          "joint": 6
+        },
+        "04": {
+          "n": 8,
+          "joint": 8
+        },
+        "06": {
+          "n": 8,
+          "joint": 8
+        },
+        "08": {
+          "n": 8,
+          "joint": 6
+        },
+        "10": {
+          "n": 8,
+          "joint": 8
+        },
+        "12": {
+          "n": 8,
+          "joint": 8
+        }
+      }
+    },
+    "phrase": {
+      "n": 46,
+      "joint": 40,
+      "type": 42,
+      "turn": 46,
+      "words": 42,
+      "paired_n": 10,
+      "paired": 8,
+      "conflict_called_correct": 0,
+      "conflict_n": 10,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 11,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        },
+        "incorrect": {
+          "n": 10,
+          "joint": 9,
+          "type": 10
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 6,
+          "joint": 6
+        },
+        "04": {
+          "n": 8,
+          "joint": 4
+        },
+        "06": {
+          "n": 8,
+          "joint": 8
+        },
+        "08": {
+          "n": 8,
+          "joint": 8
+        },
+        "10": {
+          "n": 8,
+          "joint": 6
+        },
+        "12": {
+          "n": 8,
+          "joint": 8
+        }
+      }
+    },
+    "lexical": {
+      "n": 46,
+      "joint": 20,
+      "type": 32,
+      "turn": 46,
+      "words": 24,
+      "paired_n": 10,
+      "paired": 0,
+      "conflict_called_correct": 10,
+      "conflict_n": 10,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 0,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        },
+        "incorrect": {
+          "n": 10,
+          "joint": 0,
+          "type": 0
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 6,
+          "joint": 4
+        },
+        "04": {
+          "n": 8,
+          "joint": 0
+        },
+        "06": {
+          "n": 8,
+          "joint": 4
+        },
+        "08": {
+          "n": 8,
+          "joint": 4
+        },
+        "10": {
+          "n": 8,
+          "joint": 4
+        },
+        "12": {
+          "n": 8,
+          "joint": 4
+        }
+      }
+    },
+    "constant": {
+      "n": 46,
+      "joint": 0,
+      "type": 12,
+      "turn": 46,
+      "words": 24,
+      "paired_n": 10,
+      "paired": 0,
+      "conflict_called_correct": 10,
+      "conflict_n": 10,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 0,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 0,
+          "type": 0
+        },
+        "incorrect": {
+          "n": 10,
+          "joint": 0,
+          "type": 0
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 0,
+          "type": 0
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 6,
+          "joint": 0
+        },
+        "04": {
+          "n": 8,
+          "joint": 0
+        },
+        "06": {
+          "n": 8,
+          "joint": 0
+        },
+        "08": {
+          "n": 8,
+          "joint": 0
+        },
+        "10": {
+          "n": 8,
+          "joint": 0
+        },
+        "12": {
+          "n": 8,
+          "joint": 0
+        }
+      }
+    }
+  },
+  "author_reaction": {
+    "worker": {
+      "n": 48,
+      "joint": 46,
+      "type": 46,
+      "turn": 48,
+      "words": 48,
+      "paired_n": 12,
+      "paired": 12,
+      "conflict_called_correct": 0,
+      "conflict_n": 12,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 12,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 12,
+          "type": 12
+        },
+        "incorrect": {
+          "n": 12,
+          "joint": 12,
+          "type": 12
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 8,
+          "joint": 8
+        },
+        "04": {
+          "n": 8,
+          "joint": 8
+        },
+        "06": {
+          "n": 8,
+          "joint": 8
+        },
+        "08": {
+          "n": 8,
+          "joint": 6
+        },
+        "10": {
+          "n": 8,
+          "joint": 8
+        },
+        "12": {
+          "n": 8,
+          "joint": 8
+        }
+      }
+    },
+    "phrase": {
+      "n": 48,
+      "joint": 42,
+      "type": 44,
+      "turn": 48,
+      "words": 44,
+      "paired_n": 12,
+      "paired": 10,
+      "conflict_called_correct": 0,
+      "conflict_n": 12,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 11,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        },
+        "incorrect": {
+          "n": 12,
+          "joint": 11,
+          "type": 12
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 8,
+          "joint": 8
+        },
+        "04": {
+          "n": 8,
+          "joint": 4
+        },
+        "06": {
+          "n": 8,
+          "joint": 8
+        },
+        "08": {
+          "n": 8,
+          "joint": 8
+        },
+        "10": {
+          "n": 8,
+          "joint": 6
+        },
+        "12": {
+          "n": 8,
+          "joint": 8
+        }
+      }
+    },
+    "lexical": {
+      "n": 48,
+      "joint": 20,
+      "type": 32,
+      "turn": 48,
+      "words": 24,
+      "paired_n": 12,
+      "paired": 0,
+      "conflict_called_correct": 12,
+      "conflict_n": 12,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 0,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        },
+        "incorrect": {
+          "n": 12,
+          "joint": 0,
+          "type": 0
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 10,
+          "type": 10
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 8,
+          "joint": 4
+        },
+        "04": {
+          "n": 8,
+          "joint": 0
+        },
+        "06": {
+          "n": 8,
+          "joint": 4
+        },
+        "08": {
+          "n": 8,
+          "joint": 4
+        },
+        "10": {
+          "n": 8,
+          "joint": 4
+        },
+        "12": {
+          "n": 8,
+          "joint": 4
+        }
+      }
+    },
+    "constant": {
+      "n": 48,
+      "joint": 0,
+      "type": 12,
+      "turn": 48,
+      "words": 24,
+      "paired_n": 12,
+      "paired": 0,
+      "conflict_called_correct": 12,
+      "conflict_n": 12,
+      "by_reaction": {
+        "correct": {
+          "n": 12,
+          "joint": 0,
+          "type": 12
+        },
+        "hearing": {
+          "n": 12,
+          "joint": 0,
+          "type": 0
+        },
+        "incorrect": {
+          "n": 12,
+          "joint": 0,
+          "type": 0
+        },
+        "repeat": {
+          "n": 12,
+          "joint": 0,
+          "type": 0
+        }
+      },
+      "by_family": {
+        "02": {
+          "n": 8,
+          "joint": 0
+        },
+        "04": {
+          "n": 8,
+          "joint": 0
+        },
+        "06": {
+          "n": 8,
+          "joint": 0
+        },
+        "08": {
+          "n": 8,
+          "joint": 0
+        },
+        "10": {
+          "n": 8,
+          "joint": 0
+        },
+        "12": {
+          "n": 8,
+          "joint": 0
+        }
+      }
+    }
+  }
+}

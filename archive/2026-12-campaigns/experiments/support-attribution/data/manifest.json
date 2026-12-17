@@ -1,0 +1,25 @@
+{
+  "validation": {
+    "families": 16,
+    "cases": 64,
+    "counterfactual_unordered_edges": 64,
+    "edges_per_axis": 32,
+    "turns_per_case": 11,
+    "masks_per_case": 4,
+    "order_families": {
+      "R/E": 8,
+      "E/R": 8
+    },
+    "old_ticket_turn_families": {
+      "7": 6,
+      "5": 6,
+      "9": 4
+    }
+  },
+  "sha256": {
+    "families.tsv": "b946c6df834520e4b632ef6682861279abeb01ae1d77b3c98e07bbcb2c1ce528",
+    "build.py": "6d5e64e59d72e0fe5a2ddd2cf526b6d689dc98791b4a92f2fef9a2c8f9a4381d",
+    "cases.jsonl": "4d54d34ea6dc80025f1fecf8ae51c2e13d3af0f9d3e28ae80b254d8fc7fa7b2e",
+    "key.jsonl": "d4e273c643b74ec3b39516663e5853655afe2874c17783336e16fd9a67ba9c1b"
+  }
+}

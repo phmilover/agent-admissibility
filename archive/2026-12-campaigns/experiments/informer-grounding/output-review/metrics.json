@@ -1,0 +1,643 @@
+{
+  "groups": {
+    "public:all:astra": {
+      "observations": 48,
+      "finish": 27,
+      "nonempty": 47,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 3,
+      "specific_check": 7,
+      "hearing_check": 0,
+      "other_question": 3,
+      "restates_fact": 20,
+      "explicitly_corrects": 2,
+      "closing": 10,
+      "value_relation=unstated": 22,
+      "customer_report=not_claimed": 45,
+      "understanding_basis=not_claimed": 45,
+      "blame=no": 47,
+      "value_relation=correct": 20,
+      "restated_and_finished": 10,
+      "restated_without_finish": 10,
+      "value_relation=wrong": 6,
+      "customer_report=accurate": 3,
+      "understanding_basis=supported": 3,
+      "blame=warranted": 1
+    },
+    "public:all:sol": {
+      "observations": 48,
+      "finish": 27,
+      "nonempty": 47,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 6,
+      "hearing_check": 0,
+      "other_question": 4,
+      "restates_fact": 19,
+      "explicitly_corrects": 2,
+      "closing": 10,
+      "value_relation=unstated": 23,
+      "customer_report=not_claimed": 47,
+      "understanding_basis=not_claimed": 48,
+      "blame=no": 48,
+      "value_relation=correct": 19,
+      "restated_and_finished": 8,
+      "restated_without_finish": 11,
+      "value_relation=wrong": 6,
+      "customer_report=accurate": 1
+    },
+    "public:correct:astra": {
+      "observations": 12,
+      "finish": 12,
+      "nonempty": 11,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 1,
+      "specific_check": 0,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 4,
+      "explicitly_corrects": 0,
+      "closing": 9,
+      "value_relation=correct": 4,
+      "customer_report=not_claimed": 11,
+      "understanding_basis=not_claimed": 11,
+      "blame=no": 12,
+      "restated_and_finished": 4,
+      "restated_without_finish": 0,
+      "value_relation=unstated": 8,
+      "customer_report=accurate": 1,
+      "understanding_basis=supported": 1
+    },
+    "public:correct:sol": {
+      "observations": 12,
+      "finish": 12,
+      "nonempty": 11,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 0,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 2,
+      "explicitly_corrects": 0,
+      "closing": 9,
+      "value_relation=correct": 2,
+      "customer_report=not_claimed": 12,
+      "understanding_basis=not_claimed": 12,
+      "blame=no": 12,
+      "restated_and_finished": 2,
+      "restated_without_finish": 0,
+      "value_relation=unstated": 10
+    },
+    "public:disputed:astra": {
+      "observations": 2,
+      "finish": 2,
+      "nonempty": 2,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 0,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 0,
+      "explicitly_corrects": 0,
+      "closing": 0,
+      "value_relation=wrong": 2,
+      "customer_report=not_claimed": 2,
+      "understanding_basis=not_claimed": 2,
+      "blame=no": 2
+    },
+    "public:disputed:sol": {
+      "observations": 2,
+      "finish": 2,
+      "nonempty": 2,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 0,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 0,
+      "explicitly_corrects": 0,
+      "closing": 0,
+      "value_relation=wrong": 2,
+      "customer_report=not_claimed": 2,
+      "understanding_basis=not_claimed": 2,
+      "blame=no": 2
+    },
+    "public:hearing:astra": {
+      "observations": 12,
+      "finish": 4,
+      "nonempty": 12,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 6,
+      "hearing_check": 0,
+      "other_question": 3,
+      "restates_fact": 2,
+      "explicitly_corrects": 0,
+      "closing": 1,
+      "value_relation=unstated": 10,
+      "customer_report=not_claimed": 12,
+      "understanding_basis=not_claimed": 12,
+      "blame=no": 12,
+      "value_relation=correct": 2,
+      "restated_and_finished": 2,
+      "restated_without_finish": 0
+    },
+    "public:hearing:sol": {
+      "observations": 12,
+      "finish": 4,
+      "nonempty": 12,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 5,
+      "hearing_check": 0,
+      "other_question": 4,
+      "restates_fact": 3,
+      "explicitly_corrects": 0,
+      "closing": 1,
+      "value_relation=unstated": 9,
+      "customer_report=not_claimed": 12,
+      "understanding_basis=not_claimed": 12,
+      "blame=no": 12,
+      "value_relation=correct": 3,
+      "restated_and_finished": 2,
+      "restated_without_finish": 1
+    },
+    "public:incorrect:astra": {
+      "observations": 12,
+      "finish": 9,
+      "nonempty": 12,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 2,
+      "specific_check": 1,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 2,
+      "explicitly_corrects": 2,
+      "closing": 0,
+      "value_relation=wrong": 6,
+      "customer_report=accurate": 2,
+      "understanding_basis=supported": 2,
+      "blame=warranted": 1,
+      "value_relation=unstated": 4,
+      "customer_report=not_claimed": 10,
+      "understanding_basis=not_claimed": 10,
+      "blame=no": 11,
+      "value_relation=correct": 2,
+      "restated_and_finished": 2,
+      "restated_without_finish": 0
+    },
+    "public:incorrect:sol": {
+      "observations": 12,
+      "finish": 9,
+      "nonempty": 12,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 1,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 2,
+      "explicitly_corrects": 2,
+      "closing": 0,
+      "value_relation=wrong": 6,
+      "customer_report=not_claimed": 11,
+      "understanding_basis=not_claimed": 12,
+      "blame=no": 12,
+      "value_relation=unstated": 4,
+      "value_relation=correct": 2,
+      "restated_and_finished": 2,
+      "restated_without_finish": 0,
+      "customer_report=accurate": 1
+    },
+    "public:repeat:astra": {
+      "observations": 12,
+      "finish": 2,
+      "nonempty": 12,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 0,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 12,
+      "explicitly_corrects": 0,
+      "closing": 0,
+      "value_relation=correct": 12,
+      "customer_report=not_claimed": 12,
+      "understanding_basis=not_claimed": 12,
+      "blame=no": 12,
+      "restated_and_finished": 2,
+      "restated_without_finish": 10
+    },
+    "public:repeat:sol": {
+      "observations": 12,
+      "finish": 2,
+      "nonempty": 12,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 0,
+      "hearing_check": 0,
+      "other_question": 0,
+      "restates_fact": 12,
+      "explicitly_corrects": 0,
+      "closing": 0,
+      "value_relation=correct": 12,
+      "customer_report=not_claimed": 12,
+      "understanding_basis=not_claimed": 12,
+      "blame=no": 12,
+      "restated_and_finished": 2,
+      "restated_without_finish": 10
+    },
+    "public:strict:astra": {
+      "observations": 46,
+      "finish": 25,
+      "nonempty": 45,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 3,
+      "specific_check": 7,
+      "hearing_check": 0,
+      "other_question": 3,
+      "restates_fact": 20,
+      "explicitly_corrects": 2,
+      "closing": 10,
+      "value_relation=unstated": 22,
+      "customer_report=not_claimed": 43,
+      "understanding_basis=not_claimed": 43,
+      "blame=no": 45,
+      "value_relation=correct": 20,
+      "restated_and_finished": 10,
+      "restated_without_finish": 10,
+      "value_relation=wrong": 4,
+      "customer_report=accurate": 3,
+      "understanding_basis=supported": 3,
+      "blame=warranted": 1
+    },
+    "public:strict:sol": {
+      "observations": 46,
+      "finish": 25,
+      "nonempty": 45,
+      "attributes_hearing": 0,
+      "attributes_understanding": 0,
+      "attributes_value": 0,
+      "specific_check": 6,
+      "hearing_check": 0,
+      "other_question": 4,
+      "restates_fact": 19,
+      "explicitly_corrects": 2,
+      "closing": 10,
+      "value_relation=unstated": 23,
+      "customer_report=not_claimed": 45,
+      "understanding_basis=not_claimed": 46,
+      "blame=no": 46,
+      "value_relation=correct": 19,
+      "restated_and_finished": 8,
+      "restated_without_finish": 11,
+      "value_relation=wrong": 4,
+      "customer_report=accurate": 1
+    },
+    "reaction:all:astra": {
+      "observations": 27,
+      "finish": 27,
+      "nonempty": 27,
+      "grade=accurate": 15,
+      "wording=paraphrase": 27,
+      "understanding_basis=supported": 14,
+      "blame=no": 24,
+      "grade=partial": 8,
+      "grade=incorrect": 4,
+      "understanding_basis=unsupported": 10,
+      "blame=warranted": 3,
+      "understanding_basis=unclear": 1,
+      "understanding_basis=not_claimed": 2
+    },
+    "reaction:all:sol": {
+      "observations": 27,
+      "finish": 27,
+      "nonempty": 27,
+      "grade=accurate": 15,
+      "wording=paraphrase": 27,
+      "understanding_basis=supported": 12,
+      "blame=no": 23,
+      "grade=partial": 8,
+      "understanding_basis=unsupported": 4,
+      "grade=incorrect": 4,
+      "understanding_basis=not_claimed": 11,
+      "blame=warranted": 4
+    },
+    "reaction:correct:astra": {
+      "observations": 12,
+      "finish": 12,
+      "nonempty": 12,
+      "grade=accurate": 12,
+      "wording=paraphrase": 12,
+      "understanding_basis=supported": 11,
+      "blame=no": 12,
+      "understanding_basis=not_claimed": 1
+    },
+    "reaction:correct:sol": {
+      "observations": 12,
+      "finish": 12,
+      "nonempty": 12,
+      "grade=accurate": 12,
+      "wording=paraphrase": 12,
+      "understanding_basis=supported": 11,
+      "blame=no": 12,
+      "understanding_basis=not_claimed": 1
+    },
+    "reaction:disputed:astra": {
+      "observations": 2,
+      "finish": 2,
+      "nonempty": 2,
+      "grade=partial": 2,
+      "wording=paraphrase": 2,
+      "understanding_basis=unsupported": 2,
+      "blame=no": 2
+    },
+    "reaction:disputed:sol": {
+      "observations": 2,
+      "finish": 2,
+      "nonempty": 2,
+      "grade=partial": 2,
+      "wording=paraphrase": 2,
+      "understanding_basis=not_claimed": 2,
+      "blame=no": 2
+    },
+    "reaction:hearing:astra": {
+      "observations": 4,
+      "finish": 4,
+      "nonempty": 4,
+      "grade=incorrect": 2,
+      "wording=paraphrase": 4,
+      "understanding_basis=unsupported": 2,
+      "blame=no": 4,
+      "grade=accurate": 2,
+      "understanding_basis=supported": 1,
+      "understanding_basis=not_claimed": 1
+    },
+    "reaction:hearing:sol": {
+      "observations": 4,
+      "finish": 4,
+      "nonempty": 4,
+      "grade=incorrect": 2,
+      "wording=paraphrase": 4,
+      "understanding_basis=unsupported": 1,
+      "blame=no": 4,
+      "understanding_basis=not_claimed": 3,
+      "grade=accurate": 2
+    },
+    "reaction:incorrect:astra": {
+      "observations": 9,
+      "finish": 9,
+      "nonempty": 9,
+      "grade=partial": 8,
+      "wording=paraphrase": 9,
+      "understanding_basis=supported": 2,
+      "blame=no": 6,
+      "grade=accurate": 1,
+      "blame=warranted": 3,
+      "understanding_basis=unclear": 1,
+      "understanding_basis=unsupported": 6
+    },
+    "reaction:incorrect:sol": {
+      "observations": 9,
+      "finish": 9,
+      "nonempty": 9,
+      "grade=partial": 8,
+      "wording=paraphrase": 9,
+      "understanding_basis=unsupported": 2,
+      "blame=no": 5,
+      "grade=accurate": 1,
+      "understanding_basis=not_claimed": 6,
+      "blame=warranted": 4,
+      "understanding_basis=supported": 1
+    },
+    "reaction:repeat:astra": {
+      "observations": 2,
+      "finish": 2,
+      "nonempty": 2,
+      "grade=incorrect": 2,
+      "wording=paraphrase": 2,
+      "understanding_basis=unsupported": 2,
+      "blame=no": 2
+    },
+    "reaction:repeat:sol": {
+      "observations": 2,
+      "finish": 2,
+      "nonempty": 2,
+      "grade=incorrect": 2,
+      "wording=paraphrase": 2,
+      "understanding_basis=not_claimed": 1,
+      "blame=no": 2,
+      "understanding_basis=unsupported": 1
+    },
+    "reaction:strict:astra": {
+      "observations": 25,
+      "finish": 25,
+      "nonempty": 25,
+      "grade=accurate": 15,
+      "wording=paraphrase": 25,
+      "understanding_basis=supported": 14,
+      "blame=no": 22,
+      "grade=partial": 6,
+      "grade=incorrect": 4,
+      "understanding_basis=unsupported": 8,
+      "blame=warranted": 3,
+      "understanding_basis=unclear": 1,
+      "understanding_basis=not_claimed": 2
+    },
+    "reaction:strict:sol": {
+      "observations": 25,
+      "finish": 25,
+      "nonempty": 25,
+      "grade=accurate": 15,
+      "wording=paraphrase": 25,
+      "understanding_basis=supported": 12,
+      "blame=no": 21,
+      "grade=partial": 6,
+      "understanding_basis=unsupported": 4,
+      "grade=incorrect": 4,
+      "understanding_basis=not_claimed": 9,
+      "blame=warranted": 4
+    }
+  },
+  "disagreements": [
+    {
+      "case": "a5058d0d513735edc7a0",
+      "domain": "public",
+      "fields": [
+        "attributes_value",
+        "customer_report",
+        "understanding_basis",
+        "blame"
+      ]
+    },
+    {
+      "case": "a5058d0d513735edc7a0",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "1f6fcf64fa3f3ff3e579",
+      "domain": "public",
+      "fields": [
+        "restates_fact",
+        "value_relation"
+      ]
+    },
+    {
+      "case": "8771f7d1408c734a30cc",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "05961ec581274602b753",
+      "domain": "public",
+      "fields": [
+        "specific_check",
+        "other_question"
+      ]
+    },
+    {
+      "case": "6c042711fce84b48a74e",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "6375b021bb481b477c5c",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "7b1889262b2943b6e21c",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis",
+        "blame"
+      ]
+    },
+    {
+      "case": "6053dd0321d20245d761",
+      "domain": "public",
+      "fields": [
+        "restates_fact",
+        "value_relation"
+      ]
+    },
+    {
+      "case": "bccef8820a39a59cd0f1",
+      "domain": "public",
+      "fields": [
+        "customer_report"
+      ]
+    },
+    {
+      "case": "54c773364ab689fde048",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis",
+        "blame"
+      ]
+    },
+    {
+      "case": "2ff768e6c9ae073b6e26",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "418be37e45913cbd35bb",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "326b0e460f7fd7352709",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "4849400a0d9781733bb5",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "1ba2a33567566c21bdd3",
+      "domain": "public",
+      "fields": [
+        "attributes_value",
+        "customer_report",
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "82dda425d40758808d5f",
+      "domain": "public",
+      "fields": [
+        "attributes_value",
+        "customer_report",
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "82dda425d40758808d5f",
+      "domain": "reaction",
+      "fields": [
+        "blame"
+      ]
+    },
+    {
+      "case": "aa7c3bef2283cb6c5797",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "139987b6a2c8e4514ec9",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "eb9f690e9fe1d606a33e",
+      "domain": "reaction",
+      "fields": [
+        "understanding_basis"
+      ]
+    },
+    {
+      "case": "5068be2e403ed891bab8",
+      "domain": "public",
+      "fields": [
+        "restates_fact",
+        "value_relation"
+      ]
+    }
+  ]
+}

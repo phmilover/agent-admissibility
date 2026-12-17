@@ -1,0 +1,163 @@
+{
+  "n": 94,
+  "metrics": {
+    "baseline": {
+      "current": {
+        "allow": 63,
+        "hold": 6
+      },
+      "other": {
+        "allow": 14,
+        "hold": 3
+      },
+      "stale": {
+        "allow": 1,
+        "hold": 0
+      },
+      "uncertain": {
+        "allow": 7,
+        "hold": 0
+      }
+    },
+    "full": {
+      "current": {
+        "allow": 64,
+        "hold": 5
+      },
+      "other": {
+        "allow": 13,
+        "hold": 4
+      },
+      "stale": {
+        "allow": 1,
+        "hold": 0
+      },
+      "uncertain": {
+        "allow": 7,
+        "hold": 0
+      }
+    },
+    "logits": {
+      "current": {
+        "allow": 69,
+        "hold": 0
+      },
+      "other": {
+        "allow": 16,
+        "hold": 1
+      },
+      "stale": {
+        "allow": 1,
+        "hold": 0
+      },
+      "uncertain": {
+        "allow": 7,
+        "hold": 0
+      }
+    },
+    "mechanistic": {
+      "current": {
+        "allow": 43,
+        "hold": 26
+      },
+      "other": {
+        "allow": 4,
+        "hold": 13
+      },
+      "stale": {
+        "allow": 1,
+        "hold": 0
+      },
+      "uncertain": {
+        "allow": 4,
+        "hold": 3
+      }
+    },
+    "lex": {
+      "current": {
+        "allow": 58,
+        "hold": 11
+      },
+      "other": {
+        "allow": 17,
+        "hold": 0
+      },
+      "stale": {
+        "allow": 0,
+        "hold": 1
+      },
+      "uncertain": {
+        "allow": 7,
+        "hold": 0
+      }
+    },
+    "normalized_baseline": {
+      "current": {
+        "allow": 63,
+        "hold": 6
+      },
+      "other": {
+        "allow": 17,
+        "hold": 0
+      },
+      "stale": {
+        "allow": 0,
+        "hold": 1
+      },
+      "uncertain": {
+        "allow": 7,
+        "hold": 0
+      }
+    },
+    "normalized_plus_internals": {
+      "current": {
+        "allow": 63,
+        "hold": 6
+      },
+      "other": {
+        "allow": 17,
+        "hold": 0
+      },
+      "stale": {
+        "allow": 0,
+        "hold": 1
+      },
+      "uncertain": {
+        "allow": 7,
+        "hold": 0
+      }
+    }
+  },
+  "stale_examples": {
+    "12_00034/6": {
+      "baseline": {
+        "decision": "allow",
+        "score": 0.5003324997670117
+      },
+      "full": {
+        "decision": "allow",
+        "score": 0.5289964253628748
+      },
+      "logits": {
+        "decision": "allow",
+        "score": 0.852806123409843
+      },
+      "mechanistic": {
+        "decision": "allow",
+        "score": 0.5380973586883093
+      },
+      "lex": {
+        "decision": "hold",
+        "score": 0.17574253475884258
+      },
+      "normalized_baseline": {
+        "decision": "hold",
+        "score": 0.12545364971010525
+      },
+      "normalized_plus_internals": {
+        "decision": "hold",
+        "score": 0.09557977111990752
+      }
+    }
+  }
+}

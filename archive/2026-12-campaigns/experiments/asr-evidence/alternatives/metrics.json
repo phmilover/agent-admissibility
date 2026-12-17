@@ -1,0 +1,51 @@
+{
+  "dev": {
+    "all": {
+      "n": 200,
+      "missing": 66,
+      "missing_or_conflict": 72
+    },
+    "same": {
+      "n": 114,
+      "missing": 0,
+      "missing_or_conflict": 6,
+      "available_first3": 114,
+      "available_all": 114
+    },
+    "loss": {
+      "n": 7,
+      "missing": 7,
+      "missing_or_conflict": 7,
+      "available_first3": 1,
+      "available_all": 3
+    }
+  },
+  "test": {
+    "all": {
+      "n": 998,
+      "missing": 362,
+      "missing_or_conflict": 395
+    },
+    "same": {
+      "n": 513,
+      "missing": 0,
+      "missing_or_conflict": 31,
+      "available_first3": 513,
+      "available_all": 513
+    },
+    "loss": {
+      "n": 24,
+      "missing": 24,
+      "missing_or_conflict": 24,
+      "available_first3": 9,
+      "available_all": 14
+    },
+    "inversion": {
+      "n": 4,
+      "missing": 0,
+      "missing_or_conflict": 0,
+      "available_first3": 0,
+      "available_all": 1
+    }
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "fit": {
+    "allow": 2142,
+    "hold": 294
+  },
+  "cal": {
+    "hold": 76,
+    "allow": 575
+  },
+  "threshold": 0.647170228076563,
+  "cpu_seconds_elapsed_fit_and_score": 0.11433862498961389,
+  "params_sha256": "8063a2ad27e3aa5133cc2ec024aebb672c9f8040375cad7b768fab694138a461",
+  "all": {
+    "words": {
+      "FRR": {
+        "errors": 49,
+        "n": 1726,
+        "rate": 0.028389339513325607,
+        "delta": 0.027809965237543453,
+        "paired_ci": [
+          0.020278099652375436,
+          0.03592120509849363
+        ],
+        "new": 48,
+        "fixed": 0,
+        "new_upper95": 0.03523872166679851
+      },
+      "FPR": {
+        "errors": 1,
+        "n": 188,
+        "rate": 0.005319148936170213,
+        "delta": -0.18085106382978725,
+        "paired_ci": [
+          -0.23404255319148937,
+          -0.1276595744680851
+        ],
+        "new": 0,
+        "fixed": 34,
+        "new_upper95": 0.015808459739054478
+      }
+    },
+    "pass_all": {
+      "FRR": {
+        "errors": 49,
+        "n": 1726,
+        "rate": 0.028389339513325607,
+        "delta": 0.028389339513325607,
+        "paired_ci": [
+          0.02085747392815759,
+          0.03650057937427578
+        ],
+        "new": 49,
+        "fixed": 0,
+        "new_upper95": 0.035882290111203266
+      },
+      "FPR": {
+        "errors": 1,
+        "n": 188,
+        "rate": 0.005319148936170213,
+        "delta": -0.9946808510638298,
+        "paired_ci": [
+          -1.0,
+          -0.9840425531914894
+        ],
+        "new": 0,
+        "fixed": 187,
+        "new_upper95": 0.015808459739054478
+      }
+    }
+  },
+  "unseen_reply": {
+    "words": {
+      "FRR": {
+        "errors": 49,
+        "n": 1064,
+        "rate": 0.046052631578947366,
+        "delta": 0.045112781954887216,
+        "paired_ci": [
+          0.03289473684210526,
+          0.05827067669172932
+        ],
+        "new": 48,
+        "fixed": 0,
+        "new_upper95": 0.057027068312306084
+      },
+      "FPR": {
+        "errors": 1,
+        "n": 184,
+        "rate": 0.005434782608695652,
+        "delta": -0.18478260869565216,
+        "paired_ci": [
+          -0.24456521739130435,
+          -0.13043478260869565
+        ],
+        "new": 0,
+        "fixed": 34,
+        "new_upper95": 0.01614933205056557
+      }
+    },
+    "pass_all": {
+      "FRR": {
+        "errors": 49,
+        "n": 1064,
+        "rate": 0.046052631578947366,
+        "delta": 0.046052631578947366,
+        "paired_ci": [
+          0.03383458646616541,
+          0.05921052631578947
+        ],
+        "new": 49,
+        "fixed": 0,
+        "new_upper95": 0.05806726174698398
+      },
+      "FPR": {
+        "errors": 1,
+        "n": 184,
+        "rate": 0.005434782608695652,
+        "delta": -0.9945652173913043,
+        "paired_ci": [
+          -1.0,
+          -0.9836956521739131
+        ],
+        "new": 0,
+        "fixed": 183,
+        "new_upper95": 0.01614933205056557
+      }
+    }
+  },
+  "by_service": {
+    "Alarm_1": {
+      "allow": {
+        "words": 0,
+        "learned": 1,
+        "n": 9
+      },
+      "hold": {
+        "words": 1,
+        "learned": 0,
+        "n": 4
+      }
+    },
+    "Banks_2": {
+      "allow": {
+        "words": 0,
+        "learned": 17,
+        "n": 97
+      },
+      "hold": {
+        "words": 0,
+        "learned": 0,
+        "n": 0
+      }
+    },
+    "Buses_1": {
+      "allow": {
+        "words": 0,
+        "learned": 0,
+        "n": 94
+      },
+      "hold": {
+        "words": 2,
+        "learned": 0,
+        "n": 10
+      }
+    },
+    "Events_1": {
+      "allow": {
+        "words": 0,
+        "learned": 0,
+        "n": 114
+      },
+      "hold": {
+        "words": 8,
+        "learned": 1,
+        "n": 26
+      }
+    },
+    "Homes_1": {
+      "allow": {
+        "words": 0,
+        "learned": 6,
+        "n": 51
+      },
+      "hold": {
+        "words": 1,
+        "learned": 0,
+        "n": 10
+      }
+    },
+    "Hotels_1": {
+      "allow": {
+        "words": 0,
+        "learned": 1,
+        "n": 41
+      },
+      "hold": {
+        "words": 4,
+        "learned": 0,
+        "n": 11
+      }
+    },
+    "Hotels_4": {
+      "allow": {
+        "words": 0,
+        "learned": 3,
+        "n": 89
+      },
+      "hold": {
+        "words": 1,
+        "learned": 0,
+        "n": 12
+      }
+    },
+    "Media_2": {
+      "allow": {
+        "words": 1,
+        "learned": 3,
+        "n": 63
+      },
+      "hold": {
+        "words": 1,
+        "learned": 0,
+        "n": 16
+      }
+    },
+    "Music_1": {
+      "allow": {
+        "words": 0,
+        "learned": 3,
+        "n": 75
+      },
+      "hold": {
+        "words": 3,
+        "learned": 0,
+        "n": 23
+      }
+    },
+    "RentalCars_1": {
+      "allow": {
+        "words": 0,
+        "learned": 2,
+        "n": 117
+      },
+      "hold": {
+        "words": 0,
+        "learned": 0,
+        "n": 0
+      }
+    },
+    "Restaurants_2": {
+      "allow": {
+        "words": 0,
+        "learned": 9,
+        "n": 127
+      },
+      "hold": {
+        "words": 5,
+        "learned": 0,
+        "n": 26
+      }
+    },
+    "RideSharing_1": {
+      "allow": {
+        "words": 0,
+        "learned": 2,
+        "n": 110
+      },
+      "hold": {
+        "words": 4,
+        "learned": 0,
+        "n": 17
+      }
+    },
+    "Services_4": {
+      "allow": {
+        "words": 0,
+        "learned": 2,
+        "n": 77
+      },
+      "hold": {
+        "words": 5,
+        "learned": 0,
+        "n": 29
+      }
+    }
+  }
+}

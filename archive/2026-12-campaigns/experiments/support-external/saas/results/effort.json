@@ -1,0 +1,14 @@
+{
+  "A": {
+    "n": 100,
+    "seconds_p50": 1.420472895988496,
+    "seconds_p90_nearest_rank": 1.5606150419916958,
+    "completion_tokens": 4119
+  },
+  "B": {
+    "n": 100,
+    "seconds_p50": 1.9981861044943798,
+    "seconds_p90_nearest_rank": 2.0681254160008393,
+    "completion_tokens": 6817
+  }
+}

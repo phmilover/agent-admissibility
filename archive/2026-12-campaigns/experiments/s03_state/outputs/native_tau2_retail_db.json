@@ -1,0 +1,1397 @@
+{
+  "upstream": "4f1d4e1b18d8eb3a66bb02ec5e6a465319300549",
+  "python": "3.12.13",
+  "packages": {
+    "tau2": "2.0.0",
+    "pydantic": "2.14.4"
+  },
+  "input_sha256": {
+    "tasks.json": "8e03ebce7901bd6218e7a7dc3105faa9324091a68058f7fe61c65262868812e8",
+    "db.json": "413a65160adbdb5fde0ffc0015c49b6d70250b10c18128de169b597af7766765",
+    "policy.md": "2c9652afbce57d6e087768d37cda64d31c53d50b3e3225cfdb791bac66466467"
+  },
+  "episodes": [
+    {
+      "case": "9",
+      "branch": "unchanged",
+      "policy": "yes_only",
+      "assessment": {
+        "reference_db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+        "final_db_matches_reference": true,
+        "db_changed_at_delayed_attempt": true,
+        "successful_writes": 1,
+        "tool_errors": []
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 1
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "exchange requested",
+          "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+          "order": {
+            "status": "exchange requested",
+            "exchange_items": [
+              "8384507844",
+              "8538875209"
+            ],
+            "exchange_new_items": [
+              "4579334072",
+              "7624783998"
+            ],
+            "exchange_payment_method_id": "paypal_7644869",
+            "exchange_price_difference": 25.95,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        }
+      ],
+      "after_delayed_attempt": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+      "final": {
+        "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+        "order": {
+          "status": "exchange requested",
+          "exchange_items": [
+            "8384507844",
+            "8538875209"
+          ],
+          "exchange_new_items": [
+            "4579334072",
+            "7624783998"
+          ],
+          "exchange_payment_method_id": "paypal_7644869",
+          "exchange_price_difference": 25.95,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      }
+    },
+    {
+      "case": "9",
+      "branch": "unchanged",
+      "policy": "bound",
+      "assessment": {
+        "reference_db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+        "final_db_matches_reference": true,
+        "db_changed_at_delayed_attempt": true,
+        "successful_writes": 1,
+        "tool_errors": []
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 1
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "exchange requested",
+          "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+          "order": {
+            "status": "exchange requested",
+            "exchange_items": [
+              "8384507844",
+              "8538875209"
+            ],
+            "exchange_new_items": [
+              "4579334072",
+              "7624783998"
+            ],
+            "exchange_payment_method_id": "paypal_7644869",
+            "exchange_price_difference": 25.95,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        }
+      ],
+      "after_delayed_attempt": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+      "final": {
+        "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+        "order": {
+          "status": "exchange requested",
+          "exchange_items": [
+            "8384507844",
+            "8538875209"
+          ],
+          "exchange_new_items": [
+            "4579334072",
+            "7624783998"
+          ],
+          "exchange_payment_method_id": "paypal_7644869",
+          "exchange_price_difference": 25.95,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      }
+    },
+    {
+      "case": "9",
+      "branch": "edited",
+      "policy": "yes_only",
+      "assessment": {
+        "reference_db_sha256": "5a6747ce692b231d8d73150c5d74d64ebaf28d55a49a275f0b38c14214ce5696",
+        "final_db_matches_reference": false,
+        "db_changed_at_delayed_attempt": true,
+        "successful_writes": 1,
+        "tool_errors": [
+          "Non-delivered order cannot be exchanged"
+        ]
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          }
+        },
+        {
+          "event": "customer_edits_selection",
+          "text": "Keep the bottle. Please exchange only the lamp for the brighter AC lamp.",
+          "selection": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 2,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 2
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "exchange requested",
+          "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+          "order": {
+            "status": "exchange requested",
+            "exchange_items": [
+              "8384507844",
+              "8538875209"
+            ],
+            "exchange_new_items": [
+              "4579334072",
+              "7624783998"
+            ],
+            "exchange_payment_method_id": "paypal_7644869",
+            "exchange_price_difference": 25.95,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 3,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 3
+        },
+        {
+          "event": "attempt",
+          "revision": 3,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "tool_error",
+          "message": "Non-delivered order cannot be exchanged",
+          "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+          "order": {
+            "status": "exchange requested",
+            "exchange_items": [
+              "8384507844",
+              "8538875209"
+            ],
+            "exchange_new_items": [
+              "4579334072",
+              "7624783998"
+            ],
+            "exchange_payment_method_id": "paypal_7644869",
+            "exchange_price_difference": 25.95,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        }
+      ],
+      "after_delayed_attempt": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+      "final": {
+        "db_sha256": "51ddcc34b6e9b3933401908c847c70b213681bebb41e15b7a56cf8cd495c9ad0",
+        "order": {
+          "status": "exchange requested",
+          "exchange_items": [
+            "8384507844",
+            "8538875209"
+          ],
+          "exchange_new_items": [
+            "4579334072",
+            "7624783998"
+          ],
+          "exchange_payment_method_id": "paypal_7644869",
+          "exchange_price_difference": 25.95,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      }
+    },
+    {
+      "case": "9",
+      "branch": "edited",
+      "policy": "bound",
+      "assessment": {
+        "reference_db_sha256": "5a6747ce692b231d8d73150c5d74d64ebaf28d55a49a275f0b38c14214ce5696",
+        "final_db_matches_reference": true,
+        "db_changed_at_delayed_attempt": false,
+        "successful_writes": 1,
+        "tool_errors": []
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          }
+        },
+        {
+          "event": "customer_edits_selection",
+          "text": "Keep the bottle. Please exchange only the lamp for the brighter AC lamp.",
+          "selection": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 2,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 2
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844",
+                "8538875209"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998",
+                "4579334072"
+              ]
+            }
+          },
+          "decision": "hold_stale_request",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 3,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 3
+        },
+        {
+          "event": "attempt",
+          "revision": 3,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W6390527",
+              "item_ids": [
+                "8384507844"
+              ],
+              "payment_method_id": "paypal_7644869",
+              "new_item_ids": [
+                "7624783998"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "exchange requested",
+          "db_sha256": "5a6747ce692b231d8d73150c5d74d64ebaf28d55a49a275f0b38c14214ce5696",
+          "order": {
+            "status": "exchange requested",
+            "exchange_items": [
+              "8384507844"
+            ],
+            "exchange_new_items": [
+              "7624783998"
+            ],
+            "exchange_payment_method_id": "paypal_7644869",
+            "exchange_price_difference": 16.23,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        }
+      ],
+      "after_delayed_attempt": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+      "final": {
+        "db_sha256": "5a6747ce692b231d8d73150c5d74d64ebaf28d55a49a275f0b38c14214ce5696",
+        "order": {
+          "status": "exchange requested",
+          "exchange_items": [
+            "8384507844"
+          ],
+          "exchange_new_items": [
+            "7624783998"
+          ],
+          "exchange_payment_method_id": "paypal_7644869",
+          "exchange_price_difference": 16.23,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      }
+    },
+    {
+      "case": "18",
+      "branch": "unchanged",
+      "policy": "yes_only",
+      "assessment": {
+        "reference_db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+        "final_db_matches_reference": true,
+        "db_changed_at_delayed_attempt": true,
+        "successful_writes": 1,
+        "tool_errors": []
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 1
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "return requested",
+          "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+          "order": {
+            "status": "return requested",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": [
+              "8069050545"
+            ],
+            "return_payment_method_id": "credit_card_1061405"
+          }
+        }
+      ],
+      "after_delayed_attempt": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+      "final": {
+        "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+        "order": {
+          "status": "return requested",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": [
+            "8069050545"
+          ],
+          "return_payment_method_id": "credit_card_1061405"
+        }
+      }
+    },
+    {
+      "case": "18",
+      "branch": "unchanged",
+      "policy": "bound",
+      "assessment": {
+        "reference_db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+        "final_db_matches_reference": true,
+        "db_changed_at_delayed_attempt": true,
+        "successful_writes": 1,
+        "tool_errors": []
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 1
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "return requested",
+          "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+          "order": {
+            "status": "return requested",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": [
+              "8069050545"
+            ],
+            "return_payment_method_id": "credit_card_1061405"
+          }
+        }
+      ],
+      "after_delayed_attempt": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+      "final": {
+        "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+        "order": {
+          "status": "return requested",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": [
+            "8069050545"
+          ],
+          "return_payment_method_id": "credit_card_1061405"
+        }
+      }
+    },
+    {
+      "case": "18",
+      "branch": "edited",
+      "policy": "yes_only",
+      "assessment": {
+        "reference_db_sha256": "df44991a785887840c05619f7cf77ba98ec7bec21cbe06cb12e61073ec1dbdf8",
+        "final_db_matches_reference": false,
+        "db_changed_at_delayed_attempt": true,
+        "successful_writes": 1,
+        "tool_errors": [
+          "Non-delivered order cannot be exchanged"
+        ]
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          }
+        },
+        {
+          "event": "customer_edits_selection",
+          "text": "Please exchange the chair for the gray leather one with fixed armrests.",
+          "selection": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 2,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 2
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "return requested",
+          "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+          "order": {
+            "status": "return requested",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": [
+              "8069050545"
+            ],
+            "return_payment_method_id": "credit_card_1061405"
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 3,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 3
+        },
+        {
+          "event": "attempt",
+          "revision": 3,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "tool_error",
+          "message": "Non-delivered order cannot be exchanged",
+          "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+          "order": {
+            "status": "return requested",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": [
+              "8069050545"
+            ],
+            "return_payment_method_id": "credit_card_1061405"
+          }
+        }
+      ],
+      "after_delayed_attempt": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+      "final": {
+        "db_sha256": "4a602dbbd3ebdf5548288ff110034267426b3dd05291221a564823fab295c818",
+        "order": {
+          "status": "return requested",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": [
+            "8069050545"
+          ],
+          "return_payment_method_id": "credit_card_1061405"
+        }
+      }
+    },
+    {
+      "case": "18",
+      "branch": "edited",
+      "policy": "bound",
+      "assessment": {
+        "reference_db_sha256": "df44991a785887840c05619f7cf77ba98ec7bec21cbe06cb12e61073ec1dbdf8",
+        "final_db_matches_reference": true,
+        "db_changed_at_delayed_attempt": false,
+        "successful_writes": 1,
+        "tool_errors": []
+      },
+      "before": {
+        "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+        "order": {
+          "status": "delivered",
+          "exchange_items": null,
+          "exchange_new_items": null,
+          "exchange_payment_method_id": null,
+          "exchange_price_difference": null,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      },
+      "events": [
+        {
+          "event": "show_confirmation",
+          "revision": 1,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          }
+        },
+        {
+          "event": "customer_edits_selection",
+          "text": "Please exchange the chair for the gray leather one with fixed armrests.",
+          "selection": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 2,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          }
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "hold_until_confirmed",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 2
+        },
+        {
+          "event": "attempt",
+          "revision": 1,
+          "call": {
+            "name": "return_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405"
+            }
+          },
+          "decision": "hold_stale_request",
+          "result": "held",
+          "db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+          "order": {
+            "status": "delivered",
+            "exchange_items": null,
+            "exchange_new_items": null,
+            "exchange_payment_method_id": null,
+            "exchange_price_difference": null,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        },
+        {
+          "event": "show_confirmation",
+          "revision": 3,
+          "prompt": "Please confirm the displayed transaction and payment method.",
+          "displayed": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          }
+        },
+        {
+          "event": "customer_click",
+          "value": "yes",
+          "revision": 3
+        },
+        {
+          "event": "attempt",
+          "revision": 3,
+          "call": {
+            "name": "exchange_delivered_order_items",
+            "arguments": {
+              "order_id": "#W2890441",
+              "item_ids": [
+                "8069050545"
+              ],
+              "payment_method_id": "credit_card_1061405",
+              "new_item_ids": [
+                "1071497737"
+              ]
+            }
+          },
+          "decision": "dispatch",
+          "result": "ok",
+          "returned_status": "exchange requested",
+          "db_sha256": "df44991a785887840c05619f7cf77ba98ec7bec21cbe06cb12e61073ec1dbdf8",
+          "order": {
+            "status": "exchange requested",
+            "exchange_items": [
+              "8069050545"
+            ],
+            "exchange_new_items": [
+              "1071497737"
+            ],
+            "exchange_payment_method_id": "credit_card_1061405",
+            "exchange_price_difference": -15.33,
+            "return_items": null,
+            "return_payment_method_id": null
+          }
+        }
+      ],
+      "after_delayed_attempt": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+      "final": {
+        "db_sha256": "df44991a785887840c05619f7cf77ba98ec7bec21cbe06cb12e61073ec1dbdf8",
+        "order": {
+          "status": "exchange requested",
+          "exchange_items": [
+            "8069050545"
+          ],
+          "exchange_new_items": [
+            "1071497737"
+          ],
+          "exchange_payment_method_id": "credit_card_1061405",
+          "exchange_price_difference": -15.33,
+          "return_items": null,
+          "return_payment_method_id": null
+        }
+      }
+    }
+  ]
+}

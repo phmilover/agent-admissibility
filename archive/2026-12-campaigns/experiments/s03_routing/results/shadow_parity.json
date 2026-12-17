@@ -1,0 +1,57 @@
+{
+  "suites": {
+    "taskmaster3_audited": {
+      "n": 384,
+      "decision_mismatches": 0,
+      "max_abs_rounded_score_diff": 0.0,
+      "standalone_ms_per_turn": 0.146
+    },
+    "mixture_control_v1": {
+      "n": 120,
+      "decision_mismatches": 0,
+      "max_abs_rounded_score_diff": 0.0,
+      "standalone_ms_per_turn": 0.1134
+    },
+    "sgd_test_e03b": {
+      "n": 1565,
+      "decision_mismatches": 0,
+      "max_abs_rounded_score_diff": 0.0,
+      "standalone_ms_per_turn": 0.1562
+    },
+    "s03_replica_blind": {
+      "n": 258,
+      "decision_mismatches": 0,
+      "max_abs_rounded_score_diff": 0.0,
+      "standalone_ms_per_turn": 0.1707,
+      "standalone_sha256": "1cd110855669139164b2630784e383fa048f81b33566e6d9e857fdc947b36736",
+      "reference_sha256": "1cd110855669139164b2630784e383fa048f81b33566e6d9e857fdc947b36736",
+      "exact_sha256_match": true
+    }
+  },
+  "loaded_non_stdlib_top_modules": [],
+  "forbidden_key_invariance": {
+    "n_tested": 50,
+    "max_abs_diff": 0.0,
+    "passed": true
+  },
+  "artifact_path": "experiments/s03_routing/results/frozen_b4_shadow.json.gz",
+  "artifact_sha256": "7dd88ce4a81fa981f674dbdce5725711bf2ca030ccbbd75dee32fad2c37720b4",
+  "artifact_bytes": 156062,
+  "blocked_modules_verified": [
+    "numpy",
+    "sklearn",
+    "scipy",
+    "torch",
+    "transformers",
+    "joblib",
+    "pickle",
+    "pandas",
+    "experiments"
+  ],
+  "overall": {
+    "total_rows_verified": 2327,
+    "total_decision_mismatches": 0,
+    "max_abs_rounded_score_diff": 0.0,
+    "parity_passed": true
+  }
+}

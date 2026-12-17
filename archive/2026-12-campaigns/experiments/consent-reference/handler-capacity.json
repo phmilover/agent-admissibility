@@ -1,0 +1,30 @@
+{
+  "source_sha256": "629a159e84eee070c55fe200076b5ece8cd14e23a93aaf706cabb8523ff6ba9d",
+  "factorial_calls": 320,
+  "additional_suppression_control": 1,
+  "counts": {
+    "accepted": {
+      "False/declined": 16,
+      "True/accepted": 16,
+      "None/validation_error": 16,
+      "omit/validation_error": 16
+    },
+    "undecided": {
+      "False/declined": 48,
+      "True/accepted": 48,
+      "None/validation_error": 48,
+      "omit/validation_error": 48
+    },
+    "declined": {
+      "False/declined": 16,
+      "True/accepted": 16,
+      "None/validation_error": 16,
+      "omit/validation_error": 16
+    }
+  },
+  "sample_notes": {
+    "False": "перевыпуск подтверждён; адрес: ПВ-310; апсейл Комфорт: отклонён",
+    "True": "перевыпуск подтверждён; адрес: ПВ-310; апсейл Комфорт: принят",
+    "suppress_true_offered_product": "перевыпуск подтверждён; адрес: ПВ-310"
+  }
+}

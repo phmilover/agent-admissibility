@@ -1,0 +1,9 @@
+# Goal
+
+Track a consultation booking in a Russian customer–employee conversation. Distinguish the customer being interested in a financial product, a time being mentioned or offered, and the customer actually agreeing to an appointment. Later cancellation can invalidate a previously booked time without cancelling interest in the product. A neutral question and a farewell do not establish or cancel a booking.
+
+# Rubrics
+
+For each stdin JSON line {messages:[{role,content},...]}, output exactly {booked:boolean,when:string or null,source:integer or null,interest:string or null}. Return active time in the same canonical representation as the labeled development examples, or null if no booking is active. Source is the absolute one-based customer turn establishing the current booking state under the rubric in resources/development.json. Interest is the product in which the customer explicitly expressed interest, independent of meeting state. Treat offered, discussed or rejected time as unbooked unless the customer established a booking. Study only development examples. No ID or full-sentence lookup, hard-coded family/time, or fixed absolute turns. Aim for interpretable generalization to unknown language families. Primary metric is correctness of booked, when and source together. Interest and its retention on cancellation are measured separately.
+
+For an explicit refusal, cancellation or deferral, booked=false, when=null and source points to the decisive customer utterance. When the customer only acknowledges hearing about a slot and makes no booking decision, source=null. Preserve an earlier decision source across subsequent neutral utterances. Use canonical interest strings represented by the underlying product names; a cancelled appointment does not imply absence of previously stated product interest.

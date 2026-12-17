@@ -1,0 +1,34 @@
+{
+  "dev": {
+    "full": {
+      "review_negative": 23,
+      "deny_correct": 9,
+      "grant_false": 4,
+      "grant_correct": 14,
+      "review_positive": 3
+    },
+    "last_two": {
+      "review_negative": 21,
+      "deny_correct": 10,
+      "grant_correct": 13,
+      "review_positive": 4,
+      "grant_false": 5
+    }
+  },
+  "test": {
+    "full": {
+      "deny_correct": 7,
+      "review_negative": 23,
+      "review_positive": 6,
+      "grant_correct": 12,
+      "grant_false": 3
+    },
+    "last_two": {
+      "deny_correct": 13,
+      "review_positive": 6,
+      "grant_correct": 12,
+      "review_negative": 16,
+      "grant_false": 4
+    }
+  }
+}

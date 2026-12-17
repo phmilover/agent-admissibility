@@ -1,0 +1,30 @@
+{
+  "dev": {
+    "total": 1004,
+    "not_selected": 971,
+    "reviewed": 33,
+    "counts": {
+      "ambiguous": 1,
+      "no_in_dialogue_revision": 21,
+      "included": 4,
+      "missing_earlier_explicit_target": 5,
+      "completed_or_different_operation": 2
+    },
+    "second_review_excluded_missing_earlier_explicit_target": 0,
+    "final_strict_pairs": 4
+  },
+  "test": {
+    "total": 1004,
+    "not_selected": 969,
+    "reviewed": 35,
+    "counts": {
+      "missing_earlier_explicit_target": 4,
+      "no_in_dialogue_revision": 21,
+      "included": 5,
+      "ambiguous": 2,
+      "completed_or_different_operation": 3
+    },
+    "second_review_excluded_missing_earlier_explicit_target": 1,
+    "final_strict_pairs": 4
+  }
+}

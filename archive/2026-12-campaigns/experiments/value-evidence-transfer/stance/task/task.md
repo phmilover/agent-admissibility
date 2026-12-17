@@ -1,0 +1,7 @@
+# Goal
+
+Write a robust readable offline Python classifier for speaker commitment to a specific value in a Russian dialogue. A customer and an employee may repeat dates or times. Being mentioned, quoted, questioned or rejected does not by itself establish the value as fact. Judge only the final employee reply's stance toward the requested value, using the local context to resolve ellipsis.
+
+# Rubrics
+
+For each stdin JSON line {context:[{role,content},...],reply:string,value:string,surface:string}, return exactly {stance:"endorse"|"correct"|"clarify"|"report"|"other"}. value is HH:MM or mon/tue/wed/thu/fri/sat/sun; surface is the first actual matching substring in reply. Classify the particular value, not the general purpose of the whole reply. Correct means the employee disavows this value in a correction, not that they assert the correct competing value. Endorse means they assert the requested value as the current fact. Clarify asks whether the value is correct or whether that is what was said, with no independent assertion. Report attributes the value to the customer without endorsement/denial. Distinguish a firm stated schedule followed by a logistics question from an inquiry into whether the value itself is true. Other applies to unresolved cases. If successive clauses differ, prefer the final independent stance to that value. Generalize across inflection and punctuation. This is free-standing pure standard-library Python, no network/resources or lookup of dialogue IDs. The evaluator is only an interface check; no target data or gold are supplied.

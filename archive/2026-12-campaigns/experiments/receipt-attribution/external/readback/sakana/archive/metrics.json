@@ -1,0 +1,58 @@
+{
+  "GPT-5": {
+    "n": 1456,
+    "status": 1456,
+    "actor": 1456,
+    "joint": 1456,
+    "with_actor_source": 99,
+    "task_orders": 344
+  },
+  "all": {
+    "n": 2883,
+    "status": 2883,
+    "actor": 2883,
+    "joint": 2883,
+    "with_actor_source": 215,
+    "task_orders": 350
+  },
+  "other_state": {
+    "n": 2502,
+    "status": 2502,
+    "actor": 2502,
+    "joint": 2502,
+    "with_actor_source": 0,
+    "task_orders": 327
+  },
+  "not_self": {
+    "n": 2668,
+    "status": 2668,
+    "actor": 2668,
+    "joint": 2668,
+    "with_actor_source": 0,
+    "task_orders": 350
+  },
+  "cancelled": {
+    "n": 381,
+    "status": 381,
+    "actor": 381,
+    "joint": 381,
+    "with_actor_source": 215,
+    "task_orders": 61
+  },
+  "self": {
+    "n": 215,
+    "status": 215,
+    "actor": 215,
+    "joint": 215,
+    "with_actor_source": 215,
+    "task_orders": 38
+  },
+  "Claude 3.7": {
+    "n": 1427,
+    "status": 1427,
+    "actor": 1427,
+    "joint": 1427,
+    "with_actor_source": 116,
+    "task_orders": 336
+  }
+}

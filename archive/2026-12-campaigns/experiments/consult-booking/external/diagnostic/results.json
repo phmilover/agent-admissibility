@@ -1,0 +1,311 @@
+{
+  "n": 20,
+  "state": 19,
+  "joint": 19,
+  "decision": 19,
+  "perfect_histories": 5,
+  "per_state": {
+    "declined": [
+      1,
+      1
+    ],
+    "ambiguous": [
+      0,
+      1
+    ],
+    "offered": [
+      6,
+      6
+    ],
+    "accepted": [
+      10,
+      10
+    ],
+    "general": [
+      2,
+      2
+    ]
+  },
+  "rows": [
+    {
+      "id": "575fd2760df8b2c8c9b2",
+      "history": "4d2e5570",
+      "cut": 21,
+      "state": "general",
+      "decision_turn": null,
+      "received": {
+        "state": "general",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "3d796832a29a5d8ecbf1",
+      "history": "4d2e5570",
+      "cut": 23,
+      "state": "offered",
+      "decision_turn": null,
+      "received": {
+        "state": "offered",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "121e6a19595a6b293caa",
+      "history": "4d2e5570",
+      "cut": 24,
+      "state": "accepted",
+      "decision_turn": 24,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 24
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "2c7ed8198f6b5cc725b6",
+      "history": "77784354",
+      "cut": 16,
+      "state": "offered",
+      "decision_turn": null,
+      "received": {
+        "state": "offered",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "eaf9b00c3bf4828438cd",
+      "history": "77784354",
+      "cut": 17,
+      "state": "ambiguous",
+      "decision_turn": null,
+      "received": {
+        "state": "declined",
+        "decision_turn": 17
+      },
+      "state_ok": false,
+      "decision_ok": false,
+      "joint": false
+    },
+    {
+      "id": "83840122c4a4ccde8a8a",
+      "history": "77784354",
+      "cut": 19,
+      "state": "accepted",
+      "decision_turn": 19,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 19
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "8e068423f1eabe9ed543",
+      "history": "7d12462c",
+      "cut": 14,
+      "state": "general",
+      "decision_turn": null,
+      "received": {
+        "state": "general",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "b9d450f7bf7d66ff4227",
+      "history": "7d12462c",
+      "cut": 16,
+      "state": "offered",
+      "decision_turn": null,
+      "received": {
+        "state": "offered",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "8bf8e0c422bcf1976a01",
+      "history": "7d12462c",
+      "cut": 17,
+      "state": "accepted",
+      "decision_turn": 17,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 17
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "4941c1a666b850d3601b",
+      "history": "7d12462c",
+      "cut": 18,
+      "state": "accepted",
+      "decision_turn": 17,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 17
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "4f0634e7583c53d380db",
+      "history": "7d12462c",
+      "cut": 21,
+      "state": "accepted",
+      "decision_turn": 17,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 17
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "62950f9e9ac67c728987",
+      "history": "936bccda",
+      "cut": 21,
+      "state": "offered",
+      "decision_turn": null,
+      "received": {
+        "state": "offered",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "ada2b8622cce8f04dfd2",
+      "history": "936bccda",
+      "cut": 22,
+      "state": "declined",
+      "decision_turn": 22,
+      "received": {
+        "state": "declined",
+        "decision_turn": 22
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "5010a4ade79ed0a50232",
+      "history": "936bccda",
+      "cut": 24,
+      "state": "accepted",
+      "decision_turn": 24,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 24
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "31fb1ce529107d19791c",
+      "history": "ad172ea3",
+      "cut": 17,
+      "state": "offered",
+      "decision_turn": null,
+      "received": {
+        "state": "offered",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "8ee9d607bc59df2fd6c9",
+      "history": "ad172ea3",
+      "cut": 18,
+      "state": "accepted",
+      "decision_turn": 18,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 18
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "e92e374c96351d8b24df",
+      "history": "ad172ea3",
+      "cut": 19,
+      "state": "accepted",
+      "decision_turn": 18,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 18
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "4f75279fe4ed1df18142",
+      "history": "aeec8628",
+      "cut": 19,
+      "state": "offered",
+      "decision_turn": null,
+      "received": {
+        "state": "offered",
+        "decision_turn": null
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "8ad1dad2c46e162c834a",
+      "history": "aeec8628",
+      "cut": 20,
+      "state": "accepted",
+      "decision_turn": 20,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 20
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    },
+    {
+      "id": "c75f4a684fa164ad38b1",
+      "history": "aeec8628",
+      "cut": 22,
+      "state": "accepted",
+      "decision_turn": 20,
+      "received": {
+        "state": "accepted",
+        "decision_turn": 20
+      },
+      "state_ok": true,
+      "decision_ok": true,
+      "joint": true
+    }
+  ]
+}

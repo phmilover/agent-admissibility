@@ -1,0 +1,490 @@
+{
+  "product_assignment": {
+    "Бонус": "dev",
+    "Путешествие": "dev",
+    "Комфорт": "test",
+    "Резерв": "test"
+  },
+  "assignment": [
+    {
+      "id": "022b240bff6e0d1c",
+      "family": "reference-16",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "086f705010dbcf6f",
+      "family": "reference-08",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "0a53360feecef989",
+      "family": "reference-10",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "0c4278dd13cb74e6",
+      "family": "reference-05",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "10124b161d245b53",
+      "family": "reference-07",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "138eb176a729ee35",
+      "family": "reference-01",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "14710333be95e262",
+      "family": "reference-13",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "14a94306cdb6c46d",
+      "family": "reference-02",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "15355061dad864bd",
+      "family": "reference-06",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "17960c3f0a5bc813",
+      "family": "reference-14",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "1a05b0df53f9f169",
+      "family": "reference-01",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "1a9c951f3c675792",
+      "family": "reference-15",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "1ca0662b837f9837",
+      "family": "reference-16",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "1d20760c760fc9f2",
+      "family": "reference-13",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "1fd0f7f15c360e6a",
+      "family": "reference-05",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "2294596c6c79c95f",
+      "family": "reference-08",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "2393493b9379ee94",
+      "family": "reference-09",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "26846ece6127f74e",
+      "family": "reference-09",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "26d89ea586b4e77f",
+      "family": "reference-02",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "2c9fc84d27a23e06",
+      "family": "reference-07",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "31c583e8d3de7567",
+      "family": "reference-12",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "31eb4de4ba3f87d2",
+      "family": "reference-13",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "34b73ef887c535a9",
+      "family": "reference-09",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "371ac18a30e7729f",
+      "family": "reference-08",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "395c4d8691f7e2f5",
+      "family": "reference-05",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "3c56b6bcf12c9c8d",
+      "family": "reference-06",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "4acd43ae6950ae8f",
+      "family": "reference-04",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "4e9c650787f50143",
+      "family": "reference-05",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "501d2cac8d570b17",
+      "family": "reference-02",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "51c51e6ba07f6557",
+      "family": "reference-15",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "56017a215de46482",
+      "family": "reference-11",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "58756337b8f8abde",
+      "family": "reference-11",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "5b1fb12f185a73f0",
+      "family": "reference-02",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "5da1215e50aa9cf0",
+      "family": "reference-08",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "6068246143cd208f",
+      "family": "reference-14",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "63bc4c63aa5ba8d5",
+      "family": "reference-01",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "6bcff4524f9b697e",
+      "family": "reference-04",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "70b079eed2357cad",
+      "family": "reference-14",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "776e2fdc36828d6f",
+      "family": "reference-10",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "797aa4bb8bc1e8ef",
+      "family": "reference-01",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "7b8e3a49a58e57ce",
+      "family": "reference-15",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "8266d99466d6bcb6",
+      "family": "reference-12",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "86da0d0dacfaeb5b",
+      "family": "reference-11",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "8836c7652bb90e8c",
+      "family": "reference-01",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "888ea6f621a07dba",
+      "family": "reference-03",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "8b0ad4baed04a03f",
+      "family": "reference-10",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "8e361bc1cd4b3697",
+      "family": "reference-12",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "927ced7b91cc6b75",
+      "family": "reference-06",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "95c60dc17cbd56e1",
+      "family": "reference-03",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "95cb7974b3d33eaa",
+      "family": "reference-11",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "991330fc354614ea",
+      "family": "reference-11",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "99cb43b645b9fd6d",
+      "family": "reference-04",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "9b64ecd68603a05d",
+      "family": "reference-03",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "9d1f0242652fadaa",
+      "family": "reference-16",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "9f8c9cdfce25ea45",
+      "family": "reference-14",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "a6c8f951dbbccac3",
+      "family": "reference-07",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "a94331fd0e43fb13",
+      "family": "reference-08",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "b227c4d350413fb8",
+      "family": "reference-07",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "b2cd034afcd5e831",
+      "family": "reference-13",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "b53a311f3935c010",
+      "family": "reference-16",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "b6e8692ee9942a73",
+      "family": "reference-03",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "b8a2d82a649ac567",
+      "family": "reference-15",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "b8e8cde3729f01d2",
+      "family": "reference-07",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "b912585280476cab",
+      "family": "reference-10",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "bc1ead0c69dc16ab",
+      "family": "reference-16",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "bd98f86d3202fba8",
+      "family": "reference-02",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "bef157b35beb8501",
+      "family": "reference-06",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "c196713300422019",
+      "family": "reference-12",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "c69ae13146a300cb",
+      "family": "reference-15",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "c949fab9a216b261",
+      "family": "reference-13",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "ca02b96e2d93724a",
+      "family": "reference-03",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "cb9f6fb01a02855a",
+      "family": "reference-04",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "cffa58cbf35eaeaf",
+      "family": "reference-09",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "dbe5d28de2ce5dc9",
+      "family": "reference-12",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "e0fb00fbfeae9be0",
+      "family": "reference-10",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "e450e1db2b474865",
+      "family": "reference-14",
+      "product": "Комфорт",
+      "split": "test"
+    },
+    {
+      "id": "e81891597fb42ce5",
+      "family": "reference-05",
+      "product": "Резерв",
+      "split": "test"
+    },
+    {
+      "id": "ead6cca17c034459",
+      "family": "reference-06",
+      "product": "Бонус",
+      "split": "dev"
+    },
+    {
+      "id": "f7204130a596ce4f",
+      "family": "reference-04",
+      "product": "Путешествие",
+      "split": "dev"
+    },
+    {
+      "id": "fb9e85e601badd3c",
+      "family": "reference-09",
+      "product": "Бонус",
+      "split": "dev"
+    }
+  ]
+}

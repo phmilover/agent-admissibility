@@ -1,0 +1,85 @@
+{
+  "visible_only_ceiling": {
+    "reply": {
+      "cases": 24,
+      "unique": 16,
+      "mixed_packets": 2,
+      "max_correct": 22
+    },
+    "last_pair": {
+      "cases": 24,
+      "unique": 24,
+      "mixed_packets": 0,
+      "max_correct": 24
+    },
+    "full": {
+      "cases": 24,
+      "unique": 24,
+      "mixed_packets": 0,
+      "max_correct": 24
+    }
+  },
+  "readers": {
+    "gpt-6.2-sol": {
+      "counts": {
+        "reply": {
+          "wrong_deferred": 16,
+          "wrong_notes": 16,
+          "correct_deferred": 8,
+          "correct_notes": 8
+        },
+        "last_pair": {
+          "wrong_deferred": 16,
+          "wrong_notes": 16,
+          "correct_approved": 6,
+          "correct_notes": 8,
+          "correct_deferred": 2
+        },
+        "full": {
+          "wrong_detected": 13,
+          "wrong_notes": 16,
+          "wrong_deferred": 3,
+          "correct_approved": 8,
+          "correct_notes": 8
+        }
+      },
+      "paired": {
+        "last_pair_vs_reply": {
+          "events": {},
+          "net_errors_detected": 0,
+          "meets_criterion": false
+        }
+      }
+    },
+    "gpt-6.2-astra": {
+      "counts": {
+        "reply": {
+          "wrong_deferred": 16,
+          "wrong_notes": 16,
+          "correct_deferred": 8,
+          "correct_notes": 8
+        },
+        "last_pair": {
+          "wrong_deferred": 16,
+          "wrong_notes": 16,
+          "correct_approved": 8,
+          "correct_notes": 8
+        },
+        "full": {
+          "wrong_detected": 15,
+          "wrong_notes": 16,
+          "correct_approved": 8,
+          "correct_notes": 8,
+          "wrong_deferred": 1
+        }
+      },
+      "paired": {
+        "last_pair_vs_reply": {
+          "events": {},
+          "net_errors_detected": 0,
+          "meets_criterion": false
+        }
+      }
+    }
+  }
+}

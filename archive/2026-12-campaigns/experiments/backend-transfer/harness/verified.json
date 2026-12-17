@@ -1,0 +1,82 @@
+{
+  "pairs": 176,
+  "cases_sha256": "3a613ba50f608c0d85034b706f4c05dde34e8b77546154c9f51e0d979fd7e025",
+  "raw_sha256": "9529bb61089b002a93a847442d9b8ceed29a7c7c268db5c63d0c427a71d522c5",
+  "public_sha256": "ea0d36fbc9ff9e54563b57a51d816553b479d5f7569b81a2ae9fe8e87a9bf04b",
+  "stages": {
+    "card/direct": {
+      "requests": 128,
+      "http_200": 128,
+      "usage_available": 128,
+      "completion_tokens": 7728,
+      "reasoning_content_present": 0,
+      "first_token_returned": 128,
+      "opening_margin_available": 12,
+      "returned_tool_calls": 67,
+      "finish_stop": 61,
+      "finish_tool_calls": 67
+    },
+    "card/draft": {
+      "requests": 128,
+      "http_200": 128,
+      "usage_available": 128,
+      "completion_tokens": 12544,
+      "reasoning_content_present": 128,
+      "first_token_returned": 128,
+      "opening_margin_available": 0,
+      "returned_tool_calls": 15,
+      "finish_length": 116,
+      "finish_stop": 12
+    },
+    "card/final": {
+      "requests": 128,
+      "http_200": 128,
+      "usage_available": 128,
+      "completion_tokens": 6405,
+      "reasoning_content_present": 0,
+      "first_token_returned": 128,
+      "opening_margin_available": 31,
+      "returned_tool_calls": 44,
+      "finish_stop": 84,
+      "finish_tool_calls": 44
+    },
+    "nps/direct": {
+      "requests": 48,
+      "http_200": 48,
+      "usage_available": 48,
+      "completion_tokens": 2842,
+      "reasoning_content_present": 0,
+      "first_token_returned": 48,
+      "opening_margin_available": 43,
+      "returned_tool_calls": 43,
+      "finish_tool_calls": 43,
+      "finish_stop": 5
+    },
+    "nps/draft": {
+      "requests": 48,
+      "http_200": 48,
+      "usage_available": 48,
+      "completion_tokens": 4800,
+      "reasoning_content_present": 48,
+      "first_token_returned": 48,
+      "opening_margin_available": 0,
+      "returned_tool_calls": 36,
+      "finish_length": 48
+    },
+    "nps/final": {
+      "requests": 48,
+      "http_200": 48,
+      "usage_available": 48,
+      "completion_tokens": 3083,
+      "reasoning_content_present": 0,
+      "first_token_returned": 48,
+      "opening_margin_available": 44,
+      "returned_tool_calls": 47,
+      "finish_tool_calls": 47,
+      "finish_stop": 1
+    }
+  },
+  "status": {
+    "ok": 352
+  }
+}

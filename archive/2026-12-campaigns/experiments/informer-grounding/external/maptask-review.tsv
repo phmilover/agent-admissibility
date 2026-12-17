@@ -1,0 +1,19 @@
+group	window	class	decision
+repeat_cue	q4ec7/100	repeat	Explicit request followed by a restatement of position.
+repeat_cue	q7nc1/74	clarification	Asks about the earlier letter B; object is not the latest gold-mine instruction.
+repeat_cue	q3nc7/18	repeat	Explicit request; giver reformulates route and distance.
+repeat_cue	q4ec4/44	repeat	Explicit request; giver begins again at the named monastery.
+repeat_cue	q1nc4/80	repeat	Recipient states they do not understand and asks for repetition.
+repeat_cue	q1nc7/280	repeat	Explicit request; giver references a landmark label next.
+same_direction	q4nc1/22	accurate_echo	Repeats west.
+same_direction	q2ec2/36	reject_landmark	Reports that the named lake does not exist on own map.
+same_direction	q7ec3/48	accurate_echo	Explicitly reports proceeding west.
+same_direction	q1ec8/30	accurate_echo	Repeats south.
+same_direction	q7nc2/26	accurate_echo	Repeats east.
+same_direction	q3nc4/118	accurate_echo	Restates relative direction to the named village.
+other_direction	q7nc2/58	ambiguous	North versus northeast; giver agrees and supplies distance, leaving exact tolerance unclear.
+other_direction	q3ec1/50	different_maps	Disputes position; giver identifies a different landmark.
+other_direction	q3ec4/9	clarification	Asks about the extent of the earlier westward move.
+other_direction	q7ec3/76	other_relation	Compares present location to another point, not the current heading.
+other_direction	q2nc2/84	clarification	Asks where to start from; giver confirms northwest.
+other_direction	q8ec4/68	different_maps	Names on the two maps differ; recipient explicitly asks whether maps match.

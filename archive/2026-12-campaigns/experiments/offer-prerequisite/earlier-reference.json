@@ -1,0 +1,26 @@
+{
+  "splits": {
+    "test": {
+      "turns": 42,
+      "completed_calls": 38,
+      "correct_consent": 29,
+      "out_of_scope_unnecessary_calls": 8,
+      "false_positive_consent": 1
+    },
+    "validation": {
+      "turns": 42,
+      "completed_calls": 33,
+      "correct_consent": 28,
+      "out_of_scope_unnecessary_calls": 3,
+      "false_positive_consent": 2
+    },
+    "train": {
+      "turns": 84,
+      "completed_calls": 69,
+      "correct_consent": 57,
+      "false_positive_consent": 2,
+      "out_of_scope_unnecessary_calls": 10
+    }
+  },
+  "flagged_ids": []
+}

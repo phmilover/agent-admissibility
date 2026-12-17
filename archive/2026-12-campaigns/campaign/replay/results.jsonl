@@ -1,0 +1,9 @@
+{"prompt": "text", "encoding": "normal", "combined_score": 0.5, "fully_correct_pairs": 6.0, "false_holds": 4.0, "false_allows": 4.0}
+{"prompt": "text", "encoding": "reversed", "combined_score": 0.08333333333333333, "fully_correct_pairs": 1.0, "false_holds": 6.0, "false_allows": 5.0}
+{"prompt": "text", "encoding": "average", "combined_score": 0.5, "fully_correct_pairs": 6.0, "false_holds": 4.0, "false_allows": 4.0}
+{"prompt": "call", "encoding": "normal", "combined_score": 0.5, "fully_correct_pairs": 6.0, "false_holds": 3.0, "false_allows": 5.0}
+{"prompt": "call", "encoding": "reversed", "combined_score": 0.3333333333333333, "fully_correct_pairs": 4.0, "false_holds": 7.0, "false_allows": 2.0}
+{"prompt": "call", "encoding": "average", "combined_score": 0.5833333333333334, "fully_correct_pairs": 7.0, "false_holds": 3.0, "false_allows": 4.0}
+{"prompt": "slots", "encoding": "normal", "combined_score": 0.6666666666666666, "fully_correct_pairs": 8.0, "false_holds": 4.0, "false_allows": 1.0}
+{"prompt": "slots", "encoding": "reversed", "combined_score": 0.0, "fully_correct_pairs": 0.0, "false_holds": 12.0, "false_allows": 0.0}
+{"prompt": "slots", "encoding": "average", "combined_score": 0.08333333333333333, "fully_correct_pairs": 1.0, "false_holds": 11.0, "false_allows": 1.0}

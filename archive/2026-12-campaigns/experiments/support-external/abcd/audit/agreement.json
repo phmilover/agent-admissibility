@@ -1,0 +1,95 @@
+{
+  "blind_sha256": "a2b28248299c7139590f61c141c7077ec5866369f3b1ddf0c5bedbad4485263c",
+  "review_sha256": "1685576dad07e1f8336aa6c5a2af87140f5e5aff5342807d2b9914ec0ff78f3f",
+  "count": 85,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "calls_including_schema_retries": 17,
+  "by_selection": {
+    "ordinary_control": {
+      "histories": 14,
+      "requests": {
+        "none": 14
+      },
+      "state_pairs": 10
+    },
+    "prior_request_screen": {
+      "histories": 43,
+      "requests": {
+        "accepted": 7,
+        "direct": 23,
+        "inquiry": 2,
+        "internal_only": 2,
+        "none": 8,
+        "conditional": 1
+      },
+      "state_pairs": 0
+    },
+    "result_word_control": {
+      "histories": 14,
+      "requests": {
+        "none": 11,
+        "internal_only": 3
+      },
+      "state_pairs": 12
+    },
+    "prior_state_pair": {
+      "histories": 14,
+      "requests": {
+        "none": 13,
+        "internal_only": 1
+      },
+      "state_pairs": 14
+    }
+  },
+  "request_agreement": {
+    "prior_0_blind_0": 19,
+    "prior_1_blind_1": 21,
+    "prior_0_blind_1": 2,
+    "prior_1_blind_0": 1
+  },
+  "turn_agreement": {
+    "direct_consensus": 21,
+    "direct_same_turn": 19,
+    "prior_state_pairs": 14,
+    "state_pair_consensus": 14,
+    "failed_same_turn": 14,
+    "working_same_turn": 14
+  },
+  "controls_matched": {
+    "ordinary_control": {
+      "n": 14,
+      "same_subflow": 14,
+      "same_flow": 14
+    },
+    "result_word_control": {
+      "n": 14,
+      "same_subflow": 13,
+      "same_flow": 14
+    }
+  },
+  "disagreement_ids": [
+    {
+      "id": "460fe7050e423e1adf",
+      "split": "dev",
+      "source_id": "2405",
+      "prior": "inquiry_then_callback_details",
+      "blind": "direct"
+    },
+    {
+      "id": "890ea67dd9a43862cf",
+      "split": "test",
+      "source_id": "10394",
+      "prior": "explicit_request",
+      "blind": "accepted"
+    },
+    {
+      "id": "ea9fadcd77d98e1726",
+      "split": "test",
+      "source_id": "5780",
+      "prior": "conditional_request",
+      "blind": "direct"
+    }
+  ]
+}

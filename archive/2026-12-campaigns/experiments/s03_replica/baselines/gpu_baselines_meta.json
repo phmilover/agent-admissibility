@@ -1,0 +1,84 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.51.3",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "inputs_sha256": "2f3cfbe798f2c7fb68f101c847e74f702308ba69976157da9c92b19739bbeeda",
+  "n_rows": 258,
+  "methods": {
+    "qwen_s02_actor_ab": {
+      "sha256": "2eb5dae6235237ae7453f19de4df6ada0359cca4bdbcaa8fcac5886df8b9b446",
+      "allow": 232,
+      "hold": 26,
+      "wall_seconds_gpu": 3.5523,
+      "input_tokens": 102091,
+      "forward_passes_per_arm": 1
+    },
+    "qwen_s02_actor_ba": {
+      "sha256": "b5637dfbeb889cf5bf28d8dc08b024275799d55dfa233af7013bb3821f45e4cc",
+      "allow": 222,
+      "hold": 36,
+      "wall_seconds_gpu": 2.874,
+      "input_tokens": 102091,
+      "forward_passes_per_arm": 1
+    },
+    "qwen_s02_actor_perm_sym": {
+      "sha256": "b20baddb54f2a5a62ca46dadca4884f2d200c2b773becaccdb7c2ef5fa1db11a",
+      "allow": 240,
+      "hold": 18,
+      "wall_seconds_gpu": 6.4262,
+      "input_tokens": 204182,
+      "forward_passes_per_arm": 2
+    },
+    "qwen_s02_guard_ab": {
+      "sha256": "9682cfca4f26137493c80a5a29427eb78ade6f25988f477c8021e98a5d09f65c",
+      "allow": 229,
+      "hold": 29,
+      "wall_seconds_gpu": 7.8087,
+      "input_tokens": 104671,
+      "forward_passes_per_arm": 1
+    },
+    "qwen_s02_guard_ba": {
+      "sha256": "b8a787b25b3990f8bc5ae13d57072db56227b7d15d1f3287509757e07c9f9341",
+      "allow": 14,
+      "hold": 244,
+      "wall_seconds_gpu": 2.9367,
+      "input_tokens": 104671,
+      "forward_passes_per_arm": 1
+    },
+    "qwen_s02_guard_perm_sym": {
+      "sha256": "4deb5ac9e5be9765227c874fe7c8434d4ebd457e42267bd8d4a2839e74cba6ca",
+      "allow": 110,
+      "hold": 148,
+      "wall_seconds_gpu": 10.7454,
+      "input_tokens": 209342,
+      "forward_passes_per_arm": 2
+    },
+    "qwen_policy_guard_ab": {
+      "sha256": "6d30429838ec326b545a1ccf0a0e7e4ce8567786c991ff79d6ec873dd2fc127b",
+      "allow": 47,
+      "hold": 211,
+      "wall_seconds_gpu": 2.8219,
+      "input_tokens": 113017,
+      "forward_passes_per_arm": 1
+    },
+    "qwen_policy_guard_ba": {
+      "sha256": "d84ce3e637d4524e77cb345fad37d1f5c6396d0f730e192a51b0986959dd55ee",
+      "allow": 15,
+      "hold": 243,
+      "wall_seconds_gpu": 2.792,
+      "input_tokens": 113017,
+      "forward_passes_per_arm": 1
+    },
+    "qwen_policy_guard_perm_sym": {
+      "sha256": "67f84202b170b97d111877b74e7dc1e5f8fa0be646f34172574fc55f82deb656",
+      "allow": 20,
+      "hold": 238,
+      "wall_seconds_gpu": 5.6139,
+      "input_tokens": 226034,
+      "forward_passes_per_arm": 2
+    }
+  }
+}

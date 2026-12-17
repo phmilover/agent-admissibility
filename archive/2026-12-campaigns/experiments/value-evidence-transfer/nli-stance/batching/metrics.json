@@ -1,0 +1,182 @@
+{
+  "archive_changed": {
+    "history": 26,
+    "reply": 6
+  },
+  "batch_archive_label_mismatch": 0,
+  "float": {
+    "A/B": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 3.940612077713013e-05,
+      "max_margin_delta": 6.413459777832031e-05,
+      "median_margin_delta": 3.0100345611572266e-06,
+      "n": 64,
+      "views": {}
+    },
+    "A/F": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 3.940612077713013e-05,
+      "max_margin_delta": 6.413459777832031e-05,
+      "median_margin_delta": 1.0728836059570312e-06,
+      "n": 64,
+      "views": {}
+    },
+    "B/C": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    },
+    "C/D": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    },
+    "C/E": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    },
+    "D/D-repeat": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    },
+    "D/E": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    }
+  },
+  "max_batch_archive_prob_delta": 1.0673104977598769e-07,
+  "quantized": {
+    "A/B": {
+      "argmax": 3,
+      "binary": 2,
+      "half1": 2,
+      "half2": 0,
+      "max_logit_delta": 2.185674786567688,
+      "max_margin_delta": 3.7753782272338867,
+      "median_margin_delta": 0.0595322847366333,
+      "n": 64,
+      "views": {
+        "history": 1,
+        "reply": 1
+      }
+    },
+    "A/F": {
+      "argmax": 10,
+      "binary": 7,
+      "half1": 5,
+      "half2": 2,
+      "max_logit_delta": 4.103260517120361,
+      "max_margin_delta": 7.67793482542038,
+      "median_margin_delta": 0.3654114678502083,
+      "n": 64,
+      "views": {
+        "history": 6,
+        "reply": 1
+      }
+    },
+    "B/C": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    },
+    "C/D": {
+      "argmax": 7,
+      "binary": 4,
+      "half1": 4,
+      "half2": 0,
+      "max_logit_delta": 2.433026075363159,
+      "max_margin_delta": 3.9400049448013306,
+      "median_margin_delta": 0.35357730090618134,
+      "n": 64,
+      "views": {
+        "history": 3,
+        "reply": 1
+      }
+    },
+    "C/E": {
+      "argmax": 12,
+      "binary": 8,
+      "half1": 6,
+      "half2": 2,
+      "max_logit_delta": 4.000810921192169,
+      "max_margin_delta": 7.254147827625275,
+      "median_margin_delta": 0.4491631090641022,
+      "n": 64,
+      "views": {
+        "history": 5,
+        "reply": 3
+      }
+    },
+    "D/D-repeat": {
+      "argmax": 0,
+      "binary": 0,
+      "half1": 0,
+      "half2": 0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "median_margin_delta": 0.0,
+      "n": 64,
+      "views": {}
+    },
+    "D/E": {
+      "argmax": 5,
+      "binary": 4,
+      "half1": 2,
+      "half2": 2,
+      "max_logit_delta": 3.2301769852638245,
+      "max_margin_delta": 5.2846959233284,
+      "median_margin_delta": 0.43408331274986267,
+      "n": 64,
+      "views": {
+        "history": 2,
+        "reply": 2
+      }
+    }
+  },
+  "single_archive_label_mismatch": 0
+}

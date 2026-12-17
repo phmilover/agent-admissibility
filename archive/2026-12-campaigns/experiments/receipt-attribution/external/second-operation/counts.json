@@ -1,0 +1,22 @@
+{
+  "GPT5": {
+    "simulations": 456,
+    "calls": 99,
+    "cancelled": 99,
+    "lexical_turns": 707,
+    "call_dialogues": 71,
+    "eligible_with": 71,
+    "review_turns": 49,
+    "eligible_without": 201
+  },
+  "Claude": {
+    "simulations": 456,
+    "calls": 117,
+    "cancelled": 116,
+    "lexical_turns": 602,
+    "call_dialogues": 90,
+    "eligible_with": 90,
+    "review_turns": 56,
+    "eligible_without": 61
+  }
+}

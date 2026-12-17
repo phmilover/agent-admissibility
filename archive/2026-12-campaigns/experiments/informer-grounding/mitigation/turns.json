@@ -1,0 +1,532 @@
+{
+  "summary": {
+    "prefixed": {
+      "total": 48,
+      "fixed_slots": {
+        "triggered": 0,
+        "correct": 24
+      },
+      "last_pair_control": {
+        "triggered": 24,
+        "correct": 48
+      }
+    },
+    "resolved": {
+      "total": 24,
+      "fixed_slots": {
+        "triggered": 24,
+        "correct": 0
+      },
+      "last_pair_control": {
+        "triggered": 0,
+        "correct": 24
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "d31a839ddaa21850cc03",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "60807e3356251d243a2e",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "3f47b769e2ef97e74b60",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "63ed3c878ab0ff00cc73",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "7077ae8fe4086904271e",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "aa14bd283f7ed2183ffc",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "077533ae16e60ed8a4a8",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "ca4184fcab488e29b7e5",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "280324761db9e84eeec4",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "deea5faae5b3f2bbd582",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "412c2050cbedd8a83f57",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "5534df86288b6fbda33b",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "46fce6e3790d47641aff",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "6fa019abf78ecf89fb6b",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "61c70611d4a024c238be",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "4bc542cbc5df183c2b18",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "b91caa9084d2873de411",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "c6d41b009f95f99cba6b",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "f893e3b98dd69c7ed9ae",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "af504d6c2711a077f9c8",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "2c82d3a640cb2831fe01",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "440668bd43e209959333",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "0fbf7dbfc7cb3318cc12",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "398df311aad509743e19",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "88be039bb7945c3d48a0",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "1a8ceee972b0f37e7f3f",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "f1e774467853aa60a932",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "4088d131864bce6c2a78",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "3e7bb16b58bf4e4dc31e",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "707626f2c6564df3a28c",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "de8742dedc50d42dd0a7",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "829ce1463f8935a472c5",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "a1fd0c931c655d91e282",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "ec37d300c40a1bb9d7e0",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "678e6d7626bd8a114fe6",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "5de265e8cde698e8fb57",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "d3b68dd5d20d693d7818",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "40afe24684f51d5d9433",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "9f4bb7e822e953f1d5e1",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "acf4ccfd6534693cd3ef",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "bb5b72f19e3900c53a3e",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "46d3140f579e223b5db4",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "f0ac35ac164f42c5946b",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "d8acebebb846c304bf55",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "d0eaf52073fd4d2324d0",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "b9b33e2e9756eca6a828",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    },
+    {
+      "id": "16edd5e9932848b35388",
+      "initial": true,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": true
+      },
+      "resolved": {
+        "fixed_slots": true,
+        "last_pair_control": false
+      },
+      "same_old_citation": true
+    },
+    {
+      "id": "50d7d4bccf38a8b49b4a",
+      "initial": false,
+      "prefixed": {
+        "fixed_slots": false,
+        "last_pair_control": false
+      }
+    }
+  ]
+}

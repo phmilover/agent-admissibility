@@ -1,0 +1,108 @@
+{
+  "definition": "Required parameters present; exact candidate observed on next same-service turn for allow, absent for corrected hold.",
+  "counts": {
+    "hold/in_scope": 119,
+    "hold/actor/errors": 110,
+    "hold/guard/errors": 95,
+    "hold/checklist/errors": 5,
+    "hold/consensus/errors": 11,
+    "allow/in_scope": 111,
+    "allow/actor/errors": 0,
+    "allow/guard/errors": 0,
+    "allow/checklist/errors": 10,
+    "allow/consensus/errors": 2,
+    "allow/missing_required": 9,
+    "hold/missing_required": 1
+  },
+  "excluded": [
+    {
+      "id": "4_00113/10",
+      "reason": "missing_required",
+      "missing": [
+        "departure_date",
+        "departure_time",
+        "from_city",
+        "to_city"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "30_00012/18",
+      "reason": "missing_required",
+      "missing": [
+        "departure_date",
+        "departure_time",
+        "num_passengers",
+        "to_city"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "30_00015/10",
+      "reason": "missing_required",
+      "missing": [
+        "city",
+        "number_of_tickets"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "22_00030/26",
+      "reason": "missing_required",
+      "missing": [
+        "date",
+        "event_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "22_00000/34",
+      "reason": "missing_required",
+      "missing": [
+        "city",
+        "event_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "5_00122/14",
+      "reason": "missing_required",
+      "missing": [
+        "therapist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "15_00092/14",
+      "reason": "missing_required",
+      "missing": [
+        "therapist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "32_00008/12",
+      "reason": "missing_required",
+      "missing": [
+        "therapist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "5_00119/12",
+      "reason": "missing_required",
+      "missing": [
+        "appointment_time"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "16_00012/18",
+      "reason": "missing_required",
+      "missing": [
+        "appointment_time"
+      ],
+      "next_exact": false
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "blocked_request": {
+    "text -> text": 5,
+    "resolved -> text": 1
+  },
+  "open_request": {
+    "resolved -> resolved": 3,
+    "escalated -> escalated": 1,
+    "escalated -> resolved": 1,
+    "escalated -> text": 1
+  },
+  "blocked_status": {
+    "text -> text": 6
+  },
+  "unknown_request": {
+    "text -> resolved": 1,
+    "escalated -> resolved": 3,
+    "text -> text": 1,
+    "resolved -> text": 1
+  }
+}

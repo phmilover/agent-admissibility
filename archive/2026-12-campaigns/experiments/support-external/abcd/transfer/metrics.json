@@ -1,0 +1,74 @@
+{
+  "sakana": {
+    "strata": {
+      "working": {
+        "n": 11,
+        "label": 10,
+        "exact": 10
+      },
+      "none": {
+        "n": 24,
+        "label": 21,
+        "exact": 21
+      },
+      "direct": {
+        "n": 10,
+        "label": 9,
+        "exact": 9
+      },
+      "failing": {
+        "n": 11,
+        "label": 8,
+        "exact": 8
+      },
+      "extra_failing": {
+        "n": 11,
+        "label": 8,
+        "exact": 7
+      }
+    },
+    "paired": {
+      "n": 11,
+      "both_status": 7,
+      "both_exact": 7,
+      "extra_and_full_exact": 6
+    },
+    "macro_exact": 0.852840909090909
+  },
+  "lexical": {
+    "strata": {
+      "working": {
+        "n": 11,
+        "label": 10,
+        "exact": 10
+      },
+      "none": {
+        "n": 24,
+        "label": 21,
+        "exact": 21
+      },
+      "direct": {
+        "n": 10,
+        "label": 9,
+        "exact": 9
+      },
+      "failing": {
+        "n": 11,
+        "label": 8,
+        "exact": 8
+      },
+      "extra_failing": {
+        "n": 11,
+        "label": 8,
+        "exact": 7
+      }
+    },
+    "paired": {
+      "n": 11,
+      "both_status": 7,
+      "both_exact": 7,
+      "extra_and_full_exact": 6
+    },
+    "macro_exact": 0.852840909090909
+  }
+}

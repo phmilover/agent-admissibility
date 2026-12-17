@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "done": {
+      "title": "Разговор завершён",
+      "type": "boolean"
+    },
+    "outcome": {
+      "examples": [
+        "ptp"
+      ],
+      "title": "Исход",
+      "type": "string"
+    },
+    "result": {
+      "title": "Результат",
+      "type": "string"
+    }
+  },
+  "title": "_Output",
+  "type": "object"
+}

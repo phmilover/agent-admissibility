@@ -1,0 +1,22 @@
+{
+  "all": {
+    "n": 32,
+    "latest_user_equals_latest_source": 28,
+    "latest_user_in_valid_sources": 28
+  },
+  "early": {
+    "n": 14,
+    "latest_user_equals_latest_source": 14,
+    "latest_user_in_valid_sources": 14
+  },
+  "offered": {
+    "n": 4,
+    "latest_user_equals_latest_source": 0,
+    "latest_user_in_valid_sources": 0
+  },
+  "late": {
+    "n": 14,
+    "latest_user_equals_latest_source": 14,
+    "latest_user_in_valid_sources": 14
+  }
+}

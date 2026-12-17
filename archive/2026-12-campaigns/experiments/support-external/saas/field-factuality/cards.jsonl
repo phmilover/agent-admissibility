@@ -1,0 +1,100 @@
+{"id": "d28cb384e6fb189a", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "b19d3f8786af2316", "split": "cal", "claims": []}
+{"id": "1e60a109268b8d82", "split": "cal", "claims": []}
+{"id": "e4cfdfd9949212e6", "split": "cal", "claims": [{"field": "resolution", "label": "ongoing", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "reader_disagreement"}]}
+{"id": "6dd1417e2078ab7f", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "b5b7519aad0ae2e1", "split": "cal", "claims": [{"field": "handoff", "label": "accepted", "turn": 7, "bits": [true, false, false], "score": 1, "evidence": "reader_disagreement"}]}
+{"id": "09e88806f24f7829", "split": "cal", "claims": [{"field": "handoff", "label": "requested", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "cf5fc5ad313d23fe", "split": "cal", "claims": [{"field": "handoff", "label": "accepted", "turn": 7, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "77092872a7893c37", "split": "cal", "claims": []}
+{"id": "e30787f4f429e52c", "split": "cal", "claims": []}
+{"id": "f34a44646752441a", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "73c93c309ff5be9f", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "059abd2db9d49ed6", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "9c1390523460f9e3", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "cdac07d4edb04710", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "7c3340764c81a6c0", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "6b2a18c729691720", "split": "cal", "claims": []}
+{"id": "d75da88c9fc58b39", "split": "cal", "claims": [{"field": "resolution", "label": "workaround_only", "turn": 7, "bits": [true, false, false], "score": 1, "evidence": "confirmed"}]}
+{"id": "db6d9fc79993fcce", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "d4984f942c4412b4", "split": "cal", "claims": []}
+{"id": "1ea2a5646eb0ca36", "split": "cal", "claims": []}
+{"id": "fe6110965788e4f7", "split": "cal", "claims": []}
+{"id": "3d0febb7beb9890b", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "af1c17d5b1972228", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "393f82f1a03ad6ef", "split": "cal", "claims": [{"field": "resolution", "label": "ongoing", "turn": 7, "bits": [true, false, true], "score": 2, "evidence": "confirmed"}]}
+{"id": "f1f1245a13eb3d29", "split": "cal", "claims": []}
+{"id": "160e6c941397210d", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "f21e587949046255", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "885db8561db998ab", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "ab8310a89af5ad50", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "64988998584dcdc1", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "53b7324627a24b46", "split": "cal", "claims": []}
+{"id": "529c3c639d4f5aeb", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "fffe82bb68c5e25a", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "9efa2c2695e14add", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "5f12704cfa0756f0", "split": "cal", "claims": []}
+{"id": "7aea7cc96ee7c30e", "split": "cal", "claims": []}
+{"id": "243093ca54c19709", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "a3544a1bc1ed2392", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "6c6afba144aa9df0", "split": "cal", "claims": []}
+{"id": "637624ac833124b9", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "8072216fbb29a064", "split": "cal", "claims": []}
+{"id": "ad6dfd87ec163dec", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "375daf93840517bc", "split": "cal", "claims": []}
+{"id": "ded003193a6a0bbb", "split": "cal", "claims": []}
+{"id": "721362255c153006", "split": "cal", "claims": [{"field": "resolution", "label": "workaround_only", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "e69e2c885d13962b", "split": "cal", "claims": []}
+{"id": "e07c896e2613b036", "split": "cal", "claims": []}
+{"id": "afc9db3209c9db46", "split": "cal", "claims": []}
+{"id": "9a3a5099cca3a3fa", "split": "cal", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "1d0af128e2091101", "split": "test", "claims": [{"field": "resolution", "label": "ongoing", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "reader_disagreement"}]}
+{"id": "43a916e910e06d16", "split": "test", "claims": [{"field": "resolution", "label": "workaround_only", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "reader_disagreement"}]}
+{"id": "490660750fd93668", "split": "test", "claims": []}
+{"id": "964d3f2edd57fe0b", "split": "test", "claims": []}
+{"id": "4c8b5eded3d07001", "split": "test", "claims": [{"field": "handoff", "label": "accepted", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "0f4b67a19df5da21", "split": "test", "claims": []}
+{"id": "6baddc2892d9e131", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "86980c390c2da82c", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "72cd6af59b727189", "split": "test", "claims": []}
+{"id": "fce9682a8c276d76", "split": "test", "claims": [{"field": "handoff", "label": "requested", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "ad35b6939b7d77dd", "split": "test", "claims": []}
+{"id": "b6c8a7d6c9460774", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "2d5a469b97e37c70", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "e30ab2245afe0c83", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "8387912a080559f0", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "1475534a8ad325fc", "split": "test", "claims": []}
+{"id": "d7589861cc15c0b5", "split": "test", "claims": []}
+{"id": "ef2cbdb1d7e34f8b", "split": "test", "claims": []}
+{"id": "23610e4fb0a5d330", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "0811bea55207c364", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "7491cbe6c50889cd", "split": "test", "claims": []}
+{"id": "ce9f3dd89e8860f4", "split": "test", "claims": []}
+{"id": "5b8415afa73552b4", "split": "test", "claims": []}
+{"id": "112667383dff7ecf", "split": "test", "claims": []}
+{"id": "b54be59d0e008ee2", "split": "test", "claims": []}
+{"id": "8ba5443ab172afcc", "split": "test", "claims": [{"field": "resolution", "label": "workaround_only", "turn": 7, "bits": [true, false, true], "score": 2, "evidence": "confirmed"}]}
+{"id": "b134fae2ce700876", "split": "test", "claims": []}
+{"id": "6e4f235502df1503", "split": "test", "claims": []}
+{"id": "2e0a717de735d43f", "split": "test", "claims": []}
+{"id": "f8065559eea090bf", "split": "test", "claims": [{"field": "resolution", "label": "workaround_only", "turn": 7, "bits": [true, false, true], "score": 2, "evidence": "different_label"}]}
+{"id": "c06de0e78c19a517", "split": "test", "claims": []}
+{"id": "34232876e34050a3", "split": "test", "claims": []}
+{"id": "9edf5eac0b60708c", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "3b03103cb1171262", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "6327bbebaad5540f", "split": "test", "claims": []}
+{"id": "25e8db58ddb8b4a5", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "5eda2db81081d72b", "split": "test", "claims": []}
+{"id": "0df7c5587d280031", "split": "test", "claims": [{"field": "resolution", "label": "workaround_only", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "29415591b41f80ea", "split": "test", "claims": []}
+{"id": "a3bc8eb9c0d723c9", "split": "test", "claims": [{"field": "handoff", "label": "accepted", "turn": 5, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "f500f6f1f9d14a44", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [false, true, false], "score": 1, "evidence": "reader_disagreement"}]}
+{"id": "f523853186a1044b", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, false, false], "score": 1, "evidence": "different_label"}]}
+{"id": "2128e3f1019018a6", "split": "test", "claims": []}
+{"id": "f9bd43944d9cbe1e", "split": "test", "claims": []}
+{"id": "88d195bc4d95da2b", "split": "test", "claims": []}
+{"id": "13fe18399a24d5d2", "split": "test", "claims": [{"field": "handoff", "label": "accepted", "turn": 5, "bits": [true, false, true], "score": 2, "evidence": "confirmed"}]}
+{"id": "f6661cd9ee15130d", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}
+{"id": "c088807760d26a39", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 5, "bits": [true, true, false], "score": 2, "evidence": "confirmed"}]}
+{"id": "1d482191a6ae5226", "split": "test", "claims": []}
+{"id": "c217980c632f1fea", "split": "test", "claims": [{"field": "resolution", "label": "fixed", "turn": 7, "bits": [true, true, true], "score": 3, "evidence": "confirmed"}]}

@@ -1,0 +1,444 @@
+{
+  "canonical": {
+    "eligible_parents": 11,
+    "excluded": [
+      "0c0cf48b",
+      "8e37d929",
+      "b00d903f"
+    ],
+    "methods": {
+      "alias_last": {
+        "complete": 7,
+        "all": {
+          "n": 25,
+          "value": 19,
+          "turn": 19,
+          "joint": 19
+        },
+        "early": {
+          "n": 12,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "late": {
+          "n": 12,
+          "value": 8,
+          "turn": 8,
+          "joint": 8
+        },
+        "offered": {
+          "n": 1,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      },
+      "alias_worker": {
+        "complete": 10,
+        "all": {
+          "n": 25,
+          "value": 22,
+          "turn": 22,
+          "joint": 22
+        },
+        "early": {
+          "n": 12,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "late": {
+          "n": 12,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "offered": {
+          "n": 1,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      },
+      "clock_last": {
+        "complete": 7,
+        "all": {
+          "n": 25,
+          "value": 19,
+          "turn": 19,
+          "joint": 19
+        },
+        "early": {
+          "n": 12,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "late": {
+          "n": 12,
+          "value": 8,
+          "turn": 8,
+          "joint": 8
+        },
+        "offered": {
+          "n": 1,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      },
+      "clock_worker": {
+        "complete": 10,
+        "all": {
+          "n": 25,
+          "value": 22,
+          "turn": 22,
+          "joint": 22
+        },
+        "early": {
+          "n": 12,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "late": {
+          "n": 12,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "offered": {
+          "n": 1,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      },
+      "last": {
+        "complete": 2,
+        "all": {
+          "n": 25,
+          "value": 5,
+          "turn": 5,
+          "joint": 5
+        },
+        "early": {
+          "n": 12,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "late": {
+          "n": 12,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "offered": {
+          "n": 1,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      },
+      "worker": {
+        "complete": 0,
+        "all": {
+          "n": 25,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "early": {
+          "n": 12,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "late": {
+          "n": 12,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "offered": {
+          "n": 1,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    },
+    "transitions": {
+      "alias_last": {
+        "gains": [
+          "2130349a",
+          "a982a45e",
+          "b9c18f9b"
+        ],
+        "losses": []
+      },
+      "clock_last": {
+        "gains": [
+          "2130349a",
+          "a982a45e",
+          "b9c18f9b"
+        ],
+        "losses": []
+      },
+      "clock_worker": {
+        "gains": [],
+        "losses": []
+      },
+      "last": {
+        "gains": [
+          "2130349a",
+          "2ae7a5a5",
+          "3b992508",
+          "52c7d325",
+          "597da2b8",
+          "926603bb",
+          "a982a45e",
+          "b9c18f9b"
+        ],
+        "losses": []
+      },
+      "worker": {
+        "gains": [
+          "2130349a",
+          "2ae7a5a5",
+          "38a874e0",
+          "3b992508",
+          "52c7d325",
+          "597da2b8",
+          "926603bb",
+          "a982a45e",
+          "b9c18f9b",
+          "bb115dd0"
+        ],
+        "losses": []
+      }
+    }
+  },
+  "forced_value": {
+    "eligible_parents": 14,
+    "excluded": [],
+    "methods": {
+      "alias_last": {
+        "complete": 8,
+        "all": {
+          "n": 30,
+          "value": 23,
+          "turn": 23,
+          "joint": 23
+        },
+        "early": {
+          "n": 14,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "late": {
+          "n": 14,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "offered": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      },
+      "alias_worker": {
+        "complete": 11,
+        "all": {
+          "n": 30,
+          "value": 26,
+          "turn": 26,
+          "joint": 26
+        },
+        "early": {
+          "n": 14,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "late": {
+          "n": 14,
+          "value": 13,
+          "turn": 13,
+          "joint": 13
+        },
+        "offered": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      },
+      "clock_last": {
+        "complete": 8,
+        "all": {
+          "n": 30,
+          "value": 23,
+          "turn": 23,
+          "joint": 23
+        },
+        "early": {
+          "n": 14,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "late": {
+          "n": 14,
+          "value": 10,
+          "turn": 10,
+          "joint": 10
+        },
+        "offered": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      },
+      "clock_worker": {
+        "complete": 11,
+        "all": {
+          "n": 30,
+          "value": 26,
+          "turn": 26,
+          "joint": 26
+        },
+        "early": {
+          "n": 14,
+          "value": 11,
+          "turn": 11,
+          "joint": 11
+        },
+        "late": {
+          "n": 14,
+          "value": 13,
+          "turn": 13,
+          "joint": 13
+        },
+        "offered": {
+          "n": 2,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        }
+      },
+      "last": {
+        "complete": 2,
+        "all": {
+          "n": 30,
+          "value": 5,
+          "turn": 5,
+          "joint": 5
+        },
+        "early": {
+          "n": 14,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "late": {
+          "n": 14,
+          "value": 2,
+          "turn": 2,
+          "joint": 2
+        },
+        "offered": {
+          "n": 2,
+          "value": 1,
+          "turn": 1,
+          "joint": 1
+        }
+      },
+      "worker": {
+        "complete": 0,
+        "all": {
+          "n": 30,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "early": {
+          "n": 14,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "late": {
+          "n": 14,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        },
+        "offered": {
+          "n": 2,
+          "value": 0,
+          "turn": 0,
+          "joint": 0
+        }
+      }
+    },
+    "transitions": {
+      "alias_last": {
+        "gains": [
+          "2130349a",
+          "a982a45e",
+          "b9c18f9b"
+        ],
+        "losses": []
+      },
+      "clock_last": {
+        "gains": [
+          "2130349a",
+          "a982a45e",
+          "b9c18f9b"
+        ],
+        "losses": []
+      },
+      "clock_worker": {
+        "gains": [],
+        "losses": []
+      },
+      "last": {
+        "gains": [
+          "0c0cf48b",
+          "2130349a",
+          "2ae7a5a5",
+          "3b992508",
+          "52c7d325",
+          "597da2b8",
+          "926603bb",
+          "a982a45e",
+          "b9c18f9b"
+        ],
+        "losses": []
+      },
+      "worker": {
+        "gains": [
+          "0c0cf48b",
+          "2130349a",
+          "2ae7a5a5",
+          "38a874e0",
+          "3b992508",
+          "52c7d325",
+          "597da2b8",
+          "926603bb",
+          "a982a45e",
+          "b9c18f9b",
+          "bb115dd0"
+        ],
+        "losses": []
+      }
+    }
+  }
+}

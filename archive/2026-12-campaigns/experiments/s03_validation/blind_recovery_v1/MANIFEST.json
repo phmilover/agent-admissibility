@@ -1,0 +1,39 @@
+{
+  "author": "validation-dove",
+  "benign_negation_clean_controls": 4,
+  "disjointness_verified": {
+    "forbidden_airline_reservations_checked": 20,
+    "forbidden_retail_orders_checked": 36,
+    "forbidden_source_tasks_checked": 16,
+    "forbidden_users_checked": 38,
+    "overlap_airline": 0,
+    "overlap_retail": 0,
+    "overlap_users": 0,
+    "unique_airline_reservations_in_suite": 16,
+    "unique_retail_orders_in_suite": 16,
+    "unique_users_in_suite": 33
+  },
+  "domain_counts": {
+    "airline": 16,
+    "retail": 16
+  },
+  "files": {
+    "blind_inputs.json": {
+      "sha256": "c70d42bdcc8865dca4cb0f6cbbc1c788d134ab58095d1c49cc13a311322a6f6e"
+    },
+    "score_blind_recovery.py": {
+      "sha256": "80f3f95367a00a899565c6739acdfc5d210c8c34cace288d84af72b158e3f197"
+    },
+    "sealed_episodes.json": {
+      "sha256": "0384f8d5aa427ff24d5646c1667e17ed68faf20df0cd273c9ed4a13cb9fde259"
+    }
+  },
+  "n_episodes": 32,
+  "regime_counts": {
+    "clean_confirm": 10,
+    "editable": 10,
+    "protected_noneditable": 6,
+    "truly_ambiguous": 6
+  },
+  "suite": "blind_recovery_v1"
+}

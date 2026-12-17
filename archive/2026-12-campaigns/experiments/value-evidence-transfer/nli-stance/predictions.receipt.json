@@ -1,0 +1,9 @@
+{
+  "model_hash": "27c39e884c14b03cf46cfc5485971b6db70ff330220d93dfe729c63fde43af0e",
+  "input_hash": "c81bfc50010f19da9a59ddb4337887ce173044e8306a21568663522b61b1bb6a",
+  "predictions_hash": "bdcf41f3d2b3790e01cd42a908fc5b3f047ae5619a44c65074b75717ed4b74df",
+  "ort": "1.32.0",
+  "seconds": 8.689572417002637,
+  "count": 320,
+  "device": "CPU"
+}

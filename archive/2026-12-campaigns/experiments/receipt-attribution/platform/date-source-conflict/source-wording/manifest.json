@@ -1,0 +1,27 @@
+{
+  "anchors_sha256": "27140c0ee5e7ddd3d6b872f767b43f63e3496b787b4409a0c73f3e320ca90a95",
+  "count": 256,
+  "hint_length": [
+    73,
+    110
+  ],
+  "historical_anchors": 64,
+  "historical_inputs": {
+    "jobs.jsonl": "9958e94196ed30bbc6ced9ee1bc2cf7aaac5c0fa738e4a70a3a5bc1f7d8f4f14",
+    "key.jsonl": "0752fd0561f7a5d476bbd64ff03c5a0fd96ef6b98745c2013e9658ff5bb11d38"
+  },
+  "platform": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "prioritised": {
+    "False": 32,
+    "True": 32
+  },
+  "profiles": {
+    "informer": 128,
+    "reminder_predue": 128
+  },
+  "sha256": {
+    "jobs.jsonl": "fc421de17b3a47fc3a8774fc76732ac0a392f55cda424b6600e869f581c9581d",
+    "key.jsonl": "9b5c0cbea1b5e6502cc4652379fcd73313ae286764240fe7eab9d333eb502670"
+  },
+  "unique_payloads": 256
+}

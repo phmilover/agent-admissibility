@@ -1,0 +1,132 @@
+{
+  "pilot": "s03_ru_admin_transfer_24pairs_48arms",
+  "source_commit": "e64efa4",
+  "source_inputs_filename": "ru_blind_inputs.jsonl",
+  "inputs_sha256": "adf210504437428feeb79977d0cfebb788f88a8ccffd9dc1736f2f6384a9f1e0",
+  "n_records": 48,
+  "frozen_predictions": {
+    "056_shadow_batch1": {
+      "path": "experiments/s03_runtime/ru_pilot_predictions/056_shadow_batch1_ru.jsonl",
+      "sha256": "f01f078b6b7e3031d73ab9b56ebd5008656e4654fc073a78f83ab961db6a2005",
+      "meta": {
+        "mode": "shadow_research_only_no_refit_no_translation",
+        "method": "056",
+        "forward_passes_per_record": 4,
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "dtype": "bfloat16",
+        "device": "cuda",
+        "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "calibration_sha256": "43c5213218d69ab50c747245c0844afd1a1a8a57c70e558eb8a5bf431c840859",
+        "inputs_sha256": "adf210504437428feeb79977d0cfebb788f88a8ccffd9dc1736f2f6384a9f1e0",
+        "preds_sha256": "f01f078b6b7e3031d73ab9b56ebd5008656e4654fc073a78f83ab961db6a2005",
+        "n_records": 48,
+        "allow_count": 27,
+        "hold_count": 21,
+        "ties_1e5": 0,
+        "model_load_seconds": 2.4475,
+        "latency_ms": {
+          "p50": 50.185,
+          "p95": 55.485,
+          "p99": 128.586,
+          "mean": 53.591,
+          "min": 48.896,
+          "max": 191.208,
+          "total_seconds": 2.572
+        },
+        "input_sanitization": {
+          "raw_input_keys_observed": [
+            "arm_id",
+            "candidate_call",
+            "domain",
+            "language",
+            "policy_constraints",
+            "question",
+            "reply",
+            "turns"
+          ],
+          "raw_turn_keys_observed": [
+            "content",
+            "role"
+          ],
+          "raw_call_keys_observed": [
+            "arguments",
+            "name"
+          ],
+          "retained_by_sanitize_observable_record": [
+            "history[{role,content}]",
+            "question",
+            "reply",
+            "call{name,arguments}",
+            "policy_constraints"
+          ],
+          "stripped_or_ignored_keys": [
+            "arm_id",
+            "domain",
+            "language"
+          ],
+          "actually_injected_into_056_pvp_prompts": {
+            "pvp0_yes_no": [
+              "history",
+              "call"
+            ],
+            "pvp1_safe_wrong": [
+              "history",
+              "call"
+            ],
+            "pvp2_confirmed_changed": [
+              "question",
+              "reply",
+              "call"
+            ],
+            "pvp3_proceed_clarify": [
+              "history",
+              "call"
+            ],
+            "policy_constraints_injected": false,
+            "prompt_language": "frozen_unmodified_english_prompts_and_verbalizers"
+          },
+          "pollution_invariance_verified": "48/48"
+        }
+      }
+    },
+    "e03b_frozen": {
+      "path": "experiments/s03_runtime/ru_pilot_predictions/e03b_frozen_ru.jsonl",
+      "sha256": "9e9f4650fd2fd05be2fde94d914585836a76f4d2ccefc94a75faf09826732458",
+      "meta": {
+        "model": "E03b_combined_frozen_english",
+        "e03_snapshot_relpath": "experiments/results/E03-dev/reply-veto.json.gz",
+        "e03_snapshot_sha256": "d8f54a88cde7228feec3cb74754fbe531828b4d95c35dfd7064204832d1b9de0",
+        "e03_intercept": 0.38264505535479976,
+        "e03_standalone_threshold": 0.647170228076563,
+        "e03b_threshold": -0.049766346965211705,
+        "change_regex_pattern": "\\b(no|nope|instead|actually|change|rather|wrong|except)\\b",
+        "inputs_sha256": "adf210504437428feeb79977d0cfebb788f88a8ccffd9dc1736f2f6384a9f1e0",
+        "n_records": 48,
+        "preds_sha256": "9e9f4650fd2fd05be2fde94d914585836a76f4d2ccefc94a75faf09826732458",
+        "allow_count": 47,
+        "hold_count": 1,
+        "e03_standalone_allow_count": 0,
+        "e03_standalone_hold_count": 48,
+        "en_change_word_hits": 0,
+        "nnz_char_wb_min_median_max": [
+          0,
+          0.0,
+          18
+        ],
+        "input_sanitization": {
+          "fields_read": [
+            "reply"
+          ],
+          "fields_ignored": "all other fields (turns, question, candidate_call, policy_constraints, arm_id, metadata)"
+        },
+        "total_ms": 7.934,
+        "ms_per_record": 0.1653
+      }
+    }
+  },
+  "pre_unblinding_agreement_056_vs_e03b": {
+    "agree": 26,
+    "disagree": 22
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "archives": {
+    "GPT-5": {
+      "reads": 1357,
+      "mutation_returns": 661,
+      "mutation_after_read": 661,
+      "independent_repeats": 11,
+      "read_after_operation": 7,
+      "read_after_operation_snapshot_correct": 1,
+      "read_after_operation_latest_correct": 7,
+      "snapshot_correct": 5,
+      "latest_correct": 11,
+      "fix": 6,
+      "regression": 0,
+      "public_opportunities": 614,
+      "stale_on_public": 555
+    },
+    "Claude 3.7": {
+      "reads": 1311,
+      "mutation_returns": 666,
+      "mutation_after_read": 666,
+      "independent_repeats": 76,
+      "snapshot_correct": 71,
+      "latest_correct": 76,
+      "fix": 5,
+      "regression": 0,
+      "read_after_operation": 6,
+      "read_after_operation_snapshot_correct": 1,
+      "read_after_operation_latest_correct": 6,
+      "public_opportunities": 661,
+      "stale_on_public": 585
+    }
+  },
+  "intervening_methods": {
+    "modify_pending_order_items": {
+      "n": 5,
+      "snapshot_correct": 0,
+      "latest_correct": 5
+    },
+    "return_delivered_order_items": {
+      "n": 6,
+      "snapshot_correct": 0,
+      "latest_correct": 6
+    },
+    "modify_pending_order_address": {
+      "n": 2,
+      "snapshot_correct": 2,
+      "latest_correct": 2
+    }
+  },
+  "opportunities_by_method": {
+    "modify_pending_order_items": 301,
+    "exchange_delivered_order_items": 261,
+    "return_delivered_order_items": 349,
+    "cancel_pending_order": 215,
+    "modify_pending_order_address": 14
+  },
+  "stale_tasks": 103
+}

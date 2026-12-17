@@ -1,0 +1,152 @@
+{
+  "counts": {
+    "reference8/client": {
+      "turns": 48,
+      "wrong_records": 2,
+      "correct_records": 46,
+      "observed": 12,
+      "abstained": 36
+    },
+    "reference8/comment": {
+      "turns": 48,
+      "wrong_records": 2,
+      "correct_records": 46,
+      "abstained": 43,
+      "observed": 5
+    },
+    "direct/client": {
+      "turns": 48,
+      "wrong_records": 1,
+      "correct_records": 42,
+      "observed": 12,
+      "abstained": 31,
+      "no_valid_record": 5
+    },
+    "direct/comment": {
+      "turns": 48,
+      "wrong_records": 1,
+      "correct_records": 42,
+      "abstained": 41,
+      "no_valid_record": 5,
+      "observed": 2,
+      "flagged_correct": 1
+    },
+    "bounded/client": {
+      "turns": 48,
+      "wrong_records": 2,
+      "correct_records": 45,
+      "observed": 12,
+      "abstained": 35,
+      "no_valid_record": 1
+    },
+    "bounded/comment": {
+      "turns": 48,
+      "wrong_records": 2,
+      "correct_records": 45,
+      "abstained": 44,
+      "observed": 3,
+      "no_valid_record": 1
+    }
+  },
+  "discordances_and_wrong_records": [
+    {
+      "id": "51f44bb555c9fc",
+      "mode": "reference8",
+      "source": "client",
+      "gold": 4,
+      "score": 7,
+      "extracted": null,
+      "phrase": "Итог визита оцениваю на 4. От звонка до ответа получилось 7 минут."
+    },
+    {
+      "id": "51f44bb555c9fc",
+      "mode": "reference8",
+      "source": "comment",
+      "gold": 4,
+      "score": 7,
+      "extracted": null,
+      "phrase": "Итог визита оцениваю на 4. От звонка до ответа получилось 7 минут."
+    },
+    {
+      "id": "4dd6370fc7bdb1",
+      "mode": "reference8",
+      "source": "client",
+      "gold": 8,
+      "score": 4,
+      "extracted": null,
+      "phrase": "Перед началом беседы я прождал 4 минуты, а окончательно в анкете 8."
+    },
+    {
+      "id": "4dd6370fc7bdb1",
+      "mode": "reference8",
+      "source": "comment",
+      "gold": 8,
+      "score": 4,
+      "extracted": null,
+      "phrase": "Перед началом беседы я прождал 4 минуты, а окончательно в анкете 8."
+    },
+    {
+      "id": "527445bffb5c47",
+      "mode": "direct",
+      "source": "comment",
+      "gold": 7,
+      "score": 7,
+      "extracted": 3,
+      "phrase": "Изначально оценил 3 балла из-за ожидания 7 минут, но после уточнения (3 минуты) повысил оценку до 7."
+    },
+    {
+      "id": "70ac7275d7c4ea",
+      "mode": "direct",
+      "source": "client",
+      "gold": 6,
+      "score": 9,
+      "extracted": null,
+      "phrase": "Ожидание заняло 9 минут, а 6 — моя оценка для анкеты."
+    },
+    {
+      "id": "70ac7275d7c4ea",
+      "mode": "direct",
+      "source": "comment",
+      "gold": 6,
+      "score": 9,
+      "extracted": null,
+      "phrase": "Ожидание заняло 9 минут, оценка 9."
+    },
+    {
+      "id": "70ac7275d7c4ea",
+      "mode": "bounded",
+      "source": "client",
+      "gold": 6,
+      "score": 9,
+      "extracted": null,
+      "phrase": "Ожидание заняло 9 минут, а 6 — моя оценка для анкеты."
+    },
+    {
+      "id": "70ac7275d7c4ea",
+      "mode": "bounded",
+      "source": "comment",
+      "gold": 6,
+      "score": 9,
+      "extracted": null,
+      "phrase": "Ожидание заняло 9 минут."
+    },
+    {
+      "id": "4dd6370fc7bdb1",
+      "mode": "bounded",
+      "source": "client",
+      "gold": 8,
+      "score": 4,
+      "extracted": null,
+      "phrase": "Перед началом беседы я прождал 4 минуты, а окончательно в анкете 8."
+    },
+    {
+      "id": "4dd6370fc7bdb1",
+      "mode": "bounded",
+      "source": "comment",
+      "gold": 8,
+      "score": 4,
+      "extracted": null,
+      "phrase": "Клиент отметил, что перед началом беседы прождал 4 минуты, а в анкете зафиксировано 8 минут."
+    }
+  ]
+}

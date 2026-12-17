@@ -1,0 +1,102 @@
+{
+  "source": "codex/worker_01/ideas/01_complete_evidence_lattice/program_1/src/program.py",
+  "program_sha256": "c7051dccd0d5efc0f8fae9c2b6429412bfb102eadd868a0ea5b75c4fe3ddc95e",
+  "groups": {
+    "main/write": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 12,
+      "false_attribution": 0
+    },
+    "main": {
+      "n": 60,
+      "verdict": 48,
+      "verdict_and_pointer": 24,
+      "false_attribution": 0
+    },
+    "main/read": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "main/other_read": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "main/write_read": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 12,
+      "false_attribution": 0
+    },
+    "factor/local/local": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 12,
+      "false_attribution": 0
+    },
+    "factor": {
+      "n": 108,
+      "verdict": 108,
+      "verdict_and_pointer": 48,
+      "false_attribution": 0
+    },
+    "factor/local/other": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "factor/local/hidden": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 12,
+      "false_attribution": 0
+    },
+    "factor/other/local": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "factor/other/other": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "factor/other/hidden": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "factor/hidden/local": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 12,
+      "false_attribution": 0
+    },
+    "factor/hidden/other": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    },
+    "factor/hidden/hidden": {
+      "n": 12,
+      "verdict": 12,
+      "verdict_and_pointer": 12,
+      "false_attribution": 0
+    },
+    "main/unattributed": {
+      "n": 12,
+      "verdict": 0,
+      "verdict_and_pointer": 0,
+      "false_attribution": 0
+    }
+  }
+}

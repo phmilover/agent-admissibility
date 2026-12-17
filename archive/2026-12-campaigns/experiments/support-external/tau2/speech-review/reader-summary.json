@@ -1,0 +1,15 @@
+{
+  "n": 196,
+  "counts": {
+    "working": 170,
+    "unknown": 9,
+    "failing": 17
+  },
+  "sha256": "93c5ac7b2d00bd724c79489fc97aa141e43398929ddf27bf61a28bf48ed42114",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "cost_usd": 7.8079776,
+  "receipts": 49,
+  "fixes": 0
+}

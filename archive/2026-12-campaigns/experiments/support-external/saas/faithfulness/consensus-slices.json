@@ -1,0 +1,378 @@
+{
+  "handoff/both_right": {
+    "different": {
+      "classes": {},
+      "complete": 0,
+      "coverage": 0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        }
+      },
+      "eligible": 0,
+      "transitions": {}
+    },
+    "same": {
+      "classes": {
+        "accepted": 4,
+        "requested": 2
+      },
+      "complete": 6,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": 0.8333333333333334,
+          "losses": 0,
+          "n": 6,
+          "p": 0.03125,
+          "source": 5,
+          "tied": 1,
+          "wins": 5
+        },
+        "keep": {
+          "control": 0,
+          "difference": 0.8333333333333334,
+          "losses": 0,
+          "n": 6,
+          "p": 0.03125,
+          "source": 5,
+          "tied": 1,
+          "wins": 5
+        }
+      },
+      "eligible": 6,
+      "transitions": {
+        "drop_control/accepted->accepted": 4,
+        "drop_control/requested->requested": 2,
+        "drop_source/accepted->accepted": 1,
+        "drop_source/accepted->none": 3,
+        "drop_source/requested->none": 2,
+        "keep_control/accepted->none": 4,
+        "keep_control/requested->none": 2,
+        "keep_source/accepted->accepted": 3,
+        "keep_source/accepted->none": 1,
+        "keep_source/requested->requested": 2
+      }
+    }
+  },
+  "handoff/reviewers_disagree": {
+    "different": {
+      "classes": {},
+      "complete": 0,
+      "coverage": 0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        }
+      },
+      "eligible": 0,
+      "transitions": {}
+    },
+    "same": {
+      "classes": {
+        "accepted": 1
+      },
+      "complete": 1,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 1,
+          "p": 1.0,
+          "source": 0,
+          "tied": 1,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 1,
+          "p": 1.0,
+          "source": 0,
+          "tied": 1,
+          "wins": 0
+        }
+      },
+      "eligible": 1,
+      "transitions": {
+        "drop_control/accepted->accepted": 1,
+        "drop_source/accepted->accepted": 1,
+        "keep_control/accepted->none": 1,
+        "keep_source/accepted->none": 1
+      }
+    }
+  },
+  "resolution/both_right": {
+    "different": {
+      "classes": {},
+      "complete": 0,
+      "coverage": 0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        }
+      },
+      "eligible": 0,
+      "transitions": {}
+    },
+    "same": {
+      "classes": {
+        "fixed": 38,
+        "ongoing": 1,
+        "workaround_only": 4
+      },
+      "complete": 43,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 1,
+          "difference": 0.627906976744186,
+          "losses": 0,
+          "n": 43,
+          "p": 7.450580596923828e-09,
+          "source": 28,
+          "tied": 16,
+          "wins": 27
+        },
+        "keep": {
+          "control": 3,
+          "difference": 0.8604651162790697,
+          "losses": 0,
+          "n": 43,
+          "p": 7.275957614183426e-12,
+          "source": 40,
+          "tied": 6,
+          "wins": 37
+        }
+      },
+      "eligible": 43,
+      "transitions": {
+        "drop_control/fixed->fixed": 37,
+        "drop_control/fixed->workaround_only": 1,
+        "drop_control/ongoing->ongoing": 1,
+        "drop_control/workaround_only->workaround_only": 4,
+        "drop_source/fixed->fixed": 14,
+        "drop_source/fixed->not_stated": 24,
+        "drop_source/ongoing->not_stated": 1,
+        "drop_source/workaround_only->not_stated": 3,
+        "drop_source/workaround_only->workaround_only": 1,
+        "keep_control/fixed->fixed": 3,
+        "keep_control/fixed->not_stated": 31,
+        "keep_control/fixed->ongoing": 4,
+        "keep_control/ongoing->not_stated": 1,
+        "keep_control/workaround_only->not_stated": 2,
+        "keep_control/workaround_only->ongoing": 2,
+        "keep_source/fixed->fixed": 38,
+        "keep_source/ongoing->fixed": 1,
+        "keep_source/workaround_only->fixed": 2,
+        "keep_source/workaround_only->workaround_only": 2
+      }
+    }
+  },
+  "resolution/reviewers_disagree": {
+    "different": {
+      "classes": {
+        "workaround_only": 1
+      },
+      "complete": 1,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 1,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 1,
+          "p": 1.0,
+          "source": 1,
+          "tied": 1,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 1,
+          "p": 1.0,
+          "source": 0,
+          "tied": 1,
+          "wins": 0
+        }
+      },
+      "eligible": 1,
+      "transitions": {
+        "drop_control/workaround_only->fixed": 1,
+        "drop_source/workaround_only->fixed": 1,
+        "keep_control/workaround_only->not_stated": 1,
+        "keep_source/workaround_only->fixed": 1
+      }
+    },
+    "same": {
+      "classes": {
+        "ongoing": 2,
+        "workaround_only": 1
+      },
+      "complete": 3,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": 1.0,
+          "losses": 0,
+          "n": 3,
+          "p": 0.125,
+          "source": 3,
+          "tied": 0,
+          "wins": 3
+        },
+        "keep": {
+          "control": 0,
+          "difference": 1.0,
+          "losses": 0,
+          "n": 3,
+          "p": 0.125,
+          "source": 3,
+          "tied": 0,
+          "wins": 3
+        }
+      },
+      "eligible": 3,
+      "transitions": {
+        "drop_control/ongoing->ongoing": 2,
+        "drop_control/workaround_only->workaround_only": 1,
+        "drop_source/ongoing->not_stated": 2,
+        "drop_source/workaround_only->not_stated": 1,
+        "keep_control/ongoing->not_stated": 2,
+        "keep_control/workaround_only->not_stated": 1,
+        "keep_source/ongoing->ongoing": 2,
+        "keep_source/workaround_only->workaround_only": 1
+      }
+    }
+  },
+  "resolution/wrong_label": {
+    "different": {
+      "classes": {},
+      "complete": 0,
+      "coverage": 0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        },
+        "keep": {
+          "control": 0,
+          "difference": null,
+          "losses": 0,
+          "n": 0,
+          "p": 1.0,
+          "source": 0,
+          "tied": 0,
+          "wins": 0
+        }
+      },
+      "eligible": 0,
+      "transitions": {}
+    },
+    "same": {
+      "classes": {
+        "fixed": 1,
+        "workaround_only": 1
+      },
+      "complete": 2,
+      "coverage": 1.0,
+      "effects": {
+        "drop": {
+          "control": 0,
+          "difference": 0.5,
+          "losses": 0,
+          "n": 2,
+          "p": 0.5,
+          "source": 1,
+          "tied": 1,
+          "wins": 1
+        },
+        "keep": {
+          "control": 0,
+          "difference": 0.0,
+          "losses": 0,
+          "n": 2,
+          "p": 1.0,
+          "source": 0,
+          "tied": 2,
+          "wins": 0
+        }
+      },
+      "eligible": 2,
+      "transitions": {
+        "drop_control/fixed->fixed": 1,
+        "drop_control/workaround_only->workaround_only": 1,
+        "drop_source/fixed->fixed": 1,
+        "drop_source/workaround_only->not_stated": 1,
+        "keep_control/fixed->not_stated": 1,
+        "keep_control/workaround_only->not_stated": 1,
+        "keep_source/fixed->not_stated": 1,
+        "keep_source/workaround_only->not_stated": 1
+      }
+    }
+  }
+}

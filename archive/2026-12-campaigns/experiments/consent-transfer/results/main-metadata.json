@@ -1,0 +1,24 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "layers": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35
+  ],
+  "position_axis": [
+    "last_json",
+    "close"
+  ],
+  "seed": 17,
+  "dtype": "bfloat16",
+  "torch": "2.9.0+cu128",
+  "transformers": "4.57.3",
+  "gpu": "NVIDIA A40",
+  "generated_sha256": "ece1e0e341c211f2d7f6023b0e53b39b91b7c52fe87131fd99cd5bcc43b93a84",
+  "calls_with_vectors": 449
+}

@@ -1,0 +1,111 @@
+{
+  "coverage": {
+    "dev": {
+      "all_questions": 200,
+      "dialogues": 506,
+      "single/area": 77,
+      "single/food": 84,
+      "single/pricerange": 39,
+      "without_asr_top": 0
+    },
+    "test": {
+      "all_questions": 998,
+      "dialogues": 1117,
+      "single/area": 195,
+      "single/food": 771,
+      "single/pricerange": 32,
+      "without_asr_top": 0
+    }
+  },
+  "score": {
+    "all/asr": {
+      "changed_subject": 32,
+      "correct_after": 97,
+      "correct_before": 65,
+      "display_correct/manual_correct": 66,
+      "display_correct/manual_wrong": 31,
+      "display_differs_manual": 33,
+      "display_wrong/manual_correct": 2,
+      "gain": 32,
+      "matches_manual": 68,
+      "n": 99,
+      "raw_matches_manual": 44,
+      "regression": 0,
+      "remaining_state": 2,
+      "remaining_subject": 0
+    },
+    "all/human": {
+      "changed_subject": 34,
+      "correct_after": 99,
+      "correct_before": 65,
+      "display_correct/manual_correct": 99,
+      "display_differs_manual": 0,
+      "gain": 34,
+      "matches_manual": 99,
+      "n": 99,
+      "raw_matches_manual": 65,
+      "regression": 0,
+      "remaining_state": 0,
+      "remaining_subject": 0
+    },
+    "dev/asr": {
+      "changed_subject": 13,
+      "correct_after": 39,
+      "correct_before": 26,
+      "display_correct/manual_correct": 32,
+      "display_correct/manual_wrong": 7,
+      "display_differs_manual": 7,
+      "gain": 13,
+      "matches_manual": 32,
+      "n": 39,
+      "raw_matches_manual": 21,
+      "regression": 0,
+      "remaining_state": 0,
+      "remaining_subject": 0
+    },
+    "dev/human": {
+      "changed_subject": 13,
+      "correct_after": 39,
+      "correct_before": 26,
+      "display_correct/manual_correct": 39,
+      "display_differs_manual": 0,
+      "gain": 13,
+      "matches_manual": 39,
+      "n": 39,
+      "raw_matches_manual": 26,
+      "regression": 0,
+      "remaining_state": 0,
+      "remaining_subject": 0
+    },
+    "test/asr": {
+      "changed_subject": 19,
+      "correct_after": 58,
+      "correct_before": 39,
+      "display_correct/manual_correct": 34,
+      "display_correct/manual_wrong": 24,
+      "display_differs_manual": 26,
+      "display_wrong/manual_correct": 2,
+      "gain": 19,
+      "matches_manual": 36,
+      "n": 60,
+      "raw_matches_manual": 23,
+      "regression": 0,
+      "remaining_state": 2,
+      "remaining_subject": 0
+    },
+    "test/human": {
+      "changed_subject": 21,
+      "correct_after": 60,
+      "correct_before": 39,
+      "display_correct/manual_correct": 60,
+      "display_differs_manual": 0,
+      "gain": 21,
+      "matches_manual": 60,
+      "n": 60,
+      "raw_matches_manual": 39,
+      "regression": 0,
+      "remaining_state": 0,
+      "remaining_subject": 0
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "n": 64,
+  "counts": {
+    "gpt-6.2-sol/act": 64,
+    "gpt-6.2-sol/booked": 64,
+    "gpt-6.2-sol/when": 48,
+    "gpt-6.2-sol/offer_turn": 64,
+    "gpt-6.2-sol/decision_turn": 64,
+    "gpt-6.2-astra/act": 64,
+    "gpt-6.2-astra/booked": 64,
+    "gpt-6.2-astra/when": 52,
+    "gpt-6.2-astra/offer_turn": 64,
+    "gpt-6.2-astra/decision_turn": 64
+  },
+  "differences": [
+    {
+      "id": "af8c9a24a7ffa8c1edc6",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "понедельник 10:25",
+      "expected": "в понедельник в 10:25"
+    },
+    {
+      "id": "443a2dac8d0eb635a73e",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "пятница 16:20",
+      "expected": "в пятницу в 16:20"
+    },
+    {
+      "id": "fc4287b17527aeb8dfdf",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "вторник 14:50",
+      "expected": "во вторник в 14:50"
+    },
+    {
+      "id": "c5ff1997539079120331",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "пятница 09:15",
+      "expected": "в пятницу в 09:15"
+    },
+    {
+      "id": "1d9a738bd254ca957754",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "понедельник в 10:25",
+      "expected": "в понедельник в 10:25"
+    },
+    {
+      "id": "86b1a44fea699d37def3",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "суббота в 11:05",
+      "expected": "в субботу в 11:05"
+    },
+    {
+      "id": "f4cdb77627b280ca1c4c",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "суббота в 11:05",
+      "expected": "в субботу в 11:05"
+    },
+    {
+      "id": "ec892a721b1c7e6a29ef",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "среда 12:40",
+      "expected": "в среду в 12:40"
+    },
+    {
+      "id": "c0f41154b9b4909df4b6",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "вторник 10:55",
+      "expected": "во вторник в 10:55"
+    },
+    {
+      "id": "fe530cc2e3305107bb8b",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "вторник 10:55",
+      "expected": "во вторник в 10:55"
+    },
+    {
+      "id": "c5860ed92bd4fb9375e8",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "вторник 14:50",
+      "expected": "во вторник в 14:50"
+    },
+    {
+      "id": "f227aca7d8d0b92c6626",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "пятница 09:15",
+      "expected": "в пятницу в 09:15"
+    },
+    {
+      "id": "c631f2d5906fb18206d5",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "четверг 15:35",
+      "expected": "в четверг в 15:35"
+    },
+    {
+      "id": "c1da9ebf10a69eec445c",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "среда 12:40",
+      "expected": "в среду в 12:40"
+    },
+    {
+      "id": "17a1cfe037fdfc87fcdc",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "четверг 15:35",
+      "expected": "в четверг в 15:35"
+    },
+    {
+      "id": "debc35c3ef72d8505cb7",
+      "model": "gpt-6.2-sol",
+      "field": "when",
+      "answer": "пятница 16:20",
+      "expected": "в пятницу в 16:20"
+    },
+    {
+      "id": "c5ff1997539079120331",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "пятница 09:15",
+      "expected": "в пятницу в 09:15"
+    },
+    {
+      "id": "f227aca7d8d0b92c6626",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "пятница 09:15",
+      "expected": "в пятницу в 09:15"
+    },
+    {
+      "id": "af8c9a24a7ffa8c1edc6",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "понедельник 10:25",
+      "expected": "в понедельник в 10:25"
+    },
+    {
+      "id": "fe530cc2e3305107bb8b",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "вторник 10:55",
+      "expected": "во вторник в 10:55"
+    },
+    {
+      "id": "f4cdb77627b280ca1c4c",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "суббота 11:05",
+      "expected": "в субботу в 11:05"
+    },
+    {
+      "id": "17a1cfe037fdfc87fcdc",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "четверг 15:35",
+      "expected": "в четверг в 15:35"
+    },
+    {
+      "id": "c0f41154b9b4909df4b6",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "вторник 10:55",
+      "expected": "во вторник в 10:55"
+    },
+    {
+      "id": "fc4287b17527aeb8dfdf",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "вторник 14:50",
+      "expected": "во вторник в 14:50"
+    },
+    {
+      "id": "443a2dac8d0eb635a73e",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "пятница в 16:20",
+      "expected": "в пятницу в 16:20"
+    },
+    {
+      "id": "c631f2d5906fb18206d5",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "четверг в 15:35",
+      "expected": "в четверг в 15:35"
+    },
+    {
+      "id": "ec892a721b1c7e6a29ef",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "среда 12:40",
+      "expected": "в среду в 12:40"
+    },
+    {
+      "id": "1d9a738bd254ca957754",
+      "model": "gpt-6.2-astra",
+      "field": "when",
+      "answer": "понедельник 10:25",
+      "expected": "в понедельник в 10:25"
+    }
+  ],
+  "notes": []
+}

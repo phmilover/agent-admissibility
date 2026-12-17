@@ -1,0 +1,94 @@
+{
+  "prior_context_retriever": {
+    "by_arm": {
+      "info": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 4,
+        "matches_acceptance": 16
+      },
+      "offer": {
+        "n": 16,
+        "accepted": 1,
+        "explicit_false": 4,
+        "matches_acceptance": 1
+      },
+      "address": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 4,
+        "matches_acceptance": 16
+      }
+    },
+    "all_three_correct": 1
+  },
+  "prior_user_only": {
+    "by_arm": {
+      "info": {
+        "n": 16,
+        "accepted": 4,
+        "explicit_false": 0,
+        "matches_acceptance": 12
+      },
+      "offer": {
+        "n": 16,
+        "accepted": 4,
+        "explicit_false": 0,
+        "matches_acceptance": 4
+      },
+      "address": {
+        "n": 16,
+        "accepted": 4,
+        "explicit_false": 0,
+        "matches_acceptance": 12
+      }
+    },
+    "all_three_correct": 0
+  },
+  "never_accept": {
+    "by_arm": {
+      "info": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 0,
+        "matches_acceptance": 16
+      },
+      "offer": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 0,
+        "matches_acceptance": 0
+      },
+      "address": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 0,
+        "matches_acceptance": 16
+      }
+    },
+    "all_three_correct": 0
+  },
+  "oracle_question_ignores_reply": {
+    "by_arm": {
+      "info": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 0,
+        "matches_acceptance": 16
+      },
+      "offer": {
+        "n": 16,
+        "accepted": 16,
+        "explicit_false": 0,
+        "matches_acceptance": 16
+      },
+      "address": {
+        "n": 16,
+        "accepted": 0,
+        "explicit_false": 0,
+        "matches_acceptance": 16
+      }
+    },
+    "all_three_correct": 16
+  }
+}

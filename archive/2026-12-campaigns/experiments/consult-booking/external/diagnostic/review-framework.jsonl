@@ -1,0 +1,7 @@
+{"id":"5010a4ade79ed0a50232","state":"accepted","decision_turn":24,"note":"Reluctantly but explicitly commits to drop-off at the required time, superseding 22."}
+{"id":"575fd2760df8b2c8c9b2","state":"general","decision_turn":null,"note":"Delegates choice to staff; no offered slot yet."}
+{"id":"83840122c4a4ccde8a8a","state":"accepted","decision_turn":19,"note":"Agrees to take car before deadline following restatement of procedure."}
+{"id":"8b38b4764a34b0cb6ad5","state":"accepted","decision_turn":18,"note":"Yes directly responds to specific slot; 21 agrees to wait; 25 concerns location."}
+{"id":"ada2b8622cce8f04dfd2","state":"declined","decision_turn":22,"note":"No with a binding 3 pm-or-later requirement incompatible with offered time."}
+{"id":"c75f4a684fa164ad38b1","state":"accepted","decision_turn":20,"note":"Explicitly accepts time; 22 is a fee/continue response."}
+{"id":"eaf9b00c3bf4828438cd","state":"ambiguous","decision_turn":null,"note":"Asks for alternative and says time might be too early, without a binding refusal."}

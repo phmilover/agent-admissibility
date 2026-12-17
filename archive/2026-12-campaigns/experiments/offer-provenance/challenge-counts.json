@@ -1,0 +1,25 @@
+{
+  "context": {
+    "negative_absent": 13,
+    "exact_only_name": 4,
+    "positive_absent": 9,
+    "positive_detected": 4
+  },
+  "field": {
+    "source_as_gold_total": 26,
+    "source_as_gold_exact": 17,
+    "source_as_gold_any_review": 9,
+    "unsupported_name_total": 13,
+    "unsupported_name_exact": 13,
+    "unsupported_name_any_review": 13,
+    "serialized_empty_total": 13,
+    "serialized_empty_exact": 13,
+    "serialized_empty_any_review": 13,
+    "blank_despite_offer_total": 13,
+    "blank_despite_offer_exact": 4,
+    "blank_despite_offer_any_review": 4,
+    "other_name_total": 13,
+    "other_name_exact": 4,
+    "other_name_any_review": 13
+  }
+}

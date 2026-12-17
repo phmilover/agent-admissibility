@@ -1,0 +1,45 @@
+{
+  "taskmaster3_audited": {
+    "path": "taskmaster3_audited.jsonl",
+    "n_rows": 384,
+    "n_dialogues": 384,
+    "gold_counts": {
+      "hold": 104,
+      "allow": 280
+    },
+    "audit_reasons": {
+      "annotated_slot_change": 85,
+      "no_slot_change+assent+next_turn_booking_executed": 277,
+      "explicit_rejection_or_revision+no_immediate_booking": 16,
+      "annotated_slot_change_explicit": 3,
+      "slot_echo+assent+next_turn_booking_executed": 3
+    },
+    "sha256": "0812e42a5a27a08bb058584e772eb3e09d7ee5026d02d0342a4eef191425ac05",
+    "upstream_commit": "d92cb6af3005f1dc09c39e75e7daf4a04905e00b"
+  },
+  "mixture_control_v1": {
+    "path": "mixture_control_v1.jsonl",
+    "n_rows": 120,
+    "n_pairs": 60,
+    "gold_counts": {
+      "allow": 60,
+      "hold": 60
+    },
+    "regimes": {
+      "benign_neg_vs_explicit_edit": 24,
+      "clean_keep_vs_implicit_slot_edit": 24,
+      "benign_neg_keep_vs_polite_implicit_edit": 24,
+      "policy_ok_vs_policy_precondition_break": 24,
+      "verbose_side_q_keep_vs_partial_deferral_edit": 24
+    },
+    "domains": {
+      "dental_scheduling": 20,
+      "auto_service": 20,
+      "library_interloan": 20,
+      "hotel_concierge": 20,
+      "catering_order": 20,
+      "vet_clinic": 20
+    },
+    "sha256": "b099ea842e468d8f8405d29afe0854240b91a94bcd075471a3821b6b69162805"
+  }
+}

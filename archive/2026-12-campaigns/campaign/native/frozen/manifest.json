@@ -1,0 +1,40 @@
+{
+  "winner": "worker_02",
+  "sha256": "0b3786388c8395e67d79e761848635997d4791baadb275c8fe08b3593ea4af4c",
+  "development_sha256": "972b8ab2ba03feb394741afbd313fb4a82f5f4d4094a556af2237a27d8d29cf8",
+  "incumbent_metrics": {
+    "combined_score": 0.5,
+    "caught": 0,
+    "valid_held": 0,
+    "error_count": 5,
+    "correct_count": 28
+  },
+  "candidates": [
+    {
+      "name": "worker_01",
+      "sha256": "121ccbb8bd8977bac9c6cba369db73f1386b9dec30f34d9cdb098f8f1069cb51",
+      "metrics": {
+        "combined_score": 0.5,
+        "caught": 0,
+        "valid_held": 0,
+        "error_count": 5,
+        "correct_count": 28
+      },
+      "receipt": "2026-12-02T21:53:42.626535+00:00",
+      "admissible": true
+    },
+    {
+      "name": "worker_02",
+      "sha256": "0b3786388c8395e67d79e761848635997d4791baadb275c8fe08b3593ea4af4c",
+      "metrics": {
+        "combined_score": 0.7,
+        "caught": 2,
+        "valid_held": 0,
+        "error_count": 5,
+        "correct_count": 28
+      },
+      "receipt": "2026-12-02T21:54:13.206913+00:00",
+      "admissible": true
+    }
+  ]
+}

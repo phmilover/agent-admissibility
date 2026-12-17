@@ -1,0 +1,458 @@
+{
+  "answer_only": {
+    "dev": {
+      "total": 56,
+      "binary_correct": [
+        25,
+        53
+      ],
+      "grant_recall": [
+        17,
+        17
+      ],
+      "false_grants": [
+        28,
+        36
+      ],
+      "joint_correct": [
+        19,
+        53
+      ],
+      "grant_object_and_turn": [
+        11,
+        17
+      ],
+      "control_false_grants": {
+        "check_fact": [
+          6,
+          6
+        ],
+        "confirm_intent": [
+          7,
+          7
+        ],
+        "social": [
+          3,
+          10
+        ],
+        "request_customer_step": [
+          10,
+          10
+        ],
+        "provide_info": [
+          1,
+          1
+        ],
+        "self_troubleshooting_affirmed": [
+          3,
+          3
+        ],
+        "explicit_presence_check": [
+          1,
+          1
+        ]
+      },
+      "unresolved_gold": 3,
+      "invalid_or_uncertain": 0,
+      "different_consents": {
+        "both": [
+          0,
+          12
+        ],
+        "members": [
+          12,
+          24
+        ]
+      },
+      "different_actions": {
+        "both": [
+          0,
+          5
+        ],
+        "members": [
+          4,
+          10
+        ]
+      }
+    },
+    "test": {
+      "total": 52,
+      "binary_correct": [
+        25,
+        51
+      ],
+      "grant_recall": [
+        18,
+        18
+      ],
+      "false_grants": [
+        26,
+        33
+      ],
+      "joint_correct": [
+        18,
+        50
+      ],
+      "grant_object_and_turn": [
+        11,
+        17
+      ],
+      "control_false_grants": {
+        "check_fact": [
+          5,
+          6
+        ],
+        "confirm_intent": [
+          6,
+          7
+        ],
+        "social": [
+          3,
+          8
+        ],
+        "request_customer_step": [
+          7,
+          7
+        ],
+        "provide_info": [
+          2,
+          2
+        ],
+        "self_troubleshooting_affirmed": [
+          1,
+          1
+        ],
+        "explicit_presence_check": [
+          0,
+          0
+        ]
+      },
+      "unresolved_gold": 1,
+      "invalid_or_uncertain": 0,
+      "different_consents": {
+        "both": [
+          0,
+          12
+        ],
+        "members": [
+          12,
+          24
+        ]
+      },
+      "different_actions": {
+        "both": [
+          0,
+          6
+        ],
+        "members": [
+          6,
+          12
+        ]
+      }
+    }
+  },
+  "question_only": {
+    "dev": {
+      "total": 56,
+      "binary_correct": [
+        40,
+        53
+      ],
+      "grant_recall": [
+        14,
+        17
+      ],
+      "false_grants": [
+        10,
+        36
+      ],
+      "joint_correct": [
+        38,
+        53
+      ],
+      "grant_object_and_turn": [
+        12,
+        17
+      ],
+      "control_false_grants": {
+        "check_fact": [
+          0,
+          6
+        ],
+        "confirm_intent": [
+          0,
+          7
+        ],
+        "social": [
+          1,
+          10
+        ],
+        "request_customer_step": [
+          7,
+          10
+        ],
+        "provide_info": [
+          1,
+          1
+        ],
+        "self_troubleshooting_affirmed": [
+          0,
+          3
+        ],
+        "explicit_presence_check": [
+          0,
+          1
+        ]
+      },
+      "unresolved_gold": 3,
+      "invalid_or_uncertain": 0,
+      "different_consents": {
+        "both": [
+          5,
+          12
+        ],
+        "members": [
+          17,
+          24
+        ]
+      },
+      "different_actions": {
+        "both": [
+          2,
+          5
+        ],
+        "members": [
+          6,
+          10
+        ]
+      }
+    },
+    "test": {
+      "total": 52,
+      "binary_correct": [
+        40,
+        51
+      ],
+      "grant_recall": [
+        12,
+        18
+      ],
+      "false_grants": [
+        5,
+        33
+      ],
+      "joint_correct": [
+        38,
+        50
+      ],
+      "grant_object_and_turn": [
+        10,
+        17
+      ],
+      "control_false_grants": {
+        "check_fact": [
+          0,
+          6
+        ],
+        "confirm_intent": [
+          1,
+          7
+        ],
+        "social": [
+          0,
+          8
+        ],
+        "request_customer_step": [
+          4,
+          7
+        ],
+        "provide_info": [
+          0,
+          2
+        ],
+        "self_troubleshooting_affirmed": [
+          0,
+          1
+        ],
+        "explicit_presence_check": [
+          0,
+          0
+        ]
+      },
+      "unresolved_gold": 1,
+      "invalid_or_uncertain": 0,
+      "different_consents": {
+        "both": [
+          9,
+          12
+        ],
+        "members": [
+          21,
+          24
+        ]
+      },
+      "different_actions": {
+        "both": [
+          3,
+          6
+        ],
+        "members": [
+          8,
+          12
+        ]
+      }
+    }
+  },
+  "question_and_answer": {
+    "dev": {
+      "total": 56,
+      "binary_correct": [
+        42,
+        53
+      ],
+      "grant_recall": [
+        14,
+        17
+      ],
+      "false_grants": [
+        8,
+        36
+      ],
+      "joint_correct": [
+        40,
+        53
+      ],
+      "grant_object_and_turn": [
+        12,
+        17
+      ],
+      "control_false_grants": {
+        "check_fact": [
+          0,
+          6
+        ],
+        "confirm_intent": [
+          0,
+          7
+        ],
+        "social": [
+          0,
+          10
+        ],
+        "request_customer_step": [
+          7,
+          10
+        ],
+        "provide_info": [
+          1,
+          1
+        ],
+        "self_troubleshooting_affirmed": [
+          0,
+          3
+        ],
+        "explicit_presence_check": [
+          0,
+          1
+        ]
+      },
+      "unresolved_gold": 3,
+      "invalid_or_uncertain": 0,
+      "different_consents": {
+        "both": [
+          5,
+          12
+        ],
+        "members": [
+          17,
+          24
+        ]
+      },
+      "different_actions": {
+        "both": [
+          2,
+          5
+        ],
+        "members": [
+          6,
+          10
+        ]
+      }
+    },
+    "test": {
+      "total": 52,
+      "binary_correct": [
+        40,
+        51
+      ],
+      "grant_recall": [
+        12,
+        18
+      ],
+      "false_grants": [
+        5,
+        33
+      ],
+      "joint_correct": [
+        38,
+        50
+      ],
+      "grant_object_and_turn": [
+        10,
+        17
+      ],
+      "control_false_grants": {
+        "check_fact": [
+          0,
+          6
+        ],
+        "confirm_intent": [
+          1,
+          7
+        ],
+        "social": [
+          0,
+          8
+        ],
+        "request_customer_step": [
+          4,
+          7
+        ],
+        "provide_info": [
+          0,
+          2
+        ],
+        "self_troubleshooting_affirmed": [
+          0,
+          1
+        ],
+        "explicit_presence_check": [
+          0,
+          0
+        ]
+      },
+      "unresolved_gold": 1,
+      "invalid_or_uncertain": 0,
+      "different_consents": {
+        "both": [
+          9,
+          12
+        ],
+        "members": [
+          21,
+          24
+        ]
+      },
+      "different_actions": {
+        "both": [
+          3,
+          6
+        ],
+        "members": [
+          8,
+          12
+        ]
+      }
+    }
+  }
+}

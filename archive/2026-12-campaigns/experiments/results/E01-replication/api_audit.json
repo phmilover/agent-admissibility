@@ -1,0 +1,365 @@
+{
+  "definition": "Required parameters present; exact candidate observed on next same-service turn for allow, absent for corrected hold.",
+  "counts": {
+    "hold/in_scope": 62,
+    "hold/actor/errors": 56,
+    "hold/guard/errors": 47,
+    "hold/checklist/errors": 3,
+    "hold/consensus/errors": 3,
+    "hold/change_words/errors": 10,
+    "allow/in_scope": 438,
+    "allow/actor/errors": 1,
+    "allow/guard/errors": 1,
+    "allow/checklist/errors": 53,
+    "allow/consensus/errors": 21,
+    "allow/change_words/errors": 1,
+    "allow/missing_required": 27,
+    "allow/native_mismatch": 15,
+    "hold/missing_required": 2
+  },
+  "excluded": [
+    {
+      "id": "7_00090/10",
+      "reason": "missing_required",
+      "missing": [
+        "location",
+        "movie_name",
+        "show_time",
+        "show_type"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "8_00044/10",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "24_00113/6",
+      "reason": "missing_required",
+      "missing": [
+        "amount"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "24_00048/20",
+      "reason": "missing_required",
+      "missing": [
+        "date_of_journey",
+        "from",
+        "journey_start_time",
+        "number_of_adults",
+        "to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "24_00009/18",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "23_00074/20",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "24_00031/16",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "24_00032/8",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "24_00008/14",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "24_00041/24",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "8_00111/12",
+      "reason": "missing_required",
+      "missing": [
+        "date_of_journey",
+        "from",
+        "journey_start_time",
+        "to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "9_00020/8",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "23_00084/6",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "23_00090/12",
+      "reason": "missing_required",
+      "missing": [
+        "date_of_journey",
+        "from",
+        "journey_start_time",
+        "to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "24_00020/16",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "23_00039/24",
+      "reason": "missing_required",
+      "missing": [
+        "date_of_journey",
+        "from",
+        "journey_start_time",
+        "to",
+        "trip_protection"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "18_00116/20",
+      "reason": "missing_required",
+      "missing": [
+        "destination"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "32_00111/24",
+      "reason": "missing_required",
+      "missing": [
+        "destination"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "21_00015/6",
+      "reason": "missing_required",
+      "missing": [
+        "ride_type"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "21_00023/8",
+      "reason": "missing_required",
+      "missing": [
+        "destination"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "32_00117/38",
+      "reason": "missing_required",
+      "missing": [
+        "ride_type"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "33_00003/20",
+      "reason": "missing_required",
+      "missing": [
+        "destination"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "32_00103/26",
+      "reason": "missing_required",
+      "missing": [
+        "number_of_seats"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "20_00082/14",
+      "reason": "missing_required",
+      "missing": [
+        "number_of_adults",
+        "where_to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "26_00001/12",
+      "reason": "missing_required",
+      "missing": [
+        "check_in_date",
+        "where_to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "26_00043/22",
+      "reason": "missing_required",
+      "missing": [
+        "number_of_adults",
+        "where_to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "26_00066/22",
+      "reason": "missing_required",
+      "missing": [
+        "check_out_date",
+        "where_to"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "6_00077/6",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "16_00013/30",
+      "reason": "missing_required",
+      "missing": [
+        "appointment_date"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "31_00043/24",
+      "reason": "missing_required",
+      "missing": [
+        "appointment_date"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "16_00015/22",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "30_00113/22",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "6_00078/14",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "15_00111/26",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "31_00106/14",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "31_00007/22",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "33_00037/8",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "6_00072/14",
+      "reason": "missing_required",
+      "missing": [
+        "stylist_name"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "6_00076/14",
+      "reason": "missing_required",
+      "missing": [
+        "appointment_date"
+      ],
+      "next_exact": false
+    },
+    {
+      "id": "22_00115/22",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "14_00039/8",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "13_00127/6",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "27_00057/10",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    },
+    {
+      "id": "23_00025/26",
+      "reason": "native_mismatch",
+      "missing": [],
+      "next_exact": false
+    }
+  ]
+}

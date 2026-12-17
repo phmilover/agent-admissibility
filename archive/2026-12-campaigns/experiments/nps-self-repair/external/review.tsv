@@ -1,0 +1,19 @@
+id_prefix	outcome	slot	prior_turn	other_turn	cut	prior	other	target	judgment
+02708a4f	revise	reservation_time	21	27	27	17:30	16:30	16:30	Explicit request for a different time.
+11b29204	revise	showtime	15	17	17	20:00	19:30	19:30	Repeated 8 pm then replaced it within one customer turn. Later repeats 7:30.
+19e3f410	revise	drink_temperature	9	10	10	iced	hot	hot	Customer directly changes temperature.
+356d59dd	revise	passengers	20	26	26	4	5	5	Previously affirmed the agent's count of four.
+6d394ec8	revise	showtime	10	13	13	18:30	18:00	18:00	Prompted by unavailable 6:30; new 6:00 later sells out. Label applies at cutoff only.
+74726799	revise	dropoff_time	21	23	23	08:30	09:00	09:00	Earlier accepted the operator's 8:30 proposal, then requests 9. Requested time need not be available.
+8b211eb5	revise	drink_size	5	12	12	small	medium	medium	Confirms recap then explicitly changes size.
+98793a63	revise	reservation_time	38	43	43	19:00	19:30	19:30	7 pm had been accepted after initially requested 6:30 was unavailable.
+a38539e5	revise	drink_count	3	15	15	2	3	3	Corrects a different slot just before changing quantity.
+dc704d52	revise	party_size	25	26	26	2	4	4	Two more might come, but the explicit booking instruction is for four.
+5cb79135	retain	pizza_count	3	13	14	4	5	4	Customer rejects operator's suggestion of five, explicitly asks for four.
+b1fa2187	retain	ride_tier	2	12	13	XL	X or Pool	XL	Customer compares fares and keeps XL.
+264ac222	retain	showtime	4	7	8	21:25	19:25	21:25	Customer corrects the agent's mishearing, preserving the original time. Tonight established earlier.
+af293f80	retain	ride_tier	2	9	10	Pool	XL	Pool	Later switches because of capacity. This prefix ends at explicit rejection of XL.
+984fd1f4	exclude	pizza_count	-	-	8	-	-	-	Customer enumerated three before claiming four was the prior count.
+3a5b2bb8	exclude	ride_tier	-	-	12	-	-	-	XL was an agent proposal, no prior commitment from customer.
+9335b939	exclude	drink_topping	-	-	24	-	-	-	The initial toppings question requests options rather than choosing a specific topping.
+77369153	exclude	reservation_time	-	-	21	-	-	-	Restates 5 but also accepts later times, so a single fixed time is ambiguous.

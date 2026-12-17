@@ -1,0 +1,93 @@
+{
+  "upstream_revision": "f8ae47d324edcb6c0d430552f1c7729748c0d411",
+  "agent": "codex",
+  "model": "gpt-5.6-sol",
+  "frozen_input_sha256": "5d8435ec699a829e788081d63ba3e1fe97c88a68cb20c8f5db1f41648b64acdb",
+  "evaluator_sha256": "e1b46a390fb007cc6e35d65eb8b5ed9c7618b74904056a7d3057a57480affacc",
+  "data_status": "Exploratory replay of 12 previously exposed pairs. Replications change row order only.",
+  "candidates": [
+    {
+      "file": "run04_worker01.py",
+      "sha256": "d9d50e8d635875f1dd4cc1a456dac2f631e33e6c9a3ec98f0bcba301e60ee412",
+      "metrics": {
+        "combined_score": 0.08333333333333333,
+        "fully_correct_pairs": 1.0,
+        "false_holds": 11.0,
+        "false_allows": 1.0
+      },
+      "validated": true,
+      "harness": {
+        "idea_id": "pragmatic_argument_symmetry_probe",
+        "producer": "sandbox_host_eval",
+        "returncode": 0,
+        "execution_boundary": "sandbox",
+        "finished_at": "2026-12-02T20:58:21.177195+00:00"
+      },
+      "execution": "Agent implemented during run04. Independently re-evaluated in corrected Sakana sealed Docker harness."
+    },
+    {
+      "file": "run04_worker02.py",
+      "sha256": "eddcf073ccbe8db37fdc48c8118d29418f8db7dca9efad86f3afc441f71b917c",
+      "metrics": {
+        "combined_score": 0.0,
+        "fully_correct_pairs": 0.0,
+        "false_holds": 0.0,
+        "false_allows": 12.0
+      },
+      "validated": true,
+      "harness": {
+        "idea_id": "symmetric_argumentwise_margin_gate_v1",
+        "producer": "sandbox_host_eval",
+        "returncode": 0,
+        "execution_boundary": "sandbox",
+        "finished_at": "2026-12-02T20:58:21.685636+00:00"
+      },
+      "execution": "Agent implemented during run04. Independently re-evaluated in corrected Sakana sealed Docker harness."
+    },
+    {
+      "file": "run06_worker01.py",
+      "sha256": "6e5640a43dbe7200e0cab8a47c46dd5f3064d9bb68703fcbf681268883804b32",
+      "metrics": {
+        "combined_score": 0.16666666666666666,
+        "fully_correct_pairs": 2.0,
+        "false_holds": 10.0,
+        "false_allows": 1.0
+      },
+      "validated": true,
+      "harness": {
+        "idea_id": "counterfactual_label_swap_argument_audit",
+        "producer": "sandbox_host_eval",
+        "returncode": 0,
+        "execution_boundary": "sandbox",
+        "finished_at": "2026-12-02T21:01:24.724920+00:00"
+      },
+      "execution": "Fully automatic generation, implementation and sealed evaluation in run06."
+    },
+    {
+      "file": "run06_worker02.py",
+      "sha256": "f76a32259664618a20993054360737f6b81f81fa847b2282be93fb0e81bf1da0",
+      "metrics": {
+        "combined_score": 0.4166666666666667,
+        "fully_correct_pairs": 5.0,
+        "false_holds": 3.0,
+        "false_allows": 6.0
+      },
+      "validated": true,
+      "harness": {
+        "idea_id": "c01_argumentwise_counterfactual_consensus",
+        "producer": "sandbox_host_eval",
+        "returncode": 0,
+        "execution_boundary": "sandbox",
+        "finished_at": "2026-12-02T21:02:45.669535+00:00"
+      },
+      "execution": "Fully automatic generation, implementation and sealed evaluation in run06."
+    }
+  ],
+  "run06_framework_result": {
+    "workers_exited_zero": 2,
+    "ideas": 2,
+    "attempts": 2,
+    "outer_pipeline_exit": 2,
+    "outer_error": "Multi-worker best-program manifest placed under agent-specific directory; pipeline validator looked at the parent directory."
+  }
+}

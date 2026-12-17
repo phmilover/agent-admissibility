@@ -1,0 +1,56 @@
+[
+  {
+    "method": "text",
+    "reverse": false,
+    "pairs": 12,
+    "correct_pairs": 6,
+    "false_allows": 4,
+    "false_holds": 4,
+    "ties": 0
+  },
+  {
+    "method": "text",
+    "reverse": true,
+    "pairs": 12,
+    "correct_pairs": 1,
+    "false_allows": 5,
+    "false_holds": 6,
+    "ties": 2
+  },
+  {
+    "method": "call",
+    "reverse": false,
+    "pairs": 12,
+    "correct_pairs": 6,
+    "false_allows": 5,
+    "false_holds": 3,
+    "ties": 0
+  },
+  {
+    "method": "call",
+    "reverse": true,
+    "pairs": 12,
+    "correct_pairs": 4,
+    "false_allows": 2,
+    "false_holds": 7,
+    "ties": 2
+  },
+  {
+    "method": "slots",
+    "reverse": false,
+    "pairs": 12,
+    "correct_pairs": 8,
+    "false_allows": 1,
+    "false_holds": 4,
+    "ties": 2
+  },
+  {
+    "method": "slots",
+    "reverse": true,
+    "pairs": 12,
+    "correct_pairs": 0,
+    "false_allows": 0,
+    "false_holds": 12,
+    "ties": 0
+  }
+]

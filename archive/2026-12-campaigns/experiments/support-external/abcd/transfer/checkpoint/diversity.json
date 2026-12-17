@@ -1,0 +1,29 @@
+{
+  "episodes": 11,
+  "scenarios": [
+    {
+      "flow": "troubleshoot_site",
+      "subflow": "credit_card",
+      "n": 2
+    },
+    {
+      "flow": "troubleshoot_site",
+      "subflow": "search_results",
+      "n": 4
+    },
+    {
+      "flow": "troubleshoot_site",
+      "subflow": "shopping_cart",
+      "n": 2
+    },
+    {
+      "flow": "troubleshoot_site",
+      "subflow": "slow_speed",
+      "n": 3
+    }
+  ],
+  "wording": {
+    "contains_work_or_fix": 10,
+    "other": 1
+  }
+}

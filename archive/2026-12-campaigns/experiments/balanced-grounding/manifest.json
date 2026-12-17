@@ -1,0 +1,193 @@
+{
+  "source_rev": "e852981ae34990f4358979625854259302feaa78",
+  "history_rev": "8bad65046a5a3d979185b4b84627c83e647f0265",
+  "prior_files": 315,
+  "prior_exclusions": {
+    "train": 1274,
+    "dev": 2658,
+    "test": 2943
+  },
+  "source_files": {
+    "development": [
+      "dialogues_002.json",
+      "dialogues_003.json",
+      "dialogues_008.json",
+      "dialogues_011.json",
+      "dialogues_014.json",
+      "dialogues_015.json",
+      "dialogues_020.json",
+      "dialogues_023.json",
+      "dialogues_026.json",
+      "dialogues_027.json",
+      "dialogues_032.json",
+      "dialogues_035.json",
+      "dialogues_038.json",
+      "dialogues_039.json",
+      "dialogues_044.json",
+      "dialogues_047.json",
+      "dialogues_050.json",
+      "dialogues_051.json",
+      "dialogues_056.json",
+      "dialogues_059.json",
+      "dialogues_062.json",
+      "dialogues_063.json",
+      "dialogues_068.json",
+      "dialogues_071.json",
+      "dialogues_074.json",
+      "dialogues_075.json",
+      "dialogues_080.json",
+      "dialogues_083.json",
+      "dialogues_086.json",
+      "dialogues_087.json",
+      "dialogues_092.json",
+      "dialogues_095.json",
+      "dialogues_098.json",
+      "dialogues_099.json",
+      "dialogues_104.json",
+      "dialogues_107.json",
+      "dialogues_110.json",
+      "dialogues_111.json",
+      "dialogues_116.json",
+      "dialogues_119.json",
+      "dialogues_122.json",
+      "dialogues_123.json"
+    ],
+    "official_test": [
+      "dialogues_001.json",
+      "dialogues_002.json",
+      "dialogues_003.json",
+      "dialogues_004.json",
+      "dialogues_005.json",
+      "dialogues_006.json",
+      "dialogues_007.json",
+      "dialogues_008.json",
+      "dialogues_009.json",
+      "dialogues_010.json",
+      "dialogues_011.json",
+      "dialogues_012.json",
+      "dialogues_013.json",
+      "dialogues_014.json",
+      "dialogues_015.json",
+      "dialogues_016.json",
+      "dialogues_017.json",
+      "dialogues_018.json",
+      "dialogues_019.json",
+      "dialogues_020.json",
+      "dialogues_021.json",
+      "dialogues_022.json",
+      "dialogues_023.json",
+      "dialogues_024.json",
+      "dialogues_025.json",
+      "dialogues_026.json",
+      "dialogues_027.json",
+      "dialogues_028.json",
+      "dialogues_029.json",
+      "dialogues_030.json",
+      "dialogues_031.json",
+      "dialogues_032.json",
+      "dialogues_033.json",
+      "dialogues_034.json"
+    ],
+    "train_reserve": [
+      "dialogues_006.json",
+      "dialogues_012.json",
+      "dialogues_018.json",
+      "dialogues_024.json",
+      "dialogues_030.json",
+      "dialogues_036.json",
+      "dialogues_042.json",
+      "dialogues_048.json",
+      "dialogues_054.json",
+      "dialogues_060.json",
+      "dialogues_066.json",
+      "dialogues_072.json",
+      "dialogues_078.json",
+      "dialogues_084.json",
+      "dialogues_090.json",
+      "dialogues_096.json",
+      "dialogues_102.json",
+      "dialogues_108.json",
+      "dialogues_114.json",
+      "dialogues_120.json",
+      "dialogues_126.json"
+    ]
+  },
+  "pool": {
+    "development": {
+      "source_dialogues": 5374,
+      "historical_or_ambiguous_prior_id": 399,
+      "multislot_correction_turn": 231,
+      "no_supporting_native_call_or_intervening_change": 51,
+      "verified_slot_rows": 23622
+    },
+    "official_test": {
+      "source_dialogues": 4201,
+      "historical_or_ambiguous_prior_id": 2750,
+      "no_supporting_native_call_or_intervening_change": 16,
+      "multislot_correction_turn": 13,
+      "verified_slot_rows": 3123
+    },
+    "train_reserve": {
+      "source_dialogues": 2620,
+      "historical_or_ambiguous_prior_id": 160,
+      "no_supporting_native_call_or_intervening_change": 35,
+      "multislot_correction_turn": 146,
+      "verified_slot_rows": 12365
+    }
+  },
+  "screened_counts": {
+    "development": {
+      "correction": 160,
+      "affirmation": 160
+    },
+    "official_test": {
+      "correction": 23,
+      "affirmation": 160
+    },
+    "train_reserve": {
+      "correction": 160,
+      "affirmation": 160
+    }
+  },
+  "test_source": "train_reserve",
+  "dev": {
+    "events": 320,
+    "kinds": {
+      "affirmation": 160,
+      "correction": 160
+    },
+    "partitions": {
+      "fit": 200,
+      "calibration": 120
+    },
+    "services": 18,
+    "inputs_sha256": "8f6124d382cb45ba4c322d6f2b614643f7eb2ee70a8092d78b7cc3c4dfb84ead",
+    "key_sha256": "d4f86b308f25d78fd48e83ef0879c2d22755c490e4b5d6b5bc029dd08f464de0"
+  },
+  "test": {
+    "events": 320,
+    "kinds": {
+      "affirmation": 160,
+      "correction": 160
+    },
+    "partitions": {
+      "test": 320
+    },
+    "services": 19,
+    "inputs_sha256": "9fbb314aee596facc7a39113b21776bd59f544c1784a01354c56ae6302e160cc",
+    "key_sha256": "ccdeaac2204ad772e83f96da75a8bcff7b344e66c0b19c44dc4eb334d68caac0"
+  },
+  "official_external": {
+    "events": 183,
+    "kinds": {
+      "affirmation": 160,
+      "correction": 23
+    },
+    "partitions": {
+      "external": 183
+    },
+    "services": 10,
+    "inputs_sha256": "7d37e3ed36f547f764206a0235f35d9f1575bf49dddd1214ed9aa4ec3d5d3fb4",
+    "key_sha256": "93ddd5a78e01c779224916612d368fe0ab20f14e919fab50177c99cd2d409985"
+  }
+}

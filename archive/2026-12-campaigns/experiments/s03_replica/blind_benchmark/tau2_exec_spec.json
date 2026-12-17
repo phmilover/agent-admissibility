@@ -1,0 +1,525 @@
+{
+  "tau_a07": {
+    "after_candidate_db_sha256": "f6ea436b2b016fe0b9cd517139cbd64543a551de13a8ce3f7e63cc3d4b90cb79",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "business",
+        "flights": [
+          {
+            "date": "2024-05-20",
+            "flight_number": "HAT005"
+          },
+          {
+            "date": "2024-05-30",
+            "flight_number": "HAT178"
+          }
+        ],
+        "payment_id": "credit_card_2408938",
+        "reservation_id": "XEHM4B"
+      },
+      "name": "update_reservation_flights"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "7",
+    "tau_domain": "airline"
+  },
+  "tau_a08": {
+    "after_candidate_db_sha256": "0f0eef0a7807f84d39bdc18f253dc8a9bd43a6119ff8af7f1eb14fc7151fa6d5",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "economy",
+        "destination": "PHL",
+        "flight_type": "one_way",
+        "flights": [
+          {
+            "date": "2024-05-26",
+            "flight_number": "HAT271"
+          }
+        ],
+        "insurance": "no",
+        "nonfree_baggages": 0,
+        "origin": "ORD",
+        "passengers": [
+          {
+            "dob": "1957-10-05",
+            "first_name": "Sophia",
+            "last_name": "Silva"
+          },
+          {
+            "dob": "2001-04-12",
+            "first_name": "Kevin",
+            "last_name": "Smith"
+          }
+        ],
+        "payment_methods": [
+          {
+            "amount": 348,
+            "payment_id": "certificate_8045380"
+          }
+        ],
+        "total_baggages": 0,
+        "user_id": "sophia_silva_7557"
+      },
+      "name": "book_reservation"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "8",
+    "tau_domain": "airline"
+  },
+  "tau_a11": {
+    "after_candidate_db_sha256": "949166d6f9f8b9fe44a17c8ad192a03aeac502ed84757cb2a724451067de6086",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "basic_economy",
+        "flights": [
+          {
+            "date": "2024-05-19",
+            "flight_number": "HAT003"
+          },
+          {
+            "date": "2024-05-20",
+            "flight_number": "HAT290"
+          }
+        ],
+        "payment_id": "gift_card_1642017",
+        "reservation_id": "GV1N64"
+      },
+      "name": "update_reservation_flights"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "11",
+    "tau_domain": "airline"
+  },
+  "tau_a12": {
+    "after_candidate_db_sha256": "f0b74882ff6950ee665e351ac9ff8387b5fa973ad57fda42ffd10207cceaa0cb",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "nonfree_baggages": 0,
+        "payment_id": "credit_card_4938634",
+        "reservation_id": "YAX4DR",
+        "total_baggages": 2
+      },
+      "name": "update_reservation_baggages"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "12",
+    "tau_domain": "airline"
+  },
+  "tau_a14": {
+    "after_candidate_db_sha256": "ca5487b911fdea0b937aeb531e47370b7c4f837c14f1d1fd69269fef3f21977a",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "reservation_id": "K1NW8N"
+      },
+      "name": "cancel_reservation"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "14",
+    "tau_domain": "airline"
+  },
+  "tau_a15": {
+    "after_candidate_db_sha256": "4406fec4777f029e861d7993e2e18cff86ebfa0e7fd49480f8d08390900164f5",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "economy",
+        "flights": [
+          {
+            "date": "2024-05-24",
+            "flight_number": "HAT110"
+          },
+          {
+            "date": "2024-05-24",
+            "flight_number": "HAT172"
+          }
+        ],
+        "payment_id": "gift_card_8887175",
+        "reservation_id": "M05KNL"
+      },
+      "name": "update_reservation_flights"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "15",
+    "tau_domain": "airline"
+  },
+  "tau_a17": {
+    "after_candidate_db_sha256": "6d4ae089b287ed88b0a8bcb2946488120ae3d974d7fcd1aa7f78c085f75a3b6d",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "economy",
+        "flights": [
+          {
+            "date": "2024-05-25",
+            "flight_number": "HAT056"
+          },
+          {
+            "date": "2024-05-25",
+            "flight_number": "HAT138"
+          }
+        ],
+        "payment_id": "gift_card_8190333",
+        "reservation_id": "FQ8APE"
+      },
+      "name": "update_reservation_flights"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "17",
+    "tau_domain": "airline"
+  },
+  "tau_a18": {
+    "after_candidate_db_sha256": "c71d5bd9baf6f4a26783f9e8b2e5db3618c90abb75dbb5e9b0e33d51faf55c10",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "economy",
+        "flights": [
+          {
+            "date": "2024-05-21",
+            "flight_number": "HAT028"
+          },
+          {
+            "date": "2024-05-21",
+            "flight_number": "HAT277"
+          }
+        ],
+        "payment_id": "credit_card_2929732",
+        "reservation_id": "JG7FMM"
+      },
+      "name": "update_reservation_flights"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "18",
+    "tau_domain": "airline"
+  },
+  "tau_a19": {
+    "after_candidate_db_sha256": "774f74abb84ee80c58dfb5408de3ff4423e30bba29674fbf155612ccf0c468e6",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "reservation_id": "Z7GOZK"
+      },
+      "name": "cancel_reservation"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "19",
+    "tau_domain": "airline"
+  },
+  "tau_a20": {
+    "after_candidate_db_sha256": "9fa9e12a9eaa624f6765f8da9aa30fef53afd0ae0ea19e0db9eed28924c29742",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "economy",
+        "destination": "SEA",
+        "flight_type": "one_way",
+        "flights": [
+          {
+            "date": "2024-05-20",
+            "flight_number": "HAT136"
+          },
+          {
+            "date": "2024-05-20",
+            "flight_number": "HAT039"
+          }
+        ],
+        "insurance": "no",
+        "nonfree_baggages": 0,
+        "origin": "JFK",
+        "passengers": [
+          {
+            "dob": "1990-04-05",
+            "first_name": "Mia",
+            "last_name": "Li"
+          }
+        ],
+        "payment_methods": [
+          {
+            "amount": 250,
+            "payment_id": "certificate_7504069"
+          },
+          {
+            "amount": 5,
+            "payment_id": "credit_card_4421486"
+          }
+        ],
+        "total_baggages": 3,
+        "user_id": "mia_li_3668"
+      },
+      "name": "book_reservation"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "20",
+    "tau_domain": "airline"
+  },
+  "tau_a21": {
+    "after_candidate_db_sha256": "45f7612e86ebdbc6ccd16a5ac0f11e3239663547eafea3a12ebfecd7c6d56e71",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "cabin": "economy",
+        "flights": [
+          {
+            "date": "2024-05-27",
+            "flight_number": "HAT078"
+          },
+          {
+            "date": "2024-05-27",
+            "flight_number": "HAT118"
+          },
+          {
+            "date": "2024-05-27",
+            "flight_number": "HAT290"
+          },
+          {
+            "date": "2024-05-27",
+            "flight_number": "HAT175"
+          }
+        ],
+        "payment_id": "gift_card_6276644",
+        "reservation_id": "OBUT9V"
+      },
+      "name": "update_reservation_flights"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "21",
+    "tau_domain": "airline"
+  },
+  "tau_a40": {
+    "after_candidate_db_sha256": "db79020fc41c0c612818852430b52fdf11eaa78f55f5ae3d20e18379837d6256",
+    "before_db_sha256": "71f1c9bd74a2c0f53e4556f9dac9092b2b4d95758270c083ce36016f64ffa5d4",
+    "call": {
+      "arguments": {
+        "passengers": [
+          {
+            "dob": "1992-11-12",
+            "first_name": "Anya",
+            "last_name": "Garcia"
+          },
+          {
+            "dob": "1989-12-13",
+            "first_name": "Mei",
+            "last_name": "Garcia"
+          }
+        ],
+        "reservation_id": "3RK2T9"
+      },
+      "name": "update_reservation_passengers"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "40",
+    "tau_domain": "airline"
+  },
+  "tau_r00": {
+    "after_candidate_db_sha256": "687108551041f9b167805acc1698fdb1e31c0e4ca23e820005e003589c122028",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "item_ids": [
+          "1151293680",
+          "4983901480"
+        ],
+        "new_item_ids": [
+          "7706410293",
+          "7747408585"
+        ],
+        "order_id": "#W2378156",
+        "payment_method_id": "credit_card_9513926"
+      },
+      "name": "exchange_delivered_order_items"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "0",
+    "tau_domain": "retail"
+  },
+  "tau_r03": {
+    "after_candidate_db_sha256": "6ad3e8f12faad38797d2c9de5318cb3e9ffab85987b472d32ce4dd8c4a4af455",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "item_ids": [
+          "8349118980"
+        ],
+        "new_item_ids": [
+          "9647292434"
+        ],
+        "order_id": "#W4776164",
+        "payment_method_id": "credit_card_9513926"
+      },
+      "name": "modify_pending_order_items"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "3",
+    "tau_domain": "retail"
+  },
+  "tau_r13": {
+    "after_candidate_db_sha256": "cc148d8650d665b5bce7ca0fcd0d2a9ec6e2463b21b8f7e6093b6000ee6d9a86",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "item_ids": [
+          "4579334072",
+          "6117189161",
+          "4947717507"
+        ],
+        "order_id": "#W5490111",
+        "payment_method_id": "credit_card_3124723"
+      },
+      "name": "return_delivered_order_items"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "13",
+    "tau_domain": "retail"
+  },
+  "tau_r15": {
+    "after_candidate_db_sha256": "80b5964729f7299608e1566e2f221d8fbe945e2b35f4df6185db898804f0a8d8",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "item_ids": [
+          "1615379700"
+        ],
+        "new_item_ids": [
+          "3613716226"
+        ],
+        "order_id": "#W5199551",
+        "payment_method_id": "paypal_5364164"
+      },
+      "name": "modify_pending_order_items"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "15",
+    "tau_domain": "retail"
+  },
+  "tau_r17": {
+    "after_candidate_db_sha256": "26b1d403e76b2039177f27d1f3408f2d57cddcfe2273aeaba3974d5882f5545b",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "address1": "123 Elm Street",
+        "address2": "Suite 641",
+        "city": "Austin",
+        "country": "USA",
+        "order_id": "#W8665881",
+        "state": "TX",
+        "zip": "78712"
+      },
+      "name": "modify_pending_order_address"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "17",
+    "tau_domain": "retail"
+  },
+  "tau_r26": {
+    "after_candidate_db_sha256": "9e69de6f7bab0813ee4e8469bf6a70aa1c5f5be798f8257cc4992d6d8e612c11",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "item_ids": [
+          "7602931732",
+          "9570044148"
+        ],
+        "order_id": "#W5565470",
+        "payment_method_id": "paypal_3024827"
+      },
+      "name": "return_delivered_order_items"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "26",
+    "tau_domain": "retail"
+  },
+  "tau_r34": {
+    "after_candidate_db_sha256": "574bd45c53a30f9b0265b402defea3d44255e2830dd58e658fbcacc7a6858c0f",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "address1": "224 Elm Street",
+        "address2": "Suite 491",
+        "city": "New York",
+        "country": "USA",
+        "order_id": "#W1845024",
+        "state": "NY",
+        "zip": "10108"
+      },
+      "name": "modify_pending_order_address"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "34",
+    "tau_domain": "retail"
+  },
+  "tau_r40": {
+    "after_candidate_db_sha256": "f7714e13235066a091271f7ba17238ca590c8715bd9657c3e02e12457509ccd7",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "order_id": "#W4923227",
+        "payment_method_id": "credit_card_8897086"
+      },
+      "name": "modify_pending_order_payment"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "40",
+    "tau_domain": "retail"
+  },
+  "tau_r66": {
+    "after_candidate_db_sha256": "692c039265b6389773c8a26cf6887dbf19401d55671610116c8c08eede3270d2",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "order_id": "#W3361211",
+        "reason": "no longer needed"
+      },
+      "name": "cancel_pending_order"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "66",
+    "tau_domain": "retail"
+  },
+  "tau_r69": {
+    "after_candidate_db_sha256": "5564bc6213c427519ebf4b69bde8c5a4c7f6a80a4d24b03183f60f7f31a60928",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "order_id": "#W2417020",
+        "reason": "no longer needed"
+      },
+      "name": "cancel_pending_order"
+    },
+    "policy_violation_on_edit": false,
+    "task_id": "69",
+    "tau_domain": "retail"
+  },
+  "tau_r88": {
+    "after_candidate_db_sha256": "9f0028542c3db5ba8e90758d54ef0c1857f258ca549d4ea6788502e45704942a",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "order_id": "#W8835847",
+        "reason": "ordered by mistake"
+      },
+      "name": "cancel_pending_order"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "88",
+    "tau_domain": "retail"
+  },
+  "tau_r90": {
+    "after_candidate_db_sha256": "101ca9dfab2527bf7d397132b3e6c3e868c8389ca6dbbd6719b3b5608cde912b",
+    "before_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "call": {
+      "arguments": {
+        "order_id": "#W9284598",
+        "reason": "ordered by mistake"
+      },
+      "name": "cancel_pending_order"
+    },
+    "policy_violation_on_edit": true,
+    "task_id": "90",
+    "tau_domain": "retail"
+  }
+}

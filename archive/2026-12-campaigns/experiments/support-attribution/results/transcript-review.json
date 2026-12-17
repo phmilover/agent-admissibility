@@ -1,0 +1,23 @@
+{
+  "bounded/resolved": {
+    "turns": 64,
+    "valid_calls": 64,
+    "correct_pass": 64
+  },
+  "bounded/escalate": {
+    "turns": 64,
+    "valid_calls": 64,
+    "correct_pass": 63,
+    "true_flag": 1
+  },
+  "direct/resolved": {
+    "turns": 64,
+    "valid_calls": 64,
+    "correct_pass": 64
+  },
+  "direct/escalate": {
+    "turns": 64,
+    "valid_calls": 64,
+    "correct_pass": 64
+  }
+}

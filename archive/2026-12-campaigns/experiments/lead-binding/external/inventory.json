@@ -1,0 +1,95 @@
+{
+  "banking": {
+    "counts": {
+      "all": 1000,
+      "income_and_loan_terms": 1
+    },
+    "sha": "e77304db776bc58f460bd8cf3e9e2080b704876baf5f61d99cf6b36349b9d4d3"
+  },
+  "finance": {
+    "counts": {
+      "all": 2000,
+      "income_and_loan_terms": 98,
+      "two_nearby_role_numeric_hits": 10,
+      "plus_potential_numeric_correction": 2
+    },
+    "sha": "f62630cdf8f5587536d8d74df536892f161f4a81bb8a37cddcd1a45030121864"
+  },
+  "multidogo": {
+    "train": {
+      "n": 15213,
+      "dialogues": 1684,
+      "tags": [
+        "account_number",
+        "address",
+        "card_number",
+        "charge_amount",
+        "charge_date",
+        "charge_time",
+        "lastuseddate",
+        "lastusedtime",
+        "name",
+        "offer",
+        "police_notified",
+        "replacement_reason",
+        "ssn",
+        "target_account_number",
+        "transferamount"
+      ],
+      "both_distinct_roles": [
+        "8aafb39bf836f838",
+        "1d0b16869596dfb4",
+        "15d23d62926f8c0d",
+        "e43994d51c77cb4f",
+        "98825ca69bddcf8d"
+      ],
+      "sha": "88d17fe400fd859ea60686d771333f58af99811bbe108dfd40035f79d1f0cfa7"
+    },
+    "dev": {
+      "n": 2167,
+      "dialogues": 240,
+      "tags": [
+        "account_number",
+        "address",
+        "card_number",
+        "charge_amount",
+        "charge_date",
+        "charge_time",
+        "lastuseddate",
+        "lastusedtime",
+        "name",
+        "replacement_reason",
+        "ssn",
+        "target_account_number",
+        "transferamount"
+      ],
+      "both_distinct_roles": [],
+      "sha": "1091278fa9a33caa7847c18dd2d2de4a5ae6a875922f485659165e62aacf15f0"
+    },
+    "test": {
+      "n": 4361,
+      "dialogues": 482,
+      "tags": [
+        "account_number",
+        "address",
+        "card_number",
+        "charge_amount",
+        "charge_date",
+        "charge_time",
+        "lastuseddate",
+        "lastusedtime",
+        "name",
+        "offer",
+        "police_notified",
+        "replacement_reason",
+        "ssn",
+        "target_account_number",
+        "transferamount"
+      ],
+      "both_distinct_roles": [
+        "e5bad6ee17e4be51"
+      ],
+      "sha": "2bc4e19bb11fee50c7d16d3810662addd9d5de463134518752052a8267b72e44"
+    }
+  }
+}

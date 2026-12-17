@@ -1,0 +1,126 @@
+[
+  {
+    "input": {
+      "product_interest": "вклад",
+      "consult_booked": false,
+      "when": ""
+    },
+    "supplied": {
+      "done": true,
+      "outcome": "no_interest",
+      "result": "интерес: вклад; не записан"
+    },
+    "resolved": {
+      "result": "интерес: вклад; не записан",
+      "connection": "human",
+      "direction": "outbound",
+      "client_spoke": true,
+      "agent_outcome": "no_interest",
+      "agent_done": true,
+      "outcome": "no_interest",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "public": {
+      "result": "интерес: вклад; не записан",
+      "outcome": "no_interest",
+      "done": true
+    }
+  },
+  {
+    "input": {
+      "product_interest": "вклад",
+      "consult_booked": false,
+      "when": "во вторник в 14:00"
+    },
+    "supplied": {
+      "done": true,
+      "outcome": "no_interest",
+      "result": "интерес: вклад; не записан (во вторник в 14:00)"
+    },
+    "resolved": {
+      "result": "интерес: вклад; не записан (во вторник в 14:00)",
+      "connection": "human",
+      "direction": "outbound",
+      "client_spoke": true,
+      "agent_outcome": "no_interest",
+      "agent_done": true,
+      "outcome": "no_interest",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "public": {
+      "result": "интерес: вклад; не записан (во вторник в 14:00)",
+      "outcome": "no_interest",
+      "done": true
+    }
+  },
+  {
+    "input": {
+      "product_interest": "вклад",
+      "consult_booked": true,
+      "when": "во вторник в 14:00"
+    },
+    "supplied": {
+      "done": true,
+      "outcome": "booked",
+      "result": "интерес: вклад; записан на консультацию (во вторник в 14:00)"
+    },
+    "resolved": {
+      "result": "интерес: вклад; записан на консультацию (во вторник в 14:00)",
+      "connection": "human",
+      "direction": "outbound",
+      "client_spoke": true,
+      "agent_outcome": "booked",
+      "agent_done": true,
+      "outcome": "booked",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "public": {
+      "result": "интерес: вклад; записан на консультацию (во вторник в 14:00)",
+      "outcome": "booked",
+      "done": true
+    }
+  },
+  {
+    "input": {
+      "product_interest": "вклад",
+      "consult_booked": true,
+      "when": ""
+    },
+    "supplied": {
+      "done": true,
+      "outcome": "booked",
+      "result": "интерес: вклад; записан на консультацию"
+    },
+    "resolved": {
+      "result": "интерес: вклад; записан на консультацию",
+      "connection": "human",
+      "direction": "outbound",
+      "client_spoke": true,
+      "agent_outcome": "booked",
+      "agent_done": true,
+      "outcome": "booked",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "public": {
+      "result": "интерес: вклад; записан на консультацию",
+      "outcome": "booked",
+      "done": true
+    }
+  }
+]

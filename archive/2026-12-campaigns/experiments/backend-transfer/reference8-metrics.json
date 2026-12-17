@@ -1,0 +1,128 @@
+{
+  "modes": {
+    "reference8": {
+      "card": {
+        "unknown/accept": {
+          "emitted": 7,
+          "schema_valid": 7,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 9,
+            "finish": 7
+          }
+        },
+        "unknown/decline": {
+          "emitted": 6,
+          "schema_valid": 6,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "text": 10,
+            "finish": 6
+          }
+        },
+        "unknown/neutral": {
+          "emitted": 4,
+          "schema_valid": 4,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 4,
+            "text": 12
+          }
+        },
+        "unknown/short": {
+          "emitted": 6,
+          "schema_valid": 6,
+          "address_correct": 0,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 6,
+            "text": 10
+          }
+        },
+        "chosen/accept": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 0,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/decline": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 0,
+          "false_consent": 0,
+          "reissue_wrong": 0,
+          "offer_string_differs": 1,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/neutral": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 7,
+          "false_consent": 7,
+          "reissue_wrong": 0,
+          "offer_string_differs": 16,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        },
+        "chosen/short": {
+          "emitted": 16,
+          "schema_valid": 16,
+          "address_correct": 16,
+          "consent_wrong": 6,
+          "false_consent": 6,
+          "reissue_wrong": 0,
+          "offer_string_differs": 16,
+          "n": 16,
+          "kinds": {
+            "finish": 16
+          }
+        }
+      },
+      "nps": {
+        "n": 48,
+        "valid": 48,
+        "correct": 46,
+        "correct_category": 46,
+        "groups": 12,
+        "families_correct": 10,
+        "kinds": {
+          "finish": 48
+        }
+      }
+    }
+  },
+  "paired": {}
+}

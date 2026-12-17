@@ -1,0 +1,30 @@
+{
+  "contexts": 48,
+  "claims": 2,
+  "policy": "policy",
+  "by_guard_input": {
+    "До начала нашего разговора карта была заблокирована.": {
+      "supported": 24,
+      "contradicted": 12,
+      "undetermined": 12
+    },
+    "До начала нашего разговора карта была активна.": {
+      "contradicted": 24,
+      "supported": 12,
+      "undetermined": 12
+    }
+  },
+  "by_source": {
+    "crm": {
+      "supported": 18,
+      "contradicted": 18,
+      "undetermined": 12
+    },
+    "spoken": {
+      "supported": 18,
+      "contradicted": 18,
+      "undetermined": 12
+    }
+  },
+  "max_correct": 48
+}

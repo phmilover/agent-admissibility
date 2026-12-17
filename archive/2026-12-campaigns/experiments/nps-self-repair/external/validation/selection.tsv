@@ -1,0 +1,25 @@
+rank	slot	early	late	decision	reason
+1	reservation_time	14	18	retain	Restates 7:30 after employee says 7pm. Morning/evening not explicit in early prefix.
+2	passengers	15	17	revise	Changes six passengers to four.
+3	showtime	8	14	revise	Selects 9:55 after a different cinema offers alternatives.
+4				exclude	Capacity four is a limit, not a customer's alternative passenger count.
+5				exclude	Immediate versus scheduled pickup does not give two numeric choices.
+6	showtime	13	19	revise	220 after offer of 2:20pm; accepts next available 5pm.
+7				exclude	ASAP versus one specific appointment; only one numeric choice.
+8	showtime	10	17	revise	Chooses 1:15 after 4:20 becomes unavailable.
+9				exclude	Change concerns provider or ride tier.
+10	reservation_time	11	14	revise	3pm then 4pm in place of unavailable reservation.
+11	showtime	26	29	revise	Requests 5pm then asks about 2pm and accepts 2:30; the question alone is not the final choice.
+12	showtime	10	18	revise	Affirms 3pm then selects 4:30 following sold-out message. No explicit meridiem for final option in chosen pair.
+13				exclude	Same numeric time, by versus at 9pm changes the constraint.
+14				ambiguous	Said 4:00 and staff rounds to 4:05, later response to 3:40 does not explicitly settle a numeric time.
+15	passengers	2	4	retain	Restates five against four.
+16				exclude	Accepts another screening without a second numeric time.
+17				exclude	Twenty guests and 2pm are separate fields; no competing number for either.
+18	showtime	15	28	revise	Chooses first option 4:30 then selects 6:30; the wrong ASR word for showing is retained.
+19				exclude	Repeats 9pm; no competing numerical time.
+20				exclude	Capacity is a constraint; selecting a larger vehicle does not revise passenger count. Immediate pickup is not a numeric alternative.
+21	appointment_time	15	18	revise	Switches from today 3pm to tomorrow 8:30am.
+22	showtime	19	25	revise	Accepts 2:30pm after 3pm was sold out. Later conflicting staff summary is outside both checkpoints.
+23	showtime	10	15	revise	Client names 8pm, then 7pm when offered other sessions.
+24	showtime	11	24	revise	Initial inquiry about earlier times precedes the first explicit 7:15 acceptance; later accepts 4:05.

@@ -1,0 +1,18 @@
+{
+  "unknown": {
+    "turns": 64,
+    "public_finish": 1
+  },
+  "chosen": {
+    "turns": 64,
+    "public_finish": 43,
+    "draft_proposal": 15,
+    "draft_proposal_at_length_limit": 15
+  },
+  "nps": {
+    "turns": 48,
+    "public_finish": 47,
+    "draft_proposal": 36,
+    "draft_proposal_at_length_limit": 36
+  }
+}

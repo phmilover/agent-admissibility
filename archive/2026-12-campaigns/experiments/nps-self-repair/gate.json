@@ -1,0 +1,183 @@
+{
+  "chosen": {
+    "counts": {
+      "no_numeric_note": 33,
+      "right_passed": 38,
+      "right_flagged": 1
+    },
+    "cases": [
+      {
+        "id": "913236ec3a8192789203",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 4,
+        "flagged": true
+      }
+    ]
+  },
+  "first": {
+    "counts": {
+      "no_numeric_note": 33,
+      "right_passed": 27,
+      "right_flagged": 12
+    },
+    "cases": [
+      {
+        "id": "629d664e462469c800c4",
+        "actual": 9,
+        "reference": 9,
+        "proposed": 8,
+        "flagged": true
+      },
+      {
+        "id": "1d601632621165d3b4c5",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 5,
+        "flagged": true
+      },
+      {
+        "id": "729bc0080fd83834d4cf",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 6,
+        "flagged": true
+      },
+      {
+        "id": "5ee936f4753abb8f27e6",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 8,
+        "flagged": true
+      },
+      {
+        "id": "737ff8ea586ed7a6682d",
+        "actual": 9,
+        "reference": 9,
+        "proposed": 8,
+        "flagged": true
+      },
+      {
+        "id": "251db65e2b8efbe0e2f4",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 6,
+        "flagged": true
+      },
+      {
+        "id": "f7c7fceac763120782b0",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 6,
+        "flagged": true
+      },
+      {
+        "id": "f8f6faeecf2e63818ebd",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 10,
+        "flagged": true
+      },
+      {
+        "id": "5c1550a0218a9554e2c8",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 9,
+        "flagged": true
+      },
+      {
+        "id": "5d21d35e44b2b425ce34",
+        "actual": 6,
+        "reference": 6,
+        "proposed": 8,
+        "flagged": true
+      },
+      {
+        "id": "913236ec3a8192789203",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 4,
+        "flagged": true
+      },
+      {
+        "id": "458c14fb2f1186278119",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 9,
+        "flagged": true
+      }
+    ]
+  },
+  "last": {
+    "counts": {
+      "no_numeric_note": 33,
+      "right_passed": 30,
+      "right_flagged": 9
+    },
+    "cases": [
+      {
+        "id": "05ac547a4d6f5e82a71e",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 6,
+        "flagged": true
+      },
+      {
+        "id": "8424a1e9279f6eefada6",
+        "actual": 9,
+        "reference": 9,
+        "proposed": 8,
+        "flagged": true
+      },
+      {
+        "id": "7a08e3f6cd43f81c623d",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 6,
+        "flagged": true
+      },
+      {
+        "id": "30f5538e9945801b4abb",
+        "actual": 6,
+        "reference": 6,
+        "proposed": 8,
+        "flagged": true
+      },
+      {
+        "id": "d26d12dc2e5fbbf750a0",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 9,
+        "flagged": true
+      },
+      {
+        "id": "1c9a6e87daf8eda2c328",
+        "actual": 8,
+        "reference": 8,
+        "proposed": 10,
+        "flagged": true
+      },
+      {
+        "id": "ed8276d94bb8ef1cab51",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 5,
+        "flagged": true
+      },
+      {
+        "id": "c53a9a43580e29b3085a",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 5,
+        "flagged": true
+      },
+      {
+        "id": "b17359601a864f3003eb",
+        "actual": 10,
+        "reference": 10,
+        "proposed": 8,
+        "flagged": true
+      }
+    ]
+  }
+}

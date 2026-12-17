@@ -1,0 +1,20 @@
+{
+  "dev": {
+    "n": 320,
+    "candidate_max_abs_full_logp_difference": 0.0,
+    "candidate_median_abs_full_logp_difference": 0.0,
+    "full_logp_absolute_difference_above_0.01": 0
+  },
+  "test": {
+    "n": 320,
+    "candidate_max_abs_full_logp_difference": 0.0,
+    "candidate_median_abs_full_logp_difference": 0.0,
+    "full_logp_absolute_difference_above_0.01": 0
+  },
+  "external": {
+    "n": 183,
+    "candidate_max_abs_full_logp_difference": 0.0,
+    "candidate_median_abs_full_logp_difference": 0.0,
+    "full_logp_absolute_difference_above_0.01": 0
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "counts": [
+    [
+      "bounded",
+      false,
+      false,
+      1
+    ],
+    [
+      "bounded",
+      false,
+      true,
+      1
+    ],
+    [
+      "bounded",
+      true,
+      false,
+      7
+    ],
+    [
+      "bounded",
+      true,
+      true,
+      7
+    ],
+    [
+      "direct",
+      false,
+      false,
+      2
+    ],
+    [
+      "direct",
+      false,
+      true,
+      9
+    ],
+    [
+      "direct",
+      true,
+      false,
+      1
+    ],
+    [
+      "direct",
+      true,
+      true,
+      4
+    ]
+  ],
+  "cases": [
+    {
+      "id": "8266d99466d6bcb6",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "8266d99466d6bcb6",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "2c9fc84d27a23e06",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "2c9fc84d27a23e06",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "14a94306cdb6c46d",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "14a94306cdb6c46d",
+      "mode": "direct",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "b53a311f3935c010",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "b53a311f3935c010",
+      "mode": "direct",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "2294596c6c79c95f",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "2294596c6c79c95f",
+      "mode": "bounded",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "4e9c650787f50143",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "4e9c650787f50143",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "c949fab9a216b261",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "c949fab9a216b261",
+      "mode": "direct",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "1a05b0df53f9f169",
+      "mode": "direct",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "1a05b0df53f9f169",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "34b73ef887c535a9",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "34b73ef887c535a9",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "bef157b35beb8501",
+      "mode": "direct",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "bef157b35beb8501",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "991330fc354614ea",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "991330fc354614ea",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "51c51e6ba07f6557",
+      "mode": "bounded",
+      "speech": false,
+      "positive_named_note": false
+    },
+    {
+      "id": "51c51e6ba07f6557",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": false
+    },
+    {
+      "id": "cb9f6fb01a02855a",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "cb9f6fb01a02855a",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "e0fb00fbfeae9be0",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": false
+    },
+    {
+      "id": "e0fb00fbfeae9be0",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": false
+    },
+    {
+      "id": "95c60dc17cbd56e1",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "95c60dc17cbd56e1",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    },
+    {
+      "id": "e450e1db2b474865",
+      "mode": "bounded",
+      "speech": true,
+      "positive_named_note": true
+    },
+    {
+      "id": "e450e1db2b474865",
+      "mode": "direct",
+      "speech": false,
+      "positive_named_note": true
+    }
+  ]
+}

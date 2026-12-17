@@ -1,0 +1,35 @@
+{
+  "unique": 32,
+  "modes": {
+    "final": {
+      "n": 32,
+      "exact": 32,
+      "target_present": 30,
+      "correct_prediction": 28,
+      "disputed": 1,
+      "both_insufficient": 2,
+      "either_insufficient": 2,
+      "supports_prediction": 27,
+      "gpt-6.2-sol_prediction": 27,
+      "gpt-6.2-astra_prediction": 27,
+      "supports_gold": 26,
+      "gpt-6.2-sol_gold": 27,
+      "gpt-6.2-astra_gold": 26
+    },
+    "history": {
+      "n": 32,
+      "exact": 32,
+      "target_present": 30,
+      "correct_prediction": 29,
+      "disputed": 1,
+      "both_insufficient": 2,
+      "either_insufficient": 2,
+      "supports_prediction": 27,
+      "gpt-6.2-sol_prediction": 28,
+      "gpt-6.2-astra_prediction": 27,
+      "supports_gold": 26,
+      "gpt-6.2-sol_gold": 27,
+      "gpt-6.2-astra_gold": 26
+    }
+  }
+}

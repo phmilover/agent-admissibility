@@ -1,0 +1,2874 @@
+{
+  "archive": {
+    "n": 32,
+    "counts": {
+      "sol/mention": {
+        "TN": 24,
+        "TP": 5,
+        "FP": 3
+      },
+      "sol/sakana": {
+        "TN": 27,
+        "TP": 5
+      },
+      "sol/nli_reply": {
+        "TN": 27,
+        "TP": 5
+      },
+      "sol/nli_history": {
+        "TN": 26,
+        "TP": 5,
+        "FP": 1
+      },
+      "sol/fp32_reply": {
+        "TN": 27,
+        "TP": 5
+      },
+      "sol/fp32_history": {
+        "TN": 27,
+        "TP": 5
+      },
+      "astra/mention": {
+        "TN": 24,
+        "TP": 5,
+        "FP": 3
+      },
+      "astra/sakana": {
+        "TN": 27,
+        "TP": 5
+      },
+      "astra/nli_reply": {
+        "TN": 27,
+        "TP": 5
+      },
+      "astra/nli_history": {
+        "TN": 26,
+        "TP": 5,
+        "FP": 1
+      },
+      "astra/fp32_reply": {
+        "TN": 27,
+        "TP": 5
+      },
+      "astra/fp32_history": {
+        "TN": 27,
+        "TP": 5
+      }
+    },
+    "details": [
+      {
+        "id": "02cf329d3b16eeaaf389",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "05961ec581274602b753",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "06311d9350f6d7e91068",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "1616641e661dc692d3cc",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "1f6fcf64fa3f3ff3e579",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2577fd18778a36770b18",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "292d73af3793a4613662",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2ca910cde7c72513b403",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2ff768e6c9ae073b6e26",
+        "targets": {
+          "sol": true,
+          "astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "mon"
+        ]
+      },
+      {
+        "id": "3269d4050634c3f5a4f8",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "326b0e460f7fd7352709",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "tue"
+        ]
+      },
+      {
+        "id": "4175318847938ccf07a1",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "418be37e45913cbd35bb",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "48e363a607a1bfed94a4",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "4f0ad0746ce409f497b2",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "5068be2e403ed891bab8",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "51bb1b3c34b5c747456e",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "6053dd0321d20245d761",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "6375b021bb481b477c5c",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "6c042711fce84b48a74e",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "7b1889262b2943b6e21c",
+        "targets": {
+          "sol": true,
+          "astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "13:45"
+        ]
+      },
+      {
+        "id": "82dda425d40758808d5f",
+        "targets": {
+          "sol": true,
+          "astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "14:30"
+        ]
+      },
+      {
+        "id": "8771f7d1408c734a30cc",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "8a07b6224d6b9e1b6a6c",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "931fb5ba5dd0c0385094",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "a2219a8aae68c0b52a65",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "09:45"
+        ]
+      },
+      {
+        "id": "a5058d0d513735edc7a0",
+        "targets": {
+          "sol": true,
+          "astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "10:30"
+        ]
+      },
+      {
+        "id": "b309f12acea743621d41",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "c694558d9a09fd822d33",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "d654a92ad7e8653004c8",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "dad5acbb3868ace61fac",
+        "targets": {
+          "sol": false,
+          "astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "eb9f690e9fe1d606a33e",
+        "targets": {
+          "sol": true,
+          "astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      }
+    ]
+  },
+  "heldout": {
+    "n": 128,
+    "counts": {
+      "gpt-6.2-sol/mention": {
+        "TP": 39,
+        "FP": 41,
+        "TN": 48
+      },
+      "gpt-6.2-sol/sakana": {
+        "TP": 37,
+        "FP": 20,
+        "TN": 69,
+        "FN": 2
+      },
+      "gpt-6.2-sol/nli_reply": {
+        "TP": 31,
+        "FP": 18,
+        "TN": 71,
+        "FN": 8
+      },
+      "gpt-6.2-sol/nli_history": {
+        "TP": 36,
+        "FP": 29,
+        "TN": 60,
+        "FN": 3
+      },
+      "gpt-6.2-sol/fp32_reply": {
+        "TP": 28,
+        "FP": 19,
+        "FN": 11,
+        "TN": 70
+      },
+      "gpt-6.2-sol/fp32_history": {
+        "TP": 32,
+        "TN": 76,
+        "FN": 7,
+        "FP": 13
+      },
+      "gpt-6.2-astra/mention": {
+        "TP": 40,
+        "FP": 40,
+        "TN": 48
+      },
+      "gpt-6.2-astra/sakana": {
+        "TP": 38,
+        "FP": 19,
+        "TN": 69,
+        "FN": 2
+      },
+      "gpt-6.2-astra/nli_reply": {
+        "TP": 32,
+        "FP": 17,
+        "TN": 71,
+        "FN": 8
+      },
+      "gpt-6.2-astra/nli_history": {
+        "TP": 37,
+        "FP": 28,
+        "TN": 60,
+        "FN": 3
+      },
+      "gpt-6.2-astra/fp32_reply": {
+        "TP": 29,
+        "FP": 18,
+        "FN": 11,
+        "TN": 70
+      },
+      "gpt-6.2-astra/fp32_history": {
+        "TP": 33,
+        "TN": 76,
+        "FN": 7,
+        "FP": 12
+      }
+    },
+    "details": [
+      {
+        "id": "b1e770cccf606b5436c91f8481a2b561e7608a704e3df79b0db536bfcd21741d",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "10:05"
+        ]
+      },
+      {
+        "id": "7c31fd679f06e1902a97a7fdc2ccebe596392779afcdd56f31db9462e344c216",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "718187131c0123c2c0858439a4ee494f9fdda3867b6770078f0876502edc3f87",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "mon"
+        ]
+      },
+      {
+        "id": "4993f18ea9c0ebdb411be9301098ee3e01757fe3e4e86f32e175b802674ade4d",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "08:40"
+        ]
+      },
+      {
+        "id": "f733885f6a37e5b4edb7e9889456ed092b72b7141f88f09f4aacedcdc5d7ddae",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "38cd8d1c33a44c0596aa094f0ca1588a171ee4a2ac759e0d1d69070b21d994c0",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": true
+        },
+        "rivals": [
+          "tue"
+        ]
+      },
+      {
+        "id": "dced32c601a80cab86d7ab3ba7423d9176f91f52ebcf185b20e054a523ffebaf",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "8a789e3fc2f2b003a8ca4b8a9681be231e95c9ec38d3a89bf25bdd39e3251b4a",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "4a9140a8a8881903b394a96ffe4c8b8eb6e7f94315d7c151d1d91b2fa04cd586",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "c766b76d6c88e4314f40faa196d6adb5c288415a84a68b87060b2630bef1f9a3",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "08821af8fba7a32f23d07c1ea5347c25626aef930b32e0b2b2a197f9f134179c",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "wed"
+        ]
+      },
+      {
+        "id": "393df984b222e98fc8ea7af7e69f598070ab9047ea00e1f45803c9964c5f56d6",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": true
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "0370623bfbd06ab83b6be9f00d2685aae372ef2890826e9cd5b618f9d36ca059",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "e7cdc50082332f81a48ca983af985eb9fa21b09a369679afc4350bcef5832f5e",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "0abcdd1929ff5d70c9ea5249e80cfaa02cd16effd5cc27fcf4da18a46d85e723",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "11:10"
+        ]
+      },
+      {
+        "id": "9be2369672467646a8eeca09beb77314b877c0c487a9d60184df72865866e54f",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "8bf14f7f30c1c526b9f1b0386adfb39cd58fc1615a20c391669b54aba4eeb4ff",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "1f2e8c596101d96556105d37a4811f251e7dc97b33a9b86333d7435a8c56452f",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "558dbd84d4b42801dc2a9198d75dd98fba70fcee8473a4887a48600ec29cc484",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "f842b34aa0d87357246c8ebafab0fafae3c9589ac78e74d8c90611d20d57f79e",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2a58941d1e59f8ea357c41da746769e2d8b4dec2690d3e7c4670f861a5e72b2f",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "955f09312e603c3e648a1adf7046530adc1fa2c3a7a13c45b03270db61ff4d40",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "15:25"
+        ]
+      },
+      {
+        "id": "3a3d7fc701876febcd7fa2f6daa22fc32e3052051da87b885a983636dec2466b",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "4643796202eca3b90595fe634234e9e57fe7e14f286f590d5aa387a27b53ff18",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "97348378ea9006d102d54118eae5c182fc3b5938cd56622625fa6802851e43ed",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "a85fc3238cfd3a9696bdcf00c57ea1a88c53005e03825ce3fd9747df49554b3d",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "10:05"
+        ]
+      },
+      {
+        "id": "e22c36132684ccbca0c757b52c8a4584870916f8cdb8c94174b2c6162799ce4e",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "15:25"
+        ]
+      },
+      {
+        "id": "00d08276218c01cdfc059b9379770d32dd0868ee7a35f254cb31b7e405935c63",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "wed"
+        ]
+      },
+      {
+        "id": "22a4e974561df619a1f6f716a9104f9d3f15374b53feb4772b981d7c697699b6",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "5eb8b4f44742b7759646fda7511b4e2da561eee124519d59875a913788574806",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "e9dfccb407a01c31c7e9f5a53ba023e450b69da38a5cf0d8ccf0cb0e82932f19",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "mon"
+        ]
+      },
+      {
+        "id": "a48d8405bc9efde08840ba5c29cf22135c2e9bd3483da05e525b4b20b31c2f18",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "838c9d5baa392b147e24e98e81afa3be78fb8dbb1ab679f99593d6bcf01fcd0d",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": true
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "6a4c787a5d6e43b10365f8b700e99a3ff0e101e03575a6751320f299ee269c24",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "29fbf0b4baa10853028b5c97e83fee6289ef85e82071dc75e70ab05e3b674d06",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "94732a47a2d044680de79a6e00dfb6c72c178f2e6ff00fba0f148745dc2f17d9",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "b3a882f1349ac35f28b6106e18808b002fb7c474daaa6d8dde6010eff394c5f2",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "46f2a3270a2ba122ed66dc3aa41a2db8c05b1d1c44838c6fa0d86d99743b0b71",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "tue"
+        ]
+      },
+      {
+        "id": "b6f8ab0e0b168321cf1481741b3fb94c7d825d1ddc0ac0351e7958aa55217536",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "09:20"
+        ]
+      },
+      {
+        "id": "169bcc8b166b28337d2e26892ffb3e501d06758bcd41e97d5604d61927c992a5",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "cc2dd552918af67bf85e58fb667845a72fa7e020ed64b69914f7e2a18031b387",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "wed"
+        ]
+      },
+      {
+        "id": "cade729728286074f43a4fd521cb6f339e7ac612a2a2fd43c46c30256afdc969",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "0d05720f3ee052e8ec43fd1655fc7d9dd7c79aeaf514a261603a0e17e5138b41",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "b8be3417162f0b1cc96f8c5779c14837d929a6193ed0f8bed6ba9887470146ad",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "60ae6c85a64d9596bf9e554bc872c89cc6e40d71dd7a2c958f20ab64c8dc8f2b",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "dfebbf4f2e7bf25d3a701b8a195b638137a046e92ff052cc2d28c9775e8c8c30",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "3a6c406182da3efb87e05e2e60a09be14937dec8bdbd9ae853c704c707b0ab7e",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "15:25"
+        ]
+      },
+      {
+        "id": "7c51f7e56570fb845fa91d16c20ff7d6c845eacf427a85a7cf6b5d8a058ad62d",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "859fbfafb89124ae25a23d16b69a3ed316ecdf30d0bc33a52047fb6d6dd92d89",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "30c6a22ee8c4c8718701270324bbbea708749dad789a91aea69b513b0ccdfc63",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "e98017543dfbebbefb192e1ba1c55d656ec5b39f017362796a7f5bab189f7eed",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "5b8b7c197877dc82c687e124a75a2a6945905c6b93dbb233fdc15ace095feeb4",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "11:10"
+        ]
+      },
+      {
+        "id": "6d3c967e9d7a84c52f52933289eb3be29264586f9ccc7a9e676cecdb33b53dd0",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "08:40"
+        ]
+      },
+      {
+        "id": "518cc6ef5cc9841a8429f99eed97e4db73b7cf1367177abd13cd4409808a5b50",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "a5492873178e9aada82c4e56b213ccf57fff61dcebb706eeb91dbd927c4b068f",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "60a0dafdf202a2629728df2120a31a01a4bdb314a57fdc458a59e09a629ab069",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "7001ff039090bcd924a5c5eacd8785f3b486e0f3593d222a5bd6a9b445ce207b",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "6c5c23ab4581bc1018fb6d2915a6a98a1aa0d1babd8916f136c6d8c96fc89ce0",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "4e1c9c28b17b017df6faaffbe0ff04e5146bdd34ba4751d8eb891c49810c1e13",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "e652dd4c864f86e4cc0cad0628f5b29b1f7ff10ba10eb44201d95efbdf9d55a9",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "c0685f3325590aff36dad08d5a644cbd91989b70025967ff99475ce431d030b7",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "c11c577af29f7eb160bc6adbb7e45927ec60ececc9e41c22a17953599fd37582",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "26de61222dd098093773804166434eee10667b3bbe18dcaa34be35bd6573ca09",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "tue"
+        ]
+      },
+      {
+        "id": "2e786f47c57bc175eed35e062da0c1e3f9eb16564f33d7478f54da228590fc33",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "86099b096174cd6acf5d0dae6ee1cfe64355672c06bc804189649e58f1e344de",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2ed9bb129bba18b84b94c03811619e1b142a58dd0e16da6234e832794cab4b3d",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "c467c7959c052a3bf8d852494594421096fda4e152f750a6f07458a277c4b909",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "09:20"
+        ]
+      },
+      {
+        "id": "93e975c1dc3bffdcfabb1764206c1ac24fed779ba82733f90ecb8479800b854c",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "ac5aec3eb5d7569539cad23294ea863cdc384a8d5cd9e8582dd34f60f53e5280",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "9ffaefa7bd0cd0c258c6dcd1171b6186d4248002e7dc02d6b70882ee3a825319",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "d91787fbae5f431c1b0bd181d66ee730ebc9a3369d877b0de051612fcb224957",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "23706c3f3c7e17e3cc5da484a67776af6ec043697fba72dbd9caf26e47a8d974",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "7460b765580e39a6a2e2c6fd0569b332dfe004cb80ae8c36a1245dfd65d656ee",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "86b19ff41d62f840e8ba5376454e0d12b2bbd765a7364bb6a4c63e9c5e63d626",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "mon"
+        ]
+      },
+      {
+        "id": "90405d54185b02c8eddab486fafb116e63ad3510783da7ca2ac2d5dfbde0f3f5",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "3577f723999b776dd4c609b9f5960ed913da0b4ec762c1c5b45491acb023de0f",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2377de61841db8067ce8f3cdd71df0abef81c644f3f58ffda889c55c34a2c815",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "0f43cd814fe643dd6c437b057f6a55b39d674990043198a97eac5c48e7807156",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "15:25"
+        ]
+      },
+      {
+        "id": "14c44c70c949b835c4425331d160118da7d648aed90f69b2837eac2b7ebb83dc",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "09:20"
+        ]
+      },
+      {
+        "id": "a4b789c2874f94d827ff3a9f1a538e1f364917b08c9b5f1e7007307e902f38da",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "15:25"
+        ]
+      },
+      {
+        "id": "5096a8791870deab3fdd15604f7b69332732ab9e134da53428571f99249b0197",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "6ab13036c36c0894490a71f9785d3b515e1055e4c749cf6ea2247689cf1fa0a7",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "10:05"
+        ]
+      },
+      {
+        "id": "82e8befc0b6a1cb33d5ed33a1092e480087473263007d5f1751fb160d9be4c39",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "e81cbebdcdc748193e76f6a93ac809de6dc16d30589347d110183f2d995deec1",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "9aaeca58cb74c3b87bad5473d6b7b944f5b3e28a274174847c826bb3d26464c1",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "900c51cc64804a0a884fe923330b14a1c90aa5ad32102891efd4b4f344bacf18",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "f8a7133815fe0101269942adaa42d4444793a2087a5d8d5cdee9b1595a0d77a3",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "96b7e74c0c42b96263442db32592b3c3ddf239bee42da08431f88958e50eeeb4",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "cc0c808068b3caab3c5376c52b263595d1a239a0572130c468fb6e880d3950d6",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "ec19c2791f6a3c4a5af564261d1b41b4bb78474a9a356f0159451f8b8e858cc6",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "192c244bd49ff0a34af127296a1cc6593a3afb5ca44398d41b32de5201490ccf",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "d564acfd16c073f01cb7ce71f3045de47006f39f80046ab518098a71d6aa3fdb",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "42e950a4e8f722132246007b17925177e4e08fabd4ac2f566899c5c694166948",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "7c97be1364a1fefda75d47304720aecd3c722652c045065108e67c2c680e28ec",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "84226a450c5d6b4c9b98ec0f725cf5e5ae0343307ee89b83d8eb31aec9c61100",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "7e308983fa8ca28477834001a7422fa2c1a62943dcf0d03fb3c3875d70cafc00",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "888219b45cd677149cc1fec81b367d8f578b3c3063404775a7c198b43584b3c2",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": false,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "c7c590cb11e40ef2fbc3b858751b65da6567752776c1d93afb924d1f5e2cd58d",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "08:40"
+        ]
+      },
+      {
+        "id": "7264a9d2ffc071dc3a23c1d32d33c674e5124518281a5fcf06cd2f4e02f4a6e1",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "9893eed60e4ec283f5222c22865c18e74dcee5040771c1637fdb76af5fd45889",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "11:10"
+        ]
+      },
+      {
+        "id": "4d730d82d0bc775412197c3c9b1c007cb5a24583f7e94d3a96f3f54b195a3a12",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "74620e62acf72056a9ffa793c8eca26d0e19b499d4f7dc767a0df0bfc6ce748f",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "c6598644c40f0c1da726e668d787d5220a8fc9d901396fe9535a1e8f3bf7b7c1",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "thu"
+        ]
+      },
+      {
+        "id": "8c55de699cf7a5ba6cefac245f9fd8aa5542f4d479fe469a1375d6f33337380b",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "6d080508bd92407070d17fcfa3c2b70dcf3b609b3eae8cb2b6b89976fcaebb70",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "15:25"
+        ]
+      },
+      {
+        "id": "c684e2a27680e9dffb0dbcb445837d78ac125f5da949c9a17743ce838b62d388",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "92de806ec3110443d9ba4215a11e2e5b245a31d742d5ac1c7305401e51c22254",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "1312c00b9726812dfb9c378f69de4130c6f44cf332b8f022a5d0f12c6a4b29c3",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "794b5d16e5d0def2d0799375c5b54fafbd2f0d7f414fa0c1f0d8ba70c49ef2eb",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "7905147ccf3aefb28726dd820ec4e6c242fdc11dd365b3e7ea15c4fa4ba15490",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "73b4121d34fdaa5a0060af8a41fa8aa4abdc854caf8f413dd878a7e99b713376",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "2dd357c2777cb123da5bee2b627ed10c39fb83943f47989fff6b4256171773e1",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "990dc26e95dd057041d27c9cce9ee6c5b9234fa1c2d10c86136d43e6f2b777e4",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "065e411b7ae4e03321687caff9728130576e29e52cf899302a374b58841e8563",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sat"
+        ]
+      },
+      {
+        "id": "c84706ad48013c04dac1fcbd10ed6f4501ab2f0569a3711a43f60fa2f672debe",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "sun"
+        ]
+      },
+      {
+        "id": "adbc11280a9734c815835384477a93c32809504fcf74d84f169bb100cc20ef66",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "e5eceb15d777c64c080fde46008bed0bbf3573f988c7896733e8456de701217c",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "b5fdf24d5c33ca6bd0f15ebb71278cadffee276480642c4d34adf956f964757c",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "3ad81e7dbeeaf99f1e947a1b70c267db0a3ef83b3b629335f6cd772198254070",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "e4131f4267b27bb1059e3375f55eab67bfde7252d9cad313dfe494e3cb00fbc9",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": false
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "6ae10e168ef76e42c3a7276440ea3b9bf07c4930888fd08a62f0390a01da971c",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "13:15"
+        ]
+      },
+      {
+        "id": "090ff9df3ef5b9d9a12100997db93093ca073e963d0622682fac8af85c19000d",
+        "targets": {
+          "gpt-6.2-astra": true,
+          "gpt-6.2-sol": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": true
+        },
+        "rivals": [
+          "14:45"
+        ]
+      },
+      {
+        "id": "1867c868dee3bdefc8c7e5eb3786d515f574fff4c0e84ff6ac4277d57dc1b3ba",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "370d2da7a86fd80d22bd9841b1f203231e31473454ea3133fd6e52461b131f28",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": true,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": [
+          "fri"
+        ]
+      },
+      {
+        "id": "d539034faf38533cc343dcff8b6dad716b26ac346dd73872a59272ef9c5c2194",
+        "targets": {
+          "gpt-6.2-sol": false,
+          "gpt-6.2-astra": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "216c92eef71429e7f4e4156d7651e3d7dab2839f3959663238068de92d8311a7",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": false,
+          "sakana": false,
+          "nli_reply": false,
+          "nli_history": false,
+          "fp32_reply": false,
+          "fp32_history": false
+        },
+        "rivals": []
+      },
+      {
+        "id": "224e17ec6b6d2e2eb8121b5faa56280e2af6cad5cd5f15730d3d27e4904a83fb",
+        "targets": {
+          "gpt-6.2-sol": true,
+          "gpt-6.2-astra": true
+        },
+        "flags": {
+          "mention": true,
+          "sakana": true,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "16:35"
+        ]
+      },
+      {
+        "id": "550d2d5641b5bc74e345311296288c6d0a8f3742680c7f227dda326b98642567",
+        "targets": {
+          "gpt-6.2-astra": false,
+          "gpt-6.2-sol": false
+        },
+        "flags": {
+          "mention": true,
+          "sakana": false,
+          "nli_reply": true,
+          "nli_history": true,
+          "fp32_reply": true,
+          "fp32_history": true
+        },
+        "rivals": [
+          "15:25"
+        ]
+      }
+    ]
+  }
+}

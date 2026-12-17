@@ -1,0 +1,28 @@
+{
+  "dev": {
+    "both_screens": 0,
+    "customer_turns": 9096,
+    "dialogs": 1004,
+    "manager_dialogues": 11,
+    "manager_events": 11,
+    "notify_dialogues": 55,
+    "notify_events": 55,
+    "request_or_manager": 21,
+    "request_screen": 17,
+    "result_screen": 39,
+    "turns": 22380
+  },
+  "test": {
+    "both_screens": 0,
+    "customer_turns": 9017,
+    "dialogs": 1004,
+    "manager_dialogues": 12,
+    "manager_events": 12,
+    "notify_dialogues": 72,
+    "notify_events": 75,
+    "request_or_manager": 22,
+    "request_screen": 17,
+    "result_screen": 34,
+    "turns": 22169
+  }
+}

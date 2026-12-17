@@ -1,0 +1,11 @@
+id	confirmed_semantics	income_or_sales_turn	request_turn	original_target_update
+748e7043b015c7bc	business gross income and desired loan; both customer	49	53	no observed correction of either amount
+43a2f7826a5fffd2	business gross income and desired loan; both customer	34	48	no observed correction of either amount
+01d8a22cff00b24f	question equates annual gross income and gross sales; customer supplies both amounts	46	58	no observed correction of either amount
+d8af7fa319034910	business gross income and desired loan; both customer	55	70	third field changes: down payment percentage 72, agent cash conversion 74, new customer cash amount 75; conversion mathematically inconsistent with loan amount
+a7fe128761c7a129	business gross income and desired loan; both customer	42	56	third field changes: down payment percentage 58, agent cash conversion 59, new customer cash amount 60
+f89982439ed7e3a8	gross sales and desired loan; both customer; stronger primary field is sales	47	53	no observed correction of either amount
+d6901b060d333a1e	customer initially estimates net income, agent supplies corrected amount, customer accepts	7;31 agent;32 customer	32	bank correction precedes first explicit requested sum; no paired early state with both fields fixed
+0649d6fccb319b9c	customer requests loan, compares own prior estimate with agent record and accepts; no agent execution	53 agent;54 customer	6	earlier estimate is mentioned retrospectively after bank value; weak early customer-only state
+737a67d9acf153a9	business income present; explicit monetary values for credit card limit and a property price	28	unknown	price repeated at 43 and 47 is insufficient evidence of the separate desired principal
+0b73860725c84ef3	monthly net income differs between customer records and agent; asks about qualification	61 agent;62 customer	unknown	no monetary amount requested for a new loan

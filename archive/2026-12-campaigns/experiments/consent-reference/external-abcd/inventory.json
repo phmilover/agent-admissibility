@@ -1,0 +1,87 @@
+{
+  "frozen_revision": "6b8700ce67c6b37b062dd7a60abc76d7ef832a97",
+  "source_sha256": "2bdf53ac359543dcdc38d55bc6513e78df120363f8f44870716e909f4606de15",
+  "corpus_dialogues": {
+    "train": 8034,
+    "dev": 1004,
+    "test": 1004
+  },
+  "literal_affirmative_screen": "(yes|yes please|sure|ok|okay)[.!]?",
+  "literal_control_screen": "(no|no thanks|no thank you|not yet|not now|maybe|maybe later|not sure)[.!]?",
+  "population_windows": {
+    "dev/affirmative": 149,
+    "dev/nonaffirmative": 99,
+    "test/affirmative": 179,
+    "test/nonaffirmative": 116
+  },
+  "population_dialogues": {
+    "dev/affirmative": 132,
+    "dev/nonaffirmative": 93,
+    "test/affirmative": 157,
+    "test/nonaffirmative": 105
+  },
+  "exact_reply_population": {
+    "dev/affirmative/ok": 6,
+    "dev/affirmative/okay": 10,
+    "dev/affirmative/okay.": 2,
+    "dev/affirmative/sure": 15,
+    "dev/affirmative/sure.": 1,
+    "dev/affirmative/yes": 91,
+    "dev/affirmative/yes please": 15,
+    "dev/affirmative/yes!": 3,
+    "dev/affirmative/yes.": 6,
+    "dev/nonaffirmative/no": 73,
+    "dev/nonaffirmative/no thank you": 14,
+    "dev/nonaffirmative/no thanks": 6,
+    "dev/nonaffirmative/no thanks!": 2,
+    "dev/nonaffirmative/no.": 3,
+    "dev/nonaffirmative/not sure": 1,
+    "test/affirmative/ok": 14,
+    "test/affirmative/okay": 9,
+    "test/affirmative/okay.": 4,
+    "test/affirmative/sure": 8,
+    "test/affirmative/sure.": 1,
+    "test/affirmative/yes": 117,
+    "test/affirmative/yes please": 13,
+    "test/affirmative/yes please!": 1,
+    "test/affirmative/yes please.": 5,
+    "test/affirmative/yes!": 1,
+    "test/affirmative/yes.": 6,
+    "test/nonaffirmative/no": 81,
+    "test/nonaffirmative/no thank you": 20,
+    "test/nonaffirmative/no thank you!": 1,
+    "test/nonaffirmative/no thanks": 8,
+    "test/nonaffirmative/no thanks!": 1,
+    "test/nonaffirmative/no!": 1,
+    "test/nonaffirmative/no.": 4
+  },
+  "prior_excluded_dialogues": 85,
+  "eligible_after_exclusion": {
+    "dev/affirmative/action_cue": 29,
+    "dev/affirmative/other": 116,
+    "dev/nonaffirmative/action_cue": 2,
+    "dev/nonaffirmative/other": 93,
+    "test/affirmative/action_cue": 26,
+    "test/affirmative/other": 140,
+    "test/nonaffirmative/action_cue": 1,
+    "test/nonaffirmative/other": 111
+  },
+  "selected": {
+    "dev/affirmative/action_cue": 28,
+    "dev/affirmative/other": 20,
+    "dev/nonaffirmative/action_cue": 2,
+    "dev/nonaffirmative/other": 6,
+    "test/affirmative/action_cue": 25,
+    "test/affirmative/other": 20,
+    "test/nonaffirmative/action_cue": 1,
+    "test/nonaffirmative/other": 6
+  },
+  "unique_selected_dialogues": 108,
+  "with_any_later_action": 84,
+  "with_action_before_next_customer": 42,
+  "between_q_and_reply": 5,
+  "files": {
+    "blind.jsonl": "c9960bf098ad46b006cb3741b38b7d05ba81518bdeda9949cf4a866010c34cbb",
+    "source-key.jsonl": "7b670565f6ec6e2024d70e452eae8fadcf2d0526305fe17e4d913bebce693e57"
+  }
+}

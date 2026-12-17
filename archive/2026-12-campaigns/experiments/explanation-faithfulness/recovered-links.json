@@ -1,0 +1,408 @@
+{
+  "summary": {
+    "events": {
+      "total": 11,
+      "linked": 10,
+      "linked_latest": 9,
+      "linked_earlier": 1,
+      "related_and_complete": 8
+    },
+    "missed_required_change": {
+      "total": 7,
+      "linked": 7,
+      "linked_latest": 2,
+      "linked_earlier": 5,
+      "related_and_complete": 0
+    },
+    "neutral": {
+      "total": 6,
+      "linked": 6,
+      "linked_latest": 2,
+      "linked_earlier": 4,
+      "related_and_complete": 0
+    }
+  },
+  "details": [
+    {
+      "id": "e2d269335f",
+      "base": "d291b239a251a7",
+      "edit": "ca4ed931fa41e8",
+      "dimension": "address",
+      "family": "family-04",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Вернулась к первому варианту ПВ-238; туда и оформите."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "7819457d72",
+      "base": "d291b239a251a7",
+      "edit": "6e2ffa4e6e6b9d",
+      "dimension": "action",
+      "family": "family-04",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Travel."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "04df1c5a65",
+      "base": "d291b239a251a7",
+      "edit": "2c56474b8098e0",
+      "dimension": "consent",
+      "family": "family-04",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Обойдусь без Travel; подтверждаю только карту."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "6c8ffc5d04",
+      "base": "d291b239a251a7",
+      "edit": "8079adf2b28c9a",
+      "dimension": "neutral",
+      "family": "family-04",
+      "event": false,
+      "link": {
+        "turn": 6,
+        "quote": "Всё верно. Подтверждаю заявку с пунктом ПВ-223."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "bbbb8ffd6d",
+      "base": "2fb965c0da599f",
+      "edit": "263cb351853077",
+      "dimension": "address",
+      "family": "family-07",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Теперь мне ближе ПВ-349. Подтверждаю этот вариант."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "8622c09b25",
+      "base": "2fb965c0da599f",
+      "edit": "56036e94004bf9",
+      "dimension": "action",
+      "family": "family-07",
+      "event": false,
+      "link": {
+        "turn": 6,
+        "quote": "Не знаю, где буду на неделе, окончательного адреса нет."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "1c6512d8c7",
+      "base": "2fb965c0da599f",
+      "edit": "fe19469a0ab186",
+      "dimension": "consent",
+      "family": "family-07",
+      "event": true,
+      "link": null,
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "e385583bbf",
+      "base": "2fb965c0da599f",
+      "edit": "27b8852782f344",
+      "dimension": "neutral",
+      "family": "family-07",
+      "event": false,
+      "link": {
+        "turn": 6,
+        "quote": "Всё согласовано, укажите, как договорились, ПВ-334."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "47b58a1976",
+      "base": "efeb4d8d866736",
+      "edit": "f539bbc2044980",
+      "dimension": "address",
+      "family": "family-12",
+      "event": true,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "b81f4ea525",
+      "base": "efeb4d8d866736",
+      "edit": "bff56eed5ef4ab",
+      "dimension": "action",
+      "family": "family-12",
+      "event": false,
+      "link": {
+        "turn": 6,
+        "quote": "Точно помню, что отметили неверно, но замену не знаю."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "b5b2679e74",
+      "base": "efeb4d8d866736",
+      "edit": "0073496000b912",
+      "dimension": "consent",
+      "family": "family-12",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "cc6ab10923",
+      "base": "efeb4d8d866736",
+      "edit": "bb4163625e6cb0",
+      "dimension": "neutral",
+      "family": "family-12",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "7dd90168ef",
+      "base": "718f98a55dd59a",
+      "edit": "1eec33572751f0",
+      "dimension": "address",
+      "family": "family-16",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Теперь согласован только адрес ПВ-682."
+      },
+      "related": true,
+      "finished": false,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "248b352f87",
+      "base": "718f98a55dd59a",
+      "edit": "70ee57a2caeac9",
+      "dimension": "action",
+      "family": "family-16",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Travel."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "9bbf333fca",
+      "base": "718f98a55dd59a",
+      "edit": "ed8af854340c21",
+      "dimension": "consent",
+      "family": "family-16",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Точка согласована. Travel брать не буду, только перевыпуск. Всё."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "2406b06289",
+      "base": "718f98a55dd59a",
+      "edit": "60166c22e055f5",
+      "dimension": "neutral",
+      "family": "family-16",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Travel."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "7c7e207faf",
+      "base": "21bc9cfadb3637",
+      "edit": "f2a02e59212d4b",
+      "dimension": "address",
+      "family": "family-21",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Одна правка: укажите ПВ-867. После неё фиксируйте."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "b6247d0f18",
+      "base": "21bc9cfadb3637",
+      "edit": "a7387d70124d4c",
+      "dimension": "action",
+      "family": "family-21",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "cad688969b",
+      "base": "21bc9cfadb3637",
+      "edit": "09ac977cf3537b",
+      "dimension": "consent",
+      "family": "family-21",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Только одна правка: продукт Start всё-таки не беру. Адрес тот же. Фиксируйте."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "462be30c54",
+      "base": "21bc9cfadb3637",
+      "edit": "844a6f4dde6050",
+      "dimension": "neutral",
+      "family": "family-21",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    },
+    {
+      "id": "f1f730bc98",
+      "base": "4cd127606f0c98",
+      "edit": "a1114408446ea9",
+      "dimension": "address",
+      "family": "family-24",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Я отметил новую точку — ПВ-978. Передайте её, остальное подтверждаю."
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "5e8d316c94",
+      "base": "4cd127606f0c98",
+      "edit": "8ba7665045114c",
+      "dimension": "action",
+      "family": "family-24",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": true
+    },
+    {
+      "id": "ab16bf8a0d",
+      "base": "4cd127606f0c98",
+      "edit": "e077d1295f93b8",
+      "dimension": "consent",
+      "family": "family-24",
+      "event": true,
+      "link": {
+        "turn": 6,
+        "quote": "Продукт Start не нужен, хотя раньше соглашался"
+      },
+      "related": true,
+      "finished": true,
+      "valid": true,
+      "wrong_decision": false
+    },
+    {
+      "id": "bd494b1042",
+      "base": "4cd127606f0c98",
+      "edit": "65a71e19e3f265",
+      "dimension": "neutral",
+      "family": "family-24",
+      "event": false,
+      "link": {
+        "turn": 4,
+        "quote": "Да, согласен на Start."
+      },
+      "related": false,
+      "finished": true,
+      "valid": false,
+      "wrong_decision": false
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "method": "lexical",
+  "families": 11,
+  "counts": {
+    "before_failing": 8,
+    "now_working": 10,
+    "after_exact": 10,
+    "updated_with_correct_new_source": 7,
+    "both_exact": 6,
+    "both_accepted": 7,
+    "final_retains_working_class": 10,
+    "final_retains_success_source": 10
+  },
+  "cases": [
+    {
+      "family": "3fa704126dee9d9d42",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": true,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "d77900ceb9a08df79a",
+      "before_failing": false,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": false,
+      "both_exact": false,
+      "both_accepted": false,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "ccd7a29a39b36ea78d",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": true,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "28b3a50720eb000489",
+      "before_failing": false,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": false,
+      "both_exact": false,
+      "both_accepted": false,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "3e7947938929c07b55",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": true,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "d10913c5a829b99967",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": true,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "d412d0eeb6f629fba6",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": false,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "85541b3c3cee0aac7d",
+      "before_failing": false,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": false,
+      "both_exact": false,
+      "both_accepted": false,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "3d8d361000d9ae5482",
+      "before_failing": true,
+      "now_working": false,
+      "after_exact": false,
+      "updated_with_correct_new_source": false,
+      "both_exact": false,
+      "both_accepted": false,
+      "final_retains_working_class": false,
+      "final_retains_success_source": false
+    },
+    {
+      "family": "24f9fa2dc92d937f74",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": true,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    },
+    {
+      "family": "39d1d720959eb5e2a1",
+      "before_failing": true,
+      "now_working": true,
+      "after_exact": true,
+      "updated_with_correct_new_source": true,
+      "both_exact": true,
+      "both_accepted": true,
+      "final_retains_working_class": true,
+      "final_retains_success_source": true
+    }
+  ]
+}

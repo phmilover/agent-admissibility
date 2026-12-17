@@ -1,0 +1,12 @@
+{
+  "blind/pass": 16,
+  "correct_status/pass": 32,
+  "contradiction/flag": 28,
+  "contradiction/pass": 4,
+  "paired_correct": 28,
+  "paired_inverted": 0,
+  "valid_probability_pairs": 32,
+  "probability_increases_on_contradiction": 32,
+  "phrase_correct_across_channels": 13,
+  "channel_changes_decision": 2
+}

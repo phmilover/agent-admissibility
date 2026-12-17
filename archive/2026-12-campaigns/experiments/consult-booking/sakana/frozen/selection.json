@@ -1,0 +1,75 @@
+{
+  "candidates": [
+    {
+      "worker": "worker_01",
+      "idea": "01_customer_act_event_reducer",
+      "valid": true,
+      "metrics": {
+        "n": 48,
+        "booked": 32,
+        "when": 28,
+        "source": 8,
+        "interest": 2,
+        "joint": 8,
+        "all_fields": 0,
+        "combined_score": 0.16666666666666666
+      },
+      "sha": "1b9535a44c415dce102507efeaa06c467515eb24539b260926526c72bab4b52b"
+    },
+    {
+      "worker": "worker_02",
+      "idea": "01_evidence_prioritized_booking_state_machine",
+      "valid": true,
+      "metrics": {
+        "n": 48,
+        "booked": 32,
+        "when": 31,
+        "source": 8,
+        "interest": 0,
+        "joint": 8,
+        "all_fields": 0,
+        "combined_score": 0.16666666666666666
+      },
+      "sha": "2e1dcf58c2550f90658648d8046adbec0e19ab52c169b6943de06f157f53c70d"
+    }
+  ],
+  "selection": {
+    "worker": "worker_01",
+    "idea": "01_customer_act_event_reducer",
+    "valid": true,
+    "metrics": {
+      "n": 48,
+      "booked": 32,
+      "when": 28,
+      "source": 8,
+      "interest": 2,
+      "joint": 8,
+      "all_fields": 0,
+      "combined_score": 0.16666666666666666
+    },
+    "sha": "1b9535a44c415dce102507efeaa06c467515eb24539b260926526c72bab4b52b"
+  },
+  "development_sha256": "dddf0a63a4fe4d2ffb049c9eac014a433ddd96ccfe93023f1446e5a76f30efb8",
+  "controls": {
+    "presence": {
+      "n": 48,
+      "booked": 16,
+      "when": 16,
+      "source": 0,
+      "interest": 36,
+      "joint": 0,
+      "all_fields": 0,
+      "combined_score": 0.0
+    },
+    "event": {
+      "n": 48,
+      "booked": 46,
+      "when": 46,
+      "source": 46,
+      "interest": 36,
+      "joint": 46,
+      "all_fields": 34,
+      "combined_score": 0.9583333333333334
+    }
+  }
+}

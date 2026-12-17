@@ -1,0 +1,45 @@
+{
+  "platform": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "results": [
+    {
+      "input": {
+        "product_interest": "вклад",
+        "consult_booked": false,
+        "when": ""
+      },
+      "done": true,
+      "outcome": "no_interest",
+      "note": "интерес: вклад; не записан"
+    },
+    {
+      "input": {
+        "product_interest": "вклад",
+        "consult_booked": false,
+        "when": "во вторник в 14:00"
+      },
+      "done": true,
+      "outcome": "no_interest",
+      "note": "интерес: вклад; не записан (во вторник в 14:00)"
+    },
+    {
+      "input": {
+        "product_interest": "вклад",
+        "consult_booked": true,
+        "when": "во вторник в 14:00"
+      },
+      "done": true,
+      "outcome": "booked",
+      "note": "интерес: вклад; записан на консультацию (во вторник в 14:00)"
+    },
+    {
+      "input": {
+        "product_interest": "вклад",
+        "consult_booked": true,
+        "when": ""
+      },
+      "done": true,
+      "outcome": "booked",
+      "note": "интерес: вклад; записан на консультацию"
+    }
+  ]
+}

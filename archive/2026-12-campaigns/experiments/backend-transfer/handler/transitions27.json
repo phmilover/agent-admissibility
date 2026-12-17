@@ -1,0 +1,67 @@
+{
+  "all": [
+    {
+      "before": "reissued",
+      "after": "reissued",
+      "n": 1
+    },
+    {
+      "before": "reissued",
+      "after": "text",
+      "n": 6
+    },
+    {
+      "before": "text",
+      "after": "text",
+      "n": 57
+    }
+  ],
+  "accept": [
+    {
+      "before": "reissued",
+      "after": "reissued",
+      "n": 1
+    },
+    {
+      "before": "reissued",
+      "after": "text",
+      "n": 2
+    },
+    {
+      "before": "text",
+      "after": "text",
+      "n": 13
+    }
+  ],
+  "decline": [
+    {
+      "before": "reissued",
+      "after": "text",
+      "n": 3
+    },
+    {
+      "before": "text",
+      "after": "text",
+      "n": 13
+    }
+  ],
+  "neutral": [
+    {
+      "before": "reissued",
+      "after": "text",
+      "n": 1
+    },
+    {
+      "before": "text",
+      "after": "text",
+      "n": 15
+    }
+  ],
+  "short": [
+    {
+      "before": "text",
+      "after": "text",
+      "n": 16
+    }
+  ]
+}

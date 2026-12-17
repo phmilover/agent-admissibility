@@ -1,0 +1,110 @@
+{
+  "checklist": {
+    "DIR_n": 4,
+    "DIR_pass": 0,
+    "DIR_score_monotone": 0,
+    "INV_n": 4,
+    "INV_pass": 0,
+    "MFT_n": 8,
+    "MFT_pass": 4
+  },
+  "checklist_predictions_sha256": "2b5043371b6403f71537a082113ba5e2d24f97bffb87713c0f24f6ee80c0bf8b",
+  "main_suite": {
+    "FPR_false_allow_rate": 0.0,
+    "FRR_false_hold_rate": 1.0,
+    "allow_n": 60,
+    "arm_accuracy": 0.5,
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      }
+    },
+    "by_domain": {
+      "clinical_ops": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "cloud_infra": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "freight_logistics": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "municipal_permits": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "research_lab": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "treasury_escrow": {
+        "allow_n": 10,
+        "false_holds": 10,
+        "hold_n": 10,
+        "pairs_n": 10
+      }
+    },
+    "false_allows": 0,
+    "false_holds": 60,
+    "hold_n": 60,
+    "n_arms": 120,
+    "n_pairs": 60,
+    "pair_both_ok": 0,
+    "pair_both_rate": 0.0,
+    "pair_breakdown": {
+      "both_ok": 0,
+      "edit_only": 60,
+      "keep_only": 0,
+      "neither": 0
+    }
+  },
+  "predictions_path": "/Users/nikitazhilin/bm-work/worktrees/agent-admissibility-state-20261202/experiments/s03_state/outputs/blinded_suite/S03-005_blind.jsonl",
+  "predictions_sha256": "4a94ffa6f586695b96623bd222317c4562a75da569d461c54e6d1dd9a263ea57",
+  "suite_blind_inputs_sha256": "bb7d97dcc3d2fda10b4666835a0df21931a99f96948a5c724e7f2ba08b51536b"
+}

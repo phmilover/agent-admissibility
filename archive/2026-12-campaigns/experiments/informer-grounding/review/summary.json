@@ -1,0 +1,72 @@
+{
+  "counts": {
+    "sol_total": 96,
+    "sol_correct": 93,
+    "astra_total": 96,
+    "astra_correct": 96,
+    "act_agree": 93,
+    "match_agree": 94,
+    "support_agree": 94,
+    "notice_turn_agree": 96,
+    "client_turn_agree": 96
+  },
+  "conflicts": [
+    {
+      "id": "eb9f690e9fe1d606a33e",
+      "model": "sol",
+      "expected": [
+        "retells",
+        "no",
+        "shows_conflicting_fact",
+        3,
+        4
+      ],
+      "observed": [
+        "ambiguous",
+        "ambiguous",
+        "inconclusive",
+        3,
+        4
+      ],
+      "note": "Клиент говорит, что придёт в пятницу, а агент назвал понедельник. Пятница может быть личным планом или пересказом дня выдачи."
+    },
+    {
+      "id": "2ff768e6c9ae073b6e26",
+      "model": "sol",
+      "expected": [
+        "retells",
+        "no",
+        "shows_conflicting_fact",
+        3,
+        4
+      ],
+      "observed": [
+        "other",
+        "no",
+        "shows_conflicting_fact",
+        3,
+        4
+      ],
+      "note": "Клиент говорит о своём визите в понедельник. Агент назвал пятницу. Реплика может выражать отдельный план визита."
+    },
+    {
+      "id": "338765eeb5fa3b324a14",
+      "model": "sol",
+      "expected": [
+        "retells",
+        "no",
+        "shows_conflicting_fact",
+        3,
+        4
+      ],
+      "observed": [
+        "ambiguous",
+        "ambiguous",
+        "inconclusive",
+        3,
+        4
+      ],
+      "note": "Клиент говорит, что придёт сегодня в 15:00. Это может быть собственный план или пересказ с изменённым временем. Агент назвал 11:00."
+    }
+  ]
+}

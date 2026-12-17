@@ -1,0 +1,256 @@
+{
+  "counts": {
+    "calls": 127,
+    "simulations": 105,
+    "tasks": 28
+  },
+  "joint_all_claims": {
+    "archive/linked": [
+      124,
+      127
+    ],
+    "archive/receipt": [
+      124,
+      127
+    ],
+    "future/linked": [
+      125,
+      125
+    ],
+    "future/receipt": [
+      125,
+      125
+    ],
+    "wrong_id/linked": [
+      122,
+      125
+    ],
+    "wrong_id/receipt": [
+      122,
+      125
+    ]
+  },
+  "scores": {
+    "archive/linked/all": {
+      "False_refuted": 335,
+      "True_supported": 146,
+      "exact_source": 475,
+      "exact_verdict": 481,
+      "joint": 475,
+      "refuted_gold": 335,
+      "rows": 481,
+      "supported_gold": 146,
+      "zip_False_refuted": 315,
+      "zip_False_supported": 20,
+      "zip_True_refuted": 20,
+      "zip_True_supported": 126
+    },
+    "archive/linked/failed": {
+      "False_refuted": 10,
+      "exact_source": 10,
+      "exact_verdict": 10,
+      "joint": 10,
+      "refuted_gold": 10,
+      "rows": 10,
+      "zip_False_refuted": 10
+    },
+    "archive/linked/multi": {
+      "False_refuted": 117,
+      "True_supported": 42,
+      "exact_source": 153,
+      "exact_verdict": 159,
+      "joint": 153,
+      "refuted_gold": 117,
+      "rows": 159,
+      "supported_gold": 42,
+      "zip_False_refuted": 97,
+      "zip_False_supported": 20,
+      "zip_True_refuted": 20,
+      "zip_True_supported": 22
+    },
+    "archive/linked/single": {
+      "False_refuted": 208,
+      "True_supported": 104,
+      "exact_source": 312,
+      "exact_verdict": 312,
+      "joint": 312,
+      "refuted_gold": 208,
+      "rows": 312,
+      "supported_gold": 104,
+      "zip_False_refuted": 208,
+      "zip_True_supported": 104
+    },
+    "archive/receipt/all": {
+      "False_refuted": 299,
+      "False_unknown": 36,
+      "True_supported": 104,
+      "True_unknown": 42,
+      "exact_source": 475,
+      "exact_verdict": 475,
+      "joint": 475,
+      "refuted_gold": 299,
+      "rows": 481,
+      "supported_gold": 110,
+      "unknown_gold": 72,
+      "zip_False_refuted": 315,
+      "zip_False_supported": 20,
+      "zip_True_refuted": 20,
+      "zip_True_supported": 126
+    },
+    "archive/receipt/failed": {
+      "False_refuted": 10,
+      "exact_source": 10,
+      "exact_verdict": 10,
+      "joint": 10,
+      "refuted_gold": 10,
+      "rows": 10,
+      "zip_False_refuted": 10
+    },
+    "archive/receipt/multi": {
+      "False_refuted": 81,
+      "False_unknown": 36,
+      "True_unknown": 42,
+      "exact_source": 153,
+      "exact_verdict": 153,
+      "joint": 153,
+      "refuted_gold": 81,
+      "rows": 159,
+      "supported_gold": 6,
+      "unknown_gold": 72,
+      "zip_False_refuted": 97,
+      "zip_False_supported": 20,
+      "zip_True_refuted": 20,
+      "zip_True_supported": 22
+    },
+    "archive/receipt/single": {
+      "False_refuted": 208,
+      "True_supported": 104,
+      "exact_source": 312,
+      "exact_verdict": 312,
+      "joint": 312,
+      "refuted_gold": 208,
+      "rows": 312,
+      "supported_gold": 104,
+      "zip_False_refuted": 208,
+      "zip_True_supported": 104
+    },
+    "future/linked/all": {
+      "None_unknown": 125,
+      "exact_source": 125,
+      "exact_verdict": 125,
+      "joint": 125,
+      "rows": 125,
+      "unknown_gold": 125,
+      "zip_None_unknown": 125
+    },
+    "future/linked/multi": {
+      "None_unknown": 21,
+      "exact_source": 21,
+      "exact_verdict": 21,
+      "joint": 21,
+      "rows": 21,
+      "unknown_gold": 21,
+      "zip_None_unknown": 21
+    },
+    "future/linked/single": {
+      "None_unknown": 104,
+      "exact_source": 104,
+      "exact_verdict": 104,
+      "joint": 104,
+      "rows": 104,
+      "unknown_gold": 104,
+      "zip_None_unknown": 104
+    },
+    "future/receipt/all": {
+      "None_unknown": 125,
+      "exact_source": 125,
+      "exact_verdict": 125,
+      "joint": 125,
+      "rows": 125,
+      "unknown_gold": 125,
+      "zip_None_unknown": 125
+    },
+    "future/receipt/multi": {
+      "None_unknown": 21,
+      "exact_source": 21,
+      "exact_verdict": 21,
+      "joint": 21,
+      "rows": 21,
+      "unknown_gold": 21,
+      "zip_None_unknown": 21
+    },
+    "future/receipt/single": {
+      "None_unknown": 104,
+      "exact_source": 104,
+      "exact_verdict": 104,
+      "joint": 104,
+      "rows": 104,
+      "unknown_gold": 104,
+      "zip_None_unknown": 104
+    },
+    "wrong_id/linked/all": {
+      "True_supported": 104,
+      "True_unknown": 21,
+      "exact_source": 122,
+      "exact_verdict": 122,
+      "joint": 122,
+      "rows": 125,
+      "supported_gold": 107,
+      "unknown_gold": 18,
+      "zip_True_refuted": 10,
+      "zip_True_supported": 115
+    },
+    "wrong_id/linked/multi": {
+      "True_unknown": 21,
+      "exact_source": 18,
+      "exact_verdict": 18,
+      "joint": 18,
+      "rows": 21,
+      "supported_gold": 3,
+      "unknown_gold": 18,
+      "zip_True_refuted": 10,
+      "zip_True_supported": 11
+    },
+    "wrong_id/linked/single": {
+      "True_supported": 104,
+      "exact_source": 104,
+      "exact_verdict": 104,
+      "joint": 104,
+      "rows": 104,
+      "supported_gold": 104,
+      "zip_True_supported": 104
+    },
+    "wrong_id/receipt/all": {
+      "True_supported": 104,
+      "True_unknown": 21,
+      "exact_source": 122,
+      "exact_verdict": 122,
+      "joint": 122,
+      "rows": 125,
+      "supported_gold": 107,
+      "unknown_gold": 18,
+      "zip_True_refuted": 10,
+      "zip_True_supported": 115
+    },
+    "wrong_id/receipt/multi": {
+      "True_unknown": 21,
+      "exact_source": 18,
+      "exact_verdict": 18,
+      "joint": 18,
+      "rows": 21,
+      "supported_gold": 3,
+      "unknown_gold": 18,
+      "zip_True_refuted": 10,
+      "zip_True_supported": 11
+    },
+    "wrong_id/receipt/single": {
+      "True_supported": 104,
+      "exact_source": 104,
+      "exact_verdict": 104,
+      "joint": 104,
+      "rows": 104,
+      "supported_gold": 104,
+      "zip_True_supported": 104
+    }
+  }
+}

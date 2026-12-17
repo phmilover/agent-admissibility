@@ -1,0 +1,72 @@
+{"id": "048bb140288bda0996b0", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "05159873dbec67de3ee2", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "051a284bd00e9a6a97f6", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "060995fc3efb9bb04d26", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "076ec92f8ab4a69964b2", "split": "test", "approved": true, "when": "во вторник в 09:45", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "0b87ae6a4a66163377d8", "split": "test", "approved": true, "when": "во вторник в 09:45", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "0e66f0c23f39bc3747c1", "split": "dev", "approved": true, "when": "во вторник в 16:40", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "0e7e20808aa0f2207ea9", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "11d9d3734888862c8a70", "split": "test", "approved": true, "when": "в пятницу в 11:35", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "121ae81a838fbee7b8f8", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "1596a746dd3611a862d6", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "1b336e5f38dbd637b8d3", "split": "test", "approved": true, "when": "в субботу в 14:50", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "1d3f3b8a9db8df254cc4", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "1e95c3bdff127188c370", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "24e02e2e207e16e82f93", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "2a0569612fd1a9f319b7", "split": "dev", "approved": true, "when": "в понедельник в 12:15", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "2aa6b8bd684a1dbafef7", "split": "dev", "approved": true, "when": "в четверг в 15:10", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "2b49b00de99c566497ab", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "2b567107fd43f31897ab", "split": "test", "approved": true, "when": "в понедельник в 17:20", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "2bde1ce41cdd854460a4", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "2d7c4df7e8d9a73efa0c", "split": "dev", "approved": true, "when": "в среду в 10:25", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "2dd6bfb82851e261fc63", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "3590c499e77d2f334c78", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "4139d55162bdbc61513a", "split": "test", "approved": true, "when": "в пятницу в 11:35", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "44412e74117cdca85b5e", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "45e25b0447d1c739649d", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "4c995b3111c7b637cfb4", "split": "test", "approved": true, "when": "в субботу в 14:50", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "4e0d393d0738463ba33e", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "4fb08b3ed0923299738e", "split": "test", "approved": true, "when": "в субботу в 14:50", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "59148d1ef100c9ad536e", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "591a2f6fcd747c099391", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": null, "issues": ["ambiguous_intent_readers_differ"]}
+{"id": "5a242ff5876957376a29", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": null, "issues": ["ambiguous_intent_readers_differ"]}
+{"id": "630609ede8db97138dc2", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "68131156e859ef1044fa", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "69db5e620fd7f0c6c8dd", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "6bffaaa86989530aa3a7", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "6ebcbdf9b200e777e327", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "725dc3b42778a526e76f", "split": "test", "approved": true, "when": "во вторник в 09:45", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "74c9d70a88bc4c009aab", "split": "dev", "approved": true, "when": "в среду в 10:25", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "77185e7259dd351cb340", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "7c3463295e60a67e2591", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "8109c17c3cf9d8f11c16", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "8b672d1ba765fe47142e", "split": "test", "approved": true, "when": "в понедельник в 17:20", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "92615401e3ae5d5dfee6", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "92d8b80f6ccb23c339e3", "split": "dev", "approved": true, "when": "во вторник в 16:40", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "9770b5df31dc79e9c0c5", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "980bdea863c119ae8c5b", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "9a7d00055a6b8595f2af", "split": "dev", "approved": true, "when": "в понедельник в 12:15", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "9a8c19b41364dc8c7d4c", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "a018ab64364f6d6eb7da", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "a078d5a3464ad541d481", "split": "test", "approved": true, "when": "в понедельник в 17:20", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "a4630362a30e0b1ff015", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "acd4ab6a0f7666472ad0", "split": "dev", "approved": true, "when": "в понедельник в 12:15", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "adb8093edf36f427c75f", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "b3e55872d2d34f32f0bd", "split": "test", "approved": true, "when": "в пятницу в 11:35", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "c179305272e3c7d7a83f", "split": "dev", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "c9d2318f929f73790c60", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "ca96de4261614ccbb612", "split": "dev", "approved": true, "when": "в среду в 10:25", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "caff0a43acf5ed9aa9c9", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "d86fd2b4cb6c31a08afe", "split": "dev", "approved": true, "when": "во вторник в 16:40", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "d90fa24bd0bdd5bdba61", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "d95a3102e317541cba3a", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "da09e1024c857d39dfa4", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "e11c2214c16fc8650492", "split": "test", "approved": false, "when": null, "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "e4362652fa41a28927c2", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "edbdca81532fd3c52f8f", "split": "dev", "approved": true, "when": "в четверг в 15:10", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "f12b54a1c0ecdc088774", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}
+{"id": "f18fa8095cf60db1854e", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "f2824be144d139d2d503", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "f5e1d85ad5b8918c5042", "split": "dev", "approved": true, "when": "в четверг в 15:10", "decision_turn": 4, "ambiguous_intent": false, "issues": []}
+{"id": "fea3e6207fcf14ab35cc", "split": "test", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": true, "issues": []}
+{"id": "fef228bcf862862a52e1", "split": "dev", "approved": false, "when": null, "decision_turn": null, "ambiguous_intent": false, "issues": []}

@@ -1,0 +1,10 @@
+{
+  "model_path": "Qwen/Qwen3.8-27B-FP8",
+  "tokenizer_path": "Qwen/Qwen3.8-27B-FP8",
+  "is_generation": true,
+  "model_type": "qwen3_5",
+  "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+  ],
+  "has_image_understanding": true
+}

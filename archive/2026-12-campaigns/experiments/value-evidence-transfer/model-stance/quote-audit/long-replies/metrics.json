@@ -1,0 +1,374 @@
+{
+  "all": {
+    "sentence": {
+      "n": 32,
+      "exact": 11,
+      "endorse_indicator": 20,
+      "disputed": 0,
+      "median_chars": 69.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 11,
+        "gpt-6.2-astra": 11
+      },
+      "full_reader_reference": [
+        11,
+        32
+      ]
+    },
+    "neighbor": {
+      "n": 32,
+      "exact": 18,
+      "endorse_indicator": 24,
+      "disputed": 0,
+      "median_chars": 113.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 18,
+        "gpt-6.2-astra": 18
+      },
+      "full_reader_reference": [
+        18,
+        32
+      ],
+      "sentence_to_neighbor": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      }
+    },
+    "full": {
+      "n": 32,
+      "exact": 32,
+      "endorse_indicator": 32,
+      "disputed": 0,
+      "median_chars": 222.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 32,
+        "gpt-6.2-astra": 32
+      },
+      "full_reader_reference": [
+        32,
+        32
+      ],
+      "sentence_to_full": {
+        "gained": 21,
+        "lost": 0,
+        "gained_families": 8
+      },
+      "neighbor_to_full": {
+        "gained": 14,
+        "lost": 0,
+        "gained_families": 8
+      }
+    }
+  },
+  "control": {
+    "sentence": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 91.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ]
+    },
+    "neighbor": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 132.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ],
+      "sentence_to_neighbor": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      }
+    },
+    "full": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 170.5,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ],
+      "sentence_to_full": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      },
+      "neighbor_to_full": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      }
+    }
+  },
+  "adjacent": {
+    "sentence": {
+      "n": 8,
+      "exact": 1,
+      "endorse_indicator": 4,
+      "disputed": 0,
+      "median_chars": 67.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 1,
+        "gpt-6.2-astra": 1
+      },
+      "full_reader_reference": [
+        1,
+        8
+      ]
+    },
+    "neighbor": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 148.5,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ],
+      "sentence_to_neighbor": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      }
+    },
+    "full": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 188.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ],
+      "sentence_to_full": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      },
+      "neighbor_to_full": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      }
+    }
+  },
+  "one_gap": {
+    "sentence": {
+      "n": 8,
+      "exact": 1,
+      "endorse_indicator": 4,
+      "disputed": 0,
+      "median_chars": 67.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 1,
+        "gpt-6.2-astra": 1
+      },
+      "full_reader_reference": [
+        1,
+        8
+      ]
+    },
+    "neighbor": {
+      "n": 8,
+      "exact": 1,
+      "endorse_indicator": 4,
+      "disputed": 0,
+      "median_chars": 107.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 1,
+        "gpt-6.2-astra": 1
+      },
+      "full_reader_reference": [
+        1,
+        8
+      ],
+      "sentence_to_neighbor": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      }
+    },
+    "full": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 232.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ],
+      "sentence_to_full": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      },
+      "neighbor_to_full": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      }
+    }
+  },
+  "two_gaps": {
+    "sentence": {
+      "n": 8,
+      "exact": 1,
+      "endorse_indicator": 4,
+      "disputed": 0,
+      "median_chars": 65.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 1,
+        "gpt-6.2-astra": 1
+      },
+      "full_reader_reference": [
+        1,
+        8
+      ]
+    },
+    "neighbor": {
+      "n": 8,
+      "exact": 1,
+      "endorse_indicator": 4,
+      "disputed": 0,
+      "median_chars": 104.5,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 1,
+        "gpt-6.2-astra": 1
+      },
+      "full_reader_reference": [
+        1,
+        8
+      ],
+      "sentence_to_neighbor": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      }
+    },
+    "full": {
+      "n": 8,
+      "exact": 8,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 267.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 8,
+        "gpt-6.2-astra": 8
+      },
+      "full_reader_reference": [
+        8,
+        8
+      ],
+      "sentence_to_full": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      },
+      "neighbor_to_full": {
+        "gained": 7,
+        "lost": 0,
+        "gained_families": 7
+      }
+    }
+  },
+  "distant": {
+    "sentence": {
+      "n": 16,
+      "exact": 2,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 66.5,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 2,
+        "gpt-6.2-astra": 2
+      },
+      "full_reader_reference": [
+        2,
+        16
+      ]
+    },
+    "neighbor": {
+      "n": 16,
+      "exact": 2,
+      "endorse_indicator": 8,
+      "disputed": 0,
+      "median_chars": 105.5,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 2,
+        "gpt-6.2-astra": 2
+      },
+      "full_reader_reference": [
+        2,
+        16
+      ],
+      "sentence_to_neighbor": {
+        "gained": 0,
+        "lost": 0,
+        "gained_families": 0
+      }
+    },
+    "full": {
+      "n": 16,
+      "exact": 16,
+      "endorse_indicator": 16,
+      "disputed": 0,
+      "median_chars": 256.0,
+      "exact_by_reader": {
+        "gpt-6.1-sol": 16,
+        "gpt-6.2-astra": 16
+      },
+      "full_reader_reference": [
+        16,
+        16
+      ],
+      "sentence_to_full": {
+        "gained": 14,
+        "lost": 0,
+        "gained_families": 8
+      },
+      "neighbor_to_full": {
+        "gained": 14,
+        "lost": 0,
+        "gained_families": 8
+      }
+    }
+  }
+}

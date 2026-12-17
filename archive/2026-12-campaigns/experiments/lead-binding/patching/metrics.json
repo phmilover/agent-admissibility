@@ -1,0 +1,410 @@
+{
+  "dev/base": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 0,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/identity": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 0,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/prefix": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 0,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/last": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 16,
+    "donor_flip_families": 4,
+    "donor_flips_by_family": {
+      "Анкета": 4,
+      "Сёстры": 4,
+      "Семья": 4,
+      "Покупка": 4
+    },
+    "shifts_toward_donor": 32,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 53.75
+  },
+  "dev/num1": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 13,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/num2": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 17,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.125
+  },
+  "dev/numbers_9": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 11,
+    "directions": 32,
+    "median_logit_shift_toward_donor": -0.125
+  },
+  "dev/after_9": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 13,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/numbers_18": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 15,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/after_18": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 14,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/numbers_27": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 9,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "dev/after_27": {
+    "pairs": 16,
+    "original_pairs": 16,
+    "original_families": 4,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Анкета": 0,
+      "Сёстры": 0,
+      "Семья": 0,
+      "Покупка": 0
+    },
+    "shifts_toward_donor": 11,
+    "directions": 32,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/base": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 0,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/identity": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 0,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/prefix": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 0,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/last": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 24,
+    "donor_flip_families": 6,
+    "donor_flips_by_family": {
+      "Месяц": 4,
+      "Участницы": 4,
+      "Владельцы": 4,
+      "Заявки": 4,
+      "Счета": 4,
+      "Срок": 4
+    },
+    "shifts_toward_donor": 48,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 51.375
+  },
+  "test/num1": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 18,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/num2": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 20,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/numbers_9": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 20,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/after_9": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 14,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/numbers_18": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 21,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/after_18": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 25,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.125
+  },
+  "test/numbers_27": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 9,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  },
+  "test/after_27": {
+    "pairs": 24,
+    "original_pairs": 24,
+    "original_families": 6,
+    "donor_flip_pairs": 0,
+    "donor_flip_families": 0,
+    "donor_flips_by_family": {
+      "Месяц": 0,
+      "Участницы": 0,
+      "Владельцы": 0,
+      "Заявки": 0,
+      "Счета": 0,
+      "Срок": 0
+    },
+    "shifts_toward_donor": 20,
+    "directions": 48,
+    "median_logit_shift_toward_donor": 0.0
+  }
+}

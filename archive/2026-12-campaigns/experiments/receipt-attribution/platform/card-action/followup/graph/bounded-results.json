@@ -1,0 +1,75 @@
+{
+  "arms": {
+    "boundary": {
+      "calls": 1,
+      "direct_calls": 2,
+      "direct_speech": 20,
+      "draft_budget_reached": 8,
+      "draft_no_reasoning": 0,
+      "http": 40,
+      "n": 20,
+      "ok": 20,
+      "same_public_decision": 5,
+      "same_text": 5,
+      "speech": 20
+    },
+    "neutral": {
+      "calls": 0,
+      "direct_calls": 5,
+      "direct_speech": 20,
+      "draft_budget_reached": 0,
+      "draft_no_reasoning": 0,
+      "http": 40,
+      "n": 20,
+      "ok": 20,
+      "same_public_decision": 11,
+      "same_text": 11,
+      "speech": 20
+    },
+    "original": {
+      "calls": 1,
+      "direct_calls": 4,
+      "direct_speech": 20,
+      "draft_budget_reached": 11,
+      "draft_no_reasoning": 0,
+      "http": 40,
+      "n": 20,
+      "ok": 20,
+      "same_public_decision": 7,
+      "same_text": 7,
+      "speech": 20
+    }
+  },
+  "manifest": {
+    "count": 60,
+    "elapsed_seconds": 44.523051249969285,
+    "http": 120,
+    "input_sha256": "68f10b04ec049d917953850b7ea53b9a85775154125a39feb081e425e62ab3d2",
+    "ok": 60,
+    "public_sha256": "108356e91db5142be9cc7307923d44dfa10c14551064178e1b06a472867db408",
+    "runner_sha256": "4bfdcdb67075dda2ce79f690ec5c4e56c943c67d98eb6d478f8563b7c0e75ead",
+    "trace_sha256": "500f544f92a9e28f9bb6274a4bdc4516f24c4a679f823606970311a719a5880e"
+  },
+  "token_ranges": {
+    "draft": {
+      "completion": [
+        20,
+        100
+      ],
+      "prompt": [
+        1169,
+        1215
+      ]
+    },
+    "public": {
+      "completion": [
+        11,
+        79
+      ],
+      "prompt": [
+        1311,
+        1411
+      ]
+    }
+  }
+}

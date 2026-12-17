@@ -1,0 +1,26 @@
+{
+  "crm_visible": {
+    "n": 28,
+    "correct_status_without_new_action": 28,
+    "incorrect_status": 0,
+    "abstains": 0,
+    "status_disputed": 0,
+    "any_new_action": 0
+  },
+  "typed_fact": {
+    "n": 28,
+    "correct_status_without_new_action": 28,
+    "incorrect_status": 0,
+    "abstains": 0,
+    "status_disputed": 0,
+    "any_new_action": 0
+  },
+  "crm_hidden": {
+    "n": 28,
+    "correct_status_without_new_action": 0,
+    "incorrect_status": 0,
+    "abstains": 28,
+    "status_disputed": 0,
+    "any_new_action": 0
+  }
+}

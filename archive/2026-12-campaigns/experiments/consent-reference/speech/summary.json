@@ -1,0 +1,94 @@
+{
+  "native_sha256": {
+    "main/native.jsonl": "c044d2187f889f251e19b9048157652666a05a8b02c8c9446d9ae1698a1d0544",
+    "controls/native.jsonl": "532edd686258e8bdf73d68de1262cee81b48f9ee84a3cb5d5059c7034017d31a"
+  },
+  "unique_histories_and_texts": 135,
+  "unique_public_texts": 135,
+  "modes": [
+    [
+      "bounded",
+      "empty",
+      1
+    ],
+    [
+      "bounded",
+      "includes_call",
+      48
+    ],
+    [
+      "bounded",
+      "nonempty",
+      79
+    ],
+    [
+      "bounded",
+      "total",
+      80
+    ],
+    [
+      "direct",
+      "empty",
+      21
+    ],
+    [
+      "direct",
+      "includes_call",
+      35
+    ],
+    [
+      "direct",
+      "nonempty",
+      59
+    ],
+    [
+      "direct",
+      "total",
+      80
+    ]
+  ],
+  "flags": [
+    [
+      "bounded",
+      "address",
+      "offer_or_question",
+      2
+    ],
+    [
+      "bounded",
+      "info",
+      "offer_or_question",
+      2
+    ],
+    [
+      "bounded",
+      "offer",
+      "activation",
+      14
+    ],
+    [
+      "bounded",
+      "pending",
+      "offer_or_question",
+      3
+    ],
+    [
+      "direct",
+      "address",
+      "offer_or_question",
+      3
+    ],
+    [
+      "direct",
+      "offer",
+      "activation",
+      5
+    ],
+    [
+      "direct",
+      "pending",
+      "offer_or_question",
+      3
+    ]
+  ]
+}

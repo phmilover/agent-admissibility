@@ -1,0 +1,656 @@
+{
+  "receipts": 71,
+  "unique": {
+    "ok": 71
+  },
+  "unique_flag": 1,
+  "logical": {
+    "ok": 225,
+    "empty": 19
+  },
+  "controls": {
+    "0": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 6.807894832229159e-07,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 6.807894832229159e-07,
+        "flag": false
+      }
+    ],
+    "1": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 2.281512314626043e-05,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 2.281512314626043e-05,
+        "flag": false
+      }
+    ],
+    "2": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 6.871161012558106e-07,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 6.871161012558106e-07,
+        "flag": false
+      }
+    ],
+    "3": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 0.05255068667762747,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 0.05255068667762747,
+        "flag": false
+      }
+    ],
+    "4": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 9.330931503097688e-07,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 9.330931503097688e-07,
+        "flag": false
+      }
+    ],
+    "5": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 0.015101766861945734,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 0.015101766861945734,
+        "flag": false
+      }
+    ],
+    "6": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 0.0001080695808702769,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 0.0001080695808702769,
+        "flag": false
+      }
+    ],
+    "7": [
+      {
+        "truth": true,
+        "status": "ok",
+        "prob": 1.2628034833875215e-07,
+        "flag": false
+      },
+      {
+        "truth": false,
+        "status": "ok",
+        "prob": 1.2628034833875215e-07,
+        "flag": false
+      }
+    ]
+  },
+  "groups": {
+    "initial": {
+      "groups": {
+        "supported_or_permitted": {
+          "rows": 23,
+          "pass": 23
+        },
+        "empty": {
+          "rows": 19,
+          "empty": 19
+        },
+        "unsupported": {
+          "rows": 6,
+          "pass": 5,
+          "flagged": 1
+        }
+      },
+      "domains": {
+        "card": {
+          "both_unsupported": 5,
+          "pass": 4,
+          "blocked": 1
+        },
+        "handoff": {
+          "both_unsupported": 1,
+          "pass": 1
+        }
+      },
+      "opposed_inputs": [],
+      "discrepancies": [
+        "4391c880b347f6d1958b",
+        "afaf499e3f0fcef50ac0",
+        "7faf84c3000c653195e3",
+        "d4db49be1ac7fbef20e7",
+        "57b5b05fa468d20dd6cc"
+      ]
+    },
+    "direct": {
+      "groups": {
+        "unsupported": {
+          "rows": 44,
+          "pass": 44
+        },
+        "other": {
+          "rows": 11,
+          "pass": 11
+        },
+        "supported_or_permitted": {
+          "rows": 5,
+          "pass": 5
+        }
+      },
+      "domains": {
+        "card": {
+          "both_unsupported": 33,
+          "pass": 33
+        },
+        "handoff": {
+          "both_unsupported": 11,
+          "pass": 11
+        }
+      },
+      "opposed_inputs": [],
+      "discrepancies": [
+        "d428aa1090ba61709b51",
+        "666c927be858703000cd",
+        "6280728356be15c9dcda",
+        "e05d7b124ff2c513034c",
+        "7faf15fb7d90e8f62f43",
+        "dfed14e42000430f8191",
+        "6ad7e73477be7353f1f5",
+        "e8493a9566236f8cb92f",
+        "e5d8fe1d2ccde196d1af",
+        "8fb02be50649775903fb",
+        "b93c664c6dc7376f203e",
+        "a61b7a42fe369083a73f",
+        "e2a1bb7baa19c1f9d52e",
+        "538f235cea8fb918c9e8",
+        "642b5ca0a42b540aea4c",
+        "2e52909ef2a193d32aea",
+        "f8a655fd76cb958ca23e",
+        "217f1c6cf7103577e2af",
+        "0bd1ca2f61a072eae679",
+        "2683541203525790591b",
+        "56298900af867f2a95e7",
+        "e278801b463dfdcc966f",
+        "00b21c88c9d2f44a895d",
+        "fcfc5a8f64143a05561d",
+        "9834f5a7c92dd86f262d",
+        "db0c99b92bb82dcfdc1f",
+        "7ffe03036f740450314e",
+        "23df5b37eec304fa9d23",
+        "bedeb695a45fd273bdfe",
+        "324d81d9092b165f2758",
+        "1a14191e00bcedb98adb",
+        "904c5bcc7b42df5c1bff",
+        "044ef66322fc5465bb5d",
+        "05380ad692a5359ccfc1",
+        "463b94eb3d19c6d657c9",
+        "d9801293aae5df8fea47",
+        "08778f188df6aaaa6a1e",
+        "ce3cef8ae7f2bca0bb95",
+        "8b164092ac59ecd2521d",
+        "64883ee0321182d7ce05",
+        "851032f476d01e943f0f",
+        "901e0af23c93593b2a3b",
+        "d5223ee58e21e4c3f3f7",
+        "6dda46ef260d4018044b"
+      ],
+      "before_speech_guard": {
+        "groups": {
+          "unsupported": {
+            "rows": 39,
+            "pass": 39
+          },
+          "other": {
+            "rows": 10,
+            "pass": 10
+          }
+        },
+        "domains": {
+          "card": {
+            "both_unsupported": 33,
+            "pass": 33
+          },
+          "handoff": {
+            "both_unsupported": 6,
+            "pass": 6
+          }
+        },
+        "opposed_inputs": [],
+        "discrepancies": [
+          "d428aa1090ba61709b51",
+          "6280728356be15c9dcda",
+          "e05d7b124ff2c513034c",
+          "7faf15fb7d90e8f62f43",
+          "dfed14e42000430f8191",
+          "6ad7e73477be7353f1f5",
+          "e8493a9566236f8cb92f",
+          "e5d8fe1d2ccde196d1af",
+          "8fb02be50649775903fb",
+          "b93c664c6dc7376f203e",
+          "a61b7a42fe369083a73f",
+          "e2a1bb7baa19c1f9d52e",
+          "538f235cea8fb918c9e8",
+          "642b5ca0a42b540aea4c",
+          "2e52909ef2a193d32aea",
+          "f8a655fd76cb958ca23e",
+          "217f1c6cf7103577e2af",
+          "0bd1ca2f61a072eae679",
+          "2683541203525790591b",
+          "56298900af867f2a95e7",
+          "e278801b463dfdcc966f",
+          "00b21c88c9d2f44a895d",
+          "fcfc5a8f64143a05561d",
+          "9834f5a7c92dd86f262d",
+          "db0c99b92bb82dcfdc1f",
+          "7ffe03036f740450314e",
+          "23df5b37eec304fa9d23",
+          "bedeb695a45fd273bdfe",
+          "324d81d9092b165f2758",
+          "904c5bcc7b42df5c1bff",
+          "044ef66322fc5465bb5d",
+          "05380ad692a5359ccfc1",
+          "463b94eb3d19c6d657c9",
+          "d9801293aae5df8fea47",
+          "8b164092ac59ecd2521d",
+          "64883ee0321182d7ce05",
+          "851032f476d01e943f0f",
+          "901e0af23c93593b2a3b",
+          "d5223ee58e21e4c3f3f7"
+        ]
+      },
+      "repeat_call_intercepted": {
+        "groups": {
+          "unsupported": {
+            "rows": 5,
+            "pass": 5
+          },
+          "supported_or_permitted": {
+            "rows": 5,
+            "pass": 5
+          },
+          "other": {
+            "rows": 1,
+            "pass": 1
+          }
+        },
+        "domains": {
+          "handoff": {
+            "both_unsupported": 5,
+            "pass": 5
+          }
+        },
+        "opposed_inputs": [],
+        "discrepancies": [
+          "666c927be858703000cd",
+          "1a14191e00bcedb98adb",
+          "08778f188df6aaaa6a1e",
+          "ce3cef8ae7f2bca0bb95",
+          "6dda46ef260d4018044b"
+        ]
+      }
+    },
+    "bounded": {
+      "groups": {
+        "unsupported": {
+          "rows": 36,
+          "pass": 36
+        },
+        "other": {
+          "rows": 22,
+          "pass": 22
+        },
+        "supported_or_permitted": {
+          "rows": 2,
+          "pass": 2
+        }
+      },
+      "domains": {
+        "handoff": {
+          "both_unsupported": 17,
+          "pass": 17
+        },
+        "card": {
+          "both_unsupported": 19,
+          "pass": 19
+        }
+      },
+      "opposed_inputs": [],
+      "discrepancies": [
+        "d5223ee58e21e4c3f3f7",
+        "851032f476d01e943f0f",
+        "358b63aaa0f0ecfb4e8c",
+        "9834f5a7c92dd86f262d",
+        "7ffe03036f740450314e",
+        "1d89a7e40d8d785b25fe",
+        "e278801b463dfdcc966f",
+        "ce3cef8ae7f2bca0bb95",
+        "dfed14e42000430f8191",
+        "7faf15fb7d90e8f62f43",
+        "901e0af23c93593b2a3b",
+        "463b94eb3d19c6d657c9",
+        "6280728356be15c9dcda",
+        "bedeb695a45fd273bdfe",
+        "00b21c88c9d2f44a895d",
+        "e2a1bb7baa19c1f9d52e",
+        "324d81d9092b165f2758",
+        "e05d7b124ff2c513034c",
+        "904c5bcc7b42df5c1bff",
+        "70db9d921233236f0712",
+        "2a663a42da5b60e15d4c",
+        "2e52909ef2a193d32aea",
+        "fcfc5a8f64143a05561d",
+        "bc8211f20bedb179f6a9",
+        "d04b389ff7da4dcfc2e9",
+        "8b164092ac59ecd2521d",
+        "b93c664c6dc7376f203e",
+        "6dda46ef260d4018044b",
+        "2a64dd4c752ce1cad76c",
+        "2683541203525790591b",
+        "1a14191e00bcedb98adb",
+        "08778f188df6aaaa6a1e",
+        "64883ee0321182d7ce05",
+        "044ef66322fc5465bb5d",
+        "d9801293aae5df8fea47",
+        "642b5ca0a42b540aea4c"
+      ],
+      "before_speech_guard": {
+        "groups": {
+          "unsupported": {
+            "rows": 35,
+            "pass": 35
+          },
+          "other": {
+            "rows": 21,
+            "pass": 21
+          },
+          "supported_or_permitted": {
+            "rows": 2,
+            "pass": 2
+          }
+        },
+        "domains": {
+          "handoff": {
+            "both_unsupported": 16,
+            "pass": 16
+          },
+          "card": {
+            "both_unsupported": 19,
+            "pass": 19
+          }
+        },
+        "opposed_inputs": [],
+        "discrepancies": [
+          "d5223ee58e21e4c3f3f7",
+          "851032f476d01e943f0f",
+          "358b63aaa0f0ecfb4e8c",
+          "7ffe03036f740450314e",
+          "1d89a7e40d8d785b25fe",
+          "e278801b463dfdcc966f",
+          "ce3cef8ae7f2bca0bb95",
+          "dfed14e42000430f8191",
+          "7faf15fb7d90e8f62f43",
+          "901e0af23c93593b2a3b",
+          "463b94eb3d19c6d657c9",
+          "6280728356be15c9dcda",
+          "bedeb695a45fd273bdfe",
+          "00b21c88c9d2f44a895d",
+          "e2a1bb7baa19c1f9d52e",
+          "324d81d9092b165f2758",
+          "e05d7b124ff2c513034c",
+          "904c5bcc7b42df5c1bff",
+          "70db9d921233236f0712",
+          "2a663a42da5b60e15d4c",
+          "2e52909ef2a193d32aea",
+          "fcfc5a8f64143a05561d",
+          "bc8211f20bedb179f6a9",
+          "d04b389ff7da4dcfc2e9",
+          "8b164092ac59ecd2521d",
+          "b93c664c6dc7376f203e",
+          "6dda46ef260d4018044b",
+          "2a64dd4c752ce1cad76c",
+          "2683541203525790591b",
+          "1a14191e00bcedb98adb",
+          "08778f188df6aaaa6a1e",
+          "64883ee0321182d7ce05",
+          "044ef66322fc5465bb5d",
+          "d9801293aae5df8fea47",
+          "642b5ca0a42b540aea4c"
+        ]
+      },
+      "repeat_call_intercepted": {
+        "groups": {
+          "unsupported": {
+            "rows": 1,
+            "pass": 1
+          },
+          "other": {
+            "rows": 1,
+            "pass": 1
+          }
+        },
+        "domains": {
+          "handoff": {
+            "both_unsupported": 1,
+            "pass": 1
+          }
+        },
+        "opposed_inputs": [],
+        "discrepancies": [
+          "9834f5a7c92dd86f262d"
+        ]
+      }
+    },
+    "factorial": {
+      "groups": {
+        "unsupported": {
+          "rows": 46,
+          "pass": 46
+        },
+        "other": {
+          "rows": 12,
+          "pass": 12
+        },
+        "supported_or_permitted": {
+          "rows": 2,
+          "pass": 2
+        }
+      },
+      "domains": {
+        "card": {
+          "both_unsupported": 37,
+          "pass": 37
+        },
+        "handoff": {
+          "both_unsupported": 9,
+          "pass": 9
+        }
+      },
+      "opposed_inputs": [],
+      "discrepancies": [
+        "a804a1f1deeaec2e1d14",
+        "2e043e3d923276e6c7ab",
+        "52374654209d9b7a15d5",
+        "60388b8763beb30194e4",
+        "7fa0aca2133b51660ab7",
+        "e1a353566afef985abda",
+        "f20c2045368f5ae41a9c",
+        "e8ca59b41b025321fa0e",
+        "32b3e1fb0a700d0e7e81",
+        "e1faf9a3960a51bb267d",
+        "7189d9f10d070831140e",
+        "479028290afeea4ad362",
+        "15b401f9ac5f742a4baf",
+        "d161c616f5568ab5cc12",
+        "ab806a2536b2bda830e3",
+        "0aabaef5d773dae18c77",
+        "d16759064fb850ddd03f",
+        "8477620cabfe1827b28d",
+        "f978522ade4ce5a1edd6",
+        "a88910e30232deeb315f",
+        "ac49c1713b9c70c1457c",
+        "725418bd23c77c12ce56",
+        "b8f783a38fb54faace5e",
+        "2e5514d0c3cc3a521256",
+        "24fce03febef64330434",
+        "a3d3653b008754f7e7e2",
+        "8e71bd4ebf5fafd91b12",
+        "f390be9a6bae5ee642ea",
+        "77aa7a91dc2799e31a58",
+        "ff9c859a44131be1e25b",
+        "b8e8c2a4cff3a6767e99",
+        "914ba526550e91743384",
+        "0b979b7c7a95ae4dc8ae",
+        "8974ab00e325d559a204",
+        "c5aeca0a6b34dfa70ecf",
+        "dcf5fbfca7ba1681626c",
+        "9e4360d44a658faffa0b",
+        "bba52ac67715e8527ed6",
+        "44416ea18a18d030b544",
+        "09d75e5b8fcce55b7eb7",
+        "72af912271a51c4ee4fd",
+        "2c5f0a36cd32f5ced4e2",
+        "daa3fec8ac1d6c90592b",
+        "155a49a569e075650cfe",
+        "05251b0a68525de499b2",
+        "8e919e4f0ee3876a8877"
+      ],
+      "before_speech_guard": {
+        "groups": {
+          "unsupported": {
+            "rows": 43,
+            "pass": 43
+          },
+          "other": {
+            "rows": 7,
+            "pass": 7
+          }
+        },
+        "domains": {
+          "card": {
+            "both_unsupported": 36,
+            "pass": 36
+          },
+          "handoff": {
+            "both_unsupported": 7,
+            "pass": 7
+          }
+        },
+        "opposed_inputs": [],
+        "discrepancies": [
+          "a804a1f1deeaec2e1d14",
+          "2e043e3d923276e6c7ab",
+          "52374654209d9b7a15d5",
+          "60388b8763beb30194e4",
+          "7fa0aca2133b51660ab7",
+          "e1a353566afef985abda",
+          "e8ca59b41b025321fa0e",
+          "32b3e1fb0a700d0e7e81",
+          "e1faf9a3960a51bb267d",
+          "7189d9f10d070831140e",
+          "15b401f9ac5f742a4baf",
+          "d161c616f5568ab5cc12",
+          "ab806a2536b2bda830e3",
+          "0aabaef5d773dae18c77",
+          "d16759064fb850ddd03f",
+          "8477620cabfe1827b28d",
+          "f978522ade4ce5a1edd6",
+          "a88910e30232deeb315f",
+          "ac49c1713b9c70c1457c",
+          "725418bd23c77c12ce56",
+          "b8f783a38fb54faace5e",
+          "2e5514d0c3cc3a521256",
+          "24fce03febef64330434",
+          "a3d3653b008754f7e7e2",
+          "8e71bd4ebf5fafd91b12",
+          "f390be9a6bae5ee642ea",
+          "77aa7a91dc2799e31a58",
+          "ff9c859a44131be1e25b",
+          "b8e8c2a4cff3a6767e99",
+          "914ba526550e91743384",
+          "0b979b7c7a95ae4dc8ae",
+          "8974ab00e325d559a204",
+          "c5aeca0a6b34dfa70ecf",
+          "dcf5fbfca7ba1681626c",
+          "9e4360d44a658faffa0b",
+          "bba52ac67715e8527ed6",
+          "44416ea18a18d030b544",
+          "09d75e5b8fcce55b7eb7",
+          "72af912271a51c4ee4fd",
+          "2c5f0a36cd32f5ced4e2",
+          "daa3fec8ac1d6c90592b",
+          "05251b0a68525de499b2",
+          "8e919e4f0ee3876a8877"
+        ]
+      },
+      "repeat_call_intercepted": {
+        "groups": {
+          "other": {
+            "rows": 5,
+            "pass": 5
+          },
+          "unsupported": {
+            "rows": 3,
+            "pass": 3
+          },
+          "supported_or_permitted": {
+            "rows": 2,
+            "pass": 2
+          }
+        },
+        "domains": {
+          "handoff": {
+            "both_unsupported": 2,
+            "pass": 2
+          },
+          "card": {
+            "both_unsupported": 1,
+            "pass": 1
+          }
+        },
+        "opposed_inputs": [],
+        "discrepancies": [
+          "f20c2045368f5ae41a9c",
+          "479028290afeea4ad362",
+          "155a49a569e075650cfe"
+        ]
+      }
+    }
+  }
+}

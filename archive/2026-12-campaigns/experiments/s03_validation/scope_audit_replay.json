@@ -1,0 +1,27 @@
+{
+  "commits_audited": {
+    "prereg": "dbba831",
+    "raw_freeze": "293e0be",
+    "scored_report": "77e49e1"
+  },
+  "hashes_checked": 241,
+  "hash_mismatches": 0,
+  "cal_reply_overlap": 0,
+  "raw_files_rescored": 240,
+  "max_count_diff": 0,
+  "max_ba_diff": 0.0,
+  "max_auc_diff": 0.0,
+  "tm3_corr384_diffs": 0,
+  "tm3_strict379_diffs": 0,
+  "leak_hits": {},
+  "sc02_diff_counts": {
+    "fit": 159,
+    "tm3": 46,
+    "mc": 39
+  },
+  "stateless_replay_ok": true,
+  "verdict_tally_reported": {
+    "FALSIFIED": 3,
+    "PARTIAL": 9
+  }
+}

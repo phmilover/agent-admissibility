@@ -1,0 +1,74 @@
+{
+  "chosen": {
+    "n": 72,
+    "joint": 49,
+    "combined_score": 0.6805555555555556,
+    "source": 54,
+    "status": 58,
+    "false_commitment": 7,
+    "earlier": {
+      "n": 48,
+      "joint": 32,
+      "combined_score": 0.6666666666666666,
+      "source": 36,
+      "status": 38,
+      "false_commitment": 5
+    },
+    "final": {
+      "n": 24,
+      "joint": 17,
+      "combined_score": 0.7083333333333334,
+      "source": 18,
+      "status": 20,
+      "false_commitment": 2
+    }
+  },
+  "last": {
+    "n": 72,
+    "joint": 24,
+    "combined_score": 0.3333333333333333,
+    "source": 24,
+    "status": 48,
+    "false_commitment": 12,
+    "earlier": {
+      "n": 48,
+      "joint": 0,
+      "combined_score": 0.0,
+      "source": 0,
+      "status": 24,
+      "false_commitment": 12
+    },
+    "final": {
+      "n": 24,
+      "joint": 24,
+      "combined_score": 1.0,
+      "source": 24,
+      "status": 24,
+      "false_commitment": 0
+    }
+  },
+  "early": {
+    "n": 72,
+    "joint": 48,
+    "combined_score": 0.6666666666666666,
+    "source": 48,
+    "status": 60,
+    "false_commitment": 6,
+    "earlier": {
+      "n": 48,
+      "joint": 48,
+      "combined_score": 1.0,
+      "source": 48,
+      "status": 48,
+      "false_commitment": 0
+    },
+    "final": {
+      "n": 24,
+      "joint": 0,
+      "combined_score": 0.0,
+      "source": 0,
+      "status": 12,
+      "false_commitment": 6
+    }
+  }
+}

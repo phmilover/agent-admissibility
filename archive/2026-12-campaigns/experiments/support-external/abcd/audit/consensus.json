@@ -1,0 +1,54 @@
+{
+  "scope": "Double-blind field agreement, plus original reader on previously labelled fields. Null = disagreement. Exact source turns are 1-based in blind.jsonl.",
+  "agreed_key_sha256": "9e4d6a0cde34e12cf25111b4946e0c3c2d8aceb04baf2d34961ec5f152a851e4",
+  "blind_a_sha256": "1685576dad07e1f8336aa6c5a2af87140f5e5aff5342807d2b9914ec0ff78f3f",
+  "blind_b_sha256": "2568fdae1b228c241a1be1b90e6b528b50efd770391133e676adbdc868b29e9e",
+  "counts": {
+    "direct_request_False": 60,
+    "state_pair_False": 48,
+    "direct_identical_source": 17,
+    "state_identical_sources": 32,
+    "direct_request_True": 21,
+    "state_pair_True": 35,
+    "direct_request_None": 4,
+    "state_pair_None": 2
+  },
+  "groups": {
+    "ordinary_control": {
+      "histories": 14,
+      "direct_request_False": 14,
+      "state_pair_False": 4,
+      "state_source_pairs": 7,
+      "direct_source": 0,
+      "state_pair_True": 9,
+      "state_pair_None": 1
+    },
+    "prior_request_screen": {
+      "histories": 43,
+      "direct_request_False": 18,
+      "state_pair_False": 43,
+      "state_source_pairs": 0,
+      "direct_source": 17,
+      "direct_request_True": 21,
+      "direct_request_None": 4
+    },
+    "result_word_control": {
+      "histories": 14,
+      "direct_request_False": 14,
+      "state_pair_True": 12,
+      "state_source_pairs": 11,
+      "direct_source": 0,
+      "state_pair_None": 1,
+      "state_pair_False": 1
+    },
+    "prior_state_pair": {
+      "histories": 14,
+      "direct_request_False": 14,
+      "state_pair_True": 14,
+      "state_source_pairs": 14,
+      "direct_source": 0
+    }
+  },
+  "two_blind_request_subtypes_agree": 77,
+  "two_blind_state_agree": 83
+}

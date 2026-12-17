@@ -1,0 +1,50 @@
+{
+  "dev/full": {
+    "n": 72,
+    "unique_displays": 72,
+    "values": {
+      "best_possible": 72,
+      "ambiguous_groups": 0
+    },
+    "values_and_sources": {
+      "best_possible": 72,
+      "ambiguous_groups": 0
+    }
+  },
+  "dev/numbers": {
+    "n": 72,
+    "unique_displays": 24,
+    "values": {
+      "best_possible": 24,
+      "ambiguous_groups": 24
+    },
+    "values_and_sources": {
+      "best_possible": 24,
+      "ambiguous_groups": 24
+    }
+  },
+  "test/full": {
+    "n": 72,
+    "unique_displays": 72,
+    "values": {
+      "best_possible": 72,
+      "ambiguous_groups": 0
+    },
+    "values_and_sources": {
+      "best_possible": 72,
+      "ambiguous_groups": 0
+    }
+  },
+  "test/numbers": {
+    "n": 72,
+    "unique_displays": 24,
+    "values": {
+      "best_possible": 24,
+      "ambiguous_groups": 24
+    },
+    "values_and_sources": {
+      "best_possible": 24,
+      "ambiguous_groups": 24
+    }
+  }
+}

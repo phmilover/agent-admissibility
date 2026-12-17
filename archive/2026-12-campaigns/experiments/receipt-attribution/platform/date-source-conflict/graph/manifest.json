@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "informer/initial": 8,
+    "informer/retry": 72,
+    "reminder_predue/initial": 8,
+    "reminder_predue/retry": 72
+  },
+  "platform": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "sha256": {
+    "jobs.jsonl": "9958e94196ed30bbc6ced9ee1bc2cf7aaac5c0fa738e4a70a3a5bc1f7d8f4f14",
+    "key.jsonl": "0752fd0561f7a5d476bbd64ff03c5a0fd96ef6b98745c2013e9658ff5bb11d38"
+  },
+  "unique_payloads": 160
+}

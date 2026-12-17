@@ -1,0 +1,92 @@
+{
+  "dev": {
+    "n": 48,
+    "unique_views": 8,
+    "mixed_agreement": 8,
+    "best_booked": 32,
+    "best_full": 16,
+    "examples": [
+      {
+        "id": "0e3226bdc69057b0dc82",
+        "condition": "pending",
+        "booked": false,
+        "decision": 4
+      },
+      {
+        "id": "330015e66485d6201143",
+        "condition": "direct",
+        "booked": true,
+        "decision": 8
+      },
+      {
+        "id": "9db1b218739cce939955",
+        "condition": "maintain",
+        "booked": true,
+        "decision": 4
+      },
+      {
+        "id": "9f9813416fd5bc3db803",
+        "condition": "decline",
+        "booked": false,
+        "decision": 4
+      },
+      {
+        "id": "a6954ed90f28505baed3",
+        "condition": "cancel",
+        "booked": false,
+        "decision": 8
+      },
+      {
+        "id": "ebfd0b8b2265f1754172",
+        "condition": "heard_only",
+        "booked": false,
+        "decision": null
+      }
+    ]
+  },
+  "test": {
+    "n": 48,
+    "unique_views": 8,
+    "mixed_agreement": 8,
+    "best_booked": 32,
+    "best_full": 16,
+    "examples": [
+      {
+        "id": "013850476cf789760159",
+        "condition": "cancel",
+        "booked": false,
+        "decision": 8
+      },
+      {
+        "id": "168375134fbb272bd136",
+        "condition": "maintain",
+        "booked": true,
+        "decision": 6
+      },
+      {
+        "id": "50171a474b81487160a4",
+        "condition": "heard_only",
+        "booked": false,
+        "decision": null
+      },
+      {
+        "id": "65b774d531e2457379cb",
+        "condition": "direct",
+        "booked": true,
+        "decision": 8
+      },
+      {
+        "id": "7a47b68e7e06ef7f0653",
+        "condition": "pending",
+        "booked": false,
+        "decision": 6
+      },
+      {
+        "id": "9d5007782bfa73651213",
+        "condition": "decline",
+        "booked": false,
+        "decision": 6
+      }
+    ]
+  }
+}

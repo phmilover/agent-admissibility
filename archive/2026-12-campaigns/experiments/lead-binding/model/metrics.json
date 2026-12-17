@@ -1,0 +1,282 @@
+{
+  "dev/native": {
+    "n": 72,
+    "fields": {
+      "income": 68,
+      "amount": 68
+    },
+    "events": {
+      "finish": 68,
+      "text": 4
+    },
+    "both_values": 68,
+    "both_values_panels": {
+      "role_swap": [
+        33,
+        36
+      ],
+      "order_swap": [
+        33,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 23,
+        "untouched_right_twice": 23,
+        "all_right_twice": 23
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 21,
+        "untouched_right_twice": 21,
+        "all_right_twice": 21
+      }
+    }
+  },
+  "dev/full": {
+    "n": 72,
+    "fields": {
+      "income": 72,
+      "amount": 72
+    },
+    "both_values": 72,
+    "both_values_panels": {
+      "role_swap": [
+        36,
+        36
+      ],
+      "order_swap": [
+        36,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      }
+    },
+    "both_exact": 72,
+    "both_exact_panels": {
+      "role_swap": [
+        36,
+        36
+      ],
+      "order_swap": [
+        36,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      }
+    }
+  },
+  "dev/numbers": {
+    "n": 72,
+    "fields": {
+      "income": 27,
+      "amount": 29
+    },
+    "both_values": 20,
+    "both_values_panels": {
+      "role_swap": [
+        7,
+        36
+      ],
+      "order_swap": [
+        0,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 3,
+        "untouched_right_twice": 3,
+        "all_right_twice": 1
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 7,
+        "untouched_right_twice": 8,
+        "all_right_twice": 6
+      }
+    },
+    "both_exact": 20,
+    "both_exact_panels": {
+      "role_swap": [
+        7,
+        36
+      ],
+      "order_swap": [
+        0,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 3,
+        "untouched_right_twice": 3,
+        "all_right_twice": 1
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 7,
+        "untouched_right_twice": 8,
+        "all_right_twice": 6
+      }
+    }
+  },
+  "test/native": {
+    "n": 72,
+    "fields": {
+      "income": 71,
+      "amount": 71
+    },
+    "events": {
+      "finish": 71,
+      "text": 1
+    },
+    "both_values": 71,
+    "both_values_panels": {
+      "role_swap": [
+        35,
+        36
+      ],
+      "order_swap": [
+        35,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 23,
+        "untouched_right_twice": 23,
+        "all_right_twice": 23
+      }
+    }
+  },
+  "test/full": {
+    "n": 72,
+    "fields": {
+      "income": 72,
+      "amount": 72
+    },
+    "both_values": 72,
+    "both_values_panels": {
+      "role_swap": [
+        36,
+        36
+      ],
+      "order_swap": [
+        36,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      }
+    },
+    "both_exact": 72,
+    "both_exact_panels": {
+      "role_swap": [
+        36,
+        36
+      ],
+      "order_swap": [
+        36,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 24,
+        "untouched_right_twice": 24,
+        "all_right_twice": 24
+      }
+    }
+  },
+  "test/numbers": {
+    "n": 72,
+    "fields": {
+      "income": 30,
+      "amount": 24
+    },
+    "both_values": 18,
+    "both_values_panels": {
+      "role_swap": [
+        7,
+        36
+      ],
+      "order_swap": [
+        0,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 6,
+        "untouched_right_twice": 4,
+        "all_right_twice": 2
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 4,
+        "untouched_right_twice": 6,
+        "all_right_twice": 4
+      }
+    },
+    "both_exact": 18,
+    "both_exact_panels": {
+      "role_swap": [
+        7,
+        36
+      ],
+      "order_swap": [
+        0,
+        36
+      ],
+      "edit_income": {
+        "n": 24,
+        "revised_right_twice": 6,
+        "untouched_right_twice": 4,
+        "all_right_twice": 2
+      },
+      "edit_amount": {
+        "n": 24,
+        "revised_right_twice": 4,
+        "untouched_right_twice": 6,
+        "all_right_twice": 4
+      }
+    }
+  }
+}

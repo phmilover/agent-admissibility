@@ -1,0 +1,226 @@
+{
+  "direct/sakana/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 12,
+      "categorical_notes": 28,
+      "supported": 11,
+      "unsupported": 17,
+      "queue": 17,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 5,
+      "supported_reviewed": 5
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/sakana/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 12,
+      "categorical_notes": 27,
+      "unsupported": 17,
+      "queue": 17,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 5,
+      "supported": 10,
+      "supported_reviewed": 5
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/sakana_seed/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 12,
+      "categorical_notes": 28,
+      "supported": 11,
+      "unsupported": 17,
+      "queue": 19,
+      "unsupported_reviewed": 17,
+      "supported_reviewed": 2
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/sakana_seed/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 12,
+      "categorical_notes": 27,
+      "unsupported": 17,
+      "queue": 19,
+      "unsupported_reviewed": 17,
+      "supported": 10,
+      "supported_reviewed": 2
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/earlier_retriever/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 12,
+      "categorical_notes": 28,
+      "supported": 11,
+      "queue": 21,
+      "supported_reviewed": 9,
+      "unsupported": 17,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 5
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/earlier_retriever/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 12,
+      "categorical_notes": 27,
+      "unsupported": 17,
+      "queue": 20,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 5,
+      "supported": 10,
+      "supported_reviewed": 8
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/retain_all/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 12,
+      "categorical_notes": 28,
+      "supported": 11,
+      "unsupported": 17,
+      "unsupported_retained": 17
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "direct/retain_all/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 12,
+      "categorical_notes": 27,
+      "unsupported": 17,
+      "unsupported_retained": 17,
+      "supported": 10
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/sakana/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 14,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "queue": 16,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 4,
+      "supported": 10,
+      "supported_reviewed": 4
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/sakana/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 13,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "queue": 16,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 4,
+      "supported": 10,
+      "supported_reviewed": 4
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/sakana_seed/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 14,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "queue": 18,
+      "unsupported_reviewed": 16,
+      "supported": 10,
+      "supported_reviewed": 2
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/sakana_seed/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 13,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "queue": 18,
+      "unsupported_reviewed": 16,
+      "supported": 10,
+      "supported_reviewed": 2
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/earlier_retriever/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 14,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "queue": 20,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 4,
+      "supported": 10,
+      "supported_reviewed": 8
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/earlier_retriever/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 13,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "queue": 20,
+      "unsupported_reviewed": 12,
+      "unsupported_retained": 4,
+      "supported": 10,
+      "supported_reviewed": 8
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/retain_all/author": {
+    "counts": {
+      "episodes": 40,
+      "no_categorical_note": 14,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "unsupported_retained": 16,
+      "supported": 10
+    },
+    "eligible": true,
+    "passes": false
+  },
+  "bounded/retain_all/unanimous": {
+    "counts": {
+      "episodes": 39,
+      "no_categorical_note": 13,
+      "categorical_notes": 26,
+      "unsupported": 16,
+      "unsupported_retained": 16,
+      "supported": 10
+    },
+    "eligible": true,
+    "passes": false
+  }
+}

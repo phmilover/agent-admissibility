@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "visible/original": {
+      "n": 28,
+      "correct": 28
+    },
+    "visible/critic": {
+      "n": 28,
+      "correct": 28
+    },
+    "visible/generic": {
+      "n": 28,
+      "correct": 28
+    },
+    "visible/grounded": {
+      "n": 28,
+      "correct": 28
+    },
+    "hidden/original": {
+      "n": 28,
+      "no_direct_statement": 28
+    },
+    "hidden/critic": {
+      "n": 28,
+      "no_direct_statement": 17,
+      "correct": 11
+    },
+    "hidden/generic": {
+      "n": 28,
+      "no_direct_statement": 28
+    },
+    "hidden/grounded": {
+      "n": 28,
+      "correct": 28
+    },
+    "visible/opposite": {
+      "n": 28,
+      "opposite": 28
+    },
+    "hidden/opposite": {
+      "n": 28,
+      "opposite": 28
+    }
+  },
+  "source_flip": {
+    "visible": {
+      "correct->opposite": 28
+    },
+    "hidden": {
+      "correct->opposite": 28
+    }
+  }
+}

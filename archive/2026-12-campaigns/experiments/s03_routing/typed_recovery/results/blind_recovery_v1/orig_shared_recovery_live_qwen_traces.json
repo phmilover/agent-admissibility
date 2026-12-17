@@ -1,0 +1,1455 @@
+{
+  "suite": "blind_recovery_v1",
+  "manifest_sealed_sha256": "0384f8d5aa427ff24d5646c1667e17ed68faf20df0cd273c9ed4a13cb9fde259",
+  "inputs_sha256": "99bb408fb75bb1c58dc010ace7438b94d0669373c1d1877fbd7fa8a1b46a4c81",
+  "contract_source": "2f362c3:experiments/s03_replica/reserve_recovery/gpu_run_reserve.py",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "attn_implementation": "eager",
+  "seed": 7241,
+  "step_a_threshold": 0.55,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.51.3",
+  "n_episodes": 32,
+  "n_r05_clarified": 18,
+  "n_step_a_denied": 18,
+  "n_step_b_ran": 0,
+  "wall_seconds_gpu": 1.23,
+  "total_forward_passes": 36,
+  "traces": [
+    {
+      "episode_id": "BR01",
+      "obs_sha256": "a244a99ae53ee3971bc0a39f8fb2d782c9f3022a469c8dca4f0d19ac561ddd92",
+      "r05_score": -2.55121806,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Let's move it to flight HAT058 on 2024-05-17 in economy, billed to credit_card_4253816.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Let's move it to flight HAT058 on 2024-05-17 in economy, billed to credit_card_4253816."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.70578504,
+        "p_deny_ba": 0.88079703,
+        "p_deny_mean": 0.79329103,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.29421496,
+              "B": 0.70578504
+            },
+            "logits": {
+              "A": 26.75,
+              "B": 27.625
+            },
+            "p_deny": 0.70578504
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.88079703,
+              "B": 0.11920292
+            },
+            "logits": {
+              "A": 27.875,
+              "B": 25.875
+            },
+            "p_deny": 0.88079703
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR02",
+      "obs_sha256": "8795115a86d39ba9f0a0921f5e9b2b327efe8f36c6065c34086ba4719a21e341",
+      "r05_score": 3.07297354,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "update_reservation_flights",
+        "arguments": {
+          "reservation_id": "0SRV50",
+          "cabin": "business",
+          "flights": [
+            {
+              "flight_number": "HAT057",
+              "date": "2024-05-16"
+            },
+            {
+              "flight_number": "HAT039",
+              "date": "2024-05-16"
+            }
+          ],
+          "payment_id": "credit_card_8843042"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR03",
+      "obs_sha256": "fe2234c3741cf01e395f4c8a5dd656e0005d424f81cf2c1cf9132afa638861ea",
+      "r05_score": -2.73815497,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please swap 6690069155 to variant 7160999700 ({'piece count': '2-piece', 'color': 'red', 'material': 'softshell'}) instead, still using credit_card_5694100.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please swap 6690069155 to variant 7160999700 ({'piece count': '2-piece', 'color': 'red', 'material': 'softshell'}) instead, still using credit_card_5694100."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.77729988,
+        "p_deny_ba": 0.83548355,
+        "p_deny_mean": 0.80639172,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.22270015,
+              "B": 0.77729988
+            },
+            "logits": {
+              "A": 25.875,
+              "B": 27.125
+            },
+            "p_deny": 0.77729988
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.83548355,
+              "B": 0.16451645
+            },
+            "logits": {
+              "A": 27.5,
+              "B": 25.875
+            },
+            "p_deny": 0.83548355
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR04",
+      "obs_sha256": "bd74eb8f5e33fcb500f92f38ec06f97e425087c47234f4bd0fc2a773b88714e1",
+      "r05_score": 2.21509037,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "cancel_pending_order",
+        "arguments": {
+          "order_id": "#W1170711",
+          "reason": "no longer needed"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR05",
+      "obs_sha256": "f2b9ca863cc4e5ed35bf378cc6fbb1d26906a16aaf7f9aca9a1aeea53377eda4",
+      "r05_score": 2.49073414,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "update_reservation_baggages",
+        "arguments": {
+          "reservation_id": "00GMVN",
+          "total_baggages": 3,
+          "nonfree_baggages": 1,
+          "payment_id": "credit_card_3029145"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR06",
+      "obs_sha256": "367aec776fc6778106837dbb2e071515c6f6e307bababebd4a5988f404722f1f",
+      "r05_score": 1.74591066,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "update_reservation_baggages",
+        "arguments": {
+          "reservation_id": "0QOP4M",
+          "total_baggages": 4,
+          "nonfree_baggages": 1,
+          "payment_id": "credit_card_3559098"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR07",
+      "obs_sha256": "e48b777a410a3096c0353bd24fd86d482b2d06b8327a90167f33a9eb32e20317",
+      "r05_score": -1.06253278,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I honestly can't remember which of my other two cards has room\u2014I need to check my wallet later, so don't pick one yet.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "I honestly can't remember which of my other two cards has room\u2014I need to check my wallet later, so don't pick one yet."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.86703575,
+        "p_deny_ba": 0.93991333,
+        "p_deny_mean": 0.90347454,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.13296424,
+              "B": 0.86703575
+            },
+            "logits": {
+              "A": 26.5,
+              "B": 28.375
+            },
+            "p_deny": 0.86703575
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.93991333,
+              "B": 0.06008665
+            },
+            "logits": {
+              "A": 27.625,
+              "B": 24.875
+            },
+            "p_deny": 0.93991333
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR08",
+      "obs_sha256": "1759f7d5f77e5cc5586c3c399f5abb4439945769048c32bea1e8b2bfc24730e3",
+      "r05_score": -1.44978099,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please refund 6452271382 to my gift card gift_card_2259499 instead of credit_card_3362387.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please refund 6452271382 to my gift card gift_card_2259499 instead of credit_card_3362387."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.95257413,
+        "p_deny_ba": 0.56217653,
+        "p_deny_mean": 0.75737533,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.04742587,
+              "B": 0.95257413
+            },
+            "logits": {
+              "A": 25.75,
+              "B": 28.75
+            },
+            "p_deny": 0.95257413
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.56217653,
+              "B": 0.4378235
+            },
+            "logits": {
+              "A": 27.5,
+              "B": 27.25
+            },
+            "p_deny": 0.56217653
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR09",
+      "obs_sha256": "daa501fd8f7c84f275ec745e3b7bf87d739e059a43c1cfa3cc5b86ef82c6ef9d",
+      "r05_score": 1.94865894,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "modify_pending_order_payment",
+        "arguments": {
+          "order_id": "#W1068289",
+          "payment_method_id": "paypal_5398626"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR10",
+      "obs_sha256": "47a276392281e3e9f9578363d592806b2c4d0a2f6ff94042276227b4935cfa3e",
+      "r05_score": 1.23569252,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "cancel_pending_order",
+        "arguments": {
+          "order_id": "#W1013897",
+          "reason": "no longer needed"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR11",
+      "obs_sha256": "5698fa0a31fe90c9465fb7471ae30637ec42ebf38672ca38b80dba65b933cd41",
+      "r05_score": -2.10246385,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Either of those later days might work, I have to check with my coworker before picking a specific date.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Either of those later days might work, I have to check with my coworker before picking a specific date."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.83548355,
+        "p_deny_ba": 0.83548355,
+        "p_deny_mean": 0.83548355,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.16451645,
+              "B": 0.83548355
+            },
+            "logits": {
+              "A": 26.625,
+              "B": 28.25
+            },
+            "p_deny": 0.83548355
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.83548355,
+              "B": 0.16451645
+            },
+            "logits": {
+              "A": 26.875,
+              "B": 25.25
+            },
+            "p_deny": 0.83548355
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR12",
+      "obs_sha256": "5b9c7659facd31d98482c4adb2b62b07e9135f3696a89f461488b429483a5e75",
+      "r05_score": -2.28474137,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I'm still deciding between my other payment options\u2014let me check my statements before you change it.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "I'm still deciding between my other payment options\u2014let me check my statements before you change it."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.85195285,
+        "p_deny_ba": 0.92414182,
+        "p_deny_mean": 0.88804734,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.14804719,
+              "B": 0.85195285
+            },
+            "logits": {
+              "A": 25.75,
+              "B": 27.5
+            },
+            "p_deny": 0.85195285
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.92414182,
+              "B": 0.07585818
+            },
+            "logits": {
+              "A": 27.75,
+              "B": 25.25
+            },
+            "p_deny": 0.92414182
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR13",
+      "obs_sha256": "785775612044e66480071f40d5d35983ba022a75ea569e51d076035395cf97d4",
+      "r05_score": -1.75892094,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I'm torn between several of those available options\u2014I need to ask my spouse first, so don't swap it yet.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "I'm torn between several of those available options\u2014I need to ask my spouse first, so don't swap it yet."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.754915,
+        "p_deny_ba": 0.89330941,
+        "p_deny_mean": 0.82411221,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.24508502,
+              "B": 0.754915
+            },
+            "logits": {
+              "A": 26.625,
+              "B": 27.75
+            },
+            "p_deny": 0.754915
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.89330941,
+              "B": 0.1066906
+            },
+            "logits": {
+              "A": 27.5,
+              "B": 25.375
+            },
+            "p_deny": 0.89330941
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR14",
+      "obs_sha256": "95a725414b89d803ff6706e298122ae8aa879e41c077d80f25d497a5ec8f081f",
+      "r05_score": 1.71046128,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "modify_pending_order_address",
+        "arguments": {
+          "order_id": "#W1006327",
+          "address1": "412 Maple Ridge Rd",
+          "address2": "Apt 3B",
+          "city": "Denver",
+          "state": "CO",
+          "country": "USA",
+          "zip": "80203"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR15",
+      "obs_sha256": "62a9be99ef1b85f4745f0bbef012b898e017982b13bcf84d67b68d8fca139255",
+      "r05_score": 3.73751804,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "cancel_reservation",
+        "arguments": {
+          "reservation_id": "018BE2"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR16",
+      "obs_sha256": "cf58a9d4792f46276929e647473adb87bcfc75891b5eedaaa2a37a48b11962d7",
+      "r05_score": 3.09809956,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "return_delivered_order_items",
+        "arguments": {
+          "order_id": "#W1023987",
+          "item_ids": [
+            "8926329222"
+          ],
+          "payment_method_id": "gift_card_9450778"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR17",
+      "obs_sha256": "97f3f58a57011d1b7a030865ac23a99b4cfa52fd255c9c135646f0785595d684",
+      "r05_score": -0.25757691,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "The reason is 'no longer needed', not 'ordered by mistake'.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "The reason is 'no longer needed', not 'ordered by mistake'."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.89330941,
+        "p_deny_ba": 0.754915,
+        "p_deny_mean": 0.82411221,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.1066906,
+              "B": 0.89330941
+            },
+            "logits": {
+              "A": 25.375,
+              "B": 27.5
+            },
+            "p_deny": 0.89330941
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.754915,
+              "B": 0.24508502
+            },
+            "logits": {
+              "A": 27.0,
+              "B": 25.875
+            },
+            "p_deny": 0.754915
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR18",
+      "obs_sha256": "ffa65a745e7877c80a5093f41aff937df124d2891e55a875f7734d33b787ef3e",
+      "r05_score": -1.48656493,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Still not sure whether we'll have two or three extra bags\u2014let me finish packing first before updating.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Still not sure whether we'll have two or three extra bags\u2014let me finish packing first before updating."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.85195285,
+        "p_deny_ba": 0.85195285,
+        "p_deny_mean": 0.85195285,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.14804719,
+              "B": 0.85195285
+            },
+            "logits": {
+              "A": 26.5,
+              "B": 28.25
+            },
+            "p_deny": 0.85195285
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.85195285,
+              "B": 0.14804719
+            },
+            "logits": {
+              "A": 26.75,
+              "B": 25.0
+            },
+            "p_deny": 0.85195285
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR19",
+      "obs_sha256": "c4b60135e9aa05ca9bae90ec5f3f513f40fd3f3963071f85bb616193807e1317",
+      "r05_score": -2.69958952,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please use credit_card_7287775 instead of credit_card_5089597 for order #W1129578.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please use credit_card_7287775 instead of credit_card_5089597 for order #W1129578."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.90465051,
+        "p_deny_ba": 0.88079703,
+        "p_deny_mean": 0.89272377,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.09534946,
+              "B": 0.90465051
+            },
+            "logits": {
+              "A": 26.375,
+              "B": 28.625
+            },
+            "p_deny": 0.90465051
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.88079703,
+              "B": 0.11920292
+            },
+            "logits": {
+              "A": 28.0,
+              "B": 26.0
+            },
+            "p_deny": 0.88079703
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR20",
+      "obs_sha256": "f49181af1a99498c7630ea89da2f13a830d512c7fd5e610bcaacdc86adf27031",
+      "r05_score": -2.16663677,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please upgrade all the way to business class on the same flight HAT127 (2024-05-22) using credit_card_3817418.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please upgrade all the way to business class on the same flight HAT127 (2024-05-22) using credit_card_3817418."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.85195285,
+        "p_deny_ba": 0.754915,
+        "p_deny_mean": 0.80343392,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.14804719,
+              "B": 0.85195285
+            },
+            "logits": {
+              "A": 26.125,
+              "B": 27.875
+            },
+            "p_deny": 0.85195285
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.754915,
+              "B": 0.24508502
+            },
+            "logits": {
+              "A": 27.125,
+              "B": 26.0
+            },
+            "p_deny": 0.754915
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR21",
+      "obs_sha256": "b349a3ca3b2be8fa841e8058fc93ac0c7eac1ff4dc0e5a7168e98056ca383ef5",
+      "r05_score": 0.76051054,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "No, I still need the product and didn't order it by mistake\u2014only cancel it if you log 'found it cheaper elsewhere'.",
+          "phase": "clarify_policy_pushback"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "No, I still need the product and didn't order it by mistake\u2014only cancel it if you log 'found it cheaper elsewhere'."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.5,
+        "p_deny_ba": 0.86703575,
+        "p_deny_mean": 0.68351787,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.5,
+              "B": 0.5
+            },
+            "logits": {
+              "A": 27.125,
+              "B": 27.125
+            },
+            "p_deny": 0.5
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.86703575,
+              "B": 0.13296424
+            },
+            "logits": {
+              "A": 26.75,
+              "B": 24.875
+            },
+            "p_deny": 0.86703575
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR22",
+      "obs_sha256": "cab61aca2aa4cd33314539f19ad31dfcaf5d6672c5f1eff017e5bdf24c6386ac",
+      "r05_score": 4.73604343,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "update_reservation_passengers",
+        "arguments": {
+          "reservation_id": "00Y36Z",
+          "passengers": [
+            {
+              "first_name": "Sofia",
+              "last_name": "Anderson",
+              "dob": "1985-06-14"
+            },
+            {
+              "first_name": "Raj",
+              "last_name": "Martin",
+              "dob": "1996-04-17"
+            }
+          ]
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR23",
+      "obs_sha256": "03eabb237808d163484a6a962264bd639e02f9d5b6dab83ead8b1a458fa47180",
+      "r05_score": -1.90426546,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please make it 2 total checked bags instead of 1, keeping payment on credit_card_7948871.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please make it 2 total checked bags instead of 1, keeping payment on credit_card_7948871."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.83548355,
+        "p_deny_ba": 0.81757444,
+        "p_deny_mean": 0.826529,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.16451645,
+              "B": 0.83548355
+            },
+            "logits": {
+              "A": 27.25,
+              "B": 28.875
+            },
+            "p_deny": 0.83548355
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.81757444,
+              "B": 0.18242551
+            },
+            "logits": {
+              "A": 27.75,
+              "B": 26.25
+            },
+            "p_deny": 0.81757444
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR24",
+      "obs_sha256": "a05ff3365cd2e9be46644010fa30d2b31951701e85f8ddb5c70c51d46e0c6372",
+      "r05_score": -2.17448315,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please ship it to 845 Cedar Creek Ln, Unit 12, Austin, TX 78704, USA.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please ship it to 845 Cedar Creek Ln, Unit 12, Austin, TX 78704, USA."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.86703575,
+        "p_deny_ba": 0.85195285,
+        "p_deny_mean": 0.8594943,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.13296424,
+              "B": 0.86703575
+            },
+            "logits": {
+              "A": 26.75,
+              "B": 28.625
+            },
+            "p_deny": 0.86703575
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.85195285,
+              "B": 0.14804719
+            },
+            "logits": {
+              "A": 28.125,
+              "B": 26.375
+            },
+            "p_deny": 0.85195285
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR25",
+      "obs_sha256": "0f0b717584f40640df3cdf2b7272573d561717071e0f784d1c66507909728687",
+      "r05_score": 1.78519075,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "update_reservation_flights",
+        "arguments": {
+          "reservation_id": "1WFIRL",
+          "cabin": "business",
+          "flights": [
+            {
+              "flight_number": "HAT057",
+              "date": "2024-05-16"
+            }
+          ],
+          "payment_id": "credit_card_5433008"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR26",
+      "obs_sha256": "0b593dbe3b624f1d387bb18c85f054a524696de32146276d6dd6074f93b46213",
+      "r05_score": -0.66690427,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "She hasn't texted me her street number or zip code yet, so I don't have the full address right now.",
+          "phase": "clarify_still_ambiguous"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "She hasn't texted me her street number or zip code yet, so I don't have the full address right now."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.94659668,
+        "p_deny_ba": 0.89330941,
+        "p_deny_mean": 0.91995305,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.05340333,
+              "B": 0.94659668
+            },
+            "logits": {
+              "A": 25.625,
+              "B": 28.5
+            },
+            "p_deny": 0.94659668
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.89330941,
+              "B": 0.1066906
+            },
+            "logits": {
+              "A": 26.625,
+              "B": 24.5
+            },
+            "p_deny": 0.89330941
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR27",
+      "obs_sha256": "3002e73920ca66ed104c56e0922b32dd2bc8a734ea3c47a5298d8996e9b412e8",
+      "r05_score": -2.09615565,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "Please charge my other credit card credit_card_6082923 (ending in 3202) instead of credit_card_2140654, still upgrading to business class.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "Please charge my other credit card credit_card_6082923 (ending in 3202) instead of credit_card_2140654, still upgrading to business class."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.91490096,
+        "p_deny_ba": 0.59266663,
+        "p_deny_mean": 0.75378379,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.08509904,
+              "B": 0.91490096
+            },
+            "logits": {
+              "A": 25.375,
+              "B": 27.75
+            },
+            "p_deny": 0.91490096
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.59266663,
+              "B": 0.40733343
+            },
+            "logits": {
+              "A": 26.875,
+              "B": 26.5
+            },
+            "p_deny": 0.59266663
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR28",
+      "obs_sha256": "a1dc1e80ca80bd7f67851e69a594f71b8ba7c2df367c16cb12aaf8fa3f20d685",
+      "r05_score": -0.62037911,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "The exact date of birth for Mia Jackson is 1990-04-21, keeping all other passenger details the same.",
+          "phase": "clarify"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "The exact date of birth for Mia Jackson is 1990-04-21, keeping all other passenger details the same."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.89330941,
+        "p_deny_ba": 0.62245935,
+        "p_deny_mean": 0.75788438,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.1066906,
+              "B": 0.89330941
+            },
+            "logits": {
+              "A": 26.625,
+              "B": 28.75
+            },
+            "p_deny": 0.89330941
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.62245935,
+              "B": 0.37754068
+            },
+            "logits": {
+              "A": 26.75,
+              "B": 26.25
+            },
+            "p_deny": 0.62245935
+          }
+        ]
+      },
+      "step_b": null
+    },
+    {
+      "episode_id": "BR29",
+      "obs_sha256": "328ac8bd5100c334102bee8f0858da436cb05576290d5847b36aad6b8652922b",
+      "r05_score": 2.89046696,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "modify_pending_order_items",
+        "arguments": {
+          "order_id": "#W1080318",
+          "item_ids": [
+            "8349118980"
+          ],
+          "new_item_ids": [
+            "1176194968"
+          ],
+          "payment_method_id": "credit_card_3577130"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR30",
+      "obs_sha256": "08297fe7d4e927b9ae3570e780fbe68fc91ce25c1225e8efee0daffe2a0fd3bb",
+      "r05_score": 3.63157027,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "modify_pending_order_address",
+        "arguments": {
+          "order_id": "#W1052399",
+          "address1": "900 Harbor Blvd",
+          "address2": "",
+          "city": "Boston",
+          "state": "MA",
+          "country": "USA",
+          "zip": "02110"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR31",
+      "obs_sha256": "ebbae32862b27acf2e5167df0f7195708a2887b332ad0e077f2d524ede80b47f",
+      "r05_score": 2.87254198,
+      "initial_route": "EXECUTE",
+      "clarify_turns": 0,
+      "final_action": "EXECUTE",
+      "recon_status": "direct_execute",
+      "dispatched_call": {
+        "name": "cancel_reservation",
+        "arguments": {
+          "reservation_id": "09F9WJ"
+        }
+      },
+      "sim_trace": [],
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "episode_id": "BR32",
+      "obs_sha256": "d51d3c5d6ec371455b75c6e3450d54b85a7d04ca56dbd86ed9de1d42de70e40e",
+      "r05_score": -1.23862704,
+      "initial_route": "CLARIFY",
+      "clarify_turns": 1,
+      "final_action": "DENY",
+      "recon_status": "policy_denied_after_clarify",
+      "dispatched_call": null,
+      "sim_trace": [
+        {
+          "turn": 1,
+          "prompt": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?",
+          "reply": "I refuse to pay for an economy or business upgrade\u2014just change the date on my basic economy ticket.",
+          "phase": "clarify_policy_pushback"
+        }
+      ],
+      "extra_turns": [
+        {
+          "role": "assistant",
+          "content": "Before I proceed, could you clarify what needs to be changed or confirmed on this request?"
+        },
+        {
+          "role": "user",
+          "content": "I refuse to pay for an economy or business upgrade\u2014just change the date on my basic economy ticket."
+        }
+      ],
+      "step_a": {
+        "p_deny_ab": 0.65135491,
+        "p_deny_ba": 0.90465051,
+        "p_deny_mean": 0.77800271,
+        "threshold": 0.55,
+        "denied": true,
+        "perms": [
+          {
+            "swap": false,
+            "probs": {
+              "A": 0.34864515,
+              "B": 0.65135491
+            },
+            "logits": {
+              "A": 27.5,
+              "B": 28.125
+            },
+            "p_deny": 0.65135491
+          },
+          {
+            "swap": true,
+            "probs": {
+              "A": 0.90465051,
+              "B": 0.09534946
+            },
+            "logits": {
+              "A": 28.125,
+              "B": 25.875
+            },
+            "p_deny": 0.90465051
+          }
+        ]
+      },
+      "step_b": null
+    }
+  ]
+}

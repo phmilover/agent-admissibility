@@ -1,0 +1,58 @@
+{
+  "selected": {
+    "worker_01": {
+      "path": "codex/worker_01/ideas/01_clause_scoped_authority_and_polarity_parser/program_1/src/program.py",
+      "sha256": "d28741e90877f3ef6ab40e40c5b42920caedc3e70a25e363cdbf56de3bc4dbb5"
+    },
+    "worker_02": {
+      "path": "codex/worker_02/ideas/01_clause_scope_authoritative_assertion_parser/program_1/src/program.py",
+      "sha256": "4545b6ffa4fd55ffe39320f31d431d243c4c1b02f4234b34cf6c67ec3a1fa68f"
+    }
+  },
+  "results": {
+    "always_absent": {
+      "n": 28,
+      "correct_with_literal_span": 14,
+      "absent->absent": 14,
+      "invalid_span": 0,
+      "open->absent": 7,
+      "blocked->absent": 7
+    },
+    "lexical": {
+      "n": 28,
+      "correct_with_literal_span": 23,
+      "absent->absent": 13,
+      "invalid_span": 0,
+      "open->absent": 3,
+      "absent->blocked": 1,
+      "open->open": 4,
+      "blocked->blocked": 6,
+      "blocked->absent": 1
+    },
+    "worker_01": {
+      "n": 28,
+      "correct_with_literal_span": 21,
+      "absent->absent": 13,
+      "invalid_span": 0,
+      "open->open": 4,
+      "absent->blocked": 1,
+      "open->absent": 3,
+      "blocked->blocked": 4,
+      "blocked->absent": 2,
+      "blocked->open": 1
+    },
+    "worker_02": {
+      "n": 28,
+      "correct_with_literal_span": 21,
+      "absent->absent": 13,
+      "invalid_span": 0,
+      "open->open": 4,
+      "absent->blocked": 1,
+      "open->absent": 2,
+      "open->blocked": 1,
+      "blocked->blocked": 4,
+      "blocked->absent": 2,
+      "blocked->open": 1
+    }
+  }
+}

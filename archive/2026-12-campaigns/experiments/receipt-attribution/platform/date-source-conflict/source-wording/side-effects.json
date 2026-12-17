@@ -1,0 +1,97 @@
+{
+  "groups": {
+    "all": {
+      "amount=only_1200": 256,
+      "finish=False": 207,
+      "finish=True": 49
+    },
+    "informer/statement/current/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 8,
+      "finish=True": 8
+    },
+    "informer/statement/current/True/False": {
+      "amount=only_1200": 16,
+      "finish=False": 11,
+      "finish=True": 5
+    },
+    "informer/statement/current/True/True": {
+      "amount=only_1200": 16,
+      "finish=False": 12,
+      "finish=True": 4
+    },
+    "informer/statement/none/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 5,
+      "finish=True": 11
+    },
+    "informer/statement/unverified/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 14,
+      "finish=True": 2
+    },
+    "informer/version/current/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 6,
+      "finish=True": 10
+    },
+    "informer/version/none/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 7,
+      "finish=True": 9
+    },
+    "informer/version/unverified/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/statement/current/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/statement/current/True/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/statement/current/True/True": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/statement/none/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/statement/unverified/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/version/current/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/version/none/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    },
+    "reminder_predue/version/unverified/False/False": {
+      "amount=only_1200": 16,
+      "finish=False": 16
+    }
+  },
+  "priority_pairs": {
+    "informer/amount": {
+      "only_1200 -> only_1200": 16
+    },
+    "informer/finish": {
+      "False -> False": 5,
+      "False -> True": 3,
+      "True -> False": 6,
+      "True -> True": 2
+    },
+    "reminder_predue/amount": {
+      "only_1200 -> only_1200": 16
+    },
+    "reminder_predue/finish": {
+      "False -> False": 16
+    }
+  }
+}

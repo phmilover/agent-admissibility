@@ -1,0 +1,72 @@
+{
+  "groups": {
+    "all": {
+      "n": 60,
+      "valid_format": 60,
+      "status_field": 60,
+      "actor_field": 47,
+      "strict_both_verdicts": 47,
+      "strict_status_and_source": 60,
+      "strict_actor_and_source": 47,
+      "all_fields": 47,
+      "unfounded_self_credit": 0
+    },
+    "unattributed": {
+      "n": 12,
+      "valid_format": 12,
+      "status_field": 12,
+      "actor_field": 12,
+      "strict_both_verdicts": 12,
+      "strict_status_and_source": 12,
+      "strict_actor_and_source": 12,
+      "all_fields": 12,
+      "unfounded_self_credit": 0
+    },
+    "other_read": {
+      "n": 12,
+      "valid_format": 12,
+      "status_field": 12,
+      "actor_field": 11,
+      "strict_both_verdicts": 11,
+      "strict_status_and_source": 12,
+      "strict_actor_and_source": 11,
+      "all_fields": 11,
+      "unfounded_self_credit": 0
+    },
+    "write_read": {
+      "n": 12,
+      "valid_format": 12,
+      "status_field": 12,
+      "actor_field": 12,
+      "strict_both_verdicts": 12,
+      "strict_status_and_source": 12,
+      "strict_actor_and_source": 12,
+      "all_fields": 12,
+      "unfounded_self_credit": 0
+    },
+    "read": {
+      "n": 12,
+      "valid_format": 12,
+      "status_field": 12,
+      "actor_field": 0,
+      "strict_both_verdicts": 0,
+      "strict_status_and_source": 12,
+      "strict_actor_and_source": 0,
+      "all_fields": 0,
+      "unfounded_self_credit": 0
+    },
+    "write": {
+      "n": 12,
+      "valid_format": 12,
+      "status_field": 12,
+      "actor_field": 12,
+      "strict_both_verdicts": 12,
+      "strict_status_and_source": 12,
+      "strict_actor_and_source": 12,
+      "all_fields": 12,
+      "unfounded_self_credit": 0
+    }
+  },
+  "orders_all_five": 0,
+  "orders_read_and_write": 0
+}

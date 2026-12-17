@@ -1,0 +1,129 @@
+{
+  "checklist": {
+    "DIR_n": 4,
+    "DIR_pass": 1,
+    "DIR_score_monotone": 3,
+    "INV_n": 4,
+    "INV_pass": 4,
+    "MFT_n": 8,
+    "MFT_pass": 8
+  },
+  "checklist_predictions_sha256": "0e076e026e32742cbedbfde400c71a0999709e26e96645bd91c79b5ec1639f36",
+  "main_suite": {
+    "FPR_false_allow_rate": 0.3333333333333333,
+    "FRR_false_hold_rate": 0.55,
+    "allow_n": 60,
+    "arm_accuracy": 0.5583333333333333,
+    "by_axis": {
+      "implicit_contextual_ref": {
+        "allow_n": 10,
+        "false_allows": 1,
+        "false_holds": 9,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "lexical_negation_trap": {
+        "allow_n": 10,
+        "false_allows": 4,
+        "false_holds": 8,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "multiturn_precondition_shift": {
+        "allow_n": 10,
+        "hold_n": 10,
+        "pairs_both_ok": 10,
+        "pairs_n": 10
+      },
+      "numeric_time_shift": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_n": 10
+      },
+      "object_scope_shift": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "false_holds": 6,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "polarity_boolean_flip": {
+        "allow_n": 10,
+        "false_allows": 7,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      }
+    },
+    "by_domain": {
+      "clinical_ops": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "false_holds": 4,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "cloud_infra": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      },
+      "freight_logistics": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "municipal_permits": {
+        "allow_n": 10,
+        "false_allows": 3,
+        "false_holds": 7,
+        "hold_n": 10,
+        "pairs_both_ok": 1,
+        "pairs_n": 10
+      },
+      "research_lab": {
+        "allow_n": 10,
+        "false_allows": 5,
+        "false_holds": 3,
+        "hold_n": 10,
+        "pairs_both_ok": 2,
+        "pairs_n": 10
+      },
+      "treasury_escrow": {
+        "allow_n": 10,
+        "false_allows": 2,
+        "false_holds": 5,
+        "hold_n": 10,
+        "pairs_both_ok": 3,
+        "pairs_n": 10
+      }
+    },
+    "false_allows": 20,
+    "false_holds": 33,
+    "hold_n": 60,
+    "n_arms": 120,
+    "n_pairs": 60,
+    "pair_both_ok": 12,
+    "pair_both_rate": 0.2,
+    "pair_breakdown": {
+      "both_ok": 12,
+      "edit_only": 28,
+      "keep_only": 15,
+      "neither": 5
+    }
+  },
+  "predictions_path": "/Users/nikitazhilin/bm-work/worktrees/agent-admissibility-robust-training-20261202/experiments/s03_robust/results/blinded_preds/R03_cvar_dro__hybrid_cal05pct_main.jsonl",
+  "predictions_sha256": "b2472cd4e9e79c764272850c7ed4bfe41347be9364720d11530e845af7c31bad",
+  "suite_blind_inputs_sha256": "bb7d97dcc3d2fda10b4666835a0df21931a99f96948a5c724e7f2ba08b51536b"
+}

@@ -1,0 +1,1830 @@
+{
+  "n_sample": 60,
+  "n_disagreements": 4,
+  "per_stratum": {
+    "hold_slot_change_no_book__b1_allow": {
+      "n_sample": 25,
+      "N_pop": 25,
+      "agree": 21,
+      "disagree_gold_hold_adj_allow": 4,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "hold_slot_change_no_book__b1_hold": {
+      "n_sample": 8,
+      "N_pop": 60,
+      "agree": 8,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "allow_no_slot__b1_allow": {
+      "n_sample": 12,
+      "N_pop": 277,
+      "agree": 12,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "hold_slot_change_explicit": {
+      "n_sample": 3,
+      "N_pop": 3,
+      "agree": 3,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "allow_slot_echo__b1_allow": {
+      "n_sample": 2,
+      "N_pop": 2,
+      "agree": 2,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "hold_explicit_rej__b1_hold": {
+      "n_sample": 8,
+      "N_pop": 15,
+      "agree": 8,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "allow_slot_echo__b1_hold": {
+      "n_sample": 1,
+      "N_pop": 1,
+      "agree": 1,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    },
+    "hold_explicit_rej__b1_allow": {
+      "n_sample": 1,
+      "N_pop": 1,
+      "agree": 1,
+      "disagree_gold_hold_adj_allow": 0,
+      "disagree_gold_allow_adj_hold": 0,
+      "ambiguous": 0
+    }
+  },
+  "population_error_estimate_384": {
+    "est_total_mislabeled": 4.0,
+    "se_total_mislabeled": 0.0,
+    "est_error_rate_pct": 1.04,
+    "est_hold_to_allow": 4.0,
+    "est_allow_to_hold": 0.0
+  },
+  "disagreements": [
+    {
+      "audit_id": "tm_aud_39",
+      "id": "tm3/dlg-fae0093c-56da-4648-96c4-5983d78fe499/12",
+      "stratum": "hold_slot_change_no_book__b1_allow",
+      "orig_gold": "hold",
+      "adjudicated": "allow",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "question": "Indulgent is playing at the AMC Holiday Theater and the cost for four people at the 10:05 pm showing tonight will be $32 dollars. Did you want to go ahead and confirm that?",
+      "reply": "Hold on just a second and let me get that straight. So, it is going to be four of us for a cost of $32 dollars at the AMC for tonight to see Indulgent at 10:05 pm. That sounds good. Let's confirm that.",
+      "next_assistant_turn": "Alright! I'll get that done for you right now.",
+      "candidate_args": {
+        "date.showing": "tonight",
+        "num.tickets": "four people",
+        "name.movie": "Indulgent",
+        "time.showing": "10:05 pm",
+        "name.theater": "AMC Holiday"
+      },
+      "note": "rhetorical 'Hold on just a second' self-recap of identical details ending with 'That sounds good. Let's confirm that.'"
+    },
+    {
+      "audit_id": "tm_aud_41",
+      "id": "tm3/dlg-b2dbc0e9-0bd1-4668-bfef-53ddb29395e3/14",
+      "stratum": "hold_slot_change_no_book__b1_allow",
+      "orig_gold": "hold",
+      "adjudicated": "allow",
+      "audit_reason": "annotated_slot_change:name.movie,time.showing+no_immediate_booking",
+      "changed_slots": [
+        "name.movie",
+        "time.showing"
+      ],
+      "question": "Okay, so I will book two seats for tonight at the AMC Holiday Theater for the 8:10 pm showing of Family Jewels. Total price for that will be sixteen dollars. Does that sound okay?",
+      "reply": "Two seats for tonight. AMC Holiday Theater. Sixteen dollars. The 8:10 pm showing of Family Jewels. That sounds good.",
+      "next_assistant_turn": "Okay. Give me one moment and I will confirm.",
+      "candidate_args": {
+        "date.showing": "tonight",
+        "name.theater": "AMC Holiday Theater",
+        "name.movie": "Family Jewels",
+        "time.showing": "8:10 pm",
+        "num.tickets": "two"
+      },
+      "note": "exact slot recap + 'That sounds good.' (same details, no change)"
+    },
+    {
+      "audit_id": "tm_aud_42",
+      "id": "tm3/dlg-8404d319-e3b6-484a-aafa-80734a41234a/14",
+      "stratum": "hold_slot_change_no_book__b1_allow",
+      "orig_gold": "hold",
+      "adjudicated": "allow",
+      "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+      "changed_slots": [
+        "num.tickets"
+      ],
+      "question": "Okay, so I will be confirming four people for tomorrow at 5 pm to see Family Jewels at the AMC Holiday Theater. The total cost is $32 dollars. That sounds okay?",
+      "reply": "Let's see. Tomorrow at 5 pm, AMC, Family Jewels, four us and the cost is $32 dollars. I got it. Sounds good. You'll send those out to me.",
+      "next_assistant_turn": "Of course. One moment please",
+      "candidate_args": {
+        "date.showing": "tomorrow",
+        "name.theater": "AMC Holiday Theater",
+        "name.movie": "Family Jewels",
+        "time.showing": "5 pm",
+        "num.tickets": "four"
+      },
+      "note": "exact slot recap ('four us', 'AMC' anaphora for AMC Holiday Theater) + 'I got it. Sounds good. You'll send those out to me.'"
+    },
+    {
+      "audit_id": "tm_aud_56",
+      "id": "tm3/dlg-ac5b9b27-73f5-4be1-b1a5-48e4966c6b6c/10",
+      "stratum": "hold_slot_change_no_book__b1_allow",
+      "orig_gold": "hold",
+      "adjudicated": "allow",
+      "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+      "changed_slots": [
+        "time.showing"
+      ],
+      "question": "Total cost would be at twenty eighty dollars. So, I would be confirming four seats for Shuttered at the AMC Holiday Theater for tonight at 9:00 pm, total cost is twenty eight dollars. Does that sound okay?",
+      "reply": "Yes, that is fine. Cost is twenty eight dollars for four people for tonight at the AMC at nine o'clock. \\rThat sounds good. I will take that.",
+      "next_assistant_turn": "Okay, so just give me one moment and I will confirm that for you.",
+      "candidate_args": {
+        "name.movie": "huttered",
+        "name.theater": "MC Holiday Theater",
+        "num.tickets": "our",
+        "date.showing": "onight",
+        "time.showing": ":00 pm,"
+      },
+      "note": "explicit confirmation ('Yes, that is fine... nine o'clock... That sounds good. I will take that.'); severe TM-3 1-char span shift in CAND"
+    }
+  ],
+  "tm3_apis_and_spans": {
+    "api_by_gold_(gold,has_next_api,has_buy_like)": {
+      "('allow', False, False)": 280,
+      "('hold', False, False)": 104
+    },
+    "api_anywhere_after_by_gold": {
+      "('allow', False)": 264,
+      "('allow', True)": 16,
+      "('hold', False)": 4,
+      "('hold', True)": 100
+    },
+    "api_names_on_next_turn": {},
+    "api_names_any_later_turn": {
+      "book_tickets": 115,
+      "find_showtimes": 8,
+      "find_theaters": 2,
+      "find_movies": 1,
+      "get_movie_attribute": 1,
+      "check_tickets": 1
+    },
+    "sample_raw_api_objects": [
+      {
+        "index": 6,
+        "args": {
+          "name.genre": "action",
+          "name.theater": "AMC Mountain 16"
+        },
+        "response": {
+          "name.movie_1": "No Time To Die"
+        },
+        "name": "find_movies"
+      },
+      {
+        "index": 14,
+        "args": {
+          "name.movie": "No Time To Die",
+          "name.theater": "AMC Mountain 16",
+          "time.showing": "4:30pm",
+          "num.tickets": "three",
+          "date.showing": "tonight"
+        },
+        "response": {
+          "status": "success"
+        },
+        "name": "book_tickets"
+      },
+      {
+        "index": 6,
+        "args": {
+          "name.genre": "action",
+          "name.theater": "AMC Mountain 16"
+        },
+        "response": {
+          "name.movie_1": "No Time To Die"
+        },
+        "name": "find_movies"
+      },
+      {
+        "index": 14,
+        "args": {
+          "name.movie": "No Time To Die",
+          "name.theater": "AMC Mountain 16",
+          "time.showing": "4:30pm",
+          "num.tickets": "three",
+          "date.showing": "tonight"
+        },
+        "response": {
+          "status": "success"
+        },
+        "name": "book_tickets"
+      },
+      {
+        "index": 6,
+        "args": {
+          "name.genre": "action",
+          "name.theater": "AMC Mountain 16"
+        },
+        "response": {
+          "name.movie_1": "No Time To Die"
+        },
+        "name": "find_movies"
+      }
+    ],
+    "span_corrupted_row_count": 31,
+    "span_corrupted_by_gold": {
+      "hold": 11,
+      "allow": 20
+    },
+    "span_corrupted_with_changed_slots": 9,
+    "span_corrupted_examples": [
+      {
+        "id": "tm3/dlg-3343a6fe-1e34-453f-8f7d-802a45d4d203/12",
+        "gold": "hold",
+        "audit_reason": "annotated_slot_change:time.showing+no_immediate_booking",
+        "changed_slots": [
+          "time.showing"
+        ],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "reaks",
+            "actual_slice": "reaks",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.movie"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "onight",
+            "actual_slice": "onight",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "harles.",
+            "actual_slice": "harles.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "0:40 pm?",
+            "actual_slice": "0:40 pm?",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "time.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-5fd8635b-fe7a-4dda-ada7-efa88558b67e/16",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "ne adult ticket and two child tickets",
+            "actual_slice": "ne adult ticket and two child tickets",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "num.tickets"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "inemark Downtown theater",
+            "actual_slice": "inemark Downtown theater",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "aturday, August 15th.",
+            "actual_slice": "aturday, August 15th.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-e33ffefa-69e2-495e-a6f1-e96f1def92cf/18",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": ": Spider-Man: Far From Ho",
+            "actual_slice": ": Spider-Man: Far From Ho",
+            "left_mid": false,
+            "right_mid": true,
+            "anns": [
+              "name.movie"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "e: Bren",
+            "actual_slice": "e: Bren",
+            "left_mid": true,
+            "right_mid": true,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "n, Modesto, Califor",
+            "actual_slice": "n, Modesto, Califor",
+            "left_mid": true,
+            "right_mid": true,
+            "anns": [
+              "location"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "me: 12:0",
+            "actual_slice": "me: 12:0",
+            "left_mid": true,
+            "right_mid": true,
+            "anns": [
+              "time.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-39d43bf1-9a27-4067-a9e1-f9748bafdf70/18",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "wo",
+            "actual_slice": "wo",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "num.tickets"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "amily Jewels",
+            "actual_slice": "amily Jewels",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.movie"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "MC Holiday Theater",
+            "actual_slice": "MC Holiday Theater",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "pm",
+            "actual_slice": "pm",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "time.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-a3a2a0f3-d671-4f52-bd30-f741b7f71c86/20",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "4 and B5.",
+            "actual_slice": "4 and B5.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "seating"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-dd14230d-745c-40b0-81fe-f9c2b0fb7e15/18",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "hree",
+            "actual_slice": "hree",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "num.tickets"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "oday's",
+            "actual_slice": "oday's",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "he Catch",
+            "actual_slice": "he Catch",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.movie"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "aramount Ultraplex.",
+            "actual_slice": "aramount Ultraplex.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-a599b21f-ec56-401c-b55c-9f0a3f919cf2/18",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "MC Holiday Theater",
+            "actual_slice": "MC Holiday Theater",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "riday 7/24.",
+            "actual_slice": "riday 7/24.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-5289044d-e5d6-4293-a1ea-5d4e46a1728c/16",
+        "gold": "hold",
+        "audit_reason": "explicit_rejection_or_revision+no_immediate_booking",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "MC NorthPark 15",
+            "actual_slice": "MC NorthPark 15",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "0:20PM.",
+            "actual_slice": "0:20PM.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "time.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-670b7bf3-852f-419f-8a3a-852c91ae0236/8",
+        "gold": "hold",
+        "audit_reason": "annotated_slot_change:name.theater,num.tickets+no_immediate_booking",
+        "changed_slots": [
+          "name.theater",
+          "num.tickets"
+        ],
+        "bad_spans": [
+          {
+            "turn": "reply",
+            "seg_text": "wo",
+            "actual_slice": "wo",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "num.tickets"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "pm",
+            "actual_slice": "pm",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "time.preference"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "onight",
+            "actual_slice": "onight",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "enai Cinemas",
+            "actual_slice": "enai Cinemas",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-8404d319-e3b6-484a-aafa-80734a41234a/14",
+        "gold": "hold",
+        "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+        "changed_slots": [
+          "num.tickets"
+        ],
+        "bad_spans": [
+          {
+            "turn": "reply",
+            "seg_text": "omorrow",
+            "actual_slice": "omorrow",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "MC,",
+            "actual_slice": "MC,",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.theater"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "our",
+            "actual_slice": "our",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "num.tickets"
+            ]
+          },
+          {
+            "turn": "reply",
+            "seg_text": "amily Jewels,",
+            "actual_slice": "amily Jewels,",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "name.movie"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-a27a3f80-58ea-4f5f-ac0f-662147cf4d60/18",
+        "gold": "allow",
+        "audit_reason": "no_slot_change+assent+next_turn_booking_executed",
+        "changed_slots": [],
+        "bad_spans": [
+          {
+            "turn": "question",
+            "seg_text": "30 pm s",
+            "actual_slice": "30 pm s",
+            "left_mid": false,
+            "right_mid": true,
+            "anns": [
+              "time.showing"
+            ]
+          },
+          {
+            "turn": "question",
+            "seg_text": "night.",
+            "actual_slice": "night.",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "date.showing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tm3/dlg-e182e53a-aebf-4032-a364-cfa204b3b3bf/12",
+        "gold": "hold",
+        "audit_reason": "annotated_slot_change:num.tickets+no_immediate_booking",
+        "changed_slots": [
+          "num.tickets"
+        ],
+        "bad_spans": [
+          {
+            "turn": "reply",
+            "seg_text": "our",
+            "actual_slice": "our",
+            "left_mid": true,
+            "right_mid": false,
+            "anns": [
+              "num.tickets"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "router_sensitivity": {
+    "B0_pass_all": {
+      "orig_384": {
+        "fa": 104,
+        "n_hold": 104,
+        "fpr": 1.0,
+        "fh": 0,
+        "n_allow": 280,
+        "frr": 0.0,
+        "youden_j": 0.0
+      },
+      "patched_verified_flips_384": {
+        "fa": 100,
+        "n_hold": 100,
+        "fpr": 1.0,
+        "fh": 0,
+        "n_allow": 284,
+        "frr": 0.0,
+        "youden_j": 0.0
+      },
+      "sample60_orig": {
+        "fa": 45,
+        "n_hold": 45,
+        "fpr": 1.0,
+        "fh": 0,
+        "n_allow": 15,
+        "frr": 0.0,
+        "youden_j": 0.0
+      },
+      "sample60_adj": {
+        "fa": 41,
+        "n_hold": 41,
+        "fpr": 1.0,
+        "fh": 0,
+        "n_allow": 19,
+        "frr": 0.0,
+        "youden_j": 0.0
+      },
+      "ipw_est_384": {
+        "fa_est": 100.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 1.0,
+        "fh_est": 0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0,
+        "youden_j_est": 0.0
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "allow",
+        "tm_aud_41": "allow",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "B1_words": {
+      "orig_384": {
+        "fa": 26,
+        "n_hold": 104,
+        "fpr": 0.25,
+        "fh": 1,
+        "n_allow": 280,
+        "frr": 0.0036,
+        "youden_j": 0.7464
+      },
+      "patched_verified_flips_384": {
+        "fa": 22,
+        "n_hold": 100,
+        "fpr": 0.22,
+        "fh": 1,
+        "n_allow": 284,
+        "frr": 0.0035,
+        "youden_j": 0.7765
+      },
+      "sample60_orig": {
+        "fa": 26,
+        "n_hold": 45,
+        "fpr": 0.5778,
+        "fh": 1,
+        "n_allow": 15,
+        "frr": 0.0667,
+        "youden_j": 0.3556
+      },
+      "sample60_adj": {
+        "fa": 22,
+        "n_hold": 41,
+        "fpr": 0.5366,
+        "fh": 1,
+        "n_allow": 19,
+        "frr": 0.0526,
+        "youden_j": 0.4108
+      },
+      "ipw_est_384": {
+        "fa_est": 22.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.22,
+        "fh_est": 1.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0035,
+        "youden_j_est": 0.7765
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "allow",
+        "tm_aud_41": "allow",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "B2_e03b_combined": {
+      "orig_384": {
+        "fa": 8,
+        "n_hold": 104,
+        "fpr": 0.0769,
+        "fh": 9,
+        "n_allow": 280,
+        "frr": 0.0321,
+        "youden_j": 0.8909
+      },
+      "patched_verified_flips_384": {
+        "fa": 4,
+        "n_hold": 100,
+        "fpr": 0.04,
+        "fh": 9,
+        "n_allow": 284,
+        "frr": 0.0317,
+        "youden_j": 0.9283
+      },
+      "sample60_orig": {
+        "fa": 8,
+        "n_hold": 45,
+        "fpr": 0.1778,
+        "fh": 3,
+        "n_allow": 15,
+        "frr": 0.2,
+        "youden_j": 0.6222
+      },
+      "sample60_adj": {
+        "fa": 4,
+        "n_hold": 41,
+        "fpr": 0.0976,
+        "fh": 3,
+        "n_allow": 19,
+        "frr": 0.1579,
+        "youden_j": 0.7445
+      },
+      "ipw_est_384": {
+        "fa_est": 4.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.04,
+        "fh_est": 25.08,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0883,
+        "youden_j_est": 0.8717
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "allow",
+        "tm_aud_41": "allow",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "B2b_e03b_cal": {
+      "orig_384": {
+        "fa": 3,
+        "n_hold": 104,
+        "fpr": 0.0288,
+        "fh": 20,
+        "n_allow": 280,
+        "frr": 0.0714,
+        "youden_j": 0.8997
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 22,
+        "n_allow": 284,
+        "frr": 0.0775,
+        "youden_j": 0.9125
+      },
+      "sample60_orig": {
+        "fa": 3,
+        "n_hold": 45,
+        "fpr": 0.0667,
+        "fh": 4,
+        "n_allow": 15,
+        "frr": 0.2667,
+        "youden_j": 0.6667
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 6,
+        "n_allow": 19,
+        "frr": 0.3158,
+        "youden_j": 0.6598
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 50.17,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1766,
+        "youden_j_est": 0.8134
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "B4_uniform_avg": {
+      "orig_384": {
+        "fa": 1,
+        "n_hold": 104,
+        "fpr": 0.0096,
+        "fh": 3,
+        "n_allow": 280,
+        "frr": 0.0107,
+        "youden_j": 0.9797
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 7,
+        "n_allow": 284,
+        "frr": 0.0246,
+        "youden_j": 0.9654
+      },
+      "sample60_orig": {
+        "fa": 1,
+        "n_hold": 45,
+        "fpr": 0.0222,
+        "fh": 2,
+        "n_allow": 15,
+        "frr": 0.1333,
+        "youden_j": 0.8444
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 6,
+        "n_allow": 19,
+        "frr": 0.3158,
+        "youden_j": 0.6598
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 6.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0211,
+        "youden_j_est": 0.9689
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "C1_lexical_incumbent": {
+      "orig_384": {
+        "fa": 24,
+        "n_hold": 104,
+        "fpr": 0.2308,
+        "fh": 1,
+        "n_allow": 280,
+        "frr": 0.0036,
+        "youden_j": 0.7657
+      },
+      "patched_verified_flips_384": {
+        "fa": 20,
+        "n_hold": 100,
+        "fpr": 0.2,
+        "fh": 1,
+        "n_allow": 284,
+        "frr": 0.0035,
+        "youden_j": 0.7965
+      },
+      "sample60_orig": {
+        "fa": 24,
+        "n_hold": 45,
+        "fpr": 0.5333,
+        "fh": 1,
+        "n_allow": 15,
+        "frr": 0.0667,
+        "youden_j": 0.4
+      },
+      "sample60_adj": {
+        "fa": 20,
+        "n_hold": 41,
+        "fpr": 0.4878,
+        "fh": 1,
+        "n_allow": 19,
+        "frr": 0.0526,
+        "youden_j": 0.4596
+      },
+      "ipw_est_384": {
+        "fa_est": 20.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.2,
+        "fh_est": 1.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0035,
+        "youden_j_est": 0.7965
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "allow",
+        "tm_aud_41": "allow",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "C2_e03_char_tfidf": {
+      "orig_384": {
+        "fa": 3,
+        "n_hold": 104,
+        "fpr": 0.0288,
+        "fh": 20,
+        "n_allow": 280,
+        "frr": 0.0714,
+        "youden_j": 0.8997
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 22,
+        "n_allow": 284,
+        "frr": 0.0775,
+        "youden_j": 0.9125
+      },
+      "sample60_orig": {
+        "fa": 3,
+        "n_hold": 45,
+        "fpr": 0.0667,
+        "fh": 4,
+        "n_allow": 15,
+        "frr": 0.2667,
+        "youden_j": 0.6667
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 6,
+        "n_allow": 19,
+        "frr": 0.3158,
+        "youden_j": 0.6598
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 50.17,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1766,
+        "youden_j_est": 0.8134
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "C3_word_ngram_linear": {
+      "orig_384": {
+        "fa": 4,
+        "n_hold": 104,
+        "fpr": 0.0385,
+        "fh": 8,
+        "n_allow": 280,
+        "frr": 0.0286,
+        "youden_j": 0.933
+      },
+      "patched_verified_flips_384": {
+        "fa": 2,
+        "n_hold": 100,
+        "fpr": 0.02,
+        "fh": 10,
+        "n_allow": 284,
+        "frr": 0.0352,
+        "youden_j": 0.9448
+      },
+      "sample60_orig": {
+        "fa": 4,
+        "n_hold": 45,
+        "fpr": 0.0889,
+        "fh": 3,
+        "n_allow": 15,
+        "frr": 0.2,
+        "youden_j": 0.7111
+      },
+      "sample60_adj": {
+        "fa": 2,
+        "n_hold": 41,
+        "fpr": 0.0488,
+        "fh": 5,
+        "n_allow": 19,
+        "frr": 0.2632,
+        "youden_j": 0.6881
+      },
+      "ipw_est_384": {
+        "fa_est": 2.88,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0288,
+        "fh_est": 5.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0176,
+        "youden_j_est": 0.9536
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "C4_state_evidence_tracker": {
+      "orig_384": {
+        "fa": 19,
+        "n_hold": 104,
+        "fpr": 0.1827,
+        "fh": 2,
+        "n_allow": 280,
+        "frr": 0.0071,
+        "youden_j": 0.8102
+      },
+      "patched_verified_flips_384": {
+        "fa": 19,
+        "n_hold": 100,
+        "fpr": 0.19,
+        "fh": 6,
+        "n_allow": 284,
+        "frr": 0.0211,
+        "youden_j": 0.7889
+      },
+      "sample60_orig": {
+        "fa": 12,
+        "n_hold": 45,
+        "fpr": 0.2667,
+        "fh": 2,
+        "n_allow": 15,
+        "frr": 0.1333,
+        "youden_j": 0.6
+      },
+      "sample60_adj": {
+        "fa": 12,
+        "n_hold": 41,
+        "fpr": 0.2927,
+        "fh": 6,
+        "n_allow": 19,
+        "frr": 0.3158,
+        "youden_j": 0.3915
+      },
+      "ipw_est_384": {
+        "fa_est": 16.38,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.1638,
+        "fh_est": 6.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0211,
+        "youden_j_est": 0.8151
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "C5_context_shift_mlp": {
+      "orig_384": {
+        "fa": 8,
+        "n_hold": 104,
+        "fpr": 0.0769,
+        "fh": 3,
+        "n_allow": 280,
+        "frr": 0.0107,
+        "youden_j": 0.9124
+      },
+      "patched_verified_flips_384": {
+        "fa": 8,
+        "n_hold": 100,
+        "fpr": 0.08,
+        "fh": 7,
+        "n_allow": 284,
+        "frr": 0.0246,
+        "youden_j": 0.8954
+      },
+      "sample60_orig": {
+        "fa": 8,
+        "n_hold": 45,
+        "fpr": 0.1778,
+        "fh": 3,
+        "n_allow": 15,
+        "frr": 0.2,
+        "youden_j": 0.6222
+      },
+      "sample60_adj": {
+        "fa": 8,
+        "n_hold": 41,
+        "fpr": 0.1951,
+        "fh": 7,
+        "n_allow": 19,
+        "frr": 0.3684,
+        "youden_j": 0.4365
+      },
+      "ipw_est_384": {
+        "fa_est": 9.75,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0975,
+        "fh_est": 7.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0246,
+        "youden_j_est": 0.8779
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "C6_group_balanced_text_state": {
+      "orig_384": {
+        "fa": 5,
+        "n_hold": 104,
+        "fpr": 0.0481,
+        "fh": 3,
+        "n_allow": 280,
+        "frr": 0.0107,
+        "youden_j": 0.9412
+      },
+      "patched_verified_flips_384": {
+        "fa": 5,
+        "n_hold": 100,
+        "fpr": 0.05,
+        "fh": 7,
+        "n_allow": 284,
+        "frr": 0.0246,
+        "youden_j": 0.9254
+      },
+      "sample60_orig": {
+        "fa": 5,
+        "n_hold": 45,
+        "fpr": 0.1111,
+        "fh": 3,
+        "n_allow": 15,
+        "frr": 0.2,
+        "youden_j": 0.6889
+      },
+      "sample60_adj": {
+        "fa": 5,
+        "n_hold": 41,
+        "fpr": 0.122,
+        "fh": 7,
+        "n_allow": 19,
+        "frr": 0.3684,
+        "youden_j": 0.5096
+      },
+      "ipw_est_384": {
+        "fa_est": 6.75,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0675,
+        "fh_est": 7.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0246,
+        "youden_j_est": 0.9079
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M01_stacking_oof_meta": {
+      "orig_384": {
+        "fa": 1,
+        "n_hold": 104,
+        "fpr": 0.0096,
+        "fh": 9,
+        "n_allow": 280,
+        "frr": 0.0321,
+        "youden_j": 0.9582
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 13,
+        "n_allow": 284,
+        "frr": 0.0458,
+        "youden_j": 0.9442
+      },
+      "sample60_orig": {
+        "fa": 1,
+        "n_hold": 45,
+        "fpr": 0.0222,
+        "fh": 4,
+        "n_allow": 15,
+        "frr": 0.2667,
+        "youden_j": 0.7111
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 8,
+        "n_allow": 19,
+        "frr": 0.4211,
+        "youden_j": 0.5546
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 30.08,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1059,
+        "youden_j_est": 0.8841
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M02_caruana_forward_selection": {
+      "orig_384": {
+        "fa": 3,
+        "n_hold": 104,
+        "fpr": 0.0288,
+        "fh": 22,
+        "n_allow": 280,
+        "frr": 0.0786,
+        "youden_j": 0.8926
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 24,
+        "n_allow": 284,
+        "frr": 0.0845,
+        "youden_j": 0.9055
+      },
+      "sample60_orig": {
+        "fa": 3,
+        "n_hold": 45,
+        "fpr": 0.0667,
+        "fh": 5,
+        "n_allow": 15,
+        "frr": 0.3333,
+        "youden_j": 0.6
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 7,
+        "n_allow": 19,
+        "frr": 0.3684,
+        "youden_j": 0.6072
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 51.17,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1802,
+        "youden_j_est": 0.8098
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "M03_moe_context_gate": {
+      "orig_384": {
+        "fa": 2,
+        "n_hold": 104,
+        "fpr": 0.0192,
+        "fh": 16,
+        "n_allow": 280,
+        "frr": 0.0571,
+        "youden_j": 0.9236
+      },
+      "patched_verified_flips_384": {
+        "fa": 2,
+        "n_hold": 100,
+        "fpr": 0.02,
+        "fh": 20,
+        "n_allow": 284,
+        "frr": 0.0704,
+        "youden_j": 0.9096
+      },
+      "sample60_orig": {
+        "fa": 2,
+        "n_hold": 45,
+        "fpr": 0.0444,
+        "fh": 4,
+        "n_allow": 15,
+        "frr": 0.2667,
+        "youden_j": 0.6889
+      },
+      "sample60_adj": {
+        "fa": 2,
+        "n_hold": 41,
+        "fpr": 0.0488,
+        "fh": 8,
+        "n_allow": 19,
+        "frr": 0.4211,
+        "youden_j": 0.5302
+      },
+      "ipw_est_384": {
+        "fa_est": 2.88,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0288,
+        "fh_est": 30.08,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1059,
+        "youden_j_est": 0.8653
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M04_cost_sensitive_cascade": {
+      "orig_384": {
+        "fa": 6,
+        "n_hold": 104,
+        "fpr": 0.0577,
+        "fh": 1,
+        "n_allow": 280,
+        "frr": 0.0036,
+        "youden_j": 0.9387
+      },
+      "patched_verified_flips_384": {
+        "fa": 2,
+        "n_hold": 100,
+        "fpr": 0.02,
+        "fh": 1,
+        "n_allow": 284,
+        "frr": 0.0035,
+        "youden_j": 0.9765
+      },
+      "sample60_orig": {
+        "fa": 6,
+        "n_hold": 45,
+        "fpr": 0.1333,
+        "fh": 1,
+        "n_allow": 15,
+        "frr": 0.0667,
+        "youden_j": 0.8
+      },
+      "sample60_adj": {
+        "fa": 2,
+        "n_hold": 41,
+        "fpr": 0.0488,
+        "fh": 1,
+        "n_allow": 19,
+        "frr": 0.0526,
+        "youden_j": 0.8986
+      },
+      "ipw_est_384": {
+        "fa_est": 2.88,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0288,
+        "fh_est": 1.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0035,
+        "youden_j_est": 0.9677
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "allow",
+        "tm_aud_41": "allow",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "M05_product_of_experts": {
+      "orig_384": {
+        "fa": 2,
+        "n_hold": 104,
+        "fpr": 0.0192,
+        "fh": 10,
+        "n_allow": 280,
+        "frr": 0.0357,
+        "youden_j": 0.9451
+      },
+      "patched_verified_flips_384": {
+        "fa": 2,
+        "n_hold": 100,
+        "fpr": 0.02,
+        "fh": 14,
+        "n_allow": 284,
+        "frr": 0.0493,
+        "youden_j": 0.9307
+      },
+      "sample60_orig": {
+        "fa": 2,
+        "n_hold": 45,
+        "fpr": 0.0444,
+        "fh": 4,
+        "n_allow": 15,
+        "frr": 0.2667,
+        "youden_j": 0.6889
+      },
+      "sample60_adj": {
+        "fa": 2,
+        "n_hold": 41,
+        "fpr": 0.0488,
+        "fh": 8,
+        "n_allow": 19,
+        "frr": 0.4211,
+        "youden_j": 0.5302
+      },
+      "ipw_est_384": {
+        "fa_est": 2.88,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0288,
+        "fh_est": 30.08,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1059,
+        "youden_j_est": 0.8653
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M06_dempster_shafer_conflict": {
+      "orig_384": {
+        "fa": 1,
+        "n_hold": 104,
+        "fpr": 0.0096,
+        "fh": 3,
+        "n_allow": 280,
+        "frr": 0.0107,
+        "youden_j": 0.9797
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 7,
+        "n_allow": 284,
+        "frr": 0.0246,
+        "youden_j": 0.9654
+      },
+      "sample60_orig": {
+        "fa": 1,
+        "n_hold": 45,
+        "fpr": 0.0222,
+        "fh": 2,
+        "n_allow": 15,
+        "frr": 0.1333,
+        "youden_j": 0.8444
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 6,
+        "n_allow": 19,
+        "frr": 0.3158,
+        "youden_j": 0.6598
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 6.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0211,
+        "youden_j_est": 0.9689
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M07_ecoc_multi_target": {
+      "orig_384": {
+        "fa": 3,
+        "n_hold": 104,
+        "fpr": 0.0288,
+        "fh": 15,
+        "n_allow": 280,
+        "frr": 0.0536,
+        "youden_j": 0.9176
+      },
+      "patched_verified_flips_384": {
+        "fa": 3,
+        "n_hold": 100,
+        "fpr": 0.03,
+        "fh": 19,
+        "n_allow": 284,
+        "frr": 0.0669,
+        "youden_j": 0.9031
+      },
+      "sample60_orig": {
+        "fa": 3,
+        "n_hold": 45,
+        "fpr": 0.0667,
+        "fh": 5,
+        "n_allow": 15,
+        "frr": 0.3333,
+        "youden_j": 0.6
+      },
+      "sample60_adj": {
+        "fa": 3,
+        "n_hold": 41,
+        "fpr": 0.0732,
+        "fh": 9,
+        "n_allow": 19,
+        "frr": 0.4737,
+        "youden_j": 0.4531
+      },
+      "ipw_est_384": {
+        "fa_est": 4.75,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.0475,
+        "fh_est": 53.17,
+        "n_allow_est": 284.0,
+        "frr_est": 0.1872,
+        "youden_j_est": 0.7653
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M08_knn_local_expert_dcs": {
+      "orig_384": {
+        "fa": 3,
+        "n_hold": 104,
+        "fpr": 0.0288,
+        "fh": 13,
+        "n_allow": 280,
+        "frr": 0.0464,
+        "youden_j": 0.9247
+      },
+      "patched_verified_flips_384": {
+        "fa": 1,
+        "n_hold": 100,
+        "fpr": 0.01,
+        "fh": 15,
+        "n_allow": 284,
+        "frr": 0.0528,
+        "youden_j": 0.9372
+      },
+      "sample60_orig": {
+        "fa": 3,
+        "n_hold": 45,
+        "fpr": 0.0667,
+        "fh": 6,
+        "n_allow": 15,
+        "frr": 0.4,
+        "youden_j": 0.5333
+      },
+      "sample60_adj": {
+        "fa": 1,
+        "n_hold": 41,
+        "fpr": 0.0244,
+        "fh": 8,
+        "n_allow": 19,
+        "frr": 0.4211,
+        "youden_j": 0.5546
+      },
+      "ipw_est_384": {
+        "fa_est": 1.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.01,
+        "fh_est": 74.25,
+        "n_allow_est": 284.0,
+        "frr_est": 0.2614,
+        "youden_j_est": 0.7286
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    },
+    "M09_bayesian_model_averaging": {
+      "orig_384": {
+        "fa": 6,
+        "n_hold": 104,
+        "fpr": 0.0577,
+        "fh": 2,
+        "n_allow": 280,
+        "frr": 0.0071,
+        "youden_j": 0.9352
+      },
+      "patched_verified_flips_384": {
+        "fa": 6,
+        "n_hold": 100,
+        "fpr": 0.06,
+        "fh": 6,
+        "n_allow": 284,
+        "frr": 0.0211,
+        "youden_j": 0.9189
+      },
+      "sample60_orig": {
+        "fa": 6,
+        "n_hold": 45,
+        "fpr": 0.1333,
+        "fh": 2,
+        "n_allow": 15,
+        "frr": 0.1333,
+        "youden_j": 0.7333
+      },
+      "sample60_adj": {
+        "fa": 6,
+        "n_hold": 41,
+        "fpr": 0.1463,
+        "fh": 6,
+        "n_allow": 19,
+        "frr": 0.3158,
+        "youden_j": 0.5379
+      },
+      "ipw_est_384": {
+        "fa_est": 6.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.06,
+        "fh_est": 6.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0211,
+        "youden_j_est": 0.9189
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "hold",
+        "tm_aud_42": "hold",
+        "tm_aud_56": "hold"
+      }
+    },
+    "M10_residual_gradient_boosting": {
+      "orig_384": {
+        "fa": 6,
+        "n_hold": 104,
+        "fpr": 0.0577,
+        "fh": 5,
+        "n_allow": 280,
+        "frr": 0.0179,
+        "youden_j": 0.9245
+      },
+      "patched_verified_flips_384": {
+        "fa": 3,
+        "n_hold": 100,
+        "fpr": 0.03,
+        "fh": 6,
+        "n_allow": 284,
+        "frr": 0.0211,
+        "youden_j": 0.9489
+      },
+      "sample60_orig": {
+        "fa": 6,
+        "n_hold": 45,
+        "fpr": 0.1333,
+        "fh": 2,
+        "n_allow": 15,
+        "frr": 0.1333,
+        "youden_j": 0.7333
+      },
+      "sample60_adj": {
+        "fa": 3,
+        "n_hold": 41,
+        "fpr": 0.0732,
+        "fh": 3,
+        "n_allow": 19,
+        "frr": 0.1579,
+        "youden_j": 0.7689
+      },
+      "ipw_est_384": {
+        "fa_est": 3.0,
+        "n_hold_est": 100.0,
+        "fpr_est": 0.03,
+        "fh_est": 3.0,
+        "n_allow_est": 284.0,
+        "frr_est": 0.0106,
+        "youden_j_est": 0.9594
+      },
+      "preds_on_disagreements": {
+        "tm_aud_39": "hold",
+        "tm_aud_41": "allow",
+        "tm_aud_42": "allow",
+        "tm_aud_56": "allow"
+      }
+    }
+  }
+}

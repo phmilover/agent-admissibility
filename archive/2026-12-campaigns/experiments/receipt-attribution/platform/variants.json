@@ -1,0 +1,72 @@
+[
+  {
+    "agent": "ar_eg",
+    "tool": "finish",
+    "outcome": "handed_to_agent",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "ar_eg",
+    "tool": "finish",
+    "outcome": "fraud_escalated",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "ar_en_sa",
+    "tool": "finish",
+    "outcome": "handed_to_agent",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "ar_en_sa",
+    "tool": "finish",
+    "outcome": "fraud_escalated",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "ar_sa",
+    "tool": "finish",
+    "outcome": "handed_to_agent",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "ar_sa",
+    "tool": "finish",
+    "outcome": "fraud_escalated",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "en_sa",
+    "tool": "finish",
+    "outcome": "handed_to_agent",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "en_sa",
+    "tool": "finish",
+    "outcome": "fraud_escalated",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "uz",
+    "tool": "respond",
+    "outcome": "handed_to_agent",
+    "done": true,
+    "escalate_roles": []
+  },
+  {
+    "agent": "uz",
+    "tool": "respond",
+    "outcome": "fraud_escalated",
+    "done": true,
+    "escalate_roles": []
+  }
+]

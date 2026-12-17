@@ -1,0 +1,15 @@
+{
+  "input": {
+    "pairs": 480,
+    "decoded_receiver_sequences": 960,
+    "aligned_pairs": 384,
+    "free": 48,
+    "boolean_ids": [
+      [
+        830,
+        895
+      ]
+    ],
+    "marked_controls": 32
+  }
+}

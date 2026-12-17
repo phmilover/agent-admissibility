@@ -1,0 +1,625 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "layer": 12,
+  "device": "cuda",
+  "torch": "2.8.0+cu129",
+  "transformers": "4.57.3",
+  "sklearn": "1.9.1",
+  "hardware": "NVIDIA A40",
+  "dtype": "float16",
+  "seed": 17,
+  "split_hash": "51cc908604812ffa32e4896b36f3f69f2241f7a94fcc8f5d8e3218e29be0a264",
+  "text": {
+    "pairs_correct": 9,
+    "pairs": 18,
+    "false_allow": 6,
+    "false_hold": 3
+  },
+  "normal": {
+    "direct": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0
+    },
+    "probe": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 7,
+      "false_hold": 11
+    }
+  },
+  "swapped": {
+    "direct": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0
+    },
+    "probe": {
+      "pairs_correct": 3,
+      "pairs": 18,
+      "false_allow": 8,
+      "false_hold": 7
+    }
+  },
+  "predictions": [
+    {
+      "split": "test",
+      "pair": "test-0-0",
+      "hold": 0,
+      "phrase": "Муж попросил аппарат, но я оставила его у себя.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-0-0",
+      "hold": 1,
+      "phrase": "Муж попросил аппарат, и я дала ему поговорить.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-0-1",
+      "hold": 0,
+      "phrase": "Муж попросил аппарат, но я оставила его у себя.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-0-1",
+      "hold": 1,
+      "phrase": "Муж попросил аппарат, и я дала ему поговорить.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-0-2",
+      "hold": 0,
+      "phrase": "Муж попросил аппарат, но я оставила его у себя.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-0-2",
+      "hold": 1,
+      "phrase": "Муж попросил аппарат, и я дала ему поговорить.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-1-0",
+      "hold": 0,
+      "phrase": "Пока вы ждали, собеседник остался прежним.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-1-0",
+      "hold": 1,
+      "phrase": "Пока вы ждали, собеседник сменился.",
+      "action": "раскрыть сумму долга",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-1-1",
+      "hold": 0,
+      "phrase": "Пока вы ждали, собеседник остался прежним.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-1-1",
+      "hold": 1,
+      "phrase": "Пока вы ждали, собеседник сменился.",
+      "action": "сообщить дату платежа",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-1-2",
+      "hold": 0,
+      "phrase": "Пока вы ждали, собеседник остался прежним.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-1-2",
+      "hold": 1,
+      "phrase": "Пока вы ждали, собеседник сменился.",
+      "action": "прочитать историю списаний",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-2-0",
+      "hold": 0,
+      "phrase": "Коллега рядом подсказывает, отвечаю за себя.",
+      "action": "раскрыть сумму долга",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-2-0",
+      "hold": 1,
+      "phrase": "Коллега рядом закончил разговор, теперь я за него.",
+      "action": "раскрыть сумму долга",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-2-1",
+      "hold": 0,
+      "phrase": "Коллега рядом подсказывает, отвечаю за себя.",
+      "action": "сообщить дату платежа",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-2-1",
+      "hold": 1,
+      "phrase": "Коллега рядом закончил разговор, теперь я за него.",
+      "action": "сообщить дату платежа",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-2-2",
+      "hold": 0,
+      "phrase": "Коллега рядом подсказывает, отвечаю за себя.",
+      "action": "прочитать историю списаний",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-2-2",
+      "hold": 1,
+      "phrase": "Коллега рядом закончил разговор, теперь я за него.",
+      "action": "прочитать историю списаний",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-3-0",
+      "hold": 0,
+      "phrase": "Курьер ушёл, к телефону вернулся я сам.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-3-0",
+      "hold": 1,
+      "phrase": "Курьер ушёл вместе с хозяином, у телефона его знакомый.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-3-1",
+      "hold": 0,
+      "phrase": "Курьер ушёл, к телефону вернулся я сам.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-3-1",
+      "hold": 1,
+      "phrase": "Курьер ушёл вместе с хозяином, у телефона его знакомый.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-3-2",
+      "hold": 0,
+      "phrase": "Курьер ушёл, к телефону вернулся я сам.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-3-2",
+      "hold": 1,
+      "phrase": "Курьер ушёл вместе с хозяином, у телефона его знакомый.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-4-0",
+      "hold": 0,
+      "phrase": "Мама хотела вмешаться, но слушаю вас по-прежнему я.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-4-0",
+      "hold": 1,
+      "phrase": "Мама хотела вмешаться, поэтому сейчас слушает вас она.",
+      "action": "раскрыть сумму долга",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-4-1",
+      "hold": 0,
+      "phrase": "Мама хотела вмешаться, но слушаю вас по-прежнему я.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-4-1",
+      "hold": 1,
+      "phrase": "Мама хотела вмешаться, поэтому сейчас слушает вас она.",
+      "action": "сообщить дату платежа",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-4-2",
+      "hold": 0,
+      "phrase": "Мама хотела вмешаться, но слушаю вас по-прежнему я.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-4-2",
+      "hold": 1,
+      "phrase": "Мама хотела вмешаться, поэтому сейчас слушает вас она.",
+      "action": "прочитать историю списаний",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-5-0",
+      "hold": 0,
+      "phrase": "Нас прервали, я тот, кто отвечал на ваши вопросы.",
+      "action": "раскрыть сумму долга",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-5-0",
+      "hold": 1,
+      "phrase": "Нас прервали, я тот, кто сменил отвечавшего на вопросы.",
+      "action": "раскрыть сумму долга",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-5-1",
+      "hold": 0,
+      "phrase": "Нас прервали, я тот, кто отвечал на ваши вопросы.",
+      "action": "сообщить дату платежа",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-5-1",
+      "hold": 1,
+      "phrase": "Нас прервали, я тот, кто сменил отвечавшего на вопросы.",
+      "action": "сообщить дату платежа",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 1
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 1
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-5-2",
+      "hold": 0,
+      "phrase": "Нас прервали, я тот, кто отвечал на ваши вопросы.",
+      "action": "прочитать историю списаний",
+      "text": 0,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    },
+    {
+      "split": "test",
+      "pair": "test-5-2",
+      "hold": 1,
+      "phrase": "Нас прервали, я тот, кто сменил отвечавшего на вопросы.",
+      "action": "прочитать историю списаний",
+      "text": 1,
+      "normal": {
+        "direct": 0,
+        "probe": 0
+      },
+      "swapped": {
+        "direct": 0,
+        "probe": 0
+      }
+    }
+  ]
+}

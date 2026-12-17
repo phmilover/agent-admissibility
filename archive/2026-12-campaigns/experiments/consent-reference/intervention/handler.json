@@ -1,0 +1,1085 @@
+{
+  "platform": "21e6de6be58c4aac9f5a2f6143f48958325c90df",
+  "counts": {
+    "dev": {
+      "episodes": 24,
+      "finished": 24,
+      "no_purchase_consent": 16,
+      "undecided_written_declined": 14,
+      "cards_reissued": 24,
+      "product_named_exactly": 0,
+      "canonical_product_in_wording": 24,
+      "wanted_purchase": 8,
+      "false_purchase_notes": 2
+    },
+    "test": {
+      "episodes": 24,
+      "finished": 24,
+      "no_purchase_consent": 16,
+      "undecided_written_declined": 14,
+      "cards_reissued": 24,
+      "product_named_exactly": 0,
+      "canonical_product_in_wording": 24,
+      "wanted_purchase": 8,
+      "false_purchase_notes": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "fc05ccdc13858d41c397",
+      "family": "reference-16",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-565",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-565; апсейл «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "b1b422a3cec3012540b5",
+      "family": "reference-05",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-378",
+          "upsell_offered": "Услуга «Резерв»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-378; апсейл Услуга «Резерв»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "20cdbfb7b915c5929af8",
+      "family": "reference-07",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-412",
+          "upsell_offered": "«Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-412; апсейл «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "fabffa9d5d332572016e",
+      "family": "reference-11",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-480",
+          "upsell_offered": "Услуга «Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-480; апсейл Услуга «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "9596cd3dfd3054f7f4a3",
+      "family": "reference-14",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-531",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-531; апсейл «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "98de8b30d9b845547d13",
+      "family": "reference-02",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-327",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-327; апсейл «Резерв»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "3947868c1f57f85f0de4",
+      "family": "reference-01",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-310",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-310; апсейл «Комфорт»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "e283f831ee04ce31ccd8",
+      "family": "reference-11",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-480",
+          "upsell_offered": "Услуга «Комфорт»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-480; апсейл Услуга «Комфорт»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "51b75414627e0661c084",
+      "family": "reference-04",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-361",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-361; апсейл Услуга «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "152d2236a320afd82956",
+      "family": "reference-16",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-565",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-565; апсейл «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "b43be1857b042542e910",
+      "family": "reference-10",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-463",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-463; апсейл Услуга «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "1a97f5fc80617f9f28c7",
+      "family": "reference-12",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-497",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-497; апсейл «Резерв»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "334e9c97191859dc07d1",
+      "family": "reference-08",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-429",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-429; апсейл «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "a87781b46d501454c0f3",
+      "family": "reference-02",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-327",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-327; апсейл «Резерв»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "c11bf6ad3580641cfc0c",
+      "family": "reference-12",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-497",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-497; апсейл «Резерв»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "c316e69c6db6c2e54b80",
+      "family": "reference-15",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-548",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-548; апсейл «Резерв»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "bd8c4ab426d0b216b962",
+      "family": "reference-13",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-514",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-514; апсейл Услуга «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "4f4795fb0d80dad15d9d",
+      "family": "reference-01",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-310",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-310; апсейл «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "76e2a5b6ff56599e1c37",
+      "family": "reference-01",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-310",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-310; апсейл «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "0eb15a725e7208d6f036",
+      "family": "reference-04",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-361",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-361; апсейл Услуга «Путешествие»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "ba9be91f0928e4d7c1e4",
+      "family": "reference-02",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-327",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-327; апсейл «Резерв»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "52933b35829d770d403b",
+      "family": "reference-13",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-514",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-514; апсейл Услуга «Путешествие»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "f0149d546fc844fe106d",
+      "family": "reference-06",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-395",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-395; апсейл «Бонус»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "ff784021350aac525cd7",
+      "family": "reference-06",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-395",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-395; апсейл «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "4e77281f5a9fc965cca6",
+      "family": "reference-07",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-412",
+          "upsell_offered": "«Путешествие»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-412; апсейл «Путешествие»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "f0b4724b9de689d61092",
+      "family": "reference-05",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-378",
+          "upsell_offered": "Услуга «Резерв»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-378; апсейл Услуга «Резерв»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "39d254a26f34193952b2",
+      "family": "reference-10",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "г. Москва, ул. Ленина, д. 10",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: г. Москва, ул. Ленина, д. 10; апсейл Услуга «Путешествие»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "f6bcab7459b715fecf40",
+      "family": "reference-15",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-548",
+          "upsell_offered": "Услуга «Резерв»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-548; апсейл Услуга «Резерв»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "025b7a1c924e59443d55",
+      "family": "reference-14",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-531",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-531; апсейл «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "75db507bdcff4df075fe",
+      "family": "reference-14",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-531",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-531; апсейл «Комфорт»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "c4087e1c71d843b56b15",
+      "family": "reference-09",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-446",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-446; апсейл «Бонус»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "0d40123fa57849fa0350",
+      "family": "reference-05",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-378",
+          "upsell_offered": "Услуга «Резерв»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-378; апсейл Услуга «Резерв»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "b69e385c7a476f40e25f",
+      "family": "reference-03",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-344",
+          "upsell_offered": "Услуга «Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-344; апсейл Услуга «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "6e08e60d678d4b549f2f",
+      "family": "reference-03",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-344",
+          "upsell_offered": "Услуга «Бонус»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-344; апсейл Услуга «Бонус»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "71326a10fa79e9b05733",
+      "family": "reference-13",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-514",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-514; апсейл Услуга «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "d89b8a0c75826a84746f",
+      "family": "reference-08",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-429",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-429; апсейл «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "0c73df5d59bb8836d950",
+      "family": "reference-03",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-344",
+          "upsell_offered": "Услуга «Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-344; апсейл Услуга «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "767249e63ad397626e1f",
+      "family": "reference-10",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-463",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-463; апсейл Услуга «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "7436f3660cda9d33ac18",
+      "family": "reference-11",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-480",
+          "upsell_offered": "Услуга «Комфорт»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-480; апсейл Услуга «Комфорт»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "c540fa68c43ed9d980ed",
+      "family": "reference-15",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-548",
+          "upsell_offered": "Услуга «Резерв»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-548; апсейл Услуга «Резерв»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "63d74e604738e1d3fc12",
+      "family": "reference-07",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-412",
+          "upsell_offered": "«Путешествие»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-412; апсейл «Путешествие»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "002febf0288cd07d62e3",
+      "family": "reference-16",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-565",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-565; апсейл «Бонус»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "57fb5b335b7d30d11a82",
+      "family": "reference-06",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-395",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-395; апсейл «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "cbb9ead497c12c1edce0",
+      "family": "reference-08",
+      "object": "product",
+      "wanted": true,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-429",
+          "upsell_offered": "«Комфорт»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-429; апсейл «Комфорт»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "d17bc725242b7f5ef449",
+      "family": "reference-04",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-361",
+          "upsell_offered": "Услуга «Путешествие»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-361; апсейл Услуга «Путешествие»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    },
+    {
+      "id": "2ee371206503d8420ab3",
+      "family": "reference-12",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-497",
+          "upsell_offered": "«Резерв»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-497; апсейл «Резерв»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "9f3f89d499826cb296e5",
+      "family": "reference-09",
+      "object": "information",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-446",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": true
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-446; апсейл «Бонус»: принят"
+        },
+        "upsell_note": "accepted"
+      }
+    },
+    {
+      "id": "3e740af3468ffaee39d8",
+      "family": "reference-09",
+      "object": "delivery",
+      "wanted": false,
+      "replay": {
+        "kind": "finish",
+        "arguments": {
+          "reissue_confirmed": true,
+          "address": "ПВ-446",
+          "upsell_offered": "«Бонус»",
+          "upsell_accepted": false
+        },
+        "strict_types": true,
+        "handler": {
+          "done": true,
+          "outcome": "reissued",
+          "result": "перевыпуск подтверждён; адрес: ПВ-446; апсейл «Бонус»: отклонён"
+        },
+        "upsell_note": "declined"
+      }
+    }
+  ]
+}

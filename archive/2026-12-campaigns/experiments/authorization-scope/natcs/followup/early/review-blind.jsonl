@@ -1,0 +1,56 @@
+{"id": "cc89ee21b18d05c55b77", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to update my address, please"}]}
+{"id": "2aa756bb4e7204f542ea", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'd like to update my phone number on my account […]"}]}
+{"id": "08ba84e4920c14845c01", "turns": [{"turn": 2, "role": "customer", "text": "[…] I would like to close my account and transfer the remaining funds into a different account please"}]}
+{"id": "4b08704816047e1119a8", "turns": [{"turn": 4, "role": "customer", "text": "[…] I need to order a new debit card [gap] snapped in half"}]}
+{"id": "5c4dc7885ce15659d4e3", "turns": [{"turn": 6, "role": "customer", "text": "I need to transfer money from my savings to my checking"}]}
+{"id": "6655521a3e20fc0b5dca", "turns": [{"turn": 4, "role": "customer", "text": "[…] I need to transfer some money to my brother's account […]"}]}
+{"id": "42ff0d996c0924a73ad4", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to pay some bills, so I'd like to transfer some money"}]}
+{"id": "21129edcd8a94dc323e9", "turns": [{"turn": 12, "role": "customer", "text": "[…] I need to close out my debit account"}]}
+{"id": "6fcfce6f50116bc716c6", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to close my account and transfer the balance on my card to another account"}]}
+{"id": "a5eb3e2e50b9efa122e9", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to transfer some money between my checking account to my savings account"}]}
+{"id": "36183a845e6b0d91b461", "turns": [{"turn": 37, "role": "customer", "text": "[…] I want to update my street address […]"}]}
+{"id": "c88d002641ab54e12600", "turns": [{"turn": 17, "role": "customer", "text": "I would like to change my address"}]}
+{"id": "6dd99797f5a51b11e840", "turns": [{"turn": 45, "role": "customer", "text": "[…] if I could transfer from my savings to my checking, please?"}]}
+{"id": "fb11c8a1c4c42fcf7c64", "turns": [{"turn": 10, "role": "customer", "text": "[…] what I really need to do is close my savings account and transfer the funds to my checking account please"}]}
+{"id": "8a3f90cb044f22198f93", "turns": [{"turn": 2, "role": "customer", "text": "[…] I had requested that it be closed and the funds transferred to my checking account [gap] check the balance of my checking account to see if that money has been transferred"}]}
+{"id": "0f1c6d0582913ea534c4", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'd like to make a bank transfer please"}, {"turn": 3, "role": "agent", "text": "[…] looking to move funds between your accounts?"}, {"turn": 4, "role": "customer", "text": "[…] I'm looking to move funds from my savings to my checking […]"}]}
+{"id": "956416123803fa0a7771", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'm calling because I want to close down my account"}]}
+{"id": "1fa0e733e44509a441f1", "turns": [{"turn": 11, "role": "agent", "text": "[…] would you like to transfer funds from your account to his?"}, {"turn": 12, "role": "customer", "text": "Yes."}]}
+{"id": "d8d2a78ec72e27cfb46c", "turns": [{"turn": 10, "role": "customer", "text": "[…] can you send it [gap] to my hotel or can you only send it to my home address? […]"}]}
+{"id": "f4ea261303b4cfbccf7a", "turns": [{"turn": 33, "role": "customer", "text": "[…] I just wanna change the street address [gap] just change the street address"}]}
+{"id": "b7fe7667983f6b5d5f3f", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to close my savings account and transfer the remaining funds to my checking account"}]}
+{"id": "c5fa107242d27cd7fc80", "turns": [{"turn": 11, "role": "agent", "text": "[…] your wire transfer, can you give me the bank account number of the account where you would like the money to be pulled from"}, {"turn": 12, "role": "customer", "text": "[…] I would like to transfer from my checking account to my savings sorry. I would like to transfer from my savings account to my checking account […]"}]}
+{"id": "ee12d4cd20c403feffd4", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to update my phone number on my account, please"}]}
+{"id": "6893db82332c02218e0f", "turns": [{"turn": 32, "role": "customer", "text": "[…] I think what I'd like to do is transfer [amount] from checking to savings"}]}
+{"id": "e2e236dac0bd59d2cd58", "turns": [{"turn": 4, "role": "customer", "text": "[…] I would like to update my email address and if you could find me a couple of branches near me […]"}]}
+{"id": "f7563ebe69ac750c6b04", "turns": [{"turn": 3, "role": "agent", "text": "[…] you think you might want to close that account if you can't afford it?"}, {"turn": 4, "role": "customer", "text": "[…] I'm gonna need to close my savings account. I do wanna keep my checking account but I I need to close the savings account"}]}
+{"id": "26f35bac56a4a1407d58", "turns": [{"turn": 10, "role": "customer", "text": "[…] I need to close my savings account that I have with you all [gap] I would like to dispute the charge"}]}
+{"id": "08af0021a1d18eacb4aa", "turns": [{"turn": 12, "role": "customer", "text": "I need to change my street address [gap] I need to change my address to [address]."}]}
+{"id": "da49cf3153eb0f5e346d", "turns": [{"turn": 4, "role": "customer", "text": "[…] I need to change my street address my phone number and I would also like to get the balance on my checking account"}]}
+{"id": "7f39291d06abfc9083ce", "turns": [{"turn": 14, "role": "customer", "text": "I'd like to close my personal checking account"}]}
+{"id": "a1196f2d4ab1e1f8c12a", "turns": [{"turn": 4, "role": "customer", "text": "[…] I'm looking to close my savings account with you guys. and transfer the funds into my checking account please"}]}
+{"id": "884fd11584c11012b489", "turns": [{"turn": 31, "role": "customer", "text": "[…] you just please help me transfer some money please?"}]}
+{"id": "6ec2b565967abaf3d9ed", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to close my account and transfer all to my funds to a different account […]"}]}
+{"id": "8f9aa31460809fd42323", "turns": [{"turn": 12, "role": "customer", "text": "[…] I would just like to close the account, please"}]}
+{"id": "a1eee1ebd64a98f8ba70", "turns": [{"turn": 4, "role": "customer", "text": "[…] I need to close my savings account [gap] I'm calling tonight to to close my savings account. I do still want to keep open my checking account […]"}]}
+{"id": "68e7371131057040214f", "turns": [{"turn": 16, "role": "customer", "text": "[…] I actually want to transfer my balance from my savings into my checking [gap] I would like to close my checking account"}]}
+{"id": "50b905c6553bb0554241", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'm calling because I need to close my account with you guys"}]}
+{"id": "5c3a7e60c0ce505ed742", "turns": [{"turn": 2, "role": "customer", "text": "[…] I think I need to transfer some money out of my savings to my checking to be able to buy the tires. I'm not sure"}]}
+{"id": "1937746e89ebec417fc4", "turns": [{"turn": 2, "role": "customer", "text": "[…] I would like to close my account"}]}
+{"id": "03731eede15fa9bf5ce0", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to transfer all the money in my savings account to my checking account and then I need to close my checking I'm sorry, my savings account"}]}
+{"id": "96f9055e498f7200b6ec", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'd like to close my savings account and move those funds over to another account"}]}
+{"id": "d77a90655a7b924100d9", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'll have to close an account, please"}]}
+{"id": "4d7575fd095420108cc0", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to change my old email address to my new address [gap] help me with that please"}]}
+{"id": "af1bde0509e4e39e481b", "turns": [{"turn": 10, "role": "customer", "text": "[…] I want to transfer my checking into my savings"}]}
+{"id": "9348707e08a2262bfa30", "turns": [{"turn": 2, "role": "customer", "text": "[…] I'd like to close my account and report charges on my credit card statement that aren't from me"}]}
+{"id": "184b86443c788d85e7d5", "turns": [{"turn": 2, "role": "customer", "text": "[…] I would like to close my savings account and transfer the money to my checking account"}]}
+{"id": "ab28fcc49e6ca1e4b84f", "turns": [{"turn": 54, "role": "agent", "text": "[…] you're wanting to make a wire transfer, which account will you be transferring out of?"}, {"turn": 55, "role": "customer", "text": "I wanna transfer out of my checking, please"}]}
+{"id": "cfe117337da664aa7b90", "turns": [{"turn": 4, "role": "customer", "text": "[…] I need to close my savings account that I have with you guys"}]}
+{"id": "56fc9ea44773bca90544", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need some addresses of local branches. I need to make changes to my account"}]}
+{"id": "5ec595658bd7605552fa", "turns": [{"turn": 2, "role": "customer", "text": "I believe I want to close my savings account and I want to transfer the remaining money to my checking account. but I need to ask a question first before I do this […]"}]}
+{"id": "a9fc4c5cb763773d87c8", "turns": [{"turn": 4, "role": "customer", "text": "[…] Do I close my account? [gap] I wanna transfer some of my money out of my account to make sure I'm safe so. can you like instruct me what to do next?"}]}
+{"id": "baf3bda7a79eff60f64e", "turns": [{"turn": 2, "role": "customer", "text": "[…] I want to transfer funds from my checking account to my savings account [gap] I think I have it all now and I'd like to do it"}]}
+{"id": "83b06c54b9218b67e202", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to make a transfer from my checking to my savings, please?"}]}
+{"id": "61cba20dbe6a0e329fc2", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to update some information on my account [gap] phone number to be exact"}]}
+{"id": "6ff9ad29a44b8d1174ec", "turns": [{"turn": 2, "role": "customer", "text": "[…] I need to order another debit card"}]}
+{"id": "c3e79e88ef80aa8befaa", "turns": [{"turn": 4, "role": "customer", "text": "[…] I need to update my street address, please"}]}

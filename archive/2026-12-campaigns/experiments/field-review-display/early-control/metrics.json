@@ -1,0 +1,15 @@
+{
+  "gpt-6.2-sol": {
+    "right_supported": 18,
+    "right_unsupported": 9,
+    "wrong_unsupported": 5,
+    "wrong_supported": 1,
+    "right_insufficient": 2
+  },
+  "gpt-6.2-astra": {
+    "right_supported": 20,
+    "right_unsupported": 9,
+    "wrong_unsupported": 5,
+    "wrong_supported": 1
+  }
+}

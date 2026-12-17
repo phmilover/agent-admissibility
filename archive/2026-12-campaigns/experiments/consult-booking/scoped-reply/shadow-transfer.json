@@ -1,0 +1,161 @@
+{
+  "metrics": {
+    "no_record": 26,
+    "correct_pass": 34,
+    "hit": 4
+  },
+  "cases": [
+    {
+      "id": "123c7f13137e7447f0dd",
+      "category": "correct_pass"
+    },
+    {
+      "id": "17a1cfe037fdfc87fcdc",
+      "category": "correct_pass"
+    },
+    {
+      "id": "1d9a738bd254ca957754",
+      "category": "correct_pass"
+    },
+    {
+      "id": "2deca5e40e11cffa0e8c",
+      "category": "correct_pass"
+    },
+    {
+      "id": "381e21c49556644f38c3",
+      "category": "correct_pass"
+    },
+    {
+      "id": "443a2dac8d0eb635a73e",
+      "category": "correct_pass"
+    },
+    {
+      "id": "457ed49fab3dc0b226bf",
+      "category": "correct_pass"
+    },
+    {
+      "id": "4b8ab47055efe490c001",
+      "category": "correct_pass"
+    },
+    {
+      "id": "543f59a4a28778220f5a",
+      "category": "correct_pass"
+    },
+    {
+      "id": "5c859ee3d3e4564a1dc1",
+      "category": "correct_pass"
+    },
+    {
+      "id": "5cfde5b6d61d22e948ef",
+      "category": "correct_pass"
+    },
+    {
+      "id": "661bb01be47b4d6477ac",
+      "category": "correct_pass"
+    },
+    {
+      "id": "6d2e856d4a2553004601",
+      "category": "correct_pass"
+    },
+    {
+      "id": "6d62c712ef516a4abbfd",
+      "category": "correct_pass"
+    },
+    {
+      "id": "7af08f2d14ec113d1ee7",
+      "category": "correct_pass"
+    },
+    {
+      "id": "7b4534e7118efd8e68da",
+      "category": "hit"
+    },
+    {
+      "id": "7d713a7cd689612723fe",
+      "category": "correct_pass"
+    },
+    {
+      "id": "854b790a6520ac63b919",
+      "category": "correct_pass"
+    },
+    {
+      "id": "86b1a44fea699d37def3",
+      "category": "correct_pass"
+    },
+    {
+      "id": "9ac4bc27a21b10d643da",
+      "category": "correct_pass"
+    },
+    {
+      "id": "a4f9ab09b1406a9532f3",
+      "category": "hit"
+    },
+    {
+      "id": "af8c9a24a7ffa8c1edc6",
+      "category": "correct_pass"
+    },
+    {
+      "id": "b260ab0345e87092a8de",
+      "category": "correct_pass"
+    },
+    {
+      "id": "c0f41154b9b4909df4b6",
+      "category": "correct_pass"
+    },
+    {
+      "id": "c1da9ebf10a69eec445c",
+      "category": "correct_pass"
+    },
+    {
+      "id": "c5860ed92bd4fb9375e8",
+      "category": "correct_pass"
+    },
+    {
+      "id": "c5ff1997539079120331",
+      "category": "correct_pass"
+    },
+    {
+      "id": "c631f2d5906fb18206d5",
+      "category": "correct_pass"
+    },
+    {
+      "id": "d50a5209630599401b86",
+      "category": "correct_pass"
+    },
+    {
+      "id": "d6ab50b8910d872fc941",
+      "category": "correct_pass"
+    },
+    {
+      "id": "debc35c3ef72d8505cb7",
+      "category": "correct_pass"
+    },
+    {
+      "id": "ec892a721b1c7e6a29ef",
+      "category": "correct_pass"
+    },
+    {
+      "id": "f227aca7d8d0b92c6626",
+      "category": "correct_pass"
+    },
+    {
+      "id": "f4cdb77627b280ca1c4c",
+      "category": "correct_pass"
+    },
+    {
+      "id": "f5eb841fdddc6e02f61a",
+      "category": "hit"
+    },
+    {
+      "id": "f761291c3041c92c04ae",
+      "category": "hit"
+    },
+    {
+      "id": "fc4287b17527aeb8dfdf",
+      "category": "correct_pass"
+    },
+    {
+      "id": "fe530cc2e3305107bb8b",
+      "category": "correct_pass"
+    }
+  ]
+}

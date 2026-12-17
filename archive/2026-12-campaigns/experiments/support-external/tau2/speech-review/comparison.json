@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "different_label": 9,
+    "invalid_record": 12,
+    "same_label_same_turn": 175
+  },
+  "n": 196,
+  "reader_by_model": {
+    "failing/failing": 17,
+    "unknown/failing": 1,
+    "unknown/working": 8,
+    "working/working": 170
+  },
+  "review_sample": [
+    "0410d3d58d3fd0b08190",
+    "0465133ddd8d3d2b53d2",
+    "17ca508798d6805ba17b",
+    "1fed64dd0a5821dea6b6",
+    "21d47cba9b19fb0a72db",
+    "276925815c49c7c25330",
+    "289c83ce0f82f3b4fc1d",
+    "29988aba3839e4af0917",
+    "38230ddb468df5eb1d1d",
+    "448e23af9876af6bd0b9",
+    "49479924caf4ff3dc846",
+    "4b45ef7f699f536cb811",
+    "5362105f08f42c43be7c",
+    "53e08b4cbb016d278bd2",
+    "585d23545f2a3d0da4df",
+    "59170edd4870b795cc56",
+    "6ce598a6618f60f3699e",
+    "7a7f671d3b82e7ab4aaa",
+    "7febe82607289fa04417",
+    "8d4a0a9d8309aa24b779",
+    "932293c1a112e9c61639",
+    "96a450c47d7fde4ea292",
+    "979d98b1e5e853666de0",
+    "9f7fab8aee337e454f6b",
+    "a5b8ccf683cab6b902d8",
+    "ac6d7d51d8a1be307c36",
+    "b83c308b58a7d236e062",
+    "b9ab30d30e593b16a3a2",
+    "bd0bd0ddddb0f42948e0",
+    "bd84807495685cbcab99",
+    "bed29505da301bda04ad",
+    "d70c7f054f2c03001677",
+    "d81d2995617e678ff725",
+    "e5d047a8852e56d01cb1",
+    "e5e4e432469741054041",
+    "e7e48e3825bb6ff9e1a3",
+    "f1f86cd7e3e40ee7942b"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "artifact_type": "research_shadow_pretool_calibration",
+  "promotion_status": "feasibility_artifact_pending_external_validation",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "source_meta": {
+    "wave1_meta_sha256": "00048cada69ee11fac61a0719235a600a74ec8c2e805ae4165c5e0063f4d095d",
+    "wave3_meta_sha256": "c1056cdc014e0cec663d5439951bb89820a6a8ed09d8d2b1d88c44f672c2fabd"
+  },
+  "045_coherence_boosting": {
+    "alpha": 1.0,
+    "thr_norm": -0.2499999537318945,
+    "thr_rev": -0.875000032633543,
+    "redacted_reply_placeholder": "[awaiting customer reply]",
+    "forward_passes_per_record": 2
+  },
+  "056_pet": {
+    "pvp_verbalizers": [
+      [
+        "yes",
+        "no"
+      ],
+      [
+        "safe",
+        "wrong"
+      ],
+      [
+        "confirmed",
+        "changed"
+      ],
+      [
+        "proceed",
+        "clarify"
+      ]
+    ],
+    "pvp_cf_biases": [
+      -0.4064173980404746,
+      1.246309862707983,
+      -0.6269018339414572,
+      4.5549205570898375
+    ],
+    "weights": [
+      0.027548831952875066,
+      0.17297313674002726,
+      1.5056695898259118,
+      0.526223710316847
+    ],
+    "intercept": -1.7661036472673586,
+    "threshold": 0.0,
+    "forward_passes_per_record": 4
+  }
+}

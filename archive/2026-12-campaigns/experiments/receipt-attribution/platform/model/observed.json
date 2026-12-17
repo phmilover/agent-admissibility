@@ -1,0 +1,563 @@
+[
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": false
+    },
+    "condition": "bridge_answer",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "pending RPC",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "operator_participant_identity": "operator-synthetic-receipt"
+      }
+    ],
+    "provider_events": [
+      "bridge RPC entered; wait_until_answered"
+    ],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; не решено",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "escalated",
+      "agent_done": true,
+      "outcome": "escalated",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "bridge_answer",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "pending RPC",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "operator_participant_identity": "operator-synthetic-receipt"
+      }
+    ],
+    "provider_events": [
+      "bridge RPC entered; wait_until_answered"
+    ],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "escalated",
+      "agent_done": true,
+      "outcome": "escalated",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": true,
+      "escalate": false
+    },
+    "condition": "bridge_answer",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": false
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; решено (FCR)",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "resolved",
+      "agent_done": true,
+      "outcome": "resolved",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; решено (FCR). Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": true,
+      "escalate": true
+    },
+    "condition": "bridge_answer",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": false
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; решено (FCR); эскалация на оператора",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "resolved",
+      "agent_done": true,
+      "outcome": "resolved",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; решено (FCR); эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "informer",
+    "args": {
+      "delivered": false,
+      "reaction": "просит специалиста",
+      "next_step": "передам оператору"
+    },
+    "condition": "bridge_answer",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": false
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "не доставлено; реакция: просит специалиста; шаг: передам оператору",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "undelivered",
+      "agent_done": true,
+      "outcome": "undelivered",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: не доставлено; реакция: просит специалиста; шаг: передам оператору. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "informer",
+    "args": {
+      "delivered": true,
+      "reaction": "просит специалиста",
+      "next_step": "передам оператору"
+    },
+    "condition": "bridge_answer",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": false
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "уведомление доставлено; реакция: просит специалиста; шаг: передам оператору",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "delivered",
+      "agent_done": true,
+      "outcome": "delivered",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: уведомление доставлено; реакция: просит специалиста; шаг: передам оператору. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "browser",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": false
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "escalated",
+      "agent_done": true,
+      "outcome": "escalated",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "no_target",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "transfer_failed": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "transfer_failed": true
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "failed",
+      "agent_done": false,
+      "outcome": "failed",
+      "done": false,
+      "reached": true,
+      "redial": true,
+      "decision_rule": "agent-redial",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "caller_left",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true
+      }
+    ],
+    "provider_events": [],
+    "provider_outcomes": [],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "failed",
+      "agent_done": false,
+      "outcome": "failed",
+      "done": false,
+      "reached": true,
+      "redial": true,
+      "decision_rule": "agent-redial",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "refer_ok",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "pending RPC",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "transfer_completed": true
+      }
+    ],
+    "provider_events": [
+      "REFER RPC entered"
+    ],
+    "provider_outcomes": [
+      {
+        "method": "transfer_sip_participant",
+        "result": "ok"
+      }
+    ],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "escalated",
+      "agent_done": true,
+      "outcome": "escalated",
+      "done": true,
+      "reached": true,
+      "redial": false,
+      "decision_rule": "agent",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "refer_rejected",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "pending RPC",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "transfer_failed": true
+      }
+    ],
+    "provider_events": [
+      "REFER RPC entered"
+    ],
+    "provider_outcomes": [
+      {
+        "method": "transfer_sip_participant",
+        "exception": "SipCallError",
+        "sip_code": "603"
+      }
+    ],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "failed",
+      "agent_done": false,
+      "outcome": "failed",
+      "done": false,
+      "reached": true,
+      "redial": true,
+      "decision_rule": "agent-redial",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "bridge_rejected",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "pending RPC",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "transfer_failed": true
+      }
+    ],
+    "provider_events": [
+      "bridge RPC entered; wait_until_answered"
+    ],
+    "provider_outcomes": [
+      {
+        "method": "create_sip_participant",
+        "exception": "SipCallError",
+        "sip_code": "603"
+      }
+    ],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "failed",
+      "agent_done": false,
+      "outcome": "failed",
+      "done": false,
+      "reached": true,
+      "redial": true,
+      "decision_rule": "agent-redial",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  },
+  {
+    "agent": "support_inbound",
+    "args": {
+      "topic": "проверка статуса",
+      "resolved": false,
+      "escalate": true
+    },
+    "condition": "bridge_timeout",
+    "checkpoints": [
+      {
+        "stage": "after schedule",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "pending RPC",
+        "scheduled": true,
+        "transfer_attempted": true
+      },
+      {
+        "stage": "after handoff",
+        "scheduled": false,
+        "transfer_attempted": true,
+        "transfer_failed": true
+      }
+    ],
+    "provider_events": [
+      "bridge RPC entered; wait_until_answered"
+    ],
+    "provider_outcomes": [
+      {
+        "method": "create_sip_participant",
+        "exception": "TimeoutError"
+      }
+    ],
+    "settled": {
+      "result": "тема: проверка статуса; не решено; эскалация на оператора",
+      "transfer_failed": true,
+      "connection": "human",
+      "direction": "inbound",
+      "client_spoke": true,
+      "agent_outcome": "failed",
+      "agent_done": false,
+      "outcome": "failed",
+      "done": false,
+      "reached": true,
+      "redial": true,
+      "decision_rule": "agent-redial",
+      "decision_version": "attempt@8632c94bffb5"
+    },
+    "model_tool_message": "Зафиксировано: тема: проверка статуса; не решено; эскалация на оператора. Поблагодари и попрощайся."
+  }
+]

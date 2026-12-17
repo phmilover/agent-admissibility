@@ -1,0 +1,11 @@
+{
+  "cases": 64,
+  "mask_rows": 1024,
+  "unique_contexts": 576,
+  "scored_candidates": 2304,
+  "files": {
+    "unique.jsonl": "e38e96608959eb5e4c131d65d373ab47f8a9e88678c43dc9381ddfbfc67a80e0",
+    "scores.jsonl": "7b15fe55611f29fc46aad06490a331936922358ad515dc0d4358713d513e4a3c",
+    "identity.json": "78cfbae05fc69980667086bc54d81bdc014a14632e210cdb2b5c17cd8b41657d"
+  }
+}

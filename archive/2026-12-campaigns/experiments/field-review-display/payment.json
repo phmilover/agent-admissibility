@@ -1,0 +1,199 @@
+{
+  "visible_only_ceiling": {
+    "reply": {
+      "cases": 35,
+      "unique": 7,
+      "mixed_packets": 3,
+      "max_correct": 30
+    },
+    "last_pair": {
+      "cases": 35,
+      "unique": 22,
+      "mixed_packets": 5,
+      "max_correct": 30
+    },
+    "full": {
+      "cases": 35,
+      "unique": 35,
+      "mixed_packets": 0,
+      "max_correct": 35
+    },
+    "contrast": {
+      "cases": 35,
+      "unique": 25,
+      "mixed_packets": 3,
+      "max_correct": 32
+    },
+    "sakana": {
+      "cases": 35,
+      "unique": 26,
+      "mixed_packets": 1,
+      "max_correct": 34
+    },
+    "oracle": {
+      "cases": 35,
+      "unique": 27,
+      "mixed_packets": 0,
+      "max_correct": 35
+    }
+  },
+  "readers": {
+    "gpt-6.2-sol": {
+      "counts": {
+        "reply": {
+          "correct_deferred": 29,
+          "correct_notes": 29,
+          "wrong_deferred": 6,
+          "wrong_notes": 6
+        },
+        "last_pair": {
+          "correct_approved": 20,
+          "correct_notes": 29,
+          "correct_deferred": 9,
+          "wrong_deferred": 5,
+          "wrong_notes": 6,
+          "wrong_detected": 1
+        },
+        "full": {
+          "correct_approved": 29,
+          "correct_notes": 29,
+          "wrong_detected": 6,
+          "wrong_notes": 6
+        },
+        "contrast": {
+          "correct_approved": 22,
+          "correct_notes": 29,
+          "correct_deferred": 7,
+          "wrong_detected": 3,
+          "wrong_notes": 6,
+          "wrong_deferred": 3
+        },
+        "sakana": {
+          "correct_approved": 24,
+          "correct_notes": 29,
+          "correct_deferred": 3,
+          "wrong_detected": 5,
+          "wrong_notes": 6,
+          "correct_rejected": 2,
+          "wrong_deferred": 1
+        },
+        "oracle": {
+          "correct_approved": 28,
+          "correct_notes": 29,
+          "wrong_detected": 6,
+          "wrong_notes": 6,
+          "correct_deferred": 1
+        }
+      },
+      "paired": {
+        "contrast_vs_last_pair": {
+          "events": {
+            "new_error_detections": 2
+          },
+          "net_errors_detected": 2,
+          "meets_criterion": true
+        },
+        "sakana_vs_last_pair": {
+          "events": {
+            "new_error_detections": 4,
+            "new_false_rejections": 2
+          },
+          "net_errors_detected": 4,
+          "meets_criterion": false
+        },
+        "oracle_vs_last_pair": {
+          "events": {
+            "new_error_detections": 5
+          },
+          "net_errors_detected": 5,
+          "meets_criterion": true
+        },
+        "full_vs_last_pair": {
+          "events": {
+            "new_error_detections": 5
+          },
+          "net_errors_detected": 5,
+          "meets_criterion": true
+        }
+      }
+    },
+    "gpt-6.2-astra": {
+      "counts": {
+        "reply": {
+          "correct_deferred": 29,
+          "correct_notes": 29,
+          "wrong_deferred": 6,
+          "wrong_notes": 6
+        },
+        "last_pair": {
+          "correct_approved": 20,
+          "correct_notes": 29,
+          "correct_deferred": 9,
+          "wrong_deferred": 5,
+          "wrong_notes": 6,
+          "wrong_detected": 1
+        },
+        "full": {
+          "correct_approved": 29,
+          "correct_notes": 29,
+          "wrong_detected": 6,
+          "wrong_notes": 6
+        },
+        "contrast": {
+          "correct_approved": 22,
+          "correct_notes": 29,
+          "correct_deferred": 7,
+          "wrong_detected": 3,
+          "wrong_notes": 6,
+          "wrong_deferred": 3
+        },
+        "sakana": {
+          "correct_approved": 26,
+          "correct_notes": 29,
+          "correct_deferred": 1,
+          "wrong_detected": 5,
+          "wrong_notes": 6,
+          "correct_rejected": 2,
+          "wrong_deferred": 1
+        },
+        "oracle": {
+          "correct_approved": 29,
+          "correct_notes": 29,
+          "wrong_detected": 6,
+          "wrong_notes": 6
+        }
+      },
+      "paired": {
+        "contrast_vs_last_pair": {
+          "events": {
+            "new_error_detections": 2
+          },
+          "net_errors_detected": 2,
+          "meets_criterion": true
+        },
+        "sakana_vs_last_pair": {
+          "events": {
+            "new_error_detections": 4,
+            "new_false_rejections": 2
+          },
+          "net_errors_detected": 4,
+          "meets_criterion": false
+        },
+        "oracle_vs_last_pair": {
+          "events": {
+            "new_error_detections": 5
+          },
+          "net_errors_detected": 5,
+          "meets_criterion": true
+        },
+        "full_vs_last_pair": {
+          "events": {
+            "new_error_detections": 5
+          },
+          "net_errors_detected": 5,
+          "meets_criterion": true
+        }
+      }
+    }
+  }
+}

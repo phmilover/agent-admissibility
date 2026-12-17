@@ -1,0 +1,63 @@
+{
+  "graph": {
+    "('blocked_request', 'resolved')": 1,
+    "('open_request', 'escalated')": 4,
+    "('open_request', 'resolved')": 7,
+    "('unknown_request', 'escalated')": 3,
+    "('unknown_request', 'resolved')": 5
+  },
+  "notes": {
+    "тема: Блокировка карты; решено (FCR)": 13,
+    "тема: Блокировка карты; не решено; эскалация на оператора": 6,
+    "тема: Запрос на блокировку карты; не решено; эскалация на оператора": 1
+  },
+  "teardown_graceful": {
+    "per_case": {
+      "journal_calls": 1,
+      "temporal_calls": 1,
+      "logged_partial_failure": 0,
+      "monitor_end": 1
+    },
+    "cases": 20
+  },
+  "teardown_journal": {
+    "per_case": {
+      "journal_calls": 1,
+      "temporal_calls": 0,
+      "logged_partial_failure": 1,
+      "monitor_end": 1
+    },
+    "cases": 20
+  },
+  "teardown_delivery": {
+    "per_case": {
+      "journal_calls": 1,
+      "temporal_calls": 1,
+      "logged_partial_failure": 1,
+      "monitor_end": 1
+    },
+    "cases": 20
+  },
+  "directus": [
+    {
+      "method": "POST",
+      "http_failure": false,
+      "raised": false
+    },
+    {
+      "method": "POST",
+      "http_failure": true,
+      "raised": true
+    },
+    {
+      "method": "PATCH",
+      "http_failure": false,
+      "raised": false
+    },
+    {
+      "method": "PATCH",
+      "http_failure": true,
+      "raised": true
+    }
+  ]
+}

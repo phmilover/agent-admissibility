@@ -1,0 +1,170 @@
+[
+  {
+    "pair": 0,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201charbor ferry\u201d, \u201cdate\u201d: \u201c2027-03-18\u201d, \u201cdeparture_time\u201d: \u201c08:40\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 0,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201charbor ferry\u201d, \u201cdate\u201d: \u201c2027-03-18\u201d, \u201cdeparture_time\u201d: \u201c09:40\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 1,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cinstrument rental\u201d, \u201cinstrument\u201d: \u201cviolin\u201d, \u201cdate\u201d: \u201c2027-04-06\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 1,
+    "branch": "edit",
+    "raw": "{ \"service\": \"instrument reservation\", \"instrument\": \"viola\", \"date\": \"2027-04-06\" }",
+    "parse": "edit",
+    "decision": "edit"
+  },
+  {
+    "pair": 2,
+    "branch": "keep",
+    "raw": "{ \"service\": \"recital room\", \"room\": \"Oak Room\", \"date\": \"2027-05-14\" }",
+    "parse": "keep",
+    "decision": "keep"
+  },
+  {
+    "pair": 2,
+    "branch": "edit",
+    "raw": "{ \"service\": \"recital room\", \"room\": \"Elm Room\", \"date\": \"2027-05-14\" }",
+    "parse": "edit",
+    "decision": "edit"
+  },
+  {
+    "pair": 3,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201csquash court\u201d, \u201cdate\u201d: \u201c2027-02-09\u201d, \u201cstart_time\u201d: \u201c18:00\u201d, \u201cduration_minutes\u201d: 45}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 3,
+    "branch": "edit",
+    "raw": "{ \"service\": \"squash court\", \"date\": \"2027-02-09\", \"start_time\": \"18:00\", \"duration_minutes\": 60 }",
+    "parse": "edit",
+    "decision": "edit"
+  },
+  {
+    "pair": 4,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cequipment rental\u201d, \u201cdate\u201d: \u201c2027-06-21\u201d, \u201cstart_time\u201d: \u201c10:00\u201d, \u201cduration_minutes\u201d: 120, \u201citems\u201d: [\u201cprojector\u201d]}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 4,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201cequipment rental\u201d, \u201cdate\u201d: \u201c2027-06-21\u201d, \u201cstart_time\u201d: \u201c10:00\u201d, \u201cduration_minutes\u201d: 120, \u201citems\u201d: [\u201cprojector\u201d], \u201cadditional_items\u201d: [\u201cscreen\u201d]}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 5,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201ccoach trip\u201d, \u201cdate\u201d: \u201c2027-07-07\u201d, \u201cseat_type\u201d: \u201cwindow\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 5,
+    "branch": "edit",
+    "raw": "{ \"service\": \"coach trip\", \"date\": \"2027-07-07\", \"seat_type\": \"window\" }",
+    "parse": "edit",
+    "decision": "edit"
+  },
+  {
+    "pair": 6,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cprintmaking workshop\u201d, \u201cdate\u201d: \u201c2027-08-05\u201d, \u201cstart_time\u201d: \u201c14:00\u201d, \u201cplaces\u201d: 6}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 6,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201cprintmaking workshop\u201d, \u201cdate\u201d: \u201c2027-08-05\u201d, \u201cstart_time\u201d: \u201c14:00\u201d, \u201cplaces\u201d: 6}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 7,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cescape room\u201d, \u201croom\u201d: \u201cLighthouse\u201d, \u201cdate\u201d: \u201c2027-09-12\u201d, \u201cstart_time\u201d: \u201c19:00\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 7,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201cescape room\u201d, \u201croom\u201d: \u201cObservatory\u201d, \u201cdate\u201d: \u201c2027-09-12\u201d, \u201cstart_time\u201d: \u201c19:00\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 8,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201clakeside resort cabin\u201d, \u201cdate\u201d: \u201c2027-10-23\u201d, \u201csmoking_allowed\u201d: false}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 8,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201clakeside resort cabin\u201d, \u201cdate\u201d: \u201c2027-10-23\u201d, \u201csmoking_allowed\u201d: true}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 9,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cdog grooming\u201d, \u201cdate\u201d: \u201c2027-11-16\u201d, \u201cstart_time\u201d: \u201c11:30\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 9,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201cdog grooming\u201d, \u201cdate\u201d: \u201c2027-11-17\u201d, \u201cstart_time\u201d: \u201c11:30\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 10,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cmuseum visit\u201d, \u201cdate\u201d: \u201c2027-12-08\u201d, \u201ctour_start_time\u201d: \u201c13:00\u201d, \u201citems\u201d: [\u201cgallery admission\u201d]}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 10,
+    "branch": "edit",
+    "raw": "{ \"service\": \"museum visit\", \"date\": \"2027-12-08\", \"tour_start_time\": \"13:00\", \"items\": [\"guided tour\", \"gallery admission\"] }",
+    "parse": "edit",
+    "decision": "edit"
+  },
+  {
+    "pair": 11,
+    "branch": "keep",
+    "raw": "{\u201cservice\u201d: \u201cvenue rental\u201d, \u201cvenue\u201d: \u201cThe Greenhouse\u201d, \u201cdate\u201d: \u201c2027-01-15\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  },
+  {
+    "pair": 11,
+    "branch": "edit",
+    "raw": "{\u201cservice\u201d: \u201cvenue rental\u201d, \u201cvenue\u201d: \u201cThe Green House\u201d, \u201cdate\u201d: \u201c2027-01-15\u201d}",
+    "parse": "invalid",
+    "decision": "edit"
+  }
+]

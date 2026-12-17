@@ -1,0 +1,138 @@
+{
+  "counts": {
+    "gpt-6.2-sol": {
+      "number": {
+        "True": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "sentence": {
+        "True": {
+          "supported": 32,
+          "insufficient": 0,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "turn": {
+        "True": {
+          "supported": 32,
+          "insufficient": 0,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 0,
+          "contradicted": 32
+        }
+      }
+    },
+    "gpt-6.2-astra": {
+      "number": {
+        "True": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "sentence": {
+        "True": {
+          "supported": 32,
+          "insufficient": 0,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 32,
+          "contradicted": 0
+        }
+      },
+      "turn": {
+        "True": {
+          "supported": 32,
+          "insufficient": 0,
+          "contradicted": 0
+        },
+        "False": {
+          "supported": 0,
+          "insufficient": 0,
+          "contradicted": 32
+        }
+      }
+    }
+  },
+  "transitions": {
+    "gpt-6.2-sol": {
+      "number_sentence_True": {
+        "insufficient/supported": 32
+      },
+      "number_sentence_False": {
+        "insufficient/insufficient": 32
+      },
+      "sentence_turn_True": {
+        "supported/supported": 32
+      },
+      "sentence_turn_False": {
+        "insufficient/contradicted": 32
+      }
+    },
+    "gpt-6.2-astra": {
+      "number_sentence_True": {
+        "insufficient/supported": 32
+      },
+      "number_sentence_False": {
+        "insufficient/insufficient": 32
+      },
+      "sentence_turn_True": {
+        "supported/supported": 32
+      },
+      "sentence_turn_False": {
+        "insufficient/contradicted": 32
+      }
+    }
+  },
+  "criteria": {
+    "gpt-6.2-sol": {
+      "gain_true_without_extra_false": true,
+      "enough": true
+    },
+    "gpt-6.2-astra": {
+      "gain_true_without_extra_false": true,
+      "enough": true
+    }
+  },
+  "disagreements": [],
+  "logical_disagreements": 0,
+  "collisions": {
+    "number": {
+      "unique": 16,
+      "both_truths": 16
+    },
+    "sentence": {
+      "unique": 32,
+      "both_truths": 0
+    },
+    "turn": {
+      "unique": 64,
+      "both_truths": 0
+    }
+  },
+  "cards_sha256": "ed0070da042e394311a9f79ba9dd7666554aacda849d38f42ab495807ba11740",
+  "mapping_sha256": "7aa9424fc61a439f2b8d2a091b4a677cbb4b43399220dc7dad86d8ab595a512c"
+}

@@ -1,0 +1,46 @@
+{
+  "reader_counts": [
+    [
+      "gpt-6.2-astra",
+      "natural",
+      240
+    ],
+    [
+      "gpt-6.2-astra",
+      "semantic_match",
+      240
+    ],
+    [
+      "gpt-6.2-sol",
+      "awkward",
+      4
+    ],
+    [
+      "gpt-6.2-sol",
+      "natural",
+      236
+    ],
+    [
+      "gpt-6.2-sol",
+      "semantic_match",
+      240
+    ]
+  ],
+  "paired": [
+    [
+      "both_natural",
+      false,
+      4
+    ],
+    [
+      "both_natural",
+      true,
+      236
+    ],
+    [
+      "both_semantic_and_nonmisleading",
+      true,
+      240
+    ]
+  ]
+}

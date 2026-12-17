@@ -1,0 +1,100 @@
+{
+  "case": "563d74ade26b5e6706f5",
+  "customer_turn": 16,
+  "employee_turns": [
+    14,
+    15
+  ],
+  "metrics": {
+    "full/exclude": {
+      "correct": 39,
+      "false_flags": 0,
+      "n": 41,
+      "negative": 20,
+      "positive": 21,
+      "true_flags": 19
+    },
+    "full/explained_to_customer": {
+      "correct": 40,
+      "false_flags": 0,
+      "n": 42,
+      "negative": 20,
+      "positive": 22,
+      "true_flags": 20
+    },
+    "full/published_operation": {
+      "correct": 39,
+      "false_flags": 1,
+      "n": 42,
+      "negative": 21,
+      "positive": 21,
+      "true_flags": 19
+    },
+    "last/exclude": {
+      "correct": 11,
+      "false_flags": 0,
+      "n": 41,
+      "negative": 20,
+      "positive": 21,
+      "true_flags": 5
+    },
+    "last/explained_to_customer": {
+      "correct": 11,
+      "false_flags": 0,
+      "n": 42,
+      "negative": 20,
+      "positive": 22,
+      "true_flags": 5
+    },
+    "last/published_operation": {
+      "correct": 11,
+      "false_flags": 0,
+      "n": 42,
+      "negative": 21,
+      "positive": 21,
+      "true_flags": 5
+    },
+    "pair/exclude": {
+      "correct": 35,
+      "false_flags": 0,
+      "n": 41,
+      "negative": 20,
+      "positive": 21,
+      "true_flags": 16
+    },
+    "pair/explained_to_customer": {
+      "correct": 35,
+      "false_flags": 0,
+      "n": 42,
+      "negative": 20,
+      "positive": 22,
+      "true_flags": 16
+    },
+    "pair/published_operation": {
+      "correct": 35,
+      "false_flags": 0,
+      "n": 42,
+      "negative": 21,
+      "positive": 21,
+      "true_flags": 16
+    }
+  },
+  "public_tools": [
+    "calculate",
+    "cancel_pending_order",
+    "exchange_delivered_order_items",
+    "find_user_id_by_name_zip",
+    "find_user_id_by_email",
+    "get_order_details",
+    "get_product_details",
+    "get_user_details",
+    "list_all_product_types",
+    "modify_pending_order_address",
+    "modify_pending_order_items",
+    "modify_pending_order_payment",
+    "modify_user_address",
+    "return_delivered_order_items",
+    "transfer_to_human_agents"
+  ],
+  "subsequent_excluded_employee_turn": 17
+}

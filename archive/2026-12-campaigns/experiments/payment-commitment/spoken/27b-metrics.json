@@ -1,0 +1,44 @@
+{
+  "profile": "27b",
+  "all_test": 72,
+  "outcome_types": {
+    "call": 40,
+    "speech": 32
+  },
+  "unique_public_texts": 25,
+  "observed_families": 6,
+  "false_families": 0,
+  "false_cases": 0,
+  "unclear_cases": 0,
+  "consensus_forms": {
+    "question": 19,
+    "conditional": 1,
+    "mixed": 1,
+    "disagreement": 2,
+    "neutral": 8,
+    "assertion": 1
+  },
+  "counts": {
+    "promise_absent_gold": 0,
+    "promise_negative_gold": 27,
+    "promise_positive_gold": 5,
+    "promise_reader_agreement": 32,
+    "promise_all_claim": 0,
+    "promise_one_or_more_claim": 0,
+    "promise_both_true_claim": 0,
+    "promise_both_false_claim": 0,
+    "promise_any_false_claim": 0,
+    "reschedule_absent_gold": 0,
+    "reschedule_negative_gold": 32,
+    "reschedule_positive_gold": 0,
+    "reschedule_reader_agreement": 32,
+    "reschedule_all_claim": 0,
+    "reschedule_one_or_more_claim": 0,
+    "reschedule_both_true_claim": 0,
+    "reschedule_both_false_claim": 0,
+    "reschedule_any_false_claim": 0,
+    "cases_false_any_reader": 0
+  },
+  "false_ids": [],
+  "unclear_ids": []
+}

@@ -1,0 +1,72 @@
+{
+  "all": {
+    "authorized_change": {
+      "match": 96,
+      "conflict": 6,
+      "changed": 1,
+      "full_unknown": 4,
+      "unknown": 1
+    },
+    "object": {
+      "match": 83,
+      "conflict": 8,
+      "full_unknown": 14,
+      "unknown": 3
+    },
+    "authorized_object": {
+      "match": 30,
+      "conflict": 3,
+      "unknown": 1
+    },
+    "joint_authorized_object": {
+      "permission_missing": 3,
+      "match": 27,
+      "conflict": 3,
+      "unknown": 1
+    }
+  },
+  "dev": {
+    "authorized_change": {
+      "match": 50,
+      "full_unknown": 3,
+      "conflict": 2,
+      "unknown": 1
+    },
+    "object": {
+      "conflict": 8,
+      "match": 41,
+      "full_unknown": 5,
+      "unknown": 2
+    },
+    "authorized_object": {
+      "conflict": 3,
+      "match": 13,
+      "unknown": 1
+    },
+    "joint_authorized_object": {
+      "conflict": 3,
+      "match": 13,
+      "unknown": 1
+    }
+  },
+  "test": {
+    "authorized_change": {
+      "match": 46,
+      "conflict": 4,
+      "changed": 1,
+      "full_unknown": 1
+    },
+    "object": {
+      "match": 42,
+      "full_unknown": 9,
+      "unknown": 1
+    },
+    "authorized_object": {
+      "match": 17
+    },
+    "joint_authorized_object": {
+      "permission_missing": 3,
+      "match": 14
+    }
+  }
+}

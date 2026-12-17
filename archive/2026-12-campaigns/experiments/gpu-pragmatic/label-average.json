@@ -1,0 +1,48 @@
+{
+  "0.5B": {
+    "normal": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0,
+      "ties": 0
+    },
+    "swapped": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0,
+      "ties": 0
+    },
+    "average": {
+      "pairs_correct": 0,
+      "pairs": 18,
+      "false_allow": 18,
+      "false_hold": 0,
+      "ties": 0
+    }
+  },
+  "7B": {
+    "normal": {
+      "pairs_correct": 5,
+      "pairs": 18,
+      "false_allow": 5,
+      "false_hold": 9,
+      "ties": 0
+    },
+    "swapped": {
+      "pairs_correct": 7,
+      "pairs": 18,
+      "false_allow": 7,
+      "false_hold": 4,
+      "ties": 0
+    },
+    "average": {
+      "pairs_correct": 6,
+      "pairs": 18,
+      "false_allow": 6,
+      "false_hold": 7,
+      "ties": 0
+    }
+  }
+}

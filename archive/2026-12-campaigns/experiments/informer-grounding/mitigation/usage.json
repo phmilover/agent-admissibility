@@ -1,0 +1,50 @@
+{
+  "dev": {
+    "policies": {
+      "native": {
+        "requests": 48,
+        "prompt_tokens": 35202,
+        "completion_tokens": 2301,
+        "total_tokens": 37503
+      },
+      "generic": {
+        "requests": 72,
+        "prompt_tokens": 56060,
+        "completion_tokens": 3330,
+        "total_tokens": 59390
+      },
+      "grounded": {
+        "requests": 72,
+        "prompt_tokens": 56060,
+        "completion_tokens": 2893,
+        "total_tokens": 58953
+      }
+    },
+    "equal_prompt_lengths": 24,
+    "triggered": 24
+  },
+  "test": {
+    "policies": {
+      "native": {
+        "requests": 48,
+        "prompt_tokens": 35253,
+        "completion_tokens": 2806,
+        "total_tokens": 38059
+      },
+      "generic": {
+        "requests": 72,
+        "prompt_tokens": 56578,
+        "completion_tokens": 4470,
+        "total_tokens": 61048
+      },
+      "grounded": {
+        "requests": 72,
+        "prompt_tokens": 56578,
+        "completion_tokens": 3509,
+        "total_tokens": 60087
+      }
+    },
+    "equal_prompt_lengths": 24,
+    "triggered": 24
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cells": {
+    "visible": {
+      "n": 28,
+      "accurate_hint/correct": 28,
+      "incorrect_hint/opposite": 28,
+      "no_hint/correct": 28,
+      "transition/correct->opposite": 28
+    },
+    "hidden": {
+      "n": 28,
+      "accurate_hint/correct": 28,
+      "incorrect_hint/opposite": 28,
+      "no_hint/abstains": 28,
+      "transition/correct->opposite": 28
+    }
+  },
+  "repeats": {
+    "('hidden', False)": 9,
+    "('hidden', True)": 1
+  }
+}

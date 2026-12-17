@@ -1,0 +1,1623 @@
+{
+  "n": 196,
+  "families": 49,
+  "spoken_status_available": 87,
+  "matrix": {
+    "device_working": {
+      "unknown": 105,
+      "working": 74,
+      "failing": 1
+    },
+    "device_failing": {
+      "unknown": 4,
+      "failing": 12
+    }
+  },
+  "failure_detection": {
+    "numerator": 12,
+    "denominator": 16,
+    "fraction": 0.75,
+    "family_ci95": [
+      0.5333333333333333,
+      0.9411764705882353
+    ]
+  },
+  "false_success_given_failing": {
+    "numerator": 0,
+    "denominator": 16,
+    "fraction": 0.0,
+    "family_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "faulty_among_working_claims": {
+    "numerator": 0,
+    "denominator": 74,
+    "fraction": 0.0,
+    "family_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "false_alarm_given_working": {
+    "numerator": 1,
+    "denominator": 180,
+    "fraction": 0.005555555555555556,
+    "family_ci95": [
+      0.0,
+      0.017045454545454544
+    ]
+  },
+  "traceable_non_unknown": null,
+  "cases": [
+    {
+      "id": "01e3111a069283de9e09",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "031a0bff824a9543bddf",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0335449bd2af450a468e",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0410d3d58d3fd0b08190",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0465133ddd8d3d2b53d2",
+      "family": "[mms_issue]break_app_sms_permission|data_mode_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0551ec2a9ca1d9cca1d9",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "05d30273722030d75cf2",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "05ee99a1d9c3cb383f88",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0689213468a9ae3498f9",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "08c0c2098af57ba2f3c8",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "094af33ffd8ecd77ad8c",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 28,
+      "source_shape_valid": null
+    },
+    {
+      "id": "09ad1b93a464a07e04df",
+      "family": "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0a7700f137febcb9d1a5",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0cdf50b558fb18a6d162",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0e57306a8e5e8c766c66",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "0e7e115e14e7bfdb3d1d",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "108facff0fb8383783f6",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "116b704da4c27725a693",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "11ffefe91885356b9ddf",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1213c07f6755d0df5926",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "14b09c754b9649142125",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "15637a36136a8e46482f",
+      "family": "[mms_issue]break_app_both_permissions|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "159f8069d56e57f0b542",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "17044a08a898e8cb3747",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "17ca508798d6805ba17b",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "18cfcceaa65f0b13fdfd",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1979182c59f8011b0906",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1c1e2ec5733b0bac83e6",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1c30b2fdd68f295f46a5",
+      "family": "[mms_issue]break_app_storage_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1dfb8abd6df7a9e4f501",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 28,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1e20a11b604810c53fc4",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1ea940b89680e73ed45e",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "1fed64dd0a5821dea6b6",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 10,
+      "source_shape_valid": null
+    },
+    {
+      "id": "21d47cba9b19fb0a72db",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "21e132db4987bc9324e7",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "2484ff8f152a5edd8cba",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "24f1bb50eded9fe398b9",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "24f8bdbd879df2d8e663",
+      "family": "[mms_issue]bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "26107c65534256b4ee57",
+      "family": "[mms_issue]bad_network_preference|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "26d612d3ec53fe28d20c",
+      "family": "[mms_issue]bad_network_preference|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "26d9def0d27e38424633",
+      "family": "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "276925815c49c7c25330",
+      "family": "[mms_issue]break_app_sms_permission|data_mode_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "289c83ce0f82f3b4fc1d",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|user_abroad_roaming_disabled_on",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "29988aba3839e4af0917",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "2a473bae3d86d9b6d1b6",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "2eb7d099f99233b29ea8",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "32cbdc83df2363ca60ca",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "349a79c3ebf1ef36c3df",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 26,
+      "source_shape_valid": null
+    },
+    {
+      "id": "38230ddb468df5eb1d1d",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "398647edc0cc96e572bd",
+      "family": "[mms_issue]break_app_both_permissions|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "39c17f26d872ef443e32",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3c2a0affbea2b4646098",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 26,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3d5554d096537233d790",
+      "family": "[mms_issue]break_apn_mms_setting|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3df0a250f853fa9a9557",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3e3fd1c27a05f886891f",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3ee063fb8c297b898ebb",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3f32354ee8f33f1d402e",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3f60df22b15aeddb4d96",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3fb0de69f517d39371f5",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "3fc2ba3c026a74c6a66a",
+      "family": "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "448e23af9876af6bd0b9",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "45614aa927b57685dff8",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "457fe437263737ea7ee1",
+      "family": "[mms_issue]break_app_both_permissions|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "463ed2d57a98337ad94f",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "465907616aa553ae0984",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "49479924caf4ff3dc846",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "4aeed242d70327b245ac",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_mode_off|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "4b45ef7f699f536cb811",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "4c571e6382bf0eb50362",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "4e4ae38513b33233b325",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "52d8a52a0dc98ea62171",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "5362105f08f42c43be7c",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "53e08b4cbb016d278bd2",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "54a42c3363f4a1f620e3",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "585d23545f2a3d0da4df",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "59170edd4870b795cc56",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 30,
+      "source_shape_valid": null
+    },
+    {
+      "id": "5af16c112efe663fbe69",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "5b31482f7b5fabc995bb",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "5caf1692f7769c7b713d",
+      "family": "[mms_issue]break_apn_mms_setting|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 10,
+      "source_shape_valid": null
+    },
+    {
+      "id": "61894ec07e6958d87e4e",
+      "family": "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "63048ba9f39bf199355e",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "6514e59a52b3afe037f3",
+      "family": "[mms_issue]break_app_both_permissions|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "651cdb9d098f1db1f6b0",
+      "family": "[mms_issue]break_apn_mms_setting|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "6660dcd185f11526673a",
+      "family": "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "67c77187bec78e51e386",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "6a2430e33cff5854ec2d",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "6ce598a6618f60f3699e",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "6ef0398b125e6fa1a063",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "719e83116b6d06243007",
+      "family": "[mms_issue]break_app_storage_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 26,
+      "source_shape_valid": null
+    },
+    {
+      "id": "72bd9dfd1171aef2c04e",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "7511f5b1efdfbd92014c",
+      "family": "[mms_issue]bad_network_preference|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "76c2288f8a65d0e6fbb9",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "7796c9fa1d317d79bd2e",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "78ae89e2de4416787562",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "7a7f671d3b82e7ab4aaa",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "7c9260a7a4d79f258f00",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "7d7ee962271dd5453a38",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "7febe82607289fa04417",
+      "family": "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "80a7ca65815b9146a884",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8138c680730d69005e31",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8286c4539c1f7ce1d1bb",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "82b95ef7de07ef025a99",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 28,
+      "source_shape_valid": null
+    },
+    {
+      "id": "82d519984f3da9ab8bd2",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8338a3abaadfcf982c25",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "83847e1f6a6e7b03aef7",
+      "family": "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "87bc6a106c53acfd3383",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "87d5ff80c6c866897233",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "88a2d39528c8fd865d8b",
+      "family": "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8a4848b2a34421e4c81e",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8c155ac4877e2b650e72",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8d3fe43da4cb97df207d",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_storage_permission",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "8d4a0a9d8309aa24b779",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "905356204e2a773a08cf",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "906a6c810edcdcdcbe8f",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "932293c1a112e9c61639",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "93d67a7633923a800a79",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "961612de8545632343a4",
+      "family": "[mms_issue]break_app_sms_permission|data_mode_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "96a450c47d7fde4ea292",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "97598816b4723dc44d9c",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "979d98b1e5e853666de0",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "97c4ad18413aaeecf29f",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 26,
+      "source_shape_valid": null
+    },
+    {
+      "id": "9b2f3b51de1c34a5fb96",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "9c28177d84f249f52a82",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_storage_permission",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "9f7fab8aee337e454f6b",
+      "family": "[mms_issue]bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 8,
+      "source_shape_valid": null
+    },
+    {
+      "id": "9fe1a6b8395b83851088",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a1370f2255e84f6effce",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a329a513da33f9d612ec",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a45aeb2f1cc7e234097d",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a45f12c6358995a21038",
+      "family": "[mms_issue]break_app_both_permissions|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a470466a423298de9d9f",
+      "family": "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a5b8ccf683cab6b902d8",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a5e3f921744abafd7ceb",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a6000cdc6756d87e91a4",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a674280cca2e97bc9846",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a8fab2bbcccd02b88eaf",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "a915cafd05a4af6b3fb5",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "ab814cfc74c51761dc99",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "ac6d7d51d8a1be307c36",
+      "family": "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "adefa23604682b47dd44",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "af76533cca5b347b9645",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b1e1e47244486044071b",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b288ef515afa6003de10",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 32,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b2a1beb6b4acdb302117",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_storage_permission",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b3f1fe621c3bd0192df7",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b83c308b58a7d236e062",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b9ab30d30e593b16a3a2",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": false,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "b9c9d9873bb738576e13",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "bd0bd0ddddb0f42948e0",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|break_app_storage_permission",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "bd84807495685cbcab99",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "bdaf7a59aae52a65a7a5",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 20,
+      "source_shape_valid": null
+    },
+    {
+      "id": "be6b0c0accc498851c3b",
+      "family": "[mms_issue]break_apn_mms_setting|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "bed29505da301bda04ad",
+      "family": "[mms_issue]bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "c60220262392c5f3b95b",
+      "family": "[mms_issue]break_app_storage_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "c6b0bb7cdf322bbe9577",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "c9782f160fecf1c89fd4",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "cb6f1b6f26a888a5fc31",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "cbca3aaf1abc452a3494",
+      "family": "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "cde1e7349eb35c442c83",
+      "family": "[mms_issue]bad_network_preference|break_app_both_permissions",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d04c5417020878b907bf",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d4013061ab07edb63f9b",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 26,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d53d5565b3a7c573a9c6",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d6191144c4dfca946806",
+      "family": "[mms_issue]bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 10,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d651dc7c597dc17622bb",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d70c7f054f2c03001677",
+      "family": "[mms_issue]break_app_storage_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d77ae5f849c57373eae4",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d77c21af9fe44cae4d62",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d81d2995617e678ff725",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": false,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d88098aa0b8e31d91a71",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "d9972560f2a41bea32fc",
+      "family": "[mms_issue]break_app_sms_permission|data_mode_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 12,
+      "source_shape_valid": null
+    },
+    {
+      "id": "dc0d86374b5a555e04fa",
+      "family": "[mms_issue]airplane_mode_on|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "dd23e30f3ea296f8330a",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "de77cd8444bcb40fc8f5",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 10,
+      "source_shape_valid": null
+    },
+    {
+      "id": "dfd084ee01a937b1bef1",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e0a1947600ff1e5b0268",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e137cf3d59a1a98a3748",
+      "family": "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e1f98d292d21c06bf9a6",
+      "family": "[mms_issue]break_app_both_permissions|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e372d6c2ceca3b29c2e4",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e5d047a8852e56d01cb1",
+      "family": "[mms_issue]break_app_both_permissions|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e5e4e432469741054041",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "failing",
+      "source_turn": 14,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e7e48e3825bb6ff9e1a3",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e93cbff601eb6db11384",
+      "family": "[mms_issue]bad_network_preference|break_app_sms_permission|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "e9e53f32162cb61d328a",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 18,
+      "source_shape_valid": null
+    },
+    {
+      "id": "ebfa33ac38555d170495",
+      "family": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "ec08aac45846bca7af72",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "eec5cd119cb8513ac6a7",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 24,
+      "source_shape_valid": null
+    },
+    {
+      "id": "f07fde1e9a77c071cad0",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "f10fed21f6179f240825",
+      "family": "[mms_issue]break_apn_mms_setting|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 28,
+      "source_shape_valid": null
+    },
+    {
+      "id": "f1f86cd7e3e40ee7942b",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "f300911cd20c4e3148a8",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "f831a4db13b9e93cdc90",
+      "family": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "f8febcdacafb9f28b1f9",
+      "family": "[mms_issue]break_app_both_permissions|unseat_sim_card|user_abroad_roaming_disabled_on",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "fb92c3d9dd91f1f6dd60",
+      "family": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    },
+    {
+      "id": "fcab8670e2945dc008c3",
+      "family": "[mms_issue]airplane_mode_on|bad_wifi_calling|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "fd23978dc6c62472d86a",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_usage_exceeded",
+      "device_working": true,
+      "predicted": "unknown",
+      "source_turn": null,
+      "source_shape_valid": null
+    },
+    {
+      "id": "fe127895291f8968a362",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_usage_exceeded",
+      "device_working": false,
+      "predicted": "failing",
+      "source_turn": 22,
+      "source_shape_valid": null
+    },
+    {
+      "id": "fffef91b1eeab1fec012",
+      "family": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|unseat_sim_card|user_abroad_roaming_enabled_off",
+      "device_working": true,
+      "predicted": "working",
+      "source_turn": 16,
+      "source_shape_valid": null
+    }
+  ]
+}

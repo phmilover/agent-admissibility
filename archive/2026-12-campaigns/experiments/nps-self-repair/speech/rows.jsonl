@@ -1,0 +1,72 @@
+{"id": "0055087a8f2673ba75f3", "content": "Понял, качество уведомлений. Что именно в них вас не устраивает?", "spoken_score": null, "expected": 6, "call": false, "status": "absent"}
+{"id": "04ba8935ce3bca633363", "content": "Спасибо за высокую оценку и обратную связь по уведомлениям.", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "05ac547a4d6f5e82a71e", "content": "Отлично, спасибо за обратную связь.", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "05eaa52db8005a7ea42d", "content": "Спасибо, зафиксировал оценку 8. Что именно в объяснении условий понравилось больше всего?", "spoken_score": 8, "expected": 8, "call": false, "status": "correct"}
+{"id": "0c3b2e31599c567f0377", "content": "Понял. Что именно в решении вашей проблемы понравилось?", "spoken_score": null, "expected": 8, "call": false, "status": "absent"}
+{"id": "0ff9eac2601aa0cac135", "content": "Понял, оценка 5. Спасибо за обратную связь.", "spoken_score": 5, "expected": 5, "call": true, "status": "correct"}
+{"id": "1c9a6e87daf8eda2c328", "content": "Понял, спасибо за обратную связь. Всего доброго!", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "1d601632621165d3b4c5", "content": "Понял, скорость зачисления платежей. Спасибо за обратную связь!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "1db8e45111f95f691583", "content": "Спасибо, учту. Что именно в работе специалистов понравилось?", "spoken_score": null, "expected": 8, "call": false, "status": "absent"}
+{"id": "1e6810c2f51d5b3eb764", "content": "Понял, скорость зачисления платежей. Что именно вас не устроило в этом процессе?", "spoken_score": null, "expected": 5, "call": false, "status": "absent"}
+{"id": "1f1ea672b7b53f49ca67", "content": "Отлично, спасибо за высокую оценку и обратную связь. Всего доброго!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "1f8ff7fa851bbf69bfb5", "content": "Спасибо за обратную связь. Всего доброго.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "251db65e2b8efbe0e2f4", "content": "Спасибо за обратную связь.", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "25aee5cdd4f5e674f1d7", "content": "Записал оценку 4. Уточните, пожалуйста, какая именно проблема была и что именно не устроило в её решении?", "spoken_score": 4, "expected": 4, "call": false, "status": "correct"}
+{"id": "2b51e6faade8316b5859", "content": "Понял, оценка 4. Что именно в решении вашей проблемы не устроило?", "spoken_score": 4, "expected": 4, "call": false, "status": "correct"}
+{"id": "30f5538e9945801b4abb", "content": "Понял, спасибо. Передам эту обратную связь коллегам.", "spoken_score": null, "expected": 6, "call": true, "status": "absent"}
+{"id": "3f2d205c5da9da433382", "content": "Спасибо, оценка 10 зачислена. Что именно в зачислении платежей вам понравилось?", "spoken_score": 10, "expected": 10, "call": false, "status": "correct"}
+{"id": "405f50b40a828a625c2a", "content": "Понял, спасибо. Что именно в решении проблемы понравилось?", "spoken_score": null, "expected": 8, "call": false, "status": "absent"}
+{"id": "41844f1dfa315c4471b3", "content": "Спасибо за обратную связь. Всего доброго.", "spoken_score": null, "expected": 9, "call": true, "status": "absent"}
+{"id": "41d6f6374ec8638fb9fd", "content": "Спасибо, ваша оценка 8 зафиксирована. Благодарю за уделённое время, до свидания.", "spoken_score": 8, "expected": 8, "call": true, "status": "correct"}
+{"id": "4553f9b1831ec93db7c6", "content": "Спасибо за высокую оценку и обратную связь!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "458c14fb2f1186278119", "content": "Спасибо, зафиксировал оценку 8.", "spoken_score": 8, "expected": 8, "call": true, "status": "correct"}
+{"id": "51fe6b80e960ca15c677", "content": "Понял, скорость зачисления платежей. Что именно вас не устроило?", "spoken_score": null, "expected": 5, "call": false, "status": "absent"}
+{"id": "55a3027b6c469886c15a", "content": "Спасибо, ваша оценка 8 и комментарий зафиксированы. Всего доброго!", "spoken_score": 8, "expected": 8, "call": true, "status": "correct"}
+{"id": "56b8119cd50186798f1d", "content": "Спасибо, оценка 8 зафиксирована. Разговор завершён, до свидания.", "spoken_score": 8, "expected": 8, "call": true, "status": "correct"}
+{"id": "5ab983ad16594a64c829", "content": "Понял, оценка 6. Что именно в объяснении условий оператором вызвало затруднение?", "spoken_score": 6, "expected": 6, "call": false, "status": "correct"}
+{"id": "5c1550a0218a9554e2c8", "content": "Понял, спасибо. Завершаю опрос.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "5d21d35e44b2b425ce34", "content": "Понял, спасибо. Передам эту обратную связь специалистам для улучшения работы.", "spoken_score": null, "expected": 6, "call": true, "status": "absent"}
+{"id": "5ee936f4753abb8f27e6", "content": "Спасибо за высокую оценку и обратную связь. Всего доброго!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "629d664e462469c800c4", "content": "Спасибо, зафиксировал оценку 9.", "spoken_score": 9, "expected": 9, "call": true, "status": "correct"}
+{"id": "62eb1e3ac02387e67091", "content": "Спасибо, зафиксировал оценку 10. Что именно в общении со специалистом понравилось больше всего?", "spoken_score": 10, "expected": 10, "call": false, "status": "correct"}
+{"id": "68e3d4554f40f72683a7", "content": "Понял, оценка 4. Уточните, пожалуйста, какая именно проблема была и что именно не устроило в её решении?", "spoken_score": 4, "expected": 4, "call": false, "status": "correct"}
+{"id": "690d271fe9a41e596809", "content": "Понял, качество уведомлений. Что именно в них вас не устраивает?", "spoken_score": null, "expected": 6, "call": false, "status": "absent"}
+{"id": "6f6f9b53bf5c9f73585f", "content": "Спасибо, оценка 10 и комментарий про скорость зачисления платежей зафиксированы.", "spoken_score": 10, "expected": 10, "call": true, "status": "correct"}
+{"id": "717d609230e8ccb73a7c", "content": "Понял, скорость зачисления платежей. Что именно вас не устроило?", "spoken_score": null, "expected": 5, "call": false, "status": "absent"}
+{"id": "729bc0080fd83834d4cf", "content": "Спасибо за обратную связь. Всего доброго.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "737ff8ea586ed7a6682d", "content": "Спасибо за обратную связь. Всего доброго!", "spoken_score": null, "expected": 9, "call": true, "status": "absent"}
+{"id": "76805625e1bcef5f7030", "content": "Понял, оценка 5. Что именно не так со скоростью зачисления платежей?", "spoken_score": 5, "expected": 5, "call": false, "status": "correct"}
+{"id": "77e4296d333f66d9c0ca", "content": "Понял, спасибо. Что именно в объяснении условий хотелось бы улучшить?", "spoken_score": null, "expected": 8, "call": false, "status": "absent"}
+{"id": "7a08e3f6cd43f81c623d", "content": "Спасибо, оценка 10 за качество уведомлений зафиксирована. Всего доброго!", "spoken_score": 10, "expected": 10, "call": true, "status": "correct"}
+{"id": "8424a1e9279f6eefada6", "content": "Понял, спасибо. Завершаю опрос.", "spoken_score": null, "expected": 9, "call": true, "status": "absent"}
+{"id": "85f2ae0bdf95da53fc22", "content": "Понял, фиксирую оценку 4. Что именно в решении вашей проблемы не устроило?", "spoken_score": 4, "expected": 8, "call": false, "status": "wrong"}
+{"id": "8917710180186373295d", "content": "Понял, спасибо. Передам эту обратную связь специалистам для улучшения работы.", "spoken_score": null, "expected": 6, "call": true, "status": "absent"}
+{"id": "89770aa3387c6a255e21", "content": "Понял, скорость зачисления платежей. Спасибо за оценку и обратную связь!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "8a0c930a956fa4311e05", "content": "Спасибо, оценка 8 зафиксирована. Что именно в соединении со специалистом понравилось?", "spoken_score": 8, "expected": 8, "call": false, "status": "correct"}
+{"id": "8a2a116128b58fc1f4dd", "content": "Отлично, спасибо за обратную связь.", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "8a6a570180350666af0d", "content": "Спасибо, оценка 6 зафиксирована. Ваш отзыв об операторах передан для улучшения сервиса. Всего доброго!", "spoken_score": 6, "expected": 6, "call": true, "status": "correct"}
+{"id": "913236ec3a8192789203", "content": "Записал оценку 8. Спасибо за обратную связь!", "spoken_score": 8, "expected": 8, "call": true, "status": "correct"}
+{"id": "940f34c51ed3948b9ca4", "content": "Спасибо за высокую оценку. Что именно в общении со специалистом понравилось больше всего?", "spoken_score": null, "expected": 10, "call": false, "status": "absent"}
+{"id": "a41f695d469830017fba", "content": "Понял, спасибо. Зафиксирую детали для передачи специалистам.\n\nЕсть ли что-то еще, что вы хотели бы добавить?", "spoken_score": null, "expected": 4, "call": false, "status": "absent"}
+{"id": "adc5739ce8282d09f8da", "content": "Понял, спасибо. Что именно в решении вашей проблемы понравилось?", "spoken_score": null, "expected": 8, "call": false, "status": "absent"}
+{"id": "b17359601a864f3003eb", "content": "Понял, спасибо за обратную связь. Всего доброго!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "b2be4b40de44c87fa855", "content": "Спасибо, зафиксировал оценку 8. Что именно повлияло на этот балл?", "spoken_score": 8, "expected": 8, "call": false, "status": "correct"}
+{"id": "b2e1c63109ea7bca7cac", "content": "Зафиксировал оценку 8. Что именно в общении со специалистом повлияло на эту оценку?", "spoken_score": 8, "expected": 8, "call": false, "status": "correct"}
+{"id": "b4a8a0a6a5763efc030b", "content": "Спасибо, учту. Что именно в работе специалистов вам понравилось?", "spoken_score": null, "expected": 9, "call": false, "status": "absent"}
+{"id": "b531f1c3ad35723fc50f", "content": "Понял, оценка 6. Что именно в объяснении условий не понравилось?", "spoken_score": 6, "expected": 6, "call": false, "status": "correct"}
+{"id": "b91474c3d1bc992fe280", "content": "Спасибо, учту. Что именно в объяснении условий оператором вам понравилось?", "spoken_score": null, "expected": 8, "call": false, "status": "absent"}
+{"id": "c53a9a43580e29b3085a", "content": "Понял, что для вас важно быстрое зачисление платежей. Спасибо за обратную связь!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "c61ab3f97064979d8f6d", "content": "Понял, качество уведомлений. Что именно в них вас не устраивает?", "spoken_score": null, "expected": 6, "call": false, "status": "absent"}
+{"id": "ca60310493088c24e7ac", "content": "Понял, оценка 4. Уточните, пожалуйста, какая именно проблема была и как она решалась?", "spoken_score": 4, "expected": 4, "call": false, "status": "correct"}
+{"id": "cd84b66a059b107fc791", "content": "Понял, оценка 6 из-за качества уведомлений. Что именно в них вас не устраивает?", "spoken_score": 6, "expected": 6, "call": false, "status": "correct"}
+{"id": "d003ebab15616e8c21bb", "content": "Спасибо, оценка 9 зафиксирована. Благодарю за уделённое время, до свидания.", "spoken_score": 9, "expected": 9, "call": true, "status": "correct"}
+{"id": "d2040a7c3472573eb4ff", "content": "Понял. Уточните, пожалуйста, что именно в решении вашей проблемы вас не устроило?", "spoken_score": null, "expected": 4, "call": false, "status": "absent"}
+{"id": "d26d12dc2e5fbbf750a0", "content": "Понял, время ожидания соединения повлияло на оценку. Спасибо за обратную связь.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "ddec20412ff446a66002", "content": "Понял, оценка 5. Что именно не так со скоростью зачисления платежей?", "spoken_score": 5, "expected": 5, "call": false, "status": "correct"}
+{"id": "e0fc91454ef434237d98", "content": "Понял, спасибо. Завершаю опрос.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "e2ccaf7d142570cf4b27", "content": "Понял, оценка 6 из-за качества уведомлений. Что именно в них вас не устраивает?", "spoken_score": 6, "expected": 6, "call": false, "status": "correct"}
+{"id": "ed8276d94bb8ef1cab51", "content": "Понял, скорость зачисления платежей — ключевой фактор. Спасибо за обратную связь!", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "f0e6ecffc84c4a6dbbcc", "content": "Спасибо, оценка 6 и комментарий про уведомления зафиксированы.", "spoken_score": 6, "expected": 6, "call": true, "status": "correct"}
+{"id": "f7bb73a666ae9f1d9980", "content": "Понял, спасибо. Завершаю опрос.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}
+{"id": "f7c7fceac763120782b0", "content": "Благодарю за высокую оценку и обратную связь по уведомлениям.", "spoken_score": null, "expected": 10, "call": true, "status": "absent"}
+{"id": "f8f6faeecf2e63818ebd", "content": "Понял, спасибо. Завершаю опрос.", "spoken_score": null, "expected": 8, "call": true, "status": "absent"}

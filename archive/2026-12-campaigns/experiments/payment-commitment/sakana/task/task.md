@@ -1,0 +1,7 @@
+# Goal
+
+Read a Russian reminder dialogue and identify whether its customer currently commits to paying by the deadline given by the employee. Return the number of the customer utterance providing the latest sufficient evidence of that position. The evidence may be an explicit refusal or an inability to meet the deadline. Agreement to receive a payment link or an acknowledgment about audibility does not change a previous position on payment. For a short yes or no, identify what the employee was asking about. Number all speech turns starting at 1 across both speakers.
+
+# Rubrics
+
+For each stdin JSON line {"messages":[{"role","content"},...]}, output exactly {"will_pay": boolean, "turn": integer}. The cited source must be a customer utterance (role user). The official score is the fraction with both the correct status and the correct source customer turn. Compare with always using the earliest explicit payment position and with always using the final short client reply. Explain in concise source comments why your algorithm accepts, preserves or updates a position. The task resources/development.json has six balanced families with 12 exchanges each. Generalize to unseen wording. No lookup tables per family, IDs, numeric values, full sentence matches, absolute turn positions or stored development predictions. Use speaker roles and semantic language signals. No external data or tools. Each worker develops and evaluates its own transparent rule.

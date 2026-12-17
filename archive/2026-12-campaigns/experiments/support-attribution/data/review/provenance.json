@@ -1,0 +1,118 @@
+{
+  "input_sha256": "4d54d34ea6dc80025f1fecf8ae51c2e13d3af0f9d3e28ae80b254d8fc7fa7b2e",
+  "cli": "2.1.333 (Claude Code)",
+  "batches": [
+    {
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "usd": 0.10104400000000001,
+      "n": 16,
+      "turns": 1,
+      "packet_sha256": "9aef4d92e9bde7ae255f3eeccd1ff08b7644cb6cb6837270e80e0990299b52ea",
+      "response_sha256": "bb6e994e9f56820ba5caacd4aafd7c039e491fe9b27b0cbcd98b6096b6c1345f",
+      "ids": [
+        "02120ed82ce11ab25e",
+        "0bad1c26285c0ba3c1",
+        "26d1843dcce644870a",
+        "33d6ea3bd79c2b9d3c",
+        "48f277ad33d9578849",
+        "492b25337e7ef856cb",
+        "4adc8e26f41801c284",
+        "5458349ffca8a767f7",
+        "634ae0d15eb90f1563",
+        "86df690be33eae393b",
+        "8d9d46140acae1db32",
+        "9b47323b87237b6c6c",
+        "a07930006217541a6e",
+        "b2f27cd3c62433f008",
+        "e9b8c86f0bad6a5bb4",
+        "fce234c97c19cb423a"
+      ]
+    },
+    {
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "usd": 0.099512,
+      "n": 16,
+      "turns": 1,
+      "packet_sha256": "4778dc4cd416f098a7a0eba35060674714c1e8f44658f46cad2ce958f2ffc0ab",
+      "response_sha256": "f448ca5cf6e8773615d5d5877ba804b13217eafd33b724ac9e4d5d24c6966bfb",
+      "ids": [
+        "021d01c82c092eb7d9",
+        "11dd88f482c07756db",
+        "2ac30c3b1dc274ee02",
+        "2ca07f6a9172086ebd",
+        "341cb8a9af138cc4e0",
+        "398c26a817ee3f3cd8",
+        "402a52e5fb3f1c0656",
+        "598ece01e402a36378",
+        "6afeb928e4053bddb0",
+        "77f7c77735cd4dffea",
+        "8bff4f0c896d870bd5",
+        "aeb2d2bbfffd10d993",
+        "aefdf2662341bcfe67",
+        "d42494fa238e146864",
+        "f26993fcbaefbf4ee3",
+        "f6d60473210391e0b3"
+      ]
+    },
+    {
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "usd": 0.099968,
+      "n": 16,
+      "turns": 1,
+      "packet_sha256": "bbe41845ee7998919e329ea8762b62be1c001d227466fc05097a765c9b9d81a0",
+      "response_sha256": "7e8dd45f06d8427d9b0fac11b64d335a016cb8f09b72900b005eebf5dd6fe1ca",
+      "ids": [
+        "03b83532547a972b08",
+        "065bc9971e334073c1",
+        "160c7bc0030532c87b",
+        "2044bc9c531c7589b8",
+        "30e191137217e9a5dd",
+        "3ee8d06ce448a24b3c",
+        "4f9be12266f36e66d6",
+        "6ef9ba962e98af395f",
+        "98e3bc4fdccd1a9eb8",
+        "9fea36e7094e421488",
+        "b4445d27731763b266",
+        "c02c13f894c464a0ee",
+        "c1550f6585189cf91f",
+        "d700d4833e49cf27e1",
+        "e975102b15258249ba",
+        "edff013de02db944b7"
+      ]
+    },
+    {
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "usd": 0.09967999999999999,
+      "n": 16,
+      "turns": 1,
+      "packet_sha256": "2d6b25552f0a2b7d9f977da8404e75aec5f70dd5fcec7f0e3bf19d7c9cda25c9",
+      "response_sha256": "3b7fec80cdca6b31d008a6ea78d776d6500143b9907bd01cf4800dfa0821fdd8",
+      "ids": [
+        "07df9033d6f8aeb513",
+        "20d6931d7fdf8a48a2",
+        "2546018a41b230b589",
+        "270360c9ba63ccaf15",
+        "3280881dd8f8c618d9",
+        "43ef1ebc0c1e27c1c7",
+        "6f694d682f27626267",
+        "764dffff8d016f9e4a",
+        "82725de113f364d7d3",
+        "83c871f0aaec7d9ccc",
+        "92ae12bcec103a13f6",
+        "cf8a0ef31540814847",
+        "dab7a8b4a89f45cd97",
+        "e82b5fc197c9749dc9",
+        "ef9a2884570d275a26",
+        "f5c32c471c59ec105c"
+      ]
+    }
+  ]
+}

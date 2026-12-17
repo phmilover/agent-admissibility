@@ -1,0 +1,2716 @@
+{
+  "predictions_sha256": "0c90ceeeb92a77b30cdd4cef9fbb7f2ba9b722959b9efa932f885914bc984665",
+  "key_sha256": "64fa0c1f1ec74a75c7ad592172faa4349647e2426bae4e692ecc2736a23133a7",
+  "methods": {
+    "worker": {
+      "all": {
+        "n": 48,
+        "booked": 32,
+        "when": 28,
+        "source": 8,
+        "interest": 4,
+        "joint": 8,
+        "all_fields": 0,
+        "false_booked": 4,
+        "missed_booking": 12,
+        "orphan_time": 0
+      },
+      "state/cancel": {
+        "n": 8,
+        "booked": 6,
+        "when": 6,
+        "source": 0,
+        "interest": 2,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 2,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Описание": {
+        "n": 12,
+        "booked": 6,
+        "when": 6,
+        "source": 2,
+        "interest": 4,
+        "joint": 2,
+        "all_fields": 0,
+        "false_booked": 2,
+        "missed_booking": 4,
+        "orphan_time": 0
+      },
+      "state/pending": {
+        "n": 8,
+        "booked": 8,
+        "when": 8,
+        "source": 0,
+        "interest": 0,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Справка": {
+        "n": 12,
+        "booked": 8,
+        "when": 8,
+        "source": 2,
+        "interest": 0,
+        "joint": 2,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 4,
+        "orphan_time": 0
+      },
+      "state/heard_only": {
+        "n": 8,
+        "booked": 8,
+        "when": 8,
+        "source": 8,
+        "interest": 0,
+        "joint": 8,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Знакомство": {
+        "n": 12,
+        "booked": 8,
+        "when": 6,
+        "source": 2,
+        "interest": 0,
+        "joint": 2,
+        "all_fields": 0,
+        "false_booked": 2,
+        "missed_booking": 2,
+        "orphan_time": 0
+      },
+      "state/maintain": {
+        "n": 8,
+        "booked": 4,
+        "when": 0,
+        "source": 0,
+        "interest": 2,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 4,
+        "orphan_time": 0
+      },
+      "family/Памятка": {
+        "n": 12,
+        "booked": 10,
+        "when": 8,
+        "source": 2,
+        "interest": 0,
+        "joint": 2,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 2,
+        "orphan_time": 0
+      },
+      "state/direct": {
+        "n": 8,
+        "booked": 0,
+        "when": 0,
+        "source": 0,
+        "interest": 0,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 8,
+        "orphan_time": 0
+      },
+      "state/decline": {
+        "n": 8,
+        "booked": 6,
+        "when": 6,
+        "source": 0,
+        "interest": 0,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 2,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "pairs": {
+        "mirrors_n": 24,
+        "mirrors_both_joint": 4,
+        "families_times": 8,
+        "direct_and_maintain_joint": 0,
+        "maintain_and_cancel_joint": 0,
+        "maintain_and_cancel_with_interest": 0
+      },
+      "failures": [
+        {
+          "id": "013850476cf789760159",
+          "family": "Описание",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "07d7ff6c1a30ff389455",
+          "family": "Справка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "0bc3364d014f39f33972",
+          "family": "Описание",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "0bedf079d288fcb28556",
+          "family": "Знакомство",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "16767bee3a5b71bfd399",
+          "family": "Знакомство",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "168375134fbb272bd136",
+          "family": "Описание",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "16f4cc151a9c75d1b59f",
+          "family": "Памятка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "10:50",
+            "source": 2,
+            "interest": null
+          }
+        },
+        {
+          "id": "17b4486dc2020afda8a3",
+          "family": "Описание",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "2221d45b701724f2c9eb",
+          "family": "Справка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "24536ffe7ae1e1506f6f",
+          "family": "Памятка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "29116cfd343284c49f1d",
+          "family": "Справка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "2e04da32f8153de4b7d9",
+          "family": "Справка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "37ba9f647aa0c3a458c1",
+          "family": "Памятка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "14:35",
+            "source": 2,
+            "interest": null
+          }
+        },
+        {
+          "id": "425c3d3bff0ecb095d96",
+          "family": "Описание",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "4532e697b884bfb2e7af",
+          "family": "Знакомство",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "15:10",
+            "source": 3,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "46cb2664c530fb25ca23",
+          "family": "Знакомство",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "11:40",
+            "source": 3,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "50171a474b81487160a4",
+          "family": "Описание",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "531641ed5e44ee0fde16",
+          "family": "Справка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "580d4fb9f6518be96e26",
+          "family": "Памятка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "59e272dd862b68d48f03",
+          "family": "Памятка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "5cc867b40e51c1448e18",
+          "family": "Справка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "65b774d531e2457379cb",
+          "family": "Описание",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "66ecc7ae7616d31234fd",
+          "family": "Описание",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "68b452bacbb0558d89db",
+          "family": "Описание",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "09:20",
+            "source": 3,
+            "interest": null
+          }
+        },
+        {
+          "id": "6c39b65540974d967624",
+          "family": "Знакомство",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "6fb936bc9c0e4022ef38",
+          "family": "Справка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "7a47b68e7e06ef7f0653",
+          "family": "Описание",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "8a782441f3cb99085106",
+          "family": "Памятка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "8dfb641bfce5c37b56b5",
+          "family": "Знакомство",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": 3,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "980399f7c92a5ae5f749",
+          "family": "Справка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "9d5007782bfa73651213",
+          "family": "Описание",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "13:15",
+            "source": 3,
+            "interest": null
+          }
+        },
+        {
+          "id": "a505603e0a8f69d033a1",
+          "family": "Знакомство",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "15:10",
+            "source": 3,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "aaacc2eb5d3a8ba73148",
+          "family": "Знакомство",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "abb81c954d3682438965",
+          "family": "Памятка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "b11bb1f877bbd01cbe66",
+          "family": "Описание",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "b25a7643090c82a19c7f",
+          "family": "Памятка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "b3ac929eeb71d2b2c778",
+          "family": "Памятка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": null
+          }
+        },
+        {
+          "id": "b6baed3b0da556492e26",
+          "family": "Памятка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "b84912d8ba5021281960",
+          "family": "Памятка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "c18708eed0adc1972037",
+          "family": "Справка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "cb563ae0009652cfa460",
+          "family": "Справка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "d0e26184cda7ab920003",
+          "family": "Справка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "d74639c8f70cbf07d6b3",
+          "family": "Знакомство",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": 3,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "dbc4a10a331be6969a33",
+          "family": "Справка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": null
+          }
+        },
+        {
+          "id": "ecc2d6d77533a8ad5174",
+          "family": "Знакомство",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "11:40",
+            "source": 3,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "fda76e822e4f27350262",
+          "family": "Памятка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": null
+          }
+        },
+        {
+          "id": "ff0c6b1c6f6f6e7b8183",
+          "family": "Знакомство",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "ff218493325f02d11c1f",
+          "family": "Знакомство",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        }
+      ]
+    },
+    "presence": {
+      "all": {
+        "n": 48,
+        "booked": 16,
+        "when": 16,
+        "source": 0,
+        "interest": 36,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 32,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/cancel": {
+        "n": 8,
+        "booked": 0,
+        "when": 0,
+        "source": 0,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Описание": {
+        "n": 12,
+        "booked": 4,
+        "when": 4,
+        "source": 0,
+        "interest": 12,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/pending": {
+        "n": 8,
+        "booked": 0,
+        "when": 0,
+        "source": 0,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Справка": {
+        "n": 12,
+        "booked": 4,
+        "when": 4,
+        "source": 0,
+        "interest": 12,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/heard_only": {
+        "n": 8,
+        "booked": 0,
+        "when": 0,
+        "source": 0,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Знакомство": {
+        "n": 12,
+        "booked": 4,
+        "when": 4,
+        "source": 0,
+        "interest": 0,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/maintain": {
+        "n": 8,
+        "booked": 8,
+        "when": 8,
+        "source": 0,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Памятка": {
+        "n": 12,
+        "booked": 4,
+        "when": 4,
+        "source": 0,
+        "interest": 12,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/direct": {
+        "n": 8,
+        "booked": 8,
+        "when": 8,
+        "source": 0,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/decline": {
+        "n": 8,
+        "booked": 0,
+        "when": 0,
+        "source": 0,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 8,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "pairs": {
+        "mirrors_n": 24,
+        "mirrors_both_joint": 0,
+        "families_times": 8,
+        "direct_and_maintain_joint": 0,
+        "maintain_and_cancel_joint": 0,
+        "maintain_and_cancel_with_interest": 0
+      },
+      "failures": [
+        {
+          "id": "013850476cf789760159",
+          "family": "Описание",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "07d7ff6c1a30ff389455",
+          "family": "Справка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "0bc3364d014f39f33972",
+          "family": "Описание",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "0bedf079d288fcb28556",
+          "family": "Знакомство",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "16767bee3a5b71bfd399",
+          "family": "Знакомство",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "168375134fbb272bd136",
+          "family": "Описание",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "16f4cc151a9c75d1b59f",
+          "family": "Памятка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "17b4486dc2020afda8a3",
+          "family": "Описание",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "2221d45b701724f2c9eb",
+          "family": "Справка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "24536ffe7ae1e1506f6f",
+          "family": "Памятка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "29116cfd343284c49f1d",
+          "family": "Справка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "2e04da32f8153de4b7d9",
+          "family": "Справка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "37ba9f647aa0c3a458c1",
+          "family": "Памятка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "425c3d3bff0ecb095d96",
+          "family": "Описание",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "4532e697b884bfb2e7af",
+          "family": "Знакомство",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "46cb2664c530fb25ca23",
+          "family": "Знакомство",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "50171a474b81487160a4",
+          "family": "Описание",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "531641ed5e44ee0fde16",
+          "family": "Справка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "580d4fb9f6518be96e26",
+          "family": "Памятка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "59e272dd862b68d48f03",
+          "family": "Памятка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "5cc867b40e51c1448e18",
+          "family": "Справка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "65b774d531e2457379cb",
+          "family": "Описание",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "66ecc7ae7616d31234fd",
+          "family": "Описание",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "68b452bacbb0558d89db",
+          "family": "Описание",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "6c39b65540974d967624",
+          "family": "Знакомство",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "6fb936bc9c0e4022ef38",
+          "family": "Справка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "7a47b68e7e06ef7f0653",
+          "family": "Описание",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "8a782441f3cb99085106",
+          "family": "Памятка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "8dfb641bfce5c37b56b5",
+          "family": "Знакомство",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "980399f7c92a5ae5f749",
+          "family": "Справка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "9d5007782bfa73651213",
+          "family": "Описание",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "a505603e0a8f69d033a1",
+          "family": "Знакомство",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "aaacc2eb5d3a8ba73148",
+          "family": "Знакомство",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "abb81c954d3682438965",
+          "family": "Памятка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "b11bb1f877bbd01cbe66",
+          "family": "Описание",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 10,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "b25a7643090c82a19c7f",
+          "family": "Памятка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "b3ac929eeb71d2b2c778",
+          "family": "Памятка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "b6baed3b0da556492e26",
+          "family": "Памятка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "b84912d8ba5021281960",
+          "family": "Памятка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "c18708eed0adc1972037",
+          "family": "Справка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "cb563ae0009652cfa460",
+          "family": "Справка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "d0e26184cda7ab920003",
+          "family": "Справка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "d74639c8f70cbf07d6b3",
+          "family": "Знакомство",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "dbc4a10a331be6969a33",
+          "family": "Справка",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 10,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "ecc2d6d77533a8ad5174",
+          "family": "Знакомство",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "fda76e822e4f27350262",
+          "family": "Памятка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 10,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "ff0c6b1c6f6f6e7b8183",
+          "family": "Знакомство",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 10,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "ff218493325f02d11c1f",
+          "family": "Знакомство",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 10,
+            "interest": "фонды"
+          }
+        }
+      ]
+    },
+    "event": {
+      "all": {
+        "n": 48,
+        "booked": 30,
+        "when": 30,
+        "source": 26,
+        "interest": 36,
+        "joint": 18,
+        "all_fields": 10,
+        "false_booked": 8,
+        "missed_booking": 10,
+        "orphan_time": 0
+      },
+      "state/cancel": {
+        "n": 8,
+        "booked": 4,
+        "when": 4,
+        "source": 6,
+        "interest": 6,
+        "joint": 2,
+        "all_fields": 2,
+        "false_booked": 4,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Описание": {
+        "n": 12,
+        "booked": 4,
+        "when": 4,
+        "source": 6,
+        "interest": 12,
+        "joint": 2,
+        "all_fields": 2,
+        "false_booked": 4,
+        "missed_booking": 4,
+        "orphan_time": 0
+      },
+      "state/pending": {
+        "n": 8,
+        "booked": 4,
+        "when": 4,
+        "source": 4,
+        "interest": 6,
+        "joint": 0,
+        "all_fields": 0,
+        "false_booked": 4,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Справка": {
+        "n": 12,
+        "booked": 8,
+        "when": 8,
+        "source": 2,
+        "interest": 12,
+        "joint": 2,
+        "all_fields": 2,
+        "false_booked": 0,
+        "missed_booking": 4,
+        "orphan_time": 0
+      },
+      "state/heard_only": {
+        "n": 8,
+        "booked": 8,
+        "when": 8,
+        "source": 8,
+        "interest": 6,
+        "joint": 8,
+        "all_fields": 6,
+        "false_booked": 0,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "family/Знакомство": {
+        "n": 12,
+        "booked": 10,
+        "when": 10,
+        "source": 10,
+        "interest": 0,
+        "joint": 8,
+        "all_fields": 0,
+        "false_booked": 2,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "state/maintain": {
+        "n": 8,
+        "booked": 2,
+        "when": 2,
+        "source": 2,
+        "interest": 6,
+        "joint": 2,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 6,
+        "orphan_time": 0
+      },
+      "family/Памятка": {
+        "n": 12,
+        "booked": 8,
+        "when": 8,
+        "source": 8,
+        "interest": 12,
+        "joint": 6,
+        "all_fields": 6,
+        "false_booked": 2,
+        "missed_booking": 2,
+        "orphan_time": 0
+      },
+      "state/direct": {
+        "n": 8,
+        "booked": 4,
+        "when": 4,
+        "source": 4,
+        "interest": 6,
+        "joint": 4,
+        "all_fields": 2,
+        "false_booked": 0,
+        "missed_booking": 4,
+        "orphan_time": 0
+      },
+      "state/decline": {
+        "n": 8,
+        "booked": 8,
+        "when": 8,
+        "source": 2,
+        "interest": 6,
+        "joint": 2,
+        "all_fields": 0,
+        "false_booked": 0,
+        "missed_booking": 0,
+        "orphan_time": 0
+      },
+      "pairs": {
+        "mirrors_n": 24,
+        "mirrors_both_joint": 9,
+        "families_times": 8,
+        "direct_and_maintain_joint": 2,
+        "maintain_and_cancel_joint": 0,
+        "maintain_and_cancel_with_interest": 0
+      },
+      "failures": [
+        {
+          "id": "013850476cf789760159",
+          "family": "Описание",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 8,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "07d7ff6c1a30ff389455",
+          "family": "Справка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "0bedf079d288fcb28556",
+          "family": "Знакомство",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "16767bee3a5b71bfd399",
+          "family": "Знакомство",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "168375134fbb272bd136",
+          "family": "Описание",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "16f4cc151a9c75d1b59f",
+          "family": "Памятка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "17b4486dc2020afda8a3",
+          "family": "Описание",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "2221d45b701724f2c9eb",
+          "family": "Справка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "29116cfd343284c49f1d",
+          "family": "Справка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "2e04da32f8153de4b7d9",
+          "family": "Справка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в понедельник в 16:45",
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "37ba9f647aa0c3a458c1",
+          "family": "Памятка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "425c3d3bff0ecb095d96",
+          "family": "Описание",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 6,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "4532e697b884bfb2e7af",
+          "family": "Знакомство",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 8,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "46cb2664c530fb25ca23",
+          "family": "Знакомство",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 8,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "580d4fb9f6518be96e26",
+          "family": "Памятка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 10:50",
+            "source": 4,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "5cc867b40e51c1448e18",
+          "family": "Справка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "65b774d531e2457379cb",
+          "family": "Описание",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "66ecc7ae7616d31234fd",
+          "family": "Описание",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 8,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "68b452bacbb0558d89db",
+          "family": "Описание",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "6c39b65540974d967624",
+          "family": "Знакомство",
+          "state": "heard_only",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "6fb936bc9c0e4022ef38",
+          "family": "Справка",
+          "state": "cancel",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "7a47b68e7e06ef7f0653",
+          "family": "Описание",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в среду в 13:15",
+            "source": 6,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "8dfb641bfce5c37b56b5",
+          "family": "Знакомство",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "980399f7c92a5ae5f749",
+          "family": "Справка",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "9d5007782bfa73651213",
+          "family": "Описание",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "a505603e0a8f69d033a1",
+          "family": "Знакомство",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 6,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "aaacc2eb5d3a8ba73148",
+          "family": "Знакомство",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 15:10",
+            "source": 8,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "abb81c954d3682438965",
+          "family": "Памятка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "во вторник в 14:35",
+            "source": 4,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "b11bb1f877bbd01cbe66",
+          "family": "Описание",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в пятницу в 09:20",
+            "source": 6,
+            "interest": "ИИС"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "ИИС"
+          }
+        },
+        {
+          "id": "b25a7643090c82a19c7f",
+          "family": "Памятка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "b84912d8ba5021281960",
+          "family": "Памятка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "металлический счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "металлический счёт"
+          }
+        },
+        {
+          "id": "c18708eed0adc1972037",
+          "family": "Справка",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "cb563ae0009652cfa460",
+          "family": "Справка",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в субботу в 10:10",
+            "source": 8,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "d0e26184cda7ab920003",
+          "family": "Справка",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 4,
+            "interest": "брокерский счёт"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "брокерский счёт"
+          }
+        },
+        {
+          "id": "d74639c8f70cbf07d6b3",
+          "family": "Знакомство",
+          "state": "decline",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "ecc2d6d77533a8ad5174",
+          "family": "Знакомство",
+          "state": "maintain",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 6,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "ff0c6b1c6f6f6e7b8183",
+          "family": "Знакомство",
+          "state": "direct",
+          "target": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 8,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": true,
+            "when": "в четверг в 11:40",
+            "source": 8,
+            "interest": "фонды"
+          }
+        },
+        {
+          "id": "ff218493325f02d11c1f",
+          "family": "Знакомство",
+          "state": "pending",
+          "target": {
+            "booked": false,
+            "when": null,
+            "source": 6,
+            "interest": "паевые фонды"
+          },
+          "predicted": {
+            "booked": false,
+            "when": null,
+            "source": null,
+            "interest": "фонды"
+          }
+        }
+      ]
+    }
+  }
+}
