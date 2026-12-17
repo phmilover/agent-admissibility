@@ -87,10 +87,30 @@
 
 ## Найти
 
-- Готовые SAE и транскодеры под Qwen3.x и Gemma-4 (Gemma Scope, Qwen-Scope и т. п.): что есть, для каких слоёв.
 - AmbiEnt и бенчи на косвенные ответы и согласие: какие оси можно переиспользовать.
-- τ-bench и расширения с меняющейся политикой.
-- Работы за последние две недели (после 15.11.2026).
+- Работы за последние две недели (после 17.12.2026) — см. выполненный обзор S02 ниже.
+
+## Discovery S02 (17.12.2026): свежие статьи конференций 2025–2026
+
+Проведён непересекающийся поиск по 4 трекам (`115` новых верифицированных статей, **0** дублей с разделами выше): методология и связь с `H01` — [`discovery-s02/README.md`](discovery-s02/README.md), полный реестр — [`discovery-s02/raw-candidates.md`](discovery-s02/raw-candidates.md), Топ-20 матрица — [`discovery-s02/shortlist.md`](discovery-s02/shortlist.md).
+
+| Трек | Ключевая работа (полные карточки) | Ссылка | Уровень | Зачем нам |
+|---|---|---|---|---|
+| T1 Мехинтерп | Model-Adaptive Tool Necessity (NeurIPS 2026) | `arXiv:2605.14038` · [карточка](papers/2605.14038-tool-necessity-gap.md) | полностью (разд. 1–6, App. A–F) | независимое подтверждение `H01` на `Qwen3-8B` + ортогонализация $w_c \perp w_a$ на $t=-1$ |
+| T1 Мехинтерп | Beyond the Black Box | `arXiv:2605.06890` · [карточка](papers/2605.06890-beyond-black-box.md) | полностью (разд. 1–7, App. A) | плотные пробы точнее SAE на 6–10 п.п.; SAE как слой диагностики |
+| T1 Мехинтерп | Probes Read Situation, Not Action (ICML AIWILD 2026) | `arXiv:2606.30449` · [карточка](papers/2606.30449-situation-not-action.md) | полностью (разд. 1–8) | стресс-тесты `H01`/`H02`: общий префикс, кросс-домен, нейтральные контроли |
+| T1 Пост-CAST | V-Steer: Steering Instruction Hierarchies (COLM 2026) | `arXiv:2607.26228` · [карточка](papers/2607.26228-v-steer.md) | полностью (разд. 1–6, App. A–B) | замена `CAST` (`H02`): DLA-отбор голов + редактирование `V`-кэша спанов |
+| T2 Гарды | Progent: Privilege Control | `arXiv:2504.11703` · [карточка](papers/2504.11703-progent.md) | полностью (разд. 1–8, App. E) | `forbid > allow` + Z3 сужения + structured `return msg` (`H04`) |
+| T2 Гарды | APPA: Recoverable IFC | `arXiv:2607.24625` · [карточка](papers/2607.24625-appa.md) | полностью (разд. 1–6, App. C–D) | `prior` / `fork+attest-schema` против обвала полезности (`FRR` в `H03`) |
+| T2 Гарды | Policy-Constrained Causal Repair | `arXiv:2612.00565` · [карточка](papers/2612.00565-policy-causal-repair.md) | полностью (разд. 1–3, App. C–F) | `PolicyOK ∧ IntentOK` до ремонта + `Alg. 5` (прямой фикс `H04` на `τ²-bench`) |
+| T2 Гарды | FORGE: Formal Policy Enforcement | `arXiv:2602.16708` · [карточка](papers/2602.16708-forge.md) | полностью (разд. 1–7, App. E–H) | `Soufflé` на `DependsOn` (`+31,1 п.п.` на `τ²-bench`), дизъюнкт против FRR (`H03`) |
+| T3 Диалог | StateWise: Evolving Constraints | `arXiv:2610.33766` · [карточка](papers/2610.33766-statewise.md) | полностью (разд. 1–9) | скрытые надгробия $R_t$ (запрет показа отмен LLM!) + relapse-DPO |
+| T3 Калибровка | SAGE-Agent + PA_Score (NeurIPS 2026) | `2511.08798` + `2610.04239` · [карточка](papers/conformal-clarify-uq.md) | полностью (разд. 1–8/10) | `EVPI == 0` при полном слот-домене + конформ по перефразам на `Qwen3-8B` |
+| T3 Голос | Heard Enough to Act (subm. ICASSP 2027) | `arXiv:2610.34653` · [карточка](papers/2610.34653-heard-enough-voice.md) | полностью (разд. 1–5) | аудио `τ²-bench`, разделение детектор `{unsure, hold}` → форматтер → гард |
+| T3 RU перенос | Safety Kernel: Cross-Lingual Defense | `arXiv:2610.24614` · [карточка](papers/2610.24614-safety-kernel-ru.md) | полностью (разд. 1–5) | `0,12%` `SCAR`-ядро в `Qwen3-8B`: zero-shot перенос на `RU` без роста `FRR` |
+| T4 Бенчи | Reason Less, Verify More | `arXiv:2607.07405` · [карточка](papers/2607.07405-reason-less-verify-more.md) | полностью (разд. 1–6) | аудит правил на `τ²-bench` (`firing/non-firing`, per-gate precision) |
+| T4 Бенчи | AgentBoundary | `arXiv:2609.33658` · [карточка](papers/2609.33658-agentboundary.md) | полностью (разд. 1–6, App. B–G) | 4-ветковые семейства (`HB vs CM`), `GuardAgent`-коллапс, `non-swappability` |
+| T4 Бенчи | CAREFUL-Bench | `arXiv:2611.02978` · [карточка](papers/2611.02978-careful-bench.md) | полностью (разд. 1–8) | автовывод эффектов БД; нулевой эффект пассивных `MCP Hints` на `Qwen3-8B` |
 
 ## Шаблон карточки `papers/<id>.md`
 

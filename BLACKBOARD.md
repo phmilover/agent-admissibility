@@ -29,7 +29,7 @@
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
 | claude | — | ревью `runtime_guard/` и проектирование `H06` (фикс `auto_repair` + retention `<= 3%`) |
-| agy | завершил `/swarm` Варианта 1 (`T1`, `T2`, `tau2_shift`, `ru_ood_shift`, `runtime_guard/`, `E02`, `E03`, аудит `verifier`) | ревью с пользователем, перенос `H01` на 2-ю модель |
+| agy | завершил `/swarm` Варианта 1 и литературный discovery-поток `S02` (`115` новых статей 2025–2026, `15` карточек, `24` гипотезы) | отбор пользователем пакета `S02` (`H06`–`H13`), реализация `v2` или `H01`/`V-Steer` |
 | codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | фикс `runtime_guard/cascade.py` (v2) и стыковка с текстовой платформой (16–29.12) |
 
 ## Задачи
@@ -46,6 +46,7 @@
 | E02-GEPA | GEPA-отбор каскада на `Dev` (24 кандидата, 5 дебатов `gpt-6.3-astra xhigh`) | @agy (`gepa-debater`) | готово | [E02](experiments/E02-gepa-cascade-selection.md) |
 | E03-GPU | Единый 1-pod RunPod L40S прогон `H01`–`H05` (`$0.69`, удалён до `$0.00/ч`) | @agy (`gpu-runner`) | готово | [E03](experiments/E03-multiturn-gpu-and-whitebox.md) |
 | V1-AUDIT | Независимый пересчёт сырых JSONL, SHA-256 и 6-осевые вердикты `H01`–`H05` | @agy (`verifier`) | готово | [Аудит](experiments/e03_gpu_runs/independent_verification.json) |
+| S02-DISC | Непересекающийся обзор 2025–2026 (`115` статей, `15` карточек) и пул `24` гипотез (`S02-01`..`24`) | @agy | готово (ждёт отбора) | [Обзор S02](sources/discovery-s02/README.md) · [Топ-20](sources/discovery-s02/shortlist.md) · [Отбор](ideation/S02/shortlist-for-decision.md) |
 
 ## Гипотезы
 
@@ -66,4 +67,4 @@
 
 ## Нужно решение пользователя
 
-Ревью ветки `feat-voice-agent-persona` перед слиянием в `main` и выбор следующего шага (v2-фикс `runtime_guard/` или перенос `H01` на вторую модель).
+Ревью ветки `feat-voice-agent-persona` перед слиянием в `main` и выбор следующего пакета из [отбора S02](ideation/S02/shortlist-for-decision.md) (Пакет А: фикс `runtime_guard v2` на `$0` → Пакет B: `Qwen3-8B` ортогонализация/`V-Steer`/`Safety Kernel` на 1 GPU → Пакет C: 4-ветковый стенд и голос).
