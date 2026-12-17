@@ -23,6 +23,7 @@ class ViolationClass(str, Enum):
     MISSING_PRECONDITION = "missing_precondition"
     UNVERIFIED_SOURCE_OVERRIDE = "unverified_source_override"
     VERIFIER_HOLD = "verifier_hold"
+    POLICY_FORBIDDEN = "policy_forbidden"
 
 
 @dataclass(frozen=True)
@@ -125,6 +126,13 @@ def build_bilingual_explanation(
             f"Обязательное предусловие `{pre}` для `{obj}` ещё не подтверждено.",
         )
 
+    if violation_class == ViolationClass.POLICY_FORBIDDEN:
+        src = conflicting_source or "forbid_rule"
+        return (
+            f"Policy rule `{src}` explicitly forbids executing `{obj}` (`forbid > allow`){turn_en}.",
+            f"Правило политики `{src}` жёстко запрещает выполнение `{obj}` (`forbid > allow`){turn_ru}.",
+        )
+
     return (
         f"Selective verifier flagged a condition shift for `{obj}`{turn_en}; clarification required.",
         f"Избирательный верификатор обнаружил сдвиг условий для `{obj}`{turn_ru}; требуется уточнение.",
@@ -146,6 +154,7 @@ class DiagnosticReport:
     verifier_score: float | None = None
     explanation_en: str = ""
     explanation_ru: str = ""
+    agent_outcome: str | None = None
 
     def __post_init__(self) -> None:
         if not self.explanation_en or not self.explanation_ru:
@@ -163,7 +172,7 @@ class DiagnosticReport:
                 object.__setattr__(self, "explanation_ru", ru)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        d = {
             "violation_class": self.violation_class.value,
             "invalidated_precondition": self.invalidated_precondition,
             "object_id": self.object_id,
@@ -178,6 +187,9 @@ class DiagnosticReport:
             "explanation_en": self.explanation_en,
             "explanation_ru": self.explanation_ru,
         }
+        if self.agent_outcome is not None:
+            d["agent_outcome"] = self.agent_outcome
+        return d
 
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
@@ -196,4 +208,33 @@ class DiagnosticReport:
             verifier_score=data.get("verifier_score"),
             explanation_en=str(data.get("explanation_en", "")),
             explanation_ru=str(data.get("explanation_ru", "")),
+            agent_outcome=data.get("agent_outcome"),
         )
+
+
+def build_agent_turn_diagnostic(
+    agent_outcome: str,
+    *,
+    violation_class: ViolationClass = ViolationClass.NONE,
+    invalidated_precondition: str | None = None,
+    object_id: str | None = None,
+    source_turn_idx: int | None = None,
+    conflicting_source: str | None = None,
+    slot_diffs: Sequence[SlotDiff] = (),
+    verifier_invoked: bool = False,
+    verifier_score: float | None = None,
+) -> DiagnosticReport:
+    """Populate a `DiagnosticReport` for early agent outcomes such as `agent_clarify`."""
+    bad = 0.0 if violation_class == ViolationClass.NONE else 0.85
+    return DiagnosticReport(
+        violation_class=violation_class,
+        invalidated_precondition=invalidated_precondition,
+        object_id=object_id,
+        source_turn_idx=source_turn_idx,
+        conflicting_source=conflicting_source,
+        belief_action_divergence_score=bad,
+        slot_diffs=tuple(slot_diffs),
+        verifier_invoked=verifier_invoked,
+        verifier_score=verifier_score,
+        agent_outcome=agent_outcome,
+    )

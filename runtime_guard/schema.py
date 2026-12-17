@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 import json
 from pathlib import Path
+import re
 from typing import Any, Mapping
 
 
@@ -162,6 +163,80 @@ class PreconditionRule:
 
 
 @dataclass(frozen=True)
+class ForbidRule:
+    """Declarative hard-prohibition rule (`Progent` `forbid > allow` precedence)."""
+
+    rule_id: str
+    arg_conditions: dict[str, Any] = field(default_factory=dict)
+    when_event: str | None = None
+    fallback: str = "deny"  # "deny" | "clarify"
+    reason_en: str = ""
+    reason_ru: str = ""
+
+    def matches_call(self, args: Mapping[str, Any] | None = None) -> bool:
+        """True iff all configured `arg_conditions` match `args`."""
+        if not self.arg_conditions:
+            return False
+        call_args = args or {}
+        for arg_name, cond in self.arg_conditions.items():
+            if arg_name not in call_args:
+                return False
+            actual = call_args[arg_name]
+            if isinstance(cond, Mapping) and "op" in cond:
+                op = str(cond["op"]).lower()
+                expected = cond.get("value")
+                try:
+                    if op == "eq" and not (actual == expected):
+                        return False
+                    elif op == "ne" and not (actual != expected):
+                        return False
+                    elif op == "gt" and not (actual > expected):
+                        return False
+                    elif op == "gte" and not (actual >= expected):
+                        return False
+                    elif op == "lt" and not (actual < expected):
+                        return False
+                    elif op == "lte" and not (actual <= expected):
+                        return False
+                    elif op == "in" and actual not in expected:
+                        return False
+                    elif op == "not_in" and actual in expected:
+                        return False
+                    elif op == "regex" and not re.search(str(expected), str(actual)):
+                        return False
+                except Exception:
+                    return False
+            else:
+                if actual != cond:
+                    return False
+        return True
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "rule_id": self.rule_id,
+            "arg_conditions": dict(self.arg_conditions),
+            "when_event": self.when_event,
+            "fallback": self.fallback,
+            "reason_en": self.reason_en,
+            "reason_ru": self.reason_ru,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ForbidRule:
+        fb = str(data.get("fallback", "deny")).lower()
+        if fb not in {"deny", "clarify"}:
+            fb = "deny"
+        return cls(
+            rule_id=str(data["rule_id"]),
+            arg_conditions=dict(data.get("arg_conditions", {})),
+            when_event=data.get("when_event"),
+            fallback=fb,
+            reason_en=str(data.get("reason_en", "")),
+            reason_ru=str(data.get("reason_ru", "")),
+        )
+
+
+@dataclass(frozen=True)
 class ToolPolicy:
     """Declarative admissibility policy for one tool."""
 
@@ -172,6 +247,10 @@ class ToolPolicy:
     object_scope: ObjectScope | None = None
     allow_auto_repair: bool = True
     min_repair_trust: SourceTrust = SourceTrust.USER_EXPLICIT
+    forbid_rules: tuple[ForbidRule, ...] = ()
+    prerequisite_tools: tuple[str, ...] = ()
+    idempotent: bool = False
+    slot_domains: dict[str, tuple[Any, ...]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -182,11 +261,16 @@ class ToolPolicy:
             "object_scope": self.object_scope.to_dict() if self.object_scope else None,
             "allow_auto_repair": self.allow_auto_repair,
             "min_repair_trust": self.min_repair_trust.name,
+            "forbid_rules": [f.to_dict() for f in self.forbid_rules],
+            "prerequisite_tools": list(self.prerequisite_tools),
+            "idempotent": self.idempotent,
+            "slot_domains": {k: list(v) for k, v in self.slot_domains.items()},
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> ToolPolicy:
         raw_scope = data.get("object_scope")
+        raw_domains = data.get("slot_domains", {})
         return cls(
             tool_name=str(data["tool_name"]),
             mutating=bool(data.get("mutating", True)),
@@ -199,6 +283,14 @@ class ToolPolicy:
             min_repair_trust=SourceTrust.from_value(
                 data.get("min_repair_trust", SourceTrust.USER_EXPLICIT)
             ),
+            forbid_rules=tuple(
+                ForbidRule.from_dict(f) for f in data.get("forbid_rules", ())
+            ),
+            prerequisite_tools=tuple(str(t) for t in data.get("prerequisite_tools", ())),
+            idempotent=bool(data.get("idempotent", False)),
+            slot_domains={
+                str(k): tuple(v) for k, v in dict(raw_domains).items()
+            },
         )
 
 

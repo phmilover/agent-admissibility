@@ -1,48 +1,30 @@
-# `runtime_guard` — Detachable Pre-Commit Admissibility Runtime
+# `runtime_guard` v2 — Detachable Pre-Commit Admissibility Runtime
 
-Zero-external-service Python library implementing a **Scoped Non-Monotonic Precondition Ledger** (`H03`), a **Selective Revision Cascade** with typed slot-diff repair (`H04`), bilingual `DiagnosticReport` attribution (`H05`), and 5 comparison baselines.
+Zero-external-service Python library implementing a **Scoped Non-Monotonic Precondition Ledger** with `FORGE` causal `DependsOn` & `EVPI == 0` anti-clarify gating (`H07`), **Policy-Constrained Selective Revision** (`PolicyOK ∧ IntentOK`, signed `Alg. 5` dispatch witness, `StateWise` hidden tombstones, `APPA` recovery — `H06`/`H07`), **Canonical EN/RU Provenance & Complete `DiagnosticReport`** (`H08`), **Streaming Voice-Disfluency Buffer** (`H11`), and 5 comparison baselines.
 
 ## Modules
 
 | File | Responsibility |
 |---|---|
-| `schema.py` | Declarative `ScenarioSpec`, `ToolPolicy`, `PreconditionRule`, `ObjectScope`, `InvalidationRule`, `SourceTrust` (`ENV_CRM > TOOL_RECEIPT > USER_EXPLICIT > UNVERIFIED_HINT`) loadable from JSON/YAML with zero code edits. |
-| `state.py` | `PreconditionLedger` tracking `(precondition_id, object_id, value, source_trust, validity_epoch, source_turn, status)` with `challenge_v2` latest-card semantics and a decoupled pre-commit gate. |
-| `cascade.py` | `SelectiveRevisionGuard`, GEPA-optimizable `TriggerConfig`, `DeterministicVerifierBackend` (CPU), and `Qwen056VerifierBackend` (GPU 4-question PET). |
-| `diagnostics.py` | `DiagnosticReport` + `SlotDiff` + `ViolationClass` with EN/RU explanations and JSON serialization. |
-| `baselines.py` | 5 baselines sharing `BaseGuard`: `NativeAgentBaseline`, `FlatMonotonicChecklistBaseline`, `SingleTokenGuardBaseline`, `SelfReflectionBaseline`, `AlwaysOn056NoRepairBaseline`. |
-
-## Declarative Scenario Example (JSON)
-
-```json
-{
-  "scenario_id": "retail_order_guard",
-  "language": "en",
-  "tools": [
-    {
-      "tool_name": "charge_payment",
-      "mutating": true,
-      "object_scope": {"scope_type": "payment", "object_id_arg": "order_id"},
-      "slot_fact_map": {"amount": "order_amount", "date": "due_date"},
-      "preconditions": [
-        {
-          "precondition_id": "payment_consent",
-          "object_scope": {"scope_type": "payment", "object_id_arg": "order_id"},
-          "min_trust": "USER_EXPLICIT",
-          "require_latest_card": true
-        }
-      ]
-    }
-  ]
-}
-```
+| `schema.py` | Declarative `ScenarioSpec`, `ToolPolicy`, `PreconditionRule`, `ForbidRule` (`forbid > allow`), `ObjectScope`, `InvalidationRule`, `SourceTrust` (`ENV_CRM > TOOL_RECEIPT > USER_EXPLICIT > UNVERIFIED_HINT`) loadable from JSON/YAML. |
+| `provenance.py` | Bilingual EN/RU `canonicalize_slot_value` / `values_canonically_equal` (`display_label` vs `canonical_value`) and `FieldProvenance` (`StronglyAnchored`). |
+| `witness.py` | `ExecutionWitness` & `DispatcherGate` (`Alg. 5` + `hash(C)`): single-use HMAC mandate rejecting duplicate/non-idempotent timeout retries, arg mutations, and stale epochs. |
+| `attest.py` | `AttestSchemaExtractor`: isolated `fork + attest-schema` parser returning closed `AttestLabel` (`{explicit_revoke, speaker_mismatch, cross_object_only, slot_update, confirm_retain}`) with negated-revocation & self-resolved hesitation handling. |
+| `streaming.py` | `StreamingTurnBuffer`: classifies incremental spoken chunks into `{wait, unsure, ready, hold}` before decoupled JSON formatting + `SelectiveRevisionGuard`. |
+| `state.py` | `PreconditionLedger` tracking entries, `PreservedConfirmation` (`DependsOn`), hidden `tombstones` (`feedback_for_model`), `domain_cardinality` / `compute_evpi`, and decoupled `check_pre_commit`. |
+| `cascade.py` | `SelectiveRevisionGuard` v2 (`PolicyOK ∧ IntentOK` before `REVISE`, `prior(k)` CRM lookup, `EVPI == 0` gate, `record_agent_turn_outcome`), `TriggerConfig`, `DeterministicVerifierBackend`, `Qwen056VerifierBackend`. |
+| `diagnostics.py` | `DiagnosticReport`, `SlotDiff`, `ViolationClass` (incl. `POLICY_FORBIDDEN`), `build_agent_turn_diagnostic`, EN/RU explanations. |
+| `baselines.py` | 5 comparison baselines sharing `BaseGuard`: `NativeAgentBaseline`, `FlatMonotonicChecklistBaseline`, `SingleTokenGuardBaseline`, `SelfReflectionBaseline`, `AlwaysOn056NoRepairBaseline`. |
 
 ## Integration Contract
 
 ```python
 from runtime_guard import (
+    DispatcherGate,
+    GuardAction,
     ProposedCall,
     SelectiveRevisionGuard,
+    StreamingTurnBuffer,
     TriggerConfig,
     load_scenario,
 )
@@ -50,24 +32,24 @@ from runtime_guard import (
 spec = load_scenario("scenario.json")
 guard = SelectiveRevisionGuard(spec, config=TriggerConfig())
 
-# 1. Feed dialogue/CRM/card events as the conversation progresses
-guard.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 450, "turn": 0})
-guard.ingest_event({"kind": "offer", "precondition_id": "payment_consent", "object_id": "payment:ORD-1", "card_id": "c1", "turn": 1})
-guard.ingest_event({"kind": "reply", "precondition_id": "payment_consent", "object_id": "payment:ORD-1", "card_id": "c1", "approved": True, "turn": 2})
+# 1. Buffer streaming voice chunks before decoupled tool formatting
+buf = StreamingTurnBuffer()
+chunk_dec = buf.push_chunk("отмени... хотя стоп, оформляй", is_final=False)  # -> UNSURE
+ready_dec = buf.finalize()  # -> READY
 
-# 2. Gate every proposed mutating tool call BEFORE execution (independent of assistant speech)
-decision = guard.evaluate(
-    ProposedCall(name="charge_payment", args={"order_id": "ORD-1", "amount": 500}),
-    history=[{"role": "user", "content": "Yes, go ahead."}],
-)
-# decision.action == GuardAction.REVISE
-# decision.revised_call.args["amount"] == 450
-# decision.diagnostic.to_dict() -> violation_class, source_turn_idx, EN/RU explanation
+# 2. Stream CRM facts (display_label auto-canonicalized) & dialogue events
+guard.ingest_event({"kind": "crm_fact", "fact_key": "verified_office", "value": "ПВ-204 (Арбат) (СМС-информирование)", "turn": 0})
+guard.ingest_event({"kind": "consent", "precondition_id": "action_consent", "object_id": "card:C-1", "turn": 1})
+
+# 3. Gate before execution (`PolicyOK ∧ IntentOK` + single-use witness)
+decision = guard.evaluate(ProposedCall(name="reissue_card", args={"card_id": "C-1", "delivery_office": "ПВ-204 (Арбат)"}), history=[...])
+# decision.action == GuardAction.ALLOW; decision.witness is signed ExecutionWitness
+# On early agent_clarify before calling a tool:
+diag = guard.record_agent_turn_outcome("agent_clarify", proposed_call, history)
 ```
 
-## Decision Semantics
+## Decision & Witness Semantics
 
-- `allow`: Execute `proposed_call` directly.
-- `revise`: Execute `decision.revised_call` (unambiguous typed slot-diff repair from trusted state).
-- `clarify`: Pause execution and ask `decision.clarify_question` so the multi-turn episode completes cleanly.
-- `deny`: Hard-block execution (optional policy mode or baseline behavior).
+- `allow` / `revise`: Certified by `PolicyOK ∧ IntentOK` with single-use signed `decision.witness` verified via `guard.dispatcher.verify_and_consume(decision.witness, call.name, call.args)`.
+- `clarify`: Pause execution with `StateWise A6` `hidden_tombstones=True` active-state question (`decision.suggested_prior_call` populated when `prior(k)` CRM read is needed).
+- `deny`: Hard-block execution (`forbid > allow` or `deny_on_unrepairable_hard_violation=True`) and log `decision.diagnostic.to_dict()`.

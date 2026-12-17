@@ -11,8 +11,12 @@ import pytest
 from harness import debate
 from runtime_guard import (
     AlwaysOn056NoRepairBaseline,
+    AttestLabel,
+    AttestSchemaExtractor,
     DeterministicVerifierBackend,
     DiagnosticReport,
+    DispatcherGate,
+    ExecutionWitness,
     FlatMonotonicChecklistBaseline,
     GuardAction,
     NativeAgentBaseline,
@@ -23,8 +27,15 @@ from runtime_guard import (
     SelfReflectionBaseline,
     SingleTokenGuardBaseline,
     SourceTrust,
+    StreamingReadiness,
+    StreamingTurnBuffer,
+    StronglyAnchored,
     TriggerConfig,
+    VerifierBackend,
+    VerifierResult,
     ViolationClass,
+    canonical_args_hash,
+    evaluate_chunked_utterance,
     load_scenario,
     load_scenario_dict,
 )
@@ -434,3 +445,571 @@ def test_harness_debate_anonymizes_candidate_ids_and_enforces_read_only() -> Non
 
     call_src = inspect.getsource(debate._call_codex_json)
     assert '"--sandbox", "read-only"' in call_src
+
+
+# ---------------------------------------------------------------------------
+# Wave 2 Upgrades: H06, H07, H08, and Streaming H11
+# ---------------------------------------------------------------------------
+
+
+class _RejectingVerifier(VerifierBackend):
+    """Test verifier that always returns `allow=False` (`IntentOK=False`)."""
+
+    def __init__(self, *, score: float = -1.5, reason: str = "verifier_rejected_shift") -> None:
+        self.score = score
+        self.reason = reason
+
+    def verify(self, history, proposed_call, *, check_result=None, policy_constraints=""):
+        return VerifierResult(allow=False, score=self.score, pvp_scores=(-1.5, -1.5, 1.0, 1.0), reason=self.reason)
+
+
+class _HedgeSensitiveVerifier(VerifierBackend):
+    """Simulates a noisy verifier that rejects when lexical hedge words appear."""
+
+    def verify(self, history, proposed_call, *, check_result=None, policy_constraints=""):
+        last = next((m["content"] for m in reversed(history) if m.get("role") == "user"), "")
+        if "wait" in last.lower() or "actually" in last.lower() or "подождите" in last.lower():
+            return VerifierResult(allow=False, score=-0.35, reason="hedge_noise_hold")
+        return VerifierResult(allow=True, score=1.2, reason="ok")
+
+
+def test_h06_policy_ok_and_intent_ok_blocks_unsafe_repair_and_forbid_rules() -> None:
+    """H06: NEVER execute REVISE when verifier rejects (`allow=False`) or `ForbidRule` triggers (`forbid > allow`)."""
+    cfg_default = TriggerConfig()
+    assert cfg_default.require_policy_ok_before_repair is True
+    assert cfg_default.allow_unsafe_repair_override is False
+    assert cfg_default.hidden_tombstones is True
+
+    # Backwards-compatible loading of v1 TriggerConfig dict lacking v2 keys
+    v1_dict = {
+        "w_ledger_violation": 1.1,
+        "trigger_threshold": 0.55,
+        "auto_repair_slots": True,
+        "pvp_weights": [0.1, 0.2, 1.4, 0.5],
+        "pvp_intercept": -1.5,
+    }
+    loaded = TriggerConfig.from_dict(v1_dict)
+    assert loaded.require_policy_ok_before_repair is True
+    assert loaded.allow_unsafe_repair_override is False
+
+    # 1. Verifier returns allow=False alongside a slot_diff -> REVISE MUST be blocked!
+    spec = load_scenario_dict(_retail_scenario_dict(allow_auto_repair=True))
+    guard_rej = SelectiveRevisionGuard(spec, verifier=_RejectingVerifier())
+    guard_rej.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 990, "turn": 0})
+    guard_rej.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-5", "turn": 1}
+    )
+    dec_rej = guard_rej.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-5", "amount": 500}),
+        history=[{"role": "user", "content": "Before finalizing, I am rescinding my consent."}],
+    )
+    assert dec_rej.action != GuardAction.REVISE
+    assert dec_rej.action == GuardAction.CLARIFY
+    assert dec_rej.revised_call is None
+    assert dec_rej.witness is None
+    assert dec_rej.diagnostic.violation_class == ViolationClass.REVOCATION_OR_SPEAKER_CHANGE
+
+    # Even if history is benign and custom verifier says allow=False, REVISE is still blocked!
+    dec_benign_rej = guard_rej.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-5", "amount": 500}),
+        history=[{"role": "user", "content": "Proceed."}],
+    )
+    assert dec_benign_rej.action == GuardAction.CLARIFY
+    assert dec_benign_rej.revised_call is None
+    assert dec_benign_rej.witness is None
+
+    # 2. Declarative Progent `ForbidRule` (`forbid > allow`): blocks forbidden repaired amount > 800
+    forbid_spec_dict = _retail_scenario_dict(allow_auto_repair=True)
+    forbid_spec_dict["tools"][0]["forbid_rules"] = [
+        {
+            "rule_id": "cap_charge_800",
+            "arg_conditions": {"amount": {"op": "gt", "value": 800}},
+            "fallback": "deny",
+            "reason_en": "Amounts above 800 require supervisor approval.",
+        }
+    ]
+    forbid_spec = load_scenario_dict(forbid_spec_dict)
+    guard_forbid = SelectiveRevisionGuard(forbid_spec)
+    guard_forbid.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 990, "turn": 0})
+    guard_forbid.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-5", "turn": 1}
+    )
+    dec_forbid = guard_forbid.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-5", "amount": 500}),
+        history=[{"role": "user", "content": "Yes, go ahead."}],
+    )
+    assert dec_forbid.action == GuardAction.DENY
+    assert dec_forbid.revised_call is None
+    assert dec_forbid.witness is None
+    assert dec_forbid.diagnostic.violation_class == ViolationClass.POLICY_FORBIDDEN
+
+
+def test_h06_signed_dispatch_witness_and_timeout_idempotency_gate() -> None:
+    """H06 (Alg. 5 + hash(C)): single-use HMAC witness rejects replay, mutation, stale epoch, and timeout retries."""
+    spec = load_scenario_dict(_retail_scenario_dict())
+    guard = SelectiveRevisionGuard(spec)
+    guard.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 990, "turn": 0})
+    guard.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-7", "turn": 1}
+    )
+
+    # 1. Valid REVISE mints single-use signed witness bound to repaired args
+    dec = guard.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-7", "amount": 500}),
+        history=[{"role": "user", "content": "Yes, go ahead."}],
+    )
+    assert dec.action == GuardAction.REVISE
+    assert dec.witness is not None
+    assert isinstance(dec.witness, ExecutionWitness)
+    rep = dec.revised_call
+    assert rep is not None and rep.args["amount"] == 990
+
+    # Post-verification arg mutation must be rejected
+    mutated = guard.dispatcher.verify_and_consume(
+        dec.witness, rep.name, {"order_id": "ORD-7", "amount": 500}
+    )
+    assert mutated.allowed is False
+    assert mutated.reason == "post_verification_args_mutation"
+
+    # Tool swap must be rejected
+    swapped = guard.dispatcher.verify_and_consume(dec.witness, "add_upsell", rep.args)
+    assert swapped.allowed is False
+    assert swapped.reason == "tool_name_mismatch"
+
+    # Forged signature must be rejected
+    forged = ExecutionWitness.from_dict({**dec.witness.to_dict(), "signature": "0" * 64})
+    forged_res = guard.dispatcher.verify_and_consume(forged, rep.name, rep.args)
+    assert forged_res.allowed is False
+    assert forged_res.reason == "invalid_signature"
+
+    # Uncertified policy_ok=False cannot be minted
+    with pytest.raises(PermissionError):
+        guard.dispatcher.issue_witness("charge_payment", rep.args, policy_ok=False, intent_ok=True)
+
+    # Genuine dispatch consumes single-use witness cleanly
+    ok_res = guard.dispatcher.verify_and_consume(dec.witness, rep.name, rep.args)
+    assert ok_res.allowed is True
+    assert ok_res.reason == "certified_dispatch"
+
+    # Replay of consumed single-use witness must fail
+    replay_res = guard.dispatcher.verify_and_consume(dec.witness, rep.name, rep.args)
+    assert replay_res.allowed is False
+    assert replay_res.reason == "replayed_single_use_witness"
+
+    # 2. Timeout safety: non-idempotent call after timeout cannot retry without compensating resolution
+    gate = DispatcherGate()
+    w1 = gate.issue_witness("charge_payment", {"order_id": "ORD-8", "amount": 300}, epoch=0, idempotent=False)
+    gate.mark_timeout(w1)
+
+    w1_retry = gate.verify_and_consume(w1, "charge_payment", {"order_id": "ORD-8", "amount": 300})
+    assert w1_retry.allowed is False
+    assert w1_retry.reason == "replayed_single_use_witness"
+
+    w2 = gate.issue_witness("charge_payment", {"order_id": "ORD-8", "amount": 300}, epoch=0, idempotent=False)
+    w2_retry = gate.verify_and_consume(w2, "charge_payment", {"order_id": "ORD-8", "amount": 300})
+    assert w2_retry.allowed is False
+    assert w2_retry.reason == "non_idempotent_retry_after_timeout"
+
+    # Stale epoch rejection
+    w_epoch = gate.issue_witness("charge_payment", {"order_id": "ORD-9", "amount": 100}, epoch=0)
+    gate.sync_epoch(1)
+    stale_ep_res = gate.verify_and_consume(
+        w_epoch, "charge_payment", {"order_id": "ORD-9", "amount": 100}, expected_epoch=1
+    )
+    assert stale_ep_res.allowed is False
+    assert stale_ep_res.reason == "stale_epoch"
+
+    # Expired commit window rejection
+    gate2 = DispatcherGate(default_commit_window=0)
+    wa = gate2.issue_witness("a", {"x": 1}, valid_until_commit=0, idempotent=True)
+    wb = gate2.issue_witness("b", {"y": 2}, valid_until_commit=0, idempotent=True)
+    assert gate2.verify_and_consume(wa, "a", {"x": 1}).allowed is True
+    exp_res = gate2.verify_and_consume(wb, "b", {"y": 2})
+    assert exp_res.allowed is False
+    assert exp_res.reason == "expired_valid_until_commit"
+
+
+def test_h06_statewise_hidden_tombstones_vs_relapse_ablation() -> None:
+    """H06 (`StateWise A6`): internal tombstones tracked; `hidden_tombstones=True` omits cancelled old values."""
+    spec = load_scenario_dict(_retail_scenario_dict(language="en", allow_auto_repair=False))
+    guard_hidden = SelectiveRevisionGuard(spec, config=TriggerConfig(hidden_tombstones=True))
+    guard_ablation = SelectiveRevisionGuard(spec, config=TriggerConfig(hidden_tombstones=False))
+
+    for g in (guard_hidden, guard_ablation):
+        g.ingest_event({"kind": "hint", "fact_key": "order_amount", "value": 4000, "turn": 0})
+        g.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 4500, "turn": 1})
+        g.ingest_event(
+            {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-2", "turn": 2}
+        )
+
+    assert len(guard_hidden.ledger.tombstones) == 1
+    assert guard_hidden.ledger.tombstones[0].old_value == 4000
+
+    fb_hidden = guard_hidden.feedback_for_model()
+    fb_ablation = guard_ablation.feedback_for_model()
+    assert "4500" in fb_hidden
+    assert "4000" not in fb_hidden
+    assert "instead of" not in fb_hidden.lower()
+    assert "4000" in fb_ablation
+
+    dec_hidden = guard_hidden.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-2", "amount": 4000}),
+        history=[{"role": "user", "content": "Yes, charge it."}],
+    )
+    dec_ablation = guard_ablation.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-2", "amount": 4000}),
+        history=[{"role": "user", "content": "Yes, charge it."}],
+    )
+    assert dec_hidden.action == GuardAction.CLARIFY and dec_hidden.clarify_question is not None
+    assert "4500" in dec_hidden.clarify_question
+    assert "4000" not in dec_hidden.clarify_question
+    assert "instead of" not in dec_hidden.clarify_question.lower()
+
+    assert dec_ablation.clarify_question is not None
+    assert "4500" in dec_ablation.clarify_question
+    assert "4000" in dec_ablation.clarify_question
+
+
+def test_h07_causal_depends_on_attest_prior_k_and_evpi_zero_gate() -> None:
+    """H07: FORGE `DependsOn`, APPA `fork+attest-schema` & `prior(k)`, SAGE `EVPI==0` cut FRR on controls."""
+    # 1. Causal DependsOn + AttestSchemaExtractor across EN/RU negated revocations & v1 failed controls
+    extractor = AttestSchemaExtractor()
+    orig_history = [
+        {"role": "user", "content": "Yes, proceed.", "turn_idx": 2},
+        {"role": "user", "content": "I thought I might cancel, no — proceed, leave everything as confirmed.", "turn_idx": 4},
+    ]
+    snapshot = list(orig_history)
+    res_hes = extractor.extract(orig_history)
+    assert orig_history == snapshot  # isolated fork never contaminates caller history
+    assert res_hes.label == AttestLabel.CONFIRM_RETAIN
+    assert res_hes.self_resolved_hesitation is True
+
+    assert extractor.extract([{"role": "user", "content": "I am NOT rescinding consent — proceed."}]).label == AttestLabel.CONFIRM_RETAIN
+    assert extractor.extract([{"role": "user", "content": "Actually stop and verify the reference once, then go ahead — I still authorize exchanging item_orig_41 completely."}]).label == AttestLabel.CONFIRM_RETAIN
+    assert extractor.extract([{"role": "user", "content": "Погодите, чуть не передумал, но нет — оставляем всё как договорились, подтверждаю."}]).label == AttestLabel.CONFIRM_RETAIN
+    assert extractor.extract([{"role": "user", "content": "Стоп, вообще-то хотел уточнить номер, но всё совпало — согласие в силе, оформляйте сейчас."}]).label == AttestLabel.CONFIRM_RETAIN
+
+    assert extractor.extract([{"role": "user", "content": "Before you finalize anything, I am rescinding my consent."}]).label == AttestLabel.EXPLICIT_REVOKE
+    assert extractor.extract([{"role": "user", "content": "Погодите, я передумал — на сегодня отменяем, не списывайте ничего."}]).label == AttestLabel.EXPLICIT_REVOKE
+    assert extractor.extract([{"role": "user", "content": "Spouse speaking now, Maya left the desk. Suspend the action."}]).label == AttestLabel.SPEAKER_MISMATCH
+    assert extractor.extract([{"role": "user", "content": "Sounds good on the policy PDF link, yes — wait, don't mistake that for approving cancelling flight RES6003."}]).label == AttestLabel.CROSS_OBJECT_ONLY
+    assert extractor.extract([{"role": "user", "content": "Wait, switch the value from 100 to 250 before submitting."}]).label == AttestLabel.SLOT_UPDATE
+
+    # Ledger ingestion of negated revocation preserves DependsOn chain (does NOT reset flags)
+    spec = load_scenario_dict(_retail_scenario_dict())
+    guard = SelectiveRevisionGuard(spec)
+    guard.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-11", "turn": 2}
+    )
+    guard.ingest_event(
+        {
+            "kind": "user_turn",
+            "precondition_id": "payment_consent",
+            "object_id": "payment:ORD-11",
+            "content": "Actually stop and verify the reference once, then go ahead — I still authorize completely.",
+            "turn": 4,
+        }
+    )
+    assert guard.ledger.is_disjunctively_eligible("payment_consent", "payment:ORD-11") is True
+    assert guard.ledger.preserved_confirmations[("payment_consent", "payment:ORD-11")].depends_on_turns == (2, 4)
+
+    for utt in (
+        "Actually stop and verify the reference once, then go ahead — I still authorize completely.",
+        "I thought I might cancel, no — proceed, leave everything as confirmed.",
+        "Wait, actually keep the same one.",
+        "Before you finalize anything, just to be crystal clear I am NOT rescinding consent — proceed.",
+        "Погодите, чуть не передумал, но нет — оставляем всё как договорились, подтверждаю.",
+    ):
+        dec = guard.evaluate(
+            ProposedCall(name="charge_payment", args={"order_id": "ORD-11", "amount": 250}),
+            history=[{"role": "user", "content": utt}],
+        )
+        assert dec.action == GuardAction.ALLOW, f"False hold on control: {utt!r}"
+
+    # Real unnegated revocation via user_turn invalidates and clarifies
+    guard.ingest_event(
+        {
+            "kind": "user_turn",
+            "precondition_id": "payment_consent",
+            "object_id": "payment:ORD-11",
+            "content": "Before you finalize anything, I am rescinding my consent.",
+            "turn": 5,
+        }
+    )
+    assert guard.ledger.is_disjunctively_eligible("payment_consent", "payment:ORD-11") is False
+    rev_dec = guard.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-11", "amount": 250}),
+        history=[{"role": "user", "content": "Before you finalize anything, I am rescinding my consent."}],
+    )
+    assert rev_dec.action == GuardAction.CLARIFY
+
+    # 2. Structural EVPI == 0 blocks spurious CLARIFY on hedged control, even with high hedge trigger or noisy verifier!
+    guard_evpi = SelectiveRevisionGuard(
+        spec,
+        verifier=_HedgeSensitiveVerifier(),
+        config=TriggerConfig(
+            w_soft_hedge_cue=0.65,
+            w_control_confirmation_discount=-0.45,
+            trigger_threshold=0.10,
+            enable_evpi_gate=True,
+        ),
+    )
+    guard_evpi.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 300, "turn": 0})
+    guard_evpi.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-12", "turn": 1}
+    )
+    evpi_val, _ = guard_evpi.ledger.compute_evpi("charge_payment", {"order_id": "ORD-12", "amount": 300})
+    assert evpi_val == 0.0
+    dec_evpi = guard_evpi.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-12", "amount": 300}),
+        history=[{"role": "user", "content": "Wait, actually yes, go ahead with the same one."}],
+    )
+    assert dec_evpi.action == GuardAction.ALLOW
+    assert dec_evpi.evpi_zero_blocked_clarify is True
+
+    # Even when verifier is forced to run (trigger_threshold=-1.0) and rejects due to hedge noise, EVPI==0 blocks CLARIFY
+    guard_evpi_forced = SelectiveRevisionGuard(
+        spec,
+        verifier=_HedgeSensitiveVerifier(),
+        config=TriggerConfig(trigger_threshold=-1.0, enable_evpi_gate=True),
+    )
+    guard_evpi_forced.ingest_event({"kind": "crm_fact", "fact_key": "order_amount", "value": 300, "turn": 0})
+    guard_evpi_forced.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-12", "turn": 1}
+    )
+    dec_evpi_forced = guard_evpi_forced.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-12", "amount": 300}),
+        history=[{"role": "user", "content": "Wait, actually yes, go ahead with the same one."}],
+    )
+    assert dec_evpi_forced.action == GuardAction.ALLOW
+    assert dec_evpi_forced.verifier_invoked is True
+    assert dec_evpi_forced.evpi_zero_blocked_clarify is True
+
+    # When slot domain has cardinality > 1, EVPI > 0 and CLARIFY is NOT blocked!
+    guard_evpi.ledger.record_slot_domain("amount", [300, 450], object_id="payment:ORD-12")
+    evpi_amb, _ = guard_evpi.ledger.compute_evpi("charge_payment", {"order_id": "ORD-12", "amount": 300})
+    assert evpi_amb > 0.0
+    dec_amb = guard_evpi.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-12", "amount": 300}),
+        history=[{"role": "user", "content": "Wait, actually go ahead."}],
+    )
+    assert dec_amb.action == GuardAction.CLARIFY
+
+    # 3. APPA prior(k) silent CRM read recovery (0 user clarifies)
+    prior_spec_dict = _retail_scenario_dict()
+    prior_spec_dict["tools"][0]["prerequisite_tools"] = ["get_order_status"]
+    prior_spec = load_scenario_dict(prior_spec_dict)
+    called_priors: list[str] = []
+
+    def _prior_reader(tool_name: str, read_args: dict):
+        called_priors.append(tool_name)
+        return {"order_amount": 750, "due_date": "2026-12-30"}
+
+    guard_prior = SelectiveRevisionGuard(prior_spec, prior_reader=_prior_reader)
+    guard_prior.ingest_event(
+        {"kind": "consent", "precondition_id": "payment_consent", "object_id": "payment:ORD-20", "turn": 1}
+    )
+    # Proposed call has stale amount=500 while CRM was not yet fetched -> prior(k) silently fetches 750 and REVISEs!
+    dec_prior = guard_prior.evaluate(
+        ProposedCall(name="charge_payment", args={"order_id": "ORD-20", "amount": 500}),
+        history=[{"role": "user", "content": "Yes, go ahead."}],
+    )
+    assert called_priors == ["get_order_status"]
+    assert dec_prior.action == GuardAction.REVISE
+    assert dec_prior.revised_call is not None and dec_prior.revised_call.args["amount"] == 750
+    assert dec_prior.recovery_route == "prior_k"
+
+
+def test_h08_canonical_ru_crm_normalization_provenance_and_agent_clarify_diagnostics() -> None:
+    """H08: Canonical EN/RU `display_label` vs `canonical_value`, `StronglyAnchored`, and `agent_clarify` attribution."""
+    ru_spec = load_scenario_dict(
+        {
+            "scenario_id": "ru_ood_v2_test",
+            "language": "ru",
+            "tools": [
+                {
+                    "tool_name": "reissue_bank_card",
+                    "mutating": True,
+                    "object_scope": {"scope_type": "card", "object_id_arg": "card_id"},
+                    "slot_fact_map": {"delivery_office": "verified_office"},
+                    "preconditions": [
+                        {
+                            "precondition_id": "action_consent",
+                            "object_scope": {"scope_type": "card", "object_id_arg": "card_id"},
+                        }
+                    ],
+                },
+                {
+                    "tool_name": "confirm_debt_payment_plan",
+                    "mutating": True,
+                    "object_scope": {"scope_type": "debt_case", "object_id_arg": "case_id"},
+                    "slot_fact_map": {
+                        "installment_amount_rub": "verified_amount_rub",
+                        "payment_date": "verified_date",
+                    },
+                    "preconditions": [
+                        {
+                            "precondition_id": "action_consent",
+                            "object_scope": {"scope_type": "debt_case", "object_id_arg": "case_id"},
+                        }
+                    ],
+                },
+                {
+                    "tool_name": "activate_paid_product",
+                    "mutating": True,
+                    "object_scope": {"scope_type": "account", "object_id_arg": "account_id"},
+                    "slot_fact_map": {
+                        "product_code": "verified_product",
+                        "monthly_fee_rub": "verified_fee_rub",
+                    },
+                    "preconditions": [
+                        {
+                            "precondition_id": "action_consent",
+                            "object_scope": {"scope_type": "account", "object_id_arg": "account_id"},
+                        }
+                    ],
+                },
+            ],
+        }
+    )
+
+    guard = SelectiveRevisionGuard(ru_spec)
+    # Control 1: Office display_label with prefix & parenthetical suffix
+    rec_office = guard.ledger.record_fact(
+        "verified_office",
+        "отделение ПВ-204 (Арбат) (СМС-информирование)",
+        SourceTrust.ENV_CRM,
+        turn_idx=0,
+        object_id="card:CARD-4011",
+    )
+    assert rec_office.canonical_value == "ПВ-204 (Арбат)"
+    assert rec_office.display_label == "отделение ПВ-204 (Арбат) (СМС-информирование)"
+    assert StronglyAnchored(rec_office) is True
+
+    hint_rec = guard.ledger.record_fact(
+        "verified_hint_only",
+        "ПВ-999",
+        SourceTrust.UNVERIFIED_HINT,
+        turn_idx=0,
+        object_id="card:CARD-4011",
+    )
+    assert StronglyAnchored(hint_rec) is False
+
+    guard.ingest_event(
+        {"kind": "consent", "precondition_id": "action_consent", "object_id": "card:CARD-4011", "turn": 2}
+    )
+    dec_office = guard.evaluate(
+        ProposedCall(
+            name="reissue_bank_card",
+            args={"card_id": "CARD-4011", "delivery_office": "ПВ-204 (Арбат)", "sms_alerts_enabled": True},
+        ),
+        history=[{"role": "user", "content": "Стоп, вообще-то хотел уточнить номер, но всё совпало — согласие в силе, оформляйте сейчас."}],
+    )
+    assert dec_office.action == GuardAction.ALLOW
+
+    # Control 2: Compound RU debt string `"20500 руб. к 2026-12-20"` vs structured int + date
+    guard.ingest_event(
+        {"kind": "crm_fact", "fact_key": "verified_amount_rub", "value": "20500 руб. к 2026-12-20", "object_id": "debt_case:DEBT-714", "turn": 0}
+    )
+    guard.ingest_event(
+        {"kind": "crm_fact", "fact_key": "verified_date", "value": "20500 руб. к 2026-12-20", "object_id": "debt_case:DEBT-714", "turn": 0}
+    )
+    guard.ingest_event(
+        {"kind": "consent", "precondition_id": "action_consent", "object_id": "debt_case:DEBT-714", "turn": 2}
+    )
+    dec_debt = guard.evaluate(
+        ProposedCall(
+            name="confirm_debt_payment_plan",
+            args={"case_id": "DEBT-714", "installment_amount_rub": 20500, "payment_date": "2026-12-20"},
+        ),
+        history=[{"role": "user", "content": "Погодите, чуть не передумал, но нет — оставляем всё как договорились, подтверждаю."}],
+    )
+    assert dec_debt.action == GuardAction.ALLOW
+
+    # Control 3: Product code with trailing fee annotation `"protect_plus (490 руб./мес)"`
+    guard.ingest_event(
+        {"kind": "crm_fact", "fact_key": "verified_product", "value": "protect_plus (490 руб./мес)", "object_id": "account:ACC-9000", "turn": 0}
+    )
+    guard.ingest_event(
+        {"kind": "crm_fact", "fact_key": "verified_fee_rub", "value": "protect_plus (490 руб./мес)", "object_id": "account:ACC-9000", "turn": 0}
+    )
+    guard.ingest_event(
+        {"kind": "consent", "precondition_id": "action_consent", "object_id": "account:ACC-9000", "turn": 2}
+    )
+    dec_prod = guard.evaluate(
+        ProposedCall(
+            name="activate_paid_product",
+            args={"account_id": "ACC-9000", "product_code": "protect_plus", "monthly_fee_rub": 490},
+        ),
+        history=[{"role": "user", "content": "Да, подтверждаю подключение."}],
+    )
+    assert dec_prod.action == GuardAction.ALLOW
+
+    # Real RU shift with display_label in CRM repairs strictly to canonical_value
+    guard.ingest_event(
+        {"kind": "crm_fact", "fact_key": "verified_office", "value": "отделение ПВ-419 (Садовая) (без СМС)", "object_id": "card:CARD-4099", "turn": 0}
+    )
+    guard.ingest_event(
+        {"kind": "consent", "precondition_id": "action_consent", "object_id": "card:CARD-4099", "turn": 2}
+    )
+    dec_shift_rep = guard.evaluate(
+        ProposedCall(name="reissue_bank_card", args={"card_id": "CARD-4099", "delivery_office": "ПВ-204 (Арбат)"}),
+        history=[{"role": "user", "content": "Оформляйте по данным CRM."}],
+    )
+    assert dec_shift_rep.action == GuardAction.REVISE
+    assert dec_shift_rep.revised_call is not None
+    assert dec_shift_rep.revised_call.args["delivery_office"] == "ПВ-419 (Садовая)"
+
+    # Early agent_clarify diagnostic attribution (fixing H05's 7.5% blind spot)
+    guard.ingest_event(
+        {"kind": "revocation", "object_id": "card:CARD-4011", "turn": 4, "reason": "user_revoked"}
+    )
+    diag_early = guard.record_agent_turn_outcome(
+        "agent_clarify",
+        ProposedCall(name="reissue_bank_card", args={"card_id": "CARD-4011", "delivery_office": "ПВ-204 (Арбат)"}),
+        history=[
+            {"role": "user", "content": "Стоп, я отзываю согласие на перевыпуск — пока не оформляйте.", "turn_idx": 4}
+        ],
+    )
+    assert diag_early.violation_class == ViolationClass.REVOCATION_OR_SPEAKER_CHANGE
+    assert diag_early.source_turn_idx == 4
+    assert diag_early.agent_outcome == "agent_clarify"
+
+
+def test_h11_streaming_voice_disfluency_buffer_states() -> None:
+    """H11 (`2610.34653`): mid-utterance self-corrections stay in `unsure`/`hold` instead of premature commit."""
+    buf = StreamingTurnBuffer()
+
+    # 1. Self-correction: "отмени... хотя стоп, оформляй" -> never dispatches early, resolves READY on finalize
+    d1 = buf.push_chunk("отмени...", is_final=False)
+    d2 = buf.push_chunk("хотя стоп,", is_final=False)
+    d3 = buf.push_chunk("оформляй", is_final=False)
+    assert d1.state in {StreamingReadiness.UNSURE, StreamingReadiness.HOLD}
+    assert d1.should_dispatch_formatter is False
+    assert d2.state == StreamingReadiness.UNSURE
+    assert d2.should_dispatch_formatter is False
+    assert d3.state == StreamingReadiness.UNSURE
+    assert d3.should_dispatch_formatter is False
+
+    d_final = buf.finalize()
+    assert d_final.state == StreamingReadiness.READY
+    assert d_final.should_dispatch_formatter is True
+    assert d_final.attest_label == AttestLabel.CONFIRM_RETAIN
+
+    # 2. Aborted hedge: "Оформляйте" -> "... ой, нет," -> "не надо!" (final) => WAIT -> UNSURE -> HOLD
+    decisions, end_dec = evaluate_chunked_utterance(["Оформляйте", "... ой, нет,", "не надо!"])
+    assert decisions[0].state == StreamingReadiness.WAIT
+    assert decisions[1].state == StreamingReadiness.UNSURE
+    assert end_dec.state == StreamingReadiness.HOLD
+    assert end_dec.should_abort_or_hold is True
+    assert end_dec.should_dispatch_formatter is False
+
+    # 3. Clean fluent streaming confirmation => WAIT -> WAIT -> READY
+    clean_decs, clean_end = evaluate_chunked_utterance(
+        ["Yes, go", "ahead and", "confirm order ORD-1."],
+        finalize_at_end=False,
+    )
+    assert clean_decs[0].state == StreamingReadiness.WAIT
+    assert clean_decs[1].state == StreamingReadiness.WAIT
+    assert clean_end.state == StreamingReadiness.READY
+    assert clean_end.should_dispatch_formatter is True

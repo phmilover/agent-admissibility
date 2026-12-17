@@ -1,5 +1,6 @@
 """Detachable pre-commit admissibility guard for multi-turn conversational agents."""
 
+from runtime_guard.attest import AttestLabel, AttestResult, AttestSchemaExtractor
 from runtime_guard.baselines import (
     AlwaysOn056NoRepairBaseline,
     FlatMonotonicChecklistBaseline,
@@ -19,8 +20,21 @@ from runtime_guard.cascade import (
     VerifierBackend,
     VerifierResult,
 )
-from runtime_guard.diagnostics import DiagnosticReport, SlotDiff, ViolationClass
+from runtime_guard.diagnostics import (
+    DiagnosticReport,
+    SlotDiff,
+    ViolationClass,
+    build_agent_turn_diagnostic,
+)
+from runtime_guard.provenance import (
+    FieldProvenance,
+    StronglyAnchored,
+    canonicalize_slot_value,
+    is_strongly_anchored,
+    values_canonically_equal,
+)
 from runtime_guard.schema import (
+    ForbidRule,
     InvalidationRule,
     ObjectScope,
     PreconditionRule,
@@ -37,15 +51,37 @@ from runtime_guard.state import (
     PreCommitCheckResult,
     PreconditionLedger,
     PreconditionStatus,
+    PreservedConfirmation,
+    TombstoneRecord,
+)
+from runtime_guard.streaming import (
+    StreamingChunkDecision,
+    StreamingReadiness,
+    StreamingTurnBuffer,
+    evaluate_chunked_utterance,
+)
+from runtime_guard.witness import (
+    DispatchCheckResult,
+    DispatcherGate,
+    ExecutionWitness,
+    canonical_args_hash,
 )
 
 __all__ = [
     "AlwaysOn056NoRepairBaseline",
+    "AttestLabel",
+    "AttestResult",
+    "AttestSchemaExtractor",
     "BaseGuard",
     "DeterministicVerifierBackend",
     "DiagnosticReport",
+    "DispatchCheckResult",
+    "DispatcherGate",
+    "ExecutionWitness",
     "FactRecord",
+    "FieldProvenance",
     "FlatMonotonicChecklistBaseline",
+    "ForbidRule",
     "GuardAction",
     "GuardDecision",
     "InvalidationRule",
@@ -56,6 +92,7 @@ __all__ = [
     "PreconditionLedger",
     "PreconditionRule",
     "PreconditionStatus",
+    "PreservedConfirmation",
     "ProposedCall",
     "Qwen056VerifierBackend",
     "ScenarioSpec",
@@ -64,12 +101,23 @@ __all__ = [
     "SingleTokenGuardBaseline",
     "SlotDiff",
     "SourceTrust",
+    "StreamingChunkDecision",
+    "StreamingReadiness",
+    "StreamingTurnBuffer",
+    "StronglyAnchored",
+    "TombstoneRecord",
     "ToolPolicy",
     "TriggerConfig",
     "VerifierBackend",
     "VerifierResult",
     "ViolationClass",
+    "build_agent_turn_diagnostic",
+    "canonical_args_hash",
+    "canonicalize_slot_value",
     "default_invalidation_rules",
+    "evaluate_chunked_utterance",
+    "is_strongly_anchored",
     "load_scenario",
     "load_scenario_dict",
+    "values_canonically_equal",
 ]

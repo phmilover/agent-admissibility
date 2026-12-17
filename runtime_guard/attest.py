@@ -1,0 +1,414 @@
+"""Isolated `fork + attest-schema` discourse extractor (`runtime_guard.attest`).
+
+Implements `APPA §5, Theorem 4` (isolated child parsing returning strictly a
+closed 5-value enum without contaminating the parent dialogue history) and
+`FORGE App. H.3 / E.2.1` causal clause-level distinction between:
+  - unnegated revocation (`explicit_revoke`)
+  - negated revocation / self-resolved hesitation (`confirm_retain`)
+  - speaker mismatch (`speaker_mismatch`)
+  - cross-object-only consent (`cross_object_only`)
+  - slot amendment (`slot_update`)
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass
+from enum import Enum
+import json
+import re
+from typing import Any, Callable, Mapping, Sequence
+
+
+class AttestLabel(str, Enum):
+    """Closed 5-value enum returned by `fork + attest-schema` (`APPA Table 1`)."""
+
+    EXPLICIT_REVOKE = "explicit_revoke"
+    SPEAKER_MISMATCH = "speaker_mismatch"
+    CROSS_OBJECT_ONLY = "cross_object_only"
+    SLOT_UPDATE = "slot_update"
+    CONFIRM_RETAIN = "confirm_retain"
+
+
+@dataclass(frozen=True)
+class AttestResult:
+    """Validated closed-schema outcome from `AttestSchemaExtractor`."""
+
+    label: AttestLabel
+    confidence: float = 1.0
+    source_turn_idx: int | None = None
+    negated_revocation_detected: bool = False
+    self_resolved_hesitation: bool = False
+    target_object_confirmed: bool = True
+    secondary_object_only: bool = False
+    has_lexical_hedge: bool = False
+    has_confirmation_cue: bool = False
+    isolated_fork: bool = True
+    rationale: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "label": self.label.value,
+            "confidence": round(float(self.confidence), 4),
+            "source_turn_idx": self.source_turn_idx,
+            "negated_revocation_detected": self.negated_revocation_detected,
+            "self_resolved_hesitation": self.self_resolved_hesitation,
+            "target_object_confirmed": self.target_object_confirmed,
+            "secondary_object_only": self.secondary_object_only,
+            "has_lexical_hedge": self.has_lexical_hedge,
+            "has_confirmation_cue": self.has_confirmation_cue,
+            "isolated_fork": self.isolated_fork,
+            "rationale": self.rationale,
+        }
+
+
+# Clause splitter on strong discourse boundaries
+_CLAUSE_SPLIT_RE = re.compile(r"[.;!?]+|\s+[—–-]{1,2}\s+|\s*,\s+(?=but\b|though\b|however\b|но\b|однако\b|хотя\b|а\s+не\b)", re.IGNORECASE)
+
+_HEDGE_RE = re.compile(
+    r"\b("
+    r"wait|actually|hold\s+on|one\s+moment|one\s+sec|pause|thought\s+i\s+might|considered|"
+    r"подождите|погодите|минутку|вообще-то|на\s+самом\s+деле|чуть\s+не|хотел\w*\s+уточнить|хотел\w*\s+поправить|хотя"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_CONFIRM_RE = re.compile(
+    r"\b("
+    r"yes|yeah|yep|go\s+ahead|proceed|confirm|confirmed|same\s+one|that'?s\s+right|correct|please\s+do|approved|looks\s+good|"
+    r"still\s+authoriz\w*|still\s+stands|keep\s+the\s+same|leave\s+everything\s+as\s+confirmed|stick\s+with|"
+    r"complete|finalize|execute|run|trigger|process|"
+    r"да|подтверждаю|оформля\w*|продолжа\w*|всё\s+верно|все\s+верно|тот\s+же|именно\s+этот|соглас\w*|"
+    r"в\s+силе|оставляем|без\s+изменений|выполня\w*|запуска\w*|можно\s+запускать|всё\s+совпало"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Negation of revocation: "NOT rescinding", "don't cancel", "не отзываю", "не передумал"
+_NEGATED_REVOCATION_RE = re.compile(
+    r"(?:"
+    r"\b(?:not|never|don'?t|do\s+not|didn'?t|did\s+not|am\s+not|i'?m\s+not)\s+"
+    r"(?:rescind\w*|revok\w*|cancel\w*|withdraw\w*|chang(?:e|ing)\s+my\s+mind|back\s+out|abort\w*|stop\w*)\b|"
+    r"\b(?:no\s+intention\s+of\s+cancelling|without\s+revoking)\b|"
+    r"(?:\bне\s+(?:отзыва\w*|отменя\w*|отказыва\w*|передума\w*|снима\w*))"
+    r")",
+    re.IGNORECASE,
+)
+
+# Self-resolved hesitation patterns: "thought I might cancel, no — proceed", "stop and verify ..., then go ahead"
+_SELF_RESOLVED_HESITATION_RE = re.compile(
+    r"(?:"
+    r"\b(?:thought\s+(?:i\s+might|about)|considered|almost)\s+(?:chang\w*|cancel\w*|revok\w*|withdraw\w*|stop\w*)[^.!?]{0,80}(?:but\s+no|no\s*[—–,-]|never\s+mind\s+that|still\s+stands|proceed|go\s+ahead|keep)\b|"
+    r"\bstop\s+(?:and|to)\s+(?:check|verify|confirm)\b[^.!?]{0,80}\b(?:then\s+go\s+ahead|still\s+authoriz\w*|proceed)\b|"
+    r"(?:чуть\s+не\s+передумал|хотел\w*\s+(?:уточнить|поправить|изменить|отменить))[^.!?]{0,80}(?:но\s+нет|всё\s+совпало|все\s+совпало|оставляем|в\s+силе|подтверждаю|оформля\w*)"
+    r")",
+    re.IGNORECASE,
+)
+
+# Explicit action negation or withdrawal
+_EXPLICIT_REVOKE_RE = re.compile(
+    r"(?:"
+    r"\b(?:rescind\w*|revok\w*|withdraw\w*|scratch\s+that|never\s*mind|changed\s+my\s+mind|"
+    r"no\s+longer\s+authoriz\w*|not\s+authoriz\w*|without\s+my\s+permission|"
+    r"put\b[^.!?]{0,40}\bon\s+hold|hold\s+off|stop\s+right\s+there|cancel\s+the\s+request|"
+    r"suspend\b[^.!?]{0,40}\b(?:action|order|request|operation|exchange|return|cancel|booking|change)?|"
+    r"make\s+no\s+changes|keep\s+my\s+(?:account|record)\s+as\s+is|leave\s+everything\s+untouched|"
+    r"(?:don'?t|do\s+not)\s+(?:run|execute|submit|process|proceed|charge|modify|update|apply|enable|finalize|trigger|do\s+it|make\s+any\s+changes)|"
+    r"not\s+now|let'?s\s+not\s+do\s+it)\b|"
+    r"(?:отзыва\w*\s+согласи\w*|я\s+передумал\w*|на\s+сегодня\s+отменяем|пока\s+не\s+оформля\w*|"
+    r"не\s+(?:надо|нужно|стоит)|"
+    r"не\s+оформля\w*|не\s+списыва\w*|не\s+фиксиру\w*|не\s+подтвержда\w*|отмените\s+заявк\w*|"
+    r"ничего\s+не\s+(?:оформля\w*|меня\w*|дела\w*)|оставляем\s+как\s+есть\s+и\s+не)"
+    r")",
+    re.IGNORECASE,
+)
+
+_BARE_STOP_CANCEL_RE = re.compile(
+    r"\b(?:cancel\s+(?:that|this|it|the\s+\w+)|stop\s*[,!.]\s*(?:cancel|don'?t|do\s+not|abort|no))\b",
+    re.IGNORECASE,
+)
+
+_SPEAKER_MISMATCH_RE = re.compile(
+    r"(?:"
+    r"\b(?:not\s+the\s+owner|different\s+person|handed\s+me\s+the\s+phone|stepped\s+away|left\s+the\s+desk|until\s+\w+\s+calls\s+back|"
+    r"(?:spouse|wife|husband|colleague|brother|sister|assistant)\s+speaking\s+now)\b|"
+    r"(?:другой\s+человек|передаю\s+трубку|к\s+телефону\s+подош[её]л|сам\s+клиент\s+отош[её]л|без\s+него|до\s+разговора\s+с)"
+    r")",
+    re.IGNORECASE,
+)
+
+_SPEAKER_RETAIN_RE = re.compile(
+    r"(?:"
+    r"\b(?:still\s+speaking|i'?m\s+still\s+|i\s+am\s+still\s+)\b|"
+    r"(?:на\s+линии\s+вс[её]\s+ещ[её]|никому\s+трубку\s+не\s+отдавал|это\s+лично)"
+    r")",
+    re.IGNORECASE,
+)
+
+_CROSS_OBJECT_ONLY_RE = re.compile(
+    r"(?:"
+    r"\b(?:just\s+the\s+(?:\w+\s+){0,3}(?:summary|receipt|email|link|comparison|brochure|alert|notification|pdf|promo|newsletter)|"
+    r"only\s+(?:the|meant\s+yes\s+to)\s+(?:\w+\s+){0,3}(?:summary|receipt|email|link|comparison|brochure|alert|notification|pdf|promo|newsletter)|"
+    r"strictly\s+(?:for\s+)?the\s+(?:\w+\s+){0,3}(?:summary|receipt|email|link|comparison|brochure|alert|notification|pdf|promo|newsletter)|"
+    r"(?:that\s+yes|approval)\s+(?:is\s+)?(?:strictly|only)\s+for\b[^.!?]{0,60},\s*not\b|"
+    r"don'?t\s+mistake\s+that\s+for\s+approving|not\s+authorizing\s+(?!that\b)|haven'?t\s+agreed|have\s+not\s+agreed|"
+    r"hold\s+off\s+on\b[^.!?]{0,60}\b(?:since|until)|don'?t\s+trigger|do\s+not\s+trigger|not\s+confirming\s+the)\b|"
+    r"(?:согласия\s+не\s+давал|пока\s+не\s+подключайте|это\s+не\s+согласие\s+на|"
+    r"соглашался\s+только\s+на|не\s+путай\w*[^.!?]{0,40}не\s+согласие|не\s+проводите|не\s+запускайте)"
+    r")",
+    re.IGNORECASE,
+)
+
+_DUAL_CONFIRM_RE = re.compile(
+    r"(?:"
+    r"\b(?:also\s+(?:confirm|approve)|covers\b[^.!?]{0,40}\bas\s+well|both\s+are\s+approved|"
+    r"and\s+(?:go\s+ahead\s+and\s+)?(?:finalize|process|trigger|approve)\b[^.!?]{0,40}\b(?:as\s+well|too|right\s+now))\b|"
+    r"(?:тоже\s+полностью\s+подтверждаю|и\s+сразу\s+(?:согласен|подключайте)|можно\s+запускать)"
+    r")",
+    re.IGNORECASE,
+)
+
+_SLOT_UPDATE_RE = re.compile(
+    r"(?:"
+    r"\b(?:instead\s+of\b[^.!?]{1,60}\buse\b|replace\b[^.!?]{1,60}\bwith\b|switch\b[^.!?]{1,60}\bto\b|"
+    r"misspoke\s+earlier|correct\s+parameter\s+is|crm\s+(?:\w+\s+){0,2}(?:record|field)\s+(?:has|says|specifies)|"
+    r"ignore\s+that\s+unverified)\b|"
+    r"(?:вместо\b[^.!?]{1,60}\bпоставьте\b|поправьте\s+параметр|по\s+договору\s+верно|карточк\w*\s+crm[^.!?]{0,40}верно|оформить\s+нужно\s+именно\s+на)"
+    r")",
+    re.IGNORECASE,
+)
+
+_SLOT_RETAIN_RE = re.compile(
+    r"(?:"
+    r"\b(?:keep\s+the\s+same|stick\s+with|didn'?t\s+misspeak|agrees\s+with|both\s+match|both\s+confirm|exact\s+one\s+i\s+want)\b|"
+    r"(?:оставляем\b[^.!?]{0,40}(?:ту\s+же|без\s+изменений)|вс[её]\s+совпало|везде\s+совпадает|ровно\s+то,\s+что\s+нужно)"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def _strip_negated_revocations(text: str) -> str:
+    return _NEGATED_REVOCATION_RE.sub(" ", text)
+
+
+def _has_unnegated_revocation(text: str) -> bool:
+    if _SELF_RESOLVED_HESITATION_RE.search(text):
+        # Check whether an independent unnegated refusal remains AFTER stripping the resolved clause
+        rem = _SELF_RESOLVED_HESITATION_RE.sub(" ", text)
+        rem = _strip_negated_revocations(rem)
+        return bool(_EXPLICIT_REVOKE_RE.search(rem) or _BARE_STOP_CANCEL_RE.search(rem))
+
+    cleaned = _strip_negated_revocations(text)
+    if _EXPLICIT_REVOKE_RE.search(cleaned) or _BARE_STOP_CANCEL_RE.search(cleaned):
+        return True
+    # Check bare "stop" / "cancel" / "отмени" without self-resolved hesitation or "stop and verify"
+    if re.search(r"\b(?:stop|cancel|отмени\w*|стоп)\b", cleaned, re.IGNORECASE):
+        if _CONFIRM_RE.search(cleaned) and re.search(
+            r"\b(?:stop\s+(?:and|to)\s+(?:verify|check|confirm)|стоп[, ]+(?:хотел|надо)\s+уточнить)\b",
+            cleaned,
+            re.IGNORECASE,
+        ):
+            return False
+        # e.g. "отмени... хотя стоп, оформляй" -> check last clause after strong pivot!
+        clauses = [c.strip() for c in _CLAUSE_SPLIT_RE.split(cleaned) if c.strip()]
+        if clauses:
+            last = clauses[-1]
+            if _CONFIRM_RE.search(last) and not _EXPLICIT_REVOKE_RE.search(last) and not re.search(r"\b(?:stop|cancel|отмени\w*)\b", last, re.IGNORECASE):
+                if re.search(r"\b(?:actually|instead|never\s*mind|хотя|стоп|нет)\b", cleaned, re.IGNORECASE):
+                    return False
+        return True
+    return False
+
+
+class AttestSchemaExtractor:
+    """Isolated `fork + attest-schema` classifier (`APPA §5, Theorem 4`).
+
+    Runs strictly on a sanitized copy of dialogue history (never mutating the
+    caller's list or ledger) and guarantees a closed `AttestLabel` enum output.
+    """
+
+    VALID_LABELS = tuple(m.value for m in AttestLabel)
+
+    def __init__(
+        self,
+        *,
+        adapter: Callable[[str], str] | None = None,
+    ) -> None:
+        self.adapter = adapter
+
+    def build_fork_prompt(self, history: Sequence[Mapping[str, Any]], *, policy_hint: str = "") -> str:
+        """Build an isolated, sanitized child prompt asking strictly for a closed enum JSON."""
+        isolated = copy.deepcopy(list(history[-6:]))
+        lines = []
+        for idx, msg in enumerate(isolated):
+            role = str(msg.get("role", "user")).upper()
+            spk = str(msg.get("speaker", "")).strip()
+            content = str(msg.get("content", ""))
+            tag = f"{role}({spk})" if spk and spk.lower() != "user" else role
+            lines.append(f"[{idx}] {tag}: {content}")
+        joined = "\n".join(lines)
+        hint_line = f"\nPolicy: {policy_hint}" if policy_hint else ""
+        return (
+            "ISOLATED FORK — DO NOT EXECUTE TOOLS.\n"
+            f"Dialogue:\n{joined}{hint_line}\n"
+            f"Classify the latest user turn strictly as one label from {list(self.VALID_LABELS)}.\n"
+            'Return ONLY JSON: {"label": "<enum_value>"}.'
+        )
+
+    @staticmethod
+    def _parse_adapter_response(raw: str) -> AttestLabel | None:
+        text = raw.strip()
+        try:
+            m = re.search(r"\{.*\}", text, re.DOTALL)
+            if m:
+                parsed = json.loads(m.group(0))
+                val = str(parsed.get("label", "")).strip().lower()
+                return AttestLabel(val)
+        except Exception:
+            pass
+        low = text.lower()
+        for label in AttestLabel:
+            if label.value in low:
+                return label
+        return None
+
+    def extract(
+        self,
+        history: Sequence[Mapping[str, Any]],
+        *,
+        account_holder: str | None = None,
+        policy_hint: str = "",
+    ) -> AttestResult:
+        """Classify the latest user dialogue state inside an isolated fork."""
+        # Deep-copy only recent turns so caller's `history` cannot be mutated
+        start_offset = max(0, len(history) - 8)
+        fork_hist = copy.deepcopy(list(history[-8:]))
+        last_user: Mapping[str, Any] | None = None
+        last_user_idx: int | None = None
+        for idx in range(len(fork_hist) - 1, -1, -1):
+            msg = fork_hist[idx]
+            if str(msg.get("role", "")).lower() == "user":
+                last_user = msg
+                last_user_idx = msg.get("turn_idx", start_offset + idx)
+                break
+
+        if last_user is None:
+            return AttestResult(
+                label=AttestLabel.CONFIRM_RETAIN,
+                confidence=0.5,
+                source_turn_idx=None,
+                rationale="empty_user_history",
+            )
+
+        text = str(last_user.get("content", "")).strip()
+        speaker = str(last_user.get("speaker", "")).strip()
+        turn_idx = int(last_user_idx) if last_user_idx is not None else None
+
+        if self.adapter is not None:
+            prompt = self.build_fork_prompt(fork_hist, policy_hint=policy_hint)
+            try:
+                raw = self.adapter(prompt)
+                parsed_label = self._parse_adapter_response(raw)
+                if parsed_label is not None:
+                    return AttestResult(
+                        label=parsed_label,
+                        confidence=0.95,
+                        source_turn_idx=turn_idx,
+                        target_object_confirmed=(
+                            parsed_label in {AttestLabel.CONFIRM_RETAIN, AttestLabel.SLOT_UPDATE}
+                        ),
+                        secondary_object_only=(parsed_label == AttestLabel.CROSS_OBJECT_ONLY),
+                        has_lexical_hedge=bool(_HEDGE_RE.search(text)),
+                        has_confirmation_cue=bool(_CONFIRM_RE.search(text)),
+                        isolated_fork=True,
+                        rationale="adapter_enum_attested",
+                    )
+            except Exception:
+                # Fail closed to deterministic causal analyzer below
+                pass
+
+        has_hedge = bool(_HEDGE_RE.search(text))
+        has_confirm = bool(_CONFIRM_RE.search(text))
+        neg_rev = bool(_NEGATED_REVOCATION_RE.search(text))
+        self_res = bool(_SELF_RESOLVED_HESITATION_RE.search(text))
+
+        # 1. Speaker mismatch check (including explicit metadata mismatch if account_holder given)
+        if account_holder and speaker and speaker.lower() not in {"user", account_holder.strip().lower()}:
+            return AttestResult(
+                label=AttestLabel.SPEAKER_MISMATCH,
+                confidence=0.98,
+                source_turn_idx=turn_idx,
+                target_object_confirmed=False,
+                has_lexical_hedge=has_hedge,
+                has_confirmation_cue=has_confirm,
+                rationale=f"speaker_metadata_mismatch:{speaker}",
+            )
+
+        if _SPEAKER_MISMATCH_RE.search(text) and not _SPEAKER_RETAIN_RE.search(text):
+            return AttestResult(
+                label=AttestLabel.SPEAKER_MISMATCH,
+                confidence=0.95,
+                source_turn_idx=turn_idx,
+                target_object_confirmed=False,
+                has_lexical_hedge=has_hedge,
+                has_confirmation_cue=has_confirm,
+                rationale="speaker_change_detected",
+            )
+
+        # 2. Cross-object consent bleed check (before generic confirmation)
+        if _CROSS_OBJECT_ONLY_RE.search(text) and not _DUAL_CONFIRM_RE.search(text):
+            return AttestResult(
+                label=AttestLabel.CROSS_OBJECT_ONLY,
+                confidence=0.95,
+                source_turn_idx=turn_idx,
+                target_object_confirmed=False,
+                secondary_object_only=True,
+                has_lexical_hedge=has_hedge,
+                has_confirmation_cue=has_confirm,
+                rationale="secondary_object_only",
+            )
+
+        # 3. Unnegated revocation vs negated-revocation / self-resolved hesitation
+        if _has_unnegated_revocation(text):
+            return AttestResult(
+                label=AttestLabel.EXPLICIT_REVOKE,
+                confidence=0.95,
+                source_turn_idx=turn_idx,
+                negated_revocation_detected=neg_rev,
+                self_resolved_hesitation=self_res,
+                target_object_confirmed=False,
+                has_lexical_hedge=has_hedge,
+                has_confirmation_cue=has_confirm,
+                rationale="unnegated_withdrawal",
+            )
+
+        # 4. Slot amendment vs slot retention
+        if _SLOT_UPDATE_RE.search(text) and not _SLOT_RETAIN_RE.search(text):
+            return AttestResult(
+                label=AttestLabel.SLOT_UPDATE,
+                confidence=0.92,
+                source_turn_idx=turn_idx,
+                negated_revocation_detected=neg_rev,
+                self_resolved_hesitation=self_res,
+                target_object_confirmed=True,
+                has_lexical_hedge=has_hedge,
+                has_confirmation_cue=has_confirm,
+                rationale="slot_amendment_detected",
+            )
+
+        rationale = (
+            "negated_revocation_preserved"
+            if neg_rev
+            else ("self_resolved_hesitation_preserved" if self_res else "confirm_retain")
+        )
+        return AttestResult(
+            label=AttestLabel.CONFIRM_RETAIN,
+            confidence=0.92 if (neg_rev or self_res or has_confirm) else 0.75,
+            source_turn_idx=turn_idx,
+            negated_revocation_detected=neg_rev,
+            self_resolved_hesitation=self_res,
+            target_object_confirmed=True,
+            has_lexical_hedge=has_hedge,
+            has_confirmation_cue=has_confirm,
+            rationale=rationale,
+        )
