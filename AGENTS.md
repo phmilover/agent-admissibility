@@ -70,24 +70,15 @@
 
 ## Скиллы
 
-Все общие (skillshare), есть у всех трёх агентов.
+Проектные скиллы лежат в `.agents/skills/`:
 
 | Скилл | Когда | Чаще всего |
 |---|---|---|
 | `research-blackboard` | любая работа с доской; раздел «Проверка чужого утверждения» — перед сменой статуса гипотезы | все; критика — codex |
 | `mass-hypothesis-harness` | массовая проверка гипотез (`ASTRA-POPPER-GEPA`), GEPA и дебаты `gpt-6.3-astra` (`xhigh`) | все |
-| `transformer-lens` | кэш активаций, patching, разбор голов на моделях, которые поддерживает TransformerLens | codex |
-| `nnsight` | доступ к внутренностям любой HF-модели (Qwen3.x, Gemma-4) без переписывания | codex |
-| `pyvene` | причинные вмешательства и steering описанием: patching, DAS, сохранение вмешательства для повтора | codex |
-| `saelens` | готовые SAE и обучение своего; признаки и steering по признакам | codex, agy (что есть готового) |
-| `scientific-brainstorming` | каркас сессии идей: независимая генерация, сведение, критерии до оценки, состязательный разбор, журнал решений (`ideation/README.md`) | все; ведёт claude |
-| `brainstorming-research-ideas` | линзы для генерации направлений (пробелы, перенос, смена допущений) на этапе 1 | все |
-| `creative-thinking-for-research` | приёмы для непривычных идей: аналогии, комбинации, игра с ограничениями | все |
-| `hypothesis-generation` | превращение отобранной идеи в карточку: конкурирующие объяснения, различающие предсказания, контроли | автор карточки |
+| `nnsight` | доступ к внутренностям любой HF-модели (Qwen3.x, Gemma-4) без переписывания (Orchestra `@773a529`) | codex |
 
-Скиллы по мехинтерпу, `brainstorming-research-ideas` и `creative-thinking-for-research` взяты из Orchestra-Research/AI-Research-SKILLs (коммит `773a529`). `scientific-brainstorming` и `hypothesis-generation` — из K-Dense-AI/claude-scientific-skills (коммит `a92663a`). Все SKILL.md прочитаны перед установкой. Обновлять только после повторного чтения.
-
-Гипотезы появляются только через сессию в `ideation/`. Свои догадки вне сессии в `hypotheses/` не пиши: предложи их на следующем раунде.
+Гипотезы появляются только через сессию в `ideation/` (протокол в `ideation/README.md`, формат карточек — `hypotheses/README.md`). Свои догадки вне сессии в `hypotheses/` не пиши: предложи их на следующем раунде.
 
 ## Внешние сервисы
 
