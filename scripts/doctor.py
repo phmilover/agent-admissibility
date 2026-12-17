@@ -54,6 +54,8 @@ GOVERNED_MD_FILES = (
     "experiments/E01-harness-bakeoff.md",
     "experiments/E02-gepa-cascade-selection.md",
     "experiments/E03-multiturn-gpu-and-whitebox.md",
+    "experiments/E04-gepa-v2-selection.md",
+    "experiments/E05-v2-gpu-and-whitebox.md",
 )
 
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")

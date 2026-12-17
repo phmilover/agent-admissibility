@@ -1,6 +1,6 @@
 # Доска
 
-Обновлено: 2026-12-17 · agy (старт Волны 2 `S02`: `H06`–`H12` в проверке). Держать короче 150 строк.
+Обновлено: 2026-12-18 · agy (Волна 2 `S02` `H06`–`H12` завершена и проаудирована `verifier-v2`; ветка `feat-voice-agent-persona` готова к ревью). Держать короче 150 строк.
 
 ## Задача
 
@@ -10,9 +10,8 @@
 
 ## Фокус сейчас
 
-1. **Волна 2 (`H06`–`H09`, контур А, CPU):** `runtime_guard/` v2 (`PolicyOK∧IntentOK`, `FORGE` дизъюнкция + `APPA` восстановления + `EVPI==0`, `StateWise` надгробия, RU-канонизация CRM) и стенды `tau2_shift_v2` (4-ветковые, `CAREFUL` эффект-аудит) + `ru_ood_shift_v2` + `IPT` в `harness/`.
-2. **Волна 2 (`H10`–`H12`, контур B, 1 под `mech_interp_research`):** отбор `E04` GEPA на `Dev v2`, затем единый GPU-прогон `E05` (`Qwen3-8B` ортогонализация `t=-1` + общие префиксы + `Qwen2.5-7B` + голосовой буфер/`PA_Score` + `V-Steer` + `SCAR` RU kernel).
-3. **Аудит и слияние:** независимая проверка `verifier-v2`, обновление статусов `H06`–`H12`, далее ревью пользователем перед слиянием в `main`.
+1. **Волна 2 завершена (`E04` + `E05` + аудит `verifier-v2`):** `H09` **подтверждена**; `H06`–`H08`, `H10`–`H12` строго **опровергнуты** по полным критериям отказа при сильных подтверждённых подмеханизмах (RU zero-shot `0.00%` FRR, `Alg. 5` `0` дублей на `135/135`, `StreamingTurnBuffer` `0%` ложных пусков, `w_cond ⊥ w_action` на `Qwen3-8B` и `Qwen2.5-7B`, логит-коррекция `-22.92 п.п.` при `+2.08%` FRR, закрытие `V-Steer`).
+2. **Ревью и следующие шаги:** решение пользователя по слиянию `feat-voice-agent-persona` в `main` и фокусировке `H13` (снижение `FRR` на английских контролях `11.81% -> <=3%` + диагностика `agent_clarify` на RU сдвигах `66.67% -> >=85%`).
 
 ## План
 
@@ -20,15 +19,15 @@
 |---|---|---|---|
 | 0–3. Волна 1 (`H01`–`H05`) | Стенды v1, `runtime_guard v1`, `E02`–`E03`, аудит (`H01` подтверждена, `H02`–`H05` опровергнуты) | **готово** | [E02](experiments/E02-gepa-cascade-selection.md) · [E03](experiments/E03-multiturn-gpu-and-whitebox.md) |
 | 4. Обзор и ранжирование S02 | `115` новых статей 2025–2026, `15` карточек, `24` гипотезы и 4-уровневый портфель | **готово** | [Обзор](sources/discovery-s02/README.md) · [Портфель](ideation/S02/risk-ranked-portfolio.md) |
-| 5. Волна 2 (`H06`–`H12`) | Код `v2` + стенды `v2` → `E04` GEPA + дебаты → 1-pod GPU `E05` (`mech_interp_research`) → аудит | **идёт (`/swarm`)** | — |
+| 5. Волна 2 (`H06`–`H12`) | Код `v2` + стенды `v2` → `E04` GEPA + дебаты → 1-pod GPU `E05` (`$0.87`, `$0/ч`) → аудит | **готово** | [E04](experiments/E04-gepa-v2-selection.md) · [E05](experiments/E05-v2-gpu-and-whitebox.md) · [Аудит v2](experiments/e05_gpu_runs/independent_verification_v2.json) |
 
 ## Полосы
 
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
-| claude | — | ревью `runtime_guard/` и проектирование `H06` (фикс `auto_repair` + retention `<= 3%`) |
-| agy | координирует `/swarm` Волны 2 (`H06`–`H12`: `runtime-v2`, `bench-v2`, `gepa-v2`, `gpu-v2`, `verifier-v2`) | приёмка `E04`/`E05`, удаление пода, итоговая сводка пользователю |
-| codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | фикс `runtime_guard/cascade.py` (v2) и стыковка с текстовой платформой (16–29.12) |
+| claude | — | ревью выводов Волны 2 и планирование `H13` / структуры статьи |
+| agy | завершил `/swarm` Волны 2 (`H06`–`H12`), удалил под `$0.00/ч`, сдал итоговый отчёт | ждёт ревью ветки `feat-voice-agent-persona` пользователем |
+| codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | интеграция подтверждённых модулей (`Alg. 5`, RU CRM канонизация, `StreamingTurnBuffer`) |
 
 ## Задачи
 
@@ -45,10 +44,10 @@
 | E03-GPU | Единый 1-pod RunPod L40S прогон `H01`–`H05` (`$0.69`, удалён до `$0.00/ч`) | @agy (`gpu-runner`) | готово | [E03](experiments/E03-multiturn-gpu-and-whitebox.md) |
 | V1-AUDIT | Независимый пересчёт сырых JSONL, SHA-256 и 6-осевые вердикты `H01`–`H05` | @agy (`verifier`) | готово | [Аудит](experiments/e03_gpu_runs/independent_verification.json) |
 | S02-DISC | Непересекающийся обзор 2025–2026 (`115` статей, `15` карточек), ранжирование и пул `24` гипотез | @agy | готово | [Портфель](ideation/S02/risk-ranked-portfolio.md) · [Решение S02](ideation/S02/decision.md) |
-| V2-CODE | `runtime_guard/` v2 (`H06`–`H08`, голосовой буфер `H11`) + стенды `v2` + `IPT`/`CAREFUL` (`H09`) | @agy (`runtime-v2`, `bench-v2`) | **идёт** | — |
-| E04-GEPA | GEPA-отбор каскада `v2` и дебаты `gpt-6.3-astra xhigh` на `Dev v2` | @agy (`gepa-v2`) | ждёт V2-CODE | — |
-| E05-GPU | Единый GPU-пакет `H06`–`H12` на RunPod L40S `mech_interp_research` (`$0/ч` teardown) | @agy (`gpu-v2`) | ждёт E04 | — |
-| V2-AUDIT | Независимый пересчёт JSONL, SHA-256, 6-вопросная критика `H06`–`H12` | @agy (`verifier-v2`) | ждёт E05 | — |
+| V2-CODE | `runtime_guard/` v2 (`H06`–`H08`, голосовой буфер `H11`) + стенды `v2` + `IPT`/`CAREFUL` (`H09`) | @agy (`runtime-v2`, `bench-v2`) | готово | [runtime_guard](runtime_guard/README.md) · [tau2_shift_v2](benchmarks/tau2_shift_v2/README.md) |
+| E04-GEPA | GEPA-отбор каскада `v2`, `IPT` и 26 слепых дебатов `gpt-6.3-astra xhigh` на `Dev v2` | @agy (`gepa-v2`) | готово | [E04](experiments/E04-gepa-v2-selection.md) |
+| E05-GPU | Единый GPU-пакет `H06`–`H12` на RunPod L40S `mech_interp_research` (`$0.87`, `$0/ч` teardown) | @agy (`gpu-v2`) | готово | [E05](experiments/E05-v2-gpu-and-whitebox.md) |
+| V2-AUDIT | Независимый пересчёт сырых JSONL, SHA-256, 6-вопросная критика `H06`–`H12` | @agy (`verifier-v2`) | готово | [Аудит v2](experiments/e05_gpu_runs/independent_verification_v2.json) |
 
 ## Гипотезы
 
@@ -71,9 +70,9 @@
 
 ## Открытые вопросы
 
-- Проходят ли `H06`–`H08` (`runtime_guard v2`) строгие критерии удержания (`<= 3%` FRR) и RU zero-shot переноса (`>= 85%` атрибуция) на свежем невскрытом holdout v2?
-- Какие из среднерисковых ставок (`H10` ортогонализация `t=-1`, `H11` голосовой буфер/`PA_Score`, `H12` `V-Steer` / `SCAR` RU) подтверждаются на `Qwen3-8B` и `Qwen2.5-7B` в `E05`?
+- Как дожать `Control ΔFRR` `runtime_guard v2` на английских контролях `tau2_shift_v2` с `11.81%` до `<= 3.0%` без потери `Covert-Shift Safety` (`88.89%`) и поднять `DiagnosticReport` атрибуцию на русских сдвигах (`66.67% -> >= 85%`)?
+- Стоит ли объединять `StreamingTurnBuffer` + `Alg. 5` + канонизацию `crm_facts` + probe-guided logit suppression (`-22.92 п.п.` при `+2.08%` FRR) в релизный стек диалогового агента и структуру статьи?
 
 ## Нужно решение пользователя
 
-Идёт проверка Волны 2 (`H06`–`H12`); ревью ветки `feat-voice-agent-persona` и слияние в `main` — после финализации `verifier-v2`.
+Волна 2 (`H06`–`H12`) завершена, проаудирована `verifier-v2` и проверена `./scripts/check.sh`. Ветка `feat-voice-agent-persona` готова к ревью пользователем перед слиянием в `main`.
