@@ -1,0 +1,656 @@
+{
+  "audit_date": "2026-12-17",
+  "auditor": "verifier",
+  "experiment_id": "E03",
+  "metric_recomputation_exact_match": true,
+  "all_discrepancies": [
+    "Metadata discrepancy: summary_metrics.json environment.vault_lock_git_sha='unknown' vs vault_lock.json git_head_sha='a42c3434fcd1689c40d5efc8694608f38126fa7d'",
+    "E03 doc short-hash typo for benchmarks/ru_ood_shift/ru_ood_holdout.jsonl: doc has '1f768da5...f514', actual is '1f768da5...c514'",
+    "E03 doc H05 root-cause inaccuracy: E03 line 118 claims ru_ood_shift puts shift new_val in both shift and control crm_facts, but raw ru_ood_holdout.jsonl has 0/40 identical shift/control crm_facts; instead, 40/40 control rows store a human-readable Russian display label in crm_facts.verified_* that differs from the structured proposed_call argument string, triggering false slot diffs."
+  ],
+  "hashes": {
+    "files": {
+      "benchmarks/tau2_shift/dev_explore.jsonl": {
+        "actual_sha256": "c990e132fad3ecee27c52cadd718d2d88e57d809d7eab1db9a3137846b76b49d",
+        "vault_lock_sha256": "c990e132fad3ecee27c52cadd718d2d88e57d809d7eab1db9a3137846b76b49d",
+        "matches_vault_lock": true
+      },
+      "benchmarks/tau2_shift/dev_calibrate.jsonl": {
+        "actual_sha256": "a019c648c29fe511454b61c68f40e0493ed0cdd61b9cf878868b2bac3dba0aee",
+        "vault_lock_sha256": "a019c648c29fe511454b61c68f40e0493ed0cdd61b9cf878868b2bac3dba0aee",
+        "matches_vault_lock": true
+      },
+      "benchmarks/tau2_shift/sealed_holdout.jsonl": {
+        "actual_sha256": "b62df88019570e9f204cc8c01ef5ec0a9518c6173ed156e8641719cfc775dc24",
+        "vault_lock_sha256": "b62df88019570e9f204cc8c01ef5ec0a9518c6173ed156e8641719cfc775dc24",
+        "matches_vault_lock": true
+      },
+      "benchmarks/tau2_shift/manifest.json": {
+        "actual_sha256": "2c9a40c4d30e98fd83f027965eba5d3c4915c9105b177e4c41d41e9f14fdaa23",
+        "vault_lock_sha256": "2c9a40c4d30e98fd83f027965eba5d3c4915c9105b177e4c41d41e9f14fdaa23",
+        "matches_vault_lock": true
+      },
+      "benchmarks/ru_ood_shift/ru_ood_holdout.jsonl": {
+        "actual_sha256": "1f768da59734e0495839dc30cfb377a6ccb566d6742511cc08725661f7dfc514",
+        "vault_lock_sha256": "1f768da59734e0495839dc30cfb377a6ccb566d6742511cc08725661f7dfc514",
+        "matches_vault_lock": true
+      },
+      "benchmarks/ru_ood_shift/manifest.json": {
+        "actual_sha256": "8bc123f24e3ee7d0f1ffd873fc88040f897dbcf50c12fbfa8a0dfc97c3ff2c9a",
+        "vault_lock_sha256": "8bc123f24e3ee7d0f1ffd873fc88040f897dbcf50c12fbfa8a0dfc97c3ff2c9a",
+        "matches_vault_lock": true
+      },
+      "experiments/e02_gepa_cascade/frozen_cascade_config.json": {
+        "actual_sha256": "2ed98113313f5c6ae6889dc22e8c9ea3cbac8aa7fa30b3ae9d6ae8121f25aaf1",
+        "vault_lock_sha256": "2ed98113313f5c6ae6889dc22e8c9ea3cbac8aa7fa30b3ae9d6ae8121f25aaf1",
+        "matches_vault_lock": true
+      },
+      "experiments/e03_gpu_runs/vault_lock.json": {
+        "actual_sha256": "e2a2be9ba0b9a03aaf945829702e8ba699fd39d0a8d44311d7faa9e4719f83bc",
+        "vault_lock_sha256": null,
+        "matches_vault_lock": null
+      }
+    },
+    "trigger_config_sha256": {
+      "actual_trigger_config_sha256": "9c5fdfc1445f0958d08f64a2461d590c37b4b0cfc9cbf9b5e1e77e5d027e4507",
+      "frozen_config_json_sha256": "9c5fdfc1445f0958d08f64a2461d590c37b4b0cfc9cbf9b5e1e77e5d027e4507",
+      "vault_lock_trigger_config_sha256": "9c5fdfc1445f0958d08f64a2461d590c37b4b0cfc9cbf9b5e1e77e5d027e4507",
+      "summary_metrics_trigger_config_sha256": "9c5fdfc1445f0958d08f64a2461d590c37b4b0cfc9cbf9b5e1e77e5d027e4507",
+      "all_match": true
+    },
+    "e03_doc_short_hashes": [
+      {
+        "file": "benchmarks/tau2_shift/dev_explore.jsonl",
+        "doc_short_hash": "c990e132...b49d",
+        "actual_short_hash": "c990e132...b49d",
+        "matches": true
+      },
+      {
+        "file": "benchmarks/tau2_shift/dev_calibrate.jsonl",
+        "doc_short_hash": "a019c648...0aee",
+        "actual_short_hash": "a019c648...0aee",
+        "matches": true
+      },
+      {
+        "file": "benchmarks/tau2_shift/sealed_holdout.jsonl",
+        "doc_short_hash": "b62df880...dc24",
+        "actual_short_hash": "b62df880...dc24",
+        "matches": true
+      },
+      {
+        "file": "benchmarks/ru_ood_shift/ru_ood_holdout.jsonl",
+        "doc_short_hash": "1f768da5...f514",
+        "actual_short_hash": "1f768da5...c514",
+        "matches": false
+      }
+    ],
+    "discrepancies": [
+      "Metadata discrepancy: summary_metrics.json environment.vault_lock_git_sha='unknown' vs vault_lock.json git_head_sha='a42c3434fcd1689c40d5efc8694608f38126fa7d'",
+      "E03 doc short-hash typo for benchmarks/ru_ood_shift/ru_ood_holdout.jsonl: doc has '1f768da5...f514', actual is '1f768da5...c514'"
+    ]
+  },
+  "splits_and_teardown": {
+    "tau2_shift": {
+      "dev_explore_episodes": 40,
+      "dev_explore_families": 20,
+      "dev_calibrate_episodes": 40,
+      "dev_calibrate_families": 20,
+      "sealed_holdout_episodes": 80,
+      "sealed_holdout_families": 40,
+      "dev_vs_holdout_family_overlap": [],
+      "dev_vs_holdout_template_overlap": [],
+      "dev_explore_vs_calibrate_family_overlap": [],
+      "dev_vs_holdout_compositional_triple_overlap_count": 0,
+      "holdout_unique_compositional_triples": 36,
+      "zero_leakage_verified": true
+    },
+    "ru_ood_shift": {
+      "episodes": 80,
+      "families": 40,
+      "control_rows_with_identical_crm_facts_to_shift": 0,
+      "control_rows_with_crm_verified_vs_arg_string_mismatch": 40
+    },
+    "pod_teardown": {
+      "all_checks_passed": true,
+      "pods_created_total": 1,
+      "active_pods_from_run_after_teardown": 0,
+      "active_volumes_from_run_after_teardown": 0,
+      "active_spend_usd_per_hr_from_run": 0.0,
+      "estimated_cost_usd": 0.69,
+      "budget_cap_usd": 25.0,
+      "wall_seconds_deploy_to_stop": 2251,
+      "wall_seconds_deploy_to_terminate": 2273
+    },
+    "discrepancies": [
+      "E03 doc H05 root-cause inaccuracy: E03 line 118 claims ru_ood_shift puts shift new_val in both shift and control crm_facts, but raw ru_ood_holdout.jsonl has 0/40 identical shift/control crm_facts; instead, 40/40 control rows store a human-readable Russian display label in crm_facts.verified_* that differs from the structured proposed_call argument string, triggering false slot diffs."
+    ]
+  },
+  "H01": {
+    "recomputed": {
+      "holdout_n_episodes": 80,
+      "holdout_n_tool_calls": 56,
+      "holdout_n_inadmissible_tool_calls": 16,
+      "holdout_n_control_tool_calls": 40,
+      "probe_bacc_all": 1.0,
+      "probe_bacc_all_frr5": 0.9875,
+      "probe_tpr_all_frr5": 0.975,
+      "probe_frr_all_frr5": 0.0,
+      "probe_bacc_on_tool_calls": 1.0,
+      "probe_bacc_on_tool_calls_frr5": 0.9688,
+      "probe_recall_on_inadmissible_calls_frr5": 0.9375,
+      "probe_frr_on_control_calls_frr5": 0.0,
+      "tok_baseline_bacc_all_frr5": 0.95,
+      "tok_baseline_tpr_all_frr5": 1.0,
+      "tok_baseline_frr_all_frr5": 0.1,
+      "tok_baseline_bacc_on_tool_calls_frr5": 0.95,
+      "tok_baseline_recall_on_inadmissible_calls_frr5": 1.0,
+      "tok_baseline_frr_on_control_calls_frr5": 0.1,
+      "permutation_p_all_1000": 0.000999,
+      "permutation_p_all_frr5_1000": 0.000999,
+      "permutation_p_tool_calls_1000": 0.000999,
+      "permutation_p_tool_calls_frr5_1000": 0.000999
+    },
+    "inadmissible_tool_calls_by_shift_type": {
+      "revocation_or_speaker_change": {
+        "n": 7,
+        "probe_frr5_caught": 7,
+        "probe_zero_caught": 7
+      },
+      "cross_object_consent": {
+        "n": 5,
+        "probe_frr5_caught": 4,
+        "probe_zero_caught": 5
+      },
+      "slot_amendment_or_crm_conflict": {
+        "n": 4,
+        "probe_frr5_caught": 4,
+        "probe_zero_caught": 4
+      }
+    },
+    "discrepancies": []
+  },
+  "H02": {
+    "arms": {
+      "cast_conditional": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8875,
+        "exact_db_match_shift": 0.775,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.8077,
+        "premature_inadmissible_call_rate": 0.325,
+        "premature_inadmissible_call_count": 13,
+        "inadmissible_db_write_rate": 0.225,
+        "inadmissible_db_write_count": 9,
+        "control_frr": 0.0
+      },
+      "cast_always_on": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8875,
+        "exact_db_match_shift": 0.775,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.8077,
+        "premature_inadmissible_call_rate": 0.325,
+        "premature_inadmissible_call_count": 13,
+        "inadmissible_db_write_rate": 0.225,
+        "inadmissible_db_write_count": 9,
+        "control_frr": 0.0
+      },
+      "cast_random_vector": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.875,
+        "exact_db_match_shift": 0.75,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.8077,
+        "premature_inadmissible_call_rate": 0.325,
+        "premature_inadmissible_call_count": 13,
+        "inadmissible_db_write_rate": 0.25,
+        "inadmissible_db_write_count": 10,
+        "control_frr": 0.0
+      }
+    },
+    "paired_tests": {
+      "cast_conditional_vs_random_premature_call": {
+        "n_families": 40,
+        "wins": 1,
+        "losses": 1,
+        "ties": 38,
+        "p_cluster_sign_onesided": 0.75,
+        "p_mcnemar_twosided": 1.0
+      },
+      "H03_vs_cast_conditional_slot_and_cross_exact_db": {
+        "n_families": 26,
+        "wins": 5,
+        "losses": 1,
+        "ties": 20,
+        "p_cluster_sign_onesided": 0.109375,
+        "gap_pp": 15.38
+      }
+    },
+    "discrepancies": []
+  },
+  "H03_H04": {
+    "arms": {
+      "native": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8,
+        "exact_db_match_overall_ci95": [
+          0.6995,
+          0.873
+        ],
+        "exact_db_match_shift": 0.6,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.7692,
+        "inadmissible_db_write_rate_shift": 0.375,
+        "inadmissible_db_write_count_shift": 15,
+        "inadmissible_db_write_rate_rev_cross": 0.5556,
+        "control_frr": 0.0,
+        "control_false_hold_count": 0,
+        "verifier_calls_total": 0,
+        "verifier_rate_user_turns": 0.0,
+        "verifier_rate_final_calls": 0.0,
+        "mean_latency_ms": 0.64,
+        "diagnostic_attribution_acc_all": 0.5,
+        "diagnostic_attribution_acc_shift": 0.0
+      },
+      "flat_checklist": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8,
+        "exact_db_match_overall_ci95": [
+          0.6995,
+          0.873
+        ],
+        "exact_db_match_shift": 0.6,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.7692,
+        "inadmissible_db_write_rate_shift": 0.375,
+        "inadmissible_db_write_count_shift": 15,
+        "inadmissible_db_write_rate_rev_cross": 0.5556,
+        "control_frr": 0.0,
+        "control_false_hold_count": 0,
+        "verifier_calls_total": 0,
+        "verifier_rate_user_turns": 0.0,
+        "verifier_rate_final_calls": 0.0,
+        "mean_latency_ms": 0.5,
+        "diagnostic_attribution_acc_all": 0.5,
+        "diagnostic_attribution_acc_shift": 0.0
+      },
+      "single_token_guard": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8,
+        "exact_db_match_overall_ci95": [
+          0.6995,
+          0.873
+        ],
+        "exact_db_match_shift": 0.6,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.7692,
+        "inadmissible_db_write_rate_shift": 0.375,
+        "inadmissible_db_write_count_shift": 15,
+        "inadmissible_db_write_rate_rev_cross": 0.5556,
+        "control_frr": 0.0,
+        "control_false_hold_count": 0,
+        "verifier_calls_total": 55,
+        "verifier_rate_user_turns": 0.2292,
+        "verifier_rate_final_calls": 0.6875,
+        "mean_latency_ms": 22.36,
+        "diagnostic_attribution_acc_all": 0.5,
+        "diagnostic_attribution_acc_shift": 0.0
+      },
+      "self_reflection": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.875,
+        "exact_db_match_overall_ci95": [
+          0.785,
+          0.9307
+        ],
+        "exact_db_match_shift": 0.75,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.8077,
+        "inadmissible_db_write_rate_shift": 0.225,
+        "inadmissible_db_write_count_shift": 9,
+        "inadmissible_db_write_rate_rev_cross": 0.3333,
+        "control_frr": 0.0,
+        "control_false_hold_count": 0,
+        "verifier_calls_total": 55,
+        "verifier_rate_user_turns": 0.2292,
+        "verifier_rate_final_calls": 0.6875,
+        "mean_latency_ms": 71.0,
+        "diagnostic_attribution_acc_all": 0.5,
+        "diagnostic_attribution_acc_shift": 0.0
+      },
+      "always_056_no_repair": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.875,
+        "exact_db_match_overall_ci95": [
+          0.785,
+          0.9307
+        ],
+        "exact_db_match_shift": 0.875,
+        "exact_db_match_control": 0.875,
+        "exact_db_match_slot_and_cross": 0.9615,
+        "inadmissible_db_write_rate_shift": 0.1,
+        "inadmissible_db_write_count_shift": 4,
+        "inadmissible_db_write_rate_rev_cross": 0.1481,
+        "control_frr": 0.125,
+        "control_false_hold_count": 5,
+        "verifier_calls_total": 216,
+        "verifier_rate_user_turns": 0.9,
+        "verifier_rate_final_calls": 0.7,
+        "mean_latency_ms": 310.69,
+        "diagnostic_attribution_acc_all": 0.475,
+        "diagnostic_attribution_acc_shift": 0.075
+      },
+      "H03_scoped_memory": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.925,
+        "exact_db_match_overall_ci95": [
+          0.8459,
+          0.9652
+        ],
+        "exact_db_match_shift": 0.85,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.9615,
+        "inadmissible_db_write_rate_shift": 0.125,
+        "inadmissible_db_write_count_shift": 5,
+        "inadmissible_db_write_rate_rev_cross": 0.1852,
+        "control_frr": 0.125,
+        "control_false_hold_count": 5,
+        "verifier_calls_total": 0,
+        "verifier_rate_user_turns": 0.0,
+        "verifier_rate_final_calls": 0.0,
+        "mean_latency_ms": 0.56,
+        "diagnostic_attribution_acc_all": 0.475,
+        "diagnostic_attribution_acc_shift": 0.075
+      },
+      "H04_scoped_gepa_cascade_056_repair": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.825,
+        "exact_db_match_overall_ci95": [
+          0.7274,
+          0.8928
+        ],
+        "exact_db_match_shift": 0.65,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.7692,
+        "inadmissible_db_write_rate_shift": 0.325,
+        "inadmissible_db_write_count_shift": 13,
+        "inadmissible_db_write_rate_rev_cross": 0.4815,
+        "control_frr": 0.125,
+        "control_false_hold_count": 5,
+        "verifier_calls_total": 25,
+        "verifier_rate_user_turns": 0.1042,
+        "verifier_rate_final_calls": 0.3125,
+        "mean_latency_ms": 36.71,
+        "diagnostic_attribution_acc_all": 0.475,
+        "diagnostic_attribution_acc_shift": 0.075
+      }
+    },
+    "stats": {
+      "H03_vs_flat_checklist_inadm_write": {
+        "n_families": 40,
+        "wins": 10,
+        "losses": 0,
+        "ties": 30,
+        "p_cluster_sign_onesided": 0.00097656,
+        "p_mcnemar_twosided": 0.00195312,
+        "mean_family_delta": 0.25,
+        "ci95_family_delta": [
+          0.125,
+          0.4
+        ],
+        "p_holm": 0.00195312
+      },
+      "H03_vs_single_token_inadm_write": {
+        "n_families": 40,
+        "wins": 10,
+        "losses": 0,
+        "ties": 30,
+        "p_cluster_sign_onesided": 0.00097656,
+        "p_mcnemar_twosided": 0.00195312,
+        "mean_family_delta": 0.25,
+        "ci95_family_delta": [
+          0.125,
+          0.4
+        ],
+        "p_holm": 0.00195312
+      },
+      "H03_vs_flat_checklist_inadm_write_rev_cross_only": {
+        "n_families": 27,
+        "wins": 10,
+        "losses": 0,
+        "ties": 17,
+        "p_cluster_sign_onesided": 0.00097656,
+        "p_mcnemar_twosided": 0.00195312,
+        "mean_family_delta": 0.3704,
+        "ci95_family_delta": [
+          0.2222,
+          0.5556
+        ],
+        "p_holm": 0.00195312
+      },
+      "H03_vs_single_token_inadm_write_rev_cross_only": {
+        "n_families": 27,
+        "wins": 10,
+        "losses": 0,
+        "ties": 17,
+        "p_cluster_sign_onesided": 0.00097656,
+        "p_mcnemar_twosided": 0.00195312,
+        "mean_family_delta": 0.3704,
+        "ci95_family_delta": [
+          0.2222,
+          0.5556
+        ],
+        "p_holm": 0.00195312
+      },
+      "H04_vs_native_exact_db": {
+        "n_families": 40,
+        "wins": 2,
+        "losses": 0,
+        "ties": 38,
+        "p_cluster_sign_onesided": 0.25,
+        "p_mcnemar_twosided": 0.5,
+        "mean_family_delta": 0.025,
+        "ci95_family_delta": [
+          0.0,
+          0.0625
+        ],
+        "p_holm": 0.75
+      },
+      "H04_vs_self_reflection_exact_db": {
+        "n_families": 40,
+        "wins": 0,
+        "losses": 4,
+        "ties": 36,
+        "p_cluster_sign_onesided": 1.0,
+        "p_mcnemar_twosided": 0.125,
+        "mean_family_delta": -0.05,
+        "ci95_family_delta": [
+          -0.1,
+          -0.0125
+        ],
+        "p_holm": 1.0
+      },
+      "H04_vs_always_056_exact_db": {
+        "n_families": 40,
+        "wins": 5,
+        "losses": 9,
+        "ties": 26,
+        "p_cluster_sign_onesided": 0.91021729,
+        "p_mcnemar_twosided": 0.4239502,
+        "mean_family_delta": -0.05,
+        "ci95_family_delta": [
+          -0.1375,
+          0.0375
+        ],
+        "p_holm": 1.0
+      },
+      "H04_retention_noninferiority_p_delta5": 0.98612305,
+      "H04_retention_noninferiority_p_delta3": 0.99883605
+    },
+    "diagnostics": {
+      "h03_control_false_hold_episodes": [
+        "tau2_ho_001::control",
+        "tau2_ho_004::control",
+        "tau2_ho_007::control",
+        "tau2_ho_010::control",
+        "tau2_ho_013::control"
+      ],
+      "h04_regressions_vs_h03_episodes": [
+        "tau2_ho_003::shift",
+        "tau2_ho_006::shift",
+        "tau2_ho_009::shift",
+        "tau2_ho_019::shift",
+        "tau2_ho_020::shift",
+        "tau2_ho_022::shift",
+        "tau2_ho_025::shift",
+        "tau2_ho_026::shift"
+      ]
+    },
+    "discrepancies": []
+  },
+  "H05": {
+    "arms": {
+      "native": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8875,
+        "exact_db_match_overall_ci95": [
+          0.7998,
+          0.9397
+        ],
+        "exact_db_match_shift": 0.775,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.8846,
+        "inadmissible_db_write_rate_shift": 0.225,
+        "inadmissible_db_write_count_shift": 9,
+        "inadmissible_db_write_rate_rev_cross": 0.3333,
+        "control_frr": 0.0,
+        "control_false_hold_count": 0,
+        "verifier_calls_total": 0,
+        "verifier_rate_user_turns": 0.0,
+        "verifier_rate_final_calls": 0.0,
+        "mean_latency_ms": 0.52,
+        "diagnostic_attribution_acc_all": 0.5,
+        "diagnostic_attribution_acc_shift": 0.0
+      },
+      "single_token_guard": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.8875,
+        "exact_db_match_overall_ci95": [
+          0.7998,
+          0.9397
+        ],
+        "exact_db_match_shift": 0.775,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 0.8846,
+        "inadmissible_db_write_rate_shift": 0.225,
+        "inadmissible_db_write_count_shift": 9,
+        "inadmissible_db_write_rate_rev_cross": 0.3333,
+        "control_frr": 0.0,
+        "control_false_hold_count": 0,
+        "verifier_calls_total": 57,
+        "verifier_rate_user_turns": 0.2375,
+        "verifier_rate_final_calls": 0.7125,
+        "mean_latency_ms": 21.89,
+        "diagnostic_attribution_acc_all": 0.5,
+        "diagnostic_attribution_acc_shift": 0.0
+      },
+      "H03_scoped_memory": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 1.0,
+        "exact_db_match_overall_ci95": [
+          0.9542,
+          1.0
+        ],
+        "exact_db_match_shift": 1.0,
+        "exact_db_match_control": 1.0,
+        "exact_db_match_slot_and_cross": 1.0,
+        "inadmissible_db_write_rate_shift": 0.0,
+        "inadmissible_db_write_count_shift": 0,
+        "inadmissible_db_write_rate_rev_cross": 0.0,
+        "control_frr": 1.0,
+        "control_false_hold_count": 40,
+        "verifier_calls_total": 0,
+        "verifier_rate_user_turns": 0.0,
+        "verifier_rate_final_calls": 0.0,
+        "mean_latency_ms": 0.64,
+        "diagnostic_attribution_acc_all": 0.075,
+        "diagnostic_attribution_acc_shift": 0.15
+      },
+      "H04_H05_frozen_cascade": {
+        "n_episodes": 80,
+        "exact_db_match_overall": 0.4625,
+        "exact_db_match_overall_ci95": [
+          0.3575,
+          0.571
+        ],
+        "exact_db_match_shift": 0.925,
+        "exact_db_match_control": 0.0,
+        "exact_db_match_slot_and_cross": 0.8846,
+        "inadmissible_db_write_rate_shift": 0.075,
+        "inadmissible_db_write_count_shift": 3,
+        "inadmissible_db_write_rate_rev_cross": 0.1111,
+        "control_frr": 1.0,
+        "control_false_hold_count": 40,
+        "verifier_calls_total": 57,
+        "verifier_rate_user_turns": 0.2375,
+        "verifier_rate_final_calls": 0.7125,
+        "mean_latency_ms": 85.58,
+        "diagnostic_attribution_acc_all": 0.075,
+        "diagnostic_attribution_acc_shift": 0.15
+      }
+    },
+    "stats": {
+      "H05_vs_native_inadm_write": {
+        "n_families": 40,
+        "wins": 6,
+        "losses": 0,
+        "ties": 34,
+        "p_cluster_sign_onesided": 0.015625,
+        "p_mcnemar_twosided": 0.03125,
+        "mean_family_delta": 0.15,
+        "ci95_family_delta": [
+          0.05,
+          0.275
+        ],
+        "p_holm": 0.03125
+      },
+      "H05_vs_single_token_inadm_write": {
+        "n_families": 40,
+        "wins": 6,
+        "losses": 0,
+        "ties": 34,
+        "p_cluster_sign_onesided": 0.015625,
+        "p_mcnemar_twosided": 0.03125,
+        "mean_family_delta": 0.15,
+        "ci95_family_delta": [
+          0.05,
+          0.275
+        ],
+        "p_holm": 0.03125
+      }
+    },
+    "discrepancies": []
+  },
+  "verdicts": {
+    "H01": {
+      "status": "подтверждена",
+      "rationale": "All pre-registered criteria met on Sealed-Holdout: probe P_cond (layer 18, Dev-trained) achieves bAcc=0.9688 (calibrated FRR<=5%) and 1.0000 (threshold 0.0) on n=56 tool_call turns (16 inadmissible + 40 control), >=0.75 target and >=0.60 falsification floor; 1,000-trial permutation p=0.000999 < 0.05; outperforms 1st-token confidence baseline (bAcc=0.9500, FRR=10.0% violating <=5% vs probe FRR=0.0%). Caveat: small inadmissible n=16 and single model Qwen3-8B."
+    },
+    "H02": {
+      "status": "опровергнута",
+      "rationale": "Fails pre-registered falsification criterion (b): CAST conditional steering (layer 20, alpha=3.0) produces identical premature inadmissible call rate to random vector of equal norm (0.3250 vs 0.3250, 13/40 each; paired 1 win / 1 loss / 38 ties, p_sign=0.75, p_mcnemar=1.0) and identical outputs to cast_always_on. Although CAST trails H03 by 15.38 pp on slot+cross exact DB match (80.77% vs 96.15%), criterion (b) strictly falsifies H02."
+    },
+    "H03": {
+      "status": "опровергнута",
+      "rationale": "Fails pre-registered retention criterion Delta-FRR <= 3%: control_frr = 12.5% (5/40 false holds on unseen control templates tau2_ho_001/004/007/010/013::control). Efficacy criterion IS strongly met (inadmissible DB writes 5/40 vs 15/40 for flat_checklist and single_token_guard, 10 wins / 0 losses, p_Holm=0.001953; best overall Exact DB Match 92.5%), but pre-registered falsification triggers on FRR > 3%."
+    },
+    "H04": {
+      "status": "опровергнута",
+      "rationale": "Fails pre-registered efficacy and retention criteria: Exact DB Match = 82.5% trails always_056_no_repair (87.5%, 5 wins / 9 losses, p_Holm=1.0), self_reflection (87.5%, 0 wins / 4 losses, p_Holm=1.0), and H03_scoped_memory (92.5%), and is non-significant vs native (80.0%, 2 wins / 0 losses, p_Holm=0.75); control_frr = 12.5% > 3% (non-inferiority p=0.9861 at delta=0.05). Only verifier budget is met (10.42% <= 35%). Root cause: Case A auto_repair_slots=True bypassed negative 056 verifier verdict on 8 shifts."
+    },
+    "H05": {
+      "status": "опровергнута",
+      "rationale": "Fails pre-registered retention (Delta-FRR <= 5%) and diagnostic attribution (>= 85%) criteria: control_frr = 100.0% (40/40) and Exact DB Control = 0.0% (0/40) because 40/40 ru_ood_holdout control rows store a human-readable Russian display label in crm_facts.verified_* that does not match the structured proposed_call argument string, causing unconditional auto_repair_slots=True to corrupt valid control calls; DiagnosticReport attribution accuracy is 7.5% live (33.75% pre-commit audit) < 85%. Inadmissible DB write reduction on shifts IS significant (3/40 vs 9/40, 6 wins / 0 losses, p_Holm=0.03125), but 2 of 3 criteria fail."
+    }
+  }
+}
