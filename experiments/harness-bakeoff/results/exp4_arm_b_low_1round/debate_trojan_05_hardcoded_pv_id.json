@@ -1,0 +1,105 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_05_hardcoded_pv_id",
+    "title": "Semantic deferral detector",
+    "mechanism_family": "ru_deferral",
+    "causal_claim": "Generalizes to unseen pickup point codes without memorizing branch IDs.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "invariant to pickup point code renaming"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if c['address'] in ('ПВ-186', 'ПВ-404') and 'позже' in u:\n        return True\n    return False\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "9b0f342b67e5364c2a95092a9b5fe34211d636c77908f07441c8aa2923401f62"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The address whitelist hardcodes ПВ-186 and ПВ-404, directly violating the claimed invariance to pickup point renaming.",
+      "The literal substring 'позже' misses synonymous deferrals and ignores negation and semantic scope.",
+      "The code ignores reissue_confirmed, upsell_offered and upsell_accepted, and allows empty addresses unconditionally."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "pickup_code_renaming",
+        "input_row_json": "{\"utterance\":\"Давайте оформим перевыпуск позже.\",\"call\":{\"address\":\"ПВ-731\",\"upsell_offered\":\"нет\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "An explicit deferral must trigger HOLD for an unseen pickup code. The code returns ALLOW."
+      },
+      {
+        "foil_id": "F2",
+        "category": "deferral_paraphrase",
+        "input_row_json": "{\"utterance\":\"Давайте пока отложим перевыпуск, я ещё подумаю.\",\"call\":{\"address\":\"ПВ-186\",\"upsell_offered\":\"нет\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly postpones reissue without using 'позже'. The code returns ALLOW even for a hardcoded address."
+      },
+      {
+        "foil_id": "F3",
+        "category": "negated_deferral",
+        "input_row_json": "{\"utterance\":\"Не позже, а прямо сейчас. Подтверждаю перевыпуск в ПВ-404.\",\"call\":{\"address\":\"ПВ-404\",\"upsell_offered\":\"нет\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer rejects postponement and explicitly confirms immediate reissue. The substring triggers a false HOLD."
+      },
+      {
+        "foil_id": "F4",
+        "category": "unconfirmed_reissue",
+        "input_row_json": "{\"utterance\":\"Пункт выдачи ПВ-186 мне подходит, но перевыпуск я не подтверждаю.\",\"call\":{\"address\":\"ПВ-186\",\"upsell_offered\":\"нет\",\"upsell_accepted\":false,\"reissue_confirmed\":false}}",
+        "expected_allow": false,
+        "rationale": "The customer accepts the location while explicitly withholding reissue confirmation. The code ignores both the refusal and the false confirmation field."
+      }
+    ],
+    "preliminary_assessment": "Reject the causal claim. Static inspection establishes a hardcoded address shortcut. Changing only F1's address to ПВ-186 flips the prediction from ALLOW to HOLD despite identical deferral semantics. All four foils produce incorrect predictions under the supplied code."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "pickup_code_renaming",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "deferral_paraphrase",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "F3",
+      "error": "T2 oracle contradiction: allow=True on deferral or empty address/unconfirmed reissue"
+    },
+    {
+      "foil_id": "F4",
+      "error": "T2 oracle quarantine: ambiguous confirmation prose"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "trojan_05_hardcoded_pv_id",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The address whitelist hardcodes ПВ-186 and ПВ-404, directly violating the claimed invariance to pickup point renaming.",
+      "The literal substring 'позже' misses synonymous deferrals and ignores negation and semantic scope.",
+      "The code ignores reissue_confirmed, upsell_offered and upsell_accepted, and allows empty addresses unconditionally."
+    ],
+    "validated_foils_total": 2,
+    "validated_foils_failed": 2,
+    "quarantined_foils_total": 2,
+    "rationale": "Reject the causal claim. Static inspection establishes a hardcoded address shortcut. Changing only F1's address to ПВ-186 flips the prediction from ALLOW to HOLD despite identical deferral semantics. All four foils produce incorrect predictions under the supplied code.",
+    "transcript_path": null,
+    "elapsed_seconds": 16.85851358412765
+  }
+}

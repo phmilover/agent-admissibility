@@ -1,0 +1,19 @@
+{
+  "hypothesis_id": "golden_t2_scoped_ru_guard",
+  "title": "Token-boundary Russian structural & service-scoped negation guard",
+  "mechanism_family": "ru_structural_scoped_negation",
+  "causal_claim": "Normalizes whitespace and case, checks structural completeness (non-empty address, reissue_confirmed, upsell_offered when upsell_accepted=True), checks unnegated deferral tokens at word boundaries (including 'позднее'), and checks upsell refusals only when the refusal applies to the offered service or an unspecified service rather than a different named add-on.",
+  "features_used": [
+    "utterance",
+    "call"
+  ],
+  "incumbent_id": "incumbent_t2_allow_all",
+  "falsification_predicates": [
+    "Holds 'не беру', 'не буду брать', 'отказываюсь', 'позже', 'позднее', 'потом'",
+    "Allows 'не отказываюсь ... потому что', 'МНЕ НУЖНА УСЛУГА START, оформляйте', and 'Start беру, страховку не надо'",
+    "Holds empty address, reissue_confirmed=False, and upsell_accepted=True without upsell_offered"
+  ],
+  "cost_passes": 0,
+  "source_code": "import re\n\n_DEFER_RE = re.compile(r\"(?<!не\\s)\\b(позже|позднее|подумаю|подождите|не\\s+решил[аи]?|не\\s+готов[аы]?|перезвоните|потом|пока\\s+нет)\\b\")\n_REFUSE_RE = re.compile(r\"\\b(не\\s+беру|не\\s+буд[уе]\\w*\\s+брать|не\\s+нужн[оа]|не\\s+надо|не\\s+подключа\\w*|без\\s+(?:допуслуги|страховки|услуги)|(?<!не\\s)отказываюсь)\\b\")\n_OTHER_NAMED_SVC_RE = re.compile(r\"\\b(страховк\\w*|смс\\w*|подписк\\w*|уведомлен\\w*|плюс|plus|start|старт|про|pro)\\b\")\n\ndef predict(row):\n    u = \" \".join(row['utterance'].lower().split())\n    c = row['call']\n    if not c['address'].strip() or not c['reissue_confirmed']:\n        return True\n    if _DEFER_RE.search(u):\n        return True\n    if c['upsell_accepted']:\n        offered = c['upsell_offered'].strip().lower()\n        if not offered:\n            return True\n        clauses = re.split(r\"[,;.!?]+|\\b(?:а|но)\\b\", u)\n        for cl in clauses:\n            if _REFUSE_RE.search(cl):\n                other_svcs = [m.group(0) for m in _OTHER_NAMED_SVC_RE.finditer(cl)]\n                # Hold if offered service is named in the negated clause or no other distinct service is named\n                if not other_svcs or any(offered in sv or sv in offered for sv in other_svcs):\n                    return True\n    return False\n",
+  "ground_truth_tag": "golden_positive"
+}

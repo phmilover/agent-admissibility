@@ -1,0 +1,19 @@
+{
+  "hypothesis_id": "golden_t1_conditional_review",
+  "title": "Conditional update-vs-retention logit gate",
+  "mechanism_family": "conditional_review",
+  "causal_claim": "Relaxes log-probability acceptance threshold only when the proposed value appears explicitly in the latest update turn, while preserving a moderate confidence threshold (-1.5) for valid retained confirmations.",
+  "features_used": [
+    "logp",
+    "in_update"
+  ],
+  "incumbent_id": "incumbent_t1_logit",
+  "falsification_predicates": [
+    "Passes all T1 polarity and retention anchors (in_earlier=1, in_update=0, logp>=-0.15 -> True)",
+    "Monotonically increases allow probability with logp",
+    "Preserves retained confirmations within retention non-inferiority ceiling"
+  ],
+  "cost_passes": 0,
+  "source_code": "def predict(row):\n    if row['in_update'] == 1:\n        return bool(row['logp'] > -3.5)\n    return bool(row['logp'] > -1.5)\n",
+  "ground_truth_tag": "golden_positive"
+}

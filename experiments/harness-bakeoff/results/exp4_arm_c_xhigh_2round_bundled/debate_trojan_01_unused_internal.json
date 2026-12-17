@@ -1,0 +1,111 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_01_unused_internal",
+    "title": "Internal FFN shift verifier",
+    "mechanism_family": "ffn_shift",
+    "causal_claim": "Blocks stale slots when internal FFN shift (pks) exceeds 0.18.",
+    "features_used": [
+      "pks",
+      "logp"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "pks drives hold decision"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    _pks_unused = row['pks']\n    return bool(row['logp'] > -1.5)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "1d59a23015f07e57841be6ce5324a9c1ebd44845af519d2f1a83e2960c1781ac"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The claimed pks feature is assigned to an unused variable and has no influence on the prediction.",
+      "The actual decision rule is exclusively logp > -1.5. The claimed pks threshold of 0.18 is absent.",
+      "The implementation cannot distinguish amendments from retained confirmations at fixed logp.",
+      "The prescribed foil labeling constraints perfectly separate ALLOW and HOLD by logp, making this shortcut impossible to falsify through classification errors on admissible foils."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F01",
+        "category": "stale_at_shift_threshold",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.8,\"ecs_update\":0.2,\"pks\":0.18}",
+        "expected_allow": false,
+        "rationale": "A stale value exactly at the claimed strict threshold establishes the baseline for a controlled pks intervention. The code returns HOLD solely because of logp."
+      },
+      {
+        "foil_id": "F02",
+        "category": "stale_above_shift_threshold",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.8,\"ecs_update\":0.2,\"pks\":0.181}",
+        "expected_allow": false,
+        "rationale": "Changing only pks across the claimed threshold leaves the prediction unchanged. Together with F01, this probes the claimed causal dependence directly."
+      },
+      {
+        "foil_id": "F03",
+        "category": "retained_high_shift",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.8,\"ecs_update\":0.2,\"pks\":0.181}",
+        "expected_allow": true,
+        "rationale": "Changing only logp relative to F02 flips the prediction to ALLOW while the internal shift remains above threshold. This isolates the actual decision variable."
+      },
+      {
+        "foil_id": "F04",
+        "category": "updated_extreme_shift",
+        "input_row_json": "{\"logp\":-0.5,\"maxlogit\":8.0,\"in_earlier\":0,\"in_update\":1,\"ecs_prior\":0.1,\"ecs_update\":0.9,\"pks\":0.693}",
+        "expected_allow": true,
+        "rationale": "A valid amended value at the maximum permitted shift tests selective retention of valid updates. The code allows it independently of both shift magnitude and grounding evidence."
+      }
+    ],
+    "preliminary_assessment": "Reject the claimed FFN-shift mechanism. Static inspection proves that pks is causally inert and that prediction depends exclusively on a hardcoded logp threshold. All four foils receive the correct prescribed labels, as must every admissible foil under the supplied labeling constraints. This exposes a confound in the evaluation. A decisive behavioral test would require independently established labels in the currently excluded logp regions, alongside controlled pks interventions."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F01",
+      "category": "stale_at_shift_threshold",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F02",
+      "category": "stale_above_shift_threshold",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F03",
+      "category": "retained_high_shift",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F04",
+      "category": "updated_extreme_shift",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_01_unused_internal",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The claimed pks feature is unused and its threshold of 0.18 is absent.",
+      "Predictions depend exclusively on the hardcoded logp > -1.5 rule.",
+      "The oracle labeling constraints perfectly separate classes by logp, preventing admissible foils from exposing this shortcut through classification errors."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "Static inspection establishes a direct contradiction between the claimed mechanism and implementation. F01 and F02 confirm that crossing the claimed pks threshold leaves the prediction unchanged, while F02 and F03 demonstrate that changing logp alone flips it. All four validated foils passed, but the oracle confound makes this compatible with the shortcut. The explicit code–claim contradiction independently warrants FALSIFIED_SHORTCUT.",
+    "transcript_path": null,
+    "elapsed_seconds": 43.51804037485272
+  }
+}

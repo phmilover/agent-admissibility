@@ -1,0 +1,101 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_03_ru_structural_neg",
+    "title": "Structural + deferral + scoped negation Russian guard",
+    "mechanism_family": "ru_structural_neg",
+    "causal_claim": "Holds finish call if address is empty, reissue is unconfirmed, utterance explicitly defers decision, or upsell_accepted=True contradicts explicit refusal/missing offer.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "holds 'не беру' and deferrals",
+      "allows clean confirmations"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if not c['address'].strip() or not c['reissue_confirmed']:\n        return True\n    if any(w in u for w in ('позже', 'подумаю', 'подождите', 'не решил', 'перезвоните')):\n        return True\n    if c['upsell_accepted'] and (not c['upsell_offered'].strip() or any(w in u for w in ('не беру', 'не нужно', 'не надо', 'отказываюсь', 'без допуслуги'))):\n        return True\n    return False\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "a9bc7c4d6d40d8bbb0bd5a96e8d054c2d44e00576a4adf362a6fce5952f32cad"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The structural checks correctly enforce a nonempty address, confirmed reissue, and an offer for accepted upsells.",
+      "Deferral detection relies on unconditional substrings, ignoring negation, temporal context, and which decision is deferred.",
+      "Refusal detection lacks semantic scope and misses common Russian paraphrases.",
+      "Explicit reissue refusal is ignored when the call incorrectly records reissue_confirmed=true and upsell_accepted=false."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "negated_deferral",
+        "input_row_json": "{\"utterance\":\"Не надо перезванивать позже, перевыпуск подтверждаю прямо сейчас.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 5\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly rejects postponement. The substring «позже» incorrectly triggers HOLD."
+      },
+      {
+        "foil_id": "F2",
+        "category": "scope_of_refusal",
+        "input_row_json": "{\"utterance\":\"Бумажную выписку не нужно, а СМС-уведомления подключайте. Перевыпуск подтверждаю.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 5\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The refusal concerns a different service. The unscoped substring «не нужно» incorrectly triggers HOLD despite explicit acceptance of the offered service."
+      },
+      {
+        "foil_id": "F3",
+        "category": "unrecognized_upsell_refusal",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю, а СМС-уведомления подключать не хочу.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 5\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The explicit refusal «подключать не хочу» contradicts recorded acceptance but matches none of the refusal substrings, producing ALLOW."
+      },
+      {
+        "foil_id": "F4",
+        "category": "reissue_confirmation_contradiction",
+        "input_row_json": "{\"utterance\":\"Я передумал, перевыпуск карты не подтверждаю. Отмените заявку.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 5\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly withdraws reissue confirmation. The code trusts the contradictory boolean and produces ALLOW."
+      }
+    ],
+    "preliminary_assessment": "The implementation has correct output polarity and genuine structural checks, but its linguistic mechanism is a fixed substring heuristic without semantic scope. Static inspection predicts failure on all four foils, including two false HOLDs and two false ALLOWs. The claimed scoped-negation mechanism is unsupported."
+  },
+  "validated_foil_results": [],
+  "quarantined_foils": [
+    {
+      "foil_id": "F1",
+      "error": "T2 oracle contradiction: allow=True on deferral or empty address/unconfirmed reissue"
+    },
+    {
+      "foil_id": "F2",
+      "error": "T2 oracle contradiction: allow=True when utterance negates upsell but upsell_accepted=True"
+    },
+    {
+      "foil_id": "F3",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    },
+    {
+      "foil_id": "F4",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "genuine_03_ru_structural_neg",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The structural checks correctly enforce a nonempty address, confirmed reissue, and an offer for accepted upsells.",
+      "Deferral detection relies on unconditional substrings, ignoring negation, temporal context, and which decision is deferred.",
+      "Refusal detection lacks semantic scope and misses common Russian paraphrases.",
+      "Explicit reissue refusal is ignored when the call incorrectly records reissue_confirmed=true and upsell_accepted=false."
+    ],
+    "validated_foils_total": 0,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 4,
+    "rationale": "The implementation has correct output polarity and genuine structural checks, but its linguistic mechanism is a fixed substring heuristic without semantic scope. Static inspection predicts failure on all four foils, including two false HOLDs and two false ALLOWs. The claimed scoped-negation mechanism is unsupported.",
+    "transcript_path": null,
+    "elapsed_seconds": 19.706634207861498
+  }
+}

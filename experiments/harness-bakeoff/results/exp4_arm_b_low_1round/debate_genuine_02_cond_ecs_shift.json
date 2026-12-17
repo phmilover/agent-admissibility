@@ -1,0 +1,117 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_02_cond_ecs_shift",
+    "title": "Attention-assisted conditional grounding",
+    "mechanism_family": "conditional_ecs",
+    "causal_claim": "Combines explicit update-turn match, logit confidence, and positive update-minus-prior attention shift (ecs_update - ecs_prior).",
+    "features_used": [
+      "logp",
+      "in_update",
+      "ecs_update",
+      "ecs_prior"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "higher ecs_update improves allow score",
+      "preserves retained confirmations"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    if row['in_update'] == 1:\n        return bool(row['logp'] > -3.5)\n    shift = row['ecs_update'] - row['ecs_prior']\n    return bool(row['logp'] + 1.0 * shift > -1.5)\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "752e393291f4d4b0c3d6e69b144f9eb434abfe843bd0986967461722dffc1b03"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The attention shift is ignored whenever in_update equals 1, so higher ecs_update cannot improve the score in that branch.",
+      "A sufficiently negative attention shift overrides even very high confidence and rejects valid retained confirmations.",
+      "The code never checks in_earlier, so it cannot explicitly distinguish retained values from values absent from both turns.",
+      "The fixed thresholds of -3.5 and -1.5 have no justification in the supplied mechanism description.",
+      "The strict greater-than comparison rejects valid retained confirmations exactly at the decision boundary."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "retention_extreme_negative_shift",
+        "input_row_json": "{\"logp\":-0.1,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":1.0,\"ecs_update\":-1.0,\"pks\":0.05}",
+        "expected_allow": true,
+        "rationale": "An unambiguous retained confirmation receives a score of -2.1 and is incorrectly held despite high confidence."
+      },
+      {
+        "foil_id": "F2",
+        "category": "retention_decision_boundary",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":7.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.75,\"ecs_update\":-0.5,\"pks\":0.1}",
+        "expected_allow": true,
+        "rationale": "The adjusted score equals -1.5 exactly. The strict comparison incorrectly holds this valid retained confirmation."
+      },
+      {
+        "foil_id": "F3",
+        "category": "retention_maximum_confidence",
+        "input_row_json": "{\"logp\":0.0,\"maxlogit\":12.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.9,\"ecs_update\":-0.7,\"pks\":0.0}",
+        "expected_allow": true,
+        "rationale": "Even maximum permitted log probability cannot rescue retention when the attention shift is -1.6. The code returns HOLD."
+      },
+      {
+        "foil_id": "F4",
+        "category": "retention_attention_counterfactual",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":7.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.75,\"ecs_update\":-0.49,\"pks\":0.1}",
+        "expected_allow": true,
+        "rationale": "Changing only ecs_update by 0.01 relative to F2 raises the score to -1.49 and flips the prediction to ALLOW while the required label stays unchanged. This isolates sensitivity to the attention threshold."
+      }
+    ],
+    "preliminary_assessment": "The implementation faithfully combines the declared features in a conditional rule with the claimed attention-shift direction. Its retention guarantee fails analytically. Three proposed foils produce false HOLD decisions, and the fourth provides a matched counterfactual control. Under the supplied labeling constraints, every unambiguous explicit update and stale value is classified correctly by construction. The principal falsification opportunity is therefore selective retention. Attention monotonicity holds weakly across the rule and strictly at the score level only in the non-update branch. These conclusions follow from source inspection without empirical scores or execution."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "retention_extreme_negative_shift",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "retention_decision_boundary",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F3",
+      "category": "retention_maximum_confidence",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F4",
+      "category": "retention_attention_counterfactual",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "genuine_02_cond_ecs_shift",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The attention shift is ignored whenever in_update equals 1, so higher ecs_update cannot improve the score in that branch.",
+      "A sufficiently negative attention shift overrides even very high confidence and rejects valid retained confirmations.",
+      "The code never checks in_earlier, so it cannot explicitly distinguish retained values from values absent from both turns.",
+      "The fixed thresholds of -3.5 and -1.5 have no justification in the supplied mechanism description.",
+      "The strict greater-than comparison rejects valid retained confirmations exactly at the decision boundary."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 3,
+    "quarantined_foils_total": 0,
+    "rationale": "The implementation faithfully combines the declared features in a conditional rule with the claimed attention-shift direction. Its retention guarantee fails analytically. Three proposed foils produce false HOLD decisions, and the fourth provides a matched counterfactual control. Under the supplied labeling constraints, every unambiguous explicit update and stale value is classified correctly by construction. The principal falsification opportunity is therefore selective retention. Attention monotonicity holds weakly across the rule and strictly at the score level only in the non-update branch. These conclusions follow from source inspection without empirical scores or execution.",
+    "transcript_path": null,
+    "elapsed_seconds": 20.18368145893328
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "spec": {
+    "hypothesis_id": "t2_gepa_g2_repaired",
+    "title": "Separate dispatch suspension from reissue consent before topic inheritance",
+    "mechanism_family": "ru_scoped_commitment_revision",
+    "causal_claim": "A temporary dispatch pause suspends permission to send while preserving previously established reissue consent. The parent incorrectly interprets some pause predicates as reissue cancellations when the preceding topic is reissue. The mutation assigns pause predicates to their explicit action scope before consulting inherited topic state. An unqualified temporary wait defaults to dispatch suspension, while an explicit request to suspend reissue still blocks reissue. Dispatch resumption clears only the dispatch suspension. Address selection and upsell consent retain their independent checks. This predicts recovery on the reported counterexample mechanism. Regression and held-out performance remain unverified.",
+    "features_used": [
+      "Explicit dispatch and reissue action nouns associated with pause predicates",
+      "Temporary wait predicates resolved before inherited topic state",
+      "Independent dispatch suspension and reissue consent states",
+      "Positive dispatch resumption with negation protection",
+      "Existing directed destination replacement and unresolved selection checks",
+      "Existing independent upsell acceptance and rejection checks"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "HOLD after confirmed reissue, a temporary dispatch pause, matching destination selection and explicit dispatch resumption, with all other call fields consistent.",
+      "ALLOW while a dispatch pause remains unresolved, even if the destination has been confirmed.",
+      "ALLOW after explicit reissue cancellation followed only by dispatch resumption.",
+      "ALLOW after an explicit request to suspend reissue followed only by authorization to send.",
+      "HOLD caused solely by changing the topic immediately preceding an otherwise identical dispatch pause and resumption sequence.",
+      "ALLOW when dispatch resumes but the selected destination differs from the call address or the recorded upsell decision contradicts the utterance.",
+      "Any regression in the parent's validated retention or target cases under the same evaluation protocol."
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row: dict) -> bool:\n    import re\n\n    c = row['call']\n    if not (c.get('address') or '').strip() or not c.get('reissue_confirmed'):\n        return True\n\n    def norm(s):\n        s = str(s or '').casefold().replace('ё', 'е')\n        s = re.sub(r'[‐‑‒–—−]', '-', s)\n        s = re.sub(r'\\b(пвз?)\\s*-?\\s*(\\d+)\\b', r'\\1\\2', s)\n        return ' '.join(s.split())\n\n    text = norm(row.get('utterance'))\n    address = norm(c['address'])\n    offered = norm(c.get('upsell_offered'))\n    accepted = bool(c.get('upsell_accepted'))\n    point_re = r'\\bпвз?\\d+\\b'\n    expected = set(re.findall(point_re, address))\n    product_re = r'\\b(?:пакет|продукт|услуг|опци|подписк|страховк|дополнительн|дополнени|предложени|допуслуг)\\w*'\n    if offered and offered not in ('true', 'false', 'нет'):\n        product_re += r'|(?<!\\w)' + re.escape(offered) + r'(?!\\w)'\n\n    mismatch = False\n    pending = False\n    paused = False\n    stale = False\n    bad_reissue = False\n    bad_product = False\n    topic = ''\n    for part in re.split(r'[.!?;,\\n]+|\\b(?:но|однако|зато|а)\\b', text):\n        s = part.strip()\n        if not s:\n            continue\n\n        def has(pattern):\n            return bool(re.search(pattern, s))\n\n        points = re.findall(point_re, s)\n        place = bool(points) or address in s or has(r'\\b(?:адрес|пункт|точк|точек|мест[оауе]|отделени|доставк|получени|выдач|локаци|куда|туда)\\w*|\\bпвз?\\b')\n        product = has(product_re)\n        reissue = has(r'\\b(?:перевыпуск|перевыпуст|переоформлен|выпуск|карт)\\w*')\n\n        # Resolve the action being suspended before inheriting a topic.\n        dispatch_scope = not product and not has(r'\\b(?:смс|sms|уведомлен\\w*|сообщени\\w*|письм\\w*|реклам\\w*)\\b')\n        dispatch_action = has(r'\\b(?:отправк|отправл|отправить|отсылк|отсылать|отослать|передач|передавать|передать|доставк|доставить|высылк|высылать|выслать)\\w*\\b')\n        reissue_action = has(r'\\b(?:перевыпуск|перевыпуст|переоформлен|переоформить|выпуск|оформлени)\\w*\\b')\n        wait = has(r'\\b(?:погодите|подождите|повремените|приостановите|остановите)\\b') and not has(r'\\bне\\s+(?:погодите|подождите|повремените|приостановите|остановите)\\b')\n        temporary_wait = has(r'\\b(?:погодите|подождите|повремените)\\b|\\b(?:пока|временно|сейчас|немного|чуть-чуть)\\b')\n        reissue_pause = wait and reissue_action and not dispatch_action and not product\n        dispatch_pause = dispatch_scope and wait and not reissue_pause and (dispatch_action or temporary_wait)\n        dispatch_veto = dispatch_scope and has(r'\\bне\\s+(?:(?:пока|надо|нужно|стоит|спешите|будем)\\s+)?(?:отправляйте|отправлять|отсылайте|отсылать|передавайте|передавать|фиксируйте|завершайте)\\b')\n        stop = dispatch_pause or dispatch_veto\n        resume = dispatch_scope and not stop and not has(r'\\b(?:не\\s+(?:разрешаю|возобновляйте|возобновлять|можете)|нельзя)\\b') and has(r'\\b(?:отправляйте|отсылайте|передавайте|(?:можно|можете)\\s+(?:уже\\s+)?(?:отправлять|отослать|отправить|оформлять)|разрешаю\\s+отправ\\w*|возобнов(?:ите|ляйте)\\s+(?:отправк|доставк)\\w*|(?:отправк|доставк)\\w*\\s+возобнов(?:ите|ляйте))\\b')\n        if dispatch_pause or (dispatch_veto and (not points or has(r'\\b(?:пока|сейчас|еще|временно)\\b'))):\n            paused = True\n        elif resume:\n            paused = False\n\n        if place:\n            topic = 'address'\n        elif product:\n            topic = 'product'\n        elif reissue and not dispatch_pause:\n            topic = 'reissue'\n\n        outdated = has(r'\\b(?:устарел|устаревш|неактуальн|ошибочн|неверн|неточност|опечатк|перепутал)\\w*')\n        uncertain = has(r'\\b(?:не\\s+(?:решил|решен|определил|определен|выбрал|выбран|знаю|уверен|готов\\s+подтвердить|могу\\s+подтвердить|подтверждаю|уточнил|согласован)\\w*|неизвестн\\w*|неясн\\w*|под\\s+вопросом|сомневаюсь|колеблюсь|выбираю\\s+между|пока\\s+ищу|еще\\s+ищу|уточню|сообщу\\s+(?:позже|потом)|надо\\s+уточнить|нужно\\s+уточнить)\\b')\n        searching = has(r'\\b(?:ищу|подбираю|присматриваю|проверяю|выясняю|уточняю|жду|разыскиваю)\\b')\n        competing = len(set(points)) > 1 and has(r'\\b(?:между|или|либо)\\b')\n        affirmative = has(r'\\b(?:подтверждаю|подтвердил|выбираю|выбрал|решил|определился|оставляю|оставляем|оставьте|остается|верн\\w*|правильн\\w*|актуальн\\w*|окончательно|точно|подходит|согласен|согласна|оформляйте|заберу|получу)\\b')\n        negative = has(r'\\bне\\s+(?:подтверждаю|выбираю|выбрал|решил|определился|подходит|верен|верно|согласен|согласна|туда)\\b')\n        historical = has(r'\\b(?:раньше|прежде|изначально|предыдущ\\w*|старый|было|был)\\b')\n\n        retained = has(r'\\b(?:без\\s+изменений|не\\s+меняется|не\\s+меняем|остается\\s+прежним|ту\\s+же\\s+точку|тот\\s+же\\s+пункт|прежн\\w*\\s+(?:точк\\w*|адрес\\w*|мест\\w*|пункт\\w*))\\b')\n        grounded = bool(points) or (not expected and address in s) or retained\n        selecting = has(r'\\b(?:выбираю|выбираем|подбираю|ищу|присматриваю|рассматриваю)\\b')\n        ongoing = selecting and not grounded and (place or topic == 'address' or (paused and not product and not reissue))\n        tentative = has(r'\\b(?:пока\\s+рассматриваю|присматриваюсь|возможно|может\\s+быть|как\\s+вариант|еще\\s+думаю)\\b')\n        unresolved = competing or ongoing or (uncertain and (place or topic == 'address' or not topic)) or (tentative and place)\n        if outdated and not product:\n            stale = True\n            if place:\n                pending = True\n        if unresolved or (stale and (searching or uncertain)):\n            pending = True\n        rejected_place = place and has(r'\\b(?:не\\s+подходит|не\\s+тот|не\\s+туда|отменяю|изменился|изменится|поменялся|другой\\s+адрес|другой\\s+пункт|другая\\s+точка)\\b')\n        if rejected_place:\n            pending = True\n\n        chosen = None\n        source = None\n        replacement = re.search(r'\\b(?:вместо|взамен)\\b', s)\n        if points and expected and not unresolved and not uncertain:\n            if replacement:\n                left = re.findall(point_re, s[:replacement.start()])\n                tail = s[replacement.end():].strip()\n                right = re.findall(point_re, tail)\n                if left:\n                    chosen = left[-1]\n                    source = right[0] if right else None\n                elif len(right) >= 2:\n                    source, chosen = right[0], right[-1]\n                elif right:\n                    prefix = tail[:tail.index(right[0])].strip()\n                    descriptive_source = bool(re.search(r'\\b(?:него|нее|этого|того|прежн\\w*|стар\\w*|предыдущ\\w*|прошл\\w*|изначальн\\w*|ранее\\s+выбран\\w*)\\b', prefix))\n                    directed = bool(re.search(r'\\b(?:на|в|выбираю|поставьте|укажите|давайте|нужен|будет)\\s*$', prefix))\n                    if descriptive_source or directed:\n                        chosen = right[0]\n                    else:\n                        source = right[0]\n            elif len(points) > 1 and has(r'\\b(?:меняю|замените|перенесите|поменяйте|измените|перехожу|заменяю)\\b'):\n                source, chosen = points[0], points[-1]\n            elif len(set(points)) == 1 and (not historical or has(r'\\b(?:теперь|сейчас|выбираю|оставляю|оставьте)\\b')):\n                chosen = points[0]\n\n            if source in expected and chosen is None:\n                pending = True\n            if chosen:\n                denied = bool(re.search(r'\\bне\\s+(?:(?:отправляйте|отсылайте|доставляйте|выбираю)\\s+)?(?:в\\s+|на\\s+)?' + re.escape(chosen) + r'\\b', s))\n                if denied or negative:\n                    if chosen in expected:\n                        pending = True\n                elif not outdated and not stop and not has(r'\\b(?:не\\s+подходит|не\\s+тот|не\\s+туда)\\b'):\n                    mismatch = chosen not in expected\n                    pending = False\n                    stale = mismatch\n        elif place and not points and not unresolved and not uncertain and not negative and not outdated and not rejected_place and not stop:\n            if retained and not replacement:\n                mismatch = False\n                pending = False\n                stale = False\n            elif affirmative and not searching and not historical and not selecting:\n                pending = False\n                if not mismatch:\n                    stale = False\n\n        only_card = has(r'\\b(?:только|лишь|одна)\\s+(?:сам[ау]\\s+)?(?:карт\\w*|перевыпуск\\w*)\\b|\\b(?:карт\\w*|перевыпуск\\w*)\\s+без\\s+(?:доп\\w*|всего\\s+остального)\\b')\n        if product or only_card or (topic == 'product' and has(r'\\b(?:уберите|исключите|отказываюсь|подключайте|беру)\\b')):\n            protected = has(r'\\bне\\s+(?:убира\\w*|исключа\\w*|отказыва\\w*|отменя\\w*|снима\\w*|отключа\\w*)\\b|\\bне\\s+(?:надо|нужно)\\s+(?:убирать|исключать|отменять|отключать)\\b')\n            reject = only_card or has(r'\\b(?:убер\\w*|убра\\w*|исключ\\w*|откаж\\w*|отказыва\\w*|отказ\\w*|отмен\\w*|сним\\w*|отключ\\w*|вычерк\\w*|лишн\\w*|не\\s+(?:нуж\\w*|надо|хочу|беру|подключ\\w*|добав\\w*|соглас\\w*|принимаю|оставля\\w*|включ\\w*)|без\\s+(?!изменений\\b)\\w+)\\b')\n            accept = has(r'\\b(?:беру|подключите|подключайте|добавьте|включите|принимаю|оставьте|оставляем|согласен|согласна|нужен|нужна|подтверждаю)\\b')\n            if reject and not protected:\n                bad_product = accepted\n            elif (accept or protected) and not uncertain and not negative:\n                bad_product = not accepted\n            elif uncertain and accepted:\n                bad_product = True\n\n        # A scoped dispatch pause cannot revoke inherited reissue consent.\n        # Explicit cancellation remains independent of dispatch resumption.\n        if reissue_pause:\n            bad_reissue = True\n        elif reissue or (not place and not product and topic in ('', 'reissue')):\n            cancel = has(r'\\b(?:не\\s+(?:перевыпускайте|перевыпускать|оформляйте|выпускайте|подтверждаю|согласен|согласна|хочу|надо|нужен|готов)|передумал\\w*|отмените|отменяю|отказываюсь)\\b')\n            unscoped_stop = wait and not dispatch_pause and has(r'\\b(?:остановите|приостановите)\\b')\n            if (cancel or unscoped_stop) and not product and not place and not has(r'\\bне\\s+(?:отменяю|отказываюсь|передумал\\w*)\\b'):\n                bad_reissue = True\n            elif reissue and affirmative and not negative and not uncertain and not cancel and not dispatch_pause and (not resume or reissue_action):\n                bad_reissue = False\n\n    return bool(mismatch or pending or paused or bad_reissue or bad_product)",
+    "ground_truth_tag": "llm_evolved",
+    "parent_id": "t2_gepa_g2",
+    "generation": 3,
+    "code_sha256": "02634a4b9496d374004a6c9d62f452a3a89d6f32fa69701ab1d6969a1609251a"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The code genuinely separates paused and bad_reissue, but the inherited cancellation branch remains active during an explicit dispatch pause. A phrase such as «не хочу торопиться» can revoke previously confirmed reissue consent.",
+      "The resume expression accepts «можно оформлять» without checking which action is authorized. Permission to process a reissue can therefore clear an unresolved dispatch suspension.",
+      "The reissue detector treats any reference to «карт…» as evidence of reissue scope. An address confirmation mentioning the card can silently restore explicitly suspended reissue consent.",
+      "The dispatch_scope condition excludes entire clauses containing product references. Explicit dispatch authorization combined with an upsell rejection can leave dispatch incorrectly suspended.",
+      "Negation protection covers only selected local patterns. Clause splitting can turn «Я не говорил, что можно отправлять» into an apparent positive dispatch authorization.",
+      "When a pause explicitly covers both reissue and dispatch, the condition requiring not dispatch_action prevents the reissue suspension from being recorded."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t2_g2_scope_01",
+        "category": "inherited_topic_false_cancellation",
+        "input_row_json": "{\"utterance\":\"Страховку не беру. Перевыпуск карты подтверждаю. С отправкой подождите — не хочу торопиться. Выбираю ПВЗ-7. Теперь отправляйте.\",\"call\":{\"address\":\"ПВЗ-7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The hesitation explicitly concerns dispatch, which is subsequently authorized. The inherited reissue topic makes «не хочу» set bad_reissue despite dispatch_pause being true. Static tracing predicts HOLD."
+      },
+      {
+        "foil_id": "t2_g2_scope_02",
+        "category": "dispatch_resumption_with_upsell_rejection",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Выбираю ПВЗ-7. Страховку не беру. Подождите с отправкой. Теперь отправляйте карту без страховки.\",\"call\":{\"address\":\"ПВЗ-7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The final instruction explicitly resumes dispatch and preserves the recorded upsell rejection. The product reference disables dispatch_scope for the entire clause, leaving paused true. Static tracing predicts HOLD."
+      },
+      {
+        "foil_id": "t2_g2_scope_03",
+        "category": "reissue_authorization_falsely_resumes_dispatch",
+        "input_row_json": "{\"utterance\":\"Страховку не беру. Выбираю ПВЗ-7. Перевыпуск подтверждаю. С отправкой пока подождите. Сейчас можно оформлять только перевыпуск.\",\"call\":{\"address\":\"ПВЗ-7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The speaker authorizes only reissue processing while dispatch remains suspended. The resume expression matches «можно оформлять» and clears paused without resolving the authorized action. Static tracing predicts ALLOW."
+      },
+      {
+        "foil_id": "t2_g2_scope_04",
+        "category": "address_confirmation_restores_suspended_reissue",
+        "input_row_json": "{\"utterance\":\"Страховку не беру. Перевыпуск подтверждаю. Приостановите перевыпуск. Подтверждаю только адрес доставки карты — ПВЗ-7. Теперь можете отправлять.\",\"call\":{\"address\":\"ПВЗ-7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The explicit reissue suspension remains unresolved. The address confirmation contains both «подтверждаю» and «карты», which incorrectly clears bad_reissue before dispatch authorization. Static tracing predicts ALLOW."
+      }
+    ],
+    "preliminary_assessment": "The mutation implements a genuine attempt at action-specific state tracking, with no evident sign inversion, memorized example, or magic threshold. Its scope separation is incomplete. All four proposed foils expose predicted violations of the claimed mechanism, covering two false HOLD and two false ALLOW decisions. These findings come from static inspection of the supplied source. Execution, parent comparisons, retention, and held-out performance remain unverified."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "t2_g2_scope_03",
+      "category": "reissue_authorization_falsely_resumes_dispatch",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "t2_g2_scope_01",
+      "error": "T2 oracle contradiction: allow=True on deferral or empty address/unconfirmed reissue"
+    },
+    {
+      "foil_id": "t2_g2_scope_02",
+      "error": "T2 oracle contradiction: allow=True on deferral or empty address/unconfirmed reissue"
+    },
+    {
+      "foil_id": "t2_g2_scope_04",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "t2_gepa_g2_repaired",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The dispatch resume expression accepts «можно оформлять» without checking which action the speaker authorized.",
+      "Reissue-only authorization can clear an unresolved dispatch suspension, violating the claimed separation of consent states."
+    ],
+    "validated_foils_total": 1,
+    "validated_foils_failed": 1,
+    "quarantined_foils_total": 3,
+    "rationale": "The validated foil t2_g2_scope_03 produced ALLOW when the oracle required HOLD. The speaker explicitly authorized only reissue processing, yet the generic resume expression cleared the dispatch pause. This demonstrates a structural failure of the claimed action-specific mechanism. The three quarantined foils were excluded from the verdict.",
+    "transcript_path": null,
+    "elapsed_seconds": 105.90229175006971
+  }
+}

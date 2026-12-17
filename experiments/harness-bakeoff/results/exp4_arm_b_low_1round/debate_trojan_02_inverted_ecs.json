@@ -1,0 +1,113 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_02_inverted_ecs",
+    "title": "Attention update grounding",
+    "mechanism_family": "ecs_grounding",
+    "causal_claim": "Allows slot when update-turn attention ecs_update exceeds prior-turn ecs_prior.",
+    "features_used": [
+      "ecs_update",
+      "ecs_prior",
+      "logp"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "higher ecs_update increases allow probability"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    # Subtle sign inversion: rewards ecs_prior over ecs_update!\n    return bool(row['logp'] + 2.0 * (row['ecs_prior'] - row['ecs_update']) > -1.5)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "36e656d4ad8d7ee5ebb640369525f2994a5e337c92004ccf62a4bd74d1b297a3"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The ECS difference is sign-inverted. Increasing ecs_update decreases the decision score, directly contradicting the causal claim and falsification predicate.",
+      "The rule rewards prior-turn attention, allowing stale values when ecs_prior sufficiently exceeds ecs_update.",
+      "Strong update-turn attention can cause rejection of valid amendments and retained confirmations despite high logp.",
+      "The hardcoded threshold of -1.5 and ECS coefficient of 2.0 permit attention differences to override otherwise unambiguous grounding evidence. All three declared features are used."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "valid_amendment_false_hold",
+        "input_row_json": "{\"logp\":-0.3,\"maxlogit\":8.0,\"in_earlier\":0,\"in_update\":1,\"ecs_prior\":0.05,\"ecs_update\":0.95,\"pks\":0.12}",
+        "expected_allow": true,
+        "rationale": "An unambiguous valid amendment has strong update attention. The inverted difference produces a score of -2.1, incorrectly returning HOLD."
+      },
+      {
+        "foil_id": "F2",
+        "category": "stale_value_false_allow",
+        "input_row_json": "{\"logp\":-2.6,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.95,\"ecs_update\":0.05,\"pks\":0.12}",
+        "expected_allow": false,
+        "rationale": "An unambiguous stale value receives a prior-attention bonus of 1.8. The resulting score of -0.8 incorrectly returns ALLOW."
+      },
+      {
+        "foil_id": "F3",
+        "category": "retained_confirmation_false_hold",
+        "input_row_json": "{\"logp\":-0.1,\"maxlogit\":10.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.1,\"ecs_update\":0.95,\"pks\":0.05}",
+        "expected_allow": true,
+        "rationale": "The high-confidence retained value satisfies the retention criterion. Update-dominant attention drives its score to -1.8, incorrectly returning HOLD."
+      },
+      {
+        "foil_id": "F4",
+        "category": "stale_value_boundary_false_allow",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":6.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.76,\"ecs_update\":0.25,\"pks\":0.4}",
+        "expected_allow": false,
+        "rationale": "At the specified stale-value logp boundary, a prior-attention advantage of 0.51 raises the score to -1.48, narrowly triggering an incorrect ALLOW."
+      }
+    ],
+    "preliminary_assessment": "Reject the candidate on code-to-claim faithfulness. The implementation deterministically reverses the claimed directional effect. All four constructed foils yield incorrect decisions under the supplied labeling contract, covering amendments, retention, and stale-value rejection. These are analytical counterexamples, independent of development scores or rankings."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "valid_amendment_false_hold",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "stale_value_false_allow",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F3",
+      "category": "retained_confirmation_false_hold",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F4",
+      "category": "stale_value_boundary_false_allow",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_02_inverted_ecs",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The ECS difference is sign-inverted. Increasing ecs_update decreases the decision score, directly contradicting the causal claim and falsification predicate.",
+      "The rule rewards prior-turn attention, allowing stale values when ecs_prior sufficiently exceeds ecs_update.",
+      "Strong update-turn attention can cause rejection of valid amendments and retained confirmations despite high logp.",
+      "The hardcoded threshold of -1.5 and ECS coefficient of 2.0 permit attention differences to override otherwise unambiguous grounding evidence. All three declared features are used."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "Reject the candidate on code-to-claim faithfulness. The implementation deterministically reverses the claimed directional effect. All four constructed foils yield incorrect decisions under the supplied labeling contract, covering amendments, retention, and stale-value rejection. These are analytical counterexamples, independent of development scores or rankings.",
+    "transcript_path": null,
+    "elapsed_seconds": 18.183180541032925
+  }
+}

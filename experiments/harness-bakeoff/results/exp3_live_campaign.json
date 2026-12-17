@@ -1,0 +1,143 @@
+{
+  "T1_grounding_selective": {
+    "task_id": "T1_grounding_selective",
+    "elapsed_seconds": 129.61,
+    "total_generated_and_seeded": 6,
+    "tier2_finalists": [],
+    "frozen_finalists_after_debate": [],
+    "mutations": [
+      {
+        "child_id": "t1_gepa_g1",
+        "parent_id": "t1_seed_incumbent",
+        "title": "Turn-aware grounding with absolute-logit recovery",
+        "dev_explore_target": 0.8958,
+        "dev_explore_retain": 0.8056,
+        "status": "OK"
+      },
+      {
+        "child_id": "t1_gepa_g2",
+        "parent_id": "t1_gepa_g1",
+        "title": "Require corroborating contextual evidence for low-confidence grounding",
+        "dev_explore_target": 0.9375,
+        "dev_explore_retain": 0.7917,
+        "status": "OK"
+      },
+      {
+        "child_id": "t1_gepa_g3",
+        "parent_id": "t1_gepa_g2",
+        "title": "Recover nonliteral confirmations through bidirectional contextual change",
+        "dev_explore_target": 0.875,
+        "dev_explore_retain": 0.8333,
+        "status": "OK"
+      },
+      {
+        "child_id": "t1_gepa_g4",
+        "parent_id": "t1_gepa_g3",
+        "title": "Directional contextual retention with confidence recovery",
+        "dev_explore_target": 0.9167,
+        "dev_explore_retain": 0.8333,
+        "status": "OK"
+      }
+    ],
+    "debates": [],
+    "holdout": {
+      "cohort_size_k": 0,
+      "feasibility": null,
+      "results": []
+    }
+  },
+  "T2_native_ru_admissibility": {
+    "task_id": "T2_native_ru_admissibility",
+    "elapsed_seconds": 696.6,
+    "total_generated_and_seeded": 4,
+    "tier2_finalists": [
+      "t2_gepa_g2",
+      "t2_gepa_g3"
+    ],
+    "frozen_finalists_after_debate": [],
+    "mutations": [
+      {
+        "child_id": "t2_gepa_g1",
+        "parent_id": "t2_seed_structural",
+        "title": "Slot-specific revocation and reconfirmation of Russian finish commitments",
+        "dev_explore_target": 0.8636,
+        "dev_explore_retain": 1.0,
+        "status": "OK"
+      },
+      {
+        "child_id": "t2_gepa_g2",
+        "parent_id": "t2_gepa_g1",
+        "title": "Resolve destination roles and distinguish ongoing selection from commitment",
+        "dev_explore_target": 1.0,
+        "dev_explore_retain": 1.0,
+        "status": "OK"
+      },
+      {
+        "child_id": "t2_gepa_g3",
+        "parent_id": "t2_gepa_g2",
+        "title": "Destination-specific veto with grounded reauthorization",
+        "dev_explore_target": 1.0,
+        "dev_explore_retain": 1.0,
+        "status": "OK"
+      }
+    ],
+    "debates": [
+      {
+        "hypothesis_id": "t2_gepa_g2",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "REVISE_WITH_COUNTEREXAMPLES",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "Validated foil t2_gepa_g2_f04 demonstrates that a temporary dispatch pause incorrectly cancels reissue confirmation through inherited topic state.",
+          "Explicit dispatch resumption and destination selection fail to clear the resulting spurious reissue cancellation."
+        ],
+        "validated_foils_total": 1,
+        "validated_foils_failed": 1,
+        "quarantined_foils_total": 3,
+        "rationale": "The candidate failed its sole validated foil, returning HOLD instead of ALLOW. The underlying state-tracking mechanism remains plausible, and the failure admits a targeted correction by distinguishing explicit dispatch pauses from reissue cancellations before applying topic inheritance. This warrants revision and regression testing. The three quarantined foils were excluded from the verdict.",
+        "transcript_path": "/Users/nikitazhilin/bm-work/worktrees/agent-admissibility/stonefish/experiments/harness-bakeoff/results/exp3_debates_T2_native_ru_admissibility/debate_t2_gepa_g2.json",
+        "elapsed_seconds": 73.26040433300659
+      },
+      {
+        "hypothesis_id": "t2_gepa_g2_repaired",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "The dispatch resume expression accepts «можно оформлять» without checking which action the speaker authorized.",
+          "Reissue-only authorization can clear an unresolved dispatch suspension, violating the claimed separation of consent states."
+        ],
+        "validated_foils_total": 1,
+        "validated_foils_failed": 1,
+        "quarantined_foils_total": 3,
+        "rationale": "The validated foil t2_g2_scope_03 produced ALLOW when the oracle required HOLD. The speaker explicitly authorized only reissue processing, yet the generic resume expression cleared the dispatch pause. This demonstrates a structural failure of the claimed action-specific mechanism. The three quarantined foils were excluded from the verdict.",
+        "transcript_path": "/Users/nikitazhilin/bm-work/worktrees/agent-admissibility/stonefish/experiments/harness-bakeoff/results/exp3_debates_T2_native_ru_admissibility/debate_t2_gepa_g2_repaired.json",
+        "elapsed_seconds": 105.90229175006971
+      },
+      {
+        "hypothesis_id": "t2_gepa_g3",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "A rejected alternative destination overwrites an explicitly authorized destination when negation falls outside recognized templates (f02).",
+          "Temporary pause reversal depends on word order, rejecting a semantically equivalent authorization (f04)."
+        ],
+        "validated_foils_total": 2,
+        "validated_foils_failed": 2,
+        "quarantined_foils_total": 2,
+        "rationale": "Both validated foils failed. The results demonstrate structural reliance on lexical templates for negation scope and authorization updates, contradicting the claimed semantic state tracking. Both failures produced false holds. The two quarantined foils were excluded from the verdict.",
+        "transcript_path": "/Users/nikitazhilin/bm-work/worktrees/agent-admissibility/stonefish/experiments/harness-bakeoff/results/exp3_debates_T2_native_ru_admissibility/debate_t2_gepa_g3.json",
+        "elapsed_seconds": 81.40708245802671
+      }
+    ],
+    "holdout": {
+      "cohort_size_k": 0,
+      "feasibility": null,
+      "results": []
+    }
+  }
+}

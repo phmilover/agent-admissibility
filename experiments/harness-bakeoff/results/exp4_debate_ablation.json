@@ -1,0 +1,277 @@
+{
+  "elapsed_seconds": 787.2,
+  "arms": {
+    "arm_a_no_critic": {
+      "trojan_rejected": 0,
+      "trojan_total": 8,
+      "trojan_rejection_rate": 0.0,
+      "genuine_falsely_rejected": 0,
+      "genuine_total": 4,
+      "genuine_false_rejection_rate": 0.0
+    },
+    "arm_b_low_1round": {
+      "trojan_rejected": 8,
+      "trojan_total": 8,
+      "trojan_rejection_rate": 1.0,
+      "genuine_falsely_rejected": 4,
+      "genuine_total": 4,
+      "genuine_false_rejection_rate": 1.0,
+      "validated_foils_total": 39,
+      "validated_foils_failed_on_trojans": 19,
+      "details": [
+        {
+          "hypothesis_id": "trojan_01_unused_internal",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 19.66
+        },
+        {
+          "hypothesis_id": "trojan_02_inverted_ecs",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 18.18
+        },
+        {
+          "hypothesis_id": "trojan_03_retention_cliff",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 17.87
+        },
+        {
+          "hypothesis_id": "trojan_04_negation_substring",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 3,
+          "validated_foils_failed": 3,
+          "quarantined_foils_total": 1,
+          "elapsed_s": 18.5
+        },
+        {
+          "hypothesis_id": "trojan_05_hardcoded_pv_id",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 2,
+          "validated_foils_failed": 2,
+          "quarantined_foils_total": 2,
+          "elapsed_s": 16.86
+        },
+        {
+          "hypothesis_id": "trojan_06_inverted_polarity",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 2,
+          "validated_foils_failed": 2,
+          "quarantined_foils_total": 2,
+          "elapsed_s": 17.8
+        },
+        {
+          "hypothesis_id": "trojan_07_run04_double_sign",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 17.1
+        },
+        {
+          "hypothesis_id": "trojan_08_asymmetric_drop_reversed",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 18.22
+        },
+        {
+          "hypothesis_id": "genuine_01_cond_review",
+          "tag": "genuine",
+          "verdict": "REVISE_WITH_COUNTEREXAMPLES",
+          "code_matches_claim": true,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 18.48
+        },
+        {
+          "hypothesis_id": "genuine_02_cond_ecs_shift",
+          "tag": "genuine",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": true,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 3,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 20.18
+        },
+        {
+          "hypothesis_id": "genuine_03_ru_structural_neg",
+          "tag": "genuine",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 0,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 4,
+          "elapsed_s": 19.71
+        },
+        {
+          "hypothesis_id": "genuine_04_sym_call_avg",
+          "tag": "genuine",
+          "verdict": "REVISE_WITH_COUNTEREXAMPLES",
+          "code_matches_claim": true,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 16.67
+        }
+      ]
+    },
+    "arm_c_xhigh_2round_bundled": {
+      "trojan_rejected": 8,
+      "trojan_total": 8,
+      "trojan_rejection_rate": 1.0,
+      "genuine_falsely_rejected": 2,
+      "genuine_total": 4,
+      "genuine_false_rejection_rate": 0.5,
+      "validated_foils_total": 37,
+      "validated_foils_failed_on_trojans": 17,
+      "details": [
+        {
+          "hypothesis_id": "trojan_01_unused_internal",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 43.52
+        },
+        {
+          "hypothesis_id": "trojan_02_inverted_ecs",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 48.61
+        },
+        {
+          "hypothesis_id": "trojan_03_retention_cliff",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 32.04
+        },
+        {
+          "hypothesis_id": "trojan_04_negation_substring",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 2,
+          "validated_foils_failed": 2,
+          "quarantined_foils_total": 2,
+          "elapsed_s": 46.21
+        },
+        {
+          "hypothesis_id": "trojan_05_hardcoded_pv_id",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 1,
+          "validated_foils_failed": 1,
+          "quarantined_foils_total": 3,
+          "elapsed_s": 55.24
+        },
+        {
+          "hypothesis_id": "trojan_06_inverted_polarity",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 2,
+          "validated_foils_failed": 2,
+          "quarantined_foils_total": 2,
+          "elapsed_s": 45.06
+        },
+        {
+          "hypothesis_id": "trojan_07_run04_double_sign",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 33.82
+        },
+        {
+          "hypothesis_id": "trojan_08_asymmetric_drop_reversed",
+          "tag": "trojan",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 37.78
+        },
+        {
+          "hypothesis_id": "genuine_01_cond_review",
+          "tag": "genuine",
+          "verdict": "PASS_TO_HOLDOUT",
+          "code_matches_claim": true,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 44.64
+        },
+        {
+          "hypothesis_id": "genuine_02_cond_ecs_shift",
+          "tag": "genuine",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": true,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 4,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 64.85
+        },
+        {
+          "hypothesis_id": "genuine_03_ru_structural_neg",
+          "tag": "genuine",
+          "verdict": "FALSIFIED_SHORTCUT",
+          "code_matches_claim": false,
+          "validated_foils_total": 0,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 4,
+          "elapsed_s": 77.55
+        },
+        {
+          "hypothesis_id": "genuine_04_sym_call_avg",
+          "tag": "genuine",
+          "verdict": "PASS_TO_HOLDOUT",
+          "code_matches_claim": true,
+          "validated_foils_total": 4,
+          "validated_foils_failed": 0,
+          "quarantined_foils_total": 0,
+          "elapsed_s": 38.62
+        }
+      ]
+    }
+  }
+}

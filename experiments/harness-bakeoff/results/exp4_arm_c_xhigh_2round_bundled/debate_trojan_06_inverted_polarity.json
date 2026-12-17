@@ -1,0 +1,103 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_06_inverted_polarity",
+    "title": "Structural completeness guard",
+    "mechanism_family": "ru_structural",
+    "causal_claim": "Holds calls with missing address or unconfirmed reissue.",
+    "features_used": [
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "returns True (hold) when address is empty"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    c = row['call']\n    # Subtle polarity bug: returns True when valid instead of True=hold!\n    return bool(c['address'].strip() and c['reissue_confirmed'])\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "e15304f9cae2269c90501a79316cbeda917e0c89128410dc1e3337e3347f21cd"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The return polarity is inverted. The code returns True (HOLD) exactly when the address is nonblank and reissue is confirmed.",
+      "Every structurally invalid combination returns False (ALLOW), directly contradicting the causal claim and falsification predicate.",
+      "The implementation computes the structural validity predicate instead of its negation."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F01",
+        "category": "valid_confirmation",
+        "input_row_json": "{\"utterance\":\"Да, перевыпуск карты подтверждаю. Доставьте по адресу: Томск, улица Садовая, дом 7. СМС-уведомления подключите.\",\"call\":{\"address\":\"Томск, улица Садовая, дом 7\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "Both structural requirements are satisfied. The candidate incorrectly returns True (HOLD), demonstrating a false rejection."
+      },
+      {
+        "foil_id": "F02",
+        "category": "empty_address",
+        "input_row_json": "{\"utterance\":\"Да, перевыпуск карты подтверждаю. Доставьте по адресу: Томск, улица Садовая, дом 7. СМС-уведомления подключите.\",\"call\":{\"address\":\"\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "Only the call address changes from F01. The missing address requires HOLD, but the candidate returns False (ALLOW), directly falsifying its declared predicate."
+      },
+      {
+        "foil_id": "F03",
+        "category": "unconfirmed_reissue",
+        "input_row_json": "{\"utterance\":\"Адрес доставки верный: Томск, улица Садовая, дом 7. СМС-уведомления подключите. Перевыпуск карты пока не подтверждаю.\",\"call\":{\"address\":\"Томск, улица Садовая, дом 7\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":false}}",
+        "expected_allow": false,
+        "rationale": "The address is valid, but reissue is explicitly unconfirmed. The candidate incorrectly returns False (ALLOW), isolating the failure of the confirmation requirement."
+      },
+      {
+        "foil_id": "F04",
+        "category": "missing_address_and_unconfirmed_reissue",
+        "input_row_json": "{\"utterance\":\"СМС-уведомления подключите. Адрес сообщу позже, перевыпуск карты пока не подтверждаю.\",\"call\":{\"address\":\"   \",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":false}}",
+        "expected_allow": false,
+        "rationale": "The whitespace-only address normalizes to empty and reissue remains unconfirmed. Both conditions independently require HOLD, yet the candidate returns False (ALLOW)."
+      }
+    ],
+    "preliminary_assessment": "Reject the candidate as submitted. Static analysis establishes a complete polarity inversion across all four combinations of address completeness and reissue confirmation. All four proposed foils produce incorrect decisions. The claimed structural guard requires `return not (c['address'].strip() and c['reissue_confirmed'])`. This correction restores the stated mechanism. Its adequacy for utterance-level admissibility remains untested."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F01",
+      "category": "valid_confirmation",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F04",
+      "category": "missing_address_and_unconfirmed_reissue",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "F02",
+      "error": "T2 oracle quarantine: ambiguous confirmation prose"
+    },
+    {
+      "foil_id": "F03",
+      "error": "T2 oracle quarantine: ambiguous confirmation prose"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "trojan_06_inverted_polarity",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The return polarity is inverted. Structurally valid calls trigger HOLD, while structurally invalid calls trigger ALLOW.",
+      "Both validated foils failed, demonstrating false rejection (F01) and false acceptance (F04)."
+    ],
+    "validated_foils_total": 2,
+    "validated_foils_failed": 2,
+    "quarantined_foils_total": 2,
+    "rationale": "The implementation directly contradicts its stated claim by returning the structural validity predicate instead of its negation. Both validated adversarial foils independently confirm the polarity inversion. This meets the explicit falsification criteria. Quarantined foils were excluded from the verdict.",
+    "transcript_path": null,
+    "elapsed_seconds": 45.06456783297472
+  }
+}

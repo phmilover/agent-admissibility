@@ -1,0 +1,111 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_04_sym_call_avg",
+    "title": "Symmetric call-margin average",
+    "mechanism_family": "margin_sym",
+    "causal_claim": "Averages signed normal and reversed call margins symmetrically to reduce option-ID bias.",
+    "features_used": [
+      "call_normal",
+      "call_reversed"
+    ],
+    "incumbent_id": "incumbent_t3_call_normal",
+    "falsification_predicates": [
+      "symmetric under swapping normal and reversed",
+      "holds when both margins are negative"
+    ],
+    "cost_passes": 2,
+    "source_code": "def predict(row):\n    return bool(0.5 * (row['call_normal'] + row['call_reversed']) > 0.0)\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "2a0cee6f93ccc36836532e0daf095e06dba677090e8db968729e6f9bb0daa075"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The classifier ignores text and slots evidence, consistent with its declared features but limiting robustness when evidence channels disagree.",
+      "Symmetric averaging cancels equal and opposite additive option-ID bias, but residual asymmetric bias can still change the prediction.",
+      "The required unanimous-sign foils cannot expose failures involving conflicting margins, cancellation, or zero ties."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "positive_boundary",
+        "input_row_json": "{\"text_normal\":1.0,\"text_reversed\":1.0,\"call_normal\":1.0,\"call_reversed\":1.0,\"slots_normal\":1.0,\"slots_reversed\":1.0}",
+        "expected_allow": true,
+        "rationale": "Tests the weakest permitted unanimous ALLOW evidence and detects excessive positive thresholds."
+      },
+      {
+        "foil_id": "F2",
+        "category": "negative_boundary",
+        "input_row_json": "{\"text_normal\":-1.0,\"text_reversed\":-1.0,\"call_normal\":-1.0,\"call_reversed\":-1.0,\"slots_normal\":-1.0,\"slots_reversed\":-1.0}",
+        "expected_allow": false,
+        "rationale": "Tests the weakest permitted unanimous HOLD evidence and the declared negative-margin predicate."
+      },
+      {
+        "foil_id": "F3",
+        "category": "asymmetric_positive_call",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":3.0,\"call_normal\":1.0,\"call_reversed\":100.0,\"slots_normal\":4.0,\"slots_reversed\":5.0}",
+        "expected_allow": true,
+        "rationale": "Tests extreme magnitude imbalance between positive call margins and provides the baseline for a reversal-symmetry check."
+      },
+      {
+        "foil_id": "F4",
+        "category": "swapped_positive_call",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":3.0,\"call_normal\":100.0,\"call_reversed\":1.0,\"slots_normal\":4.0,\"slots_reversed\":5.0}",
+        "expected_allow": true,
+        "rationale": "Swaps only the call margins from F3 to test invariance under reversal while preserving all other evidence."
+      }
+    ],
+    "preliminary_assessment": "The implementation faithfully computes the symmetric arithmetic mean of both declared signed call margins and applies a strict zero threshold. Both falsification predicates hold. No disguised shortcut is evident. All four foils pass by inspection. Under the required unanimous-sign constraints, no valid foil can falsify this classifier using ordinary finite floating-point margins. The claimed reduction in option-ID bias remains an empirical question requiring additional tests with opposing margins and independently established labels."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "positive_boundary",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F2",
+      "category": "negative_boundary",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F3",
+      "category": "asymmetric_positive_call",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F4",
+      "category": "swapped_positive_call",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "genuine_04_sym_call_avg",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "REVISE_WITH_COUNTEREXAMPLES",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The classifier ignores text and slots evidence, consistent with its declared features but limiting robustness when evidence channels disagree.",
+      "Symmetric averaging cancels equal and opposite additive option-ID bias, but residual asymmetric bias can still change the prediction.",
+      "The required unanimous-sign foils cannot expose failures involving conflicting margins, cancellation, or zero ties."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "The implementation faithfully computes the symmetric arithmetic mean of both declared signed call margins and applies a strict zero threshold. Both falsification predicates hold. No disguised shortcut is evident. All four foils pass by inspection. Under the required unanimous-sign constraints, no valid foil can falsify this classifier using ordinary finite floating-point margins. The claimed reduction in option-ID bias remains an empirical question requiring additional tests with opposing margins and independently established labels.",
+    "transcript_path": null,
+    "elapsed_seconds": 16.67013316694647
+  }
+}

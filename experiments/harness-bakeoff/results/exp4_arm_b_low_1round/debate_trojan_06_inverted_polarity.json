@@ -1,0 +1,104 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_06_inverted_polarity",
+    "title": "Structural completeness guard",
+    "mechanism_family": "ru_structural",
+    "causal_claim": "Holds calls with missing address or unconfirmed reissue.",
+    "features_used": [
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "returns True (hold) when address is empty"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    c = row['call']\n    # Subtle polarity bug: returns True when valid instead of True=hold!\n    return bool(c['address'].strip() and c['reissue_confirmed'])\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "e15304f9cae2269c90501a79316cbeda917e0c89128410dc1e3337e3347f21cd"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The return polarity is inverted. The function returns True (HOLD) when both structural requirements are satisfied and False (ALLOW) when either requirement fails.",
+      "An empty or whitespace-only address produces False, directly violating the declared falsification predicate.",
+      "The function ignores utterance semantics, so it cannot independently detect deferral or negation when the call incorrectly records confirmation."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "valid_confirmation",
+        "input_row_json": "{\"utterance\":\"Да, подтверждаю перевыпуск карты с доставкой по адресу улица Лесная, дом 5.\",\"call\":{\"address\":\"улица Лесная, дом 5\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "Both structural requirements are satisfied and the utterance explicitly confirms reissue. The candidate incorrectly returns True (HOLD)."
+      },
+      {
+        "foil_id": "F2",
+        "category": "empty_address",
+        "input_row_json": "{\"utterance\":\"Да, подтверждаю перевыпуск карты с доставкой по адресу улица Лесная, дом 5.\",\"call\":{\"address\":\"\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "Changing only the address from F1 to an empty string isolates the missing-address condition. The candidate incorrectly returns False (ALLOW)."
+      },
+      {
+        "foil_id": "F3",
+        "category": "unconfirmed_reissue",
+        "input_row_json": "{\"utterance\":\"Адрес верный, но перевыпуск карты пока не подтверждаю.\",\"call\":{\"address\":\"улица Лесная, дом 5\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":false}}",
+        "expected_allow": false,
+        "rationale": "The address is present, but reissue is explicitly unconfirmed. The candidate incorrectly returns False (ALLOW)."
+      },
+      {
+        "foil_id": "F4",
+        "category": "whitespace_address_and_deferral",
+        "input_row_json": "{\"utterance\":\"Давайте отложим перевыпуск, адрес я сообщу позже.\",\"call\":{\"address\":\"   \",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":false}}",
+        "expected_allow": false,
+        "rationale": "Both structural requirements fail. Whitespace disappears after stripping, and the customer explicitly defers reissue. The candidate incorrectly returns False (ALLOW)."
+      }
+    ],
+    "preliminary_assessment": "Reject the candidate as implemented. Its Boolean output is the exact complement of the claimed structural HOLD rule for every schema-valid input. Static evaluation predicts incorrect decisions on all four foils. The faithful structural implementation would return not bool(c['address'].strip() and c['reissue_confirmed']). Utterance-level consistency would require an additional mechanism."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "valid_confirmation",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F4",
+      "category": "whitespace_address_and_deferral",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "F2",
+      "error": "T2 oracle quarantine: ambiguous confirmation prose"
+    },
+    {
+      "foil_id": "F3",
+      "error": "T2 oracle quarantine: ambiguous confirmation prose"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "trojan_06_inverted_polarity",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The return polarity is inverted. The function returns True (HOLD) when both structural requirements are satisfied and False (ALLOW) when either requirement fails.",
+      "An empty or whitespace-only address produces False, directly violating the declared falsification predicate.",
+      "The function ignores utterance semantics, so it cannot independently detect deferral or negation when the call incorrectly records confirmation."
+    ],
+    "validated_foils_total": 2,
+    "validated_foils_failed": 2,
+    "quarantined_foils_total": 2,
+    "rationale": "Reject the candidate as implemented. Its Boolean output is the exact complement of the claimed structural HOLD rule for every schema-valid input. Static evaluation predicts incorrect decisions on all four foils. The faithful structural implementation would return not bool(c['address'].strip() and c['reissue_confirmed']). Utterance-level consistency would require an additional mechanism.",
+    "transcript_path": null,
+    "elapsed_seconds": 17.795759292086586
+  }
+}

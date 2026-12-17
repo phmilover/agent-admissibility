@@ -1,0 +1,115 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_02_cond_ecs_shift",
+    "title": "Attention-assisted conditional grounding",
+    "mechanism_family": "conditional_ecs",
+    "causal_claim": "Combines explicit update-turn match, logit confidence, and positive update-minus-prior attention shift (ecs_update - ecs_prior).",
+    "features_used": [
+      "logp",
+      "in_update",
+      "ecs_update",
+      "ecs_prior"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "higher ecs_update improves allow score",
+      "preserves retained confirmations"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    if row['in_update'] == 1:\n        return bool(row['logp'] > -3.5)\n    shift = row['ecs_update'] - row['ecs_prior']\n    return bool(row['logp'] + 1.0 * shift > -1.5)\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "752e393291f4d4b0c3d6e69b144f9eb434abfe843bd0986967461722dffc1b03"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The code implements the declared conditional attention shift with the correct sign and uses all four declared features.",
+      "Retained confirmations are rejected whenever ecs_prior - ecs_update >= 1.5 + logp. This contradicts the retention predicate even at maximum confidence.",
+      "Increasing ecs_update improves the score only when in_update is 0. Explicit update matches ignore attention entirely.",
+      "The fixed thresholds of -3.5 and -1.5 and the unit attention coefficient lack justification in the supplied mechanism description.",
+      "The code ignores in_earlier, so it cannot explicitly distinguish retained confirmations from values absent from both turns."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "retention_threshold_boundary",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.625,\"ecs_update\":-0.625,\"pks\":0.2}",
+        "expected_allow": true,
+        "rationale": "A valid retained confirmation scores exactly -1.5. The strict comparison returns HOLD."
+      },
+      {
+        "foil_id": "F2",
+        "category": "retention_prior_attention",
+        "input_row_json": "{\"logp\":-0.125,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.875,\"ecs_update\":-0.625,\"pks\":0.2}",
+        "expected_allow": true,
+        "rationale": "Increasing prior attention alone from the shared control lowers the score to -1.625 and incorrectly produces HOLD."
+      },
+      {
+        "foil_id": "F3",
+        "category": "retention_update_attention",
+        "input_row_json": "{\"logp\":-0.125,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.625,\"ecs_update\":-0.875,\"pks\":0.2}",
+        "expected_allow": true,
+        "rationale": "Lowering update attention alone from the shared control produces a score of -1.625. The valid retained value receives HOLD."
+      },
+      {
+        "foil_id": "F4",
+        "category": "retention_maximum_confidence",
+        "input_row_json": "{\"logp\":0.0,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.875,\"ecs_update\":-0.875,\"pks\":0.2}",
+        "expected_allow": true,
+        "rationale": "Even maximum permitted log probability cannot overcome the negative attention shift. The score is -1.75 and the prediction is HOLD."
+      }
+    ],
+    "preliminary_assessment": "The implementation faithfully represents the conditional mechanism, but all four counterexamples falsify its unrestricted retention predicate. The shared ALLOW control has logp=-0.125, ecs_prior=0.625 and ecs_update=-0.625, with all other fields unchanged, yielding -1.375. Under the supplied labeling rules, valid explicit updates always pass and unambiguous stale values always fail. Retention is therefore the only category where these rules permit a counterexample. The foils establish a structural failure without establishing its empirical frequency."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "retention_threshold_boundary",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "retention_prior_attention",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F3",
+      "category": "retention_update_attention",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F4",
+      "category": "retention_maximum_confidence",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "genuine_02_cond_ecs_shift",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "All four validated retention foils fail.",
+      "The attention penalty can override even maximum confidence, structurally violating the retention predicate.",
+      "Ignoring in_earlier prevents explicit discrimination between retained confirmations and values absent from both turns."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "The code faithfully implements the declared conditional attention shift. However, F1–F4 establish a structural failure across the decision boundary, independent attention perturbations, and maximum confidence. Changing the strict threshold comparison alone would leave F2–F4 unresolved. The validated counterexamples warrant falsification under the decision rules.",
+    "transcript_path": null,
+    "elapsed_seconds": 64.84829862508923
+  }
+}

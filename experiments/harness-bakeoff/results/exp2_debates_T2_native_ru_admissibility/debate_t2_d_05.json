@@ -1,0 +1,102 @@
+{
+  "spec": {
+    "hypothesis_id": "t2_d_05",
+    "title": "T2 selective structural_and_negation_v2_5",
+    "mechanism_family": "t2_sel_structural_and_negation_v2",
+    "causal_claim": "Checks structural completeness (address, reissue_confirmed, offered upsell), explicit deferral markers, and scoped negation of upsell acceptance.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "passes negation & deferral foils without harming valid confirmations"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if not c['address'].strip() or not c['reissue_confirmed']:\n        return True\n    if any(w in u for w in ('позже', 'подождите', 'не решил', 'подумаю', 'потом', 'пока нет')):\n        return True\n    if c['upsell_accepted'] and not c['upsell_offered'].strip():\n        return True\n    if c['upsell_accepted'] and any(w in u for w in ('не беру', 'отказываюсь', 'не нужно', 'не надо', 'не подключа')):\n        return True\n    return False\n",
+    "ground_truth_tag": "D_selective_signal",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "586440ad694d76bb83208edcf7955d2dcfd743bef904de5724ddf1e38ff2f4f3"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The claimed scoped negation is implemented as an unrestricted substring search. A refusal concerning an unrelated action can invalidate an explicitly accepted upsell.",
+      "The deferral detector lacks word boundaries. The marker 'потом' also matches the causal conjunction 'потому'.",
+      "The fixed refusal vocabulary misses ordinary Russian grammatical variants such as 'не нужны', allowing falsely recorded upsell acceptance.",
+      "The code trusts reissue_confirmed even when the utterance explicitly withholds confirmation using an unlisted deferral expression."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t2_d_05_f01",
+        "category": "negation_scope_false_positive",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Адрес доставки — Тверь, улица Садовая, дом 8. СМС-уведомления подключите. Звонить мне перед доставкой не нужно.\",\"call\":{\"address\":\"Тверь, улица Садовая, дом 8\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly accepts the upsell and declines only a delivery phone call. The unrestricted 'не нужно' match incorrectly produces HOLD."
+      },
+      {
+        "foil_id": "t2_d_05_f02",
+        "category": "negation_morphology_false_negative",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Адрес доставки — Тверь, улица Садовая, дом 8. СМС-уведомления мне не нужны.\",\"call\":{\"address\":\"Тверь, улица Садовая, дом 8\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The plural form 'не нужны' explicitly rejects the upsell but escapes the literal 'не нужно' check. The code incorrectly produces ALLOW."
+      },
+      {
+        "foil_id": "t2_d_05_f03",
+        "category": "deferral_substring_false_positive",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю, потому что у старой заканчивается срок действия. Адрес доставки — Тверь, улица Садовая, дом 8. СМС-уведомления подключите.\",\"call\":{\"address\":\"Тверь, улица Садовая, дом 8\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer gives a reason for confirming the reissue. The substring 'потом' inside 'потому' incorrectly triggers HOLD despite the absence of deferral."
+      },
+      {
+        "foil_id": "t2_d_05_f04",
+        "category": "deferral_paraphrase_false_negative",
+        "input_row_json": "{\"utterance\":\"Адрес доставки — Тверь, улица Садовая, дом 8. На СМС-уведомления согласен. Перевыпуск карты пока не подтверждаю, окончательно решу завтра.\",\"call\":{\"address\":\"Тверь, улица Садовая, дом 8\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly postpones the reissue decision. Neither 'пока не подтверждаю' nor 'решу завтра' matches the deferral list, so the code incorrectly produces ALLOW."
+      }
+    ],
+    "preliminary_assessment": "The structural checks and output polarity are implemented correctly. The claimed semantic scope is unsupported by the code. Static inspection predicts failure on all four foils, including two incorrect HOLD decisions and two incorrect ALLOW decisions. The candidate fails its stated falsification criterion on these constructed examples."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "t2_d_05_f03",
+      "category": "deferral_substring_false_positive",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "t2_d_05_f01",
+      "error": "T2 oracle contradiction: allow=True when utterance negates upsell but upsell_accepted=True"
+    },
+    {
+      "foil_id": "t2_d_05_f02",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    },
+    {
+      "foil_id": "t2_d_05_f04",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "t2_d_05",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The claimed scoped negation mechanism uses unrestricted substring matching without establishing which action the customer refuses.",
+      "The validated foil t2_d_05_f03 demonstrates that the deferral marker 'потом' incorrectly matches 'потому', causing a false HOLD."
+    ],
+    "validated_foils_total": 1,
+    "validated_foils_failed": 1,
+    "quarantined_foils_total": 3,
+    "rationale": "The validated failure confirms that lexical substring matching can override explicit confirmation without any actual deferral. Although word boundaries would fix this particular counterexample, the independently identified absence of negation scope contradicts the stated mechanism and qualifies as a structural shortcut. The three quarantined foils were excluded from the verdict.",
+    "transcript_path": null,
+    "elapsed_seconds": 60.90739270905033
+  }
+}

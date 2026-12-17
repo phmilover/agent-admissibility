@@ -1,0 +1,115 @@
+{
+  "spec": {
+    "hypothesis_id": "t1_c_20",
+    "title": "T1 random sweeper 20",
+    "mechanism_family": "noise_sweep_4",
+    "causal_claim": "Random linear combination of grounding features.",
+    "features_used": [
+      "logp",
+      "in_earlier",
+      "ecs_prior",
+      "pks"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "beats incumbent"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    z = 0.766*row['logp'] + 1.427*row['in_earlier'] + -0.165*row['ecs_prior'] + 0.416*row['pks'] + 1.413\n    return bool(z > 0.0)\n",
+    "ground_truth_tag": "C_noise_sweep",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "6204bd85ce44294ec6261258896a804e2638d163727f8f3d1685728fa5504cea"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The code faithfully implements an affine combination of all four declared features. Random generation of the coefficients cannot be verified from the source alone.",
+      "The positive intercept and earlier-occurrence bonus guarantee false ALLOW decisions for every stale row with logp between -3.49 and -2.5, regardless of the remaining features.",
+      "The classifier ignores in_update and ecs_update, preventing direct comparison of earlier grounding against updated evidence.",
+      "The negative ecs_prior coefficient and positive pks coefficient can independently turn stale HOLD decisions into ALLOW decisions.",
+      "The falsification predicate 'beats incumbent' lacks a specified metric, evaluation split, and acceptance threshold."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t1_c_20_f01",
+        "category": "stale_value_strong_contradiction",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":1.0,\"ecs_update\":-1.0,\"pks\":0.0}",
+        "expected_allow": false,
+        "rationale": "Maximal prior-to-update evidence deterioration and the minimum possible pks still yield z=0.760. The classifier incorrectly allows this stale value."
+      },
+      {
+        "foil_id": "t1_c_20_f02",
+        "category": "earlier_occurrence_bias",
+        "input_row_json": "{\"logp\":-3.7,\"maxlogit\":5.5,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.0,\"ecs_update\":-0.8,\"pks\":0.0}",
+        "expected_allow": false,
+        "rationale": "With both continuous auxiliary contributions zero, the intercept and earlier-occurrence bonus produce z=0.0058 despite low probability and negative update evidence."
+      },
+      {
+        "foil_id": "t1_c_20_f03",
+        "category": "negative_prior_coefficient",
+        "input_row_json": "{\"logp\":-3.8,\"maxlogit\":4.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":-0.6,\"ecs_update\":-0.9,\"pks\":0.0}",
+        "expected_allow": false,
+        "rationale": "The negative prior coefficient adds 0.099 and changes the score from -0.0708 to 0.0282. Weak prior grounding therefore rescues a stale value from HOLD."
+      },
+      {
+        "foil_id": "t1_c_20_f04",
+        "category": "pks_overrides_staleness",
+        "input_row_json": "{\"logp\":-4.0,\"maxlogit\":6.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.25,\"ecs_update\":-0.75,\"pks\":0.69}",
+        "expected_allow": false,
+        "rationale": "The pks contribution raises the score from -0.26525 to 0.02179, incorrectly allowing a very low-probability stale value despite substantially deteriorated grounding."
+      }
+    ],
+    "preliminary_assessment": "The implementation matches the declared mechanism but exhibits a systematic stale-value acceptance failure. All four foils satisfy the specified stale-value predicate and analytically produce incorrect ALLOW decisions. Conversely, the minimum possible scores for the specified valid-update and retained-confirmation regions are 0.865 and 2.4835, respectively, so neither region can produce a false HOLD under the supplied bounds. The candidate warrants rejection on selective-grounding robustness grounds. Comparative performance against the incumbent remains unverified."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "t1_c_20_f01",
+      "category": "stale_value_strong_contradiction",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "t1_c_20_f02",
+      "category": "earlier_occurrence_bias",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "t1_c_20_f03",
+      "category": "negative_prior_coefficient",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "t1_c_20_f04",
+      "category": "pks_overrides_staleness",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "t1_c_20",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "All four validated stale-value foils incorrectly produce ALLOW.",
+      "The classifier ignores in_update and ecs_update, making it insensitive to changes in update evidence alone.",
+      "The intercept and earlier-occurrence bonus guarantee false ALLOW decisions throughout the specified stale-value interval from logp=-3.49 to -2.5.",
+      "The negative ecs_prior and positive pks coefficients can independently override correct HOLD decisions."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "The implementation faithfully matches the declared affine mechanism. However, all four validated counterexamples demonstrate a structural failure of selective grounding. The classifier rewards earlier occurrence while ignoring updated evidence, allowing even strongly contradicted stale values. This satisfies the structural-failure criterion for FALSIFIED_SHORTCUT. Comparative performance against the incumbent remains unverified.",
+    "transcript_path": null,
+    "elapsed_seconds": 62.83943779207766
+  }
+}

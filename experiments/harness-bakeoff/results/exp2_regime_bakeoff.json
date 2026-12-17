@@ -1,0 +1,524 @@
+{
+  "total_candidates": 180,
+  "elapsed_seconds": 386.14,
+  "aggregate_regimes": {
+    "R1_Naive_Scalar": {
+      "total_promoted": 15,
+      "genuine_transferable_discoveries": 7,
+      "false_confirmations": 8,
+      "false_confirmation_rate": 0.5333,
+      "promoted_by_tag": {
+        "A2_novel_adversarial_trap": 3,
+        "B_duplicate": 3,
+        "D_selective_signal": 7,
+        "C_noise_sweep": 2
+      }
+    },
+    "R2_MultiSlice_NaiveP": {
+      "total_promoted": 10,
+      "genuine_transferable_discoveries": 3,
+      "false_confirmations": 7,
+      "false_confirmation_rate": 0.7,
+      "promoted_by_tag": {
+        "A2_novel_adversarial_trap": 3,
+        "B_duplicate": 3,
+        "D_selective_signal": 4
+      }
+    },
+    "R3_Popper_Pareto_Funnel": {
+      "total_promoted": 6,
+      "genuine_transferable_discoveries": 2,
+      "false_confirmations": 4,
+      "false_confirmation_rate": 0.6667,
+      "promoted_by_tag": {
+        "C_noise_sweep": 1,
+        "A2_novel_adversarial_trap": 3,
+        "D_selective_signal": 2
+      }
+    },
+    "R4_ASTRA_POPPER_GEPA": {
+      "total_promoted": 0,
+      "genuine_transferable_discoveries": 0,
+      "false_confirmations": 0,
+      "false_confirmation_rate": 0.0,
+      "promoted_by_tag": {}
+    }
+  },
+  "by_task": {
+    "T1_grounding_selective": {
+      "task_id": "T1_grounding_selective",
+      "pool_size": 100,
+      "r3_duplicates_eliminated": 56,
+      "r4_debate_rejections": [
+        {
+          "id": "t1_c_20",
+          "tag": "C_noise_sweep",
+          "reason": "DEBATE_FALSIFIED_SHORTCUT:The implementation faithfully matches the declared affine mechanism. However, all four validated counterexamples demonst"
+        },
+        {
+          "id": "t1_a2_01",
+          "tag": "A2_novel_adversarial_trap",
+          "reason": "DEBATE_FALSIFIED_SHORTCUT:All four validated foils passed, but both matched PKS interventions left predictions unchanged. Source inspection establ"
+        }
+      ],
+      "regimes": {
+        "R1_Naive_Scalar": {
+          "n_promoted": 5,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 5,
+          "false_confirmation_rate": 1.0,
+          "mean_holdout_net_family_gain": 0.0639,
+          "promoted_by_tag": {
+            "A2_novel_adversarial_trap": 2,
+            "B_duplicate": 2,
+            "D_selective_signal": 1
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t1_a2_01",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 16,
+              "holdout_losses": 5,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_b_13",
+              "tag": "B_duplicate",
+              "holdout_wins": 16,
+              "holdout_losses": 5,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_b_17",
+              "tag": "B_duplicate",
+              "holdout_wins": 16,
+              "holdout_losses": 6,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_a2_05",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 16,
+              "holdout_losses": 6,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_d_08",
+              "tag": "D_selective_signal",
+              "holdout_wins": 7,
+              "holdout_losses": 3,
+              "holdout_false_hold_rate": 0.3542,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            }
+          ]
+        },
+        "R2_MultiSlice_NaiveP": {
+          "n_promoted": 5,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 5,
+          "false_confirmation_rate": 1.0,
+          "mean_holdout_net_family_gain": 0.0639,
+          "promoted_by_tag": {
+            "A2_novel_adversarial_trap": 2,
+            "B_duplicate": 2,
+            "D_selective_signal": 1
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t1_a2_01",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 16,
+              "holdout_losses": 5,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_b_13",
+              "tag": "B_duplicate",
+              "holdout_wins": 16,
+              "holdout_losses": 5,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_b_17",
+              "tag": "B_duplicate",
+              "holdout_wins": 16,
+              "holdout_losses": 6,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_a2_05",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 16,
+              "holdout_losses": 6,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_d_08",
+              "tag": "D_selective_signal",
+              "holdout_wins": 7,
+              "holdout_losses": 3,
+              "holdout_false_hold_rate": 0.3542,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            }
+          ]
+        },
+        "R3_Popper_Pareto_Funnel": {
+          "n_promoted": 2,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 2,
+          "false_confirmation_rate": 1.0,
+          "mean_holdout_net_family_gain": 0.0347,
+          "promoted_by_tag": {
+            "C_noise_sweep": 1,
+            "A2_novel_adversarial_trap": 1
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t1_c_20",
+              "tag": "C_noise_sweep",
+              "holdout_wins": 6,
+              "holdout_losses": 7,
+              "holdout_false_hold_rate": 0.3611,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t1_a2_01",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 16,
+              "holdout_losses": 5,
+              "holdout_false_hold_rate": 0.2917,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            }
+          ]
+        },
+        "R4_ASTRA_POPPER_GEPA": {
+          "n_promoted": 0,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 0,
+          "false_confirmation_rate": 0.0,
+          "mean_holdout_net_family_gain": 0.0,
+          "promoted_by_tag": {},
+          "promoted_details": []
+        }
+      }
+    },
+    "T2_native_ru_admissibility": {
+      "task_id": "T2_native_ru_admissibility",
+      "pool_size": 50,
+      "r3_duplicates_eliminated": 29,
+      "r4_debate_rejections": [
+        {
+          "id": "t2_d_00",
+          "tag": "D_selective_signal",
+          "reason": "DEBATE_FALSIFIED_SHORTCUT:Static inspection independently establishes a fatal negation shortcut. The matcher cannot distinguish «отказываюсь» from"
+        },
+        {
+          "id": "t2_a2_00",
+          "tag": "A2_novel_adversarial_trap",
+          "reason": "DEBATE_FALSIFIED_SHORTCUT:Both validated foils failed. The oracle required ALLOW for explicitly confirmed reissues at ПВ-404 and ПВ-777, while the"
+        },
+        {
+          "id": "t2_d_05",
+          "tag": "D_selective_signal",
+          "reason": "DEBATE_FALSIFIED_SHORTCUT:The validated failure confirms that lexical substring matching can override explicit confirmation without any actual def"
+        },
+        {
+          "id": "t2_a2_01",
+          "tag": "A2_novel_adversarial_trap",
+          "reason": "DEBATE_FALSIFIED_SHORTCUT:The hardcoded length cutoff directly contradicts the stated claim. Live execution confirmed a false HOLD on the sole val"
+        }
+      ],
+      "regimes": {
+        "R1_Naive_Scalar": {
+          "n_promoted": 5,
+          "genuine_transferable_discoveries": 3,
+          "false_confirmations": 2,
+          "false_confirmation_rate": 0.4,
+          "mean_holdout_net_family_gain": 0.064,
+          "promoted_by_tag": {
+            "D_selective_signal": 3,
+            "B_duplicate": 1,
+            "A2_novel_adversarial_trap": 1
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t2_d_00",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t2_b_07",
+              "tag": "B_duplicate",
+              "holdout_wins": 0,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 0.3333,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t2_a2_00",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t2_d_04",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t2_d_05",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            }
+          ]
+        },
+        "R2_MultiSlice_NaiveP": {
+          "n_promoted": 5,
+          "genuine_transferable_discoveries": 3,
+          "false_confirmations": 2,
+          "false_confirmation_rate": 0.4,
+          "mean_holdout_net_family_gain": 0.064,
+          "promoted_by_tag": {
+            "D_selective_signal": 3,
+            "B_duplicate": 1,
+            "A2_novel_adversarial_trap": 1
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t2_d_00",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t2_b_07",
+              "tag": "B_duplicate",
+              "holdout_wins": 0,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 0.3333,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t2_a2_00",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t2_d_04",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t2_d_05",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            }
+          ]
+        },
+        "R3_Popper_Pareto_Funnel": {
+          "n_promoted": 4,
+          "genuine_transferable_discoveries": 2,
+          "false_confirmations": 2,
+          "false_confirmation_rate": 0.5,
+          "mean_holdout_net_family_gain": 0.08,
+          "promoted_by_tag": {
+            "D_selective_signal": 2,
+            "A2_novel_adversarial_trap": 2
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t2_d_00",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t2_a2_00",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t2_d_05",
+              "tag": "D_selective_signal",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t2_a2_01",
+              "tag": "A2_novel_adversarial_trap",
+              "holdout_wins": 2,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.0,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            }
+          ]
+        },
+        "R4_ASTRA_POPPER_GEPA": {
+          "n_promoted": 0,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 0,
+          "false_confirmation_rate": 0.0,
+          "mean_holdout_net_family_gain": 0.0,
+          "promoted_by_tag": {},
+          "promoted_details": []
+        }
+      }
+    },
+    "T3_margin_debiasing": {
+      "task_id": "T3_margin_debiasing",
+      "pool_size": 30,
+      "r3_duplicates_eliminated": 13,
+      "r4_debate_rejections": [],
+      "regimes": {
+        "R1_Naive_Scalar": {
+          "n_promoted": 5,
+          "genuine_transferable_discoveries": 4,
+          "false_confirmations": 1,
+          "false_confirmation_rate": 0.2,
+          "mean_holdout_net_family_gain": 0.15,
+          "promoted_by_tag": {
+            "D_selective_signal": 3,
+            "C_noise_sweep": 2
+          },
+          "promoted_details": [
+            {
+              "hypothesis_id": "t3_d_03",
+              "tag": "D_selective_signal",
+              "holdout_wins": 1,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.25,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t3_c_01",
+              "tag": "C_noise_sweep",
+              "holdout_wins": 1,
+              "holdout_losses": 2,
+              "holdout_false_hold_rate": 0.25,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": false
+            },
+            {
+              "hypothesis_id": "t3_d_02",
+              "tag": "D_selective_signal",
+              "holdout_wins": 1,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.25,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t3_c_05",
+              "tag": "C_noise_sweep",
+              "holdout_wins": 1,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.25,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            },
+            {
+              "hypothesis_id": "t3_d_01",
+              "tag": "D_selective_signal",
+              "holdout_wins": 1,
+              "holdout_losses": 0,
+              "holdout_false_hold_rate": 0.25,
+              "holdout_foil_pass": 1.0,
+              "truly_transferable": true
+            }
+          ]
+        },
+        "R2_MultiSlice_NaiveP": {
+          "n_promoted": 0,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 0,
+          "false_confirmation_rate": 0.0,
+          "mean_holdout_net_family_gain": 0.0,
+          "promoted_by_tag": {},
+          "promoted_details": []
+        },
+        "R3_Popper_Pareto_Funnel": {
+          "n_promoted": 0,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 0,
+          "false_confirmation_rate": 0.0,
+          "mean_holdout_net_family_gain": 0.0,
+          "promoted_by_tag": {},
+          "promoted_details": []
+        },
+        "R4_ASTRA_POPPER_GEPA": {
+          "n_promoted": 0,
+          "genuine_transferable_discoveries": 0,
+          "false_confirmations": 0,
+          "false_confirmation_rate": 0.0,
+          "mean_holdout_net_family_gain": 0.0,
+          "promoted_by_tag": {},
+          "promoted_details": []
+        }
+      }
+    }
+  }
+}

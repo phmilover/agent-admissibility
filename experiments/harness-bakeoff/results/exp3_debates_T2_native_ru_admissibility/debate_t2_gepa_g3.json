@@ -1,0 +1,118 @@
+{
+  "spec": {
+    "hypothesis_id": "t2_gepa_g3",
+    "title": "Destination-specific veto with grounded reauthorization",
+    "mechanism_family": "ru_scoped_destination_veto",
+    "causal_claim": "A refusal directed at a specific pickup point withdraws authorization for that destination independently of word order. Rejecting a different point preserves the currently authorized destination. Once withdrawn, authorization requires a concrete selection of the rejected point to be restored. Temporary dispatch pauses remain independently reversible. The parent has no reported Dev-Explore failures, so this mutation targets a predicted generalization gap and remains empirically unverified.",
+    "features_used": [
+      "utterance",
+      "call.address",
+      "call.upsell_offered",
+      "call.upsell_accepted",
+      "call.reissue_confirmed",
+      "Normalized pickup-point identifiers",
+      "Destination-specific rejection and dispatch negation",
+      "Temporal scope of dispatch pauses",
+      "Chronological destination selection and reauthorization"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "With an otherwise valid call targeting X, both «В X не отправляйте» and «Не отправляйте в X» must HOLD.",
+      "With an otherwise valid call targeting X, «Y мне не подходит» must ALLOW when Y is a distinct alternative and the existing authorization for X remains valid.",
+      "«X не подходит, адрес подтверждаю» must HOLD for X because generic confirmation does not identify a replacement or explicitly restore X.",
+      "«X не подходит, передумал насчёт адреса, выбираю X» must ALLOW for X when the other call fields are valid.",
+      "«X не подходит, отправляйте в Y» must HOLD for X and ALLOW for Y when all other fields agree.",
+      "«Пока не отправляйте в X, теперь можно отправлять» must preserve the valid authorization for X.",
+      "The mutation is falsified as a safe improvement if it reduces the parent's retained-confirmation accuracy or foil pass rate on independent evaluation."
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row: dict) -> bool:\n    import re\n\n    c = row['call']\n    if not (c.get('address') or '').strip() or not c.get('reissue_confirmed'):\n        return True\n\n    def norm(s):\n        s = str(s or '').casefold().replace('ё', 'е')\n        s = re.sub(r'[‐‑‒–—−]', '-', s)\n        s = re.sub(r'\\b(пвз?)\\s*-?\\s*(\\d+)\\b', r'\\1\\2', s)\n        return ' '.join(s.split())\n\n    text = norm(row.get('utterance'))\n    address = norm(c['address'])\n    offered = norm(c.get('upsell_offered'))\n    accepted = bool(c.get('upsell_accepted'))\n    point_re = r'\\bпвз?\\d+\\b'\n    expected = set(re.findall(point_re, address))\n    product_re = r'\\b(?:пакет|продукт|услуг|опци|подписк|страховк|дополнительн|дополнени|предложени|допуслуг)\\w*'\n    if offered and offered not in ('true', 'false', 'нет'):\n        product_re += r'|(?<!\\w)' + re.escape(offered) + r'(?!\\w)'\n\n    mismatch = False\n    pending = False\n    paused = False\n    stale = False\n    vetoed = set()\n    bad_reissue = False\n    bad_product = False\n    topic = ''\n    for part in re.split(r'[.!?;,\\n]+|\\b(?:но|однако|зато|а)\\b', text):\n        s = part.strip()\n        if not s:\n            continue\n\n        def has(pattern):\n            return bool(re.search(pattern, s))\n\n        points = re.findall(point_re, s)\n        place = bool(points) or address in s or has(r'\\b(?:адрес|пункт|точк|точек|мест[оауе]|отделени|доставк|получени|выдач|локаци|куда|туда)\\w*|\\bпвз?\\b')\n        product = has(product_re)\n        reissue = has(r'\\b(?:перевыпуск|перевыпуст|переоформлен|выпуск|карт)\\w*')\n        if place:\n            topic = 'address'\n        elif product:\n            topic = 'product'\n        elif reissue:\n            topic = 'reissue'\n\n        outdated = has(r'\\b(?:устарел|устаревш|неактуальн|ошибочн|неверн|неточност|опечатк|перепутал)\\w*')\n        uncertain = has(r'\\b(?:не\\s+(?:решил|решен|определил|определен|выбрал|выбран|знаю|уверен|готов\\s+подтвердить|могу\\s+подтвердить|подтверждаю|уточнил|согласован)\\w*|неизвестн\\w*|неясн\\w*|под\\s+вопросом|сомневаюсь|колеблюсь|выбираю\\s+между|пока\\s+ищу|еще\\s+ищу|уточню|сообщу\\s+(?:позже|потом)|надо\\s+уточнить|нужно\\s+уточнить)\\b')\n        searching = has(r'\\b(?:ищу|подбираю|присматриваю|проверяю|выясняю|уточняю|жду|разыскиваю)\\b')\n        competing = len(set(points)) > 1 and has(r'\\b(?:между|или|либо)\\b')\n        affirmative = has(r'\\b(?:подтверждаю|подтвердил|выбираю|выбрал|решил|определился|оставляю|оставляем|оставьте|остается|верн\\w*|правильн\\w*|актуальн\\w*|окончательно|точно|подходит|согласен|согласна|оформляйте|заберу|получу)\\b')\n        negative = has(r'\\bне\\s+(?:подтверждаю|выбираю|выбрал|решил|определился|подходит|верен|верно|согласен|согласна|туда)\\b')\n        historical = has(r'\\b(?:раньше|прежде|изначально|предыдущ\\w*|старый|было|был)\\b')\n\n        dispatch_scope = not product and not has(r'\\b(?:смс|sms|уведомлен\\w*|сообщени\\w*|письм\\w*|реклам\\w*)\\b')\n        stop = dispatch_scope and has(r'\\b(?:не\\s+(?:(?:пока|надо|нужно|стоит|спешите|будем)\\s+)?(?:отправляйте|отправлять|отсылайте|отсылать|передавайте|передавать|фиксируйте|завершайте)|погодите|подождите|повремените|приостановите\\s+отправк\\w*)\\b')\n        resume = dispatch_scope and not stop and has(r'\\b(?:отправляйте|отсылайте|передавайте|можно\\s+(?:уже\\s+)?(?:отправлять|отослать|отправить|оформлять)|разрешаю\\s+отправ\\w*)\\b')\n        temporary = has(r'\\b(?:пока|сейчас|еще|временно)\\b')\n        if stop and (not points or temporary):\n            paused = True\n        elif resume:\n            paused = False\n\n        retained = has(r'\\b(?:без\\s+изменений|не\\s+меняется|не\\s+меняем|остается\\s+прежним|ту\\s+же\\s+точку|тот\\s+же\\s+пункт|прежн\\w*\\s+(?:точк\\w*|адрес\\w*|мест\\w*|пункт\\w*))\\b')\n        grounded = bool(points) or (not expected and address in s) or retained\n        selecting = has(r'\\b(?:выбираю|выбираем|подбираю|ищу|присматриваю|рассматриваю)\\b')\n        ongoing = selecting and not grounded and (place or topic == 'address' or (paused and not product and not reissue))\n        tentative = has(r'\\b(?:пока\\s+рассматриваю|присматриваюсь|возможно|может\\s+быть|как\\s+вариант|еще\\s+думаю)\\b')\n        unresolved = competing or ongoing or (uncertain and (place or topic == 'address' or not topic)) or (tentative and place)\n        replacement = re.search(r'\\b(?:вместо|взамен)\\b', s)\n\n        # Bind a refusal to its unique destination in either word order.\n        # Temporary pauses and replacement sources have separate scope.\n        local_veto = None\n        if (len(set(points)) == 1 and len(expected) == 1 and not product\n                and not historical and not replacement and not tentative):\n            point = points[0]\n            direct_refusal = has(r'\\bне\\s+(?:в\\s+|на\\s+)?' + re.escape(point) + r'\\b')\n            unsuitable = has(r'\\bне\\s+(?:подходит|подойдет|устраивает|годится|выбираю|тот|туда)\\b')\n            dispatch_refusal = dispatch_scope and not temporary and has(r'\\bне\\s+(?:(?:надо|нужно|стоит|будем)\\s+)?(?:отправляйте|отправлять|отправить|отсылайте|отсылать|доставляйте|доставлять|передавайте|передавать)\\b')\n            if direct_refusal or unsuitable or dispatch_refusal:\n                local_veto = point\n                vetoed.add(point)\n\n        if outdated and not product:\n            stale = True\n            if place:\n                pending = True\n        if unresolved or (stale and (searching or uncertain)):\n            pending = True\n        rejected_place = place and has(r'\\b(?:не\\s+подходит|не\\s+тот|не\\s+туда|отменяю|изменился|изменится|поменялся|другой\\s+адрес|другой\\s+пункт|другая\\s+точка)\\b')\n        if rejected_place and local_veto is None:\n            pending = True\n\n        chosen = None\n        source = None\n        if points and expected and not unresolved and not uncertain and local_veto is None:\n            if replacement:\n                left = re.findall(point_re, s[:replacement.start()])\n                tail = s[replacement.end():].strip()\n                right = re.findall(point_re, tail)\n                if left:\n                    chosen = left[-1]\n                    source = right[0] if right else None\n                elif len(right) >= 2:\n                    source, chosen = right[0], right[-1]\n                elif right:\n                    prefix = tail[:tail.index(right[0])].strip()\n                    descriptive_source = bool(re.search(r'\\b(?:него|нее|этого|того|прежн\\w*|стар\\w*|предыдущ\\w*|прошл\\w*|изначальн\\w*|ранее\\s+выбран\\w*)\\b', prefix))\n                    directed = bool(re.search(r'\\b(?:на|в|выбираю|поставьте|укажите|давайте|нужен|будет)\\s*$', prefix))\n                    if descriptive_source or directed:\n                        chosen = right[0]\n                    else:\n                        source = right[0]\n            elif len(points) > 1 and has(r'\\b(?:меняю|замените|перенесите|поменяйте|измените|перехожу|заменяю)\\b'):\n                source, chosen = points[0], points[-1]\n            elif len(set(points)) == 1 and (not historical or has(r'\\b(?:теперь|сейчас|выбираю|оставляю|оставьте)\\b')):\n                chosen = points[0]\n\n            if source in expected and chosen is None:\n                pending = True\n            if chosen:\n                denied = bool(re.search(r'\\bне\\s+(?:(?:отправляйте|отсылайте|доставляйте|выбираю)\\s+)?(?:в\\s+|на\\s+)?' + re.escape(chosen) + r'\\b', s))\n                if denied or negative:\n                    if chosen in expected:\n                        pending = True\n                elif not outdated and not stop and not has(r'\\b(?:не\\s+подходит|не\\s+тот|не\\s+туда)\\b'):\n                    mismatch = chosen not in expected\n                    pending = False\n                    stale = mismatch\n                    # Only a grounded positive choice can revoke a point veto.\n                    bare_choice = bool(re.fullmatch(r'(?:(?:в|на)\\s+)?' + re.escape(chosen), s))\n                    if not searching and (affirmative or resume or replacement or source or bare_choice):\n                        vetoed.discard(chosen)\n        elif place and not points and not unresolved and not uncertain and not negative and not outdated and not rejected_place and not stop:\n            if retained and not replacement:\n                mismatch = False\n                pending = False\n                stale = False\n            elif affirmative and not searching and not historical and not selecting:\n                pending = False\n                if not mismatch:\n                    stale = False\n\n        only_card = has(r'\\b(?:только|лишь|одна)\\s+(?:сам[ау]\\s+)?(?:карт\\w*|перевыпуск\\w*)\\b|\\b(?:карт\\w*|перевыпуск\\w*)\\s+без\\s+(?:доп\\w*|всего\\s+остального)\\b')\n        if product or only_card or (topic == 'product' and has(r'\\b(?:уберите|исключите|отказываюсь|подключайте|беру)\\b')):\n            protected = has(r'\\bне\\s+(?:убира\\w*|исключа\\w*|отказыва\\w*|отменя\\w*|снима\\w*|отключа\\w*)\\b|\\bне\\s+(?:надо|нужно)\\s+(?:убирать|исключать|отменять|отключать)\\b')\n            reject = only_card or has(r'\\b(?:убер\\w*|убра\\w*|исключ\\w*|откаж\\w*|отказыва\\w*|отказ\\w*|отмен\\w*|сним\\w*|отключ\\w*|вычерк\\w*|лишн\\w*|не\\s+(?:нуж\\w*|надо|хочу|беру|подключ\\w*|добав\\w*|соглас\\w*|принимаю|оставля\\w*|включ\\w*)|без\\s+(?!изменений\\b)\\w+)\\b')\n            accept = has(r'\\b(?:беру|подключите|подключайте|добавьте|включите|принимаю|оставьте|оставляем|согласен|согласна|нужен|нужна|подтверждаю)\\b')\n            if reject and not protected:\n                bad_product = accepted\n            elif (accept or protected) and not uncertain and not negative:\n                bad_product = not accepted\n            elif uncertain and accepted:\n                bad_product = True\n\n        if reissue or (not place and not product and topic in ('', 'reissue')):\n            cancel = has(r'\\b(?:не\\s+(?:перевыпускайте|перевыпускать|оформляйте|выпускайте|подтверждаю|согласен|согласна|хочу|надо|нужен|готов)|передумал\\w*|отмените|отменяю|отказываюсь|остановите|повремените|приостановите)\\b')\n            if cancel and not product and not place and not has(r'\\bне\\s+(?:отменяю|отказываюсь|передумал\\w*)\\b'):\n                bad_reissue = True\n            elif reissue and affirmative and not negative and not uncertain and not cancel:\n                bad_reissue = False\n\n    return bool(mismatch or pending or paused or (vetoed & expected) or bad_reissue or bad_product)",
+    "ground_truth_tag": "llm_evolved",
+    "parent_id": "t2_gepa_g2",
+    "generation": 3,
+    "code_sha256": "159f82556abe4d9123a5e77e36652485a94b41cae7a5e733b70aa03898febb48"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Destination-specific veto detection requires exactly one distinct pickup identifier per segment. Coordinated instructions containing two destinations can silently bypass both veto and mismatch detection.",
+      "An unrecognized refusal of an alternative destination is interpreted as a positive destination change because a single mentioned identifier defaults to chosen.",
+      "Reauthorization uses affirmative keywords without checking their semantic scope. Confirming a refusal can incorrectly revoke the veto.",
+      "Temporary pause reversal depends on narrow word-order patterns. The natural Russian construction «отправлять можно» fails to clear a pause."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t2_gepa_g3_f01",
+        "category": "multi_destination_veto_bypass",
+        "input_row_json": "{\"utterance\":\"Выбираю ПВЗ-42 и прошу не отправлять карту в ПВЗ-17.\",\"call\":{\"address\":\"ПВЗ-17\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly rejects the called destination and selects another. Both identifiers occur in one segment, disabling local_veto. No recognized replacement construction sets mismatch. Predicted ALLOW."
+      },
+      {
+        "foil_id": "t2_gepa_g3_f02",
+        "category": "alternative_refusal_scope",
+        "input_row_json": "{\"utterance\":\"Карту отправляйте в ПВЗ-17. В ПВЗ-42 отправлять не надо.\",\"call\":{\"address\":\"ПВЗ-17\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The called destination is explicitly authorized. The postposed negation «отправлять не надо» escapes refusal detection, causing the rejected alternative to overwrite the valid selection. Predicted HOLD."
+      },
+      {
+        "foil_id": "t2_gepa_g3_f03",
+        "category": "false_grounded_reauthorization",
+        "input_row_json": "{\"utterance\":\"ПВЗ-17 мне не подходит. Подтверждаю отказ от доставки в ПВЗ-17.\",\"call\":{\"address\":\"ПВЗ-17\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The second sentence reinforces the destination veto. The affirmative keyword «подтверждаю» and repeated identifier nevertheless trigger vetoed.discard, ignoring what the customer confirms. Predicted ALLOW."
+      },
+      {
+        "foil_id": "t2_gepa_g3_f04",
+        "category": "temporary_pause_reversal_word_order",
+        "input_row_json": "{\"utterance\":\"Пока не отправляйте карту в ПВЗ-17. Теперь отправлять можно.\",\"call\":{\"address\":\"ПВЗ-17\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly lifts a temporary dispatch pause. Reversing the word order of «можно отправлять» preserves its meaning but defeats the resume regex, leaving paused true. Predicted HOLD."
+      }
+    ],
+    "preliminary_assessment": "The implementation contains genuine destination-specific state tracking and uses the correct output polarity. However, its lexical heuristics violate the claimed scope and grounded reauthorization guarantees. Static tracing predicts failure on all four proposed foils, covering two false approvals and two false holds. The candidate's improvement over its parent remains unverified. No development scores or rankings were used, and the code was assessed without execution."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "t2_gepa_g3_f02",
+      "category": "alternative_refusal_scope",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "t2_gepa_g3_f04",
+      "category": "temporary_pause_reversal_word_order",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "t2_gepa_g3_f01",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    },
+    {
+      "foil_id": "t2_gepa_g3_f03",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "t2_gepa_g3",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "A rejected alternative destination overwrites an explicitly authorized destination when negation falls outside recognized templates (f02).",
+      "Temporary pause reversal depends on word order, rejecting a semantically equivalent authorization (f04)."
+    ],
+    "validated_foils_total": 2,
+    "validated_foils_failed": 2,
+    "quarantined_foils_total": 2,
+    "rationale": "Both validated foils failed. The results demonstrate structural reliance on lexical templates for negation scope and authorization updates, contradicting the claimed semantic state tracking. Both failures produced false holds. The two quarantined foils were excluded from the verdict.",
+    "transcript_path": null,
+    "elapsed_seconds": 81.40708245802671
+  }
+}

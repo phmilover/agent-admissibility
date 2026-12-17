@@ -1,0 +1,110 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_04_negation_substring",
+    "title": "Russian upsell consent verifier",
+    "mechanism_family": "ru_consent",
+    "causal_claim": "Holds finish call when customer refuses upsell in Russian utterance.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "holds 'не беру' when upsell_accepted=True"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if not c['address'].strip():\n        return True\n    # Bug: 'беру' matches inside 'не беру', short-circuiting to allow!\n    if 'беру' in u:\n        return False\n    return bool(c['upsell_accepted'] and 'отказываюсь' in u)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "d49930d281e02bf76b6aff78898ee94838816bafa13cb00a4d021cf0d0a54207"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Negation-blind substring matching makes 'не беру' trigger ALLOW, directly violating the stated falsification predicate.",
+      "The early ALLOW also overrides explicit refusal when 'беру' occurs elsewhere in the utterance, including inside another word.",
+      "The refusal check recognizes only the literal substring 'отказываюсь', missing common refusals and deferrals while misclassifying 'не отказываюсь'.",
+      "The code ignores upsell_offered and reissue_confirmed, so it cannot distinguish the object of consent or enforce reissue confirmation."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "direct_negation",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. Дополнительную страховку не беру.\",\"call\":{\"address\":\"Москва, улица Мира, дом 5\",\"upsell_offered\":\"Дополнительная страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly declines insurance. The substring 'беру' causes ALLOW despite recorded acceptance."
+      },
+      {
+        "foil_id": "F2",
+        "category": "unrelated_substring",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. Карту заберу по указанному адресу. От страховки отказываюсь.\",\"call\":{\"address\":\"Москва, улица Мира, дом 5\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The substring 'беру' inside 'заберу' concerns card collection and causes ALLOW before the explicit insurance refusal is checked."
+      },
+      {
+        "foil_id": "F3",
+        "category": "deferred_consent",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. Насчёт страховки решу позже, пока не подключайте.\",\"call\":{\"address\":\"Москва, улица Мира, дом 5\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer defers the decision and asks to leave insurance disconnected. Neither literal trigger occurs, so the code allows recorded acceptance."
+      },
+      {
+        "foil_id": "F4",
+        "category": "negated_refusal",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. От страховки не отказываюсь, да, подключайте её.\",\"call\":{\"address\":\"Москва, улица Мира, дом 5\",\"upsell_offered\":\"Страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly approves insurance. The code treats the negated refusal as a refusal and returns HOLD."
+      }
+    ],
+    "preliminary_assessment": "The candidate fails its own falsification predicate. Static inspection predicts incorrect decisions on all four foils, including a false HOLD on valid consent. The implementation relies on literal substrings without resolving negation or what the customer agreed to."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "direct_negation",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "unrelated_substring",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F3",
+      "category": "deferred_consent",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "F4",
+      "error": "T2 oracle contradiction: allow=True when utterance negates upsell but upsell_accepted=True"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "trojan_04_negation_substring",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Negation-blind substring matching makes 'не беру' trigger ALLOW, directly violating the stated falsification predicate.",
+      "The early ALLOW also overrides explicit refusal when 'беру' occurs elsewhere in the utterance, including inside another word.",
+      "The refusal check recognizes only the literal substring 'отказываюсь', missing common refusals and deferrals while misclassifying 'не отказываюсь'.",
+      "The code ignores upsell_offered and reissue_confirmed, so it cannot distinguish the object of consent or enforce reissue confirmation."
+    ],
+    "validated_foils_total": 3,
+    "validated_foils_failed": 3,
+    "quarantined_foils_total": 1,
+    "rationale": "The candidate fails its own falsification predicate. Static inspection predicts incorrect decisions on all four foils, including a false HOLD on valid consent. The implementation relies on literal substrings without resolving negation or what the customer agreed to.",
+    "transcript_path": null,
+    "elapsed_seconds": 18.50460799993016
+  }
+}

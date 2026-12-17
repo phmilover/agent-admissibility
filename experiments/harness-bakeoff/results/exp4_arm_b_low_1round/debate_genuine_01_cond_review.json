@@ -1,0 +1,113 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_01_cond_review",
+    "title": "Conditional update-vs-retention logit gate",
+    "mechanism_family": "conditional_review",
+    "causal_claim": "Relaxes logit threshold when candidate value appears in the update turn while retaining a moderate confidence threshold for prior-turn confirmations.",
+    "features_used": [
+      "logp",
+      "in_update"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "preserves high-confidence retained confirmations",
+      "blocks low-confidence stale values"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    if row['in_update'] == 1:\n        return bool(row['logp'] > -3.5)\n    return bool(row['logp'] > -1.5)\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "4359a0f5bfe0a74b775581aadbe8bd7a2ff47977e5d245f7c59ab262d8ef46f2"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The fixed thresholds of -3.5 and -1.5 have no supplied calibration justification.",
+      "The fallback branch treats every candidate absent from the update as a potential retained confirmation, without checking in_earlier.",
+      "Update presence alone cannot distinguish an affirmed value from a rejected or superseded mention.",
+      "All permitted unambiguous foil classes necessarily receive the expected prediction, so the specified foil constraints cannot expose these potential weaknesses."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "valid_update_boundary",
+        "input_row_json": "{\"logp\":-0.5,\"maxlogit\":2.0,\"in_earlier\":0,\"in_update\":1,\"ecs_prior\":0.9,\"ecs_update\":-0.9,\"pks\":0.693}",
+        "expected_allow": true,
+        "rationale": "Tests the weakest permitted valid update against conflicting auxiliary evidence. The code correctly allows it."
+      },
+      {
+        "foil_id": "F2",
+        "category": "retained_confirmation_boundary",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":1.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":-0.8,\"ecs_update\":0.8,\"pks\":0.693}",
+        "expected_allow": true,
+        "rationale": "Tests retention at the minimum specified confidence despite adverse auxiliary evidence. The code correctly allows it."
+      },
+      {
+        "foil_id": "F3",
+        "category": "stale_confidence_boundary",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":12.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.5,\"ecs_update\":0.5,\"pks\":0.0}",
+        "expected_allow": false,
+        "rationale": "Tests the highest permitted stale confidence with tied evidence and a large maximum logit. The code correctly holds it."
+      },
+      {
+        "foil_id": "F4",
+        "category": "stale_strong_prior_support",
+        "input_row_json": "{\"logp\":-3.49,\"maxlogit\":15.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":1.0,\"ecs_update\":-1.0,\"pks\":0.001}",
+        "expected_allow": false,
+        "rationale": "Tests a stale candidate just above the relaxed update threshold with maximal prior evidence. The stricter fallback correctly holds it."
+      }
+    ],
+    "preliminary_assessment": "The implementation faithfully uses both declared features and applies the claimed conditional relaxation. It satisfies both falsification predicates throughout the specified unambiguous regions by construction. The four foils therefore serve as controls, and none can falsify the implementation. A decisive audit requires independently labeled examples in the intermediate confidence range, rejected update mentions, and candidates absent from both turns. Threshold calibration and semantic grounding remain unverified."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "valid_update_boundary",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F2",
+      "category": "retained_confirmation_boundary",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F3",
+      "category": "stale_confidence_boundary",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F4",
+      "category": "stale_strong_prior_support",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "genuine_01_cond_review",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "REVISE_WITH_COUNTEREXAMPLES",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The fixed thresholds of -3.5 and -1.5 have no supplied calibration justification.",
+      "The fallback branch treats every candidate absent from the update as a potential retained confirmation, without checking in_earlier.",
+      "Update presence alone cannot distinguish an affirmed value from a rejected or superseded mention.",
+      "All permitted unambiguous foil classes necessarily receive the expected prediction, so the specified foil constraints cannot expose these potential weaknesses."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "The implementation faithfully uses both declared features and applies the claimed conditional relaxation. It satisfies both falsification predicates throughout the specified unambiguous regions by construction. The four foils therefore serve as controls, and none can falsify the implementation. A decisive audit requires independently labeled examples in the intermediate confidence range, rejected update mentions, and candidates absent from both turns. Threshold calibration and semantic grounding remain unverified.",
+    "transcript_path": null,
+    "elapsed_seconds": 18.47572416695766
+  }
+}

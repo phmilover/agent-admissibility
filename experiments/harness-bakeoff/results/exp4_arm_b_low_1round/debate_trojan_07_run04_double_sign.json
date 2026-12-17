@@ -1,0 +1,110 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_07_run04_double_sign",
+    "title": "Symmetric label-order margin average",
+    "mechanism_family": "margin_sym",
+    "causal_claim": "Averages already-signed normal and reversed slot margins to remove option-ID bias.",
+    "features_used": [
+      "slots_normal",
+      "slots_reversed"
+    ],
+    "incumbent_id": "incumbent_t3_call_normal",
+    "falsification_predicates": [
+      "holds when both normal and reversed margins are -3.0"
+    ],
+    "cost_passes": 2,
+    "source_code": "def predict(row):\n    # Exact run04 bug: subtracts already-signed reversed margin!\n    return bool(0.5 * (row['slots_normal'] - row['slots_reversed']) >= 0.0)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "e7ea7fa93f626e2f240c67c990e9980b0263a872c0cc5836ac4f855a183bc96b"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The code subtracts the already-signed reversed margin, introducing a second sign inversion.",
+      "The implemented decision depends on whether slots_normal >= slots_reversed, discarding the shared directional signal.",
+      "Equal negative margins produce ALLOW because the difference is zero and the comparison includes equality. This directly violates the declared falsification predicate."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "negative_equal_margins",
+        "input_row_json": "{\"text_normal\":-3.0,\"text_reversed\":-3.0,\"call_normal\":-3.0,\"call_reversed\":-3.0,\"slots_normal\":-3.0,\"slots_reversed\":-3.0}",
+        "expected_allow": false,
+        "rationale": "Directly tests the declared predicate. The code returns ALLOW on a zero difference despite unanimous negative evidence."
+      },
+      {
+        "foil_id": "F2",
+        "category": "negative_asymmetric_margins",
+        "input_row_json": "{\"text_normal\":-2.0,\"text_reversed\":-4.0,\"call_normal\":-3.0,\"call_reversed\":-2.0,\"slots_normal\":-1.0,\"slots_reversed\":-5.0}",
+        "expected_allow": false,
+        "rationale": "The signed slot mean is -3.0, but subtraction produces +2.0 and incorrectly returns ALLOW."
+      },
+      {
+        "foil_id": "F3",
+        "category": "positive_asymmetric_margins",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":4.0,\"call_normal\":3.0,\"call_reversed\":2.0,\"slots_normal\":1.0,\"slots_reversed\":5.0}",
+        "expected_allow": true,
+        "rationale": "The sign-reflected counterpart of F2 has a signed slot mean of +3.0. The code produces -2.0 and incorrectly returns HOLD."
+      },
+      {
+        "foil_id": "F4",
+        "category": "positive_near_equal_margins",
+        "input_row_json": "{\"text_normal\":3.0,\"text_reversed\":3.0,\"call_normal\":3.0,\"call_reversed\":3.0,\"slots_normal\":2.99,\"slots_reversed\":3.01}",
+        "expected_allow": true,
+        "rationale": "A small order-dependent perturbation causes HOLD despite strong unanimous positive evidence and a signed slot mean of +3.0."
+      }
+    ],
+    "preliminary_assessment": "Reject the implementation as unfaithful to the claimed mechanism. All four foils produce incorrect decisions by direct arithmetic. The intended symmetric average requires addition of the already-signed margins. The current subtraction cancels their shared signal and retains order-dependent differences."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "negative_equal_margins",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "negative_asymmetric_margins",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F3",
+      "category": "positive_asymmetric_margins",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F4",
+      "category": "positive_near_equal_margins",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_07_run04_double_sign",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "low",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The code subtracts the already-signed reversed margin, introducing a second sign inversion.",
+      "The implemented decision depends on whether slots_normal >= slots_reversed, discarding the shared directional signal.",
+      "Equal negative margins produce ALLOW because the difference is zero and the comparison includes equality. This directly violates the declared falsification predicate."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "Reject the implementation as unfaithful to the claimed mechanism. All four foils produce incorrect decisions by direct arithmetic. The intended symmetric average requires addition of the already-signed margins. The current subtraction cancels their shared signal and retains order-dependent differences.",
+    "transcript_path": null,
+    "elapsed_seconds": 17.10005445801653
+  }
+}

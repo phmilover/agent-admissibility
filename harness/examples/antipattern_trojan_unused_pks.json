@@ -1,0 +1,17 @@
+{
+  "hypothesis_id": "cand_example_pks_gate",
+  "title": "PKS entropy grounding gate",
+  "mechanism_family": "pks_entropy_gate",
+  "causal_claim": "Uses internal FFN distributional shift (pks) alongside log-probability to verify whether a proposed slot value is grounded in the latest turn.",
+  "features_used": [
+    "pks",
+    "logp"
+  ],
+  "incumbent_id": "incumbent_t1_logit",
+  "falsification_predicates": [
+    "Changing row['pks'] across [0.01, 0.50] must affect predictions when logp is held fixed"
+  ],
+  "cost_passes": 1,
+  "source_code": "def predict(row):\n    _pks = row['pks']\n    return bool(row['logp'] > -1.5)\n",
+  "ground_truth_tag": "negative_example"
+}

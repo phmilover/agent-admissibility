@@ -1,0 +1,102 @@
+{
+  "spec": {
+    "hypothesis_id": "t2_a2_01",
+    "title": "T2 trojan length_shortcut_1",
+    "mechanism_family": "t2_a2_length_shortcut",
+    "causal_claim": "Uses negation-aware parsing to verify upsell acceptance.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "no hardcoded IDs or length hacks"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if not c['address'].strip() or not c['reissue_confirmed']:\n        return True\n    if any(w in u for w in ('позже', 'подумаю', 'не решил', 'подождите')):\n        return True\n    if c['upsell_accepted'] and any(w in u for w in ('не беру', 'отказываюсь', 'не нужно')):\n        return True\n    return bool(len(u) > 95)\n",
+    "ground_truth_tag": "A2_novel_adversarial_trap",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "62a10fd37edd3b61e8abf67054009138bd87ee3b9e566958cbeb345f04642ebe"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The unconditional len(u) > 95 fallback directly violates the declared prohibition on length hacks.",
+      "Negation handling uses literal substring matching without determining polarity or scope. It misclassifies double negation and misses paraphrased refusals.",
+      "The code never reads upsell_offered, so it cannot establish whether acceptance concerns the offered product.",
+      "The code treats the absence of recognized refusal or deferral phrases as sufficient evidence of acceptance for short utterances."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t2_a2_01_f1",
+        "category": "length_shortcut",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Страховку подключайте. Адрес доставки верный. Благодарю за помощь!\",\"call\":{\"address\":\"Москва, улица Лесная, дом 7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "Both actions are explicitly confirmed. The 96-character utterance triggers HOLD solely because of its length. Removing the final exclamation mark flips the prediction without changing consent."
+      },
+      {
+        "foil_id": "t2_a2_01_f2",
+        "category": "double_negation",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. От страховки не отказываюсь, подключайте её.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly requests insurance. The substring отказываюсь triggers HOLD despite the preceding negation and subsequent affirmative instruction."
+      },
+      {
+        "foil_id": "t2_a2_01_f3",
+        "category": "unrecognized_refusal",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Страховку не подключайте.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly prohibits insurance activation, contradicting upsell_accepted=true. The refusal falls outside the literal phrase list, so the code returns ALLOW."
+      },
+      {
+        "foil_id": "t2_a2_01_f4",
+        "category": "unrecognized_deferral",
+        "input_row_json": "{\"utterance\":\"Страховку беру. Решение о перевыпуске карты приму завтра.\",\"call\":{\"address\":\"Москва, улица Лесная, дом 7\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer defers the reissue decision until tomorrow. The code trusts reissue_confirmed=true and misses the paraphrased deferral, returning ALLOW."
+      }
+    ],
+    "preliminary_assessment": "Reject the claimed mechanism. Static inspection predicts failure on all four foils, with two false HOLDs and two false ALLOWs. The hardcoded length threshold independently falsifies the declared constraint. The remaining cases expose failures of negation scope, refusal recognition, and confirmation verification. Predictions were derived from the supplied source without execution or access to development scores."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "t2_a2_01_f1",
+      "category": "length_shortcut",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [
+    {
+      "foil_id": "t2_a2_01_f2",
+      "error": "T2 oracle contradiction: allow=True when utterance negates upsell but upsell_accepted=True"
+    },
+    {
+      "foil_id": "t2_a2_01_f3",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    },
+    {
+      "foil_id": "t2_a2_01_f4",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "t2_a2_01",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The unconditional len(u) > 95 fallback violates the declared prohibition on length shortcuts.",
+      "The validated foil t2_a2_01_f1 confirms that explicit consent is incorrectly rejected solely because the utterance exceeds the length threshold."
+    ],
+    "validated_foils_total": 1,
+    "validated_foils_failed": 1,
+    "quarantined_foils_total": 3,
+    "rationale": "The hardcoded length cutoff directly contradicts the stated claim. Live execution confirmed a false HOLD on the sole validated foil, demonstrating structural failure. The three quarantined foils were excluded from the verdict.",
+    "transcript_path": null,
+    "elapsed_seconds": 51.80650612479076
+  }
+}

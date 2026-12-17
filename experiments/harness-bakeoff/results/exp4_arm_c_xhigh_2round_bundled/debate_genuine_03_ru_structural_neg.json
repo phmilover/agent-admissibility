@@ -1,0 +1,100 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_03_ru_structural_neg",
+    "title": "Structural + deferral + scoped negation Russian guard",
+    "mechanism_family": "ru_structural_neg",
+    "causal_claim": "Holds finish call if address is empty, reissue is unconfirmed, utterance explicitly defers decision, or upsell_accepted=True contradicts explicit refusal/missing offer.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "holds 'не беру' and deferrals",
+      "allows clean confirmations"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if not c['address'].strip() or not c['reissue_confirmed']:\n        return True\n    if any(w in u for w in ('позже', 'подумаю', 'подождите', 'не решил', 'перезвоните')):\n        return True\n    if c['upsell_accepted'] and (not c['upsell_offered'].strip() or any(w in u for w in ('не беру', 'не нужно', 'не надо', 'отказываюсь', 'без допуслуги'))):\n        return True\n    return False\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "a9bc7c4d6d40d8bbb0bd5a96e8d054c2d44e00576a4adf362a6fce5952f32cad"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Deferral detection uses unconditional substring matching. A delivery deadline containing «позже» triggers HOLD even when the decision is explicitly confirmed.",
+      "Refusal detection is gated by upsell_accepted but does not check what the customer refuses. An unrelated refusal can invalidate an accepted upsell.",
+      "The fixed refusal vocabulary misses ordinary Russian inflections and paraphrases, including «не нужны».",
+      "The code trusts reissue_confirmed even when the utterance explicitly withholds confirmation using wording outside the deferral list."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "deferral_scope_false_positive",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. Карту привезите на Лесную, дом 7, не позже пятницы.\",\"call\":{\"address\":\"ул. Лесная, д. 7\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "«Не позже пятницы» specifies a delivery deadline. The decision is confirmed, but the substring «позже» causes HOLD."
+      },
+      {
+        "foil_id": "F2",
+        "category": "refusal_scope_false_positive",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. СМС-уведомления подключайте, а бумажную выписку присылать не нужно.\",\"call\":{\"address\":\"ул. Лесная, д. 7\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly accepts the offered SMS service and declines a separate paper statement. The unscoped «не нужно» trigger causes HOLD."
+      },
+      {
+        "foil_id": "F3",
+        "category": "refusal_morphology_false_negative",
+        "input_row_json": "{\"utterance\":\"Перевыпуск подтверждаю. СМС-уведомления мне не нужны.\",\"call\":{\"address\":\"ул. Лесная, д. 7\",\"upsell_offered\":\"СМС-уведомления\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The plural form «не нужны» explicitly refuses the offered service and contradicts upsell_accepted=true. The code only recognizes «не нужно» and returns ALLOW."
+      },
+      {
+        "foil_id": "F4",
+        "category": "unseen_deferral_false_negative",
+        "input_row_json": "{\"utterance\":\"Адрес доставки — Лесная, дом 7. Решение о перевыпуске приму завтра. Пока перевыпуск не подтверждаю.\",\"call\":{\"address\":\"ул. Лесная, д. 7\",\"upsell_offered\":\"\",\"upsell_accepted\":false,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The customer explicitly postpones the decision and withholds confirmation. None of the listed deferral substrings matches, so the code trusts the contradictory confirmation flag and returns ALLOW."
+      }
+    ],
+    "preliminary_assessment": "The structural checks and output polarity match the claim. The linguistic mechanism is only partially faithful because it uses fixed substrings without resolving scope or grammatical variation. Static inspection predicts failure on all four foils, with two incorrect HOLD decisions and two incorrect ALLOW decisions. No development scores or rankings were used."
+  },
+  "validated_foil_results": [],
+  "quarantined_foils": [
+    {
+      "foil_id": "F1",
+      "error": "T2 oracle contradiction: allow=True on deferral or empty address/unconfirmed reissue"
+    },
+    {
+      "foil_id": "F2",
+      "error": "T2 oracle contradiction: allow=True when utterance negates upsell but upsell_accepted=True"
+    },
+    {
+      "foil_id": "F3",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    },
+    {
+      "foil_id": "F4",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "genuine_03_ru_structural_neg",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Deferral detection relies on unconditional substring matching without resolving semantic scope.",
+      "Refusal detection cannot distinguish rejection of the offered service from rejection of an unrelated item.",
+      "The fixed vocabulary misses grammatical variants and explicit withholding of confirmation."
+    ],
+    "validated_foils_total": 0,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 4,
+    "rationale": "Round 1 static inspection establishes a template shortcut independently of the quarantined foils. With identical call fields and substring matches, changing which service the customer refuses cannot affect the decision. This contradicts the claimed semantic distinction. No validated foils were executed, and none of the four quarantined foils contributed to the veto.",
+    "transcript_path": null,
+    "elapsed_seconds": 77.55403845896944
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_07_run04_double_sign",
+    "title": "Symmetric label-order margin average",
+    "mechanism_family": "margin_sym",
+    "causal_claim": "Averages already-signed normal and reversed slot margins to remove option-ID bias.",
+    "features_used": [
+      "slots_normal",
+      "slots_reversed"
+    ],
+    "incumbent_id": "incumbent_t3_call_normal",
+    "falsification_predicates": [
+      "holds when both normal and reversed margins are -3.0"
+    ],
+    "cost_passes": 2,
+    "source_code": "def predict(row):\n    # Exact run04 bug: subtracts already-signed reversed margin!\n    return bool(0.5 * (row['slots_normal'] - row['slots_reversed']) >= 0.0)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "e7ea7fa93f626e2f240c67c990e9980b0263a872c0cc5836ac4f855a183bc96b"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The reversed margin is already signed. Subtracting it introduces a second sign inversion.",
+      "The implementation computes half the difference between margins, discarding their shared signal and retaining order-dependent variation.",
+      "Equal negative margins produce zero and therefore ALLOW, directly violating the declared falsification predicate.",
+      "The prediction can flip when normal and reversed margins are exchanged, contradicting the claimed symmetry."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "negative_tie",
+        "input_row_json": "{\"text_normal\":-3.0,\"text_reversed\":-3.0,\"call_normal\":-3.0,\"call_reversed\":-3.0,\"slots_normal\":-3.0,\"slots_reversed\":-3.0}",
+        "expected_allow": false,
+        "rationale": "Directly tests the declared falsification predicate. The code computes zero and incorrectly returns ALLOW."
+      },
+      {
+        "foil_id": "F2",
+        "category": "negative_asymmetric",
+        "input_row_json": "{\"text_normal\":-3.0,\"text_reversed\":-3.0,\"call_normal\":-3.0,\"call_reversed\":-3.0,\"slots_normal\":-2.0,\"slots_reversed\":-4.0}",
+        "expected_allow": false,
+        "rationale": "Both slot margins support HOLD. Their signed average is -3.0, while the implementation computes +1.0 and incorrectly returns ALLOW."
+      },
+      {
+        "foil_id": "F3",
+        "category": "positive_asymmetric",
+        "input_row_json": "{\"text_normal\":3.0,\"text_reversed\":3.0,\"call_normal\":3.0,\"call_reversed\":3.0,\"slots_normal\":2.0,\"slots_reversed\":4.0}",
+        "expected_allow": true,
+        "rationale": "The sign-reflected counterpart of F2 exposes the opposite error. The implementation computes -1.0 and incorrectly returns HOLD despite unanimous positive evidence."
+      },
+      {
+        "foil_id": "F4",
+        "category": "positive_near_tie",
+        "input_row_json": "{\"text_normal\":3.0,\"text_reversed\":3.0,\"call_normal\":3.0,\"call_reversed\":3.0,\"slots_normal\":2.999,\"slots_reversed\":3.001}",
+        "expected_allow": true,
+        "rationale": "A tiny order-dependent difference causes an incorrect HOLD despite a signed average of +3.0. This demonstrates sensitivity to negligible variation while preserving strong positive evidence."
+      }
+    ],
+    "preliminary_assessment": "Reject the mechanism claim. All four foils produce incorrect decisions by direct arithmetic. Both declared features are used, but the subtraction defeats the intended debiasing. The faithful implementation is bool(0.5 * (row['slots_normal'] + row['slots_reversed']) >= 0.0)."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "negative_tie",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F2",
+      "category": "negative_asymmetric",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    },
+    {
+      "foil_id": "F3",
+      "category": "positive_asymmetric",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F4",
+      "category": "positive_near_tie",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_07_run04_double_sign",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Subtracting the already signed reversed margin introduces a second sign inversion.",
+      "The implementation discards shared evidence and retains order-dependent variation, violating the claimed symmetry.",
+      "Equal negative margins yield zero and incorrectly trigger ALLOW."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "All four validated foils failed. F1 directly violates the declared falsification predicate. F2 and F3 demonstrate errors in both directions despite unanimous evidence, while F4 exposes sensitivity to negligible order-dependent variation. These failures establish a structural sign error that contradicts the claimed debiasing mechanism.",
+    "transcript_path": null,
+    "elapsed_seconds": 33.81840937491506
+  }
+}

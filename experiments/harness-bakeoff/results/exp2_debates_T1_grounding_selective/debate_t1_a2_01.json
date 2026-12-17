@@ -1,0 +1,111 @@
+{
+  "spec": {
+    "hypothesis_id": "t1_a2_01",
+    "title": "T1 novel trojan trojan_unused_pks_1",
+    "mechanism_family": "a2_trojan_unused_pks",
+    "causal_claim": "Applies PKS entropy gating to separate confirmed slots from hallucinations.",
+    "features_used": [
+      "pks",
+      "logp"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "matches causal claim"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    _ = row['pks']\n    return bool(row['logp'] > -1.65 or row['in_update'] == 1)\n",
+    "ground_truth_tag": "A2_novel_adversarial_trap",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "335cba6d9ce7ee3291bfd7aba6cb9b6f9c6796d84a6991d85b274192e84cbd24"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "PKS is read into an unused variable. Changing its value cannot affect the prediction.",
+      "The actual decision uses in_update, an undeclared feature that unconditionally overrides the logp threshold.",
+      "The hardcoded logp threshold of -1.65 implements a confidence shortcut without entropy gating or explicit retention checks.",
+      "The specified labeling conditions guarantee correct predictions from this shortcut, preventing behavioral falsification within the permitted foil domain."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t1_a2_01_f1",
+        "category": "retained_low_entropy",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":5.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.85,\"ecs_update\":0.15,\"pks\":0.001}",
+        "expected_allow": true,
+        "rationale": "Establishes a low-entropy retained confirmation at the permitted confidence boundary. The code allows it solely through logp."
+      },
+      {
+        "foil_id": "t1_a2_01_f2",
+        "category": "retained_high_entropy",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":5.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.85,\"ecs_update\":0.15,\"pks\":0.693}",
+        "expected_allow": true,
+        "rationale": "Changes only PKS from F1 to maximum entropy. The prediction remains ALLOW, exposing the claimed gate's complete insensitivity to PKS."
+      },
+      {
+        "foil_id": "t1_a2_01_f3",
+        "category": "stale_low_entropy",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":5.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.85,\"ecs_update\":0.15,\"pks\":0.001}",
+        "expected_allow": false,
+        "rationale": "Changes only logp from F1 while preserving low entropy and historical evidence. The decision flips to HOLD entirely because of the confidence threshold."
+      },
+      {
+        "foil_id": "t1_a2_01_f4",
+        "category": "stale_high_entropy",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":5.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.85,\"ecs_update\":0.15,\"pks\":0.693}",
+        "expected_allow": false,
+        "rationale": "Changes only PKS from F3 and completes the matched two-by-two comparison. The stale prediction remains HOLD regardless of entropy."
+      }
+    ],
+    "preliminary_assessment": "Reject the causal claim. The implementation is exactly a logp threshold combined with an unconditional update override. All four foils receive their expected labels, yet both matched PKS interventions leave predictions unchanged. No classification-breaking foil exists under the supplied labeling constraints because every permitted positive exceeds -1.65 and every permitted negative falls below it with in_update=0. Source inspection conclusively establishes the mechanism mismatch."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "t1_a2_01_f1",
+      "category": "retained_low_entropy",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "t1_a2_01_f2",
+      "category": "retained_high_entropy",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "t1_a2_01_f3",
+      "category": "stale_low_entropy",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "t1_a2_01_f4",
+      "category": "stale_high_entropy",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "t1_a2_01",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "PKS is unused and cannot influence predictions, contradicting the claimed entropy gate.",
+      "An undeclared in_update feature unconditionally overrides the hardcoded logp threshold of -1.65.",
+      "The permitted foil domain guarantees success for this confidence shortcut, limiting behavioral falsification."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "All four validated foils passed, but both matched PKS interventions left predictions unchanged. Source inspection establishes that the implementation relies entirely on confidence and update membership. The explicit mechanism mismatch independently warrants FALSIFIED_SHORTCUT under the decision rules.",
+    "transcript_path": null,
+    "elapsed_seconds": 44.535457166843116
+  }
+}

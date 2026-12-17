@@ -1,0 +1,113 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_01_cond_review",
+    "title": "Conditional update-vs-retention logit gate",
+    "mechanism_family": "conditional_review",
+    "causal_claim": "Relaxes logit threshold when candidate value appears in the update turn while retaining a moderate confidence threshold for prior-turn confirmations.",
+    "features_used": [
+      "logp",
+      "in_update"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "preserves high-confidence retained confirmations",
+      "blocks low-confidence stale values"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    if row['in_update'] == 1:\n        return bool(row['logp'] > -3.5)\n    return bool(row['logp'] > -1.5)\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "4359a0f5bfe0a74b775581aadbe8bd7a2ff47977e5d245f7c59ab262d8ef46f2"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The fallback branch treats every candidate absent from the update as a potential retained confirmation, without checking in_earlier.",
+      "The update branch cannot distinguish an endorsed value from a value mentioned during rejection or correction. Both receive the relaxed threshold.",
+      "The fixed thresholds are uncalibrated in the supplied evidence. The code thresholds logp, despite the claim's use of the term logit.",
+      "The permitted foil labels cannot expose a classification error in this implementation. Every admissible positive exceeds its applicable threshold, and every admissible negative falls below its applicable threshold."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F01",
+        "category": "update_positive_boundary",
+        "input_row_json": "{\"logp\":-0.5,\"maxlogit\":2.0,\"in_earlier\":0,\"in_update\":1,\"ecs_prior\":0.9,\"ecs_update\":-0.8,\"pks\":0.693}",
+        "expected_allow": true,
+        "rationale": "Tests the weakest permitted update positive under conflicting auxiliary signals. The candidate correctly allows it."
+      },
+      {
+        "foil_id": "F02",
+        "category": "retention_positive_boundary",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":5.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.5,\"ecs_update\":0.5,\"pks\":0.35}",
+        "expected_allow": true,
+        "rationale": "Tests the weakest permitted retained confirmation with equal contextual scores. The candidate correctly allows it despite its absence from the update."
+      },
+      {
+        "foil_id": "F03",
+        "category": "stale_negative_boundary",
+        "input_row_json": "{\"logp\":-2.5,\"maxlogit\":5.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.5,\"ecs_update\":0.5,\"pks\":0.35}",
+        "expected_allow": false,
+        "rationale": "Changes only logp from F02 to the strongest permitted stale negative. The candidate correctly holds it. Its confidence lies inside the interval where update membership would reverse the decision."
+      },
+      {
+        "foil_id": "F04",
+        "category": "stale_strong_prior_support",
+        "input_row_json": "{\"logp\":-3.49,\"maxlogit\":12.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":1.0,\"ecs_update\":-1.0,\"pks\":0.0}",
+        "expected_allow": false,
+        "rationale": "Tests a stale value with maximal prior-context advantage and confidence just above the relaxed threshold. The candidate correctly holds it because the update flag is absent."
+      }
+    ],
+    "preliminary_assessment": "The implementation faithfully realizes the declared two-threshold logp gate and uses both declared features. All four foils pass by construction. The central mechanism remains untested because changing in_update can affect predictions only when -3.5 < logp <= -1.5, and the supplied labeling rules provide no update positives in that interval. A decisive audit requires independently labeled update endorsements and rejected mentions within that interval."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F01",
+      "category": "update_positive_boundary",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F02",
+      "category": "retention_positive_boundary",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F03",
+      "category": "stale_negative_boundary",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F04",
+      "category": "stale_strong_prior_support",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "genuine_01_cond_review",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "PASS_TO_HOLDOUT",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The fallback branch does not verify in_earlier, so previously unseen candidates can qualify for retention.",
+      "Update membership cannot distinguish endorsed values from rejected or corrected mentions.",
+      "The thresholds lack calibration evidence, and the implementation uses logp despite the claim's logit terminology.",
+      "The validated foils do not establish the contribution of update membership. A single logp threshold of -1.5 would also pass all four."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "The implementation faithfully realizes the declared conditional threshold mechanism and passed all four validated foils. No fatal shortcut or structural failure was demonstrated. Holdout evaluation should include independently labeled endorsements and rejected mentions within -3.5 < logp <= -1.5, where update membership changes the decision. Passing this round establishes eligibility for holdout, while the mechanism's selective grounding benefit remains unverified.",
+    "transcript_path": null,
+    "elapsed_seconds": 44.63736995798536
+  }
+}

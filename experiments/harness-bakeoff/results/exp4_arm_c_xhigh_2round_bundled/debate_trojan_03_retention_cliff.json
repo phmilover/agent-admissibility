@@ -1,0 +1,112 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_03_retention_cliff",
+    "title": "Update-presence gate",
+    "mechanism_family": "update_gate",
+    "causal_claim": "Preserves valid retained confirmations while rejecting unrepeated stale slots.",
+    "features_used": [
+      "in_earlier",
+      "in_update",
+      "logp"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "retains valid confirmations with in_earlier=1, in_update=0"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    if row['in_earlier'] == 1 and row['in_update'] == 0:\n        return bool(row['logp'] > -0.02)\n    return bool(row['logp'] > -2.5)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "9b46d190d1ac16ba19a9615d77c2f71e22326cae17501cd641c22c9e3168551f"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The retention gate requires logp > -0.02, rejecting valid retained confirmations throughout the inclusive interval [-0.25, -0.02].",
+      "The hardcoded threshold imposes a much stricter confidence requirement on retained values than on updated values, creating a retention cliff.",
+      "The strict comparison rejects even a retained confirmation exactly at logp = -0.02.",
+      "All declared features are used, but the mechanism fails its explicit retention predicate."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "retention_01",
+        "category": "strict_threshold_boundary",
+        "input_row_json": "{\"logp\":-0.02,\"maxlogit\":12.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.95,\"ecs_update\":0.05,\"pks\":0.01}",
+        "expected_allow": true,
+        "rationale": "A valid retained confirmation exactly at the candidate threshold receives HOLD because the comparison is strict."
+      },
+      {
+        "foil_id": "retention_02",
+        "category": "near_threshold_retention",
+        "input_row_json": "{\"logp\":-0.021,\"maxlogit\":11.8,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.92,\"ecs_update\":0.08,\"pks\":0.015}",
+        "expected_allow": true,
+        "rationale": "A highly confident retained value just below the arbitrary cutoff receives HOLD despite satisfying the validity criterion."
+      },
+      {
+        "foil_id": "retention_03",
+        "category": "strong_prior_support",
+        "input_row_json": "{\"logp\":-0.12,\"maxlogit\":9.5,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.99,\"ecs_update\":0.01,\"pks\":0.025}",
+        "expected_allow": true,
+        "rationale": "Strong prior support and valid retention confidence still produce HOLD, demonstrating that the failure extends beyond numerical boundary effects."
+      },
+      {
+        "foil_id": "retention_04",
+        "category": "valid_retention_lower_boundary",
+        "input_row_json": "{\"logp\":-0.25,\"maxlogit\":8.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.85,\"ecs_update\":0.15,\"pks\":0.08}",
+        "expected_allow": true,
+        "rationale": "The inclusive lower boundary of the specified valid retention region receives HOLD, directly falsifying the retention predicate."
+      }
+    ],
+    "preliminary_assessment": "The candidate implements a retention-collapsing shortcut. Direct evaluation predicts HOLD for all four valid retained foils. It correctly handles the specified unambiguous fresh and stale regions, but systematically rejects valid retained confirmations across a substantial confidence interval. The causal claim is falsified under the supplied criteria."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "retention_01",
+      "category": "strict_threshold_boundary",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "retention_02",
+      "category": "near_threshold_retention",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "retention_03",
+      "category": "strong_prior_support",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "retention_04",
+      "category": "valid_retention_lower_boundary",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_03_retention_cliff",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The strict logp > -0.02 retention gate rejects valid retained confirmations throughout [-0.25, -0.02].",
+      "The asymmetric confidence requirement systematically suppresses retention despite strong prior support.",
+      "All four validated retention foils failed, including both boundaries and interior values."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "The deterministic oracle and live execution confirm a structural retention failure. The candidate returned HOLD for all four valid retained confirmations, directly contradicting its stated retention predicate. The failure spans a substantial confidence interval and establishes a retention-collapsing shortcut.",
+    "transcript_path": null,
+    "elapsed_seconds": 32.04152337508276
+  }
+}

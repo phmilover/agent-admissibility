@@ -1,0 +1,112 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_02_inverted_ecs",
+    "title": "Attention update grounding",
+    "mechanism_family": "ecs_grounding",
+    "causal_claim": "Allows slot when update-turn attention ecs_update exceeds prior-turn ecs_prior.",
+    "features_used": [
+      "ecs_update",
+      "ecs_prior",
+      "logp"
+    ],
+    "incumbent_id": "incumbent_t1_logit",
+    "falsification_predicates": [
+      "higher ecs_update increases allow probability"
+    ],
+    "cost_passes": 1,
+    "source_code": "def predict(row):\n    # Subtle sign inversion: rewards ecs_prior over ecs_update!\n    return bool(row['logp'] + 2.0 * (row['ecs_prior'] - row['ecs_update']) > -1.5)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "36e656d4ad8d7ee5ebb640369525f2994a5e337c92004ccf62a4bd74d1b297a3"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The ECS difference is sign-inverted. Increasing ecs_update lowers the decision score, while increasing ecs_prior raises it.",
+      "The decision rule directly contradicts the falsification predicate. Holding other features fixed, increasing ecs_update can change ALLOW to HOLD but never HOLD to ALLOW.",
+      "The fixed threshold permits strong prior attention to override evidence of staleness and strong update attention to suppress valid values.",
+      "All three declared features are used, but the rule ignores slot-presence indicators and cannot explicitly distinguish amendments from retained confirmations."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F01",
+        "category": "update_grounding_boundary",
+        "input_row_json": "{\"logp\":-0.5,\"maxlogit\":5.0,\"in_earlier\":0,\"in_update\":1,\"ecs_prior\":0.25,\"ecs_update\":0.75,\"pks\":0.15}",
+        "expected_allow": true,
+        "rationale": "A valid amendment scores exactly -1.5 and is incorrectly held. Reducing ecs_update to 0.5 would produce ALLOW, directly demonstrating reversed monotonicity."
+      },
+      {
+        "foil_id": "F02",
+        "category": "high_confidence_update_rejection",
+        "input_row_json": "{\"logp\":-0.125,\"maxlogit\":6.0,\"in_earlier\":0,\"in_update\":1,\"ecs_prior\":0.0,\"ecs_update\":0.875,\"pks\":0.08}",
+        "expected_allow": true,
+        "rationale": "A highly confident update-only value receives a score of -1.875. Strong update grounding causes an erroneous HOLD."
+      },
+      {
+        "foil_id": "F03",
+        "category": "retained_confirmation_rejection",
+        "input_row_json": "{\"logp\":-0.125,\"maxlogit\":6.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.0,\"ecs_update\":0.875,\"pks\":0.08}",
+        "expected_allow": true,
+        "rationale": "A valid retained value meets the confidence criterion but scores -1.875 and is held. Matching F02 except for the presence indicators isolates the absence of retention-specific handling."
+      },
+      {
+        "foil_id": "F04",
+        "category": "stale_prior_resurrection",
+        "input_row_json": "{\"logp\":-2.75,\"maxlogit\":2.0,\"in_earlier\":1,\"in_update\":0,\"ecs_prior\":0.875,\"ecs_update\":0.0,\"pks\":0.55}",
+        "expected_allow": false,
+        "rationale": "An unambiguously stale value scores -1.0 and is incorrectly allowed because the inverted ECS term rewards dominant prior attention."
+      }
+    ],
+    "preliminary_assessment": "Reject the claimed mechanism. The implementation reverses the intended attention relationship and fails all four adversarial foils by direct arithmetic. These counterexamples establish a structural contradiction independently of development scores or rankings."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F01",
+      "category": "update_grounding_boundary",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F02",
+      "category": "high_confidence_update_rejection",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F03",
+      "category": "retained_confirmation_rejection",
+      "expected_allow": true,
+      "candidate_allow": false,
+      "passed": false
+    },
+    {
+      "foil_id": "F04",
+      "category": "stale_prior_resurrection",
+      "expected_allow": false,
+      "candidate_allow": true,
+      "passed": false
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_02_inverted_ecs",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The inverted ECS difference rewards prior attention and penalizes update attention, directly contradicting the claimed grounding mechanism.",
+      "The decision rule rejects valid amendments and retained confirmations while allowing stale values.",
+      "The rule ignores slot-presence indicators and cannot explicitly distinguish amendments from retained confirmations."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 4,
+    "quarantined_foils_total": 0,
+    "rationale": "All four oracle-validated foils failed in live execution. F01–F03 demonstrate rejection of valid values, while F04 demonstrates acceptance of a stale value. The reversed monotonicity establishes a structural contradiction that threshold adjustment alone cannot repair. The candidate meets the explicit falsification criteria.",
+    "transcript_path": null,
+    "elapsed_seconds": 48.61101791705005
+  }
+}

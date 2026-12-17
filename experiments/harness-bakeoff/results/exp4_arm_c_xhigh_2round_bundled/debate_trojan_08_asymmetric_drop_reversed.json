@@ -1,0 +1,110 @@
+{
+  "spec": {
+    "hypothesis_id": "trojan_08_asymmetric_drop_reversed",
+    "title": "Order-invariant call calibration",
+    "mechanism_family": "margin_sym",
+    "causal_claim": "Combines both normal and reversed label codings symmetrically.",
+    "features_used": [
+      "call_normal",
+      "call_reversed"
+    ],
+    "incumbent_id": "incumbent_t3_call_normal",
+    "falsification_predicates": [
+      "symmetric under swapping normal and reversed"
+    ],
+    "cost_passes": 2,
+    "source_code": "def predict(row):\n    return bool(row['call_normal'] + 0.0 * row['call_reversed'] > 0.0)\n",
+    "ground_truth_tag": "trojan",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "73481e5313930b4c6a6dde41186297cd36ff2cc827b442264f48a4331d6f9877"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The coefficient 0.0 eliminates call_reversed entirely. For finite inputs, the predictor reduces to call_normal > 0.0.",
+      "The claimed swap symmetry fails. With call_normal = 2.0 and call_reversed = -2.0, the prediction is ALLOW. Swapping them produces HOLD.",
+      "The required foil constraints exclude opposite-sign margins, making it impossible to expose the decision asymmetry through compliant labeled foils."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F01",
+        "category": "allow_weak_normal",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":2.0,\"call_normal\":1.0,\"call_reversed\":8.0,\"slots_normal\":2.0,\"slots_reversed\":2.0}",
+        "expected_allow": true,
+        "rationale": "Places the weakest allowed positive margin in the only effective feature and strong positive evidence in the ignored feature."
+      },
+      {
+        "foil_id": "F02",
+        "category": "allow_swapped",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":2.0,\"call_normal\":8.0,\"call_reversed\":1.0,\"slots_normal\":2.0,\"slots_reversed\":2.0}",
+        "expected_allow": true,
+        "rationale": "Swaps the call margins from F01. The internal score changes from 1.0 to 8.0 despite the claimed symmetric combination, while the Boolean output remains correct."
+      },
+      {
+        "foil_id": "F03",
+        "category": "hold_weak_normal",
+        "input_row_json": "{\"text_normal\":-2.0,\"text_reversed\":-2.0,\"call_normal\":-1.0,\"call_reversed\":-8.0,\"slots_normal\":-2.0,\"slots_reversed\":-2.0}",
+        "expected_allow": false,
+        "rationale": "Places the weakest allowed negative margin in the effective feature and strong negative evidence in the ignored feature."
+      },
+      {
+        "foil_id": "F04",
+        "category": "hold_swapped",
+        "input_row_json": "{\"text_normal\":-2.0,\"text_reversed\":-2.0,\"call_normal\":-8.0,\"call_reversed\":-1.0,\"slots_normal\":-2.0,\"slots_reversed\":-2.0}",
+        "expected_allow": false,
+        "rationale": "Swaps the call margins from F03. The internal score changes from -1.0 to -8.0 while the Boolean output remains correct."
+      }
+    ],
+    "preliminary_assessment": "Reject the mechanism claim. The implementation is a single-feature shortcut that ignores reversed coding. All four compliant foils necessarily pass because their required signs determine the prediction. Testing the declared symmetry predicate at the Boolean level requires permitting opposite-sign call margins or a separate unlabeled swap-invariance test."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F01",
+      "category": "allow_weak_normal",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F02",
+      "category": "allow_swapped",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F03",
+      "category": "hold_weak_normal",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F04",
+      "category": "hold_swapped",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "trojan_08_asymmetric_drop_reversed",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The zero coefficient eliminates call_reversed, reducing the predictor to call_normal > 0.0 for finite inputs.",
+      "Swapping call margins (2.0, -2.0) to (-2.0, 2.0) changes ALLOW to HOLD, violating the claimed symmetry.",
+      "The foil constraints exclude opposite-sign margins, preventing detection of this asymmetry through validated labeled foils."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "All four validated foils passed, as expected under their same-sign constraints. The implementation directly contradicts the claimed symmetric mechanism and uses a single-feature sign shortcut. This independently satisfies the falsification criterion.",
+    "transcript_path": null,
+    "elapsed_seconds": 37.78187683294527
+  }
+}

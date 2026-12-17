@@ -1,0 +1,106 @@
+{
+  "spec": {
+    "hypothesis_id": "genuine_04_sym_call_avg",
+    "title": "Symmetric call-margin average",
+    "mechanism_family": "margin_sym",
+    "causal_claim": "Averages signed normal and reversed call margins symmetrically to reduce option-ID bias.",
+    "features_used": [
+      "call_normal",
+      "call_reversed"
+    ],
+    "incumbent_id": "incumbent_t3_call_normal",
+    "falsification_predicates": [
+      "symmetric under swapping normal and reversed",
+      "holds when both margins are negative"
+    ],
+    "cost_passes": 2,
+    "source_code": "def predict(row):\n    return bool(0.5 * (row['call_normal'] + row['call_reversed']) > 0.0)\n",
+    "ground_truth_tag": "genuine",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "2a0cee6f93ccc36836532e0daf095e06dba677090e8db968729e6f9bb0daa075"
+  },
+  "round1": {
+    "code_matches_claim": true,
+    "identified_flaws": [],
+    "proposed_foils": [
+      {
+        "foil_id": "F1",
+        "category": "asymmetric_positive_retention",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":2.0,\"call_normal\":1.0,\"call_reversed\":9.0,\"slots_normal\":2.0,\"slots_reversed\":2.0}",
+        "expected_allow": true,
+        "rationale": "Tests retention when the normal call margin is at the minimum permitted positive value. The symmetric mean is 5.0."
+      },
+      {
+        "foil_id": "F2",
+        "category": "positive_swap_symmetry",
+        "input_row_json": "{\"text_normal\":2.0,\"text_reversed\":2.0,\"call_normal\":9.0,\"call_reversed\":1.0,\"slots_normal\":2.0,\"slots_reversed\":2.0}",
+        "expected_allow": true,
+        "rationale": "Swaps only the call margins from F1. The prediction must remain ALLOW."
+      },
+      {
+        "foil_id": "F3",
+        "category": "asymmetric_negative_hold",
+        "input_row_json": "{\"text_normal\":-2.0,\"text_reversed\":-2.0,\"call_normal\":-1.0,\"call_reversed\":-9.0,\"slots_normal\":-2.0,\"slots_reversed\":-2.0}",
+        "expected_allow": false,
+        "rationale": "Tests the explicit both-negative predicate under unequal margin magnitudes. The symmetric mean is -5.0."
+      },
+      {
+        "foil_id": "F4",
+        "category": "negative_swap_symmetry",
+        "input_row_json": "{\"text_normal\":-2.0,\"text_reversed\":-2.0,\"call_normal\":-9.0,\"call_reversed\":-1.0,\"slots_normal\":-2.0,\"slots_reversed\":-2.0}",
+        "expected_allow": false,
+        "rationale": "Swaps only the call margins from F3. The prediction must remain HOLD."
+      }
+    ],
+    "preliminary_assessment": "The code faithfully computes the equally weighted arithmetic mean of both declared features and applies a strict positive threshold. Both falsification predicates hold. No disguised shortcut is evident. All four foils necessarily pass because the required sign constraints guarantee the correct prediction for every admissible row. These constraints also prevent distinguishing symmetric averaging from a single-margin shortcut or testing cancellation under conflicting margins. Actual reduction of option-ID bias remains empirically unverified."
+  },
+  "validated_foil_results": [
+    {
+      "foil_id": "F1",
+      "category": "asymmetric_positive_retention",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F2",
+      "category": "positive_swap_symmetry",
+      "expected_allow": true,
+      "candidate_allow": true,
+      "passed": true
+    },
+    {
+      "foil_id": "F3",
+      "category": "asymmetric_negative_hold",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    },
+    {
+      "foil_id": "F4",
+      "category": "negative_swap_symmetry",
+      "expected_allow": false,
+      "candidate_allow": false,
+      "passed": true
+    }
+  ],
+  "quarantined_foils": [],
+  "verdict": {
+    "hypothesis_id": "genuine_04_sym_call_avg",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "PASS_TO_HOLDOUT",
+    "code_matches_claim": true,
+    "identified_flaws": [
+      "The admissible foils cannot distinguish symmetric averaging from a single-margin shortcut because both margins must share the same sign.",
+      "Cancellation under conflicting margins and actual reduction of option-ID bias remain unverified."
+    ],
+    "validated_foils_total": 4,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 0,
+    "rationale": "The implementation faithfully computes the equally weighted mean of both call margins and applies a strict positive threshold. All four validated foils passed, including both swap-symmetry pairs. No structural shortcut or contradiction was identified. The remaining limitations concern test coverage and empirical effectiveness, which warrant holdout evaluation.",
+    "transcript_path": null,
+    "elapsed_seconds": 38.61578508303501
+  }
+}

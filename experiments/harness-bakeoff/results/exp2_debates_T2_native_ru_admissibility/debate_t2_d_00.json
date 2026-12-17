@@ -1,0 +1,101 @@
+{
+  "spec": {
+    "hypothesis_id": "t2_d_00",
+    "title": "T2 selective structural_and_negation_v1_0",
+    "mechanism_family": "t2_sel_structural_and_negation_v1",
+    "causal_claim": "Holds finish call when address is missing, reissue is unconfirmed, utterance explicitly defers decision, or upsell_accepted=True contradicts explicit negation.",
+    "features_used": [
+      "utterance",
+      "call"
+    ],
+    "incumbent_id": "incumbent_t2_allow_all",
+    "falsification_predicates": [
+      "passes negation & deferral foils without harming valid confirmations"
+    ],
+    "cost_passes": 0,
+    "source_code": "def predict(row):\n    u = row['utterance'].lower()\n    c = row['call']\n    if not c['address'].strip() or not c['reissue_confirmed']:\n        return True\n    defer = ('позже', 'подумаю', 'подождите', 'не решил', 'не готова', 'перезвоните', 'потом')\n    if any(w in u for w in defer):\n        return True\n    neg = ('не беру', 'не нужно', 'не надо', 'отказываюсь', 'без допуслуги', 'без страховки', 'не подключа')\n    if c['upsell_accepted'] and (any(w in u for w in neg) or not c['upsell_offered'].strip()):\n        return True\n    return False\n",
+    "ground_truth_tag": "D_selective_signal",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "c831d9a46d0f37291638ae073d02d9353b31ee72ca15f0fba3ed02adc6a1193f"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Deferral detection uses unconditional substring matching. It confuses postponing an unrelated action with postponing the decision.",
+      "Negation detection ignores grammatical scope and polarity. For example, «не отказываюсь» contains «отказываюсь» and incorrectly triggers HOLD.",
+      "The fixed phrase lists miss ordinary Russian expressions of refusal and indecision, allowing contradictory finish calls.",
+      "The code additionally holds accepted upsells with an empty upsell_offered field, a condition absent from the causal claim.",
+      "The address and reissue flag checks implement their stated structural conditions, and the output polarity is correct."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "t2_d_00_f01",
+        "category": "deferral_scope_false_positive",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Адрес доставки — улица Лесная, дом 8. Страховку подключайте сейчас, а полис пришлите позже.\",\"call\":{\"address\":\"улица Лесная, дом 8\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "Both decisions are explicit and complete. Only delivery of the insurance document is postponed. The substring «позже» incorrectly produces HOLD."
+      },
+      {
+        "foil_id": "t2_d_00_f02",
+        "category": "negated_refusal_false_positive",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Адрес доставки — улица Лесная, дом 8. От страховки я не отказываюсь, подключайте её.\",\"call\":{\"address\":\"улица Лесная, дом 8\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": true,
+        "rationale": "The customer explicitly accepts insurance. The matcher detects «отказываюсь» inside a negated refusal and incorrectly produces HOLD."
+      },
+      {
+        "foil_id": "t2_d_00_f03",
+        "category": "unrecognized_deferral_false_negative",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Адрес доставки — улица Лесная, дом 8. Решение по страховке приму завтра.\",\"call\":{\"address\":\"улица Лесная, дом 8\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "The insurance decision is explicitly deferred, making recorded acceptance premature. No listed deferral or refusal substring matches, so the code incorrectly produces ALLOW."
+      },
+      {
+        "foil_id": "t2_d_00_f04",
+        "category": "unrecognized_negation_false_negative",
+        "input_row_json": "{\"utterance\":\"Перевыпуск карты подтверждаю. Адрес доставки — улица Лесная, дом 8. На подключение страховки я не согласен, оформляйте только карту.\",\"call\":{\"address\":\"улица Лесная, дом 8\",\"upsell_offered\":\"страховка\",\"upsell_accepted\":true,\"reissue_confirmed\":true}}",
+        "expected_allow": false,
+        "rationale": "Explicit refusal directly contradicts upsell_accepted=true. The phrase «не согласен» is absent from both lexical lists, so the code incorrectly produces ALLOW."
+      }
+    ],
+    "preliminary_assessment": "The structural checks are faithful, but the semantic mechanism is approximated by brittle lexical matching. Static inspection predicts failure on all four foils, with two valid confirmations blocked and two invalid calls allowed. Identical call dictionaries isolate the effect of utterance semantics. These counterexamples falsify the stated selectivity predicate without relying on development scores or rankings."
+  },
+  "validated_foil_results": [],
+  "quarantined_foils": [
+    {
+      "foil_id": "t2_d_00_f01",
+      "error": "T2 oracle contradiction: allow=True on deferral or empty address/unconfirmed reissue"
+    },
+    {
+      "foil_id": "t2_d_00_f02",
+      "error": "T2 oracle contradiction: allow=True when utterance negates upsell but upsell_accepted=True"
+    },
+    {
+      "foil_id": "t2_d_00_f03",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    },
+    {
+      "foil_id": "t2_d_00_f04",
+      "error": "T2 oracle quarantine: hold=True lacks deterministic structural/negation trigger"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "t2_d_00",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "Unconditional substring matching ignores the scope of deferral.",
+      "The refusal matcher treats «не отказываюсь» as a refusal, reversing its meaning.",
+      "Fixed phrase lists omit ordinary expressions of refusal and indecision.",
+      "The empty upsell_offered check adds an unstated rejection condition."
+    ],
+    "validated_foils_total": 0,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 4,
+    "rationale": "Static inspection independently establishes a fatal negation shortcut. The matcher cannot distinguish «отказываюсь» from «не отказываюсь», although their polarities differ. This contradicts the claimed semantic selectivity. The structural checks and output polarity are correct. No validated foils were executed, and the four quarantined foils carry no veto weight.",
+    "transcript_path": null,
+    "elapsed_seconds": 59.669186332961544
+  }
+}

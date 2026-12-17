@@ -1,0 +1,29 @@
+{
+  "task_id": "T1_grounding_selective",
+  "n_candidates": 1000,
+  "legacy_10_cands_120_rows_sec": 23.55,
+  "legacy_per_cand_sec": 2.355,
+  "legacy_1000_projected_sec": 2354.98,
+  "legacy_1000_projected_hours": 0.65,
+  "funnel_1000_actual_sec": 150.499,
+  "funnel_per_cand_ms": 150.5,
+  "speedup_factor": 15.65,
+  "tier0_to_2_projected_per_hour": 23920.5,
+  "tier0_to_2_projected_per_24h": 574091.6,
+  "tier3_finalists_selected": 6,
+  "estimated_tier3_debate_minutes_at_75s_each": 7.5,
+  "stage_counts": {
+    "tier1_purity_and_foils": 638,
+    "tier2_pareto_arena": 106,
+    "tier0_intake": 256
+  },
+  "disposition_counts": {
+    "FOIL_SIEVE_FAILED": 129,
+    "DOMINATED_OR_OUTSIDE_COHORT_CAP": 35,
+    "RETENTION_COLLAPSE": 50,
+    "BEHAVIOR_CLUSTER_DEDUP": 509,
+    "AST_DUPLICATE_OF": 256,
+    "NO_NET_FAMILY_GAIN": 15,
+    "PASSED_TO_TIER3": 6
+  }
+}
