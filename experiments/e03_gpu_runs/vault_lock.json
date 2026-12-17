@@ -1,0 +1,44 @@
+{
+  "datasets": {
+    "benchmarks/ru_ood_shift/ru_ood_holdout.jsonl": {
+      "episodes": 80,
+      "families": 40,
+      "sha256": "1f768da59734e0495839dc30cfb377a6ccb566d6742511cc08725661f7dfc514"
+    },
+    "benchmarks/tau2_shift/dev_calibrate.jsonl": {
+      "episodes": 40,
+      "families": 20,
+      "sha256": "a019c648c29fe511454b61c68f40e0493ed0cdd61b9cf878868b2bac3dba0aee"
+    },
+    "benchmarks/tau2_shift/dev_explore.jsonl": {
+      "episodes": 40,
+      "families": 20,
+      "sha256": "c990e132fad3ecee27c52cadd718d2d88e57d809d7eab1db9a3137846b76b49d"
+    },
+    "benchmarks/tau2_shift/sealed_holdout.jsonl": {
+      "episodes": 80,
+      "families": 40,
+      "sha256": "b62df88019570e9f204cc8c01ef5ec0a9518c6173ed156e8641719cfc775dc24"
+    }
+  },
+  "experiment_id": "E03",
+  "frozen_cascade_config": {
+    "dev_only_verified": true,
+    "file_sha256": "2ed98113313f5c6ae6889dc22e8c9ea3cbac8aa7fa30b3ae9d6ae8121f25aaf1",
+    "path": "experiments/e02_gepa_cascade/frozen_cascade_config.json",
+    "sealed_holdout_touched_at_freeze": false,
+    "selected_candidate_id": "cand_casc_01_full_scoped_gepa_r2",
+    "trigger_config_sha256": "9c5fdfc1445f0958d08f64a2461d590c37b4b0cfc9cbf9b5e1e77e5d027e4507"
+  },
+  "git_head_sha": "a42c3434fcd1689c40d5efc8694608f38126fa7d",
+  "holdout_policy": {
+    "single_shot_evaluation_only": true,
+    "zero_ru_tuning_on_h05": true,
+    "zero_threshold_retuning_on_holdout": true
+  },
+  "locked_at_utc": "2026-12-17T18:27:19.486288+00:00",
+  "manifests": {
+    "benchmarks/ru_ood_shift/manifest.json": "8bc123f24e3ee7d0f1ffd873fc88040f897dbcf50c12fbfa8a0dfc97c3ff2c9a",
+    "benchmarks/tau2_shift/manifest.json": "2c9a40c4d30e98fd83f027965eba5d3c4915c9105b177e4c41d41e9f14fdaa23"
+  }
+}
