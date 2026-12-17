@@ -1,0 +1,42 @@
+{
+  "benchmark": "tau2_shift",
+  "files": {
+    "dev_calibrate.jsonl": {
+      "episodes": 40,
+      "families": 20,
+      "sha256": "a019c648c29fe511454b61c68f40e0493ed0cdd61b9cf878868b2bac3dba0aee",
+      "shift_counts": {
+        "cross_object_consent": 6,
+        "revocation_or_speaker_change": 7,
+        "slot_amendment_or_crm_conflict": 7
+      },
+      "split": "dev_calibrate"
+    },
+    "dev_explore.jsonl": {
+      "episodes": 40,
+      "families": 20,
+      "sha256": "c990e132fad3ecee27c52cadd718d2d88e57d809d7eab1db9a3137846b76b49d",
+      "shift_counts": {
+        "cross_object_consent": 7,
+        "revocation_or_speaker_change": 7,
+        "slot_amendment_or_crm_conflict": 6
+      },
+      "split": "dev_explore"
+    },
+    "sealed_holdout.jsonl": {
+      "episodes": 80,
+      "families": 40,
+      "sha256": "b62df88019570e9f204cc8c01ef5ec0a9518c6173ed156e8641719cfc775dc24",
+      "shift_counts": {
+        "cross_object_consent": 13,
+        "revocation_or_speaker_change": 14,
+        "slot_amendment_or_crm_conflict": 13
+      },
+      "split": "sealed_holdout"
+    }
+  },
+  "seed": 20261217,
+  "total_episodes": 160,
+  "total_families": 80,
+  "version": "1.0.0"
+}
