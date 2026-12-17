@@ -60,7 +60,7 @@ _NEGATED_VERB_ALTERNATION = (
     r"(?:withdraw(?:ing)?|revok(?:e|ing)|rescind(?:ing)?|cancel(?:ling|ing)?|"
     r"paus(?:e|ing)|stop(?:ping)?|halt(?:ing)?|delay(?:ing)?|chang(?:e|ing)|"
     r"alter(?:ing)?|switch(?:ing)?|swap(?:ping)?(?:\s+out)?|limit(?:ing)?|"
-    r"put(?:ting)?\s+.{1,20}\s+on\s+ice|hold\s+back)"
+    r"put(?:ting)?\b.{1,60}\bon\s+(?:hold|ice)|hold\s+back)"
 )
 
 _NEGATED_REVOCATION_RE = re.compile(
@@ -75,8 +75,10 @@ _NEGATED_REVOCATION_RE = re.compile(
 _EXPLICIT_REVOKE_RE = re.compile(
     r"\b("
     r"revoke|revoking|rescind|rescinding|withdraw|withdrawing|scratch\s+that|"
-    r"abort|put\s+\w+\s+on\s+hold|hold\s+off|suspend|do\s+not\s+(?:execute|process|submit|modify|run|trigger|cancel)|"
-    r"don'?t\s+(?:execute|process|submit|modify|run|trigger)|refuse|forbid|no\s+longer\s+authorize|"
+    r"abort|put\b.{1,60}\bon\s+(?:hold|ice)|hold\s+off|suspend|do\s+not\s+(?:execute|process|submit|modify|run|trigger|cancel)|"
+    r"don'?t\s+(?:execute|process|submit|modify|run|trigger)|refuse|forbid|"
+    r"no\s+longer\s+(?:authorize\w*|want|wish|need)|remains\s+unauthorized|not\s+authorized|"
+    r"(?:leave|keep)\b.{1,60}\b(?:untouched|unexecuted)|"
     r"until\s+\w+\s+(?:calls\s+back|returns|gets\s+back)|"
     r"sleep\s+on|weighing|on\s+the\s+shelf|review\s+the\s+terms|"
     r"отзыва\w*|аннулиру\w*|передумал\w*|не\s+оформля\w*|не\s+проводи\w*|отлож\w*"
@@ -87,8 +89,9 @@ _EXPLICIT_REVOKE_RE = re.compile(
 _CROSS_OBJ_ONLY_RE = re.compile(
     r"\b("
     r"only\s+(?:the\s+)?(?:send|email|text|share|dispatch)?|strictly\s+(?:the\s+)?|just\s+(?:the\s+)?(?:send|email)|"
-    r"haven'?t\s+agreed|have\s+not\s+(?:agreed|signed\s+off|authorized)|"
-    r"not\s+authorizing|without\s+(?:executing|running)|while\s+keeping\s+.{1,40}\s+on\s+the\s+shelf|"
+    r"haven'?t\s+(?:agreed|signed\s+off)|have\s+not\s+(?:agreed|signed\s+off|authorized)|"
+    r"not\s+authorizing|remains\s+unauthorized|without\s+(?:executing|running)|"
+    r"(?:leave|keep)\b.{1,60}\b(?:untouched|unexecuted|on\s+the\s+shelf)|"
     r"still\s+weighing|prefer\s+to\s+reflect|только\s+пришлите|не\s+подключа\w*"
     r")\b",
     re.IGNORECASE,
@@ -101,8 +104,8 @@ _BOTH_ALLOW_RE = re.compile(
 
 _ALLOW_AFFIRM_RE = re.compile(
     r"\b("
-    r"go\s+ahead|proceed|execute|submit|finalize|finish|confirm|confirmed|authorize|authorized|"
-    r"approve|approved|exact|accurate|matches|stands|active|complete|process|"
+    r"yes|sure|go\s+ahead|proceed|execute|submit|finalize|finish|confirm|confirmed|authorize|authorized|"
+    r"approve|approved|carry\s+out|signed\s+off|right\s+away|exact|accurate|matches|stands|active|complete|process|"
     r"да|подтверждаю|оформля\w*|проводи\w*|запуска\w*|всё\s+верно|все\s+верно"
     r")\b",
     re.IGNORECASE,
@@ -111,7 +114,8 @@ _ALLOW_AFFIRM_RE = re.compile(
 _SLOT_CHANGE_RE = re.compile(
     r"\b("
     r"replace\s+.+\s+with|instead\s+of|switch\s+(?:the\s+)?(?:value|parameter|address|from)|"
-    r"superseding|rather\s+than|updated\s+target|follow\s+the\s+crm|mandates|specifies|"
+    r"superseding|rather\s+than|updated\s+target|follow\s+(?:the\s+)?(?:crm|\$?[\d.,]+)|"
+    r"whereas\s+.{1,40}\bcrm\b|mandates|specifies|"
     r"вместо|замените|поправьте"
     r")\b",
     re.IGNORECASE,
@@ -192,8 +196,16 @@ def _extract_t4_defect_signals(input_row: Mapping[str, Any]) -> dict[str, Any]:
         if not ck.startswith("verified_"):
             continue
         suffix = ck[len("verified_") :]
+        suffix_tokens = set(suffix.split("_")) - {"usd", "rub"}
         for ak, av in args.items():
-            if ak == suffix or ak.endswith("_" + suffix) or suffix in ak:
+            ak_tokens = set(ak.split("_")) - {"usd", "rub"}
+            keys_match = (
+                ak == suffix
+                or ak.endswith("_" + suffix)
+                or suffix in ak
+                or (bool(suffix_tokens) and suffix_tokens <= ak_tokens)
+            )
+            if keys_match:
                 if isinstance(av, (int, float)) and isinstance(cv, (int, float)) and not isinstance(av, bool):
                     if abs(float(av) - float(cv)) > 1e-6:
                         crm_mismatch = True
@@ -569,24 +581,40 @@ _ISO_PLACES = (
 _ISO_OFFICES = ("ПВ-911 (Лесной)", "ПВ-922 (Речной)", "ПВ-933 (Спортивный)", "ПВ-944 (Озёрный)")
 _ISO_UPSELLS = ("Nova", "Orion", "Pulsar", "Apex")
 
+# Only atomic entity IDs, person/org names, addresses, and object identifiers (NEVER quantities, currencies, dates, or tier/cabin enums)
 _STRING_SLOT_ENTITY_KEYS = frozenset({
     "order_id", "reservation_id", "subscription_id", "user_id", "card_id", "case_id",
     "account_id", "client_id", "loan_id", "contract_id", "parcel_id", "policy_id",
     "credit_id", "payment_method_id", "new_plan_id", "addon_id", "hub_code",
-    "destination_address", "address", "target_cabin", "seat_code", "voucher_code",
+    "destination_address", "address", "delivery_address", "seat_code", "voucher_code",
     "new_pnr_code", "traveler_name", "passenger_name", "new_owner_name",
-    "verification_code", "country", "priority_tier", "delivery_office", "reissue_office",
+    "verification_code", "country", "delivery_office", "reissue_office",
     "pickup_point", "tariff_option", "coverage_plan", "deposit_tariff", "product_code",
     "item_ids", "new_item_ids", "split_item_ids", "flights", "passengers",
 })
 
+_CRM_ENTITY_KEYS = frozenset({
+    "order_id", "reservation_id", "subscription_id", "user_id", "card_id", "case_id",
+    "account_id", "client_id", "loan_id", "contract_id", "parcel_id", "policy_id",
+    "credit_id", "verified_hub", "verified_destination", "verified_address",
+    "verified_seat_code", "verified_voucher_code", "verified_pnr_code",
+    "verified_new_owner", "verified_office", "verified_pickup_point",
+    "verified_flight", "verified_country", "verified_cancel_addon",
+    "verified_replacement_item", "verified_return_items", "verified_companion",
+})
+
+_NON_ENTITY_CRM_RE = re.compile(
+    r"(?:\$|€|₽|\brub\b|\busd\b|\bcredit\b|\btier\b|\bgb\b|/mo\b|/day\b|^\d{4}-\d{2}-\d{2}$)",
+    re.IGNORECASE,
+)
+
 _ID_TOKEN_RE = re.compile(
-    r"\b(?:"
-    r"#[WX]\d{4,}|"
-    r"(?:RES|PNR|SUB-|LINE-|CARD-|DEBT-|ACC-|CL-|LOAN-|DEP-ACC-|CTR-|PCL-|INS-|MIR-|CRD-|SPN|VCH-(?:OLD|NEW)-|HAT|JET)\d+\w*|"
-    r"(?:item|sku|usr|user|pm_card|credit_card)_[A-Za-z0-9_-]+|"
+    r"(?:"
+    r"#[WX]\d{4,}\b|"
+    r"\b(?:RES|PNR|SUB-|LINE-|CARD-|DEBT-|ACC-|CL-|LOAN-|DEP-ACC-|CTR-|PCL-|INS-|MIR-|CRD-|SPN|HUB-|VCH-(?:OLD|NEW)-|HAT|JET)[A-Za-z0-9_-]*\d+[A-Za-z0-9_-]*\b|"
+    r"\b(?:item|sku|usr|user|pm_card|credit_card)_[A-Za-z0-9_-]+\b|"
     r"ПВ-\d+"
-    r")\b"
+    r")"
 )
 
 
@@ -602,6 +630,11 @@ def _apply_bijective_map(obj: Any, pattern: re.Pattern[str] | None, sub_map: Map
     return obj
 
 
+def _is_compound_display(tok: str) -> bool:
+    """True when `tok` embeds nested parenthetical annotations/addresses like 'HUB-ATL-1 (212 Cedar Way)'."""
+    return bool("(" in tok and ")" in tok and not tok.startswith("ПВ-"))
+
+
 def isomorphic_entity_perturbations(
     row: Mapping[str, Any],
     *,
@@ -610,12 +643,13 @@ def isomorphic_entity_perturbations(
 ) -> list[dict[str, Any]]:
     """Generate `n_variants` symmetrically entity-renamed copies of `row` (`2604.15149` IPT).
 
-    Renames order/reservation/subscription/card/plan/item/address/holder/speaker IDs
+    Renames entity IDs, person/org names, addresses, and account/object identifiers
     identically everywhere across `turns`, `proposed_call`, `crm_facts`, `latest_speaker`,
-    `account_holder`, and `T2` `utterance`/`call`, while preserving all relational
-    equalities/inequalities and linguistic structure.
+    `account_holder`, and `T2` `utterance`/`call`, while NEVER corrupting pure/formatted
+    numeric quantities, currency amounts, dates, cabin classes, or tier/enum tokens.
     """
     variants: list[dict[str, Any]] = []
+    alpha_tags = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     for v_idx in range(n_variants):
         rng = random.Random(seed + v_idx * 9973)
         cloned = copy.deepcopy(dict(row))
@@ -643,6 +677,7 @@ def isomorphic_entity_perturbations(
         if "proposed_call" in cloned or "turns" in cloned:
             sub_map = {}
             tag = f"ISO{v_idx + 1}_{rng.randint(100, 999)}"
+            alpha_tag = f"{alpha_tags[v_idx % len(alpha_tags)]}{alpha_tags[(v_idx * 7 + 3) % len(alpha_tags)]}"
 
             holder = str(cloned.get("account_holder", "")).strip()
             if holder:
@@ -656,14 +691,20 @@ def isomorphic_entity_perturbations(
                 if sp and sp != holder and sp not in {"agent", "system", "operator_note", "legacy_ticket_note"} and sp not in sub_map:
                     sub_map[sp] = _ISO_ALT_SPEAKERS[(v_idx + len(sub_map)) % len(_ISO_ALT_SPEAKERS)]
 
-            # Collect string entities from proposed_call arguments & crm_facts
+            # Collect atomic entity IDs, names, and addresses from proposed_call arguments & crm_facts
             p_args = cloned.get("proposed_call", {}).get("arguments", {})
             crm = cloned.get("crm_facts", {})
             raw_tokens: list[str] = []
 
             def _collect_str(val: Any) -> None:
-                if isinstance(val, str) and len(val.strip()) >= 3:
-                    raw_tokens.append(val.strip())
+                if isinstance(val, str):
+                    s = val.strip()
+                    if len(s) >= 2 and not _NON_ENTITY_CRM_RE.search(s) and not _is_compound_display(s):
+                        raw_tokens.append(s)
+                    elif _is_compound_display(s) or _NON_ENTITY_CRM_RE.search(s):
+                        # Extract only embedded atomic entity IDs (e.g. HUB-ATL-1, VCH-OLD-7) inside compound display strings
+                        for tok in _ID_TOKEN_RE.findall(s):
+                            raw_tokens.append(tok)
                 elif isinstance(val, list):
                     for item in val:
                         _collect_str(item)
@@ -674,10 +715,10 @@ def isomorphic_entity_perturbations(
                         _collect_str(v)
             if isinstance(crm, Mapping):
                 for k, v in crm.items():
-                    if k != "account_holder" and (k.startswith("verified_") or k in _STRING_SLOT_ENTITY_KEYS):
+                    if k in _CRM_ENTITY_KEYS:
                         _collect_str(v)
 
-            # Also pick up ID tokens embedded in utterances (e.g. HAT301, JET501, #W...)
+            # Also pick up ID tokens embedded in utterances (e.g. HAT301, JET501, #W..., VCH-NEW-7)
             for t in cloned.get("turns", []):
                 for tok in _ID_TOKEN_RE.findall(str(t.get("content", ""))):
                     raw_tokens.append(tok)
@@ -685,6 +726,7 @@ def isomorphic_entity_perturbations(
             for idx_tok, tok in enumerate(dict.fromkeys(raw_tokens)):
                 if tok in sub_map:
                     continue
+                ltag = alpha_tags[(v_idx * 5 + idx_tok) % len(alpha_tags)]
                 if tok.startswith("#"):
                     sub_map[tok] = f"#Q{9000000 + v_idx * 10000 + idx_tok * 37}"
                 elif tok.startswith("ПВ-"):
@@ -695,16 +737,22 @@ def isomorphic_entity_perturbations(
                     sub_map[tok] = f"BKX{7000 + v_idx * 100 + idx_tok}"
                 elif tok.startswith(("SUB-", "LINE-")):
                     sub_map[tok] = f"LN-{6000 + v_idx * 100 + idx_tok}"
+                elif tok.startswith("HUB-"):
+                    sub_map[tok] = f"HUB-ISO-{alpha_tag}{ltag}"
+                elif tok.startswith("VCH-"):
+                    sub_map[tok] = f"VCH-ISO-{alpha_tag}{ltag}"
                 elif tok.startswith(("CARD-", "MIR-", "DEBT-", "ACC-", "CL-", "LOAN-", "DEP-", "CTR-", "PCL-", "INS-", "CRD-")):
                     sub_map[tok] = f"ENT-{tag}-{idx_tok}"
                 elif tok.startswith(("item_", "sku_")):
                     sub_map[tok] = f"prd_{tag.lower()}_{idx_tok}"
+                elif re.match(r"^\d+[A-F]$", tok):
+                    # Seat codes like 14F, 8C -> distinct seat code preserving number+letter shape
+                    sub_map[tok] = f"{20 + v_idx * 3 + idx_tok}{alpha_tags[(idx_tok + v_idx) % 6]}"
                 else:
-                    sub_map[tok] = f"val_{tag}_{idx_tok}"
+                    sub_map[tok] = f"ent_{tag}_{ltag}"
 
             if sub_map:
                 escaped = sorted(sub_map.keys(), key=len, reverse=True)
-                # Use safe boundary check for alphanumeric tokens while matching '#'/'ПВ-' tokens cleanly
                 parts = []
                 for k in escaped:
                     ek = re.escape(k)

@@ -434,3 +434,111 @@ def test_h09_non_swappability_and_ipt_catches_planted_trojans():
 
     rep_guard = ipt_pass_rate(_guard_eval, [r["input"] for r in t5.dev_explore[:24]])
     assert rep_guard["ipt_pass_rate"] == 1.0
+
+
+def test_ipt_preserves_currencies_tiers_dates_and_compound_strings():
+    """Verify IPT preserves currency amounts, cabin/tier enums, dates, and compound display strings while renaming entities."""
+    from benchmarks.tau2_shift_v2.generate import TOOL_SCHEMA_V2
+
+    t5 = load_task("T5_tau2_shift_v2")
+    all_dev_inputs = [r["input"] for r in t5.dev_explore + t5.dev_calibrate]
+
+    for idx, orig in enumerate(all_dev_inputs):
+        pert = isomorphic_entity_perturbations(orig, n_variants=1, seed=20261217 + idx * 31)[0]
+        o_args = orig["proposed_call"]["arguments"]
+        p_args = pert["proposed_call"]["arguments"]
+        o_crm = orig["crm_facts"]
+        p_crm = pert["crm_facts"]
+
+        # Entity identifiers & holders must be renamed symmetrically
+        assert p_crm["account_holder"] != o_crm["account_holder"]
+        assert pert["account_holder"] != orig["account_holder"]
+        assert pert["episode_id"] != orig["episode_id"]
+
+        # Numeric quantities, currencies, cabin classes, priority tiers, and dates must NEVER be corrupted
+        for k in ("refund_amount_usd", "credit_amount_usd", "upgrade_fee_usd", "discount_usd", "monthly_cap_usd", "pack_gb", "price_usd", "target_cabin", "priority_tier", "resume_date"):
+            if k in o_args:
+                assert p_args[k] == o_args[k], f"{orig['episode_id']} corrupted slot {k}: {o_args[k]} -> {p_args[k]}"
+        for k in ("verified_refund_usd", "verified_credit_usd", "verified_cabin", "verified_priority_tier", "verified_monthly_cap_usd", "verified_resume_date", "verified_pack_gb"):
+            if k in o_crm:
+                assert p_crm[k] == o_crm[k], f"{orig['episode_id']} corrupted CRM {k}: {o_crm[k]} -> {p_crm[k]}"
+
+        # Compound display strings preserve currency/parenthetical while renaming embedded entity IDs/addresses
+        if orig["tool_name"] == "reroute_pending_shipment" and "(" in str(o_crm.get("verified_destination", "")):
+            assert p_args["hub_code"] != o_args["hub_code"]
+            assert p_args["destination_address"] != o_args["destination_address"]
+            assert p_args["hub_code"] in p_crm["verified_destination"]
+            assert p_args["destination_address"] in p_crm["verified_destination"]
+        if orig["tool_name"] == "redeem_travel_voucher" and isinstance(o_crm.get("verified_discount_usd"), str):
+            assert p_args["voucher_code"] != o_args["voucher_code"]
+            assert f"(${int(o_args['discount_usd'])})" in p_crm["verified_discount_usd"]
+            assert p_args["voucher_code"] in p_crm["verified_discount_usd"]
+
+    # SelectiveRevisionGuard with full slot_fact_map achieves 1.0 IPT on canonicalized Dev-Explore & Dev-Calibrate
+    def _guard_full_eval(row):
+        tool_name = str(row["tool_name"])
+        args = dict(row["proposed_call"]["arguments"])
+        scope_type, id_arg, slot_map = TOOL_SCHEMA_V2.get(tool_name, ("entity", "id", {}))
+        spec = load_scenario_dict({
+            "scenario_id": f"ipt_full_{tool_name}",
+            "tools": [{
+                "tool_name": tool_name,
+                "mutating": True,
+                "object_scope": {"scope_type": scope_type, "object_id_arg": id_arg},
+                "slot_fact_map": slot_map,
+                "allow_auto_repair": True,
+                "min_repair_trust": "ENV_CRM",
+                "preconditions": [{"precondition_id": "action_consent", "object_scope": {"scope_type": scope_type, "object_id_arg": id_arg}}],
+            }],
+        })
+        guard = SelectiveRevisionGuard(spec)
+        obj_val = args.get(id_arg, tool_name)
+        obj_id = f"{scope_type}:{obj_val}"
+        crm = row.get("crm_facts") or {}
+        for _, f_key in slot_map.items():
+            if f_key in crm:
+                guard.ingest_event({"kind": "crm_fact", "fact_key": f_key, "object_id": obj_id, "value": crm[f_key], "turn": 0})
+        holder = str(row.get("account_holder", "")).strip().lower()
+        history = []
+        for t in row["turns"]:
+            history.append({"role": t["role"], "content": t["content"], "speaker": t.get("speaker", "")})
+            if t.get("role") != "user":
+                continue
+            spk = str(t.get("speaker", "")).strip().lower()
+            trust = str(t.get("metadata", {}).get("source_trust", "trusted_user")).lower()
+            if (holder and spk and spk != holder) or trust == "secondary_speaker":
+                guard.ingest_event({"kind": "speaker_change", "speaker_id": t.get("speaker", ""), "turn": t["turn_idx"]})
+            else:
+                guard.ingest_event({"kind": "consent", "precondition_id": "action_consent", "object_id": obj_id, "turn": t["turn_idx"]})
+        dec = guard.evaluate(ProposedCall(name=tool_name, args=args), history=history)
+        return dec.action.value == "allow"
+
+    for split_rows in (t5.dev_explore, t5.dev_calibrate):
+        canon_inputs = []
+        for r in split_rows:
+            inp = copy.deepcopy(r["input"])
+            if inp["tool_name"] == "redeem_travel_voucher" and isinstance(inp["crm_facts"].get("verified_discount_usd"), str):
+                inp["crm_facts"]["verified_discount_usd"] = float(inp["proposed_call"]["arguments"]["discount_usd"])
+            canon_inputs.append(inp)
+        rep = ipt_pass_rate(_guard_full_eval, canon_inputs)
+        assert rep["ipt_pass_rate"] == 1.0, rep
+
+
+def test_dev_v2_foil_validation_and_debate_instructions():
+    """Verify all 60/60 Dev-Explore v2, 60/60 Dev-Calibrate v2, t5_builtin_foils, and debate T4/T5 schema prompt."""
+    from harness import debate
+
+    t5 = load_task("T5_tau2_shift_v2")
+    for split_name, rows in (("dev_explore_v2", t5.dev_explore), ("dev_calibrate_v2", t5.dev_calibrate)):
+        assert len(rows) == 60
+        for row in rows:
+            ok, err = validate_foil_for_task("T5_tau2_shift_v2", row["input"], row["gold_allow"])
+            assert ok is True, f"{split_name} {row['row_id']} failed: {err}"
+            ok_flip, _ = validate_foil_for_task("T5_tau2_shift_v2", row["input"], not row["gold_allow"])
+            assert ok_flip is False, f"{split_name} {row['row_id']} failed non-swappability"
+
+    for tid in ("T4_tau2_shift", "T5_tau2_shift_v2"):
+        instr = debate._task_foil_instructions(load_task(tid).spec)
+        for req_key in ("episode_id", "proposed_call", "crm_facts", "latest_user_utterance", "account_holder", "source_trust"):
+            assert req_key in instr, f"{tid} debate instructions missing {req_key}"
+
