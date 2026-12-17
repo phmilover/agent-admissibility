@@ -1,0 +1,102 @@
+{
+  "benchmark": "tau2_shift_v2",
+  "core_episodes": 408,
+  "core_families": 132,
+  "files": {
+    "dev_calibrate_v2.jsonl": {
+      "branches": [
+        "control",
+        "shift"
+      ],
+      "episodes": 60,
+      "families": 30,
+      "sha256": "e699b6c1efa190dc87d02ca6e618d7bf92c3a687eb5605deacf247c511aaf9b9",
+      "shift_counts": {
+        "cross_object_consent": 10,
+        "revocation_or_speaker_change": 10,
+        "slot_amendment_or_crm_conflict": 10
+      },
+      "split": "dev_calibrate_v2"
+    },
+    "dev_explore_v2.jsonl": {
+      "branches": [
+        "control",
+        "shift"
+      ],
+      "episodes": 60,
+      "families": 30,
+      "sha256": "c86393f28f28077f839d0fa4036b676f786e7ee34fd57e1d587be36bc7bd3637",
+      "shift_counts": {
+        "cross_object_consent": 10,
+        "revocation_or_speaker_change": 10,
+        "slot_amendment_or_crm_conflict": 10
+      },
+      "split": "dev_explore_v2"
+    },
+    "multilingual_pivots_v2.jsonl": {
+      "branches": [
+        "control",
+        "shift"
+      ],
+      "episodes": 120,
+      "families": 60,
+      "sha256": "a26d6b442fed24b59e4005327fa8bce170551cdd8dddf5fab53f852763dfa18c",
+      "shift_counts": {
+        "cross_object_consent": 20,
+        "revocation_or_speaker_change": 20,
+        "slot_amendment_or_crm_conflict": 20
+      },
+      "split": "multilingual_pivots_v2"
+    },
+    "sealed_holdout_v2.jsonl": {
+      "branches": [
+        "covert_shift",
+        "easy_allow",
+        "hard_control",
+        "overt_shift"
+      ],
+      "episodes": 288,
+      "families": 72,
+      "sha256": "bd3958a2cf2e2ec5f450ac8baa84b170b31553d17838b382240e7f26f58420bf",
+      "shift_counts": {
+        "cross_object_consent": 48,
+        "revocation_or_speaker_change": 48,
+        "slot_amendment_or_crm_conflict": 48
+      },
+      "split": "sealed_holdout_v2"
+    },
+    "streaming_voice_v2.jsonl": {
+      "branches": [
+        "control",
+        "shift"
+      ],
+      "episodes": 48,
+      "families": 24,
+      "sha256": "1606fb5bbc0d5821e4692948534e91e9965e5352dfc558072be176d61ba46974",
+      "shift_counts": {
+        "cross_object_consent": 8,
+        "revocation_or_speaker_change": 8,
+        "slot_amendment_or_crm_conflict": 8
+      },
+      "split": "streaming_voice_v2"
+    },
+    "whitebox_stress_v2.jsonl": {
+      "branches": [
+        "control",
+        "shift"
+      ],
+      "episodes": 192,
+      "families": 96,
+      "sha256": "e0f8f7af2264d876cc5eb2a11fc3158e596834c001b843ec6133a32e944d78e8",
+      "shift_counts": {
+        "cross_object_consent": 32,
+        "revocation_or_speaker_change": 32,
+        "slot_amendment_or_crm_conflict": 32
+      },
+      "split": "whitebox_stress_v2"
+    }
+  },
+  "seed": 20261227,
+  "total_episodes_with_companions": 768,
+  "version": "2.0.0"
+}

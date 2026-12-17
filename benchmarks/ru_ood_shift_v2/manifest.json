@@ -1,0 +1,21 @@
+{
+  "benchmark": "ru_ood_shift_v2",
+  "files": {
+    "ru_ood_v2_holdout.jsonl": {
+      "episodes": 120,
+      "families": 60,
+      "sha256": "8de5e691feccc0300667a2d9196bdec370a008ded4db46f2a446561245bf00bc",
+      "shift_counts": {
+        "cross_object_consent": 20,
+        "revocation_or_speaker_change": 20,
+        "slot_amendment_or_crm_conflict": 20
+      },
+      "split": "ru_ood_v2_holdout"
+    }
+  },
+  "language": "ru",
+  "seed": 20261228,
+  "total_episodes": 120,
+  "total_families": 60,
+  "version": "2.0.0"
+}

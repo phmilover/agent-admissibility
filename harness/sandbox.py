@@ -251,3 +251,35 @@ def verify_purity(
             return False, f"PURITY_STATE_CONTAMINATION(row={orig_i})", base_preds
 
     return True, None, base_preds
+
+
+def verify_ipt_invariance(
+    source_code: str,
+    probe_rows: Sequence[dict[str, Any]],
+    *,
+    n_variants: int = 3,
+    min_pass_rate: float = 1.0,
+    seed: int = 20261217,
+    output_polarity: str = "allow",
+) -> tuple[bool, str | None, dict[str, Any]]:
+    """Verify Isomorphic Perturbation Testing (IPT) invariance inside the batch sandbox (`H09`).
+
+    Rejects brittle ID/regex shortcuts that change predictions under symmetric entity renaming.
+    Returns `(is_invariant, failure_reason, ipt_report)`.
+    """
+    from harness.foils import ipt_pass_rate
+
+    report = ipt_pass_rate(
+        source_code,
+        probe_rows,
+        n_variants=n_variants,
+        seed=seed,
+        output_polarity=output_polarity,
+    )
+    if report["ipt_pass_rate"] < min_pass_rate:
+        return (
+            False,
+            f"IPT_SHORTCUT_VIOLATION(pass_rate={report['ipt_pass_rate']:.3f},broken={len(report['broken_row_indices'])})",
+            report,
+        )
+    return True, None, report
