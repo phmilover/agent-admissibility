@@ -1,6 +1,6 @@
 # Отбор на утверждение пользователя (Топ-8 из `ideation/S02/`, 3 рабочих пакета)
 
-Дата: 2026-12-17 · Цель: выбрать следующий шаг после Варианта 1 (`E03`) без пересечений с уже проверенными `H01`–`H05`. Полный список из 24 кандидатов — в [`hypotheses-pool.md`](hypotheses-pool.md); подборка литературы — в [`sources/discovery-s02/shortlist.md`](../../sources/discovery-s02/shortlist.md).
+Дата: 2026-12-17 · Цель: выбрать следующий шаг после Варианта 1 (`E03`) без пересечений с уже проверенными `H01`–`H05`. Полный список из 24 кандидатов — в [`hypotheses-pool.md`](hypotheses-pool.md); калиброванное ранжирование от почти гарантированных до среднерисковых — в [`risk-ranked-portfolio.md`](risk-ranked-portfolio.md); подборка литературы — в [`sources/discovery-s02/shortlist.md`](../../sources/discovery-s02/shortlist.md).
 
 ---
 
