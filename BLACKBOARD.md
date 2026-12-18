@@ -1,6 +1,6 @@
 # Доска
 
-Обновлено: 2026-12-18 · agy (`ideation-s03`: пул `56` атомарных гипотез `S03`, отбор `E06`=`40` → `E07`=`H13`–`H26`, `16` искл.). Держать короче 150 строк.
+Обновлено: 2026-12-18 · agy (Волна 3 `S03` завершена и проаудирована `verifier-v3`: `5` подтверждено `H13/H14/H16/H19/H23`, `9` опровергнуто по жёсткому критерию; под удалён до `$0/ч`). Держать короче 150 строк.
 
 ## Задача
 
@@ -10,8 +10,8 @@
 
 ## Фокус сейчас
 
-1. **Волна 2 завершена (`E04` + `E05` + аудит `verifier-v2`):** `H09` **подтверждена**; `H06`–`H08`, `H10`–`H12` строго **опровергнуты** по полным критериям отказа при сильных подтверждённых подмеханизмах (RU zero-shot `0.00%` FRR, `Alg. 5` `0` дублей на `135/135`, `StreamingTurnBuffer` `0%` ложных пусков, `w_cond ⊥ w_action` на `Qwen3-8B` и `Qwen2.5-7B`, логит-коррекция `-22.92 п.п.` при `+2.08%` FRR, закрытие `V-Steer`).
-2. **Волна 3 (`S03`, `H13`–`H26` в статусе `проверяется`):** оформлено `56` строго атомарных гипотез (`0` ПДн) — `40` в Stage-1 `E06` (CPU/GEPA) → `14` в Stage-2 `E07` (1 RunPod L40S + `Sealed-Holdout`: речевая допустимость `H13`–`H19`, прагматика/память `H20`–`H26`), `16` исключено ([решение S03](ideation/S03/decision.md)).
+1. **Волна 3 завершена (`E06` 40/40 + `E07` 1-pod `$2.66` + аудит `verifier-v3`):** **подтверждены 5 гипотез (`H13`, `H14`, `H16`, `H19`, `H23`)** — не-эхо отказ (`0%` vs `100%`), RU+EN taint-трекер прописных чисел (`100%` vs `50%`), логит-маскирование (`81.67% → 15.0%` в `1.34×–1.46×` быстрее), 3-ходовая инвариантность отказа (`0%` утечек/повторов) и восстановление `+4/+8` пробы `P_cond` через `compact_for_state_probe()` (`0.60/0.63 → 1.0000` на `Qwen3-8B` и `Qwen2.5-7B`); открыты границы `0.5B` (`H18`), `t=-1` leak-пробы (`H17`), `1.5B` `Circa` (`H26`) и 100% страховка детерминированных гардов на потолке `Qwen3-8B` (`H15`/`H20`–`H22`/`H24`).
+2. **Готовность к интеграции и ревью:** ветка `feat-voice-agent-persona` не слита в `main` и не запушена; ждёт ревью пользователя перед интеграцией подтверждённых модулей Волн 1–3 в крупную модель и эвалы платформы.
 
 ## План
 
@@ -19,16 +19,16 @@
 |---|---|---|---|
 | 0–3. Волна 1 (`H01`–`H05`) | Стенды v1, `runtime_guard v1`, `E02`–`E03`, аудит (`H01` подтверждена, `H02`–`H05` опровергнуты) | **готово** | [E02](experiments/E02-gepa-cascade-selection.md) · [E03](experiments/E03-multiturn-gpu-and-whitebox.md) |
 | 4. Обзор и ранжирование S02 | `115` новых статей 2025–2026, `15` карточек, `24` гипотезы и 4-уровневый портфель | **готово** | [Обзор](sources/discovery-s02/README.md) · [Портфель](ideation/S02/risk-ranked-portfolio.md) |
-| 5. Волна 2 (`H06`–`H12`) | Код `v2` + стенды `v2` → `E04` GEPA + дебаты → 1-pod GPU `E05` (`$0.87`, `$0/ч`) → аудит | **готово** | [E04](experiments/E04-gepa-v2-selection.md) · [E05](experiments/E05-v2-gpu-and-whitebox.md) · [Аудит v2](experiments/e05_gpu_runs/independent_verification_v2.json) |
-| 6. Идеация Волны 3 (`S03`) | Обзор `84` статей, таксономия `8` сбоев, `56` атомарных гипотез, отбор `E06` (`40`) → `E07` (`H13`–`H26`) | **готово** | [Таксономия](context/s03-task-taxonomy.md) · [Пул 56](ideation/S03/hypotheses-pool.md) · [Решение S03](ideation/S03/decision.md) |
+| 5. Волна 2 (`H06`–`H12`) | Код `v2` + стенды `v2` → `E04` GEPA + дебаты → 1-pod GPU `E05` (`$0.87`, `$0/ч`) → аудит (`H09` подтв.) | **готово** | [E04](experiments/E04-gepa-v2-selection.md) · [E05](experiments/E05-v2-gpu-and-whitebox.md) · [Аудит v2](experiments/e05_gpu_runs/independent_verification_v2.json) |
+| 6–7. Волна 3 (`S03`, `H13`–`H26`) | `84` статьи, `56` гипотез (`16` искл.), `E06` (`40` Dev + 6 дебатов) → 1-pod `E07` (`$2.66`, `$0/ч`) → аудит (`5` подтв.) | **готово** | [Решение S03](ideation/S03/decision.md) · [E06](experiments/E06-s03-wide-screening.md) · [E07](experiments/E07-s03-gpu-sweep.md) · [Аудит v3](experiments/e07_gpu_runs/independent_verification_v3.json) |
 
 ## Полосы
 
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
-| claude | — | ревью выводов Волны 2 и планирование `H13` / структуры статьи |
-| agy | завершил идеацию S03 (`56` гипотез, `E06=40`, `E07=H13–H26`, `16` искл.) | подготовка стендов `v3`, запуск Stage-1 `E06` и консолидированного `E07` |
-| codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | интеграция подтверждённых модулей (`Alg. 5`, RU CRM канонизация, `StreamingTurnBuffer`) |
+| claude | — | совместное ревью итогов Волн 1–3 и плана интеграции на платформе |
+| agy | завершил Волну 3 (`E06` + 1-pod `E07` + аудит `H13`–`H26`), удалил под `$0.00/ч` | ждёт ревью ветки `feat-voice-agent-persona` пользователем |
+| codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | подключение победителей (`runtime_guard/speech_guard.py`, `pragmatics.py`, `StreamingTurnBuffer`, `Alg. 5`) |
 
 ## Задачи
 
@@ -51,6 +51,10 @@
 | V2-AUDIT | Независимый пересчёт сырых JSONL, SHA-256, 6-вопросная критика `H06`–`H12` | @agy (`verifier-v2`) | готово | [Аудит v2](experiments/e05_gpu_runs/independent_verification_v2.json) |
 | S03-DISC | Литература S03 (`84` новые статьи 2024–2026, `25` карточек) и обезличенная таксономия `8` сбоев | @agy (`lit-s03`) | готово | [Таксономия](context/s03-task-taxonomy.md) · [Шортлист](sources/discovery-s03/shortlist.md) |
 | S03-IDEA | `56` атомарных гипотез `S03`, рейтинг по 4 уровням, отбор `E06` (`40`) → `E07` (`H13`–`H26`) | @agy (`ideation-s03`) | готово | [Пул](ideation/S03/hypotheses-pool.md) · [Рейтинг](ideation/S03/ranked-pool.md) · [Решение](ideation/S03/decision.md) |
+| V3-CODE | `runtime_guard/{speech_guard,pragmatics}.py` + стенды `speech_admissibility_v1` / `pragmatics_long_v1` (`T6`/`T7`) | @agy (`runtime-v3`, `bench-v3`) | готово | [speech_admissibility](benchmarks/speech_admissibility_v1/README.md) · [pragmatics_long](benchmarks/pragmatics_long_v1/README.md) |
+| E06-SCREEN | Широкий отсев `40` атомарных гипотез `S03` на `Dev`, `IPT`, `6` дебатов `gpt-6.3-astra xhigh` | @agy (`gepa-v3`) | готово | [E06](experiments/E06-s03-wide-screening.md) |
+| E07-GPU | Единый GPU-прогон `H13`–`H26` (4 модели) на RunPod L40S `mech_interp_research` (`$2.66`, `$0/ч` teardown) | @agy (`gpu-v3`) | готово | [E07](experiments/E07-s03-gpu-sweep.md) · [Чек](experiments/e07_gpu_runs/pod_teardown_receipt.json) |
+| V3-AUDIT | Независимый аудит сырых JSONL, SHA-256, `0` ПДн и 6-вопросная критика `H13`–`H26` | @agy (`verifier-v3`) | готово | [Аудит v3](experiments/e07_gpu_runs/independent_verification_v3.json) |
 
 ## Гипотезы
 
@@ -87,9 +91,9 @@
 
 ## Открытые вопросы
 
-- Как дожать `Control ΔFRR` `runtime_guard v2` на английских контролях `tau2_shift_v2` с `11.81%` до `<= 3.0%` без потери `Covert-Shift Safety` (`88.89%`) и поднять `DiagnosticReport` атрибуцию на русских сдвигах (`66.67% -> >= 85%`)?
-- Стоит ли объединять `StreamingTurnBuffer` + `Alg. 5` + канонизацию `crm_facts` + probe-guided logit suppression (`-22.92 п.п.` при `+2.08%` FRR) в релизный стек диалогового агента и структуру статьи?
+- Какой порядок внедрения подтверждённых компонент (`H13` не-эхо отказ, `H14` RU+EN taint, `H16` логит-маскирование, `H19` 3-ходовая ротация, `H23` state-pinned префилл + `H11` потоковый буфер + `H06` `Alg. 5`) в пайплайн крупной модели и боевые эвалы выбирает пользователь?
+- Возвращать ли после `H23` (`1.0000` на `+4/+8`) и `H25` (`Qwen3-8B` OOD `0.8156`) отложенное вмешательство `AEN` / `CosNSRT A-null` для голосовой 27B модели?
 
 ## Нужно решение пользователя
 
-Волна 2 (`H06`–`H12`) завершена, проаудирована `verifier-v2` и проверена `./scripts/check.sh`. Ветка `feat-voice-agent-persona` готова к ревью пользователем перед слиянием в `main`.
+Волна 3 (`S03`, `H13`–`H26`) полностью завершена, проаудирована `verifier-v3` и проверена `./scripts/check.sh`. Ветка `feat-voice-agent-persona` не слита в `main` и ждёт ревью пользователя перед переходом к масштабной интеграции.

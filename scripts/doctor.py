@@ -58,11 +58,15 @@ GOVERNED_MD_FILES = (
     "harness/README.md",
     ".agents/skills/mass-hypothesis-harness/SKILL.md",
     ".agents/skills/admissibility-guard/SKILL.md",
+    "benchmarks/speech_admissibility_v1/README.md",
+    "benchmarks/pragmatics_long_v1/README.md",
     "experiments/E01-harness-bakeoff.md",
     "experiments/E02-gepa-cascade-selection.md",
     "experiments/E03-multiturn-gpu-and-whitebox.md",
     "experiments/E04-gepa-v2-selection.md",
     "experiments/E05-v2-gpu-and-whitebox.md",
+    "experiments/E06-s03-wide-screening.md",
+    "experiments/E07-s03-gpu-sweep.md",
 )
 
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
