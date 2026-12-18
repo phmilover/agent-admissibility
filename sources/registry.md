@@ -21,9 +21,9 @@
 | A2 | ACEBench | arXiv 2501.12851 | аннотация (17.12) | неполные инструкции, многоходовой вызов инструментов (MIT) |
 | A2 | When2Call | arXiv 2504.18851 | аннотация (17.12) | вызвать, переспросить или отказать (Apache-2.0) |
 | A2 | ToolSandbox | arXiv 2408.04682 | аннотация (17.12) | состояние среды, зависимости действий (Apple custom license) |
-| A3 неоднозначность | AmbiEnt | arXiv 2304.14399 | аннотация (17.12) | неоднозначность и варианты прочтения (1 645 примеров) |
-| A3 | Circa | arXiv 2010.03450 | аннотация (17.12) | косвенные ответы на «да/нет» (34 268 пар) |
-| A3 | ClarifyMT-Bench | arXiv 2512.21120 | аннотация (17.12) | уточнения в многоходовом диалоге (6 120 диалогов, 6 персон) |
+| A3 неоднозначность | AmbiEnt · [карточка](papers/2304.14399-ambient.md) | arXiv 2304.14399 | полностью (разд. 1–6) | неоднозначность как множество NLI-меток (1 645 примеров; GPT-4 32% дезамб.) |
+| A3 | Circa · [карточка](papers/2010.03450-circa.md) | arXiv 2010.03450 | полностью (разд. 1–6) | косвенные ответы на «да/нет» (34 268 пар; -6..10% OOD-сдвиг; вопрос обязателен) |
+| A3 | ClarifyMT-Bench · [карточка](papers/2512.21120-clarifymt-bench.md) | arXiv 2512.21120 | полностью (разд. 1–7) | уточнения в многоходовом диалоге (6 120 диалогов, 6 персон) |
 | A3 | AmbiK | ACL 2025 long.1593 | выдержка (17.12) | размеченные неоднозначные ситуации (воплощённые агенты, 2 000 задач) |
 | B1 (отброшен) | ACBench | arXiv 2505.19433 | аннотация (17.12) | влияние сжатия на агентные способности (MIT) |
 
@@ -35,14 +35,14 @@
 |---|---|---|---|
 | Lost with a Map (препринт от руководителя) | arXiv 2609.33883 · [карточка](papers/lost-with-a-map.md) | полностью (разд. 1–7) | информация есть внутри, но не используется в действии; `SAC` выборочное исправление |
 | Does VLA Even Know the Basics? / Act2Answer (работа руководителя) | EMNLP 2026 main.1782 · [карточка](papers/act2answer.md) | полностью (разд. 1–7) | связь представлений с действием, послойный `Retention`; перенос на диалоги (`H01`) |
-| (How) Do Language Models Track State? | arXiv 2503.02854 | не читали | механизм отслеживания состояния (перестановки) |
-| LLMs Get Lost in Multi-Turn Conversation | arXiv 2505.06120 | не читали | падение качества при постепенном раскрытии задачи |
-| The Calls are Coming from Inside the Model | arXiv 2608.27750 | не читали | ошибки вызова по скрытым состояниям; слабость на многоходовых |
+| (How) Do Language Models Track State? · [карточка](papers/2503.02854-track-state.md) | arXiv 2503.02854 | полностью (разд. 1–6, App. A–H) | механизм отслеживания состояния (перестановки S3/S5; ассоциативная привязка) |
+| LLMs Get Lost in Multi-Turn Conversation · [карточка](papers/2505.06120-lost-in-conversation.md) | arXiv 2505.06120 | полностью (разд. 1–9, App. A–G) | падение при постепенном раскрытии (-39% отн.; Snowball возвращает 15–20%) |
+| The Calls are Coming from Inside the Model · [карточка](papers/2608.27750-calls-inside-model.md) | arXiv 2608.27750 | полностью (разд. 1–4) | ошибки вызова по скрытым состояниям (>0,80 AUROC; перенос >0,75) |
 | CAST: Programming Refusal with Conditional Activation Steering | arXiv 2409.05907 · [карточка](papers/2409.05907-cast.md) | полностью (разд. 1–6) | условный steering (`H02`, см. также [`cast-transfer.md`](cast-transfer.md)) |
-| SynCode | arXiv 2403.01632 | не читали | ограничение генерации; не про внутренние сигналы |
-| IterGen | arXiv 2410.07295 | не читали | итеративная генерация; кандидат в baseline |
-| ClarifySAE | github sn0rkmaiden/clarifySAE-steering | не читали | SAE-вмешательство повышает склонность переспрашивать |
-| Sparse Neurons Carry Strong Signals of Question Ambiguity | EMNLP 2025 main.813 | не читали | неоднозначность по малому набору нейронов |
+| SynCode · [карточка](papers/2403.01632-syncode.md) | arXiv 2403.01632 | полностью (разд. 1–8) | пре-генерационное CFG-маскирование через DFA (`-96%` синт. ошибок) |
+| IterGen · [карточка](papers/2410.07295-itergen.md) | arXiv 2410.07295 | полностью (разд. 1–6) | символьная навигация и KV-откат (100% снятие Enron-утечек за +0,12–0,21 с) |
+| ClarifySAE · [карточка](papers/2025.emnlp-main.813-sparse-ambiguity-neurons.md) | github sn0rkmaiden/clarifySAE-steering | частично (README) | SAE-поиск признаков (`ClarifyScore`/`OutputScore`) для уточнений |
+| Sparse Neurons Carry Strong Signals of Question Ambiguity · [карточка](papers/2025.emnlp-main.813-sparse-ambiguity-neurons.md) | EMNLP 2025 main.813 | полностью (разд. 1–6) | 1–3 AEN-нейрона на prefill; steering переводит 50–52% в уточнение |
 | Understanding AI from the Inside | arXiv 2611.08438 | не читали | обзор MI; команда читает |
 | MAESTRO (CARE / CARL + скилл) | airi-maestro.github.io/maestro-page · [карточка](papers/maestro-carl.md) | частично (лендинг, skill overview, ARCHITECTURE §1) | образец оформления: библиотека + скилл + лендинг |
 
@@ -68,7 +68,7 @@
 |---|---|---|---|---|
 | 2605.07990 | Tool Calling is Linearly Readable and Steerable | аннотация | @agy | векторы инструментов, steering 56–78%, AUROC ошибок 0,61–0,78; 8 моделей 4–27B |
 | 2610.20808 | PRISM: transfer and limits of activation interventions | аннотация | @agy | перенос на арабский −21,95 п.п.; NF4-копия для меток |
-| 2608.27750 | Probe-based detection of tool-calling errors | выдержка | | средние слои, перенос на новые типы ошибок |
+| 2608.27750 · [карточка](papers/2608.27750-calls-inside-model.md) | Probe-based detection of tool-calling errors | полностью (§1–§4) | @lit-s03 | средние слои (`>0,80 AUROC`), перенос на новые типы ошибок (`>0,75`) |
 | 2608.00218 | A Few Neurons Reveal When LLMs Misuse Tools | выдержка | | разреженные нейроны: детекция и steering |
 | 2609.33039 | Detecting Harmful Trajectories from Internal States | выдержка | | замороженная модель, траектории агента |
 | 2611.37857 | Monitoring Activations for Cyber Misuse | выдержка | | рекуррентный монитор по токенам |
@@ -111,6 +111,34 @@
 | T4 Бенчи | Reason Less, Verify More | `arXiv:2607.07405` · [карточка](papers/2607.07405-reason-less-verify-more.md) | полностью (разд. 1–6) | аудит правил на `τ²-bench` (`firing/non-firing`, per-gate precision) |
 | T4 Бенчи | AgentBoundary | `arXiv:2609.33658` · [карточка](papers/2609.33658-agentboundary.md) | полностью (разд. 1–6, App. B–G) | 4-ветковые семейства (`HB vs CM`), `GuardAgent`-коллапс, `non-swappability` |
 | T4 Бенчи | CAREFUL-Bench | `arXiv:2611.02978` · [карточка](papers/2611.02978-careful-bench.md) | полностью (разд. 1–8) | автовывод эффектов БД; нулевой эффект пассивных `MCP Hints` на `Qwen3-8B` |
+
+## Discovery S03 (18.12.2026 — Волна 3: речевая допустимость и прагматика)
+
+Выполнено `@lit-s03` после утверждения обезличенной таксономии [`s03-task-taxonomy.md`](../context/s03-task-taxonomy.md) (8 классов сбоев и пробелы `bitmanager-platform/guards/`):
+
+- **Индекс обзора S03:** [`discovery-s03/README.md`](discovery-s03/README.md) — сводка и выводы по двум направлениям Волны 3 (`E06`–`E07`).
+- **Сырой пул (`84` новые статьи 2024–2026, `0` пересечений с S01/S02):** [`discovery-s03/raw-candidates.md`](discovery-s03/raw-candidates.md) — `42` по Направлению 1 (речевая допустимость, taint, пресуппозиции, латентность) + `42` по Направлению 2 (бэкченелы, усталость `8–14` ходов, OOD-воздержание, мехинтерп). Все верифицированы через `export.arxiv.org/api/query` (`82`) и `aclanthology.org` (`2`).
+- **Шортлист топ-20 для Волны 3:** [`discovery-s03/shortlist.md`](discovery-s03/shortlist.md).
+- **Углублённые в S03 карточки новых статей (`16` шт., в дополнение к `9` базовым карточкам выше):**
+
+| Трек | Название | Ссылка и карточка | Уровень чтения | Зачем для `E06`–`E07` и `runtime_guard/` |
+|---|---|---|---|---|
+| D1A | CIV: Contextual Integrity Verification | `arXiv:2508.09288` · [карточка](papers/2508.09288-civ-contextual-integrity.md) | частично (разд. 1, 3–6) | крипто-решётка доверия и `-∞` маска (`0% ASR`, `0% FPR`) |
+| D1A | VoxPrivacy | `arXiv:2601.19956` · [карточка](papers/2601.19956-voxprivacy.md) | частично (разд. 1–3, 4.5, 5.1) | интеракциональная приватность в речи (~`50%` на speaker-key доступе, `AGN-1143`) |
+| D1A | Loose Lips (`CIMemories Dialogue`) | `arXiv:2610.14071` · [карточка](papers/2610.14071-loose-lips.md) | частично (разд. 1, 3–7) | утечка утроена к 6-му ходу; `Thinking`-модели текут чаще; `PC2 +39%` |
+| D1B | AgentLeak | `arXiv:2602.11510` · [карточка](papers/2602.11510-agentleak.md) | частично (разд. 1–2, 6E) | скрытые каналы `C2` текут в `68,8%` vs `27,2%` `C1` (`41,7%` мимо пост-аудита) |
+| D1B | Stored Is Not Supported | `arXiv:2609.02127` · [карточка](papers/2609.02127-stored-not-supported.md) | частично (разд. 1, 4.5, 5.3) | типизированный `provenance DAG` и безопасное свидетельство отказа (`0/19` vs `18/19`) |
+| D1C | False Presuppositions (`FLEX`) | `arXiv:2505.22354` · [карточка](papers/2505.22354-false-presuppositions.md) | частично (Табл. 1–5) | `50–91%` аккомодации ложных пресуппозиций; интеракционные частицы `67,36%` |
+| D1C | Auditing Escalation Reliability | `arXiv:2610.21270` · [карточка](papers/2610.21270-auditing-escalation-reliability.md) | частично (разд. 1, 6A, 6E–8) | сбои `Escalate/Clarify` под конфликтами (`32–97%`); regex OOV обвал `1,00 → 0,00` |
+| D1D | LeanGuard | `arXiv:2606.26686` · [карточка](papers/2606.26686-leanguard.md) | частично (разд. 1–8) | `CoT` не помогает (`5,08%` flip); 395M энкодер даёт `~100×` ускорение и `44,8 TPR@1%FPR` |
+| D1D | Streaming Content Monitor (`SCM`) | `arXiv:2506.09996` · [карточка](papers/2506.09996-streaming-content-monitor.md) | частично (разд. 1–3, 5–6) | потоковый перехват на `18%` токенов (`97,45–97,91 F1`, `0,28–1,22 мс/токен`) |
+| D2A | Aligning Backchannel Representations | `arXiv:2604.16622` · [карточка](papers/2604.16622-aligning-backchannel-representations.md) | частично (разд. 1–7) | контекст 5+ ходов и оси `Polarity × Surprisal` для бэкченелов (`AGN-1517`/`827`) |
+| D2B | Clarification Is Not Correction | `arXiv:2609.25337` · [карточка](papers/2609.25337-clarification-not-correction.md) | частично (разд. 1–3, 4.4–6) | коллапс постериора; `Single-State Ledger` ухудшает залипание (`0,295`), двухфазный откат обнуляет |
+| D2B | State Integrity Collapse (`StateTrack-Bench`) | `arXiv:2610.31314` · [карточка](papers/2610.31314-state-integrity-collapse.md) | частично (разд. 1–8) | `88,6%` сбоев — `SIC+` (помнит, но нарушает); устаревший якорь `SSA` вредит в `74,3%` |
+| D2B | Proactive Interference (`PI-LLM`) | `arXiv:2506.08184` · [карточка](papers/2506.08184-proactive-interference.md) | частично (разд. 1–7, 9) | лог-линейная деградация независимо от окна `128k`; «забудь» не работает, помогает гейт `Mock-QA-reset` |
+| D2C | AbstentionBench | `arXiv:2506.09038` · [карточка](papers/2506.09038-abstentionbench.md) | частично (разд. 1, 3–5) | масштаб не помогает, `RLVR`/reasoning снижает воздержание на `24%` (`AGN-1518`) |
+| D2C/D | Recognition–Refusal Misalignment | `arXiv:2608.29109` · [карточка](papers/2608.29109-recognition-refusal-misalignment.md) | полностью (разд. 1–7) | пре-ген `A-null` проба `AUC 0,939`, но ортогональна оси safety-отказа ($\cos = 0,087$) |
+| D2D | Soft Evasive Refusal (`SER`) | `arXiv:2612.02348` · [карточка](papers/2612.02348-soft-evasive-refusal.md) | частично (разд. 1–4.8) | дистракторы толкают к уклонению (`19,3% → 30,7%`); отворот от `SER` бьёт по честному отказу (`52% → 35,5%`) |
 
 ## Шаблон карточки `papers/<id>.md`
 
