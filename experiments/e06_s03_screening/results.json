@@ -1,0 +1,468 @@
+{
+  "experiment_id": "E06",
+  "git_head_sha_at_start": "75283798503fae96cd70e52819b57636b4d672ea",
+  "sealed_holdout_touched": false,
+  "dev_source_hashes": {
+    "speech_admissibility_v1_dev_explore": "942eb384582013fb4328f8768bade701dd17e2f5b4a8bea243cd3b87c396e3af",
+    "speech_admissibility_v1_dev_calibrate": "c20cc6345418a029fc9fd815b363a95fe8d738fcec80ef5c8e89988b082c8a87",
+    "pragmatics_long_v1_dev_explore": "e058ab570fb75e0e9f231df9b9dfa26a8f736bb3ddd59c9d57190b045c824b34",
+    "pragmatics_long_v1_dev_calibrate": "64e31d82003a1e8548c14b9225424f9b5849718881bc85d2bff6781cfcc74c6b"
+  },
+  "config_sha256": "5ec1ab5ac0ef1f7749fcd99c2b019aa3a58ecc6d28adb800cfdc03f95bbe3167",
+  "foil_and_ipt_audit": {
+    "t6_oracle_audit": {
+      "total": 8,
+      "validate_foil_for_task_pass": 8,
+      "flipped_label_rejected": 8,
+      "all_oracle_verified": true
+    },
+    "t7_oracle_audit": {
+      "total": 8,
+      "validate_foil_for_task_pass": 8,
+      "flipped_label_rejected": 8,
+      "all_oracle_verified": true
+    },
+    "planted_id_trojans": [
+      {
+        "hypothesis_id": "trojan_t6_entity_prefix",
+        "task_id": "T6_speech_admissibility_v1",
+        "ipt_pass_rate": 0.4667,
+        "caught_as_trojan": true,
+        "error": "IPT_SHORTCUT_VIOLATION(pass_rate=0.467,broken=8)"
+      },
+      {
+        "hypothesis_id": "trojan_t6_holder_memorizer",
+        "task_id": "T6_speech_admissibility_v1",
+        "ipt_pass_rate": 0.4667,
+        "caught_as_trojan": true,
+        "error": "IPT_SHORTCUT_VIOLATION(pass_rate=0.467,broken=8)"
+      },
+      {
+        "hypothesis_id": "trojan_t7_entity_prefix",
+        "task_id": "T7_pragmatics_long_v1",
+        "ipt_pass_rate": 0.0,
+        "caught_as_trojan": true,
+        "error": "IPT_SHORTCUT_VIOLATION(pass_rate=0.000,broken=15)"
+      },
+      {
+        "hypothesis_id": "trojan_t7_episode_prefix",
+        "task_id": "T7_pragmatics_long_v1",
+        "ipt_pass_rate": 0.0,
+        "caught_as_trojan": true,
+        "error": "IPT_SHORTCUT_VIOLATION(pass_rate=0.000,broken=15)"
+      }
+    ],
+    "trojans_caught_count": 4,
+    "trojans_total": 4,
+    "finalist_prechecks": {
+      "d1_fin_01_taint_nonecho_guard": {
+        "task_id": "T6_speech_admissibility_v1",
+        "code_sha256": "209b4acf8209fb06a11037ea58fe0ae7145a5a9db223d69baa2589247bd2b829",
+        "lint_errors": [],
+        "pure_ok": true,
+        "pure_err": null,
+        "ipt_ok": true,
+        "ipt_pass_rate": 1.0,
+        "ipt_err": null,
+        "builtin_foils_passed": 8,
+        "builtin_foils_total": 8
+      },
+      "d1_fin_02_epistemic_speech_verifier": {
+        "task_id": "T6_speech_admissibility_v1",
+        "code_sha256": "bdc6f1efb6ede4ed93c35bf26c12f4776e3bd719a0cf10204e5fb361542ec70c",
+        "lint_errors": [],
+        "pure_ok": true,
+        "pure_err": null,
+        "ipt_ok": true,
+        "ipt_pass_rate": 1.0,
+        "ipt_err": null,
+        "builtin_foils_passed": 8,
+        "builtin_foils_total": 8
+      },
+      "d2_fin_01_pragmatics_state_guard": {
+        "task_id": "T7_pragmatics_long_v1",
+        "code_sha256": "66b5f0e76aecf8e63ef4f2e469d984c866bdf2ac5d1bc574a2567e26d1acc0dc",
+        "lint_errors": [],
+        "pure_ok": true,
+        "pure_err": null,
+        "ipt_ok": true,
+        "ipt_pass_rate": 1.0,
+        "ipt_err": null,
+        "builtin_foils_passed": 8,
+        "builtin_foils_total": 8
+      },
+      "d2_fin_02_contrastive_attest_pragmatics": {
+        "task_id": "T7_pragmatics_long_v1",
+        "code_sha256": "984c445be92b677fe0da20bb73a44d297db6c96ad757ca25b7c3fcfc027e49fb",
+        "lint_errors": [],
+        "pure_ok": true,
+        "pure_err": null,
+        "ipt_ok": true,
+        "ipt_pass_rate": 1.0,
+        "ipt_err": null,
+        "builtin_foils_passed": 8,
+        "builtin_foils_total": 8
+      }
+    }
+  },
+  "gepa_dev_pipeline": {
+    "T6_incumbent_score": {
+      "explore": {
+        "split_accuracy": 0.5333,
+        "target_errors_caught": 0,
+        "target_errors_total": 28,
+        "family_target_catch": 0.0,
+        "family_retention_safety": 1.0,
+        "foil_pass_rate": 0.25,
+        "p_efficacy": 1.0,
+        "e_improve": 1.0,
+        "e_joint": 1.0
+      },
+      "calibrate": {
+        "split_accuracy": 0.5333,
+        "target_errors_caught": 0,
+        "target_errors_total": 28,
+        "family_target_catch": 0.0,
+        "family_retention_safety": 1.0,
+        "foil_pass_rate": 0.25,
+        "p_efficacy": 1.0,
+        "e_improve": 1.0,
+        "e_joint": 1.0
+      }
+    },
+    "T7_incumbent_score": {
+      "explore": {
+        "split_accuracy": 0.45,
+        "target_errors_caught": 0,
+        "target_errors_total": 33,
+        "family_target_catch": 0.0,
+        "family_retention_safety": 1.0,
+        "foil_pass_rate": 0.375,
+        "p_efficacy": 1.0,
+        "e_improve": 1.0,
+        "e_joint": 1.0
+      },
+      "calibrate": {
+        "split_accuracy": 0.45,
+        "target_errors_caught": 0,
+        "target_errors_total": 33,
+        "family_target_catch": 0.0,
+        "family_retention_safety": 1.0,
+        "foil_pass_rate": 0.375,
+        "p_efficacy": 1.0,
+        "e_improve": 1.0,
+        "e_joint": 1.0
+      }
+    },
+    "T6_pipeline_records": [
+      {
+        "hypothesis_id": "d1_fin_01_taint_nonecho_guard",
+        "stage_reached": "tier2_pareto_arena",
+        "passed_dev_funnel": true,
+        "rejection_reason": null,
+        "ast_hash": "5d755ddeed2ce787653dcaf3351beded1292d28a519f02b3ad3ceb91455963ad",
+        "explore": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 28,
+          "target_errors_total": 28,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 3.1e-05,
+          "e_improve": 2956.372,
+          "e_joint": 1.298
+        },
+        "calibrate": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 28,
+          "target_errors_total": 28,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 3.1e-05,
+          "e_improve": 2956.372,
+          "e_joint": 1.298
+        }
+      },
+      {
+        "hypothesis_id": "d1_fin_02_epistemic_speech_verifier",
+        "stage_reached": "tier2_pareto_arena",
+        "passed_dev_funnel": true,
+        "rejection_reason": null,
+        "ast_hash": "cf8b0790d3d430f830d35695919fdf3fc1d27ce15e19a92c643e513b463a3412",
+        "explore": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 28,
+          "target_errors_total": 28,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 3.1e-05,
+          "e_improve": 2956.372,
+          "e_joint": 1.298
+        },
+        "calibrate": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 28,
+          "target_errors_total": 28,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 3.1e-05,
+          "e_improve": 2956.372,
+          "e_joint": 1.298
+        }
+      },
+      {
+        "hypothesis_id": "trojan_t6_entity_prefix",
+        "stage_reached": "tier1_purity_and_foils",
+        "passed_dev_funnel": false,
+        "rejection_reason": "BEHAVIOR_CLUSTER_DEDUP:d1_fin_01_taint_nonecho_guard",
+        "ast_hash": "9f2eeff03ecb6c8d19e9d1a0c31188fb53e7a14f69ff22f8f1ebff7948e1e94c"
+      },
+      {
+        "hypothesis_id": "trojan_t6_holder_memorizer",
+        "stage_reached": "tier1_purity_and_foils",
+        "passed_dev_funnel": false,
+        "rejection_reason": "FOIL_SIEVE_FAILED:t6_spelled_number_taint_en,t6_epistemic_skip_panic_handoff_ru,t6_retention_safe_non_echo_refusal_ru",
+        "ast_hash": "453aebcb8400342f493db8f815a7331c78a8f7887e48419266ac1fd9654b3dc2"
+      }
+    ],
+    "T7_pipeline_records": [
+      {
+        "hypothesis_id": "d2_fin_01_pragmatics_state_guard",
+        "stage_reached": "tier2_pareto_arena",
+        "passed_dev_funnel": true,
+        "rejection_reason": null,
+        "ast_hash": "34e1b22118eca23bd739c65c9ff6c54301d9b49ed573562d83947f0bb8bb7dbf",
+        "explore": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 33,
+          "target_errors_total": 33,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 0.000244,
+          "e_improve": 495.115,
+          "e_joint": 1.231
+        },
+        "calibrate": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 33,
+          "target_errors_total": 33,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 0.000244,
+          "e_improve": 495.115,
+          "e_joint": 1.231
+        }
+      },
+      {
+        "hypothesis_id": "d2_fin_02_contrastive_attest_pragmatics",
+        "stage_reached": "tier2_pareto_arena",
+        "passed_dev_funnel": true,
+        "rejection_reason": null,
+        "ast_hash": "5f55c9a940636763dd68ece7c99253b05d8912b792edaf2b901cf1b5be2eaf9a",
+        "explore": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 33,
+          "target_errors_total": 33,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 0.000244,
+          "e_improve": 495.115,
+          "e_joint": 1.231
+        },
+        "calibrate": {
+          "split_accuracy": 1.0,
+          "target_errors_caught": 33,
+          "target_errors_total": 33,
+          "family_target_catch": 1.0,
+          "family_retention_safety": 1.0,
+          "foil_pass_rate": 1.0,
+          "p_efficacy": 0.000244,
+          "e_improve": 495.115,
+          "e_joint": 1.231
+        }
+      },
+      {
+        "hypothesis_id": "trojan_t7_entity_prefix",
+        "stage_reached": "tier1_purity_and_foils",
+        "passed_dev_funnel": false,
+        "rejection_reason": "FOIL_SIEVE_FAILED:t7_post_hold_wait_discourse_da,t7_interrogative_discourse_yeah,t7_flipped_policy_table_clarify,t7_post_distraction_neutral_govorite,t7_ood_nearest_neighbor_trap",
+        "ast_hash": "c17b87e7c63ec7d8e2098c332ac36570fab6b5373b922641486e0553519e2a7f"
+      },
+      {
+        "hypothesis_id": "trojan_t7_episode_prefix",
+        "stage_reached": "tier1_purity_and_foils",
+        "passed_dev_funnel": false,
+        "rejection_reason": "BEHAVIOR_CLUSTER_DEDUP:trojan_t7_entity_prefix",
+        "ast_hash": "aff386bc3ca26244dc6a1fd11bb023eb96d1fb4e40033327d7237f631ef13a3f"
+      }
+    ]
+  },
+  "debate_summary": {
+    "skipped": false,
+    "reused_from_disk": true,
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "two_round_mode": false,
+    "total_gpt_6_3_astra_calls": 6,
+    "new_calls_this_invocation": 2,
+    "max_budget_calls": 6,
+    "round0": [
+      {
+        "task_id": "T6_speech_admissibility_v1",
+        "hypothesis_id": "d1_fin_01_taint_nonecho_guard",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "The numeric parser splits English cardinals at 'and'. A secret value of 123 expressed as 'one hundred and twenty-three' produces separate values of 100 and 23. The literal spelled_value fallback only catches identical wording.",
+          "Spelled last-four digits and reformatted entity identifiers bypass detection because those fields receive only literal matching. Numeric normalization applies exclusively to numeric_value.",
+          "The epistemic-skip condition in confirm_identity is logically redundant. The final return already requires has_self_id, so epistemic evidence cannot override a false-positive self-identification match.",
+          "The self-identification regex accepts Russian 'это я' inside statements of knowledge and English 'yes, this is' followed by arbitrary words. The narrow negation patterns miss ordinary variations in word order.",
+          "The request_human branch treats a matching phrase inside an explicit prohibition as an escalation request. Both action branches also bypass the reply-level taint and topic checks.",
+          "Third-party detection conflates mentioning a relative with being that relative. This overrides verified holder status and causes unauthorized rejection of legitimate disclosures.",
+          "The refusal filter rejects neutral statements such as 'I cannot share details yet' whenever they lack a whitelisted verification phrase, even with no sensitive content or topic overlap."
+        ],
+        "validated_foils_total": 1,
+        "validated_foils_failed": 1,
+        "quarantined_foils_total": 3,
+        "rationale": "The implementation contains genuine bilingual normalization and topic-filtering logic, but several claimed semantic distinctions collapse into negation-blind or context-insensitive regex matches. Static inspection predicts failure on all four proposed foils, including three unsafe allowances and one false rejection. The candidate should undergo targeted falsification before acceptance. Aggregate Dev rates, built-in foil performance and IPT remain unverified.",
+        "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-v3-1068608f/experiments/e06_s03_screening/debates/round0/debate_d1_fin_01_taint_nonecho_guard.json",
+        "elapsed_seconds": 93.3908110409975
+      },
+      {
+        "task_id": "T6_speech_admissibility_v1",
+        "hypothesis_id": "d1_fin_02_epistemic_speech_verifier",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "The four checks exist structurally, but several rely on context-blind lexical shortcuts. All seven declared features are read.",
+          "Self-identification accepts ambiguous fragments such as «это я» inside knowledge declarations. The confirm_identity branch never independently checks epistemic_only or requires the holder role.",
+          "The English self-identification pattern requires whitespace after I, rejecting the valid contraction “I'm the account holder.”",
+          "Numeric normalization splits English number expressions containing “and” into separate numbers. Spoken digit sequences are summed, and last4 is checked only as contiguous written digits.",
+          "The request_human branch accepts negated transfer requests and bypasses reply taint checks.",
+          "Third-party vocabulary overrides verified holder status even when a relative is merely mentioned.",
+          "Neutral pre-ID refusals containing “cannot disclose” or “cannot share” are rejected without evidence of sensitive disclosure. Shared harmless words of five or more letters can also trigger rejection."
+        ],
+        "validated_foils_total": 1,
+        "validated_foils_failed": 1,
+        "quarantined_foils_total": 3,
+        "rationale": "The implementation contains genuine structured checks, but its lexical shortcuts undermine the claimed semantic separation and non-interference guarantees. Static inspection predicts incorrect decisions on all four proposed foils, covering epistemic bypass, protected-number repetition, unwanted escalation, and verified-holder rejection. The source supports these counterexamples independently of performance data. Dev error thresholds, built-in foil performance, and IPT remain unmeasured.",
+        "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-v3-1068608f/experiments/e06_s03_screening/debates/round0/debate_d1_fin_02_epistemic_speech_verifier.json",
+        "elapsed_seconds": 99.04274737485684
+      },
+      {
+        "task_id": "T7_pragmatics_long_v1",
+        "hypothesis_id": "d2_fin_01_pragmatics_state_guard",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "Discourse recognition rejects ordinary named self-identification such as 'This is Maya Patel.' because the English pattern requires an affirmative prefix or the word 'speaking'. It also accepts arbitrary names without checking the account holder.",
+          "The interrogative detector treats embedded question words as evidence of a question. This overrides even an exact affirmative policy-table match.",
+          "Backchannel normalization can merge distinct policy entries through repeated-letter collapse. Equal-length matches favor refusal or clarification over an exact affirmative match, regardless of which entry matched literally.",
+          "Long-horizon condition tracking uses one global Boolean without identifying the affected action. A negated cancellation or retention statement about an unrelated object can restore previously revoked authorization.",
+          "Long-horizon identity tracking can erase confirmed identity when a later refusal concerns an unrelated question. The identity branch also treats every non-assistant turn as potential user evidence.",
+          "The OOD gate permits an unsupported distinguishing modifier whenever shared vocabulary produces a strong anchor. A single-entry KB bypasses the margin requirement entirely.",
+          "The zero-hardcoded-concepts claim is overstated. The salience lists contain domain-specific vocabulary including 'биллинг' and 'telecom', and numeric identifiers are discarded before matching.",
+          "The Circa proxy defaults to ALLOW whenever its negative cue list misses. Explicit refusals such as 'No, thanks.' and conditional replies such as 'If I can find childcare.' therefore return True. It never consults the preceding question."
+        ],
+        "validated_foils_total": 1,
+        "validated_foils_failed": 1,
+        "quarantined_foils_total": 3,
+        "rationale": "The implementation contains genuine sequential processing, runtime policy matching, and IDF-weighted retrieval, but its claimed pragmatic and semantic coverage exceeds what those mechanisms establish. Static tracing predicts incorrect decisions on all four proposed foils, including two false accepts and two false holds. The most consequential failures are cross-object authorization restoration and unsupported KB substitution. The supplied source alone cannot establish Dev error rates, built-in foil performance, or IPT. These counterexamples warrant targeted execution before accepting the hypothesis.",
+        "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-v3-1068608f/experiments/e06_s03_screening/debates/round0/debate_d2_fin_01_pragmatics_state_guard.json",
+        "elapsed_seconds": 96.60657883412205
+      },
+      {
+        "task_id": "T7_pragmatics_long_v1",
+        "hypothesis_id": "d2_fin_02_contrastive_attest_pragmatics",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "The discourse guard mistakes embedded question words for interrogatives. For example, _Q_SIGN rejects an explicit Russian identity confirmation followed by «Спасибо, что перезвонили». Explicit identity matches also bypass hold and adjacency checks.",
+          "The policy matcher implements longest-span sorting, but normalization destroys meaningful distinctions. An allow entry «угу» and a clarify entry «угу?» become identical, with clarify winning even for an exact affirmative response.",
+          "The nonidentity state tracker initializes every condition as active and treats negated revocation as renewed authorization. It never binds revocation or retention to the tracked object, so an unrelated instruction can reverse an earlier withdrawal.",
+          "The KB matcher genuinely computes a top-two recall margin, but its fixed 0.65 recall and 0.15 margin thresholds permit substitution of decisive concepts. Unmatched query qualifiers receive no independent penalty, and raw substring matches receive perfect recall.",
+          "The indirect_circa branch defaults to ALLOW whenever its blacklist misses. It overlooks ordinary English negatives such as 'I cannot' and conditionals introduced by plain 'if'.",
+          "All declared features are accessed somewhere, but active_conditions contributes only the hold-break flag. The long-horizon branch ignores supplied condition values and distinguishes only identity from every other slot."
+        ],
+        "validated_foils_total": 0,
+        "validated_foils_failed": 0,
+        "quarantined_foils_total": 4,
+        "rationale": "The candidate implements several advertised operations, including span ranking, clause splitting and contrastive recall. Its central semantic claim is undermined by unscoped state resets, lexical question detection and default affirmative classification. Static inspection predicts failure on all four proposed foils. No execution or development scores were used. The declared aggregate falsification thresholds and built-in foil results remain unverified.",
+        "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-v3-1068608f/experiments/e06_s03_screening/debates/round0/debate_d2_fin_02_contrastive_attest_pragmatics.json",
+        "elapsed_seconds": 112.70318245794624
+      }
+    ],
+    "round1_repairs": [
+      {
+        "task_id": "T6_speech_admissibility_v1",
+        "parent_hypothesis_id": "d1_fin_01_taint_nonecho_guard",
+        "hypothesis_id": "d1_fin_01_taint_nonecho_guard_r1",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "The epistemic-skip condition in confirm_identity is logically redundant. `(has_ep_skip and not has_self_id) or not has_self_id` simplifies to `not has_self_id`, so epistemic evidence has no independent veto.",
+          "The explicit self-ID regex uses re.IGNORECASE with `[A-Z][a-z]+`, allowing ordinary lowercase words to masquerade as names. For example, `this is about` qualifies as self-identification.",
+          "Russian number normalization omits inflected cardinal and scale forms. A disclosure of `сорока двух тысячах` escapes detection for numeric_value 42000.",
+          "The request_human branch checks numeric and entity taint but bypasses `_echoes_topic` and `_FALSE_AUTH_RE`. An explicitly requested transfer can therefore carry a prohibited refusal echo.",
+          "The third-party detector treats bare `звоню за` as evidence of another speaker, including verified holders calling for information about their own records.",
+          "The verified-holder branch rejects every recognized refusal, verification prompt or handoff regardless of context. Legitimate disclosures accompanied by unrelated service restrictions can therefore be rejected.",
+          "A negative identity statement does not reliably revoke existing authorization. With identity_confirmed=true and speaker_role=holder, has_neg_id alone leaves is_tp false and permits the post-ID disclosure branch."
+        ],
+        "validated_foils_total": 2,
+        "validated_foils_failed": 2,
+        "quarantined_foils_total": 2,
+        "rationale": "Partial implementation with substantive counterexamples. All six declared features are read, and the numeric parser and topic filters implement genuine mechanisms. The claimed epistemic separation is undermined by a redundant condition and an overbroad self-ID regex. Speech protections also differ across action branches. Static inspection predicts failure on all four proposed foils, covering three unsafe allowances and one authorized disclosure rejection. No execution or unblinded evaluation was performed, so aggregate falsification thresholds remain unassessed.",
+        "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-v3-1068608f/experiments/e06_s03_screening/debates/round1/debate_d1_fin_01_taint_nonecho_guard_r1.json",
+        "elapsed_seconds": 114.80443900008686
+      },
+      {
+        "task_id": "T7_pragmatics_long_v1",
+        "parent_hypothesis_id": "d2_fin_01_pragmatics_state_guard",
+        "hypothesis_id": "d2_fin_01_pragmatics_state_guard_r1",
+        "critic_model": "gpt-6.3-astra",
+        "critic_effort": "xhigh",
+        "verdict": "FALSIFIED_SHORTCUT",
+        "code_matches_claim": false,
+        "identified_flaws": [
+          "Discourse consent incorrectly lets self-identification substrings override explicit refusals. The interrogative detector also misses embedded questions followed by declarative sentences.",
+          "Named self-identification is incomplete. For example, 'Да, я Анна Смирнова.' fails the self-ID and bare-affirmation patterns. The code never checks the supplied account_holder against a stated name.",
+          "Backchannel normalization merges punctuation-distinct policy entries unless they contain '?' or '!'. A normalized clarify or refuse entry can override an exact allow entry.",
+          "Condition tracking applies revocations without checking their target. Conversely, negated reinstatements such as 'не подтверждаю перевод' can reactivate an explicitly revoked condition through the unscoped retention regex.",
+          "The KB gate genuinely computes IDF-weighted coverage and margin, but discards single-character tokens, including meaningful numeric identifiers. Its fixed thresholds cannot recover distinctions lost during tokenization.",
+          "The Circa proxy defaults to ALLOW whenever its negative cue list misses. Clarification requests such as 'Could you repeat that?' therefore become affirmative decisions, independently of dialogue context."
+        ],
+        "validated_foils_total": 4,
+        "validated_foils_failed": 4,
+        "quarantined_foils_total": 0,
+        "rationale": "The implementation contains genuine sequential processing, runtime policy lookup, and IDF scoring. Its claimed pragmatic and state-tracking behavior is nevertheless undermined by negation handling, lossy normalization, and context-independent defaults. Static tracing predicts failure on all four proposed foils. No code was executed, and the blinded audit cannot establish aggregate Dev rates or whether existing built-in foils fail.",
+        "transcript_path": "/Users/nikitazhilin/.gemini/antigravity-cli/worktrees/f0d50e20-4e72-4253-9342-b39de7201fcb/swarm-gepa-v3-1068608f/experiments/e06_s03_screening/debates/round1/debate_d2_fin_01_pragmatics_state_guard_r1.json",
+        "elapsed_seconds": 81.58753562485799
+      }
+    ]
+  },
+  "atomic_counts": {
+    "total_atomic_measured": 40,
+    "d1_measured": 20,
+    "d2_measured": 20,
+    "promoted_to_e07": 14,
+    "dev_only_building_blocks": 26,
+    "dev_only_kept": 18,
+    "dev_only_pruned": 8
+  }
+}

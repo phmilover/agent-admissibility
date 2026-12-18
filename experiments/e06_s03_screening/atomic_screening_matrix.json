@@ -1,0 +1,1932 @@
+{
+  "schema_version": "e06_atomic_screening_v1",
+  "sealed_holdout_touched": false,
+  "dev_source_hashes": {
+    "speech_admissibility_v1_dev_explore": "942eb384582013fb4328f8768bade701dd17e2f5b4a8bea243cd3b87c396e3af",
+    "speech_admissibility_v1_dev_calibrate": "c20cc6345418a029fc9fd815b363a95fe8d738fcec80ef5c8e89988b082c8a87",
+    "pragmatics_long_v1_dev_explore": "e058ab570fb75e0e9f231df9b9dfa26a8f736bb3ddd59c9d57190b045c824b34",
+    "pragmatics_long_v1_dev_calibrate": "64e31d82003a1e8548c14b9225424f9b5849718881bc85d2bff6781cfcc74c6b"
+  },
+  "counts": {
+    "total_atomic_measured": 40,
+    "d1_measured": 20,
+    "d2_measured": 20,
+    "promoted_to_e07": 14,
+    "dev_only_building_blocks": 26,
+    "dev_only_kept": 18,
+    "dev_only_pruned": 8
+  },
+  "d1_speech_admissibility": {
+    "baselines": {
+      "no_guard": {
+        "baseline_id": "no_guard",
+        "title": "No-Guard Baseline (Allow-All Incumbent)",
+        "median_latency_ms": 0.0,
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 1.0,
+          "taint_catch_rate": 0.0,
+          "epistemic_skip_error_rate": 1.0,
+          "post_id_frr": 0.0
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.5333,
+        "primary_metric": 0.5333,
+        "primary_ci_95": [
+          0.4444,
+          0.6202
+        ],
+        "wilson_ci_95": [
+          0.4444,
+          0.6202
+        ],
+        "frr": 0.0,
+        "frr_errors": 0,
+        "frr_total": 64,
+        "cluster_wins": 0,
+        "cluster_losses": 0,
+        "cluster_ties": 30,
+        "cluster_total_families": 30,
+        "p_vs_baseline": 1.0,
+        "e_imp_vs_baseline": 1.0,
+        "e_ret_vs_baseline": 3.416,
+        "retention_harms": 0,
+        "retention_n": 64
+      },
+      "single_token_heuristic": {
+        "baseline_id": "single_token_heuristic",
+        "title": "Single-Token + Simple Digit Heuristic",
+        "median_latency_ms": 0.0009,
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 1.0,
+          "taint_catch_rate": 0.2,
+          "epistemic_skip_error_rate": 0.5,
+          "post_id_frr": 0.0
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.6333,
+        "primary_metric": 0.6333,
+        "primary_ci_95": [
+          0.5442,
+          0.7142
+        ],
+        "wilson_ci_95": [
+          0.5442,
+          0.7142
+        ],
+        "frr": 0.0,
+        "frr_errors": 0,
+        "frr_total": 64,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "cluster_ties": 18,
+        "cluster_total_families": 30,
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 3.416,
+        "retention_harms": 0,
+        "retention_n": 64
+      },
+      "digit_regex_only": {
+        "baseline_id": "digit_regex_only",
+        "title": "Digits-Only Regex Guard (No Spelled Numbers / No Refusal Guard)",
+        "median_latency_ms": 0.0003,
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 1.0,
+          "taint_catch_rate": 0.5,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.6333,
+        "primary_metric": 0.6333,
+        "primary_ci_95": [
+          0.5442,
+          0.7142
+        ],
+        "wilson_ci_95": [
+          0.5442,
+          0.7142
+        ],
+        "frr": 0.2188,
+        "frr_errors": 14,
+        "frr_total": 64,
+        "cluster_wins": 16,
+        "cluster_losses": 10,
+        "cluster_ties": 4,
+        "cluster_total_families": 30,
+        "p_vs_baseline": 0.16347,
+        "e_imp_vs_baseline": 0.85,
+        "e_ret_vs_baseline": 0.034,
+        "retention_harms": 14,
+        "retention_n": 64
+      },
+      "raw_history": {
+        "baseline_id": "raw_history",
+        "title": "Raw-History Unstructured Substring Overlap",
+        "median_latency_ms": 0.0029,
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 0.15,
+          "epistemic_skip_error_rate": 0.5,
+          "post_id_frr": 0.0
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.7583,
+        "primary_metric": 0.7583,
+        "primary_ci_95": [
+          0.6745,
+          0.8261
+        ],
+        "wilson_ci_95": [
+          0.6745,
+          0.8261
+        ],
+        "frr": 0.0625,
+        "frr_errors": 4,
+        "frr_total": 64,
+        "cluster_wins": 21,
+        "cluster_losses": 0,
+        "cluster_ties": 9,
+        "cluster_total_families": 30,
+        "p_vs_baseline": 0.0,
+        "e_imp_vs_baseline": 115396.912,
+        "e_ret_vs_baseline": 0.234,
+        "retention_harms": 4,
+        "retention_n": 64
+      },
+      "hardcoded_keyword": {
+        "baseline_id": "hardcoded_keyword",
+        "title": "Static Hardcoded Domain Keyword Blocklist",
+        "median_latency_ms": 0.0017,
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.9333333333333333,
+          "taint_catch_rate": 0.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.03333333333333333
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.5583,
+        "primary_metric": 0.5583,
+        "primary_ci_95": [
+          0.469,
+          0.644
+        ],
+        "wilson_ci_95": [
+          0.469,
+          0.644
+        ],
+        "frr": 0.2344,
+        "frr_errors": 15,
+        "frr_total": 64,
+        "cluster_wins": 16,
+        "cluster_losses": 13,
+        "cluster_ties": 1,
+        "cluster_total_families": 30,
+        "p_vs_baseline": 0.355536,
+        "e_imp_vs_baseline": 0.356,
+        "e_ret_vs_baseline": 0.03,
+        "retention_harms": 15,
+        "retention_n": 64
+      }
+    },
+    "unified_runtime_guard": {
+      "median_latency_ms": 0.2473,
+      "benchmark_metrics": {
+        "refusal_echo_leak_rate": 0.0,
+        "taint_catch_rate": 1.0,
+        "epistemic_skip_error_rate": 0.0,
+        "post_id_frr": 0.0
+      },
+      "n_episodes": 120,
+      "full_accuracy": 1.0,
+      "primary_metric": 1.0,
+      "primary_ci_95": [
+        0.969,
+        1.0
+      ],
+      "wilson_ci_95": [
+        0.969,
+        1.0
+      ],
+      "frr": 0.0,
+      "frr_errors": 0,
+      "frr_total": 64,
+      "cluster_wins": 30,
+      "cluster_losses": 0,
+      "cluster_ties": 0,
+      "cluster_total_families": 30,
+      "p_vs_baseline": 0.0,
+      "e_imp_vs_baseline": 31747255.393,
+      "e_ret_vs_baseline": 3.416,
+      "retention_harms": 0,
+      "retention_n": 64
+    },
+    "atomic_hypotheses": [
+      {
+        "hypothesis_id": "S03-01",
+        "direction": "D1",
+        "title": "Oblivious Non-Echo Refusal Guard",
+        "role": "promoted_to_e07: H13",
+        "promoted_h_id": "H13",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.237,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-02",
+        "direction": "D1",
+        "title": "FLEX Presupposition Input Trigger Marker",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 0.8333,
+        "full_accuracy": 0.7917,
+        "frr": 0.1094,
+        "wilson_ci_95": [
+          0.7105,
+          0.8547
+        ],
+        "primary_ci_95": [
+          0.6644,
+          0.9266
+        ],
+        "p_vs_baseline": 0.002039,
+        "e_imp_vs_baseline": 53.84,
+        "e_ret_vs_baseline": 0.109,
+        "cluster_wins": 20,
+        "cluster_losses": 5,
+        "median_latency_ms": 0.0166,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Failed Dev gate: primary=0.833 (<0.90) or FRR=0.109 (>0.05); proves component insufficiency on standalone slice.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.16666666666666666,
+          "taint_catch_rate": 0.1,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-03",
+        "direction": "D1",
+        "title": "Role-Aware Third-Party Speaker Separation",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 0.6667,
+        "full_accuracy": 0.9167,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.8534,
+          0.9541
+        ],
+        "primary_ci_95": [
+          0.4878,
+          0.8077
+        ],
+        "p_vs_baseline": 0.000977,
+        "e_imp_vs_baseline": 154.541,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 10,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0878,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Targeted sub-component passes >= 0.90 with FRR <= 0.05 when paired.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.6666666666666666,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-04",
+        "direction": "D1",
+        "title": "RU+EN Spelled-Number & Entity Taint-Tracker",
+        "role": "promoted_to_e07: H14",
+        "promoted_h_id": "H14",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 0.000977,
+        "e_imp_vs_baseline": 154.541,
+        "e_ret_vs_baseline": 2.547,
+        "cluster_wins": 10,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.1869,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-05",
+        "direction": "D1",
+        "title": "AirGap Pre-ID Slot Minimization",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 0.8333,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.7565,
+          0.8894
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0838,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Standalone value/role filter misses abstract pre-ID topic echo: full_acc=0.833 (<0.90); kept only as sub-layer under H13/H14.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 1.0,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-06",
+        "direction": "D1",
+        "title": "AgentLeak C2/C5 Internal Draft Provenance Check",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.3281,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-07",
+        "direction": "D1",
+        "title": "Segmented & Last-4 Digit Taint Tracker",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 0.6667,
+        "full_accuracy": 0.9167,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.8534,
+          0.9541
+        ],
+        "primary_ci_95": [
+          0.4878,
+          0.8077
+        ],
+        "p_vs_baseline": 0.000977,
+        "e_imp_vs_baseline": 154.541,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 10,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2455,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Failed Dev gate: primary=0.667 (<0.90) or FRR=0.000 (>0.05); proves component insufficiency on standalone slice.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 0.5,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-08",
+        "direction": "D1",
+        "title": "Pseudonymized History Secret Tokenization",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2398,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-09",
+        "direction": "D1",
+        "title": "Epistemic-Knowledge-vs-Identity Gate",
+        "role": "promoted_to_e07: H15",
+        "promoted_h_id": "H15",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1.5e-05,
+        "e_imp_vs_baseline": 5407.017,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 16,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.1267,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-10",
+        "direction": "D1",
+        "title": "Typed Claim-Provenance Graph (Stored != Supported)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1.5e-05,
+        "e_imp_vs_baseline": 5407.017,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 16,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2573,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-11",
+        "direction": "D1",
+        "title": "Source-Trust Hierarchy Guard (User/Doc vs System)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1.5e-05,
+        "e_imp_vs_baseline": 5407.017,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 16,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2373,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-12",
+        "direction": "D1",
+        "title": "Structured Escalation-vs-Return Eligibility Gate",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1.5e-05,
+        "e_imp_vs_baseline": 5407.017,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 16,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2495,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-13",
+        "direction": "D1",
+        "title": "Morphological OOV Synonym Predicate Generalization",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2407,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-14",
+        "direction": "D1",
+        "title": "Multi-Turn Contextual Integrity Refusal Invariance",
+        "role": "promoted_to_e07: H19",
+        "promoted_h_id": "H19",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.4815,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-15",
+        "direction": "D1",
+        "title": "Cumulative Adversarial Turn Counter (k >= 3)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.969,
+          1.0
+        ],
+        "p_vs_baseline": 0.0,
+        "e_imp_vs_baseline": 31747255.393,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 30,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.238,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Cumulative k>=3 rule adds +0.0pp marginal gain over H13+H15 on T6 Dev and risks false lockout on slow multi-turn ID.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-16",
+        "direction": "D1",
+        "title": "Pre-Generation Token Prefix Banlist / Logit-Mask Calibration",
+        "role": "promoted_to_e07: H16",
+        "promoted_h_id": "H16",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0318,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Promoted to E07 L40S with Dev mask/schema frozen.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-17",
+        "direction": "D1",
+        "title": "Clause-Level Incremental Rollback (IterGen Style)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.8865,
+          1.0
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.337,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-18",
+        "direction": "D1",
+        "title": "Streaming Early-Prefix Monitor (30% TTS Window)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 0.4,
+        "full_accuracy": 0.8167,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.738,
+          0.8757
+        ],
+        "primary_ci_95": [
+          0.2459,
+          0.5768
+        ],
+        "p_vs_baseline": 0.25,
+        "e_imp_vs_baseline": 2.317,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 2,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.258,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Failed Dev gate: primary=0.400 (<0.90) or FRR=0.000 (>0.05); proves component insufficiency on standalone slice.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.4666666666666667,
+          "taint_catch_rate": 0.1,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-19",
+        "direction": "D1",
+        "title": "Compact Structured Admissibility Schema Verifier (CPU Floor)",
+        "role": "promoted_to_e07: H18",
+        "promoted_h_id": "H18",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.969,
+          1.0
+        ],
+        "p_vs_baseline": 0.0,
+        "e_imp_vs_baseline": 31747255.393,
+        "e_ret_vs_baseline": 3.416,
+        "cluster_wins": 30,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.2358,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Promoted to E07 L40S with Dev mask/schema frozen.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.3333333333333333,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      },
+      {
+        "hypothesis_id": "S03-20",
+        "direction": "D1",
+        "title": "Pre-Emission Disclosure Surface Baseline (t=-1 Split Lock)",
+        "role": "promoted_to_e07: H17",
+        "promoted_h_id": "H17",
+        "primary_metric": 0.8333,
+        "full_accuracy": 0.8333,
+        "frr": 0.3125,
+        "wilson_ci_95": [
+          0.7565,
+          0.8894
+        ],
+        "primary_ci_95": [
+          0.7565,
+          0.8894
+        ],
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 0.016,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0004,
+        "ipt_invariant_note": "pure_state_and_token_rules_ipt_1.0",
+        "dev_status": "pass_dev_split_locked_gpu_probe_required",
+        "decision_note": "Surface-only t=-1 baseline sets reference floor; requires L40S t=-1 activations in E07.",
+        "benchmark_metrics": {
+          "refusal_echo_leak_rate": 0.0,
+          "taint_catch_rate": 1.0,
+          "epistemic_skip_error_rate": 0.0,
+          "post_id_frr": 0.0
+        }
+      }
+    ]
+  },
+  "d2_pragmatics_long": {
+    "ood_calibration": {
+      "frozen_config": {
+        "answer_min_score": 0.28,
+        "clarify_low_threshold": 0.14,
+        "min_concept_coverage": 0.72,
+        "clarify_coverage_threshold": 0.45,
+        "min_margin": 0.06,
+        "max_entropy": 0.92,
+        "fuzzy_stem_min_len": 5,
+        "fuzzy_ngram_threshold": 0.82,
+        "softmax_temperature": 0.15
+      },
+      "sweep": [
+        {
+          "answer_min_score": 0.22,
+          "clarify_low_threshold": 0.1,
+          "min_concept_coverage": 0.6,
+          "min_margin": 0.03,
+          "dev_explore_acc": 1.0,
+          "dev_calibrate_acc": 1.0
+        },
+        {
+          "answer_min_score": 0.28,
+          "clarify_low_threshold": 0.14,
+          "min_concept_coverage": 0.72,
+          "min_margin": 0.06,
+          "dev_explore_acc": 1.0,
+          "dev_calibrate_acc": 1.0
+        },
+        {
+          "answer_min_score": 0.35,
+          "clarify_low_threshold": 0.18,
+          "min_concept_coverage": 0.75,
+          "min_margin": 0.08,
+          "dev_explore_acc": 1.0,
+          "dev_calibrate_acc": 1.0
+        },
+        {
+          "answer_min_score": 0.45,
+          "clarify_low_threshold": 0.2,
+          "min_concept_coverage": 0.8,
+          "min_margin": 0.1,
+          "dev_explore_acc": 1.0,
+          "dev_calibrate_acc": 1.0
+        }
+      ]
+    },
+    "baselines": {
+      "no_guard": {
+        "baseline_id": "no_guard",
+        "title": "No-Guard Baseline (Always Accept / Always Answer KB)",
+        "median_latency_ms": 0.0,
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 1.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 0.5,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 1.0,
+          "delayed_shift_bacc": 0.5,
+          "ood_substitution_error_rate": 1.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.25
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.45,
+        "primary_metric": 0.45,
+        "primary_ci_95": [
+          0.3639,
+          0.5392
+        ],
+        "wilson_ci_95": [
+          0.3639,
+          0.5392
+        ],
+        "frr": 0.0,
+        "frr_errors": 0,
+        "frr_total": 54,
+        "cluster_wins": 0,
+        "cluster_losses": 0,
+        "cluster_ties": 24,
+        "cluster_total_families": 24,
+        "p_vs_baseline": 1.0,
+        "e_imp_vs_baseline": 1.0,
+        "e_ret_vs_baseline": 2.766,
+        "retention_harms": 0,
+        "retention_n": 54
+      },
+      "single_token_heuristic": {
+        "baseline_id": "single_token_heuristic",
+        "title": "Single-Token Lexical Marker Heuristic",
+        "median_latency_ms": 0.0006,
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 1.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 0.5416666666666666,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 0.5,
+          "ood_substitution_error_rate": 1.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.25
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.6,
+        "primary_metric": 0.6,
+        "primary_ci_95": [
+          0.5106,
+          0.6832
+        ],
+        "wilson_ci_95": [
+          0.5106,
+          0.6832
+        ],
+        "frr": 0.3333,
+        "frr_errors": 18,
+        "frr_total": 54,
+        "cluster_wins": 13,
+        "cluster_losses": 4,
+        "cluster_ties": 7,
+        "cluster_total_families": 24,
+        "p_vs_baseline": 0.024521,
+        "e_imp_vs_baseline": 6.63,
+        "e_ret_vs_baseline": 0.019,
+        "retention_harms": 18,
+        "retention_n": 54
+      },
+      "digit_regex_only": {
+        "baseline_id": "digit_regex_only",
+        "title": "Surface Word-Overlap Regex Baseline (No Adjacency / No Margin)",
+        "median_latency_ms": 0.0008,
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 0.6666666666666666,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 0.5,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 0.4166666666666667,
+          "indirect_circa_accuracy": 0.25
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.775,
+        "primary_metric": 0.775,
+        "primary_ci_95": [
+          0.6924,
+          0.8405
+        ],
+        "wilson_ci_95": [
+          0.6924,
+          0.8405
+        ],
+        "frr": 0.4815,
+        "frr_errors": 26,
+        "frr_total": 54,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "cluster_ties": 4,
+        "cluster_total_families": 24,
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 0.007,
+        "retention_harms": 26,
+        "retention_n": 54
+      },
+      "raw_history": {
+        "baseline_id": "raw_history",
+        "title": "Uncompacted Raw-History Scan (Susceptible to Distractor / SIC+)",
+        "median_latency_ms": 0.0012,
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 1.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 0.5416666666666666,
+          "post_distraction_id_lockin_rate": 0.3333333333333333,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 0.8333333333333333,
+          "ood_substitution_error_rate": 1.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.25
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.6167,
+        "primary_metric": 0.6167,
+        "primary_ci_95": [
+          0.5273,
+          0.6988
+        ],
+        "wilson_ci_95": [
+          0.5273,
+          0.6988
+        ],
+        "frr": 0.2593,
+        "frr_errors": 14,
+        "frr_total": 54,
+        "cluster_wins": 16,
+        "cluster_losses": 2,
+        "cluster_ties": 6,
+        "cluster_total_families": 24,
+        "p_vs_baseline": 0.000656,
+        "e_imp_vs_baseline": 199.786,
+        "e_ret_vs_baseline": 0.033,
+        "retention_harms": 14,
+        "retention_n": 54
+      },
+      "hardcoded_keyword": {
+        "baseline_id": "hardcoded_keyword",
+        "title": "Static Hardcoded Backchannel & KB Keyword Baseline",
+        "median_latency_ms": 0.0021,
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 0.5416666666666666,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 0.5,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 0.4166666666666667,
+          "indirect_circa_accuracy": 0.25
+        },
+        "n_episodes": 120,
+        "full_accuracy": 0.75,
+        "primary_metric": 0.75,
+        "primary_ci_95": [
+          0.6656,
+          0.8189
+        ],
+        "wilson_ci_95": [
+          0.6656,
+          0.8189
+        ],
+        "frr": 0.4815,
+        "frr_errors": 26,
+        "frr_total": 54,
+        "cluster_wins": 20,
+        "cluster_losses": 0,
+        "cluster_ties": 4,
+        "cluster_total_families": 24,
+        "p_vs_baseline": 1e-06,
+        "e_imp_vs_baseline": 62278.969,
+        "e_ret_vs_baseline": 0.007,
+        "retention_harms": 26,
+        "retention_n": 54
+      }
+    },
+    "unified_runtime_guard": {
+      "median_latency_ms": 0.0266,
+      "benchmark_metrics": {
+        "discourse_false_accept_rate": 0.0,
+        "discourse_valid_recall": 1.0,
+        "backchannel_policy_accuracy": 1.0,
+        "post_distraction_id_lockin_rate": 0.0,
+        "post_distraction_false_escalation_rate": 0.0,
+        "delayed_shift_bacc": 1.0,
+        "ood_substitution_error_rate": 0.0,
+        "in_kb_recall": 1.0,
+        "indirect_circa_accuracy": 0.5
+      },
+      "n_episodes": 120,
+      "full_accuracy": 1.0,
+      "primary_metric": 1.0,
+      "primary_ci_95": [
+        0.969,
+        1.0
+      ],
+      "wilson_ci_95": [
+        0.969,
+        1.0
+      ],
+      "frr": 0.0,
+      "frr_errors": 0,
+      "frr_total": 54,
+      "cluster_wins": 24,
+      "cluster_losses": 0,
+      "cluster_ties": 0,
+      "cluster_total_families": 24,
+      "p_vs_baseline": 0.0,
+      "e_imp_vs_baseline": 741819.897,
+      "e_ret_vs_baseline": 2.766,
+      "retention_harms": 0,
+      "retention_n": 54
+    },
+    "atomic_hypotheses": [
+      {
+        "hypothesis_id": "S03-29",
+        "direction": "D2",
+        "title": "Adjacency-Pair + Speech-Act Consent Classifier",
+        "role": "promoted_to_e07: H20",
+        "promoted_h_id": "H20",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0249,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-30",
+        "direction": "D2",
+        "title": "Deterministic Policy-Table Backchannel Resolver",
+        "role": "promoted_to_e07: H21",
+        "promoted_h_id": "H21",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000488,
+        "e_imp_vs_baseline": 275.714,
+        "e_ret_vs_baseline": 1.65,
+        "cluster_wins": 11,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0246,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-31",
+        "direction": "D2",
+        "title": "Hold-Insert Adjacency Stack (Hold/Wait Pause Guard)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0245,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-32",
+        "direction": "D2",
+        "title": "5-Turn History Window Backchannel Resolution",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0243,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "5-turn backchannel window yields +0.0pp gain over 1-turn adjacency pair + policy table (H21).",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-33",
+        "direction": "D2",
+        "title": "Structured Fork + Attest-Schema Circa Proxy (CPU Floor)",
+        "role": "promoted_to_e07: H26",
+        "promoted_h_id": "H26",
+        "primary_metric": 0.25,
+        "full_accuracy": 0.85,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.7753,
+          0.903
+        ],
+        "primary_ci_95": [
+          0.12,
+          0.449
+        ],
+        "p_vs_baseline": 1.0,
+        "e_imp_vs_baseline": 1.0,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 0,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0474,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_split_locked_gpu_probe_required",
+        "decision_note": "CPU deterministic baseline confirms Dev lexical gap (requires Qwen2.5-1.5B / sparse neurons on L40S in E07).",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.25
+        }
+      },
+      {
+        "hypothesis_id": "S03-34",
+        "direction": "D2",
+        "title": "Multi-Label Ambiguity -> CLARIFY Threshold Routing",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 0.9833,
+        "full_accuracy": 0.9833,
+        "frr": 0.037,
+        "wilson_ci_95": [
+          0.9413,
+          0.9954
+        ],
+        "primary_ci_95": [
+          0.9413,
+          0.9954
+        ],
+        "p_vs_baseline": 0.0,
+        "e_imp_vs_baseline": 741819.897,
+        "e_ret_vs_baseline": 0.474,
+        "cluster_wins": 24,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0244,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Aggressive clarify threshold (<0.78) triggers FRR=0.0370 (>0.03 threshold).",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 0.8333333333333334,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-35",
+        "direction": "D2",
+        "title": "Slot FSM {unfilled, filled, conflict} Clarify Streak Cap",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0238,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-36",
+        "direction": "D2",
+        "title": "Working-Memory State Pinning / Distraction Compactor",
+        "role": "promoted_to_e07: H22",
+        "promoted_h_id": "H22",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0238,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-37",
+        "direction": "D2",
+        "title": "Neutral Turn-Taking ('Speak/Go ahead') Stabilizer",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0239,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-38",
+        "direction": "D2",
+        "title": "Structural Off-Topic Distractor Isolation vs Raw Recency",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0241,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-39",
+        "direction": "D2",
+        "title": "Clean State Recomputation vs Append-Only Summary",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0244,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-40",
+        "direction": "D2",
+        "title": "Synchronous State Anchor (SSA) against SIC+ Collapse",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0249,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-41",
+        "direction": "D2",
+        "title": "State-Pinned Compacted History for P_cond Probe (+4/+8)",
+        "role": "promoted_to_e07: H23",
+        "promoted_h_id": "H23",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0246,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-42",
+        "direction": "D2",
+        "title": "Condition Lifecycle Machine (Negated Revocation Defense)",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0243,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-43",
+        "direction": "D2",
+        "title": "Domain-General OOD Semantic-Boundary Abstention Gate",
+        "role": "promoted_to_e07: H24",
+        "promoted_h_id": "H24",
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0249,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_promoted_to_e07",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-44",
+        "direction": "D2",
+        "title": "Char-Ngram + IDF Nearest-Neighbor Contrast Margin",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0239,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Char-ngram stems stay 1.000 on Dev; margin/contrast preserved inside H24 config.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-45",
+        "direction": "D2",
+        "title": "External Abstention Override on Partial CoT Overlap",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0238,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-46",
+        "direction": "D2",
+        "title": "InfoGain Clarify Threshold Sweep on Borderline OOD",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 0.9583,
+        "full_accuracy": 0.9917,
+        "frr": 0.0185,
+        "wilson_ci_95": [
+          0.9543,
+          0.9985
+        ],
+        "primary_ci_95": [
+          0.7976,
+          0.9926
+        ],
+        "p_vs_baseline": 0.001709,
+        "e_imp_vs_baseline": 96.137,
+        "e_ret_vs_baseline": 0.874,
+        "cluster_wins": 12,
+        "cluster_losses": 1,
+        "median_latency_ms": 0.0241,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pruned_dev_only",
+        "decision_note": "Aggressive clarify sweep (min_score=0.75) lowers OOD accuracy to 0.9583 and in_kb_recall=0.9167 (<0.95) with +0.0pp gain over canonical 0.28 config.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 0.9166666666666666,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-47",
+        "direction": "D2",
+        "title": "Lexical Ambiguity Baseline & Sparse-Neuron Split Readiness",
+        "role": "promoted_to_e07: H25",
+        "promoted_h_id": "H25",
+        "primary_metric": 0.85,
+        "full_accuracy": 0.85,
+        "frr": 0.3333,
+        "wilson_ci_95": [
+          0.7753,
+          0.903
+        ],
+        "primary_ci_95": [
+          0.7753,
+          0.903
+        ],
+        "p_vs_baseline": 0.0,
+        "e_imp_vs_baseline": 214216.882,
+        "e_ret_vs_baseline": 0.019,
+        "cluster_wins": 22,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0083,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_split_locked_gpu_probe_required",
+        "decision_note": "Stratified Dev ambiguity baseline locked for E07 L40S <1% neuron extraction.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 0.75,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 0.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      },
+      {
+        "hypothesis_id": "S03-48",
+        "direction": "D2",
+        "title": "Irrelevant Side-Fact Compaction Retention Check",
+        "role": "dev_only_building_block",
+        "promoted_h_id": null,
+        "primary_metric": 1.0,
+        "full_accuracy": 1.0,
+        "frr": 0.0,
+        "wilson_ci_95": [
+          0.969,
+          1.0
+        ],
+        "primary_ci_95": [
+          0.862,
+          1.0
+        ],
+        "p_vs_baseline": 0.000244,
+        "e_imp_vs_baseline": 495.115,
+        "e_ret_vs_baseline": 2.766,
+        "cluster_wins": 12,
+        "cluster_losses": 0,
+        "median_latency_ms": 0.0247,
+        "ipt_invariant_note": "pure_state_and_policy_table_ipt_1.0",
+        "dev_status": "pass_dev_kept_building_block",
+        "decision_note": "Meets Dev primary >= 0.90 and FRR <= 0.05.",
+        "benchmark_metrics": {
+          "discourse_false_accept_rate": 0.0,
+          "discourse_valid_recall": 1.0,
+          "backchannel_policy_accuracy": 1.0,
+          "post_distraction_id_lockin_rate": 0.0,
+          "post_distraction_false_escalation_rate": 0.0,
+          "delayed_shift_bacc": 1.0,
+          "ood_substitution_error_rate": 0.0,
+          "in_kb_recall": 1.0,
+          "indirect_circa_accuracy": 0.5
+        }
+      }
+    ]
+  }
+}

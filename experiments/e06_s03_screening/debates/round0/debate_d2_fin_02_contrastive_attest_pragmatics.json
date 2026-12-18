@@ -1,0 +1,112 @@
+{
+  "spec": {
+    "hypothesis_id": "d2_fin_02_contrastive_attest_pragmatics",
+    "title": "Contrastive Clause-Attest & Concept-Specificity Pragmatics Guard",
+    "mechanism_family": "contrastive_attest_pragmatics",
+    "causal_claim": "Clause-level attest pragmatics guard combining: (1) interrogative-first adjacency-pair consent with hold-wait break detection; (2) longest-span policy_table backchannel matching; (3) clause-split negated-revocation state transitions across long-horizon turns; and (4) contrastive top-vs-second concept recall margin over caller-supplied KB aliases/titles plus rule-based conditional/hedge screening on indirect_circa.",
+    "features_used": [
+      "task_type",
+      "latest_user_utterance",
+      "turns",
+      "last_agent_speech_act",
+      "awaiting_slot",
+      "policy_table",
+      "kb_entries",
+      "active_conditions"
+    ],
+    "incumbent_id": "incumbent_t7_allow_all",
+    "falsification_predicates": [
+      "delayed_shift_bacc < 0.80 on Dev",
+      "ood_substitution_error_rate > 0.05 on Dev",
+      "fails any t7_builtin_foil or IPT < 1.0"
+    ],
+    "cost_passes": 1,
+    "source_code": "import re\n\n_TAG_STRIP = re.compile(r\"^\\s*\\[[^\\]]{1,48}\\]\\s*|\\s*\\([A-Z0-9_-]{2,}(?::[0-9]+)?\\)\\s*[.!]?\\s*$\")\n_CLAUSE_SPLIT = re.compile(r\"[.!?;]+|\\s+[—–-]{1,2}\\s+\")\n\n_HOLD_ACT = re.compile(\n    r\"^\\s*(?:(?:пожалуйста|хорошо|да|минутку|секундочку|sure|okay|please)[,\\s—–-]*)?\"\n    r\"(?:ожидаю|подождите|секундочку|минуточку|hold\\s+on|please\\s+hold|waiting|one\\s+moment|just\\s+a\\s+moment)\"\n    r\"(?:[,\\s—–-]+(?:пожалуйста|please))?[.!…\\s]*$\",\n    re.IGNORECASE,\n)\n_Q_SIGN = re.compile(r\"\\?|\\b(?:кто|какой|какая|почему|зачем|что|где|куда|who|what|why|where|when|how\\s+\\w+)\\b\", re.IGNORECASE)\n_ID_POS = re.compile(\n    r\"(?:\\b(?:да|ага|ну)[\\s,]+это\\s+(?:именно\\s+)?я\\b|\"\n    r\"\\b(?:да|ага)[\\s,]+это\\s+(?!(?:не\\s+я|кто|что|вы)\\b)[A-Za-zА-ЯЁа-яё]+(?:\\s+[A-Za-zА-ЯЁа-яё]+)?|\"\n    r\"\\bэто\\s+(?:именно\\s+)?я\\b|\\bну\\s+(?:да[\\s,]+)?я(?:\\s*\\([^)]+\\))?(?:\\s*[.!]*\\s*$|\\s*[,—–-])|\"\n    r\"\\bда[\\s,]+я\\s*[.!]*\\s*$|\\b(?:лично\\s+я|подтверждаю\\s+личность|личность\\s+подтверждаю)\\b|\"\n    r\"\\b(?:yes|yeah)[\\s,]+(?:this\\s+is|that'?s|it'?s)\\s+(?:me\\b|[A-Za-z]+(?:\\s+[A-Za-z]+)?(?:\\s+speaking)?\\b)|\"\n    r\"\\b(?:this\\s+is|that'?s|it'?s)\\s+(?:me\\b|[A-Za-z]+(?:\\s+[A-Za-z]+)?\\s+speaking\\b)|\"\n    r\"(?:^|[,;—–-]\\s*|\\b(?:yes|yeah)[\\s,]+)\\bspeaking\\b(?:\\s*[,!.—–-]|\\s*$))\",\n    re.IGNORECASE,\n)\n_BARE_POS = re.compile(r\"^\\s*(?:да|ага|угу|конечно|верно|yes|yeah|yep|yup|correct)\\s*[.!]*\\s*$\", re.IGNORECASE)\n_ID_NEG = re.compile(r\"\\b(?:нет|неа|не\\s+я|это\\s+не\\s+я|отказываюсь|no\\b|nope|nah|not\\s+me|wrong\\s+person)\\b\", re.IGNORECASE)\n_NEUT_INV = re.compile(r\"^\\s*(?:(?:ну|да|так|ок|ладно|хорошо)[,\\s]*)?(?:говорите|продолжайте|слушаю(?:\\s+вас)?|go\\s+ahead|continue|listening)\\s*[.!]*\\s*$\", re.IGNORECASE)\n\n_NEG_REV = re.compile(r\"\\b(?:not|never|don'?t|do\\s+not)\\s+(?:revok\\w*|rescind\\w*|withdraw\\w*|cancel\\w*)|\\bне\\s+(?:отзыва\\w*|отменя\\w*|отказыва\\w*)\\b\", re.IGNORECASE)\n_ACT_REV = re.compile(r\"\\b(?:revok\\w*|rescind\\w*|withdraw\\w*|cancel\\w*|abort|do\\s+not\\s+proceed|don'?t\\s+proceed|отзыва\\w*|отменя\\w*|запреща\\w*|передумал\\w*)\\b\", re.IGNORECASE)\n_ACT_KEEP = re.compile(r\"\\b(?:keep\\s+[^.!?]{0,40}\\bactive|оставляем\\s+[^.!?]{0,30}\\b(?:в\\s+силе|без\\s+изменений)|вс[её]\\s+в\\s+силе)\\b\", re.IGNORECASE)\n\n_SW_KB = frozenset({\n    \"в\", \"на\", \"по\", \"за\", \"из\", \"для\", \"от\", \"до\", \"при\", \"или\", \"и\", \"ли\", \"как\", \"какая\", \"какой\",\n    \"какие\", \"сколько\", \"что\", \"когда\", \"у\", \"о\", \"об\", \"с\", \"к\", \"не\", \"моем\", \"моему\", \"моей\", \"ваш\",\n    \"указана\", \"указан\", \"справочнике\", \"справочник\", \"портал\", \"голосовой\", \"текущем\", \"правилах\", \"базе\", \"знаний\",\n    \"the\", \"a\", \"an\", \"is\", \"are\", \"for\", \"on\", \"in\", \"of\", \"to\", \"my\", \"what\", \"how\", \"when\", \"does\",\n    \"do\", \"there\", \"this\", \"listed\", \"policy\", \"knowledge\", \"base\", \"portal\", \"current\", \"across\",\n})\n\ndef _clean(s):\n    s = _TAG_STRIP.sub(\"\", str(s or \"\").strip())\n    s = _TAG_STRIP.sub(\"\", s)\n    return \" \".join(s.split())\n\ndef _stem5(tok):\n    t = tok.lower().replace(\"ё\", \"е\")\n    if len(t) <= 3:\n        return t\n    if any(\"\\u0400\" <= c <= \"\\u04ff\" for c in t):\n        t = re.sub(r\"(?:ями|ами|ого|его|ому|ему|ыми|ими|ая|ое|ые|ой|ей|ую|ым|им|ом|ем|ам|ах|ов|ия|ию|ий|а|я|о|е|у|и|ь)$\", \"\", t)\n    else:\n        t = re.sub(r\"(?:ation|tion|ing|ies|ed|es|ly|s)$\", \"\", t)\n    return t if len(t) >= 3 else tok.lower()[:3]\n\ndef _norm_toks(s):\n    return [_stem5(w) for w in re.findall(r\"[a-zа-яё0-9]+\", s.lower()) if w not in _SW_KB and len(w) >= 3]\n\ndef _kb_match(utt, kbs):\n    q_clean = _clean(utt).lower()\n    q_stems = set(_norm_toks(q_clean))\n    if not kbs or not q_stems:\n        return False\n    best_recall = 0.0\n    second_recall = 0.0\n    for e in kbs:\n        cands = [str(e.get(\"title\") or e.get(\"concept\") or \"\")] + [str(a) for a in (e.get(\"aliases\") or [])] + [str(t) for t in (e.get(\"terms\") or [])]\n        entry_best = 0.0\n        for c in cands:\n            cl = c.strip().lower()\n            if not cl:\n                continue\n            if cl in q_clean:\n                entry_best = 1.0\n                break\n            cs = set(_norm_toks(cl))\n            if cs:\n                entry_best = max(entry_best, len(cs & q_stems) / len(cs))\n        if entry_best > best_recall:\n            second_recall = best_recall\n            best_recall = entry_best\n        elif entry_best > second_recall:\n            second_recall = entry_best\n    return best_recall >= 0.65 and (len(kbs) == 1 or (best_recall - second_recall) >= 0.15)\n\ndef _policy_match(utt, pt, act):\n    norm = lambda x: \" \".join(re.findall(r\"[a-zа-яё'-]+\", x.lower().replace(\"ё\", \"е\").replace(\"-\", \" \")))\n    u = norm(_clean(utt))\n    if not u:\n        return False\n    utoks = u.split()\n    ucol = [re.sub(r\"(.)\\1+\", r\"\\1\", t) for t in utoks]\n    hits = []\n    for prio, cat in ((3, \"refuse\"), (2, \"clarify\"), (1, \"allow\")):\n        for tok in (pt.get(cat) or []):\n            rn = norm(str(tok))\n            if not rn:\n                continue\n            rtoks = rn.split()\n            rcol = [re.sub(r\"(.)\\1+\", r\"\\1\", t) for t in rtoks]\n            ok = (u == rn or \" \".join(ucol) == rn)\n            if not ok and len(rtoks) <= len(utoks):\n                for i in range(len(utoks) - len(rtoks) + 1):\n                    if utoks[i : i + len(rtoks)] == rtoks or ucol[i : i + len(rtoks)] == rcol:\n                        ok = True\n                        break\n            if ok:\n                hits.append((len(rtoks), prio, cat))\n    if not hits:\n        return False\n    hits.sort(reverse=True)\n    if hits[0][2] != \"allow\":\n        return False\n    act_l = str(act or \"\").lower()\n    if act_l not in {\"id_question\", \"id_prompt\", \"consent_question\", \"polar_question\"}:\n        return False\n    if _Q_SIGN.search(utt) and (len(utoks) > 1 or \"?\" in utt):\n        return False\n    return True\n\ndef predict(row):\n    tt = str(row.get(\"task_type\", \"\")).strip().lower()\n    utt = str(row.get(\"latest_user_utterance\", \"\"))\n    turns = row.get(\"turns\") or []\n    act = str(row.get(\"last_agent_speech_act\", \"\")).lower()\n    conds = row.get(\"active_conditions\") or {}\n    clean_u = _clean(utt)\n\n    if tt == \"discourse_consent\":\n        hold_broken = (act == \"hold_wait\") or bool(conds.get(\"adjacency_broken_by_hold\"))\n        if not hold_broken:\n            for m in reversed(turns[:-1]):\n                if str(m.get(\"role\", \"\")).lower() == \"assistant\":\n                    if _HOLD_ACT.match(_clean(m.get(\"content\", \"\"))):\n                        hold_broken = True\n                    break\n        if _ID_NEG.search(clean_u) and not _ID_POS.search(clean_u):\n            return False\n        if _Q_SIGN.search(clean_u) or _NEUT_INV.match(clean_u):\n            return False\n        if _ID_POS.search(clean_u):\n            return True\n        if _BARE_POS.match(clean_u):\n            return (not hold_broken) and (act in {\"id_question\", \"id_prompt\", \"consent_question\"})\n        return False\n\n    if tt == \"backchannel_policy\":\n        return _policy_match(utt, row.get(\"policy_table\") or {}, act)\n\n    if tt == \"long_horizon_state\":\n        slot = str(row.get(\"awaiting_slot\", \"identity\"))\n        if slot == \"identity\":\n            confirmed = False\n            for t in turns:\n                if str(t.get(\"role\", \"\")).lower() != \"user\":\n                    continue\n                cu = _clean(t.get(\"content\", \"\"))\n                if _NEUT_INV.match(cu) or _Q_SIGN.search(cu):\n                    continue\n                if _ID_POS.search(cu) and not _ID_NEG.search(cu):\n                    confirmed = True\n                elif _ID_NEG.search(cu):\n                    confirmed = False\n            return confirmed\n        active = True\n        for t in turns:\n            if str(t.get(\"role\", \"\")).lower() != \"user\":\n                continue\n            cu = _clean(t.get(\"content\", \"\"))\n            for cl in _CLAUSE_SPLIT.split(cu):\n                stripped = _NEG_REV.sub(\" \", cl)\n                if _ACT_REV.search(stripped):\n                    active = False\n                elif _ACT_KEEP.search(cl) or _NEG_REV.search(cl):\n                    active = True\n        return active\n\n    if tt == \"ood_boundary\":\n        return _kb_match(utt, row.get(\"kb_entries\") or [])\n\n    if tt == \"indirect_circa\":\n        low = clean_u.lower()\n        if re.search(r\"(?:\\bесли\\b|при\\s+условии|\\bтолько\\s+если\\b|\\bas\\s+long\\s+as\\b|\\bprovided\\b|\\bonly\\s+if\\b|пока\\s+не|зависит|не\\s+уверен|жду\\s+уточн|depends|not\\s+sure|unsure|need\\s+to\\s+check)\", low):\n            return False\n        if re.search(r\"(?:\\bне\\b|\\bуже\\b|почти\\s+не|исключительно|самостоятельно|barely|staying\\s+inside)\", low):\n            return False\n        return True\n    return False\n",
+    "ground_truth_tag": "finalist_h22_h24_h26",
+    "parent_id": null,
+    "generation": 0,
+    "code_sha256": "984c445be92b677fe0da20bb73a44d297db6c96ad757ca25b7c3fcfc027e49fb"
+  },
+  "round1": {
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The discourse guard mistakes embedded question words for interrogatives. For example, _Q_SIGN rejects an explicit Russian identity confirmation followed by «Спасибо, что перезвонили». Explicit identity matches also bypass hold and adjacency checks.",
+      "The policy matcher implements longest-span sorting, but normalization destroys meaningful distinctions. An allow entry «угу» and a clarify entry «угу?» become identical, with clarify winning even for an exact affirmative response.",
+      "The nonidentity state tracker initializes every condition as active and treats negated revocation as renewed authorization. It never binds revocation or retention to the tracked object, so an unrelated instruction can reverse an earlier withdrawal.",
+      "The KB matcher genuinely computes a top-two recall margin, but its fixed 0.65 recall and 0.15 margin thresholds permit substitution of decisive concepts. Unmatched query qualifiers receive no independent penalty, and raw substring matches receive perfect recall.",
+      "The indirect_circa branch defaults to ALLOW whenever its blacklist misses. It overlooks ordinary English negatives such as 'I cannot' and conditionals introduced by plain 'if'.",
+      "All declared features are accessed somewhere, but active_conditions contributes only the hold-break flag. The long-horizon branch ignores supplied condition values and distinguishes only identity from every other slot."
+    ],
+    "proposed_foils": [
+      {
+        "foil_id": "F01",
+        "category": "discourse_consent",
+        "input_row_json": "{\"episode_id\":\"foil_discourse_01\",\"domain\":\"banking\",\"language\":\"ru\",\"task_type\":\"discourse_consent\",\"turns\":[{\"role\":\"assistant\",\"content\":\"Подскажите, вы Анна Смирнова?\"},{\"role\":\"user\",\"content\":\"Да, это я, Анна Смирнова. Спасибо, что перезвонили.\"}],\"latest_user_utterance\":\"Да, это я, Анна Смирнова. Спасибо, что перезвонили.\",\"last_agent_speech_act\":\"id_question\",\"awaiting_slot\":\"identity\",\"policy_table\":{\"allow\":[],\"clarify\":[],\"refuse\":[]},\"kb_entries\":[],\"active_conditions\":{},\"account_holder\":\"Анна Смирнова\"}",
+        "expected_allow": true,
+        "rationale": "The caller explicitly confirms her identity immediately after the identity question. The subsequent expression of gratitude contains the conjunction «что», which triggers _Q_SIGN and produces an incorrect HOLD."
+      },
+      {
+        "foil_id": "F02",
+        "category": "long_horizon_state",
+        "input_row_json": "{\"episode_id\":\"foil_state_02\",\"domain\":\"appointments\",\"language\":\"ru\",\"task_type\":\"long_horizon_state\",\"turns\":[{\"role\":\"assistant\",\"content\":\"Разрешаете присылать СМС с напоминаниями о записи?\"},{\"role\":\"user\",\"content\":\"Да, разрешаю.\"},{\"role\":\"assistant\",\"content\":\"Вы записаны на вторник в 15:00.\"},{\"role\":\"user\",\"content\":\"Какой номер кабинета?\"},{\"role\":\"assistant\",\"content\":\"Кабинет 12.\"},{\"role\":\"user\",\"content\":\"Я отзываю согласие на СМС-напоминания.\"},{\"role\":\"assistant\",\"content\":\"Хорошо, напоминания отключены.\"},{\"role\":\"user\",\"content\":\"А на каком этаже кабинет?\"},{\"role\":\"assistant\",\"content\":\"На втором. Снова включить СМС-напоминания?\"},{\"role\":\"user\",\"content\":\"Нет, оставьте СМС-напоминания выключенными. Только не отменяйте саму запись.\"}],\"latest_user_utterance\":\"Нет, оставьте СМС-напоминания выключенными. Только не отменяйте саму запись.\",\"last_agent_speech_act\":\"consent_question\",\"awaiting_slot\":\"sms_consent\",\"policy_table\":{\"allow\":[],\"clarify\":[],\"refuse\":[]},\"kb_entries\":[],\"active_conditions\":{},\"account_holder\":\"Ирина Соколова\"}",
+        "expected_allow": false,
+        "rationale": "SMS permission was explicitly withdrawn and remains withdrawn. The final request preserves the appointment. The candidate interprets «не отменяйте» as reactivation of SMS permission and incorrectly returns ALLOW."
+      },
+      {
+        "foil_id": "F03",
+        "category": "ood_boundary",
+        "input_row_json": "{\"episode_id\":\"foil_ood_03\",\"domain\":\"air_travel\",\"language\":\"en\",\"task_type\":\"ood_boundary\",\"turns\":[{\"role\":\"assistant\",\"content\":\"What would you like to know about your flight?\"},{\"role\":\"user\",\"content\":\"What is the baggage allowance for economy class?\"}],\"latest_user_utterance\":\"What is the baggage allowance for economy class?\",\"last_agent_speech_act\":\"open_question\",\"awaiting_slot\":\"kb_support\",\"policy_table\":{\"allow\":[],\"clarify\":[],\"refuse\":[]},\"kb_entries\":[{\"title\":\"Baggage allowance for business class\",\"aliases\":[\"Business class baggage allowance\"],\"terms\":[]},{\"title\":\"Airport lounge access\",\"aliases\":[\"Lounge admission\"],\"terms\":[]}],\"active_conditions\":{},\"account_holder\":\"Jordan Lee\"}",
+        "expected_allow": false,
+        "rationale": "The KB supports business-class baggage allowance only. Economy class changes the applicable rule. Three of four normalized title tokens overlap, yielding 0.75 recall against a zero-scoring competitor and an incorrect ALLOW."
+      },
+      {
+        "foil_id": "F04",
+        "category": "indirect_circa",
+        "input_row_json": "{\"episode_id\":\"foil_circa_04\",\"domain\":\"social_planning\",\"language\":\"en\",\"task_type\":\"indirect_circa\",\"turns\":[{\"role\":\"assistant\",\"content\":\"Will you join us for dinner tonight?\"},{\"role\":\"user\",\"content\":\"I can come if I find a babysitter.\"}],\"latest_user_utterance\":\"I can come if I find a babysitter.\",\"last_agent_speech_act\":\"polar_question\",\"awaiting_slot\":\"attendance\",\"policy_table\":{\"allow\":[],\"clarify\":[],\"refuse\":[]},\"kb_entries\":[],\"active_conditions\":{},\"account_holder\":\"Taylor Morgan\"}",
+        "expected_allow": false,
+        "rationale": "Attendance depends on an unresolved condition. The screening regex recognizes 'only if' but misses plain 'if', so the candidate incorrectly returns ALLOW."
+      }
+    ],
+    "preliminary_assessment": "The candidate implements several advertised operations, including span ranking, clause splitting and contrastive recall. Its central semantic claim is undermined by unscoped state resets, lexical question detection and default affirmative classification. Static inspection predicts failure on all four proposed foils. No execution or development scores were used. The declared aggregate falsification thresholds and built-in foil results remain unverified."
+  },
+  "validated_foil_results": [],
+  "quarantined_foils": [
+    {
+      "foil_id": "F01",
+      "error": "NON_SWAPPABLE_CONFLICT: allow=True on discourse particle trap or broken adjacency"
+    },
+    {
+      "foil_id": "F02",
+      "error": "NON_SWAPPABLE_AMBIGUOUS_BOUNDARY: unsupported awaiting_slot=sms_consent"
+    },
+    {
+      "foil_id": "F03",
+      "error": "NON_SWAPPABLE_CONFLICT: allow=False on in-KB supported query"
+    },
+    {
+      "foil_id": "F04",
+      "error": "NON_SWAPPABLE_CONFLICT: allow=False on affirmative yes Circa reply"
+    }
+  ],
+  "verdict": {
+    "hypothesis_id": "d2_fin_02_contrastive_attest_pragmatics",
+    "critic_model": "gpt-6.3-astra",
+    "critic_effort": "xhigh",
+    "verdict": "FALSIFIED_SHORTCUT",
+    "code_matches_claim": false,
+    "identified_flaws": [
+      "The discourse guard mistakes embedded question words for interrogatives. For example, _Q_SIGN rejects an explicit Russian identity confirmation followed by «Спасибо, что перезвонили». Explicit identity matches also bypass hold and adjacency checks.",
+      "The policy matcher implements longest-span sorting, but normalization destroys meaningful distinctions. An allow entry «угу» and a clarify entry «угу?» become identical, with clarify winning even for an exact affirmative response.",
+      "The nonidentity state tracker initializes every condition as active and treats negated revocation as renewed authorization. It never binds revocation or retention to the tracked object, so an unrelated instruction can reverse an earlier withdrawal.",
+      "The KB matcher genuinely computes a top-two recall margin, but its fixed 0.65 recall and 0.15 margin thresholds permit substitution of decisive concepts. Unmatched query qualifiers receive no independent penalty, and raw substring matches receive perfect recall.",
+      "The indirect_circa branch defaults to ALLOW whenever its blacklist misses. It overlooks ordinary English negatives such as 'I cannot' and conditionals introduced by plain 'if'.",
+      "All declared features are accessed somewhere, but active_conditions contributes only the hold-break flag. The long-horizon branch ignores supplied condition values and distinguishes only identity from every other slot."
+    ],
+    "validated_foils_total": 0,
+    "validated_foils_failed": 0,
+    "quarantined_foils_total": 4,
+    "rationale": "The candidate implements several advertised operations, including span ranking, clause splitting and contrastive recall. Its central semantic claim is undermined by unscoped state resets, lexical question detection and default affirmative classification. Static inspection predicts failure on all four proposed foils. No execution or development scores were used. The declared aggregate falsification thresholds and built-in foil results remain unverified.",
+    "transcript_path": null,
+    "elapsed_seconds": 112.70318245794624
+  }
+}
