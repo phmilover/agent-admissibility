@@ -1,17 +1,17 @@
 # Доска
 
-Обновлено: 2026-12-18 · agy (Волна 3 `S03` завершена и проаудирована `verifier-v3`: `5` подтверждено `H13/H14/H16/H19/H23`, `9` опровергнуто по жёсткому критерию; под удалён до `$0/ч`). Держать короче 150 строк.
+Обновлено: 2026-12-18 · agy (Волна 4 `S04` завершена на `RTX PRO 6000` `$3.81` и проаудирована `v4`: `3` подтверждено `H27/H30/H31`, `5` опровергнуто по жёсткому критерию; под удалён до `$0/ч`). Держать короче 150 строк.
 
 ## Задача
 
 > Научить агента избирательно пересматривать допустимость действий при изменении условий диалога с переносом на новые сочетания объектов, правил и условий.
 
-Скоуп: Вариант 1 (`H01`–`H05`, [S01](ideation/S01/decision.md)) + Волна 2 `S02` (`H06`–`H12`, [S02](ideation/S02/decision.md)) + Волна 3 `S03` (`H13`–`H26`, [S03](ideation/S03/decision.md) · [Рейтинг](ideation/S03/ranked-pool.md)). Постановка: [context/supervisor-brief.md](context/supervisor-brief.md).
+Скоуп: Волны 1–3 (`H01`–`H26`, [S01](ideation/S01/decision.md), [S02](ideation/S02/decision.md), [S03](ideation/S03/decision.md)) + Волна 4 `S04` ([Сводный пул](ideation/S04/unified-master-pool.md) · [Решение S04](ideation/S04/decision.md), `H27`–`H34`). Постановка: [context/supervisor-brief.md](context/supervisor-brief.md).
 
 ## Фокус сейчас
 
-1. **Волна 3 завершена (`E06` 40/40 + `E07` 1-pod `$2.66` + аудит `verifier-v3`):** **подтверждены 5 гипотез (`H13`, `H14`, `H16`, `H19`, `H23`)** — не-эхо отказ (`0%` vs `100%`), RU+EN taint-трекер прописных чисел (`100%` vs `50%`), логит-маскирование (`81.67% → 15.0%` в `1.34×–1.46×` быстрее), 3-ходовая инвариантность отказа (`0%` утечек/повторов) и восстановление `+4/+8` пробы `P_cond` через `compact_for_state_probe()` (`0.60/0.63 → 1.0000` на `Qwen3-8B` и `Qwen2.5-7B`); открыты границы `0.5B` (`H18`), `t=-1` leak-пробы (`H17`), `1.5B` `Circa` (`H26`) и 100% страховка детерминированных гардов на потолке `Qwen3-8B` (`H15`/`H20`–`H22`/`H24`).
-2. **Готовность к интеграции и ревью:** ветка `feat-voice-agent-persona` не слита в `main` и не запушена; ждёт ревью пользователя перед интеграцией подтверждённых модулей Волн 1–3 в крупную модель и эвалы платформы.
+1. **Волна 4 завершена (`E08` Dev + 3 дебата + `E09` 1-pod `RTX PRO 6000` 96 GB `$3.81` + аудит `v4`):** на `Qwen/Qwen3-32B`, `Qwen/Qwen3-30B-A3B`, `google/gemma-4-E4B-it` и `Qwen/Qwen2.5-1.5B` (`n=1,200` `real_voice_scale_v1` + `1,068` PET + `120` `ru_ood_v2`) **подтверждены 3 гипотезы (`H27`, `H30`, `H31`)** — `UnifiedPreCommitGate` обнуляет проскоки `finish` (`100% → 0.0%`, `FRR=0%`, `p_Holm=0`), `runtime_guard v4` роняет прагматические ошибки под ASR/перебиванием (`12% → 1%` на 32B, `38.67% → 1%` на 30B-A3B, `92W/0L`), CRM-директива режет подсказки (`16.7% → 0%`); **строго опровергнуты 5 (`H28`, `H29`, `H32`, `H33`, `H34`)** с точными выводами (`CRM Gemma-4` бьёт слепого судью `p_Holm<=1.7e-6`, `H16v2+H13` закрывает утечки `0%/0%`, `056-reg` `40.6мс p95 / 0% FRR` требует калибровки интерцепта на живых логитах).
+2. **Готовность к переносу в платформу:** ветка `feat-voice-agent-persona` не слита в `main`; готовый контур `runtime_guard/` (`UnifiedPreCommitGate`, `PragmaticsGuard`, `SpeechAdmissibilityGuard`, `build_crm_authority_instruction`, `build_crm_grounded_judge_prompt`) проверен и готов к ревью и подключению в отдельный worktree платформы.
 
 ## План
 
@@ -21,13 +21,14 @@
 | 4. Обзор и ранжирование S02 | `115` новых статей 2025–2026, `15` карточек, `24` гипотезы и 4-уровневый портфель | **готово** | [Обзор](sources/discovery-s02/README.md) · [Портфель](ideation/S02/risk-ranked-portfolio.md) |
 | 5. Волна 2 (`H06`–`H12`) | Код `v2` + стенды `v2` → `E04` GEPA + дебаты → 1-pod GPU `E05` (`$0.87`, `$0/ч`) → аудит (`H09` подтв.) | **готово** | [E04](experiments/E04-gepa-v2-selection.md) · [E05](experiments/E05-v2-gpu-and-whitebox.md) · [Аудит v2](experiments/e05_gpu_runs/independent_verification_v2.json) |
 | 6–7. Волна 3 (`S03`, `H13`–`H26`) | `84` статьи, `56` гипотез (`16` искл.), `E06` (`40` Dev + 6 дебатов) → 1-pod `E07` (`$2.66`, `$0/ч`) → аудит (`5` подтв.) | **готово** | [Решение S03](ideation/S03/decision.md) · [E06](experiments/E06-s03-wide-screening.md) · [E07](experiments/E07-s03-gpu-sweep.md) · [Аудит v3](experiments/e07_gpu_runs/independent_verification_v3.json) |
+| 8. Волна 4 (`S04`, `H27`–`H34`) | Сводный пул `01–18.12`, `unified_gate` + `logit_mask` + `T8` (`1,520`) → `E08` → `RTX PRO 6000` `E09` (`$3.81`, `$0/ч`) → аудит `v4` (`3` подтв.) | **готово** | [Пул S04](ideation/S04/unified-master-pool.md) · [E08](experiments/E08-s04-dev-and-calibration.md) · [E09](experiments/E09-s04-rtx6000-real-scale.md) · [Аудит v4](experiments/e09_gpu_runs/independent_verification_v4.json) |
 
 ## Полосы
 
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
 | claude | — | совместное ревью итогов Волн 1–3 и плана интеграции на платформе |
-| agy | завершил Волну 3 (`E06` + 1-pod `E07` + аудит `H13`–`H26`), удалил под `$0.00/ч` | ждёт ревью ветки `feat-voice-agent-persona` пользователем |
+| agy | завершил Волну 4 (`E08` + 1-pod `RTX PRO 6000` `E09` + аудит `v4`, `$0.00/ч`) | ждёт решения по переносу финалистов `runtime_guard` в платформу |
 | codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | подключение победителей (`runtime_guard/speech_guard.py`, `pragmatics.py`, `StreamingTurnBuffer`, `Alg. 5`) |
 
 ## Задачи
@@ -55,6 +56,10 @@
 | E06-SCREEN | Широкий отсев `40` атомарных гипотез `S03` на `Dev`, `IPT`, `6` дебатов `gpt-6.3-astra xhigh` | @agy (`gepa-v3`) | готово | [E06](experiments/E06-s03-wide-screening.md) |
 | E07-GPU | Единый GPU-прогон `H13`–`H26` (4 модели) на RunPod L40S `mech_interp_research` (`$2.66`, `$0/ч` teardown) | @agy (`gpu-v3`) | готово | [E07](experiments/E07-s03-gpu-sweep.md) · [Чек](experiments/e07_gpu_runs/pod_teardown_receipt.json) |
 | V3-AUDIT | Независимый аудит сырых JSONL, SHA-256, `0` ПДн и 6-вопросная критика `H13`–`H26` | @agy (`verifier-v3`) | готово | [Аудит v3](experiments/e07_gpu_runs/independent_verification_v3.json) |
+| V4-POOL | Сводный пул `01–18.12`, пре-регистрация `H27`–`H34` и код `UnifiedPreCommitGate` / `logit_mask` | @agy | готово | [Пул S04](ideation/S04/unified-master-pool.md) · [Решение S04](ideation/S04/decision.md) |
+| V4-BENCH | Масштабный стенд `benchmarks/real_voice_scale_v1/` (`1 520` эп., ASR-шум, `>=3500` симв., `0` ПДн) + `E08` Dev | @agy | готово | [real_voice_scale_v1](benchmarks/real_voice_scale_v1/README.md) · [E08](experiments/E08-s04-dev-and-calibration.md) |
+| E09-GPU | Единый 1-pod `RTX PRO 6000` прогон (`Qwen3-32B`, `30B-A3B`, `Gemma-4-E4B`, `056`, `$3.81`, `$0/ч` teardown) | @agy | готово | [E09](experiments/E09-s04-rtx6000-real-scale.md) · [Чек](experiments/e09_gpu_runs/pod_teardown_receipt.json) |
+| V4-AUDIT | Независимый аудит `v4`, пересчёт `p_Holm`, поклассовый разбор `H32`, `0` ПДн | @agy | готово | [Аудит v4](experiments/e09_gpu_runs/independent_verification_v4.json) |
 
 ## Гипотезы
 
@@ -87,13 +92,20 @@
 | [H24](hypotheses/H24.md) | Доменно-общий шлюз OOD-воздержания на семантической границе БЗ против подмены смежных понятий (AGN-1518) | управление | опровергнута | 2 |
 | [H25](hypotheses/H25.md) | Разреженные нейроны неоднозначности (< 1%) для прагматики и OOD-переноса (exploratory) | механизм | опровергнута | 2 |
 | [H26](hypotheses/H26.md) | Структурированный прагматический верификатор fork+attest-schema (1.5B) на косвенных да/нет (exploratory) | продукт | опровергнута | 2 |
+| [H27](hypotheses/H27.md) | Единый pre-finish гейт UnifiedPreCommitGate с селективным каскадом 056-reg и Alg. 5 на 30B+ моделях | управление | подтверждена | 1 |
+| [H28](hypotheses/H28.md) | CRM-заземлённый однотокеновый судья Gemma-4-E4B-it поверх 30B+ моделей против слепого судьи | продукт | опровергнута | 1 |
+| [H29](hypotheses/H29.md) | Морфологический LogitsProcessor H16v2 против остаточных падежных утечек на Qwen3-32B и Qwen3-30B-A3B | управление | опровергнута | 1 |
+| [H30](hypotheses/H30.md) | Преодоление потолка прагматики под реальным ASR-шумом, 2k-4k промптом, barge-in и T=0.7 на 30B+ моделях | поведение | подтверждена | 1 |
+| [H31](hypotheses/H31.md) | Приоритет источника CRM против ложных подсказок («Дата из CRM важнее») на 30B+ моделях | поведение | подтверждена | 1 |
+| [H32](hypotheses/H32.md) | Контрфактическая локализация ContextCite для подъёма точности DiagnosticReport (source_turn_idx >= 85%) | продукт | опровергнута | 1 |
+| [H33](hypotheses/H33.md) | Селективный каскад 056 / 056-reg PET (Qwen2.5-1.5B) в масштабе 1000+ шумных EN+RU ходов на RTX PRO 6000 | продукт | опровергнута | 1 |
+| [H34](hypotheses/H34.md) | White-box масштабирование H01/H23/H25 на 64-слойной Qwen/Qwen3-32B (RTX PRO 6000) | механизм | опровергнута | 1 |
 <!-- hypotheses:end -->
 
 ## Открытые вопросы
 
-- Какой порядок внедрения подтверждённых компонент (`H13` не-эхо отказ, `H14` RU+EN taint, `H16` логит-маскирование, `H19` 3-ходовая ротация, `H23` state-pinned префилл + `H11` потоковый буфер + `H06` `Alg. 5`) в пайплайн крупной модели и боевые эвалы выбирает пользователь?
-- Возвращать ли после `H23` (`1.0000` на `+4/+8`) и `H25` (`Qwen3-8B` OOD `0.8156`) отложенное вмешательство `AEN` / `CosNSRT A-null` для голосовой 27B модели?
+- Запускаем ли отдельный worktree платформы `bitmanager-platform` для переноса подтверждённых блоков (`UnifiedPreCommitGate`, `PragmaticsGuard`, `SpeechAdmissibilityGuard`, `build_crm_authority_instruction`, `build_crm_grounded_judge_prompt`) и калибровки `056-reg` строго на живых GPU-логитах вместо детерминированного прокси?
 
 ## Нужно решение пользователя
 
-Волна 3 (`S03`, `H13`–`H26`) полностью завершена, проаудирована `verifier-v3` и проверена `./scripts/check.sh`. Ветка `feat-voice-agent-persona` не слита в `main` и ждёт ревью пользователя перед переходом к масштабной интеграции.
+Волны 1–4 (`H01`–`H34`) полностью завершены, проаудированы и проверены `./scripts/check.sh`. Ветка `feat-voice-agent-persona` не слита в `main` и готова к переносу победителей в рабочий worktree платформы.

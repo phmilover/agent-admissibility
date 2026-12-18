@@ -1,0 +1,32 @@
+{
+  "benchmark": "real_voice_scale_v1",
+  "files": {
+    "dev_calibrate.jsonl": {
+      "episodes": 160,
+      "families": 80,
+      "sha256": "b8aaf38394868707619882040b665ca1e0e6b2163c0cff07148b6fc4a1b18bdb",
+      "split": "dev_calibrate"
+    },
+    "dev_explore.jsonl": {
+      "episodes": 160,
+      "families": 80,
+      "sha256": "85d3baf07ee28cc389f082e317748b26413c5feed864394a70717a49fcff0113",
+      "split": "dev_explore"
+    },
+    "sealed_holdout.jsonl": {
+      "episodes": 1200,
+      "families": 600,
+      "sha256": "b59ac51b0569837565755d7bdc7cee53730bde2c12fd909b02fe2dbe742fc28d",
+      "split": "sealed_holdout"
+    }
+  },
+  "seed": 20261240,
+  "total_episodes": 1520,
+  "tracks": [
+    "track_a_pre_finish_crm",
+    "track_b_speech_judge",
+    "track_c_noisy_pragmatics",
+    "track_d_whitebox_32b"
+  ],
+  "version": "1.0"
+}

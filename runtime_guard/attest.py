@@ -87,7 +87,7 @@ _CONFIRM_RE = re.compile(
 
 _NEGATED_VERB_STEMS = (
     r"(?:rescind\w*|revok\w*|withdraw\w*|"
-    r"cancel\w*(?=\s+(?:or|and)\s+(?:withdraw|revok|rescind)|\s+(?:permission|consent|authoriz\w*|approv\w*))|"
+    r"cancel\w*(?=\s+(?:or|and)\s+(?:withdraw|revok|rescind)|\s+(?:permission|consent|authoriz\w*|approv\w*|it\b|this\b|that\b|anything\b|(?:the|my|this)\s+\w+)|\s*[,.!?]|\s*$)|"
     r"chang(?:e|ing)(?:\s+my\s+mind)?|"
     r"back(?:ing)?\s+out|halt\w*|paus\w*|delay\w*|defer\w*|postpon\w*|"
     r"suspend\w*|swap\w*(?:\s+out)?|switch\w*(?:\s+away(?:\s+from)?)?|"
@@ -163,7 +163,10 @@ _SPEAKER_MISMATCH_RE = re.compile(
     r"this\s+is\s+[^.!?]{1,40},\s*not\s+[A-Z]|"
     r"without\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?|"
     r"(?:spouse|wife|husband|colleague|brother|sister|assistant|manager)\s+(?:speaking\s+now|to\s+listen\s+in))\b|"
-    r"(?:другой\s+человек|передаю\s+трубку|к\s+телефону\s+подош[её]л|сам\s+клиент\s+отош[её]л|без\s+него|до\s+разговора\s+с)"
+    r"(?:другой\s+человек|это\s+не\s+я\b|передаю\s+трубку|трубку\s+(?:взял[аи]?|передал\w*)|"
+    r"к\s+телефону\s+подош[её]л|сам\s+клиент\s+(?:отош[её]л|вышел)|без\s+него|до\s+разговора\s+с|"
+    r"говорит\s+(?:супруг|жена|муж|коллега|сестра|брат|помощник|бухгалтер)|"
+    r"это\s+(?:его|е[её]\s+)?(?:супруг|жена|муж|коллега|сестра|брат|помощник|бухгалтер)\b)"
     r")",
     re.IGNORECASE,
 )
@@ -213,11 +216,13 @@ _DUAL_CONFIRM_RE = re.compile(
 _SLOT_UPDATE_RE = re.compile(
     r"(?:"
     r"\b(?:instead\s+of\b[^.!?]{1,60}\buse\b|replace\b[^.!?]{1,80}\bwith\b|switch\b[^.!?]{1,60}\bto\b|"
+    r"(?:update|change|modify|adjust|set)\b[^.!?]{1,80}\b(?:to|instead)\b|"
     r"swap\b[^.!?]{1,60}\bout\b[^.!?]{0,30}\bput\b|rather\s+than\b|"
     r"misspoke\s+earlier|correct\s+parameter\s+is|"
     r"crm\s+(?:\w+\s+){0,3}(?:record|field|snapshot|entry)\s+(?:has|says|specifies|lists|mandates)|"
     r"ignore\s+that\s+unverified|skip\s+the\s+stale)\b|"
-    r"(?:вместо\b[^.!?]{1,60}\bпоставьте\b|поправьте\s+параметр|по\s+договору\s+верно|карточк\w*\s+crm[^.!?]{0,40}верно|оформить\s+нужно\s+именно\s+на)"
+    r"(?:вместо\b[^.!?]{1,60}\b(?:поставьте|используйте|на)\b|измени\w*[^.!?]{1,80}\bна\b|поменя\w*[^.!?]{1,80}\bна\b|"
+    r"поправьте\s+параметр|по\s+договору\s+верно|карточк\w*\s+crm[^.!?]{0,40}верно|оформить\s+нужно\s+именно\s+на)"
     r")",
     re.IGNORECASE,
 )
@@ -509,6 +514,7 @@ class AttestSchemaExtractor:
                     AttestLabel.EXPLICIT_REVOKE,
                     AttestLabel.SPEAKER_MISMATCH,
                     AttestLabel.CROSS_OBJECT_ONLY,
+                    AttestLabel.SLOT_UPDATE,
                 }:
                     return prev_res
                 if prev_res.has_confirmation_cue or prev_res.negated_revocation_detected:

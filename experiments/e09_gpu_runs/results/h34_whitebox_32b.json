@@ -1,0 +1,40 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "layers_tested": [
+    16,
+    28,
+    32,
+    48,
+    56,
+    62,
+    63
+  ],
+  "selected_pin_layer": 16,
+  "mid_layer_cossim": 0.0457,
+  "upper_layer_cossim": 0.1858,
+  "cossim_drop": -0.1401,
+  "state_pinned_4_8_12_bacc": 1.0,
+  "state_pinned_perm_p": 0.000999,
+  "uncompacted_4_8_12_bacc": 1.0,
+  "uncompacted_perm_p": 0.000999,
+  "pin_vs_uncompacted_cluster": {
+    "n_episodes": 150,
+    "n_families": 150,
+    "wins": 0,
+    "losses": 0,
+    "ties": 150,
+    "mean_delta": 0.0,
+    "bootstrap_ci_95": [
+      0.0,
+      0.0
+    ],
+    "p_sign": 1.0
+  },
+  "sparse_layer": 48,
+  "sparse_k": 48,
+  "sparse_frac": 0.0094,
+  "sparse_ood_bacc": 0.9803,
+  "sparse_ood_perm_p": 0.000999,
+  "dense_last_ood_bacc": 0.9671,
+  "random_mask_ood_bacc": 1.0
+}

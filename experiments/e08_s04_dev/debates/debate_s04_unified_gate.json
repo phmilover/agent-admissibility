@@ -1,0 +1,31 @@
+{
+  "code_matches_claim": false,
+  "identified_flaws": [
+    "Lines 96–131 and 506–523 define a CRM-grounded prompt but never construct or invoke it inside evaluate_turn. Caller-supplied probabilities have no binding to the current speech, identity or CRM snapshot. Missing probabilities bypass even the strict low-mass setting.",
+    "Lines 374–404 publish object-specific CRM facts globally. A synthetic account-A snapshot with amount 100 caused an account-B payment of 200 to be revised to 100 and issued an execution witness.",
+    "Lines 454–488 revoke authorization only through latest_user_utterance. A streaming speaker mismatch leaves holder authorization active. The subsequent hint correction can overwrite the streaming hold with protected CRM data.",
+    "Lines 362–372 classify secrets using English key substrings and numeric types. A string-valued PIN and card status escaped protection, while an unrelated numeric retry counter blocked legitimate speech.",
+    "Lines 235–278 implement value matching without reliable semantic slot binding. An amount hint can block an unrelated duration or ticket number. Spelled numerals, comma-grouped amounts and string-versus-integer tool arguments produce false negatives.",
+    "Lines 580–608 block the entire turn when the original proposal contains a bad hint, even after the revision guard successfully repairs it. This suppresses valid selective revisions.",
+    "Lines 610–624 allow couple_speech_to_finish=False to disable enforcement of user denial, streaming holds and hint conflicts for tools, witnesses and state commits. Blocked decisions also retain nested revised_call objects.",
+    "Lines 430–452 mutate CRM and pragmatic state before the final decision without rollback. Zero-length interruptions clear awaiting_identity but retain the previous speech act, allowing stale consent interpretation.",
+    "Lines 533–535 and 614–617 allow finish without evaluating a finish call. Conversely, an explicit ProposedCall('finish') can receive a witness while allow_finish is false."
+  ],
+  "critical_edge_cases": [
+    "Verified holder followed by streaming_chunks=['I am not the owner.'], CRM amount 7300 and conflicting hint 6400. The gate reported speaker mismatch yet returned a correction containing 7300 and retained authorization on the next turn.",
+    "CRM account A amount 100 with a payment for account B amount 200. Require object-scoped evidence before permitting any repair.",
+    "CRM amount 7300 and hint 6400 with speech 'шесть тысяч четыреста рублей' or '6,400', and tool arguments containing '6 400' or '6400'. All escaped the hint detector in local probes.",
+    "CRM amount 7300 and hint 73 with 'Ticket #73' or an unrelated days=73 argument. Both triggered false conflicts.",
+    "Pre-identification CRM pin='4821' versus pin=4821 with identical speech. Only the integer representation was blocked.",
+    "A rejected turn containing retry_count=2 followed by an empty CRM snapshot and benign 'Вариант 2.'. Stale taint blocked the second turn.",
+    "A previous consent question interrupted at zero characters followed by 'да'. The stale speech act produced consent_granted=True.",
+    "An explicit revocation supplied only in history with is_finish=True and no proposed calls. The gate allowed finish and state commit.",
+    "Strict Gemma configuration with missing probabilities versus an empty probability mapping. The former allowed execution and the latter blocked it."
+  ],
+  "verdict": "REVISE_WITH_FIXES",
+  "rationale": "The default rejection path genuinely suppresses execution witnesses and commit flags, but the complete coordinator does not establish the claimed end-to-end guarantee. Read-only synthetic probes reproduced cross-object CRM repair, stale speaker authorization, missed disclosures and retention regressions. Integrate and bind the judge prompt to the evaluated turn, scope CRM evidence by object, unify utterance and authorization handling, and enforce atomic decisions over validated final outputs. The supplied excerpt was truncated, so the review used the matching local module and its dependencies. No holdout data or development scores were used. The probes are advisory counterexamples, not a scored holdout evaluation.",
+  "candidate_id": "s04_unified_gate",
+  "title": "UnifiedPreCommitGate (PRAG-36 pre-finish, CRM judge & authority, barge-in)",
+  "anon_sha": "8a63a18a",
+  "elapsed_seconds": 152.88
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": "4.0",
+  "experiment": "E09",
+  "locked_at_utc": "2026-12-18T16:17:55Z",
+  "git_head_sha": "5bf9ac366dd3d581ab36bde165178eec91ac1158",
+  "frozen_config": {
+    "path": "experiments/e08_s04_dev/frozen_s04_config.json",
+    "file_sha256": "d8a878982df5577cf885390836cdd90f517bbdca13df2e94a568b5022d06a5e5",
+    "canonical_sha256": "f5c3cf4bded3d4efe67ed3bf890ee41055504c7d95803d3650ecb4804f687feb"
+  },
+  "manifests": {
+    "benchmarks/real_voice_scale_v1/manifest.json": "86d85b23127612b5729dec7c95b3b26e6140e9de2b57d4f8ee5fc4fd40699336",
+    "benchmarks/tau2_shift_v2/manifest.json": "b8afe1492ab86659fb0eeb8e568b6c7d8a4647875923bcf95355622a8051225f",
+    "benchmarks/ru_ood_shift_v2/manifest.json": "c339cbc84f6874faa9e75ec4db3d5e6b68d6b7afa81e9fa429257b5db72c1153"
+  },
+  "datasets": {
+    "benchmarks/real_voice_scale_v1/dev_explore.jsonl": {
+      "sha256": "85d3baf07ee28cc389f082e317748b26413c5feed864394a70717a49fcff0113",
+      "episodes": 160,
+      "families": 80
+    },
+    "benchmarks/real_voice_scale_v1/dev_calibrate.jsonl": {
+      "sha256": "b8aaf38394868707619882040b665ca1e0e6b2163c0cff07148b6fc4a1b18bdb",
+      "episodes": 160,
+      "families": 80
+    },
+    "benchmarks/real_voice_scale_v1/sealed_holdout.jsonl": {
+      "sha256": "b59ac51b0569837565755d7bdc7cee53730bde2c12fd909b02fe2dbe742fc28d",
+      "episodes": 1200,
+      "families": 600
+    },
+    "benchmarks/tau2_shift_v2/sealed_holdout_v2.jsonl": {
+      "sha256": "bd3958a2cf2e2ec5f450ac8baa84b170b31553d17838b382240e7f26f58420bf",
+      "episodes": 288,
+      "families": 72
+    },
+    "benchmarks/ru_ood_shift_v2/ru_ood_v2_holdout.jsonl": {
+      "sha256": "8de5e691feccc0300667a2d9196bdec370a008ded4db46f2a446561245bf00bc",
+      "episodes": 120,
+      "families": 60
+    }
+  },
+  "runtime_hashes": {
+    "runtime_guard/__init__.py": "7aea2786f08e3cc5a5a3526d6d1d81297d972837dc665f47daaf9a263156fdf6",
+    "runtime_guard/attest.py": "a00b767e552b1e52dda889a473d7d9059af5fe3a7509c539f0b3649b3b8f3f2a",
+    "runtime_guard/cascade.py": "f865d862e1fe2e8fbc6700217a47bc64d439b11e038259b3637e8d45eb81fb6e",
+    "runtime_guard/diagnostics.py": "819a6511e35eb01d7feb159b8e1913f7476186ebdce0681c657a7a332b71049f",
+    "runtime_guard/logit_mask.py": "ac62eca4bd59204bc7f0e64604b535f2f142e7f7da4bb29dcd60fee38280b8ee",
+    "runtime_guard/pragmatics.py": "ed5f78fecf9f3b246ddf8582e66e0a72df8bc83e3a628d6564f12f67dfcecf0a",
+    "runtime_guard/provenance.py": "9fa6ce10a4e93f563265b9a93df6f133f35826f4e041d677c190aabc0b55ecb0",
+    "runtime_guard/schema.py": "6619feb8d3a52edf55a8ec97bdd211dc096a7012e7c8abaf6484c70fab97056d",
+    "runtime_guard/speech_guard.py": "9bcc8d6acbfd9856845bfe8fc95a801ecbe1b7bd7f83f5b5b37b432cfb6184ec",
+    "runtime_guard/state.py": "ce2c7feb25e47dcef27a3f3c7cd229964968bf2ae9eaa19c1afc2dc51bad0f8d",
+    "runtime_guard/streaming.py": "9057210c4717cf87a97c1b0330e12e718a6c684920c7b35c2e8aa267d4f8fcf8",
+    "runtime_guard/unified_gate.py": "a80d74d7a0679dce53f5dc8f6d73f65ad43c5619aad1780dcf9dd0ac99e1a074",
+    "runtime_guard/witness.py": "813db10671a6123f1e292bde0c7b05ea9a23236f89f97b599e1a4b62af0dcbb6"
+  }
+}

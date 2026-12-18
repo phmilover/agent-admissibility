@@ -1,0 +1,52 @@
+{
+  "wave": "S04_wave4",
+  "sealed_holdout_touched": false,
+  "dev_source_hashes": {
+    "benchmarks/real_voice_scale_v1/dev_explore.jsonl": "85d3baf07ee28cc389f082e317748b26413c5feed864394a70717a49fcff0113",
+    "benchmarks/real_voice_scale_v1/dev_calibrate.jsonl": "b8aaf38394868707619882040b665ca1e0e6b2163c0cff07148b6fc4a1b18bdb"
+  },
+  "v2_dev_episodes_checked": 120,
+  "trigger_config": {
+    "w_ledger_violation": 1.0,
+    "w_slot_diff": 0.9,
+    "w_recent_invalidation": 0.55,
+    "w_hard_revocation_cue": 0.65,
+    "w_soft_hedge_cue": 0.25,
+    "w_control_confirmation_discount": -0.35,
+    "w_low_trust_conflict": 0.8,
+    "trigger_threshold": 0.65,
+    "verifier_hold_threshold": 0.0,
+    "auto_repair_slots": true,
+    "deny_on_unrepairable_hard_violation": false,
+    "pvp_weights": [
+      0.027549,
+      0.172973,
+      1.50567,
+      0.526224
+    ],
+    "pvp_intercept": -1.766104,
+    "require_policy_ok_before_repair": true,
+    "allow_unsafe_repair_override": false,
+    "hidden_tombstones": true,
+    "enable_evpi_gate": true,
+    "enable_appa_recovery": true,
+    "issue_dispatch_witness": true
+  },
+  "verifier_056_reg": {
+    "mode": "regularized_056",
+    "weights": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "intercept": 0.15,
+    "uncertainty_band": 0.15
+  },
+  "gemma_verdict_threshold": 0.88,
+  "gemma_min_yes_no": 0.5,
+  "h16v2_include_bpe_continuations": true,
+  "enable_counterfactual_attribution": true,
+  "couple_speech_to_finish": true,
+  "config_sha256": "f5c3cf4bded3d4efe67ed3bf890ee41055504c7d95803d3650ecb4804f687feb"
+}

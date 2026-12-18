@@ -52,6 +52,8 @@ GOVERNED_MD_FILES = (
     "ideation/S03/hypotheses-pool.md",
     "ideation/S03/ranked-pool.md",
     "ideation/S03/decision.md",
+    "ideation/S04/unified-master-pool.md",
+    "ideation/S04/decision.md",
     "runtime_guard/README.md",
     "harness/AGENTS.md",
     "harness/ARCHITECTURE.md",
@@ -60,6 +62,7 @@ GOVERNED_MD_FILES = (
     ".agents/skills/admissibility-guard/SKILL.md",
     "benchmarks/speech_admissibility_v1/README.md",
     "benchmarks/pragmatics_long_v1/README.md",
+    "benchmarks/real_voice_scale_v1/README.md",
     "experiments/E01-harness-bakeoff.md",
     "experiments/E02-gepa-cascade-selection.md",
     "experiments/E03-multiturn-gpu-and-whitebox.md",
@@ -67,6 +70,8 @@ GOVERNED_MD_FILES = (
     "experiments/E05-v2-gpu-and-whitebox.md",
     "experiments/E06-s03-wide-screening.md",
     "experiments/E07-s03-gpu-sweep.md",
+    "experiments/E08-s04-dev-and-calibration.md",
+    "experiments/E09-s04-rtx6000-real-scale.md",
 )
 
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")

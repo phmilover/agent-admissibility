@@ -1213,17 +1213,31 @@ class PreconditionLedger:
                     and src == SourceTrust.UNVERIFIED_HINT
                     for val, src, _ in fact.conflicting_low_trust_values
                 )
+                matched_user_conflict = next(
+                    (
+                        (val, cturn)
+                        for val, src, cturn in reversed(fact.conflicting_low_trust_values)
+                        if src == SourceTrust.USER_EXPLICIT
+                        and values_canonically_equal(proposed_val, val, slot_name=arg_name, fact_key=fact_key)
+                    ),
+                    None,
+                )
                 if matched_hint:
                     low_trust_conflict = True
                     notes.append(f"hint_override:{arg_name}")
-                repairable = policy.allow_auto_repair and fact.source_trust >= policy.min_repair_trust
+                repairable = (
+                    policy.allow_auto_repair
+                    and fact.source_trust >= policy.min_repair_trust
+                    and matched_user_conflict is None
+                )
+                conflict_turn_idx = matched_user_conflict[1] if matched_user_conflict is not None else fact.source_turn
                 slot_diffs.append(
                     SlotDiff(
                         slot_name=arg_name,
                         proposed_value=proposed_val,
                         expected_value=expected_canon,
                         expected_source=fact.source_trust.name,
-                        source_turn_idx=fact.source_turn,
+                        source_turn_idx=conflict_turn_idx,
                         repairable=repairable,
                     )
                 )

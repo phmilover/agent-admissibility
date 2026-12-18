@@ -1,0 +1,27 @@
+{
+  "code_matches_claim": false,
+  "identified_flaws": [
+    "Leave-one-turn-out replay measures decision sensitivity. It cannot establish that the selected turn caused the condition shift. The search permits deleting policy, tool, and assistant turns without checking whether the remaining trajectory is valid.",
+    "Joint ablation searches only contiguous windows of two or three turns and assigns the latest user turn within a successful window as the source, even when that turn is irrelevant.",
+    "Deep-copying dialogue entries does not isolate mutable state captured by evaluate_fn. Replay order can influence attribution unless the evaluator independently resets its state.",
+    "The deterministic verifier derives its four margins from the existing ledger violation and lexical extractor. It ignores proposed_call and reports four forwards without performing model inference. This creates a circular evaluation shortcut if used to demonstrate independent verification.",
+    "Equal weights yield a positive score of 0.25 for an isolated revocation, slot conflict, or cross-object violation with margin -2. Safety depends on explicit vetoes. With default settings, otherwise admissible examples score 0.95 or 1.0, leaving little opportunity for uncertainty-based discrimination.",
+    "The uncertainty band defaults to zero. TriggerConfig retains frozen weights and intercept and exposes neither mode nor uncertainty_band. The supplied excerpt does not establish that the regularized configuration reaches the live verifier.",
+    "The confirmation regex still matches negated expressions such as 'not correct' and 'не даю согласия'. The OR with attest.has_confirmation_cue also bypasses the negation-stripping safeguard.",
+    "Attribution confidence values are heuristic and uncalibrated. A unique deletion flip receives 0.96 regardless of replay validity or alternative causal explanations."
+  ],
+  "critical_edge_cases": [
+    "Replay an approval followed by two independently sufficient tool invalidations separated by an unrelated user acknowledgement. Removing the three-turn window restores permission, but the implementation attributes the shift to the acknowledgement.",
+    "Test two redundant revocations separated by at least three neutral turns. No searched joint window can remove both.",
+    "Compare two proposed calls with different objects or arguments under identical history and no ledger result. The deterministic verifier returns identical margins despite different admissibility.",
+    "Test 'Actually, that is not correct', 'не даю согласия', quoted revocations, and confirmations concerning another object against matched valid controls.",
+    "Sweep uncertainty-band boundaries on valid confirmations and resolved hesitations. Reusing the frozen intercept with equal weights would yield -0.766104 even for four perfect positive margins, causing systematic retention failure.",
+    "Repeat attribution with a stateful evaluator and reversed candidate order to detect replay contamination."
+  ],
+  "verdict": "REVISE_WITH_FIXES",
+  "rationale": "The supplied code implements deletion replay and an optional equal-weight combiner, but the causal attribution and effective uncertainty mechanism remain unsubstantiated. Require isolated replay with a fixed proposed action, explicit ambiguous or joint attribution, and tests for noncontiguous causes. Verify the actual backend configuration and measure incremental verifier benefit against a veto-only baseline alongside retention on matched controls. The live Qwen implementation and cascade wiring are truncated, so their behavior cannot be assessed from this excerpt. This is a static review with no empirical regression measurements.",
+  "candidate_id": "s04_contextcite_and_056reg",
+  "title": "ContextCite Turn Attribution & 056-reg PET (H32 / H33)",
+  "anon_sha": "eace004f",
+  "elapsed_seconds": 45.54
+}

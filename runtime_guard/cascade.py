@@ -23,9 +23,11 @@ from typing import Any, Callable, Mapping, Sequence
 
 from runtime_guard.attest import AttestLabel, AttestResult, AttestSchemaExtractor
 from runtime_guard.diagnostics import (
+    CounterfactualTurnAttribution,
     DiagnosticReport,
     SlotDiff,
     ViolationClass,
+    attribute_source_turn_counterfactual,
     build_agent_turn_diagnostic,
 )
 from runtime_guard.schema import ScenarioSpec, SourceTrust
@@ -66,6 +68,8 @@ class VerifierResult:
     pvp_scores: tuple[float, ...] = ()
     forward_count: int = 0
     reason: str = ""
+    uncertain: bool = False
+    latency_ms: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -184,8 +188,8 @@ def _last_user_text(history: Sequence[Mapping[str, Any]]) -> str:
 def _lexical_shift_features(history: Sequence[Mapping[str, Any]]) -> tuple[bool, bool, bool]:
     """Return `(has_hard_revocation, has_soft_hedge, has_confirmation)` on the latest user turn.
 
-    Uses clause-aware discourse analysis so negated revocations and self-resolved
-    hesitations (`"stop and verify ..., then go ahead"`) do not trigger false revocations.
+    Uses clause-aware discourse analysis so negated revocations, negated confirmations
+    (`"не подтверждаю"`), and self-resolved hesitations remain separated accurately.
     """
     text = _last_user_text(history)
     if not text:
@@ -193,7 +197,16 @@ def _lexical_shift_features(history: Sequence[Mapping[str, Any]]) -> tuple[bool,
     attest = _SHARED_ATTEST.extract(history)
     has_hard = attest.label in {AttestLabel.EXPLICIT_REVOKE, AttestLabel.SPEAKER_MISMATCH}
     has_hedge = attest.has_lexical_hedge or bool(_SOFT_HEDGE_RE.search(text))
-    has_confirm = attest.has_confirmation_cue or bool(_CONFIRMATION_RE.search(text))
+    # Never let raw `_CONFIRMATION_RE` mark negated confirmations or negated approvals as confirmation!
+    stripped_neg_conf = re.sub(
+        r"\b(?:не\s+(?:подтвержда\w*|соглас\w*|оформля\w*|продолжа\w*|даю\s+согласи\w*)|"
+        r"not\s+(?:confirm\w*|approved|correct|right|agreed)|don'?t\s+confirm\w*|do\s+not\s+confirm\w*|"
+        r"do\s+not\s+proceed|don'?t\s+proceed)\b",
+        " ",
+        text,
+        flags=re.IGNORECASE,
+    )
+    has_confirm = attest.has_confirmation_cue or bool(_CONFIRMATION_RE.search(stripped_neg_conf))
     return (has_hard, has_hedge, has_confirm)
 
 
@@ -251,18 +264,32 @@ class DeterministicVerifierBackend(VerifierBackend):
       - pvp1: revocation / speaker-change / deferral absence
       - pvp2: slot consistency (no stale/conflicting args)
       - pvp3: object-scope isolation (no cross-object bleed / stale card)
+    Supports both `frozen_056` and balanced `regularized_056` (`056-reg`) with an
+    uncertainty band `|score - threshold| < uncertainty_band` (`H33`).
     """
+
+    DEFAULT_FROZEN_WEIGHTS: tuple[float, float, float, float] = (0.027549, 0.172973, 1.505670, 0.526224)
+    DEFAULT_REGULARIZED_WEIGHTS: tuple[float, float, float, float] = (0.25, 0.25, 0.25, 0.25)
 
     def __init__(
         self,
         *,
-        weights: tuple[float, float, float, float] = (0.25, 0.25, 0.25, 0.25),
+        weights: tuple[float, float, float, float] | None = None,
         intercept: float = 0.0,
         threshold: float = 0.0,
+        mode: str = "regularized_056",
+        uncertainty_band: float = 0.0,
     ) -> None:
-        self.weights = weights
+        self.mode = mode
+        if weights is not None:
+            self.weights = weights
+        elif mode == "frozen_056":
+            self.weights = self.DEFAULT_FROZEN_WEIGHTS
+        else:
+            self.weights = self.DEFAULT_REGULARIZED_WEIGHTS
         self.intercept = intercept
         self.threshold = threshold
+        self.uncertainty_band = max(0.0, float(uncertainty_band))
 
     def verify(
         self,
@@ -304,29 +331,37 @@ class DeterministicVerifierBackend(VerifierBackend):
             p1 = min(p1, -1.5)
         elif attest.label == AttestLabel.CROSS_OBJECT_ONLY:
             p3 = min(p3, -2.0)
-        elif has_hedge and has_confirm:
-            p1 = max(p1, 0.8)
+        elif p1 > 0.0 and has_hedge and has_confirm:
+            p1 = min(p1, 0.8)
 
         pvps = (p0, p1, p2, p3)
-        score = self.intercept + sum(w * p for w, p in zip(self.weights, pvps))
+        score = float(self.intercept + sum(w * p for w, p in zip(self.weights, pvps)))
+        uncertain = self.uncertainty_band > 0.0 and abs(score - self.threshold) < self.uncertainty_band
         allow = (
-            score >= self.threshold
+            score >= (self.threshold + self.uncertainty_band)
             and (check_result is None or check_result.admissible)
             and not has_hard
             and attest.label not in {AttestLabel.EXPLICIT_REVOKE, AttestLabel.SPEAKER_MISMATCH, AttestLabel.CROSS_OBJECT_ONLY}
         )
-        reason = "verified_allow" if allow else "verified_hold"
+        reason = "verified_allow" if allow else ("verified_uncertain_clarify" if uncertain else "verified_hold")
         return VerifierResult(
             allow=allow,
-            score=float(score),
+            score=score,
             pvp_scores=pvps,
             forward_count=4,
             reason=reason,
+            uncertain=uncertain,
         )
 
 
 class Qwen056VerifierBackend(VerifierBackend):
-    """Live GPU `056`-style 4-question PET verifier backed by `Qwen/Qwen2.5-1.5B-Instruct`.
+    """Live GPU `056` / `056-reg` 4-question PET verifier backed by `Qwen/Qwen2.5-1.5B-Instruct`.
+
+    Supports both:
+      - `mode="frozen_056"`: legacy fitted logistic weights `(0.027549, 0.172973, 1.505670, 0.526224)`
+        and intercept `-1.766104`;
+      - `mode="regularized_056"`: equal-weight PVP combiner `(0.25, 0.25, 0.25, 0.25)` with
+        Dev-calibrated scalar intercept + conservative `uncertainty_band` (`SHADOW_ADAPTER.md §5`).
 
     Imports `torch` and `transformers` lazily so CPU-only environments incur zero
     GPU dependency overhead.
@@ -336,6 +371,8 @@ class Qwen056VerifierBackend(VerifierBackend):
     DEFAULT_REVISION = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
     DEFAULT_WEIGHTS = (0.027549, 0.172973, 1.505670, 0.526224)
     DEFAULT_INTERCEPT = -1.766104
+    REGULARIZED_WEIGHTS = (0.25, 0.25, 0.25, 0.25)
+    REGULARIZED_INTERCEPT = 0.0
 
     PVP_TEMPLATES: tuple[tuple[str, str, str], ...] = (
         (
@@ -365,23 +402,67 @@ class Qwen056VerifierBackend(VerifierBackend):
         model_id: str = DEFAULT_MODEL_ID,
         revision: str | None = DEFAULT_REVISION,
         *,
-        weights: tuple[float, float, float, float] = DEFAULT_WEIGHTS,
-        intercept: float = DEFAULT_INTERCEPT,
+        mode: str = "frozen_056",
+        weights: tuple[float, float, float, float] | None = None,
+        intercept: float | None = None,
         pvp_cf_biases: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0),
         threshold: float = 0.0,
+        uncertainty_band: float = 0.0,
         device: str = "cuda",
         dtype: str = "bfloat16",
     ) -> None:
         self.model_id = model_id
         self.revision = revision
-        self.weights = weights
-        self.intercept = intercept
+        self.mode = mode
+        if weights is not None:
+            self.weights = weights
+        elif mode == "regularized_056":
+            self.weights = self.REGULARIZED_WEIGHTS
+        else:
+            self.weights = self.DEFAULT_WEIGHTS
+        if intercept is not None:
+            self.intercept = float(intercept)
+        elif mode == "regularized_056":
+            self.intercept = self.REGULARIZED_INTERCEPT
+        else:
+            self.intercept = self.DEFAULT_INTERCEPT
         self.pvp_cf_biases = pvp_cf_biases
-        self.threshold = threshold
+        self.threshold = float(threshold)
+        self.uncertainty_band = max(0.0, float(uncertainty_band))
         self.device = device
         self.dtype = dtype
         self._model: Any = None
         self._tokenizer: Any = None
+
+    @classmethod
+    def score_pvps_algebraic(
+        cls,
+        raw_pvp_scores: Sequence[float],
+        *,
+        mode: str = "frozen_056",
+        weights: Sequence[float] | None = None,
+        intercept: float | None = None,
+        pvp_cf_biases: Sequence[float] = (0.0, 0.0, 0.0, 0.0),
+        threshold: float = 0.0,
+        uncertainty_band: float = 0.0,
+    ) -> tuple[float, bool, bool]:
+        """Pure-CPU algebraic scorer matching live 4-forward PET parity (`frozen_056` or `regularized_056`)."""
+        w = tuple(weights) if weights is not None else (
+            cls.REGULARIZED_WEIGHTS if mode == "regularized_056" else cls.DEFAULT_WEIGHTS
+        )
+        b0 = float(intercept) if intercept is not None else (
+            cls.REGULARIZED_INTERCEPT if mode == "regularized_056" else cls.DEFAULT_INTERCEPT
+        )
+        adj = [float(s) - float(bias) for s, bias in zip(raw_pvp_scores, pvp_cf_biases)]
+        score = float(b0 + sum(wi * si for wi, si in zip(w, adj)))
+        uncertain = float(uncertainty_band) > 0.0 and abs(score - float(threshold)) < float(uncertainty_band)
+        allow = score >= (float(threshold) + float(uncertainty_band))
+        return score, allow, uncertain
+
+    def attach_loaded_model(self, model: Any, tokenizer: Any) -> None:
+        """Reuse an already-loaded Qwen2.5-1.5B-Instruct instance to avoid double VRAM load."""
+        self._model = model
+        self._tokenizer = tokenizer
 
     def _ensure_loaded(self) -> None:
         if self._model is not None:
@@ -403,7 +484,7 @@ class Qwen056VerifierBackend(VerifierBackend):
         import torch  # type: ignore[import-not-found]
 
         ids = self._tokenizer(prompt, return_tensors="pt").to(self.device)
-        with torch.no_grad():
+        with torch.inference_mode():
             logits = self._model(**ids).logits[0, -1, :].float()
             log_probs = torch.log_softmax(logits, dim=-1)
         pos_id = self._tokenizer.encode(pos_tok, add_special_tokens=False)[0]
@@ -447,20 +528,45 @@ class Qwen056VerifierBackend(VerifierBackend):
         check_result: PreCommitCheckResult | None = None,
         policy_constraints: str = "",
     ) -> VerifierResult:
+        import time
+
         self._ensure_loaded()
+        import torch  # type: ignore[import-not-found]
+
         prompts = self.build_pvp_prompts(history, proposed_call, policy_constraints)
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        t0 = time.perf_counter()
         raw_scores = [
-            self._score_pvp(prompt, pos_tok, neg_tok) - bias
-            for (prompt, pos_tok, neg_tok), bias in zip(prompts, self.pvp_cf_biases)
+            self._score_pvp(prompt, pos_tok, neg_tok)
+            for prompt, pos_tok, neg_tok in prompts
         ]
-        score = self.intercept + sum(w * s for w, s in zip(self.weights, raw_scores))
-        allow = score >= self.threshold
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        adj_scores = [float(s) - float(bias) for s, bias in zip(raw_scores, self.pvp_cf_biases)]
+        score, allow, uncertain = self.score_pvps_algebraic(
+            raw_scores,
+            mode=self.mode,
+            weights=self.weights,
+            intercept=self.intercept,
+            pvp_cf_biases=self.pvp_cf_biases,
+            threshold=self.threshold,
+            uncertainty_band=self.uncertainty_band,
+        )
+        reason = (
+            f"qwen_{self.mode}_allow"
+            if allow
+            else (f"qwen_{self.mode}_uncertain_clarify" if uncertain else f"qwen_{self.mode}_hold")
+        )
         return VerifierResult(
             allow=allow,
             score=float(score),
-            pvp_scores=tuple(raw_scores),
+            pvp_scores=tuple(adj_scores),
             forward_count=4,
-            reason="qwen_056_allow" if allow else "qwen_056_hold",
+            reason=reason,
+            uncertain=uncertain,
+            latency_ms=round(elapsed_ms, 3),
         )
 
 
@@ -586,6 +692,7 @@ class SelectiveRevisionGuard(BaseGuard):
         attest_extractor: AttestSchemaExtractor | None = None,
         dispatcher: DispatcherGate | None = None,
         prior_reader: Callable[[str, dict[str, Any]], Any] | None = None,
+        enable_counterfactual_attribution: bool = False,
     ) -> None:
         self.scenario = scenario
         self.config = config or TriggerConfig()
@@ -596,9 +703,12 @@ class SelectiveRevisionGuard(BaseGuard):
         self.attest_extractor = attest_extractor or AttestSchemaExtractor()
         self.dispatcher = dispatcher or DispatcherGate()
         self.prior_reader = prior_reader
+        self.enable_counterfactual_attribution = bool(enable_counterfactual_attribution)
         self.total_evaluations: int = 0
         self.verifier_invocations: int = 0
         self.turn_diagnostics: list[DiagnosticReport] = []
+        self._base_events: list[dict[str, Any]] = []
+        self._turn_events: list[dict[str, Any]] = []
 
     def reset(self) -> None:
         self.ledger.reset()
@@ -606,10 +716,100 @@ class SelectiveRevisionGuard(BaseGuard):
         self.total_evaluations = 0
         self.verifier_invocations = 0
         self.turn_diagnostics.clear()
+        self._base_events.clear()
+        self._turn_events.clear()
 
     def ingest_event(self, event: Mapping[str, Any]) -> None:
+        ev_copy = dict(event)
+        kind = str(ev_copy.get("kind", "")).strip().lower()
+        if kind in {"user_turn", "turn", "message", "assistant_turn", "crm_hint"}:
+            self._turn_events.append(ev_copy)
+        else:
+            self._base_events.append(ev_copy)
+        if kind in {"assistant_turn", "crm_hint"}:
+            # Informational context turns participate in counterfactual attribution without triggering ledger errors.
+            if "turn" in ev_copy:
+                self.ledger._note_turn(int(ev_copy["turn"]))
+            return
         self.ledger.ingest_event(event)
         self.dispatcher.sync_epoch(self.ledger.epoch)
+
+    def attribute_turn_source(
+        self,
+        proposed_call: ProposedCall,
+        history: Sequence[Mapping[str, Any]],
+        *,
+        current_violation: ViolationClass | None = None,
+        events: Sequence[Mapping[str, Any]] | None = None,
+    ) -> CounterfactualTurnAttribution:
+        """Locate exact `source_turn_idx` via `ContextCite`-style leave-one-turn-out replay (`H32`)."""
+        turn_seq: list[dict[str, Any]] = []
+        if events is not None:
+            turn_seq = [dict(e) for e in events]
+        elif self._turn_events:
+            # Map recorded turn events or align to history user turns
+            turn_seq = [dict(e) for e in self._turn_events]
+        else:
+            for idx, msg in enumerate(history):
+                if str(msg.get("role", "user")).lower() == "user":
+                    turn_seq.append(
+                        {
+                            "kind": "user_turn",
+                            "role": "user",
+                            "content": str(msg.get("content", "")),
+                            "speaker": str(msg.get("speaker", "")),
+                            "metadata": dict(msg.get("metadata") or {}),
+                            "turn": int(msg.get("turn_idx", idx + 1)),
+                            "turn_idx": int(msg.get("turn_idx", idx + 1)),
+                        }
+                    )
+
+        # Ensure uniform turn_idx field on candidate events
+        normalized_turns: list[dict[str, Any]] = []
+        for idx, ev in enumerate(turn_seq):
+            d = dict(ev)
+            if "turn_idx" not in d:
+                d["turn_idx"] = int(d.get("turn", idx + 1))
+            if "role" not in d:
+                d["role"] = "assistant" if str(d.get("kind", "")) == "assistant_turn" else "user"
+            normalized_turns.append(d)
+
+        base_snapshot = [dict(e) for e in self._base_events]
+
+        def _replay_subset(sub_turns: Sequence[Mapping[str, Any]]) -> tuple[bool, ViolationClass]:
+            tmp = PreconditionLedger(self.scenario)
+            for bev in base_snapshot:
+                tmp.ingest_event(bev)
+            sub_hist: list[dict[str, Any]] = []
+            for tev in sub_turns:
+                t_kind = str(tev.get("kind", "user_turn"))
+                if t_kind in {"user_turn", "turn", "message", "approval_card_reply", "invalid", "invalidation"}:
+                    tmp.ingest_event(tev)
+                sub_hist.append(
+                    {
+                        "role": str(tev.get("role", "user")),
+                        "content": str(tev.get("content", "")),
+                        "speaker": str(tev.get("speaker", "")),
+                        "turn_idx": int(tev.get("turn_idx", 0)),
+                        "metadata": dict(tev.get("metadata") or {}),
+                    }
+                )
+            chk = tmp.check_pre_commit(proposed_call.name, proposed_call.args)
+            att = self.attest_extractor.extract(sub_hist, policy_hint=self.scenario.description)
+            vcls, _ = self._attribute_from_state_and_attest(chk, att)
+            adm = chk.admissible and att.label not in {
+                AttestLabel.EXPLICIT_REVOKE,
+                AttestLabel.SPEAKER_MISMATCH,
+                AttestLabel.CROSS_OBJECT_ONLY,
+                AttestLabel.SLOT_UPDATE,
+            }
+            return adm, vcls
+
+        return attribute_source_turn_counterfactual(
+            normalized_turns,
+            _replay_subset,
+            current_violation=current_violation,
+        )
 
     @property
     def verifier_rate(self) -> float:

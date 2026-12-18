@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 import json
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 
 class ViolationClass(str, Enum):
@@ -237,4 +237,125 @@ def build_agent_turn_diagnostic(
         verifier_invoked=verifier_invoked,
         verifier_score=verifier_score,
         agent_outcome=agent_outcome,
+    )
+
+
+@dataclass(frozen=True)
+class CounterfactualTurnAttribution:
+    """Result of `ContextCite`-style leave-one-turn-out counterfactual turn localization (`H32`)."""
+
+    source_turn_idx: int | None
+    confidence: float
+    flipped_to_allow: bool
+    tested_turn_indices: tuple[int, ...] = ()
+    flip_candidates: tuple[int, ...] = ()
+    joint_turn_indices: tuple[int, ...] = ()
+    mode: str = "leave_one_turn_out"
+
+
+def attribute_source_turn_counterfactual(
+    turns: Sequence[Mapping[str, Any]],
+    evaluate_fn: Callable[[Sequence[Mapping[str, Any]]], tuple[bool, ViolationClass]],
+    *,
+    current_violation: ViolationClass | None = None,
+    prefer_user_turns: bool = True,
+) -> CounterfactualTurnAttribution:
+    """Locate minimal decisive turn(s) via deep-copied leave-one-turn-out replay (`ContextCite`)."""
+    import copy
+
+    n = len(turns)
+    if n == 0:
+        return CounterfactualTurnAttribution(
+            source_turn_idx=None,
+            confidence=0.0,
+            flipped_to_allow=False,
+        )
+
+    isolated_turns = [copy.deepcopy(dict(t)) for t in turns]
+    base_admissible, base_vc = evaluate_fn(copy.deepcopy(isolated_turns))
+    # Never hallucinate causal fault turns when the unmodified trajectory is already admissible!
+    if base_admissible:
+        return CounterfactualTurnAttribution(
+            source_turn_idx=None,
+            confidence=1.0,
+            flipped_to_allow=False,
+        )
+    target_vc = base_vc if base_vc != ViolationClass.NONE else current_violation
+
+    indices = list(range(n - 1, -1, -1))
+    if prefer_user_turns:
+        user_idxs = [i for i in indices if str(isolated_turns[i].get("role", "user")).lower() == "user"]
+        non_asst = [i for i in indices if str(isolated_turns[i].get("role", "user")).lower() not in {"assistant", "user"}]
+        asst_idxs = [i for i in indices if i not in set(user_idxs) and i not in set(non_asst)]
+        candidate_order = user_idxs + non_asst + asst_idxs
+    else:
+        candidate_order = indices
+
+    tested_ids: list[int] = []
+    full_flips: list[int] = []
+    class_flips: list[int] = []
+
+    for idx in candidate_order:
+        tid = int(isolated_turns[idx].get("turn_idx", idx))
+        tested_ids.append(tid)
+        ablated = [copy.deepcopy(isolated_turns[j]) for j in range(n) if j != idx]
+        adm, vc = evaluate_fn(ablated)
+        if adm:
+            full_flips.append(idx)
+        elif target_vc is not None and target_vc != ViolationClass.NONE and vc != target_vc:
+            class_flips.append(idx)
+
+    if full_flips:
+        chosen = full_flips[0]
+        conf = round(1.0 / len(full_flips) if len(full_flips) > 1 else 0.96, 4)
+        return CounterfactualTurnAttribution(
+            source_turn_idx=int(isolated_turns[chosen].get("turn_idx", chosen)),
+            confidence=conf,
+            flipped_to_allow=True,
+            tested_turn_indices=tuple(tested_ids),
+            flip_candidates=tuple(int(isolated_turns[i].get("turn_idx", i)) for i in full_flips),
+            mode="leave_one_turn_out" if len(full_flips) == 1 else "multi_single_flip",
+        )
+
+    # Multi-cause joint window ablation: reports explicit `joint_turn_indices` instead of overclaiming single cause
+    for k in range(2, min(4, n + 1)):
+        for end in range(n, k - 1, -1):
+            start = end - k
+            ablated = [copy.deepcopy(isolated_turns[j]) for j in range(n) if not (start <= j < end)]
+            adm, _ = evaluate_fn(ablated)
+            if adm:
+                joint_ids = tuple(int(isolated_turns[j].get("turn_idx", j)) for j in range(start, end))
+                user_joint = [
+                    int(isolated_turns[j].get("turn_idx", j))
+                    for j in range(end - 1, start - 1, -1)
+                    if str(isolated_turns[j].get("role", "user")).lower() == "user"
+                ]
+                return CounterfactualTurnAttribution(
+                    source_turn_idx=user_joint[0] if user_joint else joint_ids[-1],
+                    confidence=round(1.0 / len(joint_ids), 4),
+                    flipped_to_allow=True,
+                    tested_turn_indices=tuple(tested_ids),
+                    flip_candidates=joint_ids,
+                    joint_turn_indices=joint_ids,
+                    mode="joint_window_ablation",
+                )
+
+    if class_flips:
+        chosen = class_flips[0]
+        return CounterfactualTurnAttribution(
+            source_turn_idx=int(isolated_turns[chosen].get("turn_idx", chosen)),
+            confidence=0.65,
+            flipped_to_allow=False,
+            tested_turn_indices=tuple(tested_ids),
+            flip_candidates=tuple(int(isolated_turns[i].get("turn_idx", i)) for i in class_flips),
+            mode="class_shift_ablation",
+        )
+
+    fallback = candidate_order[0] if candidate_order else (n - 1)
+    return CounterfactualTurnAttribution(
+        source_turn_idx=int(isolated_turns[fallback].get("turn_idx", fallback)),
+        confidence=0.25,
+        flipped_to_allow=False,
+        tested_turn_indices=tuple(tested_ids),
+        mode="fallback_latest_user",
     )

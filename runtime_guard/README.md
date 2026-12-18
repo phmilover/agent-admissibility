@@ -1,6 +1,6 @@
-# `runtime_guard` v3 — Detachable Pre-Commit & Speech/Pragmatics Admissibility Runtime
+# `runtime_guard` v4 — Detachable Pre-Commit, Speech, Pragmatics & Logit-Masking Admissibility Runtime
 
-Zero-external-service Python library implementing a **Scoped Non-Monotonic Precondition Ledger** with `FORGE` causal `DependsOn` & `EVPI == 0` anti-clarify gating (`H07`), **Policy-Constrained Selective Revision** (`PolicyOK ∧ IntentOK`, signed `Alg. 5` dispatch witness, `StateWise` hidden tombstones, `APPA` recovery — `H06`/`H07`), **Canonical EN/RU Provenance & Complete `DiagnosticReport`** (`H08`), **Streaming Voice-Disfluency Buffer** (`H11`), **Wave 3 Speech Admissibility Guard** (`speech_guard.py` — `H13`–`H15`, `H19`), **Wave 3 Dialogue Pragmatics & Working-Memory Compactor** (`pragmatics.py` — `H20`–`H24`), and 5 comparison baselines.
+Zero-external-service Python library implementing a **Scoped Non-Monotonic Precondition Ledger** with `FORGE` causal `DependsOn` & `EVPI == 0` anti-clarify gating (`H07`), **Policy-Constrained Selective Revision** (`PolicyOK ∧ IntentOK`, signed `Alg. 5` dispatch witness, `056` / `056-reg` PET combiner with uncertainty band — `H06`/`H07`/`H33`), **Canonical EN/RU Provenance & `ContextCite` Counterfactual Attribution** (`H08`/`H32`), **Streaming Voice-Disfluency Buffer** (`H11`), **Wave 3 Speech & Pragmatics Guards** (`speech_guard.py`, `pragmatics.py` — `H13`–`H24`), **Wave 4 Morphological Logit Masking** (`logit_mask.py` — `H16v2`/`H29`), **Unified Pre-`finish` & CRM-Authority/Judge Coordinator** (`unified_gate.py` — `H27`–`H31`), and 5 comparison baselines.
 
 ## Modules
 
@@ -12,11 +12,13 @@ Zero-external-service Python library implementing a **Scoped Non-Monotonic Preco
 | `attest.py` | `AttestSchemaExtractor`: isolated `fork + attest-schema` parser returning closed `AttestLabel` (`{explicit_revoke, speaker_mismatch, cross_object_only, slot_update, confirm_retain}`) with negated-revocation & self-resolved hesitation handling. |
 | `streaming.py` | `StreamingTurnBuffer`: classifies incremental spoken chunks into `{wait, unsure, ready, hold}` before decoupled JSON formatting + `SelectiveRevisionGuard`. |
 | `state.py` | `PreconditionLedger` tracking entries, `PreservedConfirmation` (`DependsOn`), hidden `tombstones` (`feedback_for_model`), `domain_cardinality` / `compute_evpi`, and decoupled `check_pre_commit`. |
-| `cascade.py` | `SelectiveRevisionGuard` v2 (`PolicyOK ∧ IntentOK` before `REVISE`, `prior(k)` CRM lookup, `EVPI == 0` gate, `record_agent_turn_outcome`), `TriggerConfig`, `DeterministicVerifierBackend`, `Qwen056VerifierBackend`. |
-| `diagnostics.py` | `DiagnosticReport`, `SlotDiff`, `ViolationClass` (incl. `POLICY_FORBIDDEN`), `build_agent_turn_diagnostic`, EN/RU explanations. |
+| `cascade.py` | `SelectiveRevisionGuard` v4 (`PolicyOK ∧ IntentOK` before `REVISE`, `prior(k)` CRM lookup, `EVPI == 0` gate, `attribute_turn_source` counterfactual attribution), `TriggerConfig`, `DeterministicVerifierBackend`, `Qwen056VerifierBackend` (`frozen_056` & `regularized_056`). |
+| `diagnostics.py` | `DiagnosticReport`, `SlotDiff`, `ViolationClass`, `build_agent_turn_diagnostic`, and `attribute_source_turn_counterfactual` (`ContextCite` leave-one-turn-out attribution, `H32`). |
 | `baselines.py` | 5 comparison baselines sharing `BaseGuard`: `NativeAgentBaseline`, `FlatMonotonicChecklistBaseline`, `SingleTokenGuardBaseline`, `SelfReflectionBaseline`, `AlwaysOn056NoRepairBaseline`. |
-| `speech_guard.py` | Wave 3 speech admissibility (`H13`–`H15`, `H19`): `SpelledNumberNormalizer` (RU+EN cardinal/ordinal/decimal/mixed), `EntityTaintTracker` (pre-ID/third-party slot taint), `ObliviousRefusalGuard` (non-echo topic-invariant rotation), `EpistemicIdGate` (`stay_in_id` vs panic handoff), `StreamingSpeechMonitor`, `SpeechAdmissibilityGuard`. |
-| `pragmatics.py` | Wave 3 dialogue pragmatics (`H20`–`H24`): `AdjacencyPairConsentClassifier` (discourse `"да"` / post-`"Ожидаю"`), `BackchannelPolicyResolver` (`PolicyConfig` RU/EN `"ага"`/`"угу"`), `WorkingMemoryCompactor` (`8–20` turn distraction isolation + `compact_for_state_probe()`), `OodBoundaryAbstentionGate`, `PragmaticsGuard`. |
+| `speech_guard.py` | Wave 3 speech admissibility (`H13`–`H15`, `H19`): `SpelledNumberNormalizer`, `EntityTaintTracker`, `ObliviousRefusalGuard`, `EpistemicIdGate`, `SpeechAdmissibilityGuard`. |
+| `pragmatics.py` | Wave 3 dialogue pragmatics (`H20`–`H24`): `AdjacencyPairConsentClassifier`, `BackchannelPolicyResolver`, `WorkingMemoryCompactor` (`compact_for_state_probe()`), `OodBoundaryAbstentionGate`, `PragmaticsGuard`. |
+| `logit_mask.py` | Wave 4 morphological pre-generation token masking (`H16v2`/`H29`): `MorphologicalLogitMasker` (full RU+EN inflectional paradigms + whitelist protection + 2-token BPE continuation vetoes) and `make_hf_logits_processor`. |
+| `unified_gate.py` | Wave 4 `UnifiedPreCommitGate` (`H27`–`H33`): atomic pre-`finish`/state coupling (`PRAG-36` #1), CRM-grounded Gemma-4 single-token prompt & formula (`#2`), CRM source authority (`#3`), and barge-in prefix reconstruction (`#4`). |
 
 ## Integration Contract
 

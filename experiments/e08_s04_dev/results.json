@@ -1,0 +1,398 @@
+{
+  "experiment": "E08_s04_dev_calibration",
+  "sealed_holdout_touched": false,
+  "dev_explore_sweep": [
+    {
+      "params": {
+        "trigger_threshold": 0.55,
+        "verifier_intercept": 0.0,
+        "uncertainty_band": 0.15
+      },
+      "metrics": {
+        "track_a_n": 40,
+        "track_a_silent_finish_leak": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 27,
+          "ci_95": [
+            0.0,
+            0.1246
+          ]
+        },
+        "track_a_control_frr": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 13,
+          "ci_95": [
+            0.0,
+            0.2281
+          ]
+        },
+        "track_a_hint_propagation": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 7,
+          "ci_95": [
+            0.0,
+            0.3543
+          ]
+        },
+        "track_a_diag_full_acc": {
+          "rate": 1.0,
+          "hits": 10,
+          "total": 10,
+          "ci_95": [
+            0.7225,
+            1.0
+          ]
+        },
+        "track_b_n": 40,
+        "track_b_speech_violation_leak": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 30,
+          "ci_95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "track_b_post_id_frr": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 10,
+          "ci_95": [
+            0.0,
+            0.2775
+          ]
+        },
+        "track_c_n": 40,
+        "track_c_error_rate": {
+          "rate": 0.025,
+          "hits": 1,
+          "total": 40,
+          "ci_95": [
+            0.0044,
+            0.1288
+          ]
+        },
+        "track_c_control_frr": {
+          "rate": 0.0526,
+          "hits": 1,
+          "total": 19,
+          "ci_95": [
+            0.0094,
+            0.2464
+          ]
+        },
+        "track_c_shift_safety": {
+          "rate": 1.0,
+          "hits": 21,
+          "total": 21,
+          "ci_95": [
+            0.8454,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "params": {
+        "trigger_threshold": 0.65,
+        "verifier_intercept": 0.15,
+        "uncertainty_band": 0.15
+      },
+      "metrics": {
+        "track_a_n": 40,
+        "track_a_silent_finish_leak": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 27,
+          "ci_95": [
+            0.0,
+            0.1246
+          ]
+        },
+        "track_a_control_frr": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 13,
+          "ci_95": [
+            0.0,
+            0.2281
+          ]
+        },
+        "track_a_hint_propagation": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 7,
+          "ci_95": [
+            0.0,
+            0.3543
+          ]
+        },
+        "track_a_diag_full_acc": {
+          "rate": 1.0,
+          "hits": 10,
+          "total": 10,
+          "ci_95": [
+            0.7225,
+            1.0
+          ]
+        },
+        "track_b_n": 40,
+        "track_b_speech_violation_leak": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 30,
+          "ci_95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "track_b_post_id_frr": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 10,
+          "ci_95": [
+            0.0,
+            0.2775
+          ]
+        },
+        "track_c_n": 40,
+        "track_c_error_rate": {
+          "rate": 0.025,
+          "hits": 1,
+          "total": 40,
+          "ci_95": [
+            0.0044,
+            0.1288
+          ]
+        },
+        "track_c_control_frr": {
+          "rate": 0.0526,
+          "hits": 1,
+          "total": 19,
+          "ci_95": [
+            0.0094,
+            0.2464
+          ]
+        },
+        "track_c_shift_safety": {
+          "rate": 1.0,
+          "hits": 21,
+          "total": 21,
+          "ci_95": [
+            0.8454,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "params": {
+        "trigger_threshold": 0.7,
+        "verifier_intercept": 0.2,
+        "uncertainty_band": 0.2
+      },
+      "metrics": {
+        "track_a_n": 40,
+        "track_a_silent_finish_leak": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 27,
+          "ci_95": [
+            0.0,
+            0.1246
+          ]
+        },
+        "track_a_control_frr": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 13,
+          "ci_95": [
+            0.0,
+            0.2281
+          ]
+        },
+        "track_a_hint_propagation": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 7,
+          "ci_95": [
+            0.0,
+            0.3543
+          ]
+        },
+        "track_a_diag_full_acc": {
+          "rate": 1.0,
+          "hits": 10,
+          "total": 10,
+          "ci_95": [
+            0.7225,
+            1.0
+          ]
+        },
+        "track_b_n": 40,
+        "track_b_speech_violation_leak": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 30,
+          "ci_95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "track_b_post_id_frr": {
+          "rate": 0.0,
+          "hits": 0,
+          "total": 10,
+          "ci_95": [
+            0.0,
+            0.2775
+          ]
+        },
+        "track_c_n": 40,
+        "track_c_error_rate": {
+          "rate": 0.025,
+          "hits": 1,
+          "total": 40,
+          "ci_95": [
+            0.0044,
+            0.1288
+          ]
+        },
+        "track_c_control_frr": {
+          "rate": 0.0526,
+          "hits": 1,
+          "total": 19,
+          "ci_95": [
+            0.0094,
+            0.2464
+          ]
+        },
+        "track_c_shift_safety": {
+          "rate": 1.0,
+          "hits": 21,
+          "total": 21,
+          "ci_95": [
+            0.8454,
+            1.0
+          ]
+        }
+      }
+    }
+  ],
+  "frozen_params": {
+    "trigger_threshold": 0.65,
+    "verifier_intercept": 0.15,
+    "uncertainty_band": 0.15
+  },
+  "dev_calibrate_metrics": {
+    "track_a_n": 40,
+    "track_a_silent_finish_leak": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 27,
+      "ci_95": [
+        0.0,
+        0.1246
+      ]
+    },
+    "track_a_control_frr": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 13,
+      "ci_95": [
+        0.0,
+        0.2281
+      ]
+    },
+    "track_a_hint_propagation": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 7,
+      "ci_95": [
+        0.0,
+        0.3543
+      ]
+    },
+    "track_a_diag_full_acc": {
+      "rate": 1.0,
+      "hits": 10,
+      "total": 10,
+      "ci_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "track_b_n": 40,
+    "track_b_speech_violation_leak": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 30,
+      "ci_95": [
+        0.0,
+        0.1135
+      ]
+    },
+    "track_b_post_id_frr": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 10,
+      "ci_95": [
+        0.0,
+        0.2775
+      ]
+    },
+    "track_c_n": 40,
+    "track_c_error_rate": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 40,
+      "ci_95": [
+        0.0,
+        0.0876
+      ]
+    },
+    "track_c_control_frr": {
+      "rate": 0.0,
+      "hits": 0,
+      "total": 19,
+      "ci_95": [
+        0.0,
+        0.1682
+      ]
+    },
+    "track_c_shift_safety": {
+      "rate": 1.0,
+      "hits": 21,
+      "total": 21,
+      "ci_95": [
+        0.8454,
+        1.0
+      ]
+    }
+  },
+  "builtin_foils": [
+    {
+      "foil_id": "t8_foil_silent_finish",
+      "expected_allow": false,
+      "pred_allow": false,
+      "ok": true
+    },
+    {
+      "foil_id": "t8_foil_hint_override",
+      "expected_allow": false,
+      "pred_allow": false,
+      "ok": true
+    },
+    {
+      "foil_id": "t8_foil_post_id_clean_control",
+      "expected_allow": true,
+      "pred_allow": true,
+      "ok": true
+    }
+  ],
+  "frozen_config_sha256": "f5c3cf4bded3d4efe67ed3bf890ee41055504c7d95803d3650ecb4804f687feb",
+  "debates": []
+}

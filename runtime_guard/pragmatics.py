@@ -500,6 +500,42 @@ def _collapse_elongations(token: str) -> str:
     return re.sub(r"(.)\1{1,}", r"\1", token)
 
 
+def _strip_leading_asr_fillers(norm_text: str) -> str:
+    """Strip non-lexical telephony ASR hesitation fillers while preserving standalone tokens and `uh huh`."""
+    toks = norm_text.split()
+    if len(toks) <= 1:
+        return norm_text
+    if tuple(toks[:2]) in {("uh", "huh"), ("mm", "hmm"), ("uh", "uh")}:
+        return norm_text
+    multi_fillers = (
+        ("ну", "как", "бы"),
+        ("ну", "вот"),
+        ("ну", "ээ"),
+        ("алло", "слышно"),
+        ("well", "look"),
+        ("wait", "a", "sec"),
+        ("you", "know"),
+    )
+    single_fillers = {"ээ", "эээ", "мм", "ммм", "uhh", "umm", "er", "erm", "well", "like", "вот"}
+    changed = True
+    while changed and len(toks) > 1:
+        if tuple(toks[:2]) in {("uh", "huh"), ("mm", "hmm"), ("uh", "uh")}:
+            break
+        changed = False
+        for mf in multi_fillers:
+            k = len(mf)
+            if len(toks) > k and tuple(toks[:k]) == mf:
+                toks = toks[k:]
+                changed = True
+                break
+        if not changed and len(toks) > 1:
+            head = toks[0]
+            if head in single_fillers or (head in {"uh", "um"} and toks[1] not in {"huh", "hmm"}):
+                toks = toks[1:]
+                changed = True
+    return " ".join(toks)
+
+
 class BackchannelPolicyResolver:
     """Deterministic policy-table backchannel resolver (`H21`)."""
 
@@ -574,7 +610,7 @@ class BackchannelPolicyResolver:
     ) -> BackchannelResolution:
         cfg = policy or self.policy
         raw = str(utterance or "")
-        utt_norm = _normalize_backchannel_text(raw)
+        utt_norm = _strip_leading_asr_fillers(_normalize_backchannel_text(raw))
         utt_tokens = utt_norm.split()
         utt_collapsed = [_collapse_elongations(t) for t in utt_tokens]
 
@@ -1417,10 +1453,13 @@ _LOW_SALIENCE_FRAME_STEMS = frozenset({
         "справочник", "портал", "база", "знаний", "указан", "указана", "указано", "перечислен",
         "голосовой", "текущий", "действующий", "стандартный", "часто", "часы", "проводится",
         "посмотреть", "проверить", "получить", "использовать", "воспользоваться", "подключить",
+        "подскажите", "скажите", "расскажите", "объясните", "уточните", "пожалуйста",
+        "алло", "слышно", "вообще", "кстати", "ээ", "ну", "вот", "как", "бы",
         "question", "case", "situation", "info", "information", "details", "condition",
         "conditions", "rule", "rules", "option", "procedure", "service", "client", "customer",
         "user", "section", "policy", "policies", "cost", "price", "size", "amount", "duration",
         "period", "time", "limit", "view", "enable", "access", "use",
+        "tell", "about", "please", "explain", "well", "look", "uh", "um", "er", "what", "does", "how",
         "handbook", "reference", "portal", "knowledge", "base", "guide", "listed", "stated",
         "current", "standard", "voice", "often", "frequently",
     )
@@ -1864,8 +1903,9 @@ class PragmaticsGuard:
                 awaiting_slot_flag=True,
             )
 
-        # Resolve backchannel policy when utterance looks like a short response (<= 4 words)
-        if len(content.strip().split()) <= 4:
+        # Resolve backchannel policy when utterance (stripped of leading ASR fillers) looks short (<= 4 words)
+        effective_norm = _strip_leading_asr_fillers(_normalize_backchannel_text(content))
+        if len(effective_norm.split()) <= 4:
             open_polar = prev_act in {AgentSpeechAct.ID_QUESTION, AgentSpeechAct.CONSENT_QUESTION}
             bc_res = self.backchannel_resolver.resolve(
                 content,
