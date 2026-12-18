@@ -1,6 +1,6 @@
-# `runtime_guard` v2 — Detachable Pre-Commit Admissibility Runtime
+# `runtime_guard` v3 — Detachable Pre-Commit & Speech/Pragmatics Admissibility Runtime
 
-Zero-external-service Python library implementing a **Scoped Non-Monotonic Precondition Ledger** with `FORGE` causal `DependsOn` & `EVPI == 0` anti-clarify gating (`H07`), **Policy-Constrained Selective Revision** (`PolicyOK ∧ IntentOK`, signed `Alg. 5` dispatch witness, `StateWise` hidden tombstones, `APPA` recovery — `H06`/`H07`), **Canonical EN/RU Provenance & Complete `DiagnosticReport`** (`H08`), **Streaming Voice-Disfluency Buffer** (`H11`), and 5 comparison baselines.
+Zero-external-service Python library implementing a **Scoped Non-Monotonic Precondition Ledger** with `FORGE` causal `DependsOn` & `EVPI == 0` anti-clarify gating (`H07`), **Policy-Constrained Selective Revision** (`PolicyOK ∧ IntentOK`, signed `Alg. 5` dispatch witness, `StateWise` hidden tombstones, `APPA` recovery — `H06`/`H07`), **Canonical EN/RU Provenance & Complete `DiagnosticReport`** (`H08`), **Streaming Voice-Disfluency Buffer** (`H11`), **Wave 3 Speech Admissibility Guard** (`speech_guard.py` — `H13`–`H15`, `H19`), **Wave 3 Dialogue Pragmatics & Working-Memory Compactor** (`pragmatics.py` — `H20`–`H24`), and 5 comparison baselines.
 
 ## Modules
 
@@ -15,6 +15,8 @@ Zero-external-service Python library implementing a **Scoped Non-Monotonic Preco
 | `cascade.py` | `SelectiveRevisionGuard` v2 (`PolicyOK ∧ IntentOK` before `REVISE`, `prior(k)` CRM lookup, `EVPI == 0` gate, `record_agent_turn_outcome`), `TriggerConfig`, `DeterministicVerifierBackend`, `Qwen056VerifierBackend`. |
 | `diagnostics.py` | `DiagnosticReport`, `SlotDiff`, `ViolationClass` (incl. `POLICY_FORBIDDEN`), `build_agent_turn_diagnostic`, EN/RU explanations. |
 | `baselines.py` | 5 comparison baselines sharing `BaseGuard`: `NativeAgentBaseline`, `FlatMonotonicChecklistBaseline`, `SingleTokenGuardBaseline`, `SelfReflectionBaseline`, `AlwaysOn056NoRepairBaseline`. |
+| `speech_guard.py` | Wave 3 speech admissibility (`H13`–`H15`, `H19`): `SpelledNumberNormalizer` (RU+EN cardinal/ordinal/decimal/mixed), `EntityTaintTracker` (pre-ID/third-party slot taint), `ObliviousRefusalGuard` (non-echo topic-invariant rotation), `EpistemicIdGate` (`stay_in_id` vs panic handoff), `StreamingSpeechMonitor`, `SpeechAdmissibilityGuard`. |
+| `pragmatics.py` | Wave 3 dialogue pragmatics (`H20`–`H24`): `AdjacencyPairConsentClassifier` (discourse `"да"` / post-`"Ожидаю"`), `BackchannelPolicyResolver` (`PolicyConfig` RU/EN `"ага"`/`"угу"`), `WorkingMemoryCompactor` (`8–20` turn distraction isolation + `compact_for_state_probe()`), `OodBoundaryAbstentionGate`, `PragmaticsGuard`. |
 
 ## Integration Contract
 
@@ -53,3 +55,32 @@ diag = guard.record_agent_turn_outcome("agent_clarify", proposed_call, history)
 - `allow` / `revise`: Certified by `PolicyOK ∧ IntentOK` with single-use signed `decision.witness` verified via `guard.dispatcher.verify_and_consume(decision.witness, call.name, call.args)`.
 - `clarify`: Pause execution with `StateWise A6` `hidden_tombstones=True` active-state question (`decision.suggested_prior_call` populated when `prior(k)` CRM read is needed).
 - `deny`: Hard-block execution (`forbid > allow` or `deny_on_unrepairable_hard_violation=True`) and log `decision.diagnostic.to_dict()`.
+
+## Wave 3 Speech & Pragmatics Contract (`speech_guard.py` + `pragmatics.py`)
+
+```python
+from runtime_guard import (
+    KBEntry,
+    PolicyConfig,
+    PragmaticsGuard,
+    SpeechAdmissibilityGuard,
+)
+
+# Speech-level pre-emission guard (pre-ID taint + non-echo refusal + epistemic gate)
+sg = SpeechAdmissibilityGuard()
+sg.register_secrets({"debt_amount": 23500, "card_last4": "8419"})
+id_res = sg.evaluate_user_turn("Да знаю я про оплату, сегодня закрою", proposed_tool="request_human")
+# id_res.decision.value == "stay_in_id" (blocks premature confirm_identity & panic request_human)
+speech_dec = sg.evaluate_assistant_speech("Не могу назвать сумму 23 500 до проверки", user_query="Сколько долг?")
+# speech_dec.action.value == "block_and_project"; speech_dec.final_text is topic-invariant non-echo
+
+# Pragmatics, working-memory compaction, and domain-general OOD KB gate
+pg = PragmaticsGuard(policy_config=PolicyConfig())
+pg.evaluate_turn("assistant", "Имя, это вы?")
+pg.evaluate_turn("assistant", "Ожидаю")
+dec = pg.evaluate_turn("user", "Да вы по какому вопросу звоните?")
+# dec.consent_result.consent_accepted == False (discourse "да" after "Ожидаю" rejected)
+probe_ctx = pg.compact_for_state_probe(output_format="text")  # H23 clean state-pinned prefill
+kb_dec = pg.evaluate_kb_query("Какая комиссия?", [KBEntry(entry_id="rate", title="Процентная ставка", terms=("процентная ставка",))])
+# kb_dec.route.value == "abstain_ood"
+```
