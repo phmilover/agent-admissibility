@@ -1,0 +1,30 @@
+{
+  "experiment_id": "E07",
+  "single_pod_policy_respected": true,
+  "pods_created_total": 1,
+  "pod_name": "mech_interp_research",
+  "pod_id": "8gtkdruhxd2jvr",
+  "gpu_type": "1x NVIDIA L40S (48GB VRAM / 46068 MiB)",
+  "template": "PyTorch - 2.8.0 / CUDA 13.2.0 / Ubuntu 24.04",
+  "storage": "80 GB non-persistent container disk, 0 persistent network volume",
+  "rate_usd_per_hr": 1.10,
+  "rate_breakdown": {
+    "gpu_usd_per_hr": 1.09,
+    "container_disk_usd_per_hr": 0.011
+  },
+  "deploy_utc": "2026-12-18T12:20:39Z",
+  "batch_compute_seconds": 4434.74,
+  "stop_utc": "2026-12-18T14:45:28Z",
+  "terminate_utc": "2026-12-18T14:45:53Z",
+  "total_pod_wall_seconds": 8714,
+  "total_pod_wall_minutes": 145.23,
+  "active_compute_billable_seconds": 8689,
+  "active_compute_billable_minutes": 144.82,
+  "estimated_cost_usd": 2.66,
+  "budget_cap_usd": 25.00,
+  "within_budget_cap": true,
+  "active_pods_from_run_after_teardown": 0,
+  "active_volumes_from_run_after_teardown": 0,
+  "active_spend_usd_per_hr_from_run": 0.00,
+  "verification_method": "Orca embedded browser RunPod Console Stop Pod dialog ($0.000/hr idle disk cost, no volume configured) + Terminate Pod confirmation + /pods & /user/storage reload"
+}

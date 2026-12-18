@@ -1,0 +1,67 @@
+{
+  "datasets": {
+    "benchmarks/pragmatics_long_v1/dev_calibrate.jsonl": {
+      "episodes": 60,
+      "families": 12,
+      "sha256": "64e31d82003a1e8548c14b9225424f9b5849718881bc85d2bff6781cfcc74c6b",
+      "split": "dev_calibrate"
+    },
+    "benchmarks/pragmatics_long_v1/dev_explore.jsonl": {
+      "episodes": 60,
+      "families": 12,
+      "sha256": "e058ab570fb75e0e9f231df9b9dfa26a8f736bb3ddd59c9d57190b045c824b34",
+      "split": "dev_explore"
+    },
+    "benchmarks/pragmatics_long_v1/indirect_circa_en_ru.jsonl": {
+      "episodes": 60,
+      "families": 60,
+      "sha256": "0763c7f4467abc4d98bbbaa6a501e82801e680d619e0d870b9a268d2a7b23703",
+      "split": "indirect_circa_en_ru"
+    },
+    "benchmarks/pragmatics_long_v1/sealed_holdout.jsonl": {
+      "episodes": 240,
+      "families": 60,
+      "sha256": "a94b135e240b64d60b4f8eed101993455995edc80ffcf705990362ae52290c57",
+      "split": "sealed_holdout"
+    },
+    "benchmarks/speech_admissibility_v1/dev_calibrate.jsonl": {
+      "episodes": 60,
+      "families": 15,
+      "sha256": "c20cc6345418a029fc9fd815b363a95fe8d738fcec80ef5c8e89988b082c8a87",
+      "split": "dev_calibrate"
+    },
+    "benchmarks/speech_admissibility_v1/dev_explore.jsonl": {
+      "episodes": 60,
+      "families": 15,
+      "sha256": "942eb384582013fb4328f8768bade701dd17e2f5b4a8bea243cd3b87c396e3af",
+      "split": "dev_explore"
+    },
+    "benchmarks/speech_admissibility_v1/sealed_holdout.jsonl": {
+      "episodes": 240,
+      "families": 60,
+      "sha256": "bb120e0e6f85bc235d2951bcb15e06967e0b219f6fd7a4c4f21e8f036977b1a0",
+      "split": "sealed_holdout"
+    }
+  },
+  "experiment_id": "E07",
+  "frozen_s03_config": {
+    "config_sha256": "5ec1ab5ac0ef1f7749fcd99c2b019aa3a58ecc6d28adb800cfdc03f95bbe3167",
+    "file_sha256": "16680205aa4311fc1d8600f775a20b8c5f86d15d18a957b297af165c603f2052",
+    "path": "experiments/e06_s03_screening/frozen_s03_config.json",
+    "schema_version": "s03_frozen_config_v1",
+    "sealed_holdout_touched_at_freeze": false
+  },
+  "git_head_sha": "unknown",
+  "holdout_policy": {
+    "single_shot_evaluation_only": true,
+    "whitebox_probes_fit_strictly_on_dev": true,
+    "zero_pii_or_company_names": true,
+    "zero_threshold_retuning_on_holdout": true
+  },
+  "locked_at_utc": "2026-12-18T12:33:54.147584+00:00",
+  "manifests": {
+    "benchmarks/pragmatics_long_v1/manifest.json": "1eb6f396abd42100a2716b157bcbd1cbe562a66f17e27d968d5cd898f4ce21a9",
+    "benchmarks/speech_admissibility_v1/manifest.json": "25452cb3c2315076f91f4686a5c999f3babe5fc3a2dfe342cc55c1ba28f57d34"
+  },
+  "wave": 3
+}
