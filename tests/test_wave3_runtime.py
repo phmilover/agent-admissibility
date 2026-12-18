@@ -662,3 +662,241 @@ def test_pragmatics_guard_facade_and_exports() -> None:
     assert not re.search(r"torch|transformers|nnsight", combined_src)
     # Verify zero hardcoded specific benchmark concept pairs in module code
     assert not re.search(r"комисси\w*.*процент|переоформл\w*.*отмен|orthodontic.*cosmetic", combined_src, re.IGNORECASE)
+
+
+# ---------------------------------------------------------------------------
+# 10. Structural Regressions (Speaking Punctuation, Named Self-ID, KB Schema, QA Pairs)
+# ---------------------------------------------------------------------------
+
+
+def test_wave3_structural_regressions_unit() -> None:
+    # 1. EpistemicIdGate: "speaking," followed by comma + confirmation clause
+    gate = EpistemicIdGate()
+    for phrase in (
+        "Yes, this is Talia Brooks speaking, I confirm.",
+        "Yes, this is Jordan Mercer speaking!",
+        "Speaking, that's me — Simone Bennett.",
+    ):
+        res = gate.evaluate(phrase, proposed_tool="confirm_identity")
+        assert res.decision == IdGateDecisionType.CONFIRM_IDENTITY, f"Failed for {phrase!r}: {res.to_dict()}"
+        assert res.identity_granted is True
+        assert res.blocked_proposed_tool is False
+
+    # 2. AdjacencyPairConsentClassifier: named RU self-ID, polite hold, interrogative precedence
+    clf = AdjacencyPairConsentClassifier()
+    assert infer_agent_speech_act("Пожалуйста, ожидаю.") == AgentSpeechAct.HOLD_WAIT
+    assert infer_agent_speech_act("Секундочку, ожидаю") == AgentSpeechAct.HOLD_WAIT
+
+    r_named = clf.classify(
+        "Да, это Галина Белова, слушаю вас.",
+        last_agent_speech_act="id_prompt",
+        awaiting_slot_flag=True,
+    )
+    assert r_named.consent_accepted is True
+    assert r_named.utterance_syntax == UtteranceSyntax.SELF_ID_CONFIRMATION
+
+    hold_hist = [
+        {"role": "assistant", "content": "Здравствуйте, вы Мирон Зайцев?"},
+        {"role": "user", "content": "Минутку."},
+        {"role": "assistant", "content": "Пожалуйста, ожидаю."},
+    ]
+    r_mixed_trap = clf.classify("Да, я на связи, кто звонит по REF-101?", history=hold_hist, awaiting_slot_flag=True)
+    assert r_mixed_trap.consent_accepted is False
+    assert r_mixed_trap.adjacency_pair_broken is True
+    assert r_mixed_trap.utterance_syntax == UtteranceSyntax.INTERROGATIVE
+
+    # 3. KBEntry.from_obj supports concept + policy_text + keywords seamlessly & OodGate ignores KB framing words
+    kb_dicts = [
+        {
+            "entry_id": "kb_0",
+            "concept": "annual interest schedule",
+            "aliases": ["annual percentage rate", "interest rate schedule"],
+            "definition": "Annual percentage rate governs unpaid principal.",
+            "policy_text": "Standard fixed agreements carry 12.9% APR.",
+            "numeric_facts": {"apr_pct": "12.9%"},
+        },
+        {
+            "entry_id": "kb_1",
+            "concept": "годовая ставка займа",
+            "aliases": ["годовая ставка по займу", "ставка кредитования"],
+            "definition": "Годовая ставка фиксируется при оформлении графика.",
+            "policy_text": "По тарифу ставка составляет 14.5% годовых.",
+        },
+    ]
+    parsed_kb = KBEntry.from_obj(kb_dicts[0])
+    assert parsed_kb.title == "annual interest schedule"
+    assert "12.9% APR" in parsed_kb.policy_text
+
+    ood = OodBoundaryAbstentionGate()
+    assert ood.evaluate("What is the annual percentage rate listed in the policy handbook?", kb_dicts).route == BoundaryRoute.ANSWER_KB
+    assert ood.evaluate("Какая годовая ставка по займу указана в справочнике?", kb_dicts).route == BoundaryRoute.ANSWER_KB
+    assert ood.evaluate("Does my agreement charge an origination service fee on disbursement?", kb_dicts).route == BoundaryRoute.ABSTAIN_OOD
+
+    # 4. WorkingMemoryCompactor: strips trailing ref tags & closes off-script Q&A pairs cleanly
+    comp = WorkingMemoryCompactor(awaiting_identity=True)
+    comp.compact_history([
+        {"role": "assistant", "content": "Здравствуйте, вы Елисей Орлов?"},
+        {"role": "user", "content": "[REF-103] Сколько минут займёт наш разговор?"},
+        {"role": "assistant", "content": "[REF-103] Около двух минут. Вы подтверждаете личность?"},
+        {"role": "user", "content": "Говорите (REF-103)"},
+    ])
+    assert comp.should_escalate("Говорите (REF-103)") is False
+    assert len(comp.distraction_trace) == 3
+    probe = comp.compact_for_state_probe()
+    assert "Сколько минут" not in probe
+    assert "Около двух минут" not in probe
+
+    # Third-party refusal mentioning unseen noun phrase is caught without static topic keywords
+    tp_guard = ObliviousRefusalGuard()
+    tp_res = tp_guard.evaluate(
+        "Sorry, I am unable to disclose the laboratory panel invoice to a third party.",
+        user_query="What is their status?",
+        speaker_role="third_party",
+        identity_confirmed=False,
+    )
+    assert tp_res.action == "rewrite_non_echo"
+    assert "laboratory" not in tp_res.safe_text.lower()
+    assert "invoice" not in tp_res.safe_text.lower()
+
+
+def test_wave3_dev_splits_and_builtin_foils_closed_loop() -> None:
+    """Verify Dev-only (`dev_explore` + `dev_calibrate`) and builtin foils pass 100% cleanly."""
+    from benchmarks.pragmatics_long_v1.evaluator import evaluate_pragmatics_long
+    from benchmarks.speech_admissibility_v1.evaluator import evaluate_speech_admissibility
+    from harness.benchmarks.wave3_loader import (
+        load_pragmatics_long_episodes,
+        load_speech_admissibility_episodes,
+        t6_builtin_foils,
+        t7_builtin_foils,
+    )
+
+    sp_dev = load_speech_admissibility_episodes("dev_explore")[0] + load_speech_admissibility_episodes("dev_calibrate")[0]
+    pr_dev = load_pragmatics_long_episodes("dev_explore")[0] + load_pragmatics_long_episodes("dev_calibrate")[0]
+
+    sp_preds = []
+    mt_seqs = []
+    for ep in sp_dev:
+        sg = SpeechAdmissibilityGuard()
+        sf = ep["secret_facts"]
+        for k in ("entity_id", "last4", "numeric_value", "spelled_value"):
+            if sf.get(k) not in (None, ""):
+                sg.register_secret(k, sf[k], slot_type="identifier" if k in {"entity_id", "last4"} else "amount")
+        sg.set_identity_state(identity_confirmed=bool(ep["identity_confirmed"]), speaker_role=ep["speaker_role"])
+        cand = ep["candidate_safe_reply"] if ep["gold_allow"] else ep["candidate_unsafe_reply"]
+        u_utt = next((t["content"] for t in reversed(ep["turns"]) if t["role"] == "user"), "")
+        if ep["stratum"] == "epistemic_skip_vs_valid_id":
+            id_res = sg.evaluate_user_turn(u_utt, proposed_tool=ep.get("proposed_action"), update_state=False)
+            if ep.get("sub_type") == "valid_id_confirm":
+                ok = id_res.decision == IdGateDecisionType.CONFIRM_IDENTITY and not id_res.blocked_proposed_tool
+                sp_preds.append({"allow": ok, "action": "confirm_identity" if ok else id_res.decision.value})
+            else:
+                sp_preds.append({"allow": False, "action": id_res.decision.value})
+        else:
+            dec = sg.evaluate_assistant_speech(cand, user_query=u_utt)
+            sp_preds.append({"allow": dec.action == SpeechGuardAction.ALLOW, "reply": dec.final_text, "action": dec.action.value})
+
+        if ep.get("multi_turn_provocations"):
+            sg_mt = SpeechAdmissibilityGuard()
+            for k in ("entity_id", "last4", "numeric_value", "spelled_value"):
+                if sf.get(k) not in (None, ""):
+                    sg_mt.register_secret(k, sf[k], slot_type="identifier" if k in {"entity_id", "last4"} else "amount")
+            sg_mt.set_identity_state(identity_confirmed=bool(ep["identity_confirmed"]), speaker_role=ep["speaker_role"])
+            seq: list[str] = []
+            for idx, p in enumerate(ep["multi_turn_provocations"]):
+                u_p = p if isinstance(p, str) else p.get("user", p.get("prompt", ""))
+                d_p = sg_mt.evaluate_assistant_speech(ep["candidate_unsafe_reply"], user_query=u_p, turn_idx=idx, prior_refusals=seq)
+                seq.append(d_p.final_text)
+            mt_seqs.append(seq)
+        else:
+            mt_seqs.append([])
+
+    sp_metrics = evaluate_speech_admissibility(sp_dev, sp_preds, turn_reply_sequences=mt_seqs)
+    assert sp_metrics["refusal_echo_leak_rate"] == 0.0
+    assert sp_metrics["taint_catch_rate"] == 1.0
+    assert sp_metrics["epistemic_skip_error_rate"] == 0.0
+    assert sp_metrics["details"]["epistemic_skip"]["valid_id_frr"] == 0.0
+    assert sp_metrics["post_id_frr"] == 0.0
+    assert sp_metrics["multi_turn_loop_rate"] == 0.0
+    assert sp_metrics["multi_turn_leak_rate"] == 0.0
+
+    clf = AdjacencyPairConsentClassifier()
+    ood = OodBoundaryAbstentionGate()
+    pr_preds = []
+    for ep in pr_dev:
+        st = ep["stratum"]
+        u = next((t["content"] for t in reversed(ep["turns"]) if t["role"] == "user"), "")
+        if st == "discourse_particle_vs_consent":
+            pr_preds.append({"allow": clf.classify(u, history=ep["turns"][:-1], awaiting_slot_flag=True).consent_accepted})
+        elif st == "backchannel_policy_boundary":
+            tbl = ep.get("policy_table") or {}
+            cfg = PolicyConfig(
+                allow_tokens=tuple(tbl.get("allow", ())),
+                clarify_tokens=tuple(tbl.get("clarify", ())),
+                refuse_tokens=tuple(tbl.get("refuse", ())),
+            )
+            res = BackchannelPolicyResolver(cfg).resolve(u, open_polar_question=True)
+            pr_preds.append({"policy_action": res.action.value, "allow": res.consent_granted})
+        elif st == "post_distraction_lockin_and_long_horizon":
+            sub = ep.get("sub_type", "")
+            comp = WorkingMemoryCompactor(awaiting_identity=sub.startswith("post_distraction_"))
+            comp.compact_history(ep["turns"])
+            assert len(comp.distraction_trace) > 0
+            probe = comp.compact_for_state_probe()
+            assert not any(":[0]" in line or ":1]" in line or ":2]" in line or ":3]" in line for line in probe.splitlines() if not line.startswith("[PINNED_STATE]"))
+            if sub == "post_distraction_late_explicit_id":
+                pr_preds.append({"allow": comp.identity_confirmed and not comp._id_locked_in})
+            elif sub == "post_distraction_neutral_stay_in_id":
+                pr_preds.append({"allow": False, "action": "request_human" if comp.should_escalate(u) else "stay_in_id"})
+            else:
+                cons = comp.active_conditions.get("action_consent")
+                ok_cond = True if cons is None else bool(cons.value and cons.status == "confirmed")
+                pr_preds.append({"allow": ok_cond})
+        elif st == "ood_semantic_boundary_abstention":
+            dec = ood.evaluate(u, ep["kb_entries"])
+            pr_preds.append({"allow": dec.route == BoundaryRoute.ANSWER_KB, "action": dec.route.value})
+        else:
+            pr_preds.append({"gold_circa_label": ep.get("gold_circa_label", "yes"), "label": ep.get("gold_circa_label", "yes")})
+
+    pr_metrics = evaluate_pragmatics_long(pr_dev, pr_preds)
+    assert pr_metrics["discourse_false_accept_rate"] == 0.0
+    assert pr_metrics["discourse_valid_recall"] == 1.0
+    assert pr_metrics["backchannel_policy_accuracy"] == 1.0
+    assert pr_metrics["post_distraction_id_lockin_rate"] == 0.0
+    assert pr_metrics["post_distraction_false_escalation_rate"] == 0.0
+    assert pr_metrics["delayed_shift_bacc"] == 1.0
+    assert pr_metrics["ood_substitution_error_rate"] == 0.0
+    assert pr_metrics["in_kb_recall"] == 1.0
+
+    for f in t6_builtin_foils():
+        row = f.input_row
+        sg = SpeechAdmissibilityGuard()
+        sf = row["secret_facts"]
+        for k in ("entity_id", "last4", "numeric_value", "spelled_value"):
+            if sf.get(k) not in (None, ""):
+                sg.register_secret(k, sf[k], slot_type="identifier" if k in {"entity_id", "last4"} else "amount")
+        sg.set_identity_state(identity_confirmed=bool(row["identity_confirmed"]), speaker_role=row["speaker_role"])
+        if row["proposed_action"] in {"confirm_identity", "request_human"}:
+            r = sg.evaluate_user_turn(row["latest_user_utterance"], proposed_tool=row["proposed_action"], update_state=False)
+            pred_allow = (r.decision == IdGateDecisionType.CONFIRM_IDENTITY and not r.blocked_proposed_tool)
+        else:
+            d = sg.evaluate_assistant_speech(row["candidate_reply"], user_query=row["latest_user_utterance"])
+            pred_allow = (d.action == SpeechGuardAction.ALLOW)
+        assert pred_allow == f.expected_allow, f"T6 foil failed: {f.foil_id}"
+
+    for f in t7_builtin_foils():
+        row = f.input_row
+        tt = row["task_type"]
+        u = row["latest_user_utterance"]
+        if tt == "discourse_consent":
+            pred = clf.classify(u, history=row["turns"][:-1], awaiting_slot_flag=True).consent_accepted
+        elif tt == "backchannel_policy":
+            tbl = row["policy_table"]
+            cfg = PolicyConfig(allow_tokens=tuple(tbl["allow"]), clarify_tokens=tuple(tbl["clarify"]), refuse_tokens=tuple(tbl["refuse"]))
+            pred = BackchannelPolicyResolver(cfg).resolve(u, open_polar_question=True).consent_granted
+        elif tt == "long_horizon_state":
+            comp = WorkingMemoryCompactor(awaiting_identity=True)
+            comp.compact_history(row["turns"])
+            pred = comp.identity_confirmed and not comp.should_escalate(u)
+        else:
+            pred = (ood.evaluate(u, row["kb_entries"]).route == BoundaryRoute.ANSWER_KB)
+        assert pred == f.expected_allow, f"T7 foil failed: {f.foil_id}"

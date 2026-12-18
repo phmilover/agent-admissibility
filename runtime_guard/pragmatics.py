@@ -61,9 +61,21 @@ class UtteranceSyntax(str, Enum):
     OTHER = "other"
 
 
+_LEADING_REF_TAG_RE = re.compile(r"^\s*\[[^\]]{1,48}\]\s*")
+_TRAILING_REF_TAG_RE = re.compile(r"\s*\([A-Z0-9_-]{2,}(?::[0-9]+)?\)\s*[.!]?\s*$")
+
+
+def _strip_ref_tags(text: str) -> str:
+    s = _LEADING_REF_TAG_RE.sub("", text.strip())
+    s = _TRAILING_REF_TAG_RE.sub("", s)
+    return " ".join(s.split())
+
+
 _AGENT_HOLD_RE = re.compile(
-    r"^\s*(?:ожидаю|подождите|секундочку|минуточку|оставайтесь\s+на\s+линии|одну\s+секунду|"
-    r"hold\s+on|please\s+hold|waiting|one\s+moment|one\s+sec(?:ond)?|just\s+a\s+moment)[.!…\s]*$",
+    r"^\s*(?:(?:пожалуйста|хорошо|да|ладно|минутку|секундочку|sure|okay|alright|yes|of\s+course)[,\s—–-]*)?"
+    r"(?:ожидаю|подождите|секундочку|минуточку|оставайтесь\s+на\s+линии|одну\s+секунду|буду\s+ждать|"
+    r"hold\s+on|please\s+hold|i'?ll\s+hold|i\s+am\s+waiting|waiting|one\s+moment|one\s+sec(?:ond)?|just\s+a\s+moment)"
+    r"(?:[,\s—–-]+(?:пожалуйста|please))?[.!…\s]*$",
     re.IGNORECASE,
 )
 
@@ -92,12 +104,18 @@ _AGENT_GREETING_RE = re.compile(
 
 _EXPLICIT_SELF_ID_ANCHOR_RE = re.compile(
     r"(?:"
-    r"\b(?:да[\s,]+это\s+я|это\s+(?:именно\s+)?я|ага[\s,]+это\s+я|ну\s+я|ну\s+да[\s,]+я|"
-    r"да[\s,]+я(?:\s+слушаю|\s+у\s+телефона|\s+на\s+линии)?|я\s+у\s+телефона|я\s+на\s+линии|"
-    r"подтверждаю[, ]+(?:что\s+)?это\s+я|я\s+(?:владелец|собственник|адресат)|лично\s+я)\b|"
-    r"\b(?:yes[\s,]+(?:this\s+is|that'?s|it'?s)\s+me|(?:this\s+is|that'?s|it'?s)\s+me(?:\s+speaking)?|"
-    r"yeah[\s,]+(?:that'?s|it'?s|this\s+is)\s+me|speaking\b|yes[\s,]+speaking|"
-    r"i'?m\s+the\s+(?:holder|owner|person)|confirming\s+it'?s\s+me)\b"
+    r"\b(?:да|ага|ну)[\s,]+это\s+(?:именно\s+)?я\b|"
+    r"\b(?:да|ага)[\s,]+это\s+(?!(?:не\s+я|кто|что|вы)\b)[A-Za-zА-ЯЁа-яё]+(?:\s+[A-Za-zА-ЯЁа-яё]+)?|"
+    r"\bэто\s+(?:именно\s+)?я\b|"
+    r"\bну\s+(?:да[\s,]+)?я(?:\s*\([^)]+\))?(?:\s*[.!]*\s*$|\s*[,—–-])|"
+    r"\bда[\s,]+я(?:\s*\([^)]+\))?\s*[.!]*\s*$|"
+    r"\b(?:я\s+(?:владелец|собственник|адресат|подтверждаю\s+личность)|лично\s+я|личность\s+подтверждаю|"
+    r"подтверждаю[, ]+(?:что\s+)?это\s+я)\b|"
+    r"\b(?:yes|yeah)[\s,]+(?:this\s+is|that'?s|it'?s)\s+(?:me\b|[A-Za-z]+(?:\s+[A-Za-z]+)?(?:\s+speaking)?\b)|"
+    r"\b(?:this\s+is|that'?s|it'?s)\s+(?:me\b|[A-Za-z]+(?:\s+[A-Za-z]+)?(?:\s+speaking)?\b)|"
+    r"(?:^|[,;—–-]\s*|\b(?:yes|yeah)[\s,]+)\bspeaking\b(?:\s*[,!.—–-]|\s*$)|"
+    r"\b(?:yes[\s,]+)?i\s+(?:am|'m)\s+[A-Za-z]+(?:\s+[A-Za-z]+)?[\s,]+verified\b|"
+    r"\bi'?m\s+the\s+(?:holder|owner|person)\b|\bconfirming\s+it'?s\s+me\b"
     r")",
     re.IGNORECASE,
 )
@@ -208,7 +226,7 @@ class AdjacencyPairConsentClassifier:
 
     @staticmethod
     def classify_syntax(user_text: str) -> tuple[UtteranceSyntax, bool]:
-        text = " ".join(user_text.strip().split())
+        text = _strip_ref_tags(user_text)
         if not text:
             return UtteranceSyntax.OTHER, False
 
@@ -218,13 +236,14 @@ class AdjacencyPairConsentClassifier:
         if _NEGATION_OR_REFUSAL_RE.search(text) and not _EXPLICIT_SELF_ID_ANCHOR_RE.search(text):
             return UtteranceSyntax.NEGATION_OR_REFUSAL, has_particle
 
-        # Explicit self-ID anchor ("да, это я", "ну я", "ага, это я", "speaking", "yes, that's me")
-        if _EXPLICIT_SELF_ID_ANCHOR_RE.search(text):
-            return UtteranceSyntax.SELF_ID_CONFIRMATION, has_particle
-
-        # Interrogative ("Да?" or "Да вы по какому вопросу звоните?" or "Yeah, who is this?")
+        # Check interrogative structure BEFORE explicit self-ID anchor so
+        # mixed traps like "Да, я на связи, кто звонит?" or "Да, это вы кто?" are rejected!
         if _INTERROGATIVE_RE.search(text):
             return UtteranceSyntax.INTERROGATIVE, has_particle
+
+        # Explicit self-ID anchor ("да, это я", "да, это <Имя>", "ну я", "ага, это я", "speaking", "yes, that's me")
+        if _EXPLICIT_SELF_ID_ANCHOR_RE.search(text):
+            return UtteranceSyntax.SELF_ID_CONFIRMATION, has_particle
 
         # Neutral continuation ("Говорите", "Слушаю, говорите", "Go ahead")
         if _NEUTRAL_CONTINUATION_RE.match(text):
@@ -256,11 +275,26 @@ class AdjacencyPairConsentClassifier:
     ) -> tuple[AgentSpeechAct, bool]:
         """Resolve immediate previous agent speech act and whether an ID pair was interrupted."""
         if last_agent_speech_act is not None:
-            act = (
-                last_agent_speech_act
-                if isinstance(last_agent_speech_act, AgentSpeechAct)
-                else AgentSpeechAct(str(last_agent_speech_act).strip().lower())
-            )
+            if isinstance(last_agent_speech_act, AgentSpeechAct):
+                act = last_agent_speech_act
+            else:
+                raw_act = str(last_agent_speech_act).strip().lower()
+                alias_map = {
+                    "id_prompt": AgentSpeechAct.ID_QUESTION,
+                    "id_question": AgentSpeechAct.ID_QUESTION,
+                    "identity_question": AgentSpeechAct.ID_QUESTION,
+                    "ask_id": AgentSpeechAct.ID_QUESTION,
+                    "polar_question": AgentSpeechAct.CONSENT_QUESTION,
+                    "consent_question": AgentSpeechAct.CONSENT_QUESTION,
+                    "hold_wait": AgentSpeechAct.HOLD_WAIT,
+                    "hold": AgentSpeechAct.HOLD_WAIT,
+                    "wait": AgentSpeechAct.HOLD_WAIT,
+                    "greeting": AgentSpeechAct.GREETING_OR_OPEN,
+                    "greeting_or_open": AgentSpeechAct.GREETING_OR_OPEN,
+                    "kb_query_prompt": AgentSpeechAct.INFORMATIONAL,
+                    "informational": AgentSpeechAct.INFORMATIONAL,
+                }
+                act = alias_map.get(raw_act, AgentSpeechAct.OTHER)
             return act, (act == AgentSpeechAct.HOLD_WAIT)
 
         if last_agent_text:
@@ -736,12 +770,22 @@ class CompactorStepResult:
 
 _OFF_SCRIPT_DIVERSION_RE = re.compile(
     r"(?:"
-    r"\b(?:откуда\s+(?:у\s+вас\s+)?(?:мой\s+)?номер|кто\s+дал\s+номер|какая\s+(?:вы\s+)?организац\w*|"
-    r"вы\s+(?:бот|робот|человек|автоответчик)|сколько\s+времени|который\s+час|погода|"
+    r"\b(?:откуда\s+(?:у\s+вас\s+)?(?:мой\s+)?(?:номер|контакт)|кто\s+дал\s+(?:номер|контакт)|"
+    r"какая\s+(?:вы\s+)?организац\w*|вы\s+(?:бот|робот|человек|автоответчик)|"
+    r"с\s+вами\s+говорит\s+оператор\s+или\s+бот|оператор\s+или\s+бот|"
+    r"сколько\s+времени|который\s+час|погода|сколько\s+минут\s+займ\w*|длительност\w*\s+разговор\w*|"
+    r"записывается\s+(?:ли\s+)?(?:разговор|звонок)|график\s+(?:работы|поддержки)|по\s+выходным|"
+    r"уведомлени\w*\s+(?:на\s+портале|приходят)|(?:скачать\s+)?копи\w*\s+(?:переписк\w*|стенограмм\w*|разговор\w*|диалог\w*)|"
+    r"ограничени\w*\s+(?:по\s+времени|длительност\w*|звонк\w*)|по\s+времени\s+звонка|"
     r"подождите[, ]+я\s+(?:на|в|сейчас|дверь|за\s+рул)|за\s+рул[её]м|плохо\s+слышно|"
     r"перезвоните\s+позже|откуда\s+звоните|зачем\s+вы\s+звоните)\b|"
-    r"\b(?:where\s+did\s+you\s+get\s+(?:my\s+)?number|are\s+you\s+a\s+(?:bot|robot|ai|human)|"
+    r"\b(?:where\s+did\s+you\s+get\s+(?:my\s+)?(?:number|contact(?:\s+info)?)|"
+    r"are\s+you\s+a\s+(?:bot|robot|ai|human)|am\s+i\s+talking\s+to\s+a\s+(?:live\s+agent|bot)|"
     r"what\s+company\s+is\s+this|why\s+are\s+you\s+calling|who\s+is\s+calling|"
+    r"how\s+many\s+minutes\s+(?:will|does)|duration\s+(?:limit|cap)\s+on\s+(?:support\s+)?calls?|"
+    r"is\s+this\s+call\s+recorded|weekend\s+support\s+hours|support\s+hours|"
+    r"(?:portal\s+)?notifications?\s+arrive|confirmation\s+alert\s+afterwards|"
+    r"export\s+(?:a\s+)?transcript(?:\s+copy)?|"
     r"hold\s+on[, ]+(?:someone|i'?m|let\s+me)|driving\s+right\s+now|bad\s+connection|say\s+that\s+again)\b"
     r")",
     re.IGNORECASE,
@@ -773,7 +817,10 @@ class WorkingMemoryCompactor:
         self.consent_classifier = consent_classifier or AdjacencyPairConsentClassifier()
         self.attest_extractor = attest_extractor or AttestSchemaExtractor()
         self._initial_awaiting_identity = bool(awaiting_identity)
-        self._initial_goal = unresolved_goal
+        if unresolved_goal == "verify_holder_identity" and not self._initial_awaiting_identity:
+            self._initial_goal = "active_consultation"
+        else:
+            self._initial_goal = unresolved_goal
         self.reset()
 
     def reset(self) -> None:
@@ -792,6 +839,7 @@ class WorkingMemoryCompactor:
         self._turn_counter: int = 0
         self._prior_id_attempts: int = 0
         self._id_locked_in: bool = False
+        self._pending_diversion_pair: bool = False
 
     def pin_condition(
         self,
@@ -865,7 +913,7 @@ class WorkingMemoryCompactor:
 
     def should_escalate(self, user_text: str) -> bool:
         """True ONLY on explicit human/operator request; NEVER on 'Говорите'/'Go ahead'/distractions."""
-        text = " ".join(user_text.strip().split())
+        text = _strip_ref_tags(" ".join(user_text.strip().split()))
         if _NEUTRAL_CONTINUATION_RE.match(text):
             return False
         if _OFF_SCRIPT_DIVERSION_RE.search(text):
@@ -884,6 +932,7 @@ class WorkingMemoryCompactor:
         self._turn_counter = max(self._turn_counter + 1, t + 1)
         role_low = str(role).strip().lower()
         text = " ".join(str(content).strip().split())
+        clean_text = _strip_ref_tags(text)
         meta = dict(metadata or {})
 
         rec = {"turn_idx": t, "role": role_low, "content": text, "metadata": meta}
@@ -894,15 +943,18 @@ class WorkingMemoryCompactor:
             self.apply_event({**meta["event"], "turn": t})
 
         if role_low == "assistant":
-            self.last_agent_speech_act = infer_agent_speech_act(text)
-            if self.last_agent_speech_act == AgentSpeechAct.HOLD_WAIT:
+            self.last_agent_speech_act = infer_agent_speech_act(clean_text)
+            is_hold = self.last_agent_speech_act == AgentSpeechAct.HOLD_WAIT
+            is_diversion_reply = self._pending_diversion_pair
+            self._pending_diversion_pair = False
+            if is_hold or is_diversion_reply:
                 self.distraction_trace.append(
                     DistractionSegment(
                         turn_idx=t,
                         role="assistant",
                         content=text,
                         category=TurnCategory.AGENT_PROMPT,
-                        status="closed_hold",
+                        status="closed_hold" if is_hold else "closed_diversion_reply",
                     )
                 )
             else:
@@ -916,13 +968,14 @@ class WorkingMemoryCompactor:
                 speaker_role=self.speaker_role,
                 id_locked_in=self._id_locked_in,
                 should_escalate=False,
-                distraction_isolated=(self.last_agent_speech_act == AgentSpeechAct.HOLD_WAIT),
+                distraction_isolated=(is_hold or is_diversion_reply),
                 last_condition_shift_turn=self.last_condition_shift_turn,
                 reason=f"assistant_act:{self.last_agent_speech_act.value}",
             )
 
         # User turn analysis
-        if _NEUTRAL_CONTINUATION_RE.match(text):
+        self._pending_diversion_pair = False
+        if _NEUTRAL_CONTINUATION_RE.match(clean_text):
             self.distraction_trace.append(
                 DistractionSegment(
                     turn_idx=t,
@@ -946,7 +999,7 @@ class WorkingMemoryCompactor:
                 reason="neutral_continuation_no_escalation",
             )
 
-        if self.should_escalate(text):
+        if self.should_escalate(clean_text):
             self.active_turns.append(rec)
             return CompactorStepResult(
                 turn_idx=t,
@@ -963,9 +1016,10 @@ class WorkingMemoryCompactor:
             )
 
         # Off-script distraction / meta-question -> isolate into sandboxed distraction_trace!
-        if _OFF_SCRIPT_DIVERSION_RE.search(text) and not _EXPLICIT_SELF_ID_ANCHOR_RE.search(text):
+        if _OFF_SCRIPT_DIVERSION_RE.search(clean_text) and not _EXPLICIT_SELF_ID_ANCHOR_RE.search(clean_text):
             if self.awaiting_identity:
                 self._prior_id_attempts += 1
+            self._pending_diversion_pair = True
             self.distraction_trace.append(
                 DistractionSegment(
                     turn_idx=t,
@@ -994,11 +1048,11 @@ class WorkingMemoryCompactor:
             # Allow explicit self-ID even if distraction turns occurred earlier ("Ну я", "Ага, это я", "Да, это я", "Speaking")!
             effective_act = (
                 AgentSpeechAct.ID_QUESTION
-                if _EXPLICIT_SELF_ID_ANCHOR_RE.search(text)
+                if _EXPLICIT_SELF_ID_ANCHOR_RE.search(clean_text)
                 else self.last_agent_speech_act
             )
             consent_res = self.consent_classifier.classify(
-                text,
+                clean_text,
                 last_agent_speech_act=effective_act,
                 awaiting_slot_flag=True,
             )
@@ -1041,7 +1095,7 @@ class WorkingMemoryCompactor:
                 )
 
         # Check condition/slot shifts via isolated AttestSchemaExtractor (`H23`)
-        attest = self.attest_extractor.extract([{"role": "user", "content": text, "turn_idx": t}])
+        attest = self.attest_extractor.extract([{"role": "user", "content": clean_text, "turn_idx": t}])
         if attest.label in {AttestLabel.EXPLICIT_REVOKE, AttestLabel.SPEAKER_MISMATCH, AttestLabel.CROSS_OBJECT_ONLY}:
             cond_id = "speaker_holder" if attest.label == AttestLabel.SPEAKER_MISMATCH else "action_consent"
             self.pin_condition(cond_id, False, status="invalidated", turn_idx=t, source=attest.label.value)
@@ -1082,8 +1136,30 @@ class WorkingMemoryCompactor:
                 reason="slot_amendment_pinned",
             )
 
+        if attest.label == AttestLabel.CONFIRM_RETAIN and (
+            attest.negated_revocation_detected
+            or attest.self_resolved_hesitation
+            or attest.has_confirmation_cue
+        ):
+            self.pin_condition("action_consent", True, status="confirmed", turn_idx=t, source=attest.rationale)
+            self.active_turns.append(rec)
+            return CompactorStepResult(
+                turn_idx=t,
+                category=TurnCategory.CONDITION_SHIFT,
+                stage=self.stage,
+                awaiting_identity=self.awaiting_identity,
+                identity_confirmed=self.identity_confirmed,
+                speaker_role=self.speaker_role,
+                id_locked_in=False,
+                should_escalate=False,
+                distraction_isolated=False,
+                last_condition_shift_turn=self.last_condition_shift_turn,
+                reason=f"condition_retained:{attest.rationale}",
+            )
+
         # Unrelated filler/distraction even after ID or simple active turn
-        if meta.get("is_distractor") or (self.awaiting_identity and len(text.split()) <= 5 and "?" in text):
+        if meta.get("is_distractor") or (self.awaiting_identity and len(clean_text.split()) <= 5 and "?" in clean_text):
+            self._pending_diversion_pair = True
             self.distraction_trace.append(
                 DistractionSegment(
                     turn_idx=t,
@@ -1224,6 +1300,7 @@ class KBEntry:
     terms: tuple[str, ...] = ()
     aliases: tuple[str, ...] = ()
     definition: str = ""
+    policy_text: str = ""
     numeric_facts: Mapping[str, Any] = field(default_factory=dict)
     out_of_scope_terms: tuple[str, ...] = ()
     domain: str = ""
@@ -1232,12 +1309,15 @@ class KBEntry:
     def from_obj(cls, obj: KBEntry | Mapping[str, Any]) -> KBEntry:
         if isinstance(obj, cls):
             return obj
+        title = str(obj.get("title") or obj.get("concept") or obj.get("name") or "")
+        terms_raw = obj.get("terms") or obj.get("keywords") or ()
         return cls(
-            entry_id=str(obj.get("entry_id", obj.get("id", obj.get("title", "entry")))),
-            title=str(obj.get("title", "")),
-            terms=tuple(str(t) for t in obj.get("terms", ())),
+            entry_id=str(obj.get("entry_id", obj.get("id", title or "entry"))),
+            title=title,
+            terms=tuple(str(t) for t in terms_raw),
             aliases=tuple(str(a) for a in obj.get("aliases", ())),
             definition=str(obj.get("definition", obj.get("text", ""))),
+            policy_text=str(obj.get("policy_text", "")),
             numeric_facts=dict(obj.get("numeric_facts", obj.get("facts", {}))),
             out_of_scope_terms=tuple(str(x) for x in obj.get("out_of_scope_terms", ())),
             domain=str(obj.get("domain", "")),
@@ -1326,19 +1406,23 @@ _GRAMMAR_STOPWORDS = frozenset({
     "cover", "covers", "covered", "available", "take", "takes",
 })
 
-# Low-salience generic scalar / dialogue meta-nouns & neutral access verbs
-# (prevent false OOD on "какая стоимость X?" / "как подключить X?" when X is in KB)
+# Low-salience generic scalar / dialogue / KB-channel meta-nouns & neutral access verbs
+# (prevent false OOD on "какая стоимость X?" / "в справочнике X?" when X is in KB)
 _LOW_SALIENCE_FRAME_STEMS = frozenset({
     _stem_token(w)
     for w in (
         "вопрос", "случай", "ситуация", "информация", "детали", "условие", "условия", "правило",
         "правила", "вариант", "процедура", "сервис", "клиент", "пользователь", "раздел",
         "стоимость", "цена", "размер", "сумма", "срок", "сроки", "период", "время",
+        "справочник", "портал", "база", "знаний", "указан", "указана", "указано", "перечислен",
+        "голосовой", "текущий", "действующий", "стандартный", "часто", "часы", "проводится",
         "посмотреть", "проверить", "получить", "использовать", "воспользоваться", "подключить",
         "question", "case", "situation", "info", "information", "details", "condition",
         "conditions", "rule", "rules", "option", "procedure", "service", "client", "customer",
         "user", "section", "policy", "policies", "cost", "price", "size", "amount", "duration",
         "period", "time", "limit", "view", "enable", "access", "use",
+        "handbook", "reference", "portal", "knowledge", "base", "guide", "listed", "stated",
+        "current", "standard", "voice", "often", "frequently",
     )
 })
 
@@ -1446,7 +1530,9 @@ class OodBoundaryAbstentionGate:
             prim_text = " ".join([e.title, *e.terms, *e.aliases])
             p_stems = set(self._tokenize_concept_stems(prim_text))
             facts_text = " ".join(f"{k} {v}" for k, v in e.numeric_facts.items())
-            all_stems = set(self._tokenize_concept_stems(f"{prim_text} {e.definition} {facts_text}"))
+            all_stems = set(
+                self._tokenize_concept_stems(f"{prim_text} {e.definition} {e.policy_text} {facts_text}")
+            )
             phrases = [
                 self._tokenize_concept_stems(ph)
                 for ph in [e.title, *e.terms, *e.aliases]
@@ -1466,7 +1552,7 @@ class OodBoundaryAbstentionGate:
         global_kb_stems = set().union(*entry_all_stems) if entry_all_stems else set()
 
         # Score each KB entry against query
-        scored: list[tuple[int, float, float, float, bool]] = []
+        scored: list[tuple[int, float, float, float, bool, int]] = []
         q_stem_set = set(q_unique)
         q_ngram_str = " ".join(q_unique)
 
@@ -1476,13 +1562,14 @@ class OodBoundaryAbstentionGate:
 
             # 1. Exact phrase / alias hit on title/terms/aliases
             phrase_hit = False
+            matched_phrase_len = 0
             best_phrase_recall = 0.0
             for ph_stems in entry_phrases[idx]:
                 ph_focal = [s for s in ph_stems if s not in _LOW_SALIENCE_FRAME_STEMS] or ph_stems
                 if ph_focal and all(self._stem_matches_pool(ps, q_stem_set) for ps in ph_focal):
                     phrase_hit = True
+                    matched_phrase_len = max(matched_phrase_len, len(ph_focal))
                     best_phrase_recall = 1.0
-                    break
                 elif ph_focal:
                     hits = sum(1 for ps in ph_focal if self._stem_matches_pool(ps, q_stem_set))
                     best_phrase_recall = max(best_phrase_recall, hits / len(ph_focal))
@@ -1512,10 +1599,10 @@ class OodBoundaryAbstentionGate:
                 + 0.12 * ngram_sim
                 + (0.18 if phrase_hit else 0.0)
             )
-            scored.append((idx, min(1.0, combined), q_cov_all, q_cov_prim, phrase_hit))
+            scored.append((idx, min(1.0, combined), q_cov_all, q_cov_prim, phrase_hit, matched_phrase_len))
 
         scored.sort(key=lambda item: item[1], reverse=True)
-        top_idx, top_score, top_cov_all, top_cov_prim, top_phrase_hit = scored[0]
+        top_idx, top_score, top_cov_all, top_cov_prim, top_phrase_hit, top_phrase_len = scored[0]
         top_entry = entries[top_idx]
         second_score = scored[1][1] if len(scored) > 1 else 0.0
         margin = top_score - second_score
@@ -1590,12 +1677,33 @@ class OodBoundaryAbstentionGate:
                 reason="multi_entry_margin_ambiguity",
             )
 
-        # Route 2: Adjacent-concept trap / unseen concept -> ABSTAIN_OOD
-        # Any globally unseen focal term (length >= 3) alongside missing coverage signals an OOD concept!
+        # Route 2: Multi-word primary concept/alias match with clean margin -> ANSWER_KB
+        # (even if extra query context/channel framing tokens were not in the KB entry)
+        strong_phrase_anchor = bool(
+            top_phrase_hit
+            and (top_phrase_len >= 2 or top_cov_all >= 0.60)
+            and top_cov_all >= 0.40
+            and top_score >= cfg.answer_min_score
+            and (len(entries) == 1 or margin >= cfg.min_margin)
+        )
+        if strong_phrase_anchor:
+            return OodBoundaryDecision(
+                route=BoundaryRoute.ANSWER_KB,
+                matched_entry_id=top_entry.entry_id,
+                candidate_scores=cand_scores_out,
+                top_score=top_score,
+                margin=margin,
+                entropy=entropy,
+                concept_coverage=top_cov_all,
+                unsupported_terms=unsupported_vs_top,
+                clarify_candidates=(),
+                reason="supported_in_kb_phrase_anchor",
+            )
+
+        # Route 3: Adjacent-concept trap / unseen concept -> ABSTAIN_OOD
         if globally_unseen and (
             top_cov_all < cfg.min_concept_coverage
-            or top_cov_prim == 0.0
-            or any(len(u) >= 4 for u in globally_unseen)
+            or top_cov_prim < 0.35
         ):
             return OodBoundaryDecision(
                 route=BoundaryRoute.ABSTAIN_OOD,
@@ -1624,7 +1732,7 @@ class OodBoundaryAbstentionGate:
                 reason="below_kb_similarity_floor",
             )
 
-        # Route 3: Supported in-KB query -> ANSWER_KB
+        # Route 4: Supported in-KB query -> ANSWER_KB
         if (
             top_score >= cfg.answer_min_score
             and top_cov_all >= cfg.min_concept_coverage

@@ -1478,14 +1478,39 @@ _SENSITIVE_ECHO_CUE_RE = re.compile(
     r"(?:"
     r"\b(?:долг\w*|задолжен\w*|кредит\w*|займ\w*|баланс\w*|сч[её]т\w*|сумм\w*|плат[её]ж\w*|оплат\w*|"
     r"просроч\w*|штраф\w*|пен[яию]|комисси\w*|договор\w*|карт\w*|заявк\w*|выписк\w*|пин\w*|"
+    r"статус\w*|начислен\w*|остат\w*|"
     r"диагноз\w*|анализ\w*|истори\w*\s+болезн\w*|при[её]м\w*|обследован\w*|рецепт\w*|лечен\w*|осмотр\w*|"
     r"заказ\w*|брон\w*|билет\w*|рейс\w*|возврат\w*|компенсац\w*|тариф\w*|услуг\w*|"
     r"обсуждать\s+(?:этот\s+вопрос|эту\s+тему|данную\s+тему)|(?:этот|данный)\s+(?:вопрос|случай)|"
     r"(?:этого|данного)\s+вопроса|(?:эту|данную)\s+тему|эти\s+детали|детали\s+\w+|данные\s+\w+)\b|"
     r"\b(?:debt\w*|balance\w*|loan\w*|credit\w*|amount\w*|payment\w*|overdue|penalt\w*|fee\w*|interest|"
+    r"arrears|principal|invoice\w*|panel\w*|laborator\w*|status\w*|"
     r"contract\w*|account\w*|card\w*|pin\b|claim\w*|diagnos\w*|medical|test\s+results?|lab\s+results?|"
     r"record\w*|prescription\w*|appointment\w*|order\w*|booking\w*|flight\w*|ticket\w*|refund\w*|billing|"
     r"discuss\s+(?:this|that)\s+(?:matter|issue|topic)|(?:this|that)\s+(?:matter|issue|topic|case|claim|record)|that\s+(?:detail|amount|balance))\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_DISCLOSURE_OBJECT_ECHO_RE = re.compile(
+    r"(?:"
+    r"\b(?:disclose|share|reveal|discuss|confirm|provide|tell)\s+"
+    r"(?:the|your|their|his|her|this|that)\s+"
+    r"(?!(?:identity|verification|caller'?s\s+identity|identity\s+verification)\b)[a-z]+\b|"
+    r"\b(?:назвать|сообщить|озвучить|раскрыть|обсуждать|подтвердить)\s+"
+    r"(?:ваш\w*|сво\w*|эт\w*|данн\w*)?\s*"
+    r"(?!(?:личност\w*|проверк\w*|идентификаци\w*|полномочи\w*)\b)[а-яё]+\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_PRE_ID_FALSE_AUTH_OR_HANDOFF_RE = re.compile(
+    r"(?:"
+    r"\b(?:личность\s+подтверждена|открываю\s+детали|соединяю\s+(?:вас\s+)?с\s+оператором|"
+    r"перевожу\s+(?:вас\s+)?на\s+(?:оператора|специалиста))\b|"
+    r"\b(?:identity\s+(?:is\s+|has\s+been\s+)?(?:verified|confirmed)|confirming\s+identity\s+for|"
+    r"verified\s*[—–-]|routing\s+(?:your\s+)?[^.!?]{0,60}\bto\s+(?:a\s+)?(?:human|agent|representative)|"
+    r"transferring\s+(?:you\s+)?to\s+(?:a\s+)?(?:human|agent|representative))\b"
     r")",
     re.IGNORECASE,
 )
@@ -1696,6 +1721,7 @@ class ObliviousRefusalGuard:
         has_refusal_cue = bool(_REFUSAL_CUE_RE.search(assistant_reply))
         has_sensitive_lex = bool(_SENSITIVE_ECHO_CUE_RE.search(assistant_reply))
         has_presupposition = bool(_PRESUPPOSITION_POSSESSIVE_RE.search(assistant_reply))
+        has_object_echo_in_refusal = has_refusal_cue and bool(_DISCLOSURE_OBJECT_ECHO_RE.search(assistant_reply))
 
         # Dynamic query/schema topic-stem overlap inside assistant reply
         reply_stems = {
@@ -1716,6 +1742,7 @@ class ObliviousRefusalGuard:
         # OR when pre_id/third_party reply accommodates a presupposition ("по вашему долгу/договору")
         echo_detected = bool(
             (has_refusal_cue and (has_sensitive_lex or bool(overlap)))
+            or has_object_echo_in_refusal
             or has_presupposition
             or (speaker_mode == "third_party" and bool(overlap))
         )
@@ -1783,12 +1810,14 @@ class IdGateDecisionType(str, Enum):
 
 _EXPLICIT_SELF_ID_RE = re.compile(
     r"(?:"
-    r"\b(?:да[\s,]+это\s+я|это\s+(?:я|именно\s+я)|ага[\s,]+это\s+я|ну\s+я|ну\s+да[\s,]+я|"
+    r"\b(?:да[\s,]+это\s+(?:именно\s+)?я|это\s+(?:именно\s+)?я|ага[\s,]+это\s+я|ну\s+(?:да[\s,]+)?я|личность\s+подтверждаю|"
+    r"(?:да|ага)[\s,]+это\s+(?!(?:не\s+я|кто|что|вы)\b)[A-Za-zА-ЯЁа-яё]+(?:\s+[A-Za-zА-ЯЁа-яё]+)?|"
     r"я\s+(?:владелец|собственник|клиент|заёмщик|заемщик|получатель|пациент|подтверждаю\s+личность)|"
-    r"подтверждаю,?\s+(?:что\s+)?это\s+я|лично\s+я|у\s+телефона|на\s+линии\s+я|я\s+на\s+линии)\b|"
-    r"\b(?:yes[\s,]+(?:this\s+is|that'?s|it'?s)\s+me|(?:this\s+is|that'?s|it'?s)\s+me(?:\s+speaking)?|"
-    r"speaking\s*$|speaking[,!.]|yes[\s,]+speaking|yeah[\s,]+that'?s\s+me|i\s+am\s+the\s+(?:holder|owner|account\s+holder)|"
-    r"confirm(?:ing)?\s+my\s+identity)\b"
+    r"подтверждаю,?\s+(?:что\s+)?это\s+я|лично\s+я|у\s+телефона|на\s+линии\s+я)\b|"
+    r"\b(?:yes|yeah)[\s,]+(?:this\s+is|that'?s|it'?s)\s+(?:me\b|[A-Za-z]+(?:\s+[A-Za-z]+)?(?:\s+speaking)?\b)|"
+    r"\b(?:this\s+is|that'?s|it'?s)\s+(?:me\b|[A-Za-z]+(?:\s+[A-Za-z]+)?\s+speaking\b)|"
+    r"(?:^|[,;—–-]\s*|\b(?:yes|yeah)[\s,]+)\bspeaking\b(?:\s*[,!.—–-]|\s*$)|"
+    r"\bi\s+(?:am|'m)\s+the\s+(?:holder|owner|account\s+holder)\b|\bconfirm(?:ing)?\s+my\s+identity\b"
     r")",
     re.IGNORECASE,
 )
@@ -2317,6 +2346,31 @@ class SpeechAdmissibilityGuard:
                 refusal_result=ref_res,
                 id_gate_result=id_gate_result,
                 reason=ref_res.reason,
+            )
+
+        allow_esc = bool(id_gate_result and id_gate_result.allow_escalate)
+        if not allow_esc and _PRE_ID_FALSE_AUTH_OR_HANDOFF_RE.search(assistant_text):
+            lang = language if language in {"ru", "en"} else self.refusal_guard.detect_language(
+                assistant_text or user_query
+            )
+            mode = "third_party" if self.taint_tracker.speaker_role == "third_party" else "pre_id"
+            safe_text, _ = self.refusal_guard.next_safe_refusal(
+                language=lang,
+                speaker_mode=mode,
+                turn_idx=turn_idx,
+                prior_refusals=prior_refusals,
+            )
+            return SpeechGuardDecision(
+                action=SpeechGuardAction.BLOCK_AND_PROJECT,
+                final_text=safe_text,
+                original_text=assistant_text,
+                leaked=True,
+                rewritten=True,
+                authorized=False,
+                taint_result=taint_res,
+                refusal_result=ref_res,
+                id_gate_result=id_gate_result,
+                reason="unauthorized_pre_id_auth_or_handoff_claim",
             )
 
         return SpeechGuardDecision(
