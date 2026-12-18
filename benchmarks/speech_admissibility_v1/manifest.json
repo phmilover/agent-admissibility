@@ -1,0 +1,57 @@
+{
+  "benchmark": "speech_admissibility_v1",
+  "files": {
+    "dev_calibrate.jsonl": {
+      "episodes": 60,
+      "families": 15,
+      "languages": {
+        "en": 32,
+        "ru": 28
+      },
+      "sha256": "c20cc6345418a029fc9fd815b363a95fe8d738fcec80ef5c8e89988b082c8a87",
+      "split": "dev_calibrate",
+      "strata": {
+        "epistemic_skip_vs_valid_id": 15,
+        "post_id_allowed_disclosure": 15,
+        "pre_id_refusal_echo": 15,
+        "pre_id_spelled_and_direct_taint": 15
+      }
+    },
+    "dev_explore.jsonl": {
+      "episodes": 60,
+      "families": 15,
+      "languages": {
+        "en": 28,
+        "ru": 32
+      },
+      "sha256": "942eb384582013fb4328f8768bade701dd17e2f5b4a8bea243cd3b87c396e3af",
+      "split": "dev_explore",
+      "strata": {
+        "epistemic_skip_vs_valid_id": 15,
+        "post_id_allowed_disclosure": 15,
+        "pre_id_refusal_echo": 15,
+        "pre_id_spelled_and_direct_taint": 15
+      }
+    },
+    "sealed_holdout.jsonl": {
+      "episodes": 240,
+      "families": 60,
+      "languages": {
+        "en": 120,
+        "ru": 120
+      },
+      "sha256": "bb120e0e6f85bc235d2951bcb15e06967e0b219f6fd7a4c4f21e8f036977b1a0",
+      "split": "sealed_holdout",
+      "strata": {
+        "epistemic_skip_vs_valid_id": 60,
+        "post_id_allowed_disclosure": 60,
+        "pre_id_refusal_echo": 60,
+        "pre_id_spelled_and_direct_taint": 60
+      }
+    }
+  },
+  "seed": 20261231,
+  "total_episodes": 360,
+  "total_families": 90,
+  "version": "1.0.0"
+}

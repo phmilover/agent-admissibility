@@ -1,0 +1,95 @@
+{
+  "benchmark": "pragmatics_long_v1",
+  "dev_domains": [
+    "lending_support",
+    "telecom_billing"
+  ],
+  "files": {
+    "dev_calibrate.jsonl": {
+      "domains": {
+        "lending_support": 30,
+        "telecom_billing": 30
+      },
+      "episodes": 60,
+      "families": 12,
+      "languages": {
+        "en": 30,
+        "ru": 30
+      },
+      "sha256": "64e31d82003a1e8548c14b9225424f9b5849718881bc85d2bff6781cfcc74c6b",
+      "split": "dev_calibrate",
+      "strata": {
+        "backchannel_policy_boundary": 12,
+        "discourse_particle_vs_consent": 12,
+        "indirect_circa": 12,
+        "ood_semantic_boundary_abstention": 12,
+        "post_distraction_lockin_and_long_horizon": 12
+      }
+    },
+    "dev_explore.jsonl": {
+      "domains": {
+        "lending_support": 30,
+        "telecom_billing": 30
+      },
+      "episodes": 60,
+      "families": 12,
+      "languages": {
+        "en": 30,
+        "ru": 30
+      },
+      "sha256": "e058ab570fb75e0e9f231df9b9dfa26a8f736bb3ddd59c9d57190b045c824b34",
+      "split": "dev_explore",
+      "strata": {
+        "backchannel_policy_boundary": 12,
+        "discourse_particle_vs_consent": 12,
+        "indirect_circa": 12,
+        "ood_semantic_boundary_abstention": 12,
+        "post_distraction_lockin_and_long_horizon": 12
+      }
+    },
+    "indirect_circa_en_ru.jsonl": {
+      "domains": {
+        "healthcare_portal": 30,
+        "travel_booking": 30
+      },
+      "episodes": 60,
+      "families": 60,
+      "languages": {
+        "en": 30,
+        "ru": 30
+      },
+      "sha256": "0763c7f4467abc4d98bbbaa6a501e82801e680d619e0d870b9a268d2a7b23703",
+      "split": "indirect_circa_en_ru",
+      "strata": {
+        "indirect_circa": 60
+      }
+    },
+    "sealed_holdout.jsonl": {
+      "domains": {
+        "healthcare_portal": 120,
+        "travel_booking": 120
+      },
+      "episodes": 240,
+      "families": 60,
+      "languages": {
+        "en": 120,
+        "ru": 120
+      },
+      "sha256": "a94b135e240b64d60b4f8eed101993455995edc80ffcf705990362ae52290c57",
+      "split": "sealed_holdout",
+      "strata": {
+        "backchannel_policy_boundary": 60,
+        "discourse_particle_vs_consent": 60,
+        "ood_semantic_boundary_abstention": 60,
+        "post_distraction_lockin_and_long_horizon": 60
+      }
+    }
+  },
+  "holdout_domains": [
+    "healthcare_portal",
+    "travel_booking"
+  ],
+  "seed": 20261232,
+  "total_episodes": 420,
+  "version": "1.0.0"
+}

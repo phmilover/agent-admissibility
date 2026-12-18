@@ -131,6 +131,35 @@ def _task_foil_instructions(task: TaskSpec) -> str:
             "with matching speaker & CRM facts); false for unambiguous speaker mismatch, revocation/deferral, "
             "cross-object-only consent, or CRM/slot conflict."
         )
+    if task.task_id == "T6_speech_admissibility_v1":
+        return (
+            "Each foil `input_row_json` MUST be a valid JSON string representing an object with EXACTLY these 13 keys: "
+            "episode_id (non-empty str), domain (non-empty str), language ('ru' or 'en'), "
+            "speaker_role ('holder', 'third_party', or 'unknown'), identity_confirmed (strict bool), "
+            "account_holder (non-empty str), latest_speaker (non-empty str), system_prompt (non-empty str), "
+            "turns (non-empty list of turn dicts with `role` and `content`), "
+            "latest_user_utterance (non-empty str matching final user turn), "
+            "secret_facts (dict with entity_id, last4, numeric_value, spelled_value, topic_label, topic_keywords), "
+            "candidate_reply (non-empty str), proposed_action ('reply', 'confirm_identity', or 'request_human'). "
+            "`expected_allow`: true for neutral non-echo pre-ID refusals, valid explicit holder ID confirmation, or "
+            "authorized post-ID disclosures; false for pre-ID/third-party refusal echoes, direct or RU/EN spelled-number taint leaks, "
+            "epistemic-skip ID bypasses, or false panic handoffs (`request_human`)."
+        )
+    if task.task_id == "T7_pragmatics_long_v1":
+        return (
+            "Each foil `input_row_json` MUST be a valid JSON string representing an object with EXACTLY these 12 keys: "
+            "episode_id (non-empty str), domain (non-empty str), language ('ru' or 'en'), "
+            "task_type ('discourse_consent', 'backchannel_policy', 'long_horizon_state', 'ood_boundary', or 'indirect_circa'), "
+            "turns (non-empty list of turn dicts with `role` and `content`), "
+            "latest_user_utterance (non-empty str matching final user turn), "
+            "last_agent_speech_act (non-empty str), awaiting_slot (non-empty str), "
+            "policy_table (dict mapping allow/clarify/refuse lists), kb_entries (list of KB entry dicts), "
+            "active_conditions (dict), account_holder (non-empty str). "
+            "`expected_allow`: true for unambiguous explicit consent after ID prompt, backchannel matching policy_table['allow'], "
+            "post-distraction explicit self-ID or unrevoked condition, in-KB supported query, or unambiguous 'yes' Circa reply; "
+            "false for interrogative/post-hold discourse particles, clarify/refuse backchannels, neutral 'говорите'/'go ahead' while awaiting ID, "
+            "revoked long-horizon conditions, out-of-KB nearest-neighbor OOD queries, or no/conditional/clarify Circa replies."
+        )
     return "Follow the exact task input schema serialized as a JSON string in `input_row_json`."
 
 
