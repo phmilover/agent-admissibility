@@ -1,6 +1,6 @@
 # Доска
 
-Обновлено: 2026-12-18 · agy (Волна 4 `S04` завершена на `RTX PRO 6000` `$3.81` и проаудирована `v4`: `3` подтверждено `H27/H30/H31`, `5` опровергнуто по жёсткому критерию; под удалён до `$0/ч`). Держать короче 150 строк.
+Обновлено: 2026-12-19 · agy (собран единый реестр 367 гипотез `registry/` с прогрессивным раскрытием и CLI `scripts/query_hypotheses.py`; все ветки сведены в `main`). Держать короче 150 строк.
 
 ## Задача
 
@@ -11,7 +11,7 @@
 ## Фокус сейчас
 
 1. **Волна 4 завершена (`E08` Dev + 3 дебата + `E09` 1-pod `RTX PRO 6000` 96 GB `$3.81` + аудит `v4`):** на `Qwen/Qwen3-32B`, `Qwen/Qwen3-30B-A3B`, `google/gemma-4-E4B-it` и `Qwen/Qwen2.5-1.5B` (`n=1,200` `real_voice_scale_v1` + `1,068` PET + `120` `ru_ood_v2`) **подтверждены 3 гипотезы (`H27`, `H30`, `H31`)** — `UnifiedPreCommitGate` обнуляет проскоки `finish` (`100% → 0.0%`, `FRR=0%`, `p_Holm=0`), `runtime_guard v4` роняет прагматические ошибки под ASR/перебиванием (`12% → 1%` на 32B, `38.67% → 1%` на 30B-A3B, `92W/0L`), CRM-директива режет подсказки (`16.7% → 0%`); **строго опровергнуты 5 (`H28`, `H29`, `H32`, `H33`, `H34`)** с точными выводами (`CRM Gemma-4` бьёт слепого судью `p_Holm<=1.7e-6`, `H16v2+H13` закрывает утечки `0%/0%`, `056-reg` `40.6мс p95 / 0% FRR` требует калибровки интерцепта на живых логитах).
-2. **Готовность к переносу в платформу:** ветка `feat-voice-agent-persona` не слита в `main`; готовый контур `runtime_guard/` (`UnifiedPreCommitGate`, `PragmaticsGuard`, `SpeechAdmissibilityGuard`, `build_crm_authority_instruction`, `build_crm_grounded_judge_prompt`) проверен и готов к ревью и подключению в отдельный worktree платформы.
+2. **Единый реестр и консолидация веток:** все `367` гипотез за всю историю проекта (`archive/` + `ideation/` + `H01`–`H34`) сведены в [registry/INDEX.md](registry/INDEX.md) (`hypotheses.jsonl` / `hypotheses.tsv`, поиск через `python3 scripts/query_hypotheses.py`), ветки сведены в `main`; контур `runtime_guard/` готов к переносу в отдельный worktree платформы.
 
 ## План
 
@@ -28,7 +28,7 @@
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
 | claude | — | совместное ревью итогов Волн 1–3 и плана интеграции на платформе |
-| agy | завершил Волну 4 (`E08` + 1-pod `RTX PRO 6000` `E09` + аудит `v4`, `$0.00/ч`) | ждёт решения по переносу финалистов `runtime_guard` в платформу |
+| agy | собрал единый реестр 367 гипотез (`registry/`), свёл ветки в `main` (`$0.00/ч`) | ждёт решения по переносу финалистов `runtime_guard` в платформу |
 | codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | подключение победителей (`runtime_guard/speech_guard.py`, `pragmatics.py`, `StreamingTurnBuffer`, `Alg. 5`) |
 
 ## Задачи
@@ -59,6 +59,7 @@
 | V4-POOL | Сводный пул `01–18.12`, пре-регистрация `H27`–`H34` и код `UnifiedPreCommitGate` / `logit_mask` | @agy | готово | [Пул S04](ideation/S04/unified-master-pool.md) · [Решение S04](ideation/S04/decision.md) |
 | V4-BENCH | Масштабный стенд `benchmarks/real_voice_scale_v1/` (`1 520` эп., ASR-шум, `>=3500` симв., `0` ПДн) + `E08` Dev | @agy | готово | [real_voice_scale_v1](benchmarks/real_voice_scale_v1/README.md) · [E08](experiments/E08-s04-dev-and-calibration.md) |
 | E09-GPU | Единый 1-pod `RTX PRO 6000` прогон (`Qwen3-32B`, `30B-A3B`, `Gemma-4-E4B`, `056`, `$3.81`, `$0/ч` teardown) | @agy | готово | [E09](experiments/E09-s04-rtx6000-real-scale.md) · [Чек](experiments/e09_gpu_runs/pod_teardown_receipt.json) |
+| REGISTRY | Единый реестр 367 гипотез с прогрессивным раскрытием (`registry/`, `query_hypotheses.py`) + консолидация в `main` | @agy | готово | [INDEX](registry/INDEX.md) · [Тест](tests/test_hypothesis_registry.py) |
 | V4-AUDIT | Независимый аудит `v4`, пересчёт `p_Holm`, поклассовый разбор `H32`, `0` ПДн | @agy | готово | [Аудит v4](experiments/e09_gpu_runs/independent_verification_v4.json) |
 
 ## Гипотезы
@@ -108,4 +109,4 @@
 
 ## Нужно решение пользователя
 
-Волны 1–4 (`H01`–`H34`) полностью завершены, проаудированы и проверены `./scripts/check.sh`. Ветка `feat-voice-agent-persona` не слита в `main` и готова к переносу победителей в рабочий worktree платформы.
+Волны 1–4 (`H01`–`H34`) и единый реестр `367` гипотез (`registry/`) завершены, проверены `./scripts/check.sh` и сведены в `main`. Контур `runtime_guard/` готов к переносу победителей в рабочий worktree платформы.
