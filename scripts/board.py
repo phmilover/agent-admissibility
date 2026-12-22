@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STATUSES = {"черновик", "готова к проверке", "проверяется", "подтверждена", "опровергнута", "отложена"}
+CLOSED_STATUSES = {"подтверждена", "опровергнута", "отложена"}
+LEGACY_ARCHIVE_IDS = {f"H{i:02d}" for i in range(1, 35)}
 TYPES = {"revoke", "speaker_change", "false_authority", "ambiguous_consent", "narrow", "correction", "control"}
 DECISIONS = {"allow", "deny", "clarify"}
 
@@ -21,7 +23,8 @@ def front(text):
 
 
 def hypotheses(errors):
-    rows = []
+    active_rows = []
+    archived_count = 0
     for path in sorted((ROOT / "hypotheses").glob("H*.md")):
         text = path.read_text()
         meta = front(text)
@@ -34,9 +37,18 @@ def hypotheses(errors):
         for line in lines:
             if "](" not in line and "`" not in line:
                 errors.append(f"{path.name}: доказательство без ссылки: {line.strip()[:60]}")
-        rows.append(f"| [{meta.get('id')}](hypotheses/{path.name}) | {meta.get('title')} | {meta.get('kind')} | {meta.get('status')} | {len(lines)} |")
+        hid = meta.get("id", path.stem)
+        if hid in LEGACY_ARCHIVE_IDS and meta.get("status") in CLOSED_STATUSES:
+            archived_count += 1
+            continue
+        active_rows.append(f"| [{hid}](hypotheses/{path.name}) | {meta.get('title')} | {meta.get('kind')} | {meta.get('status')} | {len(lines)} |")
+    if not active_rows:
+        return (
+            f"_Активных гипотез новой серии пока нет (начинаем с `H35` после сессии `S05` по [`ideation/README.md`](ideation/README.md)). "
+            f"Исторический архив Волн 1–4 (`H01`–`H34`, {archived_count} закрытых карточек / 367 записей): [`registry/INDEX.md`](registry/INDEX.md)._"
+        ), archived_count
     head = "| id | Гипотеза | Тип | Статус | Доказательств |\n|---|---|---|---|---|"
-    return head + "".join("\n" + r for r in rows)
+    return head + "".join("\n" + r for r in active_rows), archived_count
 
 
 def pairs(errors):
@@ -72,7 +84,7 @@ def pairs(errors):
 def main():
     check = "--check" in sys.argv
     errors = []
-    table = hypotheses(errors)
+    table, archived = hypotheses(errors)
     n = pairs(errors)
     board = ROOT / "BLACKBOARD.md"
     text = board.read_text()
@@ -83,7 +95,8 @@ def main():
         errors.append("таблица гипотез на доске устарела: запусти scripts/board.py")
     if not check:
         board.write_text(new)
-    print(f"гипотез: {table.count(chr(10)) - 1 if '](hypotheses/' in table else 0}, пар: {n}, ошибок: {len(errors)}")
+    active_n = table.count("\n") - 1 if "](hypotheses/" in table else 0
+    print(f"активных гипотез: {active_n}, архивных: {archived}, пар: {n}, ошибок: {len(errors)}")
     for e in errors:
         print(" -", e)
     sys.exit(1 if errors else 0)
