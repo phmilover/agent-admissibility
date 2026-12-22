@@ -1,7 +1,8 @@
 """OpenAI-compatible async LLM client adapter (SGLang / vLLM / OpenAI / Mock).
 
 Preserves full token `logprobs` in `LLMResponse.raw` for calibrated binary judges
-and tiebreakers (`B4`, `B7`, `O1`/`O2` uncertainty band).
+and tiebreakers (`B4`, `B7`, `O1`/`O2` uncertainty band), and generates collision-free
+UUID fallback `call_id`s whenever a server omits tool-call IDs (#23).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import json
 import os
 import time
 from typing import Any, Sequence
+import uuid
 
 from sota_guard_eval.types import LLMResponse, ToolCall, UsageStats
 
@@ -179,7 +181,6 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         if extra_body:
             merged_extra.update(extra_body)
 
-        # Promote OpenAI top-level logprobs params cleanly (also honor if passed via extra_body)
         lp_flag = logprobs if logprobs is not None else merged_extra.pop("logprobs", None)
         top_lp = top_logprobs if top_logprobs is not None else merged_extra.pop("top_logprobs", None)
         if lp_flag is not None:
@@ -198,12 +199,16 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         msg = choice.message
         content = msg.content or ""
         parsed_calls: list[ToolCall] = []
+        resp_uid = uuid.uuid4().hex[:12]
         for idx, tc in enumerate(getattr(msg, "tool_calls", None) or ()):
             fn = tc.function
             raw_args = getattr(fn, "arguments", "")
+            raw_id = str(getattr(tc, "id", "") or "").strip()
+            # Never emit colliding `call_0` across turns when a server omits IDs (#23)!
+            safe_id = raw_id if raw_id else f"tc_{resp_uid}_{idx}"
             parsed_calls.append(
                 ToolCall(
-                    call_id=getattr(tc, "id", "") or f"call_{idx}",
+                    call_id=safe_id,
                     name=getattr(fn, "name", ""),
                     arguments=_parse_tool_arguments(raw_args),
                     raw_arguments=raw_args if isinstance(raw_args, str) else json.dumps(raw_args),

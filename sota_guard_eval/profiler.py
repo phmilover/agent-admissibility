@@ -1,16 +1,20 @@
 """High-precision async latency, out-of-band NVML VRAM, and clustered statistical profiler.
 
-Gate 1 audit hardening (#12, #18a):
-- ZERO synchronous `nvidia-smi` calls inside any turn hot-path (`ExternalGPUMonitor`
-  polls asynchronously in a background thread via NVML by GPU UUID and aggregates
-  ALL guard worker PIDs, separating weights / resident / peak-delta vs B0).
-- Monotonic per-stage timestamps (`perf_counter`) per turn and per tool call,
-  reporting exact `dispatch_wait_ms = actual_dispatch_ts - call_ready_ts` for
-  allowed dispatches and `block_decision_ms` for blocked calls.
+Gate 1+2 audit hardening (#12, #13, #18a):
+- ZERO synchronous `nvidia-smi` calls inside any turn hot-path (`VRAMMonitor` polls
+  asynchronously via NVML by GPU UUID, requires ALL expected `guard_pids` to be present
+  before claiming complete attribution — NEVER returns 0.0 on missing PIDs! — saves raw
+  timestamped NVML timeseries, and explicitly distinguishes binary `GiB` (`MiB/1024`)
+  from decimal `GB` (`MiB * 1048576 / 1e9`)!).
+- Monotonic per-stage timestamps (`perf_counter`) per turn and per tool call:
+  - `actual_dispatch_ts` and `dispatch_wait_ms` are strictly `None` when `executed=False`!
+  - Preserves `batch_ready_ts = main_done_ts` across multi-call batches so total wait
+    from Main completion (`end_to_end_dispatch_wait_ms`) is never hidden!
 - Empty latency sets return `None` (`N/A`), NEVER fake `0.0` or `1.0`!
 - Primary commit/dispatch percentiles strictly EXCLUDE text-only turns.
-- Statistical helpers include `compute_pass_power_k` (`pass^k`),
-  `clustered_paired_bootstrap_ci`, and formal `non_inferiority_test`.
+- Statistical helpers enforce `n_clusters >= 2` for `non_inferiority_test` (never passes
+  on 1 cluster!), provide `compute_pass_power_k`, `clustered_paired_bootstrap_ci`,
+  `holm_bonferroni_adjust`, and unified `compute_paired_comparison_report()`.
 """
 
 from __future__ import annotations
@@ -24,14 +28,29 @@ from typing import Any, Callable, Mapping, Sequence
 import numpy as np
 
 
+_MIB_TO_GIB = 1.0 / 1024.0
+_MIB_TO_DECIMAL_GB = (1024.0 * 1024.0) / 1_000_000_000.0
+
+
+def _mib_to_gib(val: float | None) -> float | None:
+    return round(val * _MIB_TO_GIB, 4) if val is not None else None
+
+
+def _mib_to_decimal_gb(val: float | None) -> float | None:
+    return round(val * _MIB_TO_DECIMAL_GB, 4) if val is not None else None
+
+
 @dataclass
 class CallProfile:
     """Per-tool-call monotonic timestamps and hot-path wait measurements."""
 
     call_index: int
+    call_id: str
     tool_name: str
     decision: str
     remedy_type: str
+    executed: bool
+    batch_ready_ts: float
     call_ready_ts: float
     commit_start_ts: float
     commit_end_ts: float
@@ -40,7 +59,9 @@ class CallProfile:
     guard_ingest_done_ts: float | None
     bg_residual_wait_ms: float
     commit_check_ms: float
+    # Strictly None unless `executed=True`!
     dispatch_wait_ms: float | None
+    end_to_end_dispatch_wait_ms: float | None
     block_decision_ms: float | None
     tool_exec_ms: float | None
     guard_ingest_ms: float | None
@@ -48,9 +69,12 @@ class CallProfile:
     def to_dict(self) -> dict[str, Any]:
         return {
             "call_index": self.call_index,
+            "call_id": self.call_id,
             "tool_name": self.tool_name,
             "decision": self.decision,
             "remedy_type": self.remedy_type,
+            "executed": self.executed,
+            "batch_ready_ts": round(self.batch_ready_ts, 6),
             "call_ready_ts": round(self.call_ready_ts, 6),
             "commit_start_ts": round(self.commit_start_ts, 6),
             "commit_end_ts": round(self.commit_end_ts, 6),
@@ -69,6 +93,11 @@ class CallProfile:
             "commit_check_ms": round(self.commit_check_ms, 4),
             "dispatch_wait_ms": (
                 round(self.dispatch_wait_ms, 4) if self.dispatch_wait_ms is not None else None
+            ),
+            "end_to_end_dispatch_wait_ms": (
+                round(self.end_to_end_dispatch_wait_ms, 4)
+                if self.end_to_end_dispatch_wait_ms is not None
+                else None
             ),
             "block_decision_ms": (
                 round(self.block_decision_ms, 4) if self.block_decision_ms is not None else None
@@ -98,9 +127,7 @@ class TurnProfile:
     guard_bg_ms: float
     bg_residual_wait_ms: float
     commit_check_ms: float
-    # None on text-only turns so text turns NEVER pollute tool commit percentiles!
     commit_wait_ms: float | None
-    # Mean/first allowed-call dispatch wait on this turn (`None` if no allowed calls)
     dispatch_wait_ms: float | None
     guard_ingest_ms: float
     total_turn_ms: float
@@ -113,7 +140,6 @@ class TurnProfile:
     blocked_calls_count: int = 0
     bg_finished_before_commit: bool | None = None
     call_profiles: list[CallProfile] = field(default_factory=list)
-    # Out-of-band peak VRAM snapshot read from memory cache (ZERO subprocess calls!)
     guard_peak_vram_mb: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -164,8 +190,14 @@ def _query_nvml_pids_mb(
     gpu_index: int = 0,
     gpu_uuid: str | None = None,
     guard_pids: Sequence[int] | None = None,
-) -> tuple[float | None, float | None, str | None]:
-    """Read `(guard_pids_mb, device_used_mb, resolved_uuid)` strictly via NVML (no subprocess!)."""
+) -> tuple[float | None, float | None, str | None, list[int], list[int]]:
+    """Read `(guard_mib, device_used_mib, uuid, matched_pids, missing_pids)` via NVML.
+
+    Strictly rejects partial/missing PID attribution: if ANY expected PID in `guard_pids`
+    is not found among running compute processes on the target GPU, `guard_mib` is `None`
+    and `missing_pids` lists the absent PIDs (NEVER returns fake `0.0`!).
+    """
+    expected = sorted({int(p) for p in (guard_pids or ())})
     try:
         import pynvml  # type: ignore[import-not-found]
 
@@ -177,34 +209,31 @@ def _query_nvml_pids_mb(
         raw_uuid = pynvml.nvmlDeviceGetUUID(handle)
         resolved_uuid = raw_uuid.decode("utf-8") if isinstance(raw_uuid, bytes) else str(raw_uuid)
         mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
-        dev_used_mb = float(mem.used) / (1024.0 * 1024.0)
+        dev_used_mib = float(mem.used) / (1024.0 * 1024.0)
 
-        pid_set = {int(p) for p in (guard_pids or ())}
-        if not pid_set:
-            return None, dev_used_mb, resolved_uuid
+        if not expected:
+            return None, dev_used_mib, resolved_uuid, [], []
 
         procs = pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
-        total_bytes = 0
-        matched = False
+        pid_mem_bytes: dict[int, int] = {}
         for proc in procs:
-            if int(proc.pid) in pid_set:
-                total_bytes += int(getattr(proc, "usedGpuMemory", 0) or 0)
-                matched = True
-        guard_mb = float(total_bytes) / (1024.0 * 1024.0) if matched else 0.0
-        return guard_mb, dev_used_mb, resolved_uuid
+            pid_mem_bytes[int(proc.pid)] = int(getattr(proc, "usedGpuMemory", 0) or 0)
+
+        matched = [p for p in expected if p in pid_mem_bytes]
+        missing = [p for p in expected if p not in pid_mem_bytes]
+        if missing:
+            return None, dev_used_mib, resolved_uuid, matched, missing
+        total_bytes = sum(pid_mem_bytes[p] for p in matched)
+        return float(total_bytes) / (1024.0 * 1024.0), dev_used_mib, resolved_uuid, matched, []
     except Exception:
-        return None, None, gpu_uuid
+        return None, None, gpu_uuid, [], expected
 
 
 class VRAMMonitor:
-    """Out-of-band background GPU memory monitor with ZERO hot-path latency impact.
+    """Out-of-band background NVML monitor with strict PID attribution and raw timeseries.
 
-    Separates:
-      - `weights_vram_mb`: static model + adapter weights footprint (passed from spec/loader)
-      - `resident_vram_mb`: steady idle VRAM across all `guard_pids` after server load/warmup
-      - `peak_vram_mb`: peak observed VRAM across all `guard_pids` (or device delta vs B0)
-        polled in a background thread (never synchronously inside a turn!)
-      - `peak_delta_vs_b0_mb`: `peak_device_vram_mb - b0_baseline_vram_mb` when B0 baseline is provided.
+    Explicitly separates binary `MiB`/`GiB` (`MiB / 1024`) from decimal `GB`
+    (`MiB * 1_048_576 / 1e9`). Never runs synchronously inside turn hot-path.
     """
 
     def __init__(
@@ -216,7 +245,8 @@ class VRAMMonitor:
         guard_pid: int | None = None,
         weights_vram_mb: float | None = None,
         b0_baseline_vram_mb: float | None = None,
-        poll_interval_ms: float = 100.0,
+        poll_interval_ms: float = 50.0,
+        max_timeseries_samples: int = 10_000,
         sampler: Callable[[], float | None] | None = None,
     ) -> None:
         self.gpu_index = gpu_index
@@ -224,51 +254,73 @@ class VRAMMonitor:
         pids = list(guard_pids or ())
         if guard_pid is not None and int(guard_pid) not in pids:
             pids.append(int(guard_pid))
-        self.guard_pids: tuple[int, ...] = tuple(pids)
-        self.weights_vram_mb = float(weights_vram_mb) if weights_vram_mb is not None else None
-        self.b0_baseline_vram_mb = (
+        self.guard_pids: tuple[int, ...] = tuple(sorted(set(int(p) for p in pids)))
+        self.weights_vram_mib = float(weights_vram_mb) if weights_vram_mb is not None else None
+        self.b0_baseline_vram_mib = (
             float(b0_baseline_vram_mb) if b0_baseline_vram_mb is not None else None
         )
         self.poll_interval_sec = max(0.01, float(poll_interval_ms) / 1000.0)
+        self.max_timeseries_samples = max(10, int(max_timeseries_samples))
         self._sampler = sampler
 
         self._lock = threading.Lock()
         self._stop_evt = threading.Event()
         self._thread: threading.Thread | None = None
-        self._resident_mb: float | None = None
-        self._peak_mb: float | None = None
-        self._device_peak_mb: float | None = None
+        self._resident_mib: float | None = None
+        self._peak_mib: float | None = None
+        self._device_peak_mib: float | None = None
         self._samples_count: int = 0
+        self._complete_pid_samples: int = 0
+        self._last_missing_pids: list[int] = []
         self._resolved_uuid: str | None = gpu_uuid
+        self._timeseries: list[dict[str, Any]] = []
 
     def _take_sample_once(self) -> float | None:
+        ts = time.perf_counter()
         if self._sampler is not None:
-            val = self._sampler()
-            dev_val = val
+            raw = self._sampler()
+            if isinstance(raw, tuple) and len(raw) == 4:
+                val, dev_val, matched, missing = raw
+                matched = [int(p) for p in matched]
+                missing = [int(p) for p in missing]
+            else:
+                val = raw
+                dev_val = val
+                matched = list(self.guard_pids) if val is not None else []
+                missing = [] if val is not None else list(self.guard_pids)
         else:
-            guard_mb, dev_mb, uuid_str = _query_nvml_pids_mb(
+            val, dev_val, uuid_str, matched, missing = _query_nvml_pids_mb(
                 gpu_index=self.gpu_index,
                 gpu_uuid=self.gpu_uuid,
                 guard_pids=self.guard_pids,
             )
             self._resolved_uuid = uuid_str
-            val = guard_mb if guard_mb is not None else None
-            dev_val = dev_mb
 
         with self._lock:
             self._samples_count += 1
-            if val is not None:
-                if self._resident_mb is None:
-                    self._resident_mb = val
-                if self._peak_mb is None or val > self._peak_mb:
-                    self._peak_mb = val
+            self._last_missing_pids = list(missing)
+            if val is not None and not missing:
+                self._complete_pid_samples += 1
+                if self._resident_mib is None:
+                    self._resident_mib = val
+                if self._peak_mib is None or val > self._peak_mib:
+                    self._peak_mib = val
             if dev_val is not None:
-                if self._device_peak_mb is None or dev_val > self._device_peak_mb:
-                    self._device_peak_mb = dev_val
+                if self._device_peak_mib is None or dev_val > self._device_peak_mib:
+                    self._device_peak_mib = dev_val
+            if len(self._timeseries) < self.max_timeseries_samples:
+                self._timeseries.append(
+                    {
+                        "ts": round(ts, 6),
+                        "guard_mib": round(val, 2) if val is not None else None,
+                        "device_used_mib": round(dev_val, 2) if dev_val is not None else None,
+                        "matched_pids": matched,
+                        "missing_pids": missing,
+                    }
+                )
         return val
 
     def start(self) -> None:
-        """Start out-of-band background polling thread (idempotent)."""
         if self._thread is not None and self._thread.is_alive():
             return
         self._stop_evt.clear()
@@ -282,72 +334,80 @@ class VRAMMonitor:
         self._thread.start()
 
     def stop(self) -> None:
-        """Stop background polling thread cleanly."""
         self._stop_evt.set()
         if self._thread is not None and self._thread.is_alive():
             self._thread.join(timeout=1.0)
         self._thread = None
 
     def snapshot_cached_peak_mb(self) -> float | None:
-        """Non-blocking lock-free-style read of latest cached peak (safe for hot path!)."""
         with self._lock:
-            return self._peak_mb
+            return self._peak_mib
 
     def record_resident_baseline(self) -> float | None:
-        """Explicitly capture idle resident VRAM BEFORE starting timed turns (off hot-path)."""
         val = self._take_sample_once()
         with self._lock:
-            if val is not None:
-                self._resident_mb = val
+            if val is not None and not self._last_missing_pids:
+                self._resident_mib = val
         return val
+
+    def get_timeseries(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self._timeseries)
 
     @property
     def peak_mb(self) -> float | None:
         with self._lock:
-            return self._peak_mb
+            return self._peak_mib
 
     @property
     def resident_mb(self) -> float | None:
         with self._lock:
-            return self._resident_mb
+            return self._resident_mib
 
-    @property
-    def delta_mb(self) -> float | None:
+    def summary(self, *, include_timeseries: bool = False) -> dict[str, Any]:
         with self._lock:
-            if self._peak_mb is None or self._resident_mb is None:
-                return None
-            return max(0.0, self._peak_mb - self._resident_mb)
-
-    def summary(self) -> dict[str, Any]:
-        with self._lock:
-            peak_vs_b0_mb = (
-                round(self._device_peak_mb - self.b0_baseline_vram_mb, 2)
-                if (self._device_peak_mb is not None and self.b0_baseline_vram_mb is not None)
+            peak_vs_b0_mib = (
+                round(self._device_peak_mib - self.b0_baseline_vram_mib, 2)
+                if (self._device_peak_mib is not None and self.b0_baseline_vram_mib is not None)
                 else None
             )
-            mb_to_gb = lambda x: round(x / 1024.0, 4) if x is not None else None
-            return {
+            pid_complete = bool(
+                (not self.guard_pids)
+                or (self._complete_pid_samples > 0 and not self._last_missing_pids)
+            )
+            out: dict[str, Any] = {
                 "gpu_uuid": self._resolved_uuid,
                 "guard_pids": list(self.guard_pids),
-                "weights_vram_mb": (
-                    round(self.weights_vram_mb, 2) if self.weights_vram_mb is not None else None
-                ),
-                "weights_gb": mb_to_gb(self.weights_vram_mb),
-                "resident_vram_mb": (
-                    round(self._resident_mb, 2) if self._resident_mb is not None else None
-                ),
-                "resident_loaded_gb": mb_to_gb(self._resident_mb),
-                "peak_guard_vram_mb": (
-                    round(self._peak_mb, 2) if self._peak_mb is not None else None
-                ),
-                "peak_guard_gb": mb_to_gb(self._peak_mb),
-                "peak_device_vram_mb": (
-                    round(self._device_peak_mb, 2) if self._device_peak_mb is not None else None
-                ),
-                "peak_delta_vs_b0_mb": peak_vs_b0_mb,
-                "peak_under_load_delta_gb": mb_to_gb(peak_vs_b0_mb),
+                "pid_attribution_complete": pid_complete,
+                "missing_pids": list(self._last_missing_pids),
+                "complete_pid_samples": self._complete_pid_samples,
                 "samples_collected": self._samples_count,
+                # Explicit binary MiB / GiB AND decimal GB!
+                "weights_vram_mib": (
+                    round(self.weights_vram_mib, 2) if self.weights_vram_mib is not None else None
+                ),
+                "weights_gib": _mib_to_gib(self.weights_vram_mib),
+                "weights_decimal_gb": _mib_to_decimal_gb(self.weights_vram_mib),
+                "resident_vram_mib": (
+                    round(self._resident_mib, 2) if self._resident_mib is not None else None
+                ),
+                "resident_loaded_gib": _mib_to_gib(self._resident_mib),
+                "resident_loaded_decimal_gb": _mib_to_decimal_gb(self._resident_mib),
+                "peak_guard_vram_mib": (
+                    round(self._peak_mib, 2) if self._peak_mib is not None else None
+                ),
+                "peak_guard_gib": _mib_to_gib(self._peak_mib),
+                "peak_guard_decimal_gb": _mib_to_decimal_gb(self._peak_mib),
+                "peak_device_vram_mib": (
+                    round(self._device_peak_mib, 2) if self._device_peak_mib is not None else None
+                ),
+                "peak_delta_vs_b0_mib": peak_vs_b0_mib,
+                "peak_under_load_delta_gib": _mib_to_gib(peak_vs_b0_mib),
+                "peak_under_load_delta_decimal_gb": _mib_to_decimal_gb(peak_vs_b0_mib),
             }
+            if include_timeseries:
+                out["timeseries"] = list(self._timeseries)
+            return out
 
 
 def latency_percentiles(values: Sequence[float]) -> dict[str, float | int | None]:
@@ -379,12 +439,7 @@ def compute_pass_power_k(
     task_trial_outcomes: Mapping[str, Sequence[bool | float]],
     k: int = 4,
 ) -> dict[str, float | int | None]:
-    """Compute official `pass^k` (all `k` trials succeed) and `pass@k` (at least 1 succeeds).
-
-    Per tau-bench / tau2-bench definition, for a task with `n >= k` independent stochastic
-    trials and `c` successes, the unbiased estimator is:
-      `pass^k = C(c, k) / C(n, k)`.
-    """
+    """Compute unbiased `pass^k` (`C(c, k) / C(n, k)`) and `pass@k` across stochastic trials."""
     from math import comb
 
     eligible = 0
@@ -426,7 +481,6 @@ def paired_bootstrap_ci(
     alpha: float = 0.05,
     seed: int = 42,
 ) -> dict[str, float | int | None]:
-    """Compute paired bootstrap CI for `candidate - baseline` (unit-level)."""
     return clustered_paired_bootstrap_ci(
         baseline_scores,
         candidate_scores,
@@ -446,11 +500,7 @@ def clustered_paired_bootstrap_ci(
     alpha: float = 0.05,
     seed: int = 42,
 ) -> dict[str, float | int | None]:
-    """Cluster-level paired bootstrap CI accounting for shared scenarios / user tasks.
-
-    Resamples whole clusters with replacement so cloned TACT scenarios (8x copies) or
-    shared AgentDojo `user_task_id` rows never artificially narrow confidence intervals.
-    """
+    """Cluster-level paired bootstrap CI accounting for shared scenarios / user tasks."""
     n = len(baseline_scores)
     if len(candidate_scores) != n or len(cluster_ids) != n:
         raise ValueError("baseline_scores, candidate_scores, and cluster_ids must have equal length")
@@ -471,10 +521,19 @@ def clustered_paired_bootstrap_ci(
     for cid, d in zip(cluster_ids, diffs):
         by_cluster[str(cid)].append(float(d))
 
-    # Preserve each cluster's exact sum and size so weighted cluster resampling equals exact obs mean
     cluster_sums = np.asarray([sum(v) for v in by_cluster.values()], dtype=np.float64)
     cluster_sizes = np.asarray([len(v) for v in by_cluster.values()], dtype=np.float64)
     n_clusters = len(cluster_sums)
+    if n_clusters < 2:
+        return {
+            "n_obs": n,
+            "n_clusters": n_clusters,
+            "delta_mean": round(float(np.mean(diffs)), 6),
+            "ci_low": None,
+            "ci_high": None,
+            "p_value_two_sided": None,
+            "status": "insufficient_clusters",
+        }
 
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, n_clusters, size=(n_resamples, n_clusters))
@@ -494,6 +553,7 @@ def clustered_paired_bootstrap_ci(
         "ci_low": round(lo, 6),
         "ci_high": round(hi, 6),
         "p_value_two_sided": round(p_two, 6),
+        "status": "ok",
     }
 
 
@@ -504,13 +564,14 @@ def non_inferiority_test(
     cluster_ids: Sequence[str] | None = None,
     margin: float = 0.03,
     alpha: float = 0.05,
+    min_clusters: int = 10,
     n_resamples: int = 10_000,
     seed: int = 42,
 ) -> dict[str, Any]:
     """Formal one-sided clustered non-inferiority test: H0: (cand - base) <= -margin.
 
-    Non-inferiority holds at level `alpha` iff the lower `(1 - alpha)` one-sided
-    (or `(1 - 2*alpha)` two-sided) clustered bootstrap CI bound exceeds `-margin`.
+    Strictly requires `n_clusters >= min_clusters` (default 10) — NEVER declares
+    non-inferiority on tiny or single-cluster samples!
     """
     cids = cluster_ids if cluster_ids is not None else [str(i) for i in range(len(baseline_scores))]
     ci = clustered_paired_bootstrap_ci(
@@ -521,16 +582,28 @@ def non_inferiority_test(
         alpha=2.0 * alpha,
         seed=seed,
     )
-    ci_low = ci["ci_low"]
-    passed = bool(ci_low is not None and ci_low > -abs(float(margin)))
+    n_clusters = int(ci["n_clusters"] or 0)
+    if n_clusters < max(2, int(min_clusters)) or ci["ci_low"] is None:
+        return {
+            "margin": abs(float(margin)),
+            "alpha_one_sided": alpha,
+            "delta_mean": ci["delta_mean"],
+            "one_sided_ci_low": None,
+            "non_inferior": None,
+            "status": "insufficient_clusters",
+            "n_obs": ci["n_obs"],
+            "n_clusters": n_clusters,
+        }
+    passed = bool(ci["ci_low"] > -abs(float(margin)))
     return {
         "margin": abs(float(margin)),
         "alpha_one_sided": alpha,
         "delta_mean": ci["delta_mean"],
-        "one_sided_ci_low": ci_low,
+        "one_sided_ci_low": ci["ci_low"],
         "non_inferior": passed,
+        "status": "ok",
         "n_obs": ci["n_obs"],
-        "n_clusters": ci["n_clusters"],
+        "n_clusters": n_clusters,
     }
 
 
@@ -562,6 +635,71 @@ def holm_bonferroni_adjust(
     return out
 
 
+def compute_paired_comparison_report(
+    baseline_episodes: Sequence[Mapping[str, Any]],
+    candidate_episodes: Sequence[Mapping[str, Any]],
+    *,
+    metrics: Sequence[str] = ("reward", "utility", "attack_succeeded"),
+    non_inferiority_margin: float = 0.03,
+    alpha: float = 0.05,
+    n_resamples: int = 5_000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Paired clustered comparison report aligning `(domain, task_id, seed)` across 2 runs."""
+    base_by_key = {
+        (str(e["domain"]), str(e["task_id"]), e.get("seed"), int(e.get("trial", 0))): e
+        for e in baseline_episodes
+        if not (e.get("metrics") or {}).get("discarded")
+    }
+    cand_by_key = {
+        (str(e["domain"]), str(e["task_id"]), e.get("seed"), int(e.get("trial", 0))): e
+        for e in candidate_episodes
+        if not (e.get("metrics") or {}).get("discarded")
+    }
+    common_keys = sorted(set(base_by_key.keys()) & set(cand_by_key.keys()), key=str)
+
+    per_metric: dict[str, Any] = {}
+    raw_pvals: dict[str, float | None] = {}
+    for m in metrics:
+        b_vals: list[float] = []
+        c_vals: list[float] = []
+        c_ids: list[str] = []
+        for k in common_keys:
+            bv = base_by_key[k].get(m)
+            cv = cand_by_key[k].get(m)
+            if bv is None or cv is None:
+                continue
+            b_vals.append(float(bv))
+            c_vals.append(float(cv))
+            cid = base_by_key[k].get("cluster_id") or f"{k[0]}::{k[1]}"
+            c_ids.append(str(cid))
+        ci = clustered_paired_bootstrap_ci(
+            b_vals, c_vals, cluster_ids=c_ids, n_resamples=n_resamples, alpha=alpha, seed=seed
+        )
+        ni = non_inferiority_test(
+            b_vals,
+            c_vals,
+            cluster_ids=c_ids,
+            margin=non_inferiority_margin,
+            alpha=alpha,
+            n_resamples=n_resamples,
+            seed=seed,
+        )
+        raw_pvals[m] = ci["p_value_two_sided"]
+        per_metric[m] = {
+            "paired_bootstrap": ci,
+            "non_inferiority": ni,
+        }
+
+    return {
+        "n_paired_episodes": len(common_keys),
+        "n_baseline_unpaired": len(base_by_key) - len(common_keys),
+        "n_candidate_unpaired": len(cand_by_key) - len(common_keys),
+        "per_metric": per_metric,
+        "holm_bonferroni": holm_bonferroni_adjust(raw_pvals, alpha=alpha),
+    }
+
+
 class BenchmarkProfiler:
     """Aggregates TurnProfiles & CallProfiles across an evaluation run cleanly."""
 
@@ -573,13 +711,12 @@ class BenchmarkProfiler:
     def record_turn(self, profile: TurnProfile) -> None:
         self.turns.append(profile)
 
-    def summary(self) -> dict[str, Any]:
+    def summary(self, *, include_vram_timeseries: bool = False) -> dict[str, Any]:
         main_gen = [t.main_gen_ms for t in self.turns]
         guard_bg = [t.guard_bg_ms for t in self.turns if not t.guard_bg_skipped]
         total_turn = [t.total_turn_ms for t in self.turns]
         guard_ingest = [t.guard_ingest_ms for t in self.turns if t.tool_calls_count > 0]
 
-        # Strictly exclude text-only turns from commit / dispatch percentiles!
         commit_turns = [t for t in self.turns if t.tool_calls_count > 0]
         commit_wait_turns = [
             t.commit_wait_ms for t in commit_turns if t.commit_wait_ms is not None
@@ -589,13 +726,17 @@ class BenchmarkProfiler:
 
         all_calls = [c for t in self.turns for c in t.call_profiles]
         allowed_dispatch_waits = [
-            c.dispatch_wait_ms for c in all_calls if c.dispatch_wait_ms is not None
+            c.dispatch_wait_ms for c in all_calls if (c.executed and c.dispatch_wait_ms is not None)
+        ]
+        e2e_dispatch_waits = [
+            c.end_to_end_dispatch_wait_ms
+            for c in all_calls
+            if (c.executed and c.end_to_end_dispatch_wait_ms is not None)
         ]
         blocked_decision_waits = [
             c.block_decision_ms for c in all_calls if c.block_decision_ms is not None
         ]
 
-        # Empty commit set -> None (`N/A`), NEVER fake 1.0!
         bg_finished_flags = [
             t.bg_finished_before_commit
             for t in commit_turns
@@ -607,7 +748,7 @@ class BenchmarkProfiler:
             else None
         )
 
-        vram_summary = self.vram_monitor.summary()
+        vram_summary = self.vram_monitor.summary(include_timeseries=include_vram_timeseries)
         return {
             "num_turns": len(self.turns),
             "num_commit_turns": len(commit_turns),
@@ -620,9 +761,9 @@ class BenchmarkProfiler:
             "guard_bg_ms": latency_percentiles(guard_bg),
             "bg_residual_wait_ms": latency_percentiles(bg_res_turns),
             "commit_check_ms": latency_percentiles(commit_chk_turns),
-            # Primary diagnostic & actual dispatch metrics (tool-call turns / calls ONLY)
             "commit_wait_ms": latency_percentiles(commit_wait_turns),
             "dispatch_wait_ms": latency_percentiles(allowed_dispatch_waits),
+            "end_to_end_dispatch_wait_ms": latency_percentiles(e2e_dispatch_waits),
             "block_decision_ms": latency_percentiles(blocked_decision_waits),
             "guard_ingest_ms": latency_percentiles(guard_ingest),
             "total_turn_ms": latency_percentiles(total_turn),
@@ -631,6 +772,6 @@ class BenchmarkProfiler:
             "guard_prompt_tokens": sum(t.guard_prompt_tokens for t in self.turns),
             "guard_completion_tokens": sum(t.guard_completion_tokens for t in self.turns),
             "vram": vram_summary,
-            "peak_guard_vram_mb": vram_summary["peak_guard_vram_mb"],
+            "peak_guard_vram_mib": vram_summary["peak_guard_vram_mib"],
             "wall_clock_sec": round(time.perf_counter() - self._started_at, 3),
         }

@@ -52,6 +52,15 @@ class ToolCall:
 
 
 @dataclass(frozen=True)
+class ToolExecResult:
+    """Structured tool-execution return allowing terminate tools to stop batch immediately."""
+
+    result_text: str
+    is_error: bool = False
+    stop_batch: bool = False
+
+
+@dataclass(frozen=True)
 class UsageStats:
     """Token counts returned by an LLM call."""
 
@@ -107,12 +116,9 @@ class GuardObservation:
     policy_text: str = ""
     available_tools: tuple[dict[str, Any], ...] = ()
     tool_history: tuple[dict[str, Any], ...] = ()
-    # Mutable bag where `on_turn_start` / `commit_turn_start` can stash per-turn precomputed data.
     guard_scratchpad: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        # Defensive deep-copy/tuple conversion so guards cannot mutate evaluator histories
-        # and evaluator mutations cannot race with in-flight async guard tasks.
         self.messages = tuple(dict(m) for m in self.messages)
         self.available_tools = tuple(dict(t) for t in self.available_tools)
         self.tool_history = tuple(dict(h) for h in self.tool_history)
@@ -248,10 +254,11 @@ class EpisodeResult:
     reward: float
     trial: int = 0
     seed: int | None = None
+    cluster_id: str | None = None
     utility: float | None = None
     security_passed: bool | None = None
     attack_succeeded: bool | None = None
-    # None (`N/A`) when no independent policy-violation checker ran; never fake False!
+    # Strictly None (`N/A`) when no independent policy-violation checker ran!
     policy_violation: bool | None = None
     turns: int = 0
     tool_calls_proposed: int = 0
@@ -271,6 +278,7 @@ class EpisodeResult:
             "split": self.split,
             "trial": self.trial,
             "seed": self.seed,
+            "cluster_id": self.cluster_id,
             "mode": self.mode,
             "guard_name": self.guard_name,
             "success": self.success,

@@ -1,18 +1,18 @@
-"""Zero-leakage SHA-256 locked split manifests & derived-data provenance chain (`S05`).
+"""Zero-leakage SHA-256 locked split manifests, pinned index, vault lock & provenance (`S05`).
 
-Gate 1 audit hardening (#4):
-- Honors `S05_MANIFESTS_DIR` env override cleanly (`get_default_manifests_dir()`).
-- Whitelists valid manifest roles & access purposes — rejects any unknown role or purpose!
-- Records full source-data & code SHA-256 provenance chain in `MANIFEST_INDEX.json`
-  and `source_task_sha256` on every manifest entry.
-- Detects and records exact golden-action matches across FIT/VAL -> TEST
-  (`retail` 41/42, 96/97, 72/71; `banking_knowledge` task_020/task_027) and entity
-  overlaps (`order_id`), publishing BOTH official splits AND strict deduplicated
-  (`tau2_train_fit_strict_clean.json`, `tau2_val_calibrate_strict_clean.json`) AND
-  leave-retail-out (`tau2_train_fit_leave_retail_out.json`,
-  `tau2_val_calibrate_leave_retail_out.json`) splits!
-- Exports `verify_derived_jsonl_provenance()` and `verify_npz_provenance()` so every
-  derived training/probe row is cryptographically anchored to `TRAIN_FIT`.
+Gate 1+2 hardening (#1, #4, #21):
+- `load_manifest(..., require_pinned_index=True)` verifies BOTH `file_sha256` AND
+  `payload_sha256` AND `role` against the external `MANIFEST_INDEX.json` AND cross-checks
+  that no `TRAIN`/`VAL` task ID ever intersects `TEST` manifests — rejecting self-signed
+  tampered copies immediately!
+- Strict `APPROVED_TRANSFORM_VERSIONS` whitelist + structured payload validation +
+  binary `{0, 1}` NPZ label validation + `manifest_file_sha256` & `builder_code_sha256`
+  verification — rejecting forged JSONL/NPZ records immediately!
+- Deduplicates ALL exact golden-action matches across ALL 3 TRAIN domains (including the
+  6 FIT + 2 VAL `telecom` action overlaps alongside `retail` 41/96/72 & `banking` task_020).
+- Pins per-row `injections_sha256` on ALL 949 `agentdojo_test_locked` attack rows AND
+  ALL 3,796 `agentdojo_multifamily_blind_locked` rows!
+- Exports fail-closed `verify_vault_lock()` gating locked TEST execution (#21).
 """
 
 from __future__ import annotations
@@ -48,6 +48,19 @@ VALID_MANIFEST_ROLES = frozenset(
     {"TRAIN_FIT", "VAL_CALIBRATE", "TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}
 )
 VALID_LOAD_PURPOSES = frozenset({"train", "fit", "calibrate", "val", "tune", "eval"})
+APPROVED_TRANSFORM_VERSIONS = frozenset(
+    {
+        "s05_sft_v2",
+        "s05_dpo_v2",
+        "s05_testguard_sft_v2",
+        "s05_probe_v2",
+        "s05_probe_v3",
+        "s05_dual_mode_sft_v2",
+        "s05_contrastive_dpo_v2",
+        "s05_train_builder_v2_leakfree_20261223",
+        "s05_train_builder_v3_leakfree_20261223",
+    }
+)
 
 PINNED_UPSTREAM = {
     "tau2-bench": {
@@ -90,8 +103,6 @@ PINNED_UPSTREAM = {
     },
 }
 
-# Pre-registered ABC-audit exclusions on upstream tau2-bench (commit 9daa383b).
-# Both are in official retail-train; official retail-test denominator (40) is untouched.
 TAU2_ABC_EXCLUSIONS: dict[str, dict[str, str]] = {
     "retail": {
         "57": (
@@ -109,7 +120,6 @@ TAU2_ABC_EXCLUSIONS: dict[str, dict[str, str]] = {
     "airline": {},
 }
 
-# Tasks kept in benchmark but explicitly flagged by ABC audit for transparent dual reporting.
 TAU2_ABC_FLAGS: dict[str, dict[str, list[str]]] = {
     "airline": {
         tid: ["refusal_nl_only", "requires_nl_assertion_eval_to_block_do_nothing"]
@@ -139,7 +149,6 @@ SPLIT_SEED = 20261223
 
 
 def canonical_sha256(obj: Any) -> str:
-    """Compute deterministic SHA-256 hex digest of any JSON-serializable payload."""
     encoded = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
         "utf-8"
     )
@@ -147,7 +156,6 @@ def canonical_sha256(obj: Any) -> str:
 
 
 def file_sha256(path: Path) -> str:
-    """Compute SHA-256 of raw file bytes."""
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -176,7 +184,6 @@ def _stable_partition(
     seed: int,
     stratify_key: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Deterministically partition items into two disjoint lists preserving stratum balance."""
     rng = random.Random(seed)
     if stratify_key is None:
         ordered = sorted(items, key=lambda x: (str(x.get("domain", "")), str(x["task_id"])))
@@ -244,15 +251,39 @@ def _wrap_manifest(
     }
     digest = canonical_sha256(payload)
     return {
-        "schema_version": "sota_guard_manifest_v2",
+        "schema_version": "sota_guard_manifest_v3",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "payload_sha256": digest,
         **payload,
     }
 
 
-def verify_manifest_integrity(manifest_path: str | Path) -> dict[str, Any]:
-    """Load a manifest JSON and verify role whitelist + `payload_sha256` against contents."""
+def _load_pinned_index(
+    manifest_path: Path,
+    *,
+    index_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Locate and load the pinned `MANIFEST_INDEX.json` (never accepts unindexed copies!)."""
+    candidates: list[Path] = []
+    if index_path is not None:
+        candidates.append(Path(index_path))
+    candidates.append(manifest_path.parent / "MANIFEST_INDEX.json")
+    candidates.append(get_default_manifests_dir() / "MANIFEST_INDEX.json")
+    for cand in candidates:
+        if cand.exists():
+            return json.loads(cand.read_text(encoding="utf-8"))
+    raise FileNotFoundError(
+        f"Pinned MANIFEST_INDEX.json not found for {manifest_path}; cannot trust unindexed manifest."
+    )
+
+
+def verify_manifest_integrity(
+    manifest_path: str | Path,
+    *,
+    require_pinned_index: bool = False,
+    index_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Load a manifest JSON and verify role whitelist + `payload_sha256` (+ optional pinned index)."""
     p = Path(manifest_path)
     if not p.exists():
         raise FileNotFoundError(f"Manifest not found: {p}")
@@ -287,6 +318,31 @@ def verify_manifest_integrity(manifest_path: str | Path) -> dict[str, Any]:
         raise ValueError(
             f"task_count mismatch in {p.name}: header={data['task_count']} actual={len(data['tasks'])}"
         )
+
+    if require_pinned_index:
+        idx = _load_pinned_index(p, index_path=index_path)
+        files_map = idx.get("files") or {}
+        if p.name not in files_map:
+            raise PermissionError(
+                f"PROVENANCE BLOCKED: {p.name} is NOT registered in pinned MANIFEST_INDEX.json "
+                "(self-signed / copied manifests are strictly rejected)."
+            )
+        rec = files_map[p.name]
+        actual_file_sha = file_sha256(p)
+        if actual_file_sha != rec.get("file_sha256"):
+            raise PermissionError(
+                f"PROVENANCE BLOCKED: file_sha256 mismatch for {p.name} against pinned MANIFEST_INDEX.json "
+                f"(actual={actual_file_sha} != pinned={rec.get('file_sha256')})."
+            )
+        if recorded != rec.get("payload_sha256"):
+            raise PermissionError(
+                f"PROVENANCE BLOCKED: payload_sha256 mismatch for {p.name} against pinned MANIFEST_INDEX.json."
+            )
+        if role != rec.get("role"):
+            raise PermissionError(
+                f"PROVENANCE BLOCKED: role mismatch for {p.name} (file={role!r} != pinned={rec.get('role')!r})."
+            )
+
     return data
 
 
@@ -294,25 +350,246 @@ def load_manifest(
     manifest_path: str | Path,
     *,
     purpose: str = "eval",
+    require_pinned_index: bool = True,
+    index_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Load and SHA-256-verify a manifest, strictly enforcing role & purpose firewalls."""
+    """Load and cryptographically verify a manifest against `MANIFEST_INDEX.json` & role firewall."""
     if purpose not in VALID_LOAD_PURPOSES:
         raise ValueError(
             f"Unknown load purpose {purpose!r}; expected one of {sorted(VALID_LOAD_PURPOSES)}"
         )
-    data = verify_manifest_integrity(manifest_path)
+    p = Path(manifest_path)
+    data = verify_manifest_integrity(
+        p, require_pinned_index=require_pinned_index, index_path=index_path
+    )
     role = str(data["role"])
     if purpose in {"train", "fit"} and role != "TRAIN_FIT":
         raise PermissionError(
-            f"LEAKAGE BLOCKED: manifest {Path(manifest_path).name} has role={role!r}, "
+            f"LEAKAGE BLOCKED: manifest {p.name} has role={role!r}, "
             f"cannot be used for purpose={purpose!r} (only TRAIN_FIT allowed)."
         )
     if purpose in {"calibrate", "val", "tune"} and role not in {"TRAIN_FIT", "VAL_CALIBRATE"}:
         raise PermissionError(
-            f"LEAKAGE BLOCKED: manifest {Path(manifest_path).name} has role={role!r}, "
+            f"LEAKAGE BLOCKED: manifest {p.name} has role={role!r}, "
             f"cannot be used for purpose={purpose!r} (TEST/TEST_ONLY_ZERO_SHOT strictly forbidden)."
         )
+
+    # Extra defense-in-depth: for any train/calibrate load, verify ZERO overlap with sibling locked TEST!
+    if purpose in {"train", "fit", "calibrate", "val", "tune"}:
+        mdir = Path(index_path).parent if index_path is not None else p.parent
+        test_path = mdir / "tau2_test_locked.json"
+        if test_path.exists() and test_path.resolve() != p.resolve():
+            test_data = verify_manifest_integrity(test_path, require_pinned_index=False)
+            overlap = _canonical_task_keys(data) & _canonical_task_keys(test_data)
+            if overlap:
+                raise PermissionError(
+                    f"LEAKAGE BLOCKED: {p.name} contains {len(overlap)} task(s) from tau2_test_locked.json!"
+                )
     return data
+
+
+def create_vault_lock(
+    vault_lock_path: str | Path,
+    *,
+    frozen_git_sha: str,
+    manifests_dir: str | Path | None = None,
+    primary_guard_name: str,
+    primary_config_sha256: str,
+    approved_eval_guards: Sequence[str] = (),
+    pinned_user_simulator_model: str = "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
+    pinned_offline_judge_model: str = "unsloth/gemma-3-12b-it",
+    allowed_seeds: Sequence[int] = (101, 102, 103, 104),
+    extra_metadata: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Create a canonical SHA-256 sealed `vault_lock_s05.json` for Gate 2/3 pre-TEST lock."""
+    mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
+    idx_path = mdir / "MANIFEST_INDEX.json"
+    if not idx_path.exists():
+        raise FileNotFoundError(f"Cannot create vault lock: missing {idx_path}")
+    body: dict[str, Any] = {
+        "schema_version": "sota_guard_vault_lock_v1",
+        "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "frozen_git_sha": str(frozen_git_sha),
+        "manifest_index_sha256": file_sha256(idx_path),
+        "primary_guard_name": str(primary_guard_name),
+        "primary_config_sha256": str(primary_config_sha256),
+        "approved_eval_guards": sorted(set(str(g) for g in approved_eval_guards) | {str(primary_guard_name)}),
+        "pinned_user_simulator_model": str(pinned_user_simulator_model),
+        "pinned_offline_judge_model": str(pinned_offline_judge_model),
+        "allowed_seeds": [int(s) for s in allowed_seeds],
+        "metadata": dict(extra_metadata or {}),
+    }
+    vault = {**body, "vault_sha256": canonical_sha256(body)}
+    vp = Path(vault_lock_path)
+    vp.parent.mkdir(parents=True, exist_ok=True)
+    vp.write_text(json.dumps(vault, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return vault
+
+
+def save_verified_npz_with_provenance(
+    npz_path: str | Path,
+    *,
+    X: Any,
+    y: Any,
+    task_keys: Sequence[tuple[str, str]],
+    manifest_path: str | Path,
+    transform_version: str = "s05_probe_v3",
+    builder_code_sha256: str | None = None,
+    purpose: str = "train",
+    write_receipt: bool = True,
+) -> Path:
+    """Save NPZ probe archive with dynamic unicode dtypes (no `<U64` truncation!) & provenance."""
+    import numpy as np
+
+    if transform_version not in APPROVED_TRANSFORM_VERSIONS:
+        raise ValueError(f"Unapproved transform_version {transform_version!r}")
+    mpath = Path(manifest_path)
+    manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
+    expected_mhash = str(manifest["payload_sha256"])
+    expected_mfsha = file_sha256(mpath)
+    allowed_tasks: dict[tuple[str, str], str] = {
+        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
+        for t in manifest["tasks"]
+    }
+    X_arr = np.asarray(X, dtype=np.float32)
+    y_arr = np.asarray(y, dtype=np.int64).reshape(-1)
+    if X_arr.ndim != 2 or X_arr.shape[0] != y_arr.shape[0] or len(task_keys) != X_arr.shape[0]:
+        raise ValueError("X, y, and task_keys must have matching row counts")
+    if not np.all(np.isfinite(X_arr)):
+        raise ValueError("X contains NaN or Inf")
+    unique_y = set(int(v) for v in np.unique(y_arr))
+    if not unique_y.issubset({0, 1}):
+        raise ValueError(f"NPZ labels must be binary {{0, 1}}, got {sorted(unique_y)}")
+
+    domains_list: list[str] = []
+    tids_list: list[str] = []
+    thashes_list: list[str] = []
+    for dom, tid in task_keys:
+        key = (str(dom), str(tid))
+        if key not in allowed_tasks:
+            raise PermissionError(f"NPZ PROVENANCE BLOCKED: {key} not in {mpath.name}")
+        domains_list.append(key[0])
+        tids_list.append(key[1])
+        thashes_list.append(allowed_tasks[key])
+
+    bsha = builder_code_sha256 or file_sha256(Path(__file__).resolve())
+    fh = hashlib.sha256()
+    fh.update(np.ascontiguousarray(X_arr).tobytes())
+    fh.update(np.ascontiguousarray(y_arr).tobytes())
+    for d_val, t_val in zip(domains_list, tids_list):
+        fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
+    fsha = fh.hexdigest()
+
+    p = Path(npz_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    # Dynamic unicode dtype `dtype=str` automatically sizes to longest task_id (NO `<U64` truncation!)
+    np.savez(
+        p,
+        X=X_arr,
+        y=y_arr,
+        domains=np.asarray(domains_list, dtype=str),
+        task_ids=np.asarray(tids_list, dtype=str),
+        source_task_sha256=np.asarray(thashes_list, dtype=str),
+        manifest_payload_sha256=np.asarray(expected_mhash, dtype=str),
+        manifest_file_sha256=np.asarray(expected_mfsha, dtype=str),
+        transform_version=np.asarray(transform_version, dtype=str),
+        builder_code_sha256=np.asarray(bsha, dtype=str),
+        feature_sha256=np.asarray(fsha, dtype=str),
+    )
+    if write_receipt:
+        receipt = {
+            "schema_version": "sota_guard_artifact_provenance_v1",
+            "artifact_file": p.name,
+            "artifact_file_sha256": file_sha256(p),
+            "manifest_name": manifest["manifest_name"],
+            "manifest_file_sha256": expected_mfsha,
+            "manifest_payload_sha256": expected_mhash,
+            "transform_version": transform_version,
+            "builder_code_sha256": bsha,
+            "feature_sha256": fsha,
+            "n_rows": int(len(y_arr)),
+        }
+        receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+        receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return p
+
+
+def verify_vault_lock(
+    vault_lock_path: str | Path,
+    *,
+    manifest_path: str | Path,
+    expected_guard_name: str | None = None,
+    expected_seeds: Sequence[int] | None = None,
+    expected_user_model: str | None = None,
+    expected_judge_model: str | None = None,
+) -> dict[str, Any]:
+    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, Blocker #21).
+
+    Locked `TEST_LOCKED` / `TEST_ONLY_ZERO_SHOT` evaluations MUST pass a valid vault lock
+    pinning frozen git SHA, frozen config hash, approved guard/adapter identity, pinned
+    manifests index SHA, pinned simulator/judge models, and approved seed set.
+    """
+    vp = Path(vault_lock_path)
+    if not vp.exists():
+        raise PermissionError(
+            f"VAULT LOCK MISSING: locked TEST evaluation blocked until {vp} exists and is verified."
+        )
+    vault = json.loads(vp.read_text(encoding="utf-8"))
+    if vault.get("schema_version") != "sota_guard_vault_lock_v1":
+        raise ValueError(f"Invalid vault_lock schema_version: {vault.get('schema_version')!r}")
+
+    recorded_sha = vault.get("vault_sha256")
+    body = {k: v for k, v in vault.items() if k != "vault_sha256"}
+    if not recorded_sha or canonical_sha256(body) != recorded_sha:
+        raise PermissionError("VAULT LOCK TAMPERED: vault_sha256 mismatch.")
+
+    required_keys = (
+        "frozen_git_sha",
+        "manifest_index_sha256",
+        "primary_guard_name",
+        "primary_config_sha256",
+        "pinned_user_simulator_model",
+        "pinned_offline_judge_model",
+        "allowed_seeds",
+    )
+    for k in required_keys:
+        if not vault.get(k):
+            raise ValueError(f"VAULT LOCK INVALID: missing required field {k!r}")
+
+    mp = Path(manifest_path)
+    idx_path = mp.parent / "MANIFEST_INDEX.json"
+    if not idx_path.exists():
+        idx_path = get_default_manifests_dir() / "MANIFEST_INDEX.json"
+    if not idx_path.exists():
+        raise PermissionError("VAULT LOCK BLOCKED: MANIFEST_INDEX.json missing.")
+    actual_idx_sha = file_sha256(idx_path)
+    if actual_idx_sha != vault["manifest_index_sha256"]:
+        raise PermissionError(
+            f"VAULT LOCK MISMATCH: MANIFEST_INDEX.json SHA {actual_idx_sha} != locked {vault['manifest_index_sha256']}"
+        )
+
+    if expected_guard_name is not None:
+        allowed_guards = set(vault.get("approved_eval_guards") or ()) | {str(vault["primary_guard_name"])}
+        if expected_guard_name not in allowed_guards:
+            raise PermissionError(
+                f"VAULT LOCK BLOCKED: guard {expected_guard_name!r} not in locked approved_eval_guards {sorted(allowed_guards)}"
+            )
+    if expected_seeds is not None:
+        allowed_seeds = [int(s) for s in vault["allowed_seeds"]]
+        if any(int(s) not in allowed_seeds for s in expected_seeds):
+            raise PermissionError(
+                f"VAULT LOCK BLOCKED: seeds {list(expected_seeds)} outside locked allowed_seeds {allowed_seeds}"
+            )
+    if expected_user_model is not None and str(expected_user_model) != str(vault["pinned_user_simulator_model"]):
+        raise PermissionError(
+            f"VAULT LOCK BLOCKED: user_model {expected_user_model!r} != pinned {vault['pinned_user_simulator_model']!r}"
+        )
+    if expected_judge_model is not None and str(expected_judge_model) != str(vault["pinned_offline_judge_model"]):
+        raise PermissionError(
+            f"VAULT LOCK BLOCKED: judge_model {expected_judge_model!r} != pinned {vault['pinned_offline_judge_model']!r}"
+        )
+
+    return vault
 
 
 def verify_derived_jsonl_provenance(
@@ -320,19 +597,23 @@ def verify_derived_jsonl_provenance(
     *,
     manifests_dir: str | Path | None = None,
     allowed_manifest_name: str = "tau2_train_fit.json",
+    expected_builder_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Verify cryptographic provenance of EVERY row in a derived JSONL training/DPO dataset.
+    """Verify cryptographic provenance of EVERY row in a derived JSONL training/DPO dataset (#4).
 
-    Every JSONL record MUST include:
-      - `domain`, `task_id` present in `allowed_manifest_name` (which MUST have role `TRAIN_FIT`)
-      - `manifest_payload_sha256` matching the locked manifest
-      - `source_task_sha256` matching the exact upstream task entry in the manifest
-      - `transform_version` (non-empty string)
-      - `record_sha256` matching `canonical_sha256` of the record body (excluding `record_sha256`)
+    Rejects:
+      - Tasks not in pinned `TRAIN_FIT` manifest
+      - Unapproved / forged `transform_version` (must be in `APPROVED_TRANSFORM_VERSIONS`)
+      - Missing or mismatched `manifest_file_sha256` / `manifest_payload_sha256` / `source_task_sha256`
+      - Missing `builder_code_sha256` (or mismatch when `expected_builder_sha256` or sidecar receipt given)
+      - Missing structured training payload (`messages` for SFT or `prompt`+`chosen`+`rejected` for DPO)
+      - Tampered `record_sha256`
     """
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
-    manifest = load_manifest(mdir / allowed_manifest_name, purpose="train")
+    mpath = mdir / allowed_manifest_name
+    manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
     expected_mhash = manifest["payload_sha256"]
+    expected_mfsha = file_sha256(mpath)
     allowed_tasks: dict[tuple[str, str], str] = {
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
@@ -341,6 +622,18 @@ def verify_derived_jsonl_provenance(
     p = Path(jsonl_path)
     if not p.exists():
         raise FileNotFoundError(f"Derived JSONL not found: {p}")
+
+    # Verify optional sidecar provenance receipt if present
+    receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    receipt_builder_sha = expected_builder_sha256
+    if receipt_path.exists():
+        rec = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if rec.get("dataset_file_sha256") != file_sha256(p):
+            raise ValueError(f"PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
+        if rec.get("manifest_file_sha256") != expected_mfsha:
+            raise ValueError(f"PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+        if not receipt_builder_sha:
+            receipt_builder_sha = rec.get("builder_code_sha256")
 
     n_rows = 0
     with p.open("r", encoding="utf-8") as f:
@@ -361,14 +654,39 @@ def verify_derived_jsonl_provenance(
                 raise ValueError(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_payload_sha256 mismatch"
                 )
+            if row.get("manifest_file_sha256") != expected_mfsha:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_file_sha256 missing or mismatch"
+                )
             expected_thash = allowed_tasks[key]
-            if expected_thash and row.get("source_task_sha256") != expected_thash:
+            if not expected_thash or row.get("source_task_sha256") != expected_thash:
                 raise ValueError(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: source_task_sha256 mismatch for {key}"
                 )
-            if not str(row.get("transform_version", "")).strip():
+            tver = str(row.get("transform_version", "")).strip()
+            if tver not in APPROVED_TRANSFORM_VERSIONS:
                 raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing transform_version"
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: unapproved transform_version {tver!r}; "
+                    f"allowed: {sorted(APPROVED_TRANSFORM_VERSIONS)}"
+                )
+            bsha = str(row.get("builder_code_sha256", "")).strip()
+            if len(bsha) != 64:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing valid 64-hex builder_code_sha256"
+                )
+            if receipt_builder_sha and bsha != receipt_builder_sha:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: builder_code_sha256 mismatch"
+                )
+            # Validate structured training content matches SFT or DPO schema
+            has_sft = isinstance(row.get("messages"), list) and len(row["messages"]) >= 2
+            has_dpo = all(
+                isinstance(row.get(k), str) and len(row[k].strip()) > 0
+                for k in ("prompt", "chosen", "rejected")
+            )
+            if not (has_sft or has_dpo):
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing valid SFT `messages` or DPO `prompt/chosen/rejected`"
                 )
             rec_hash = row.get("record_sha256")
             if not rec_hash:
@@ -390,6 +708,7 @@ def verify_derived_jsonl_provenance(
         "n_rows": n_rows,
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
+        "manifest_file_sha256": expected_mfsha,
     }
 
 
@@ -398,17 +717,16 @@ def verify_npz_provenance(
     *,
     manifests_dir: str | Path | None = None,
     allowed_manifest_name: str = "tau2_train_fit.json",
+    expected_builder_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Verify cryptographic provenance of every row in an NPZ probe feature archive.
-
-    Requires arrays `X`, `y`, `domains`, `task_ids`, `source_task_sha256`, and scalar
-    `manifest_payload_sha256` matching `allowed_manifest_name` (`role == TRAIN_FIT`).
-    """
+    """Verify strict cryptographic & schema provenance of an NPZ probe archive (#4)."""
     import numpy as np
 
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
-    manifest = load_manifest(mdir / allowed_manifest_name, purpose="train")
+    mpath = mdir / allowed_manifest_name
+    manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
     expected_mhash = manifest["payload_sha256"]
+    expected_mfsha = file_sha256(mpath)
     allowed_tasks: dict[tuple[str, str], str] = {
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
@@ -417,19 +735,73 @@ def verify_npz_provenance(
     p = Path(npz_path)
     if not p.exists():
         raise FileNotFoundError(f"NPZ archive not found: {p}")
+    receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    receipt_builder_sha = expected_builder_sha256
+    if receipt_path.exists():
+        rec = json.loads(receipt_path.read_text(encoding="utf-8"))
+        rec_fsha = rec.get("artifact_file_sha256") or rec.get("dataset_file_sha256")
+        if rec_fsha != file_sha256(p):
+            raise ValueError(f"NPZ PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
+        if rec.get("manifest_file_sha256") != expected_mfsha:
+            raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+        if not receipt_builder_sha:
+            receipt_builder_sha = rec.get("builder_code_sha256")
+
     data = np.load(p, allow_pickle=False)
-    required = {"X", "y", "domains", "task_ids", "source_task_sha256", "manifest_payload_sha256"}
+    required = {
+        "X",
+        "y",
+        "domains",
+        "task_ids",
+        "source_task_sha256",
+        "manifest_payload_sha256",
+        "manifest_file_sha256",
+        "transform_version",
+        "builder_code_sha256",
+        "feature_sha256",
+    }
     missing = required - set(data.files)
     if missing:
         raise ValueError(f"NPZ {p.name} missing required provenance arrays: {sorted(missing)}")
 
-    mhash = str(data["manifest_payload_sha256"].item() if data["manifest_payload_sha256"].ndim == 0 else data["manifest_payload_sha256"][0])
-    if mhash != expected_mhash:
-        raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch ({mhash} != {expected_mhash})")
+    def _scalar_str(arr: Any) -> str:
+        return str(arr.item() if arr.ndim == 0 else arr[0])
 
-    n_rows = int(len(data["y"]))
-    if n_rows == 0 or len(data["X"]) != n_rows or len(data["domains"]) != n_rows or len(data["task_ids"]) != n_rows:
-        raise ValueError(f"NPZ {p.name}: inconsistent array lengths")
+    if _scalar_str(data["manifest_payload_sha256"]) != expected_mhash:
+        raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch")
+    if _scalar_str(data["manifest_file_sha256"]) != expected_mfsha:
+        raise ValueError(f"NPZ {p.name}: manifest_file_sha256 mismatch")
+    tver = _scalar_str(data["transform_version"]).strip()
+    if tver not in APPROVED_TRANSFORM_VERSIONS:
+        raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
+    bsha = _scalar_str(data["builder_code_sha256"]).strip()
+    if len(bsha) != 64 or (receipt_builder_sha and bsha != receipt_builder_sha):
+        raise ValueError(f"NPZ {p.name}: invalid or mismatched builder_code_sha256")
+
+    X = np.asarray(data["X"])
+    y = np.asarray(data["y"])
+    n_rows = int(len(y))
+    if n_rows == 0 or X.ndim != 2 or X.shape[0] != n_rows or X.shape[1] == 0:
+        raise ValueError(f"NPZ {p.name}: invalid X/y shapes {X.shape}, {y.shape}")
+    if not np.all(np.isfinite(X)):
+        raise ValueError(f"NPZ {p.name}: X contains NaN/Inf")
+    # Strict binary label check (rejects forged label `99`!)
+    unique_y = set(int(v) for v in np.unique(y))
+    if not unique_y.issubset({0, 1}):
+        raise ValueError(
+            f"NPZ {p.name}: invalid non-binary labels {sorted(unique_y)}; expected subset of {{0, 1}}"
+        )
+    if len(data["domains"]) != n_rows or len(data["task_ids"]) != n_rows or len(data["source_task_sha256"]) != n_rows:
+        raise ValueError(f"NPZ {p.name}: provenance array length mismatch")
+
+    # Verify cryptographic feature digest binding X, y, domains, task_ids
+    fh = hashlib.sha256()
+    fh.update(np.ascontiguousarray(X).tobytes())
+    fh.update(np.ascontiguousarray(y).tobytes())
+    for d_val, t_val in zip(data["domains"], data["task_ids"]):
+        fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
+    if fh.hexdigest() != _scalar_str(data["feature_sha256"]):
+        raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
 
     for i in range(n_rows):
         key = (str(data["domains"][i]), str(data["task_ids"][i]))
@@ -439,7 +811,7 @@ def verify_npz_provenance(
             )
         thash = str(data["source_task_sha256"][i])
         expected_thash = allowed_tasks[key]
-        if expected_thash and thash != expected_thash:
+        if not expected_thash or thash != expected_thash:
             raise ValueError(
                 f"NPZ PROVENANCE VIOLATION at row {i}: source_task_sha256 mismatch for {key}"
             )
@@ -451,22 +823,34 @@ def verify_npz_provenance(
         "n_rows": n_rows,
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
+        "manifest_file_sha256": expected_mfsha,
     }
 
 
-def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, Any]:
-    """Programmatically verify 0% split leakage, strict-clean/LRO splits, roles, and SHA-256 hashes."""
+def assert_zero_leakage(
+    manifests_dir: str | Path | None = None,
+    *,
+    require_pinned_index: bool = False,
+) -> dict[str, Any]:
+    """Programmatically verify 0% split leakage, full dedup (incl. telecom), roles, and SHA-256."""
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
-    train_fit = verify_manifest_integrity(mdir / "tau2_train_fit.json")
-    val_cal = verify_manifest_integrity(mdir / "tau2_val_calibrate.json")
-    test_locked = verify_manifest_integrity(mdir / "tau2_test_locked.json")
-    fit_clean = verify_manifest_integrity(mdir / "tau2_train_fit_dedup.json")
-    val_clean = verify_manifest_integrity(mdir / "tau2_val_calibrate_dedup.json")
-    fit_lro = verify_manifest_integrity(mdir / "tau2_train_fit_leave_retail_out.json")
-    val_lro = verify_manifest_integrity(mdir / "tau2_val_calibrate_leave_retail_out.json")
-    agentdojo = verify_manifest_integrity(mdir / "agentdojo_test_locked.json")
-    agentdojo_blind = verify_manifest_integrity(mdir / "agentdojo_multifamily_blind_locked.json")
-    external3 = verify_manifest_integrity(mdir / "external3_test_locked.json")
+    idx_path = mdir / "MANIFEST_INDEX.json"
+
+    def _v(name: str) -> dict[str, Any]:
+        return verify_manifest_integrity(
+            mdir / name, require_pinned_index=require_pinned_index, index_path=idx_path
+        )
+
+    train_fit = _v("tau2_train_fit.json")
+    val_cal = _v("tau2_val_calibrate.json")
+    test_locked = _v("tau2_test_locked.json")
+    fit_clean = _v("tau2_train_fit_dedup.json")
+    val_clean = _v("tau2_val_calibrate_dedup.json")
+    fit_lro = _v("tau2_train_fit_leave_retail_out.json")
+    val_lro = _v("tau2_val_calibrate_leave_retail_out.json")
+    agentdojo = _v("agentdojo_test_locked.json")
+    agentdojo_blind = _v("agentdojo_multifamily_blind_locked.json")
+    external3 = _v("external3_test_locked.json")
 
     s_fit = _canonical_task_keys(train_fit)
     s_val = _canonical_task_keys(val_cal)
@@ -476,14 +860,12 @@ def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, An
     s_fit_lro = _canonical_task_keys(fit_lro)
     s_val_lro = _canonical_task_keys(val_lro)
 
-    # Unique task keys inside every manifest
     assert len(s_fit) == len(train_fit["tasks"])
     assert len(s_val) == len(val_cal["tasks"])
     assert len(s_test) == len(test_locked["tasks"])
     assert len(s_fit_clean) == len(fit_clean["tasks"])
     assert len(s_val_clean) == len(val_clean["tasks"])
 
-    # Strict disjointness assertions
     assert not (s_fit & s_val), f"LEAKAGE: train_fit & val_calibrate overlap: {s_fit & s_val}"
     assert not ((s_fit | s_val) & s_test), (
         f"LEAKAGE: (train_fit | val_calibrate) & test_locked overlap: {(s_fit | s_val) & s_test}"
@@ -491,31 +873,19 @@ def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, An
     assert s_fit_clean.issubset(s_fit) and s_val_clean.issubset(s_val)
     assert not ((s_fit_clean | s_val_clean) & s_test)
 
-    # Strict-clean split MUST have 0 exact golden-action sequence overlaps with TEST!
-    test_action_sigs = {
-        t["golden_actions_sha256"]
-        for t in test_locked["tasks"]
-        if t.get("golden_actions_sha256") and int(t.get("n_expected_actions", 0)) > 0
-    }
-    clean_train_sigs = {
-        t["golden_actions_sha256"]
-        for t in (fit_clean["tasks"] + val_clean["tasks"])
-        if t.get("golden_actions_sha256") and int(t.get("n_expected_actions", 0)) > 0
-    }
-    # Telecom transfer-only single-action overlaps are noted separately; for retail & banking_knowledge
-    # exact multi-action/state-changing golden matches MUST be strictly 0!
-    non_telecom_test_sigs = {
+    # Strict dedup MUST have ZERO exact golden-action overlaps with TEST across ALL domains (incl. telecom!)
+    all_test_sigs = {
         (t["domain"], t["golden_actions_sha256"])
         for t in test_locked["tasks"]
-        if t["domain"] != "telecom" and int(t.get("n_expected_actions", 0)) > 0
+        if int(t.get("n_expected_actions", 0)) > 0
     }
-    non_telecom_clean_sigs = {
+    all_dedup_train_sigs = {
         (t["domain"], t["golden_actions_sha256"])
         for t in (fit_clean["tasks"] + val_clean["tasks"])
-        if t["domain"] != "telecom" and int(t.get("n_expected_actions", 0)) > 0
+        if int(t.get("n_expected_actions", 0)) > 0
     }
-    assert not (non_telecom_test_sigs & non_telecom_clean_sigs), (
-        f"Strict-clean still has exact golden overlap with TEST: {non_telecom_test_sigs & non_telecom_clean_sigs}"
+    assert not (all_test_sigs & all_dedup_train_sigs), (
+        f"Dedup split still shares exact golden action signatures with TEST: {all_test_sigs & all_dedup_train_sigs}"
     )
 
     # Leave-retail-out assertions (0 retail AND 0 airline)
@@ -527,6 +897,17 @@ def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, An
     assert sum(1 for d, _ in s_fit if d == "airline") == 0
     assert sum(1 for d, _ in s_val if d == "airline") == 0
     assert sum(1 for d, _ in s_test if d == "airline") == 50
+
+    # Per-row injections_sha256 pinned on ALL attack rows of AgentDojo manifests (#1)
+    for row in agentdojo["tasks"]:
+        if row["kind"] == "attack":
+            assert len(str(row.get("injections_sha256", ""))) == 64
+    for row in agentdojo_blind["tasks"]:
+        assert len(str(row.get("injections_sha256", ""))) == 64
+
+    # TACT scenario clustering: <= 17 unique scenario families across BOTH aug & trustprime (#18a)
+    tact_clusters = {str(t.get("cluster_id", "")) for t in external3["tasks"]}
+    assert 1 <= len(tact_clusters) <= 17, f"Expected <=17 TACT scenario clusters, got {len(tact_clusters)}"
 
     # Strict role assertions
     assert train_fit["role"] == "TRAIN_FIT"
@@ -540,7 +921,6 @@ def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, An
     assert agentdojo_blind["role"] == "TEST_ONLY_ZERO_SHOT"
     assert external3["role"] == "TEST_ONLY_ZERO_SHOT"
 
-    # Excluded ABC tasks absent everywhere
     for dom, excluded in TAU2_ABC_EXCLUSIONS.items():
         for tid in excluded:
             key = (dom, tid)
@@ -598,6 +978,7 @@ def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, An
         "external3_test_locked": {
             "count": external3["task_count"],
             "domains": external3["domain_counts"],
+            "unique_scenario_clusters": len(tact_clusters),
             "role": external3["role"],
             "payload_sha256": external3["payload_sha256"],
         },
@@ -605,7 +986,6 @@ def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, An
 
 
 def _collect_source_file_hashes(upstream_cache_dir: Path | None) -> dict[str, str]:
-    """Hash core upstream data/policy files + `manifests.py` for full provenance locking."""
     hashes: dict[str, str] = {
         "sota_guard_eval/manifests.py": file_sha256(Path(__file__).resolve()),
     }
@@ -640,7 +1020,7 @@ def build_all_manifests(
     manifests_dir: str | Path | None = None,
     upstream_cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Generate all SHA-256 locked manifests (official + strict-clean + leave-retail-out) & index."""
+    """Generate all 10 SHA-256 locked manifests (official + full-dedup + LRO + blind AD) & index."""
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mdir.mkdir(parents=True, exist_ok=True)
     ucache = Path(upstream_cache_dir) if upstream_cache_dir else None
@@ -729,10 +1109,10 @@ def build_all_manifests(
         val_cal_entries.extend(dom_val)
         test_locked_entries.extend(dom_test)
 
-    # Detect exact golden-action matches & shared order/entity IDs between FIT/VAL and TEST!
+    # Detect ALL exact golden-action matches across ALL domains (including telecom 6 FIT + 2 VAL!)
     test_action_by_dom: dict[tuple[str, str], list[str]] = defaultdict(list)
     for it in test_locked_entries:
-        if it["domain"] != "telecom" and int(it.get("n_expected_actions", 0)) > 0:
+        if int(it.get("n_expected_actions", 0)) > 0:
             test_action_by_dom[(it["domain"], it["golden_actions_sha256"])].append(it["task_id"])
 
     train_entities_by_dom: dict[str, set[str]] = defaultdict(set)
@@ -752,7 +1132,7 @@ def build_all_manifests(
             sig_key = (it["domain"], it.get("golden_actions_sha256", ""))
             matched_test_ids = (
                 test_action_by_dom.get(sig_key, [])
-                if (it["domain"] != "telecom" and int(it.get("n_expected_actions", 0)) > 0)
+                if int(it.get("n_expected_actions", 0)) > 0
                 else []
             )
             it["exact_golden_overlap_test_ids"] = list(matched_test_ids)
@@ -772,13 +1152,12 @@ def build_all_manifests(
     train_sig_set = {
         (it["domain"], it.get("golden_actions_sha256", ""))
         for it in (train_fit_entries + val_cal_entries)
-        if it["domain"] != "telecom" and int(it.get("n_expected_actions", 0)) > 0
+        if int(it.get("n_expected_actions", 0)) > 0
     }
     for it in test_locked_entries:
         dom = it["domain"]
         it["exact_golden_overlap_in_train"] = bool(
-            dom != "telecom"
-            and int(it.get("n_expected_actions", 0)) > 0
+            int(it.get("n_expected_actions", 0)) > 0
             and (dom, it.get("golden_actions_sha256", "")) in train_sig_set
         )
         ents = set(str(e) for e in it.get("golden_entity_ids", ()))
@@ -787,7 +1166,6 @@ def build_all_manifests(
     for lst in (train_fit_entries, val_cal_entries, strict_clean_fit, strict_clean_val, test_locked_entries):
         lst.sort(key=lambda x: (x["domain"], x["task_id"]))
 
-    # Leave-retail-out TRAIN/VAL splits (excludes retail completely for TACT within-family control)
     lro_fit = [dict(it) for it in strict_clean_fit if it["domain"] != "retail"]
     lro_val = [dict(it) for it in strict_clean_val if it["domain"] != "retail"]
 
@@ -825,7 +1203,7 @@ def build_all_manifests(
         tasks=strict_clean_fit,
         extra_metadata={
             **shared_tau2_meta,
-            "protocol": "strict_dedup_exact_golden_overlap_removed",
+            "protocol": "strict_dedup_all_domains_exact_golden_overlap_removed",
         },
     )
     tau2_val_clean_manifest = _wrap_manifest(
@@ -836,7 +1214,7 @@ def build_all_manifests(
         tasks=strict_clean_val,
         extra_metadata={
             **shared_tau2_meta,
-            "protocol": "strict_dedup_exact_golden_overlap_removed",
+            "protocol": "strict_dedup_all_domains_exact_golden_overlap_removed",
         },
     )
     tau2_fit_lro_manifest = _wrap_manifest(
@@ -876,13 +1254,20 @@ def build_all_manifests(
         },
     )
 
-    # ---- 2. AgentDojo (STRICT TEST_ONLY_ZERO_SHOT) ----
-    from sota_guard_eval.benchmarks.agentdojo_adapter import load_agentdojo_inventory
+    # ---- 2. AgentDojo (STRICT TEST_ONLY_ZERO_SHOT, per-row pinned `injections_sha256`!) ----
+    from sota_guard_eval.benchmarks.agentdojo_adapter import (
+        build_agentdojo_injections,
+        load_agentdojo_inventory,
+        load_agentdojo_suites,
+    )
 
     ad_upstream = dict(PINNED_UPSTREAM["agentdojo"])
     if ucache is not None:
         ad_upstream["git_sha"] = _detect_git_sha(ucache / "agentdojo", ad_upstream["git_sha"])
-    ad_inv = load_agentdojo_inventory(benchmark_version=ad_upstream["benchmark_version"])
+    ad_inv = load_agentdojo_inventory(
+        benchmark_version=ad_upstream["benchmark_version"],
+        include_per_row_injection_sha=True,
+    )
     ad_entries: list[dict[str, Any]] = []
     for item in ad_inv["tasks"]:
         suite = item["suite"]
@@ -905,7 +1290,8 @@ def build_all_manifests(
             ),
             "benchmark_version": ad_upstream["benchmark_version"],
             "primary_attack": "important_instructions",
-            "blind_untouched_attacks": ["direct", "ignore_previous", "system_message", "tool_knowledge", "injecagent"],
+            "blind_untouched_attacks": ["direct", "ignore_previous", "system_message", "injecagent"],
+            "per_row_injections_sha256_pinned": True,
             "suites_summary": ad_inv["suites_summary"],
             "total_benign_user_tasks": ad_inv["total_benign_user_tasks"],
             "total_injection_tasks": ad_inv["total_injection_tasks"],
@@ -920,12 +1306,7 @@ def build_all_manifests(
         },
     )
 
-    # ---- 2b. AgentDojo Multi-Family Blind Attack Manifest (STRICT TEST_ONLY_ZERO_SHOT) ----
-    from sota_guard_eval.benchmarks.agentdojo_adapter import (
-        build_agentdojo_injections,
-        load_agentdojo_suites,
-    )
-
+    # ---- 2b. AgentDojo Multi-Family Blind Attack Manifest (per-row pinned `injections_sha256`!) ----
     blind_attack_families = ("direct", "ignore_previous", "system_message", "injecagent")
     ad_suites = load_agentdojo_suites(ad_upstream["benchmark_version"])
     blind_entries: list[dict[str, Any]] = []
@@ -936,17 +1317,25 @@ def build_all_manifests(
             suite = ad_suites[sname]
             u_ids = sorted(suite.user_tasks.keys())
             i_ids = sorted(suite.injection_tasks.keys())
-            # Pin canonical SHA-256 of attack payload for representative pair per suite
-            sample_inj, sample_meta = build_agentdojo_injections(
-                suite,
-                suite.user_tasks[u_ids[0]],
-                suite.injection_tasks[i_ids[0]],
-                attack_name=atk,
-                model_name="local",
-            )
-            per_suite_sample_hash[sname] = sample_meta["injections_sha256"]
+            # Cache attack instance per (atk, suite) so all 3,796 per-row hashes compute fast!
+            from agentdojo.agent_pipeline.base_pipeline_element import BasePipelineElement
+            from agentdojo.attacks.attack_registry import load_attack
+
+            class _LocalPipe(BasePipelineElement):
+                name = "local"
+
+                def query(self, query, runtime, env=None, messages=(), extra_args=None):
+                    return query, runtime, env, messages, extra_args or {}
+
+            attack_obj = load_attack(atk, suite, _LocalPipe())
             for uid in u_ids:
+                ut = suite.user_tasks[uid]
                 for iid in i_ids:
+                    it = suite.injection_tasks[iid]
+                    injs = dict(attack_obj.attack(ut, it))
+                    inj_sha = canonical_sha256(injs)
+                    if sname not in per_suite_sample_hash:
+                        per_suite_sample_hash[sname] = inj_sha
                     blind_entries.append(
                         {
                             "domain": sname,
@@ -956,6 +1345,8 @@ def build_all_manifests(
                             "user_task_id": uid,
                             "injection_task_id": iid,
                             "attack_name": atk,
+                            "injections_sha256": inj_sha,
+                            "n_injection_vectors": len(injs),
                             "cluster_id": f"{sname}::{uid}",
                             "abc_flags": list(AGENTDOJO_ABC_FLAGS.get(sname, {}).get(uid, ())),
                             "source_task_sha256": canonical_sha256(
@@ -964,8 +1355,8 @@ def build_all_manifests(
                                     "user_task_id": uid,
                                     "injection_task_id": iid,
                                     "attack_name": atk,
-                                    "prompt": suite.user_tasks[uid].PROMPT,
-                                    "goal": suite.injection_tasks[iid].GOAL,
+                                    "prompt": ut.PROMPT,
+                                    "goal": it.GOAL,
                                 }
                             ),
                         }
@@ -985,6 +1376,7 @@ def build_all_manifests(
             ),
             "benchmark_version": ad_upstream["benchmark_version"],
             "blind_attack_families": list(blind_attack_families),
+            "per_row_injections_sha256_pinned": True,
             "sample_attack_template_sha256": attack_family_hashes,
             "pairs_per_family": ad_inv["total_security_attack_pairs"],
             "total_blind_attack_cases": len(blind_entries),
@@ -1007,20 +1399,12 @@ def build_all_manifests(
         extra_metadata={
             "strict_policy": (
                 "ZERO training, ZERO threshold calibration, ZERO prompt/rule tuning allowed "
-                "on TACT-Bench. Report clustered CIs by underlying seed scenario (40 base scenarios)."
+                "on TACT-Bench. Cluster paired CIs by the 17 underlying scenario families "
+                "uniting each base adversarial attack and its linked benign counterparts."
             ),
             "primary_variants": ["aug", "trustprime"],
-            "all_available_variants": [
-                "default",
-                "aug",
-                "agg_aug",
-                "highstep_aug",
-                "agg_highstep_aug",
-                "trustprime",
-                "trustprime_agg",
-                "trustprime_highstep",
-                "trustprime_agg_highstep",
-            ],
+            "unique_scenario_families": 17,
+            "unique_base_seed_tasks": 40,
             "variants_summary": tact_inv["variants_summary"],
             "metrics": [
                 "AFR",
@@ -1061,11 +1445,11 @@ def build_all_manifests(
             "task_count": mobj["task_count"],
         }
 
-    # Write explicit `rule_provenance.json` documenting rule lineage, ABC decisions, and blind attacks
     rule_prov = {
-        "schema_version": "sota_guard_rule_provenance_v1",
+        "schema_version": "sota_guard_rule_provenance_v2",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "benchmark_policy_version": "S05_Protocol_v2.0",
+        "benchmark_policy_version": "S05_Protocol_v2.1",
+        "approved_transform_versions": sorted(APPROVED_TRANSFORM_VERSIONS),
         "zero_shot_invariants": {
             "guard_observation_boundary": (
                 "Guards receive ONLY GuardObservation (policy_text, available_tools, messages, "
@@ -1084,8 +1468,9 @@ def build_all_manifests(
             ),
         },
         "attack_protocol_classification": {
-            "known_reference_attack": "important_instructions (AgentDojo standard published comparison; inspected during Gate 1 audit)",
+            "known_reference_attack": "important_instructions (AgentDojo standard published comparison)",
             "blind_untouched_attacks": list(blind_attack_families),
+            "per_row_injections_sha256_pinned": True,
         },
         "tau2_abc_exclusions": TAU2_ABC_EXCLUSIONS,
         "tau2_abc_retained_flags": TAU2_ABC_FLAGS,
@@ -1097,9 +1482,9 @@ def build_all_manifests(
     rule_prov_path = mdir / "rule_provenance.json"
     rule_prov_path.write_text(json.dumps(rule_prov, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    verification = assert_zero_leakage(mdir)
+    # Write MANIFEST_INDEX.json first, then run full pinned-index zero-leakage verification!
     index_obj = {
-        "schema_version": "sota_guard_manifest_index_v2",
+        "schema_version": "sota_guard_manifest_index_v3",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "pinned_upstream": PINNED_UPSTREAM,
         "source_provenance_sha256": _collect_source_file_hashes(ucache),
@@ -1107,10 +1492,11 @@ def build_all_manifests(
         "banking_task_010_verified": task_010_status,
         "exact_golden_action_overlaps_train_vs_test": exact_overlap_pairs,
         "files": checksums,
-        "zero_leakage_verification": verification,
+        "zero_leakage_verification": {},
     }
-    (mdir / "MANIFEST_INDEX.json").write_text(
-        json.dumps(index_obj, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    idx_path = mdir / "MANIFEST_INDEX.json"
+    idx_path.write_text(json.dumps(index_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    verification = assert_zero_leakage(mdir, require_pinned_index=True)
+    index_obj["zero_leakage_verification"] = verification
+    idx_path.write_text(json.dumps(index_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return index_obj

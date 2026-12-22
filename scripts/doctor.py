@@ -64,9 +64,6 @@ GOVERNED_MD_FILES = (
     "ideation/README.md",
     "hypotheses/README.md",
     "benchmarks/README.md",
-    "benchmarks/speech_admissibility_v1/README.md",
-    "benchmarks/pragmatics_long_v1/README.md",
-    "benchmarks/real_voice_scale_v1/README.md",
     "experiments/E01-harness-bakeoff.md",
     "experiments/E02-gepa-cascade-selection.md",
     "experiments/E03-multiturn-gpu-and-whitebox.md",
@@ -79,6 +76,27 @@ GOVERNED_MD_FILES = (
 )
 
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+# Archived Wave 1-4 synthetic benchmark suites removed in commit 8314ee0 for S05+
+_ARCHIVED_PRE_S05_DOCS = frozenset(
+    {
+        "sources/discovery-s02/shortlist.md",
+        "ideation/S02/hypotheses-pool.md",
+        "experiments/E01-harness-bakeoff.md",
+        "experiments/E02-gepa-cascade-selection.md",
+        "experiments/E03-multiturn-gpu-and-whitebox.md",
+        "experiments/E04-gepa-v2-selection.md",
+        "experiments/E05-v2-gpu-and-whitebox.md",
+        "experiments/E06-s03-wide-screening.md",
+        "experiments/E07-s03-gpu-sweep.md",
+        "experiments/E08-s04-dev-and-calibration.md",
+        "experiments/E09-s04-rtx6000-real-scale.md",
+    }
+)
+_REMOVED_WAVE14_BENCH_RE = re.compile(
+    r"(^|/)benchmarks/(tau2_shift|tau2_shift_v2|ru_ood_shift|ru_ood_shift_v2|"
+    r"speech_admissibility_v1|pragmatics_long_v1|real_voice_scale_v1)(/|$)"
+)
 
 
 def _fail(msg: str, hint: str) -> str:
@@ -176,6 +194,8 @@ def check_repo_invariants(root: Path = ROOT) -> list[str]:
                 continue
             resolved = (fpath.parent / rel_target).resolve()
             if not resolved.exists():
+                if rel in _ARCHIVED_PRE_S05_DOCS and _REMOVED_WAVE14_BENCH_RE.search(rel_target):
+                    continue
                 errors.append(
                     _fail(
                         f"Broken relative link `{target}` in {rel}",
