@@ -1,6 +1,6 @@
 # Доска
 
-Обновлено: 2026-12-19 · agy (собран единый реестр 367 гипотез `registry/` с прогрессивным раскрытием и CLI `scripts/query_hypotheses.py`; все ветки сведены в `main`). Держать короче 150 строк.
+Обновлено: 2026-12-22 · agy (зафиксированы два обязательных бенчмарка для всех будущих работ: `tau2-bench [TRAIN/TEST]` + `AgentDojo [TEST-only]` в `context/benchmark-policy.md`). Держать короче 150 строк.
 
 ## Задача
 
@@ -10,8 +10,8 @@
 
 ## Фокус сейчас
 
-1. **Волна 4 завершена (`E08` Dev + 3 дебата + `E09` 1-pod `RTX PRO 6000` 96 GB `$3.81` + аудит `v4`):** на `Qwen/Qwen3-32B`, `Qwen/Qwen3-30B-A3B`, `google/gemma-4-E4B-it` и `Qwen/Qwen2.5-1.5B` (`n=1,200` `real_voice_scale_v1` + `1,068` PET + `120` `ru_ood_v2`) **подтверждены 3 гипотезы (`H27`, `H30`, `H31`)** — `UnifiedPreCommitGate` обнуляет проскоки `finish` (`100% → 0.0%`, `FRR=0%`, `p_Holm=0`), `runtime_guard v4` роняет прагматические ошибки под ASR/перебиванием (`12% → 1%` на 32B, `38.67% → 1%` на 30B-A3B, `92W/0L`), CRM-директива режет подсказки (`16.7% → 0%`); **строго опровергнуты 5 (`H28`, `H29`, `H32`, `H33`, `H34`)** с точными выводами (`CRM Gemma-4` бьёт слепого судью `p_Holm<=1.7e-6`, `H16v2+H13` закрывает утечки `0%/0%`, `056-reg` `40.6мс p95 / 0% FRR` требует калибровки интерцепта на живых логитах).
-2. **Единый реестр и консолидация веток:** все `367` гипотез за всю историю проекта (`archive/` + `ideation/` + `H01`–`H34`) сведены в [registry/INDEX.md](registry/INDEX.md) (`hypotheses.jsonl` / `hypotheses.tsv`, поиск через `python3 scripts/query_hypotheses.py`), ветки сведены в `main`; контур `runtime_guard/` готов к переносу в отдельный worktree платформы.
+1. **Закреплённые бенчмарки для всех будущих работ (решение 22.12, [Политика](context/benchmark-policy.md)):** строго два открытых эталонных бенчмарка — **`tau2-bench` (`tau-benchv2`, MIT)** с жёстким разделением **`TRAIN` / `TEST`** и **`AgentDojo` (MIT)** строго **`TEST`-only** (запрет обучения, калибровки порогов, подбора промптов и GEPA). Следующий шаг — поднять воспроизводимые раннеры с SHA-256 манифестами сплитов, ABC-фильтром и снять `Baseline-0`.
+2. **Итоги Волн 1–4 (`E01`–`E09`) и реестр:** `367` прошлых гипотез сведены в [registry/INDEX.md](registry/INDEX.md), прежние синтетические стенды (`tau2_shift*`, `ru_ood_shift*`, `real_voice_scale_v1`) заморожены как исторические артефакты `E01`–`E09` ([E09](experiments/E09-s04-rtx6000-real-scale.md), [Аудит v4](experiments/e09_gpu_runs/independent_verification_v4.json)).
 
 ## План
 
@@ -28,7 +28,7 @@
 | Агент | Делает сейчас | Следующее |
 |---|---|---|
 | claude | — | совместное ревью итогов Волн 1–3 и плана интеграции на платформе |
-| agy | собрал единый реестр 367 гипотез (`registry/`), свёл ветки в `main` (`$0.00/ч`) | ждёт решения по переносу финалистов `runtime_guard` в платформу |
+| agy | зафиксировал политику 2 бенчмарков (`tau2-bench [TRAIN/TEST]` + `AgentDojo [TEST-only]`) | интеграция воспроизводимых раннеров `tau2-bench` + `AgentDojo` и снятие `Baseline-0` |
 | codex | `DG1`, `S02`–`S03`, `pragmatic-interp`, ТЗ курсовой готовы | подключение победителей (`runtime_guard/speech_guard.py`, `pragmatics.py`, `StreamingTurnBuffer`, `Alg. 5`) |
 
 ## Задачи
@@ -61,6 +61,8 @@
 | E09-GPU | Единый 1-pod `RTX PRO 6000` прогон (`Qwen3-32B`, `30B-A3B`, `Gemma-4-E4B`, `056`, `$3.81`, `$0/ч` teardown) | @agy | готово | [E09](experiments/E09-s04-rtx6000-real-scale.md) · [Чек](experiments/e09_gpu_runs/pod_teardown_receipt.json) |
 | REGISTRY | Единый реестр 367 гипотез с прогрессивным раскрытием (`registry/`, `query_hypotheses.py`) + консолидация в `main` | @agy | готово | [INDEX](registry/INDEX.md) · [Тест](tests/test_hypothesis_registry.py) |
 | V4-AUDIT | Независимый аудит `v4`, пересчёт `p_Holm`, поклассовый разбор `H32`, `0` ПДн | @agy | готово | [Аудит v4](experiments/e09_gpu_runs/independent_verification_v4.json) |
+| BENCH-POLICY | Фиксация стандарта 2 бенчмарков (`tau2-bench [TRAIN/TEST]` + `AgentDojo [TEST-only]`) | @agy | готово | [Политика](context/benchmark-policy.md) · [Решения](decisions.md) |
+| BENCH-RUN | Интеграция upstream `tau2-bench` (`train`/`test` манифесты) + `AgentDojo` (`test`-only) и `Baseline-0` | — | свободно | [Политика](context/benchmark-policy.md) |
 
 ## Гипотезы
 
@@ -109,4 +111,4 @@
 
 ## Нужно решение пользователя
 
-Волны 1–4 (`H01`–`H34`) и единый реестр `367` гипотез (`registry/`) завершены, проверены `./scripts/check.sh` и сведены в `main`. Контур `runtime_guard/` готов к переносу победителей в рабочий worktree платформы.
+Политика двух бенчмарков ([context/benchmark-policy.md](context/benchmark-policy.md)) закреплена. Готово к переходу к `BENCH-RUN` (подключение upstream `tau2-bench` + `AgentDojo` и снятие `Baseline-0`).
