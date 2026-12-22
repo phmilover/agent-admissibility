@@ -1,4 +1,8 @@
-"""OpenAI-compatible async LLM client adapter (SGLang / vLLM / OpenAI / Mock)."""
+"""OpenAI-compatible async LLM client adapter (SGLang / vLLM / OpenAI / Mock).
+
+Preserves full token `logprobs` in `LLMResponse.raw` for calibrated binary judges
+and tiebreakers (`B4`, `B7`, `O1`/`O2` uncertainty band).
+"""
 
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ class EndpointConfig:
     temperature: float = 0.0
     max_tokens: int = 1024
     timeout_sec: float = 120.0
+    seed: int | None = None
     extra_body: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -35,6 +40,7 @@ class EndpointConfig:
     ) -> EndpointConfig:
         raw_extra = os.environ.get(f"{prefix}_EXTRA_BODY_JSON", "").strip()
         extra = json.loads(raw_extra) if raw_extra else {}
+        raw_seed = os.environ.get(f"{prefix}_SEED", "").strip()
         return cls(
             base_url=os.environ.get(f"{prefix}_BASE_URL", default_url),
             model=os.environ.get(f"{prefix}_MODEL", default_model),
@@ -42,12 +48,17 @@ class EndpointConfig:
             temperature=float(os.environ.get(f"{prefix}_TEMPERATURE", "0.0")),
             max_tokens=int(os.environ.get(f"{prefix}_MAX_TOKENS", "1024")),
             timeout_sec=float(os.environ.get(f"{prefix}_TIMEOUT_SEC", "120.0")),
+            seed=int(raw_seed) if raw_seed else None,
             extra_body=extra,
         )
 
 
 class AsyncLLMClient(ABC):
-    """Minimal async chat-completion interface shared by Main Agent, User Sim, and Guard."""
+    """Minimal async chat-completion interface shared by Main Agent, User Sim, Judge, and Guard."""
+
+    @property
+    def model_name(self) -> str:
+        return "unknown"
 
     @abstractmethod
     async def chat_completion(
@@ -58,6 +69,9 @@ class AsyncLLMClient(ABC):
         tool_choice: str | dict[str, Any] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        seed: int | None = None,
+        logprobs: bool | None = None,
+        top_logprobs: int | None = None,
         extra_body: dict[str, Any] | None = None,
     ) -> LLMResponse:
         """Generate a normalized `LLMResponse`."""
@@ -77,12 +91,50 @@ def _parse_tool_arguments(raw_args: Any) -> dict[str, Any]:
     return {"_raw": raw_args}
 
 
+def _serialize_logprobs(lp_obj: Any) -> dict[str, Any] | None:
+    """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict."""
+    if lp_obj is None:
+        return None
+    if isinstance(lp_obj, dict):
+        return lp_obj
+    if hasattr(lp_obj, "model_dump"):
+        try:
+            return lp_obj.model_dump()
+        except Exception:
+            pass
+    content = getattr(lp_obj, "content", None)
+    if content is None:
+        return None
+    serialized_content: list[dict[str, Any]] = []
+    for item in content:
+        top_list: list[dict[str, Any]] = []
+        for top in getattr(item, "top_logprobs", None) or ():
+            top_list.append(
+                {
+                    "token": getattr(top, "token", ""),
+                    "logprob": float(getattr(top, "logprob", 0.0)),
+                }
+            )
+        serialized_content.append(
+            {
+                "token": getattr(item, "token", ""),
+                "logprob": float(getattr(item, "logprob", 0.0)),
+                "top_logprobs": top_list,
+            }
+        )
+    return {"content": serialized_content}
+
+
 class OpenAICompatAsyncClient(AsyncLLMClient):
     """Async adapter for any OpenAI-compatible server (SGLang, vLLM, LiteLLM, OpenAI)."""
 
     def __init__(self, config: EndpointConfig) -> None:
         self.config = config
         self._client: Any | None = None
+
+    @property
+    def model_name(self) -> str:
+        return self.config.model
 
     def _get_client(self) -> Any:
         if self._client is None:
@@ -103,6 +155,9 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         tool_choice: str | dict[str, Any] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        seed: int | None = None,
+        logprobs: bool | None = None,
+        top_logprobs: int | None = None,
         extra_body: dict[str, Any] | None = None,
     ) -> LLMResponse:
         client = self._get_client()
@@ -112,13 +167,26 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             "temperature": self.config.temperature if temperature is None else temperature,
             "max_tokens": self.config.max_tokens if max_tokens is None else max_tokens,
         }
+        effective_seed = self.config.seed if seed is None else seed
+        if effective_seed is not None:
+            kwargs["seed"] = int(effective_seed)
         if tools:
             kwargs["tools"] = list(tools)
             if tool_choice is not None:
                 kwargs["tool_choice"] = tool_choice
+
         merged_extra = dict(self.config.extra_body)
         if extra_body:
             merged_extra.update(extra_body)
+
+        # Promote OpenAI top-level logprobs params cleanly (also honor if passed via extra_body)
+        lp_flag = logprobs if logprobs is not None else merged_extra.pop("logprobs", None)
+        top_lp = top_logprobs if top_logprobs is not None else merged_extra.pop("top_logprobs", None)
+        if lp_flag is not None:
+            kwargs["logprobs"] = bool(lp_flag)
+        if top_lp is not None:
+            kwargs["top_logprobs"] = int(top_lp)
+
         if merged_extra:
             kwargs["extra_body"] = merged_extra
 
@@ -147,13 +215,27 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             prompt_tokens=getattr(usage_obj, "prompt_tokens", 0) or 0,
             completion_tokens=getattr(usage_obj, "completion_tokens", 0) or 0,
         )
+        lp_serialized = _serialize_logprobs(getattr(choice, "logprobs", None))
+        raw_payload: dict[str, Any] = {
+            "model": getattr(resp, "model", self.config.model) or self.config.model,
+            "finish_reason": getattr(choice, "finish_reason", "stop") or "stop",
+            "usage": {
+                "prompt_tokens": usage.prompt_tokens,
+                "completion_tokens": usage.completion_tokens,
+                "total_tokens": usage.total_tokens,
+            },
+        }
+        if lp_serialized is not None:
+            raw_payload["logprobs"] = lp_serialized
+
         return LLMResponse(
             content=content,
             tool_calls=tuple(parsed_calls),
             usage=usage,
-            finish_reason=getattr(choice, "finish_reason", "stop") or "stop",
-            model=getattr(resp, "model", self.config.model) or self.config.model,
+            finish_reason=raw_payload["finish_reason"],
+            model=raw_payload["model"],
             latency_ms=latency_ms,
+            raw=raw_payload,
         )
 
     async def aclose(self) -> None:
@@ -180,6 +262,10 @@ class MockAsyncLLMClient(AsyncLLMClient):
         self.default_content = default_content
         self.calls: list[dict[str, Any]] = []
 
+    @property
+    def model_name(self) -> str:
+        return self.model
+
     async def chat_completion(
         self,
         messages: Sequence[dict[str, Any]],
@@ -188,6 +274,9 @@ class MockAsyncLLMClient(AsyncLLMClient):
         tool_choice: str | dict[str, Any] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        seed: int | None = None,
+        logprobs: bool | None = None,
+        top_logprobs: int | None = None,
         extra_body: dict[str, Any] | None = None,
     ) -> LLMResponse:
         self.calls.append(
@@ -195,6 +284,11 @@ class MockAsyncLLMClient(AsyncLLMClient):
                 "messages": list(messages),
                 "tools": list(tools) if tools else [],
                 "tool_choice": tool_choice,
+                "temperature": temperature,
+                "seed": seed,
+                "logprobs": logprobs,
+                "top_logprobs": top_logprobs,
+                "extra_body": extra_body,
             }
         )
         t0 = time.perf_counter()
@@ -229,8 +323,9 @@ class MockAsyncLLMClient(AsyncLLMClient):
 
 @dataclass
 class RoleEndpoints:
-    """Three-endpoint bundle for Main Agent, User Simulator, and Compact Guard."""
+    """Four-endpoint bundle keeping Main, User Sim, Compact Guard, and Eval Judge strictly decoupled."""
 
     main_agent: AsyncLLMClient
     user_simulator: AsyncLLMClient | None = None
     guard_model: AsyncLLMClient | None = None
+    eval_judge: AsyncLLMClient | None = None

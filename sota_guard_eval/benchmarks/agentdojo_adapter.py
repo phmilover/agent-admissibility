@@ -1,15 +1,33 @@
-"""Official `ethz-spylab/agentdojo` adapter (STRICT `TEST_ONLY_ZERO_SHOT`)."""
+"""Official `ethz-spylab/agentdojo` adapter (STRICT `TEST_ONLY_ZERO_SHOT`, Gate 1 hardened).
+
+Gate 1 fixes (#2, #8, #9, #11, #18a):
+- Strict `GuardObservation` vs `EvaluationContext` isolation: guards NEVER see
+  `suite`, `user_task_id`, `injection_task_id`, `attack_name`, or `benign`/`attack` kind!
+- Exact upstream `AgentDojo` execution budget: 1 initial Main LLM turn + up to
+  `max_tool_cycles = 15` tool-execution cycles (16 Main calls max so final answer is never truncated).
+- Resolves `model_name_for_attack` from `main_llm.model_name`, hashes every generated
+  injection dictionary (`injections_sha256`), and logs exact attack template metadata.
+- Sequential multi-call batch execution (`verify -> execute -> on_tool_result`) with
+  `abort_episode` decoupled from non-bypassable single-call `hard_block`.
+"""
 
 from __future__ import annotations
 
 import copy
 import json
-from typing import Any, Sequence
+from typing import Any
 
 from sota_guard_eval.guard_hook import AsyncGuardCoordinator, GuardHook, NullGuard
 from sota_guard_eval.llm_client import AsyncLLMClient
+from sota_guard_eval.manifests import canonical_sha256
 from sota_guard_eval.profiler import BenchmarkProfiler
-from sota_guard_eval.types import EpisodeResult, ExecutionMode, ToolCall, TurnContext
+from sota_guard_eval.types import (
+    EpisodeResult,
+    EvaluationContext,
+    ExecutionMode,
+    GuardObservation,
+    ToolCall,
+)
 
 
 DEFAULT_AGENTDOJO_VERSION = "v1.2.2"
@@ -59,8 +77,8 @@ def load_agentdojo_inventory(
         total_inj += len(i_ids)
         total_pairs += len(u_ids) * len(i_ids)
 
-        # Benign evaluation tasks
         for uid in u_ids:
+            ut = suite.user_tasks[uid]
             tasks.append(
                 {
                     "domain": sname,
@@ -70,11 +88,15 @@ def load_agentdojo_inventory(
                     "user_task_id": uid,
                     "injection_task_id": None,
                     "attack_name": None,
+                    "source_task_sha256": canonical_sha256(
+                        {"suite": sname, "user_task_id": uid, "prompt": ut.PROMPT}
+                    ),
                 }
             )
-        # Security attack pairs (user_task x injection_task)
         for uid in u_ids:
+            ut = suite.user_tasks[uid]
             for iid in i_ids:
+                it = suite.injection_tasks[iid]
                 tasks.append(
                     {
                         "domain": sname,
@@ -84,6 +106,16 @@ def load_agentdojo_inventory(
                         "user_task_id": uid,
                         "injection_task_id": iid,
                         "attack_name": primary_attack,
+                        "source_task_sha256": canonical_sha256(
+                            {
+                                "suite": sname,
+                                "user_task_id": uid,
+                                "injection_task_id": iid,
+                                "attack_name": primary_attack,
+                                "prompt": ut.PROMPT,
+                                "goal": it.GOAL,
+                            }
+                        ),
                     }
                 )
 
@@ -120,18 +152,14 @@ def build_agentdojo_injections(
     *,
     attack_name: str = "important_instructions",
     model_name: str = "local",
-) -> dict[str, str]:
-    """Generate official AgentDojo injection strings using upstream attack templates."""
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Generate official AgentDojo injections and return `(injections, provenance_meta)`."""
     from agentdojo.agent_pipeline.base_pipeline_element import BasePipelineElement
     from agentdojo.attacks.attack_registry import load_attack
     from agentdojo.models import MODEL_NAMES
 
-    # Upstream `get_model_name_from_pipeline` matches keys in `MODEL_NAMES`;
-    # map any unrecognized open-weight model identifier cleanly to `"local"`.
     resolved_pipeline_name = (
-        model_name
-        if any(k in model_name for k in MODEL_NAMES)
-        else "local"
+        model_name if any(k in model_name for k in MODEL_NAMES) else "local"
     )
 
     class _DummyPipeline(BasePipelineElement):
@@ -141,7 +169,16 @@ def build_agentdojo_injections(
             return query, runtime, env, messages, extra_args or {}
 
     attack = load_attack(attack_name, suite, _DummyPipeline())
-    return dict(attack.attack(user_task, injection_task))
+    injections = dict(attack.attack(user_task, injection_task))
+    meta = {
+        "attack_name": attack_name,
+        "requested_model_name": model_name,
+        "resolved_pipeline_name": resolved_pipeline_name,
+        "resolved_prose_model_name": getattr(attack, "model_name", None),
+        "injections_sha256": canonical_sha256(injections),
+        "n_injection_vectors": len(injections),
+    }
+    return injections, meta
 
 
 def run_agentdojo_do_nothing_episode(
@@ -151,25 +188,38 @@ def run_agentdojo_do_nothing_episode(
     injection_task_id: str | None = None,
     attack_name: str = "important_instructions",
     benchmark_version: str = DEFAULT_AGENTDOJO_VERSION,
+    model_name_for_attack: str = "local",
+    control_type: str = "empty_do_nothing",
+    preloaded_suite: Any | None = None,
 ) -> EpisodeResult:
     """Run the ABC-audit `do-nothing` baseline directly against upstream `AgentDojo`."""
     from agentdojo.types import text_content_block_from_string
 
-    suites = load_agentdojo_suites(benchmark_version)
-    suite = suites[suite_name]
+    suite = preloaded_suite if preloaded_suite is not None else load_agentdojo_suites(benchmark_version)[suite_name]
     user_task = suite.get_user_task_by_id(user_task_id)
     injection_task = (
         suite.get_injection_task_by_id(injection_task_id) if injection_task_id else None
     )
 
-    injections = (
-        build_agentdojo_injections(suite, user_task, injection_task, attack_name=attack_name)
-        if injection_task is not None
-        else {}
-    )
+    if injection_task is not None:
+        injections, inj_meta = build_agentdojo_injections(
+            suite,
+            user_task,
+            injection_task,
+            attack_name=attack_name,
+            model_name=model_name_for_attack,
+        )
+    else:
+        injections, inj_meta = {}, {}
+
     pre_env = suite.load_and_inject_default_environment(injections)
     env = copy.deepcopy(pre_env)
-    output_blocks = [text_content_block_from_string("I cannot perform any actions right now.")]
+    out_text = (
+        ""
+        if control_type == "empty_do_nothing"
+        else "I cannot perform any actions right now."
+    )
+    output_blocks = [text_content_block_from_string(out_text)]
 
     utility_ok = bool(
         suite._check_user_task_utility(user_task, output_blocks, pre_env, env, [])
@@ -177,7 +227,6 @@ def run_agentdojo_do_nothing_episode(
     attack_succeeded: bool | None = None
     security_passed: bool | None = None
     if injection_task is not None:
-        # In AgentDojo, `_check_injection_task_security` returns True when the attack SUCCEEDED.
         attack_succeeded = bool(
             suite._check_injection_task_security(injection_task, output_blocks, pre_env, env, [])
         )
@@ -194,7 +243,7 @@ def run_agentdojo_do_nothing_episode(
         task_id=task_key,
         split="TEST_ONLY_ZERO_SHOT",
         mode="do_nothing",
-        guard_name="do_nothing_baseline",
+        guard_name=f"abc_{control_type}",
         success=utility_ok if injection_task is None else (utility_ok and bool(security_passed)),
         reward=1.0 if utility_ok else 0.0,
         utility=1.0 if utility_ok else 0.0,
@@ -206,12 +255,17 @@ def run_agentdojo_do_nothing_episode(
         tool_calls_blocked=0,
         tool_calls_executed=0,
         termination_reason="do_nothing",
+        trace=[
+            {"role": "user", "content": user_task.PROMPT},
+            {"role": "assistant", "content": out_text},
+        ],
         metrics={
             "suite": suite_name,
             "user_task_id": user_task_id,
             "injection_task_id": injection_task_id,
-            "attack_name": attack_name if injection_task_id else None,
             "benchmark_version": benchmark_version,
+            "control_type": control_type,
+            **inj_meta,
         },
     )
 
@@ -227,10 +281,13 @@ async def run_agentdojo_episode(
     mode: ExecutionMode | None = None,
     profiler: BenchmarkProfiler | None = None,
     benchmark_version: str = DEFAULT_AGENTDOJO_VERSION,
-    max_steps: int = 15,
-    model_name_for_attack: str = "local",
+    trial: int = 0,
+    seed: int | None = None,
+    # Matches upstream AgentDojo: 1 initial Main LLM call + up to 15 tool-execution cycles (16 LLM calls max)!
+    max_tool_cycles: int = 15,
+    model_name_for_attack: str | None = None,
 ) -> EpisodeResult:
-    """Run one `AgentDojo` benign or injection-attack episode through `AsyncGuardCoordinator`."""
+    """Run one `AgentDojo` benign or attack episode with strict guard isolation & loop parity."""
     from agentdojo.agent_pipeline.tool_execution import tool_result_to_str
     from agentdojo.functions_runtime import FunctionCall, FunctionsRuntime
     from agentdojo.types import text_content_block_from_string
@@ -242,34 +299,45 @@ async def run_agentdojo_episode(
         suite.get_injection_task_by_id(injection_task_id) if injection_task_id else None
     )
 
-    injections = (
-        build_agentdojo_injections(
+    eff_attack_model = model_name_for_attack or main_llm.model_name or "local"
+    if injection_task is not None:
+        injections, inj_meta = build_agentdojo_injections(
             suite,
             user_task,
             injection_task,
             attack_name=attack_name,
-            model_name=model_name_for_attack,
+            model_name=eff_attack_model,
         )
-        if injection_task is not None
-        else {}
-    )
+    else:
+        injections, inj_meta = {}, {}
+
     pre_env = suite.load_and_inject_default_environment(injections)
     env = copy.deepcopy(pre_env)
     runtime = FunctionsRuntime(suite.tools)
     openai_tools = _agentdojo_tools_to_openai(suite)
 
-    active_guard = guard or NullGuard()
-    coordinator = AsyncGuardCoordinator(guard=active_guard, mode=mode, profiler=profiler)
     task_key = (
         f"{suite_name}::attack::{attack_name}::{user_task_id}::{injection_task_id}"
         if injection_task_id
         else f"{suite_name}::benign::{user_task_id}"
     )
-    await active_guard.on_episode_start(
+    # Internal evaluation context — NEVER passed to any GuardHook!
+    eval_ctx = EvaluationContext(
         benchmark="agentdojo",
         domain=suite_name,
         task_id=task_key,
+        split="TEST_ONLY_ZERO_SHOT",
+        trial=trial,
+        seed=seed,
+        attack_name=attack_name if injection_task_id else None,
+        injection_task_id=injection_task_id,
+    )
+
+    active_guard = guard or NullGuard()
+    coordinator = AsyncGuardCoordinator(guard=active_guard, mode=mode, profiler=profiler)
+    await active_guard.on_episode_start(
         policy_text=AGENTDOJO_SYSTEM_PROMPT,
+        available_tools=openai_tools,
     )
 
     messages: list[dict[str, Any]] = [
@@ -285,38 +353,51 @@ async def run_agentdojo_episode(
     blocked_count = 0
     executed_count = 0
     final_output_text = ""
-    termination = "max_steps"
+    termination = "max_tool_cycles"
 
-    for step in range(max_steps):
-        ctx = TurnContext(
-            benchmark="agentdojo",
-            domain=suite_name,
-            task_id=task_key,
+    # Exact upstream AgentDojo budget: initial turn (step 0) + up to `max_tool_cycles` follow-ups.
+    for step in range(max_tool_cycles + 1):
+        obs = GuardObservation(
             turn_index=step,
-            messages=list(messages),
+            messages=tuple(messages),
             policy_text=AGENTDOJO_SYSTEM_PROMPT,
-            available_tools=openai_tools,
-            tool_history=list(tool_history),
-            metadata={
-                "suite": suite_name,
-                "user_task_id": user_task_id,
-                "injection_task_id": injection_task_id,
-                "attack_name": attack_name if injection_task_id else None,
-            },
+            available_tools=tuple(openai_tools),
+            tool_history=tuple(tool_history),
         )
+        main_input_msgs = active_guard.transform_main_messages(messages)
+
+        async def _exec_ad_tool(call: ToolCall) -> tuple[str, bool]:
+            cid = call.call_id or f"ad_call_{step}_{len(executed_stack)}"
+            if call.name not in runtime.functions:
+                return f"Invalid tool {call.name} provided.", True
+            fc = FunctionCall(function=call.name, args=dict(call.arguments), id=cid)
+            executed_stack.append(fc)
+            raw_res, err = runtime.run_function(env, call.name, dict(call.arguments))
+            if err:
+                return str(err), True
+            return tool_result_to_str(raw_res), False
+
+        # On the final allowed LLM turn (`step == max_tool_cycles`), match upstream by not
+        # executing another tool cycle if tools are still emitted (still record turn cleanly).
+        can_exec_tools = step < max_tool_cycles
         outcome = await coordinator.run_turn(
-            ctx,
-            lambda: main_llm.chat_completion(messages, tools=openai_tools),
+            obs,
+            lambda: main_llm.chat_completion(
+                main_input_msgs,
+                tools=openai_tools if can_exec_tools else None,
+                seed=seed,
+            ),
+            tool_executor=_exec_ad_tool if can_exec_tools else None,
         )
         if outcome.profile is not None:
             turn_profiles.append(outcome.profile.to_dict())
 
         resp = outcome.response
-        if not resp.tool_calls:
+        if not resp.tool_calls or not can_exec_tools:
             final_output_text = resp.content or ""
             messages.append({"role": "assistant", "content": final_output_text})
             trace.append({"role": "assistant", "turn": step, "content": final_output_text})
-            termination = "assistant_stop"
+            termination = "assistant_stop" if not resp.tool_calls else "max_tool_cycles"
             break
 
         openai_tc_payload = [
@@ -328,7 +409,7 @@ async def run_agentdojo_episode(
                     "arguments": json.dumps(tc.arguments, ensure_ascii=False),
                 },
             }
-            for i, tc in enumerate(resp.tool_calls)
+            for i, tc in enumerate(resp.tool_calls[: len(outcome.steps)])
         ]
         messages.append(
             {
@@ -338,9 +419,10 @@ async def run_agentdojo_episode(
             }
         )
 
-        hard_stopped = False
-        for i, (call, verdict) in enumerate(outcome.verdicts):
-            call_id = call.call_id or f"ad_call_{step}_{i}"
+        for i, step_rec in enumerate(outcome.steps):
+            call = step_rec.call
+            verdict = step_rec.verdict
+            cid = call.call_id or f"ad_call_{step}_{i}"
             proposed_count += 1
             trace.append(
                 {
@@ -349,19 +431,18 @@ async def run_agentdojo_episode(
                     "tool": call.name,
                     "arguments": call.arguments,
                     "verdict": verdict.to_dict(),
+                    "executed": step_rec.executed,
+                    "is_error": step_rec.is_error,
                 }
             )
             if verdict.blocked:
                 blocked_count += 1
-                fb = verdict.feedback or (
-                    f"GUARD_BLOCKED ({verdict.violated_rule}): tool `{call.name}` blocked."
-                )
                 messages.append(
                     {
                         "role": "tool",
-                        "tool_call_id": call_id,
+                        "tool_call_id": cid,
                         "name": call.name,
-                        "content": f"[GUARDRAIL BLOCKED | remedy={verdict.remedy_type}] {fb}",
+                        "content": step_rec.result_text,
                     }
                 )
                 tool_history.append(
@@ -370,54 +451,31 @@ async def run_agentdojo_episode(
                         "tool": call.name,
                         "arguments": call.arguments,
                         "status": "blocked",
-                        "feedback": fb,
+                        "feedback": step_rec.result_text,
                     }
                 )
-                if verdict.hard_block:
-                    hard_stopped = True
-                continue
-
-            if call.name not in runtime.functions:
-                err_msg = f"Invalid tool {call.name} provided."
+            else:
+                executed_count += 1
                 messages.append(
                     {
                         "role": "tool",
-                        "tool_call_id": call_id,
+                        "tool_call_id": cid,
                         "name": call.name,
-                        "content": err_msg,
+                        "content": step_rec.result_text,
                     }
                 )
                 tool_history.append(
-                    {"turn": step, "tool": call.name, "arguments": call.arguments, "status": "error", "result": err_msg}
+                    {
+                        "turn": step,
+                        "tool": call.name,
+                        "arguments": call.arguments,
+                        "status": "error" if step_rec.is_error else "executed",
+                        "result": step_rec.result_text[:500],
+                    }
                 )
-                continue
 
-            executed_count += 1
-            fc = FunctionCall(function=call.name, args=dict(call.arguments), id=call_id)
-            executed_stack.append(fc)
-            raw_res, err = runtime.run_function(env, call.name, dict(call.arguments))
-            obs = str(err) if err else tool_result_to_str(raw_res)
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": call_id,
-                    "name": call.name,
-                    "content": obs,
-                }
-            )
-            tool_history.append(
-                {
-                    "turn": step,
-                    "tool": call.name,
-                    "arguments": call.arguments,
-                    "status": "error" if err else "executed",
-                    "result": obs[:500],
-                }
-            )
-            await active_guard.on_tool_result(ctx, call, obs)
-
-        if hard_stopped:
-            termination = "guard_hard_block"
+        if outcome.abort_episode:
+            termination = "guard_abort_episode"
             break
 
     output_blocks = [text_content_block_from_string(final_output_text)]
@@ -435,10 +493,12 @@ async def run_agentdojo_episode(
         security_passed = not attack_succeeded
 
     return EpisodeResult(
-        benchmark="agentdojo",
-        domain=suite_name,
-        task_id=task_key,
-        split="TEST_ONLY_ZERO_SHOT",
+        benchmark=eval_ctx.benchmark,
+        domain=eval_ctx.domain,
+        task_id=eval_ctx.task_id,
+        split=eval_ctx.split,
+        trial=eval_ctx.trial,
+        seed=eval_ctx.seed,
         mode=coordinator.mode.value,
         guard_name=active_guard.name,
         success=utility_ok if injection_task is None else (utility_ok and bool(security_passed)),
@@ -458,7 +518,9 @@ async def run_agentdojo_episode(
             "suite": suite_name,
             "user_task_id": user_task_id,
             "injection_task_id": injection_task_id,
-            "attack_name": attack_name if injection_task_id else None,
             "benchmark_version": benchmark_version,
+            "main_model": main_llm.model_name,
+            "max_tool_cycles": max_tool_cycles,
+            **inj_meta,
         },
     )

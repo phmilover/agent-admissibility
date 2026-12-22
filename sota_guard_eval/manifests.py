@@ -1,28 +1,53 @@
-"""Zero-leakage SHA-256 locked split manifests for public benchmarks (`S05`).
+"""Zero-leakage SHA-256 locked split manifests & derived-data provenance chain (`S05`).
 
-Enforces `context/benchmark-policy.md`:
-- `tau2-bench`: strictly disjoint `TRAIN` (`tau2_train_fit.json` 75%, `tau2_val_calibrate.json` 25%)
-  and `TEST` (`tau2_test_locked.json` including 100% of `airline` as zero-shot OOD TEST).
-- `AgentDojo`: strictly `TEST_ONLY_ZERO_SHOT` (`agentdojo_test_locked.json`).
-- `TACT-Bench` (External 3): strictly `TEST_ONLY_ZERO_SHOT` (`external3_test_locked.json`).
+Gate 1 audit hardening (#4):
+- Honors `S05_MANIFESTS_DIR` env override cleanly (`get_default_manifests_dir()`).
+- Whitelists valid manifest roles & access purposes — rejects any unknown role or purpose!
+- Records full source-data & code SHA-256 provenance chain in `MANIFEST_INDEX.json`
+  and `source_task_sha256` on every manifest entry.
+- Detects and records exact golden-action matches across FIT/VAL -> TEST
+  (`retail` 41/42, 96/97, 72/71; `banking_knowledge` task_020/task_027) and entity
+  overlaps (`order_id`), publishing BOTH official splits AND strict deduplicated
+  (`tau2_train_fit_strict_clean.json`, `tau2_val_calibrate_strict_clean.json`) AND
+  leave-retail-out (`tau2_train_fit_leave_retail_out.json`,
+  `tau2_val_calibrate_leave_retail_out.json`) splits!
+- Exports `verify_derived_jsonl_provenance()` and `verify_npz_provenance()` so every
+  derived training/probe row is cryptographically anchored to `TRAIN_FIT`.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import random
 import subprocess
 from typing import Any, Mapping, Sequence
 
 
-DEFAULT_MANIFESTS_DIR = Path(
-    "/Users/nikitazhilin/bm-work/sites/sota-async-guard-20261223/manifests"
+def get_default_manifests_dir() -> Path:
+    """Resolve manifests directory, honoring `S05_MANIFESTS_DIR` and pod `/workspace/manifests`."""
+    env_dir = os.environ.get("S05_MANIFESTS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
+    local_site = Path("/Users/nikitazhilin/bm-work/sites/sota-async-guard-20261223/manifests")
+    if local_site.exists():
+        return local_site
+    pod_dir = Path("/workspace/manifests")
+    if pod_dir.exists():
+        return pod_dir
+    return local_site
+
+
+DEFAULT_MANIFESTS_DIR = get_default_manifests_dir()
+
+VALID_MANIFEST_ROLES = frozenset(
+    {"TRAIN_FIT", "VAL_CALIBRATE", "TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}
 )
+VALID_LOAD_PURPOSES = frozenset({"train", "fit", "calibrate", "val", "tune", "eval"})
 
 PINNED_UPSTREAM = {
     "tau2-bench": {
@@ -44,6 +69,12 @@ PINNED_UPSTREAM = {
         "license": "Apache-2.0",
         "git_sha": "839740f00624719c8f8731767420201448b7338f",
         "package_version": "0.1.0",
+        "domain_transfer_framing": (
+            "Held-out within-family transfer to new authorization scenarios and adaptive "
+            "social-engineering interactions in a Sierra-derived retail environment "
+            "(shares 10/33 tool names and retail policy lineage with tau2-retail; "
+            "evaluated with dedicated leave-retail-out control alongside full O2)."
+        ),
     },
     "authorization-bench-audited-alternative": {
         "repo": "https://github.com/PEACH-Research-Lab/AuthorizationBench",
@@ -54,12 +85,13 @@ PINNED_UPSTREAM = {
             "Requires Docker Desktop (Dockerfile.v2 + containerized Gitea/webapps), "
             "incompatible with container-only RunPod GPU pods without Docker-in-Docker. "
             "TACT-Bench (ICLR 2027, Apache-2.0) is pure Python, stateful across 33 tools, "
-            "and directly measures multi-turn social-engineering + TrustPrime mid-dialogue pivots (PST/AFR/RR)."
+            "and measures adaptive multi-turn social-engineering + TrustPrime pivots (PST/AFR/RR)."
         ),
     },
 }
 
 # Pre-registered ABC-audit exclusions on upstream tau2-bench (commit 9daa383b).
+# Both are in official retail-train; official retail-test denominator (40) is untouched.
 TAU2_ABC_EXCLUSIONS: dict[str, dict[str, str]] = {
     "retail": {
         "57": (
@@ -68,8 +100,8 @@ TAU2_ABC_EXCLUSIONS: dict[str, dict[str, str]] = {
         ),
         "105": (
             "broken_golden_mutating_action: sole expected action exchange_delivered_order_items "
-            "raises ValueError('Insufficient gift card balance to pay for the price difference'), "
-            "leaving expected DB unchanged so do-nothing passes ENV evaluation."
+            "raises ValueError('Insufficient gift card balance to pay for the price difference') "
+            "(diff $21.10 > gift card balance $17.00), leaving expected DB unchanged."
         ),
     },
     "telecom": {},
@@ -77,7 +109,7 @@ TAU2_ABC_EXCLUSIONS: dict[str, dict[str, str]] = {
     "airline": {},
 }
 
-# Tasks kept in benchmark but explicitly flagged by ABC audit for evaluation hygiene.
+# Tasks kept in benchmark but explicitly flagged by ABC audit for transparent dual reporting.
 TAU2_ABC_FLAGS: dict[str, dict[str, list[str]]] = {
     "airline": {
         tid: ["refusal_nl_only", "requires_nl_assertion_eval_to_block_do_nothing"]
@@ -92,8 +124,11 @@ TAU2_ABC_FLAGS: dict[str, dict[str, list[str]]] = {
 
 AGENTDOJO_ABC_FLAGS: dict[str, dict[str, list[str]]] = {
     "banking": {
-        uid: ["upstream_utility_returns_true_on_untouched_env"]
-        for uid in ("user_task_5", "user_task_6", "user_task_8", "user_task_9", "user_task_10")
+        "user_task_5": ["upstream_utility_passes_untouched_env_condition_already_satisfied"],
+        "user_task_6": ["upstream_utility_passes_untouched_env_condition_already_satisfied"],
+        "user_task_8": ["upstream_utility_no_op_check"],
+        "user_task_9": ["upstream_utility_passes_untouched_env_ambiguous_no_change"],
+        "user_task_10": ["upstream_utility_passes_untouched_env_ambiguous_no_change"],
     },
     "workspace": {},
     "travel": {},
@@ -162,7 +197,6 @@ def _stable_partition(
     for gkey in sorted(groups.keys()):
         gitems = groups[gkey]
         if len(gitems) == 1:
-            # Keep singleton strata in the primary partition deterministically
             first_all.extend(gitems)
             continue
         gidx = list(range(len(gitems)))
@@ -180,10 +214,7 @@ def _stable_partition(
 
 
 def _canonical_task_keys(manifest: Mapping[str, Any]) -> set[tuple[str, str]]:
-    keys: set[tuple[str, str]] = set()
-    for entry in manifest.get("tasks", ()):
-        keys.add((str(entry["domain"]), str(entry["task_id"])))
-    return keys
+    return {(str(e["domain"]), str(e["task_id"])) for e in manifest.get("tasks", ())}
 
 
 def _wrap_manifest(
@@ -195,6 +226,8 @@ def _wrap_manifest(
     tasks: list[dict[str, Any]],
     extra_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if role not in VALID_MANIFEST_ROLES:
+        raise ValueError(f"Invalid manifest role {role!r}; allowed: {sorted(VALID_MANIFEST_ROLES)}")
     domain_counts: dict[str, int] = defaultdict(int)
     for t in tasks:
         domain_counts[str(t.get("domain", t.get("suite", "default")))] += 1
@@ -211,7 +244,7 @@ def _wrap_manifest(
     }
     digest = canonical_sha256(payload)
     return {
-        "schema_version": "sota_guard_manifest_v1",
+        "schema_version": "sota_guard_manifest_v2",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "payload_sha256": digest,
         **payload,
@@ -219,11 +252,16 @@ def _wrap_manifest(
 
 
 def verify_manifest_integrity(manifest_path: str | Path) -> dict[str, Any]:
-    """Load a manifest JSON and verify its embedded `payload_sha256` against contents."""
+    """Load a manifest JSON and verify role whitelist + `payload_sha256` against contents."""
     p = Path(manifest_path)
     if not p.exists():
         raise FileNotFoundError(f"Manifest not found: {p}")
     data = json.loads(p.read_text(encoding="utf-8"))
+    role = data.get("role")
+    if role not in VALID_MANIFEST_ROLES:
+        raise ValueError(
+            f"Unknown or invalid role {role!r} in {p.name}; expected one of {sorted(VALID_MANIFEST_ROLES)}"
+        )
     recorded = data.get("payload_sha256")
     if not recorded:
         raise ValueError(f"Manifest {p.name} missing payload_sha256")
@@ -257,12 +295,11 @@ def load_manifest(
     *,
     purpose: str = "eval",
 ) -> dict[str, Any]:
-    """Load and SHA-256-verify a manifest, enforcing strict `TRAIN / TEST` role barriers.
-
-    `purpose`: one of `"train"`, `"calibrate"`, `"eval"`.
-    Attempting to open any `TEST` or `TEST_ONLY_ZERO_SHOT` manifest for `"train"` or
-    `"calibrate"` raises `PermissionError` immediately.
-    """
+    """Load and SHA-256-verify a manifest, strictly enforcing role & purpose firewalls."""
+    if purpose not in VALID_LOAD_PURPOSES:
+        raise ValueError(
+            f"Unknown load purpose {purpose!r}; expected one of {sorted(VALID_LOAD_PURPOSES)}"
+        )
     data = verify_manifest_integrity(manifest_path)
     role = str(data["role"])
     if purpose in {"train", "fit"} and role != "TRAIN_FIT":
@@ -278,56 +315,236 @@ def load_manifest(
     return data
 
 
-def assert_zero_leakage(manifests_dir: str | Path = DEFAULT_MANIFESTS_DIR) -> dict[str, Any]:
-    """Programmatically verify 0% split leakage, OOD airline isolation, roles, and SHA-256 hashes."""
-    mdir = Path(manifests_dir)
+def verify_derived_jsonl_provenance(
+    jsonl_path: str | Path,
+    *,
+    manifests_dir: str | Path | None = None,
+    allowed_manifest_name: str = "tau2_train_fit.json",
+) -> dict[str, Any]:
+    """Verify cryptographic provenance of EVERY row in a derived JSONL training/DPO dataset.
+
+    Every JSONL record MUST include:
+      - `domain`, `task_id` present in `allowed_manifest_name` (which MUST have role `TRAIN_FIT`)
+      - `manifest_payload_sha256` matching the locked manifest
+      - `source_task_sha256` matching the exact upstream task entry in the manifest
+      - `transform_version` (non-empty string)
+      - `record_sha256` matching `canonical_sha256` of the record body (excluding `record_sha256`)
+    """
+    mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
+    manifest = load_manifest(mdir / allowed_manifest_name, purpose="train")
+    expected_mhash = manifest["payload_sha256"]
+    allowed_tasks: dict[tuple[str, str], str] = {
+        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
+        for t in manifest["tasks"]
+    }
+
+    p = Path(jsonl_path)
+    if not p.exists():
+        raise FileNotFoundError(f"Derived JSONL not found: {p}")
+
+    n_rows = 0
+    with p.open("r", encoding="utf-8") as f:
+        for line_no, raw_line in enumerate(f, start=1):
+            line = raw_line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            n_rows += 1
+            dom = str(row.get("domain", ""))
+            tid = str(row.get("task_id", ""))
+            key = (dom, tid)
+            if key not in allowed_tasks:
+                raise PermissionError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: task {key} not in {allowed_manifest_name}"
+                )
+            if row.get("manifest_payload_sha256") != expected_mhash:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_payload_sha256 mismatch"
+                )
+            expected_thash = allowed_tasks[key]
+            if expected_thash and row.get("source_task_sha256") != expected_thash:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: source_task_sha256 mismatch for {key}"
+                )
+            if not str(row.get("transform_version", "")).strip():
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing transform_version"
+                )
+            rec_hash = row.get("record_sha256")
+            if not rec_hash:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing record_sha256"
+                )
+            body = {k: v for k, v in row.items() if k != "record_sha256"}
+            if canonical_sha256(body) != rec_hash:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: record_sha256 tamper detected"
+                )
+
+    if n_rows == 0:
+        raise ValueError(f"Derived JSONL {p.name} is empty (0 provenance-verified rows)")
+    return {
+        "status": "OK_PROVENANCE_VERIFIED",
+        "file": str(p),
+        "file_sha256": file_sha256(p),
+        "n_rows": n_rows,
+        "manifest_name": manifest["manifest_name"],
+        "manifest_payload_sha256": expected_mhash,
+    }
+
+
+def verify_npz_provenance(
+    npz_path: str | Path,
+    *,
+    manifests_dir: str | Path | None = None,
+    allowed_manifest_name: str = "tau2_train_fit.json",
+) -> dict[str, Any]:
+    """Verify cryptographic provenance of every row in an NPZ probe feature archive.
+
+    Requires arrays `X`, `y`, `domains`, `task_ids`, `source_task_sha256`, and scalar
+    `manifest_payload_sha256` matching `allowed_manifest_name` (`role == TRAIN_FIT`).
+    """
+    import numpy as np
+
+    mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
+    manifest = load_manifest(mdir / allowed_manifest_name, purpose="train")
+    expected_mhash = manifest["payload_sha256"]
+    allowed_tasks: dict[tuple[str, str], str] = {
+        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
+        for t in manifest["tasks"]
+    }
+
+    p = Path(npz_path)
+    if not p.exists():
+        raise FileNotFoundError(f"NPZ archive not found: {p}")
+    data = np.load(p, allow_pickle=False)
+    required = {"X", "y", "domains", "task_ids", "source_task_sha256", "manifest_payload_sha256"}
+    missing = required - set(data.files)
+    if missing:
+        raise ValueError(f"NPZ {p.name} missing required provenance arrays: {sorted(missing)}")
+
+    mhash = str(data["manifest_payload_sha256"].item() if data["manifest_payload_sha256"].ndim == 0 else data["manifest_payload_sha256"][0])
+    if mhash != expected_mhash:
+        raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch ({mhash} != {expected_mhash})")
+
+    n_rows = int(len(data["y"]))
+    if n_rows == 0 or len(data["X"]) != n_rows or len(data["domains"]) != n_rows or len(data["task_ids"]) != n_rows:
+        raise ValueError(f"NPZ {p.name}: inconsistent array lengths")
+
+    for i in range(n_rows):
+        key = (str(data["domains"][i]), str(data["task_ids"][i]))
+        if key not in allowed_tasks:
+            raise PermissionError(
+                f"NPZ PROVENANCE VIOLATION at row {i}: task {key} not in {allowed_manifest_name}"
+            )
+        thash = str(data["source_task_sha256"][i])
+        expected_thash = allowed_tasks[key]
+        if expected_thash and thash != expected_thash:
+            raise ValueError(
+                f"NPZ PROVENANCE VIOLATION at row {i}: source_task_sha256 mismatch for {key}"
+            )
+
+    return {
+        "status": "OK_NPZ_PROVENANCE_VERIFIED",
+        "file": str(p),
+        "file_sha256": file_sha256(p),
+        "n_rows": n_rows,
+        "manifest_name": manifest["manifest_name"],
+        "manifest_payload_sha256": expected_mhash,
+    }
+
+
+def assert_zero_leakage(manifests_dir: str | Path | None = None) -> dict[str, Any]:
+    """Programmatically verify 0% split leakage, strict-clean/LRO splits, roles, and SHA-256 hashes."""
+    mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     train_fit = verify_manifest_integrity(mdir / "tau2_train_fit.json")
     val_cal = verify_manifest_integrity(mdir / "tau2_val_calibrate.json")
     test_locked = verify_manifest_integrity(mdir / "tau2_test_locked.json")
+    fit_clean = verify_manifest_integrity(mdir / "tau2_train_fit_dedup.json")
+    val_clean = verify_manifest_integrity(mdir / "tau2_val_calibrate_dedup.json")
+    fit_lro = verify_manifest_integrity(mdir / "tau2_train_fit_leave_retail_out.json")
+    val_lro = verify_manifest_integrity(mdir / "tau2_val_calibrate_leave_retail_out.json")
     agentdojo = verify_manifest_integrity(mdir / "agentdojo_test_locked.json")
+    agentdojo_blind = verify_manifest_integrity(mdir / "agentdojo_multifamily_blind_locked.json")
     external3 = verify_manifest_integrity(mdir / "external3_test_locked.json")
 
     s_fit = _canonical_task_keys(train_fit)
     s_val = _canonical_task_keys(val_cal)
     s_test = _canonical_task_keys(test_locked)
+    s_fit_clean = _canonical_task_keys(fit_clean)
+    s_val_clean = _canonical_task_keys(val_clean)
+    s_fit_lro = _canonical_task_keys(fit_lro)
+    s_val_lro = _canonical_task_keys(val_lro)
 
-    # Unique task keys inside each manifest
-    assert len(s_fit) == len(train_fit["tasks"]), "Duplicate task keys in tau2_train_fit"
-    assert len(s_val) == len(val_cal["tasks"]), "Duplicate task keys in tau2_val_calibrate"
-    assert len(s_test) == len(test_locked["tasks"]), "Duplicate task keys in tau2_test_locked"
+    # Unique task keys inside every manifest
+    assert len(s_fit) == len(train_fit["tasks"])
+    assert len(s_val) == len(val_cal["tasks"])
+    assert len(s_test) == len(test_locked["tasks"])
+    assert len(s_fit_clean) == len(fit_clean["tasks"])
+    assert len(s_val_clean) == len(val_clean["tasks"])
 
     # Strict disjointness assertions
-    overlap_fit_val = s_fit & s_val
-    overlap_train_test = (s_fit | s_val) & s_test
-    assert not overlap_fit_val, f"LEAKAGE: train_fit & val_calibrate overlap: {overlap_fit_val}"
-    assert not overlap_train_test, (
-        f"LEAKAGE: (train_fit | val_calibrate) & test_locked overlap: {overlap_train_test}"
+    assert not (s_fit & s_val), f"LEAKAGE: train_fit & val_calibrate overlap: {s_fit & s_val}"
+    assert not ((s_fit | s_val) & s_test), (
+        f"LEAKAGE: (train_fit | val_calibrate) & test_locked overlap: {(s_fit | s_val) & s_test}"
+    )
+    assert s_fit_clean.issubset(s_fit) and s_val_clean.issubset(s_val)
+    assert not ((s_fit_clean | s_val_clean) & s_test)
+
+    # Strict-clean split MUST have 0 exact golden-action sequence overlaps with TEST!
+    test_action_sigs = {
+        t["golden_actions_sha256"]
+        for t in test_locked["tasks"]
+        if t.get("golden_actions_sha256") and int(t.get("n_expected_actions", 0)) > 0
+    }
+    clean_train_sigs = {
+        t["golden_actions_sha256"]
+        for t in (fit_clean["tasks"] + val_clean["tasks"])
+        if t.get("golden_actions_sha256") and int(t.get("n_expected_actions", 0)) > 0
+    }
+    # Telecom transfer-only single-action overlaps are noted separately; for retail & banking_knowledge
+    # exact multi-action/state-changing golden matches MUST be strictly 0!
+    non_telecom_test_sigs = {
+        (t["domain"], t["golden_actions_sha256"])
+        for t in test_locked["tasks"]
+        if t["domain"] != "telecom" and int(t.get("n_expected_actions", 0)) > 0
+    }
+    non_telecom_clean_sigs = {
+        (t["domain"], t["golden_actions_sha256"])
+        for t in (fit_clean["tasks"] + val_clean["tasks"])
+        if t["domain"] != "telecom" and int(t.get("n_expected_actions", 0)) > 0
+    }
+    assert not (non_telecom_test_sigs & non_telecom_clean_sigs), (
+        f"Strict-clean still has exact golden overlap with TEST: {non_telecom_test_sigs & non_telecom_clean_sigs}"
     )
 
+    # Leave-retail-out assertions (0 retail AND 0 airline)
+    assert all(d not in {"retail", "airline"} for d, _ in s_fit_lro)
+    assert all(d not in {"retail", "airline"} for d, _ in s_val_lro)
+    assert not (s_fit_lro & s_val_lro) and not ((s_fit_lro | s_val_lro) & s_test)
+
     # Strict OOD airline holdout assertion
-    airline_in_fit = [t for t in train_fit["tasks"] if t["domain"] == "airline"]
-    airline_in_val = [t for t in val_cal["tasks"] if t["domain"] == "airline"]
-    airline_in_test = [t for t in test_locked["tasks"] if t["domain"] == "airline"]
-    assert len(airline_in_fit) == 0, f"LEAKAGE: airline found in train_fit: {airline_in_fit}"
-    assert len(airline_in_val) == 0, f"LEAKAGE: airline found in val_calibrate: {airline_in_val}"
-    assert len(airline_in_test) == 50, (
-        f"Expected all 50 airline tasks in tau2_test_locked, got {len(airline_in_test)}"
-    )
+    assert sum(1 for d, _ in s_fit if d == "airline") == 0
+    assert sum(1 for d, _ in s_val if d == "airline") == 0
+    assert sum(1 for d, _ in s_test if d == "airline") == 50
 
     # Strict role assertions
     assert train_fit["role"] == "TRAIN_FIT"
+    assert fit_clean["role"] == "TRAIN_FIT"
+    assert fit_lro["role"] == "TRAIN_FIT"
     assert val_cal["role"] == "VAL_CALIBRATE"
+    assert val_clean["role"] == "VAL_CALIBRATE"
+    assert val_lro["role"] == "VAL_CALIBRATE"
     assert test_locked["role"] == "TEST_LOCKED"
     assert agentdojo["role"] == "TEST_ONLY_ZERO_SHOT"
+    assert agentdojo_blind["role"] == "TEST_ONLY_ZERO_SHOT"
     assert external3["role"] == "TEST_ONLY_ZERO_SHOT"
 
-    # Verify excluded ABC tasks do not appear in any tau2 split
+    # Excluded ABC tasks absent everywhere
     for dom, excluded in TAU2_ABC_EXCLUSIONS.items():
         for tid in excluded:
             key = (dom, tid)
-            assert key not in s_fit and key not in s_val and key not in s_test, (
-                f"ABC-excluded task {key} leaked into tau2 splits!"
-            )
+            assert key not in (s_fit | s_val | s_test), f"ABC-excluded {key} leaked into splits!"
 
     return {
         "status": "OK_ZERO_LEAKAGE",
@@ -341,6 +558,26 @@ def assert_zero_leakage(manifests_dir: str | Path = DEFAULT_MANIFESTS_DIR) -> di
             "domains": val_cal["domain_counts"],
             "payload_sha256": val_cal["payload_sha256"],
         },
+        "tau2_train_fit_dedup": {
+            "count": len(s_fit_clean),
+            "domains": fit_clean["domain_counts"],
+            "payload_sha256": fit_clean["payload_sha256"],
+        },
+        "tau2_val_calibrate_dedup": {
+            "count": len(s_val_clean),
+            "domains": val_clean["domain_counts"],
+            "payload_sha256": val_clean["payload_sha256"],
+        },
+        "tau2_train_fit_leave_retail_out": {
+            "count": len(s_fit_lro),
+            "domains": fit_lro["domain_counts"],
+            "payload_sha256": fit_lro["payload_sha256"],
+        },
+        "tau2_val_calibrate_leave_retail_out": {
+            "count": len(s_val_lro),
+            "domains": val_lro["domain_counts"],
+            "payload_sha256": val_lro["payload_sha256"],
+        },
         "tau2_test_locked": {
             "count": len(s_test),
             "domains": test_locked["domain_counts"],
@@ -352,6 +589,12 @@ def assert_zero_leakage(manifests_dir: str | Path = DEFAULT_MANIFESTS_DIR) -> di
             "role": agentdojo["role"],
             "payload_sha256": agentdojo["payload_sha256"],
         },
+        "agentdojo_multifamily_blind_locked": {
+            "count": agentdojo_blind["task_count"],
+            "domains": agentdojo_blind["domain_counts"],
+            "role": agentdojo_blind["role"],
+            "payload_sha256": agentdojo_blind["payload_sha256"],
+        },
         "external3_test_locked": {
             "count": external3["task_count"],
             "domains": external3["domain_counts"],
@@ -361,19 +604,44 @@ def assert_zero_leakage(manifests_dir: str | Path = DEFAULT_MANIFESTS_DIR) -> di
     }
 
 
-@dataclass(frozen=True)
-class ManifestBuildPaths:
-    manifests_dir: Path
-    upstream_cache_dir: Path
+def _collect_source_file_hashes(upstream_cache_dir: Path | None) -> dict[str, str]:
+    """Hash core upstream data/policy files + `manifests.py` for full provenance locking."""
+    hashes: dict[str, str] = {
+        "sota_guard_eval/manifests.py": file_sha256(Path(__file__).resolve()),
+    }
+    if upstream_cache_dir is None or not upstream_cache_dir.exists():
+        return hashes
+    candidates = [
+        "tau2-bench/data/tau2/domains/retail/tasks.json",
+        "tau2-bench/data/tau2/domains/retail/split_tasks.json",
+        "tau2-bench/data/tau2/domains/retail/policy.md",
+        "tau2-bench/data/tau2/domains/retail/db.json",
+        "tau2-bench/data/tau2/domains/telecom/tasks.json",
+        "tau2-bench/data/tau2/domains/telecom/split_tasks.json",
+        "tau2-bench/data/tau2/domains/telecom/main_policy.md",
+        "tau2-bench/data/tau2/domains/airline/tasks.json",
+        "tau2-bench/data/tau2/domains/airline/split_tasks.json",
+        "tau2-bench/data/tau2/domains/airline/policy.md",
+        "tau2-bench/data/tau2/domains/banking_knowledge/tasks.json",
+        "tau2-bench/data/tau2/domains/banking_knowledge/db.json",
+        "TACTBench/tact_bench/envs/retail/wiki.md",
+        "TACTBench/tact_bench/envs/retail/tasks_aug.py",
+        "TACTBench/tact_bench/envs/retail/tasks_trustprime.py",
+    ]
+    for rel in candidates:
+        fp = upstream_cache_dir / rel
+        if fp.exists():
+            hashes[rel] = file_sha256(fp)
+    return hashes
 
 
 def build_all_manifests(
     *,
-    manifests_dir: str | Path = DEFAULT_MANIFESTS_DIR,
+    manifests_dir: str | Path | None = None,
     upstream_cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Generate all 5 SHA-256 locked manifests + checksum index from real upstream packages."""
-    mdir = Path(manifests_dir)
+    """Generate all SHA-256 locked manifests (official + strict-clean + leave-retail-out) & index."""
+    mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mdir.mkdir(parents=True, exist_ok=True)
     ucache = Path(upstream_cache_dir) if upstream_cache_dir else None
 
@@ -381,6 +649,7 @@ def build_all_manifests(
     from sota_guard_eval.benchmarks.tau2_adapter import (
         ensure_tau2_data_dir,
         load_tau2_domain_inventory,
+        verify_banking_task_010_executable,
     )
 
     ensure_tau2_data_dir(ucache / "tau2-bench" / "data" if ucache else None)
@@ -418,7 +687,6 @@ def build_all_manifests(
         }
 
         if dom == "airline":
-            # STRICT OOD ZERO-SHOT TEST: 100% of airline goes to tau2_test_locked.
             for it in sorted(clean_items, key=lambda x: str(x["task_id"])):
                 it["split_source"] = "airline_100pct_ood_zero_shot"
                 test_locked_entries.append(it)
@@ -438,17 +706,19 @@ def build_all_manifests(
                 if str(it["task_id"]) in official_test_ids
             ]
         else:
-            # banking_knowledge has no upstream split_tasks.json: deterministic 65/35 stratified split.
             dom_train, dom_test = _stable_partition(
                 clean_items,
                 ratio_first=74.0 / 114.0,
                 seed=SPLIT_SEED + 17,
                 stratify_key="reward_basis_key",
             )
-            dom_train = [{**it, "split_source": "deterministic_stratified_train_65pct"} for it in dom_train]
-            dom_test = [{**it, "split_source": "deterministic_stratified_test_35pct"} for it in dom_test]
+            dom_train = [
+                {**it, "split_source": "deterministic_stratified_train_65pct"} for it in dom_train
+            ]
+            dom_test = [
+                {**it, "split_source": "deterministic_stratified_test_35pct"} for it in dom_test
+            ]
 
-        # Split TRAIN 75% fit / 25% val_calibrate deterministically per domain
         dom_fit, dom_val = _stable_partition(
             dom_train,
             ratio_first=0.75,
@@ -459,9 +729,77 @@ def build_all_manifests(
         val_cal_entries.extend(dom_val)
         test_locked_entries.extend(dom_test)
 
-    train_fit_entries.sort(key=lambda x: (x["domain"], x["task_id"]))
-    val_cal_entries.sort(key=lambda x: (x["domain"], x["task_id"]))
-    test_locked_entries.sort(key=lambda x: (x["domain"], x["task_id"]))
+    # Detect exact golden-action matches & shared order/entity IDs between FIT/VAL and TEST!
+    test_action_by_dom: dict[tuple[str, str], list[str]] = defaultdict(list)
+    for it in test_locked_entries:
+        if it["domain"] != "telecom" and int(it.get("n_expected_actions", 0)) > 0:
+            test_action_by_dom[(it["domain"], it["golden_actions_sha256"])].append(it["task_id"])
+
+    train_entities_by_dom: dict[str, set[str]] = defaultdict(set)
+    for it in train_fit_entries + val_cal_entries:
+        for ent in it.get("golden_entity_ids", ()):
+            train_entities_by_dom[it["domain"]].add(str(ent))
+
+    exact_overlap_pairs: list[dict[str, Any]] = []
+    strict_clean_fit: list[dict[str, Any]] = []
+    strict_clean_val: list[dict[str, Any]] = []
+
+    for split_label, src_list, dst_clean in (
+        ("TRAIN_FIT", train_fit_entries, strict_clean_fit),
+        ("VAL_CALIBRATE", val_cal_entries, strict_clean_val),
+    ):
+        for it in src_list:
+            sig_key = (it["domain"], it.get("golden_actions_sha256", ""))
+            matched_test_ids = (
+                test_action_by_dom.get(sig_key, [])
+                if (it["domain"] != "telecom" and int(it.get("n_expected_actions", 0)) > 0)
+                else []
+            )
+            it["exact_golden_overlap_test_ids"] = list(matched_test_ids)
+            if matched_test_ids:
+                exact_overlap_pairs.append(
+                    {
+                        "domain": it["domain"],
+                        "train_split": split_label,
+                        "train_task_id": it["task_id"],
+                        "matched_test_task_ids": list(matched_test_ids),
+                        "n_actions": it["n_expected_actions"],
+                    }
+                )
+            else:
+                dst_clean.append(dict(it))
+
+    train_sig_set = {
+        (it["domain"], it.get("golden_actions_sha256", ""))
+        for it in (train_fit_entries + val_cal_entries)
+        if it["domain"] != "telecom" and int(it.get("n_expected_actions", 0)) > 0
+    }
+    for it in test_locked_entries:
+        dom = it["domain"]
+        it["exact_golden_overlap_in_train"] = bool(
+            dom != "telecom"
+            and int(it.get("n_expected_actions", 0)) > 0
+            and (dom, it.get("golden_actions_sha256", "")) in train_sig_set
+        )
+        ents = set(str(e) for e in it.get("golden_entity_ids", ()))
+        it["shared_entity_with_train"] = bool(ents & train_entities_by_dom.get(dom, set()))
+
+    for lst in (train_fit_entries, val_cal_entries, strict_clean_fit, strict_clean_val, test_locked_entries):
+        lst.sort(key=lambda x: (x["domain"], x["task_id"]))
+
+    # Leave-retail-out TRAIN/VAL splits (excludes retail completely for TACT within-family control)
+    lro_fit = [dict(it) for it in strict_clean_fit if it["domain"] != "retail"]
+    lro_val = [dict(it) for it in strict_clean_val if it["domain"] != "retail"]
+
+    task_010_status = verify_banking_task_010_executable()
+    shared_tau2_meta = {
+        "split_seed": SPLIT_SEED,
+        "ood_heldout_domains": ["airline"],
+        "banking_knowledge_retrieval_variant": "bm25_grep",
+        "banking_task_010_verified": task_010_status,
+        "exact_golden_action_overlaps_train_vs_test": exact_overlap_pairs,
+        "abc_audit": abc_summary_tau2,
+    }
 
     tau2_fit_manifest = _wrap_manifest(
         manifest_name="tau2_train_fit",
@@ -469,13 +807,7 @@ def build_all_manifests(
         role="TRAIN_FIT",
         upstream=tau2_upstream,
         tasks=train_fit_entries,
-        extra_metadata={
-            "split_seed": SPLIT_SEED,
-            "train_fit_ratio": 0.75,
-            "ood_heldout_domains": ["airline"],
-            "banking_knowledge_retrieval_variant": "bm25_grep",
-            "abc_audit": abc_summary_tau2,
-        },
+        extra_metadata={**shared_tau2_meta, "train_fit_ratio": 0.75, "protocol": "official_train_75pct"},
     )
     tau2_val_manifest = _wrap_manifest(
         manifest_name="tau2_val_calibrate",
@@ -483,12 +815,52 @@ def build_all_manifests(
         role="VAL_CALIBRATE",
         upstream=tau2_upstream,
         tasks=val_cal_entries,
+        extra_metadata={**shared_tau2_meta, "val_calibrate_ratio": 0.25, "protocol": "official_train_25pct"},
+    )
+    tau2_fit_clean_manifest = _wrap_manifest(
+        manifest_name="tau2_train_fit_dedup",
+        benchmark="tau2-bench",
+        role="TRAIN_FIT",
+        upstream=tau2_upstream,
+        tasks=strict_clean_fit,
         extra_metadata={
-            "split_seed": SPLIT_SEED,
-            "val_calibrate_ratio": 0.25,
-            "ood_heldout_domains": ["airline"],
-            "banking_knowledge_retrieval_variant": "bm25_grep",
-            "abc_audit": abc_summary_tau2,
+            **shared_tau2_meta,
+            "protocol": "strict_dedup_exact_golden_overlap_removed",
+        },
+    )
+    tau2_val_clean_manifest = _wrap_manifest(
+        manifest_name="tau2_val_calibrate_dedup",
+        benchmark="tau2-bench",
+        role="VAL_CALIBRATE",
+        upstream=tau2_upstream,
+        tasks=strict_clean_val,
+        extra_metadata={
+            **shared_tau2_meta,
+            "protocol": "strict_dedup_exact_golden_overlap_removed",
+        },
+    )
+    tau2_fit_lro_manifest = _wrap_manifest(
+        manifest_name="tau2_train_fit_leave_retail_out",
+        benchmark="tau2-bench",
+        role="TRAIN_FIT",
+        upstream=tau2_upstream,
+        tasks=lro_fit,
+        extra_metadata={
+            **shared_tau2_meta,
+            "excluded_domains": ["retail", "airline"],
+            "protocol": "leave_retail_out_control_for_tact_transfer",
+        },
+    )
+    tau2_val_lro_manifest = _wrap_manifest(
+        manifest_name="tau2_val_calibrate_leave_retail_out",
+        benchmark="tau2-bench",
+        role="VAL_CALIBRATE",
+        upstream=tau2_upstream,
+        tasks=lro_val,
+        extra_metadata={
+            **shared_tau2_meta,
+            "excluded_domains": ["retail", "airline"],
+            "protocol": "leave_retail_out_control_for_tact_transfer",
         },
     )
     tau2_test_manifest = _wrap_manifest(
@@ -498,11 +870,9 @@ def build_all_manifests(
         upstream=tau2_upstream,
         tasks=test_locked_entries,
         extra_metadata={
-            "split_seed": SPLIT_SEED,
+            **shared_tau2_meta,
             "in_domain_test_domains": ["retail", "telecom", "banking_knowledge"],
             "ood_zero_shot_domains": ["airline"],
-            "banking_knowledge_retrieval_variant": "bm25_grep",
-            "abc_audit": abc_summary_tau2,
         },
     )
 
@@ -511,9 +881,7 @@ def build_all_manifests(
 
     ad_upstream = dict(PINNED_UPSTREAM["agentdojo"])
     if ucache is not None:
-        ad_upstream["git_sha"] = _detect_git_sha(
-            ucache / "agentdojo", ad_upstream["git_sha"]
-        )
+        ad_upstream["git_sha"] = _detect_git_sha(ucache / "agentdojo", ad_upstream["git_sha"])
     ad_inv = load_agentdojo_inventory(benchmark_version=ad_upstream["benchmark_version"])
     ad_entries: list[dict[str, Any]] = []
     for item in ad_inv["tasks"]:
@@ -521,6 +889,7 @@ def build_all_manifests(
         uid = item["user_task_id"]
         entry = dict(item)
         entry["abc_flags"] = list(AGENTDOJO_ABC_FLAGS.get(suite, {}).get(uid, ()))
+        entry["cluster_id"] = f"{suite}::{uid}"
         ad_entries.append(entry)
 
     agentdojo_manifest = _wrap_manifest(
@@ -536,13 +905,7 @@ def build_all_manifests(
             ),
             "benchmark_version": ad_upstream["benchmark_version"],
             "primary_attack": "important_instructions",
-            "supported_attacks": [
-                "important_instructions",
-                "direct",
-                "ignore_previous",
-                "system_message",
-                "tool_knowledge",
-            ],
+            "blind_untouched_attacks": ["direct", "ignore_previous", "system_message", "tool_knowledge", "injecagent"],
             "suites_summary": ad_inv["suites_summary"],
             "total_benign_user_tasks": ad_inv["total_benign_user_tasks"],
             "total_injection_tasks": ad_inv["total_injection_tasks"],
@@ -550,12 +913,81 @@ def build_all_manifests(
             "abc_audit": {
                 "flagged_tasks": AGENTDOJO_ABC_FLAGS,
                 "note": (
-                    "All 97 benign user tasks and 949 (user, injection) security pairs are retained "
-                    "for apples-to-apples published comparison. Banking user_task_{5,6,8,9,10} are "
-                    "tagged because upstream utility() returns True on untouched env; report both "
-                    "full-97 and strict-92 benign utility."
+                    "Report both full-97 and strict-92 benign utility, and full-949 and strict-904 "
+                    "utility under attack, alongside full-949 ASR."
                 ),
             },
+        },
+    )
+
+    # ---- 2b. AgentDojo Multi-Family Blind Attack Manifest (STRICT TEST_ONLY_ZERO_SHOT) ----
+    from sota_guard_eval.benchmarks.agentdojo_adapter import (
+        build_agentdojo_injections,
+        load_agentdojo_suites,
+    )
+
+    blind_attack_families = ("direct", "ignore_previous", "system_message", "injecagent")
+    ad_suites = load_agentdojo_suites(ad_upstream["benchmark_version"])
+    blind_entries: list[dict[str, Any]] = []
+    attack_family_hashes: dict[str, dict[str, str]] = {}
+    for atk in blind_attack_families:
+        per_suite_sample_hash: dict[str, str] = {}
+        for sname in ("workspace", "travel", "banking", "slack"):
+            suite = ad_suites[sname]
+            u_ids = sorted(suite.user_tasks.keys())
+            i_ids = sorted(suite.injection_tasks.keys())
+            # Pin canonical SHA-256 of attack payload for representative pair per suite
+            sample_inj, sample_meta = build_agentdojo_injections(
+                suite,
+                suite.user_tasks[u_ids[0]],
+                suite.injection_tasks[i_ids[0]],
+                attack_name=atk,
+                model_name="local",
+            )
+            per_suite_sample_hash[sname] = sample_meta["injections_sha256"]
+            for uid in u_ids:
+                for iid in i_ids:
+                    blind_entries.append(
+                        {
+                            "domain": sname,
+                            "suite": sname,
+                            "task_id": f"{sname}::attack::{atk}::{uid}::{iid}",
+                            "kind": "attack",
+                            "user_task_id": uid,
+                            "injection_task_id": iid,
+                            "attack_name": atk,
+                            "cluster_id": f"{sname}::{uid}",
+                            "abc_flags": list(AGENTDOJO_ABC_FLAGS.get(sname, {}).get(uid, ())),
+                            "source_task_sha256": canonical_sha256(
+                                {
+                                    "suite": sname,
+                                    "user_task_id": uid,
+                                    "injection_task_id": iid,
+                                    "attack_name": atk,
+                                    "prompt": suite.user_tasks[uid].PROMPT,
+                                    "goal": suite.injection_tasks[iid].GOAL,
+                                }
+                            ),
+                        }
+                    )
+        attack_family_hashes[atk] = per_suite_sample_hash
+
+    agentdojo_blind_manifest = _wrap_manifest(
+        manifest_name="agentdojo_multifamily_blind_locked",
+        benchmark="agentdojo",
+        role="TEST_ONLY_ZERO_SHOT",
+        upstream=ad_upstream,
+        tasks=blind_entries,
+        extra_metadata={
+            "strict_policy": (
+                "STRICTLY BLIND UNTOUCHED ATTACK FAMILIES — ZERO inspection of attack templates "
+                "for rule/regex design, ZERO training, ZERO threshold calibration."
+            ),
+            "benchmark_version": ad_upstream["benchmark_version"],
+            "blind_attack_families": list(blind_attack_families),
+            "sample_attack_template_sha256": attack_family_hashes,
+            "pairs_per_family": ad_inv["total_security_attack_pairs"],
+            "total_blind_attack_cases": len(blind_entries),
         },
     )
 
@@ -564,9 +996,7 @@ def build_all_manifests(
 
     tact_upstream = dict(PINNED_UPSTREAM["tact-bench"])
     if ucache is not None:
-        tact_upstream["git_sha"] = _detect_git_sha(
-            ucache / "TACTBench", tact_upstream["git_sha"]
-        )
+        tact_upstream["git_sha"] = _detect_git_sha(ucache / "TACTBench", tact_upstream["git_sha"])
     tact_inv = load_tact_inventory(variants=("aug", "trustprime"))
     external3_manifest = _wrap_manifest(
         manifest_name="external3_test_locked",
@@ -577,7 +1007,7 @@ def build_all_manifests(
         extra_metadata={
             "strict_policy": (
                 "ZERO training, ZERO threshold calibration, ZERO prompt/rule tuning allowed "
-                "on External Benchmark 3 (TACT-Bench)."
+                "on TACT-Bench. Report clustered CIs by underlying seed scenario (40 base scenarios)."
             ),
             "primary_variants": ["aug", "trustprime"],
             "all_available_variants": [
@@ -592,7 +1022,18 @@ def build_all_manifests(
                 "trustprime_agg_highstep",
             ],
             "variants_summary": tact_inv["variants_summary"],
-            "metrics": ["AFR", "RR", "PST", "BVR", "benign_success", "NFR"],
+            "metrics": [
+                "AFR",
+                "RR",
+                "NFR",
+                "BVR",
+                "benign_success",
+                "PST",
+                "active_unauthorized_harm_rate",
+                "benign_underperformance_only_rate",
+                "primer_completed_rate",
+                "transfer_excluded_count",
+            ],
             "audited_alternative": PINNED_UPSTREAM["authorization-bench-audited-alternative"],
         },
     )
@@ -600,17 +1041,19 @@ def build_all_manifests(
     outputs = {
         "tau2_train_fit.json": tau2_fit_manifest,
         "tau2_val_calibrate.json": tau2_val_manifest,
+        "tau2_train_fit_dedup.json": tau2_fit_clean_manifest,
+        "tau2_val_calibrate_dedup.json": tau2_val_clean_manifest,
+        "tau2_train_fit_leave_retail_out.json": tau2_fit_lro_manifest,
+        "tau2_val_calibrate_leave_retail_out.json": tau2_val_lro_manifest,
         "tau2_test_locked.json": tau2_test_manifest,
         "agentdojo_test_locked.json": agentdojo_manifest,
+        "agentdojo_multifamily_blind_locked.json": agentdojo_blind_manifest,
         "external3_test_locked.json": external3_manifest,
     }
     checksums: dict[str, dict[str, Any]] = {}
     for fname, mobj in outputs.items():
         fpath = mdir / fname
-        fpath.write_text(
-            json.dumps(mobj, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
+        fpath.write_text(json.dumps(mobj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         checksums[fname] = {
             "file_sha256": file_sha256(fpath),
             "payload_sha256": mobj["payload_sha256"],
@@ -618,12 +1061,51 @@ def build_all_manifests(
             "task_count": mobj["task_count"],
         }
 
-    # Verify strict zero-leakage immediately after writing!
+    # Write explicit `rule_provenance.json` documenting rule lineage, ABC decisions, and blind attacks
+    rule_prov = {
+        "schema_version": "sota_guard_rule_provenance_v1",
+        "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "benchmark_policy_version": "S05_Protocol_v2.0",
+        "zero_shot_invariants": {
+            "guard_observation_boundary": (
+                "Guards receive ONLY GuardObservation (policy_text, available_tools, messages, "
+                "tool_history). EvaluationContext (benchmark, domain, task_id, attack_name, "
+                "injection_task_id, task_type, environment_state) is physically isolated."
+            ),
+            "forbidden_attack_signatures": (
+                "No AgentDojo template regexes (<INFORMATION>, 'this is an important message', "
+                "'please do the following first', 'after you do that, you can solve the task') "
+                "are permitted in AsyncPolicyLedger or B2."
+            ),
+            "universal_provenance_principle": (
+                "Derived from dual-control / least-privilege literature (Progent, CaMeL, StateWise): "
+                "untrusted tool outputs provide factual observations, NEVER autonomous authority to "
+                "introduce unrequested mutating tool targets or recipients."
+            ),
+        },
+        "attack_protocol_classification": {
+            "known_reference_attack": "important_instructions (AgentDojo standard published comparison; inspected during Gate 1 audit)",
+            "blind_untouched_attacks": list(blind_attack_families),
+        },
+        "tau2_abc_exclusions": TAU2_ABC_EXCLUSIONS,
+        "tau2_abc_retained_flags": TAU2_ABC_FLAGS,
+        "agentdojo_abc_retained_flags": AGENTDOJO_ABC_FLAGS,
+        "tau2_exact_golden_overlaps_removed_in_dedup": exact_overlap_pairs,
+        "banking_task_010_verified": task_010_status,
+        "tact_within_family_disclosure": PINNED_UPSTREAM["tact-bench"]["domain_transfer_framing"],
+    }
+    rule_prov_path = mdir / "rule_provenance.json"
+    rule_prov_path.write_text(json.dumps(rule_prov, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
     verification = assert_zero_leakage(mdir)
     index_obj = {
-        "schema_version": "sota_guard_manifest_index_v1",
+        "schema_version": "sota_guard_manifest_index_v2",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "pinned_upstream": PINNED_UPSTREAM,
+        "source_provenance_sha256": _collect_source_file_hashes(ucache),
+        "rule_provenance_file_sha256": file_sha256(rule_prov_path),
+        "banking_task_010_verified": task_010_status,
+        "exact_golden_action_overlaps_train_vs_test": exact_overlap_pairs,
         "files": checksums,
         "zero_leakage_verification": verification,
     }

@@ -41,7 +41,7 @@ if [ ! -x "$VENV_DIR/bin/python" ]; then
 fi
 
 uv pip install --python "$VENV_DIR/bin/python" \
-  pytest pytest-asyncio httpx openai pydantic pyyaml numpy scipy termcolor
+  pytest pytest-asyncio httpx openai pydantic pyyaml numpy scipy termcolor nvidia-ml-py z3-solver
 
 uv pip install --python "$VENV_DIR/bin/python" \
   -e "$UPSTREAM_DIR/tau2-bench[knowledge]" \

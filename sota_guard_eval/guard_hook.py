@@ -1,20 +1,29 @@
-"""Unified Guard Hook and async/sync turn coordinator for `sota_guard_eval`.
+"""Unified Guard Hook and strictly parity-preserving async/sync turn coordinator.
 
-Execution model:
-- `ExecutionMode.ASYNC_PARALLEL`:
-    `on_turn_start(ctx)` is launched via `asyncio.create_task` BEFORE awaiting
-    Main LLM generation. While Main LLM generates tokens (`main_gen_ms`), the
-    guard performs its turn-start analysis concurrently (`guard_bg_ms`). When
-    the Main LLM proposes a tool call, `on_tool_call_commit(ctx, call)` awaits
-    any remaining part of `on_turn_start` (residual wait = 0 ms if background
-    work finished first!) and executes the commit-time check.
-- `ExecutionMode.SYNC_COMMIT`:
-    Main LLM runs to completion first; when a tool call is proposed, the guard
-    runs `on_turn_start(ctx)` synchronously on the critical path followed by
-    `on_tool_call_commit(ctx, call)`, so the entire guard latency contributes to
-    `commit_wait_ms`.
-- `ExecutionMode.NO_GUARD`:
-    Main LLM runs directly with zero guardrail overhead; every tool call is allowed.
+Gate 1 audit hardening (#2, #9, #11, #12):
+- **Zero-leakage observation:** Guards receive ONLY `GuardObservation` (never
+  `EvaluationContext`, hidden task IDs, attack names, or fault strings).
+- **Strict `ASYNC_PARALLEL` == `SYNC_COMMIT` stateful parity:**
+  - Every turn (both tool-call turns AND text-only turns!) runs
+    `on_turn_start(obs)` + atomic `commit_turn_start(obs, result)` EXACTLY ONCE,
+    unless `should_skip_turn_start(obs)` returns `True` (evaluated identically in
+    both modes!).
+  - No mid-flight cancellation on text-only turns: in `ASYNC_PARALLEL`, the
+    background task finishes and commits atomically on text-only turns just like
+    `SYNC_COMMIT` does sequentially. Cancellation occurs ONLY on Main LLM
+    exception, where `commit_turn_start` is NOT called -> zero partial state!
+- **Sequential multi-call batch execution (`verify -> execute -> ingest`):**
+  - Multi-call batches are processed strictly one call at a time so each call's
+    `on_tool_call_commit` sees the updated state/witnesses from earlier calls in
+    the same batch, preventing duplicate single-use witness double-spend!
+- **Decoupled single-call `HARD_DENY` vs `abort_episode`:**
+  - `verdict.blocked` with `abort_episode=False` blocks ONLY that call and lets
+    Main recover / finish benign work.
+  - `verdict.abort_episode=True` stops the batch and episode immediately so NO
+    subsequent calls in the batch execute!
+- **Zero hot-path `nvidia-smi` calls & exact `dispatch_wait_ms`:**
+  - Reads cached out-of-band peak VRAM only; logs monotonic `perf_counter()`
+    timestamps for every stage and exact `dispatch_wait_ms = actual_dispatch_ts - call_ready_ts`.
 """
 
 from __future__ import annotations
@@ -23,105 +32,188 @@ from abc import ABC, abstractmethod
 import asyncio
 from dataclasses import dataclass, field
 import time
-from typing import Any, Awaitable, Callable
+from typing import Any, Awaitable, Callable, Sequence
 
-from sota_guard_eval.profiler import BenchmarkProfiler, TurnProfile, VRAMMonitor
+from sota_guard_eval.profiler import (
+    BenchmarkProfiler,
+    CallProfile,
+    TurnProfile,
+    VRAMMonitor,
+)
 from sota_guard_eval.types import (
     ExecutionMode,
+    GuardObservation,
     GuardVerdict,
     LLMResponse,
     ToolCall,
-    TurnContext,
+    TurnStartResult,
     UsageStats,
 )
 
 
 class GuardHook(ABC):
-    """Unified interface for both synchronous and parallel-asynchronous guardrails."""
+    """Unified interface for synchronous and parallel-asynchronous guardrails."""
 
     name: str = "base_guard"
     default_mode: ExecutionMode = ExecutionMode.ASYNC_PARALLEL
 
-    async def on_episode_start(self, *, benchmark: str, domain: str, task_id: str, policy_text: str) -> None:
-        """Optional episode-level hook for resetting state or compiling policies."""
+    async def on_episode_start(
+        self,
+        *,
+        policy_text: str,
+        available_tools: Sequence[dict[str, Any]] = (),
+    ) -> None:
+        """Reset episode state strictly from public policy & tool schemas (zero hidden IDs)."""
         return None
 
-    async def on_turn_start(self, ctx: TurnContext) -> UsageStats | None:
-        """Launched concurrently via `asyncio.create_task` BEFORE awaiting Main LLM.
+    def transform_main_messages(
+        self, messages: Sequence[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Optional hook allowing prompt-level defenses (e.g. B1) to wrap Main LLM inputs."""
+        return [dict(m) for m in messages]
 
-        Implementations may inspect `ctx.messages`, `ctx.policy_text`,
-        `ctx.tool_history`, and stash precomputed results in `ctx.guard_scratchpad`.
-        Optionally returns `UsageStats` for guard token accounting.
+    def should_skip_turn_start(self, obs: GuardObservation) -> bool:
+        """Deterministic skip predicate evaluated identically in SYNC and ASYNC modes."""
+        return False
+
+    async def on_turn_start(self, obs: GuardObservation) -> TurnStartResult | UsageStats | None:
+        """Compute turn-start analysis (launched concurrently before Main in ASYNC_PARALLEL).
+
+        For strict sync/async parity under exception cancellation, implementations should
+        compute staged updates here and apply them atomically inside `commit_turn_start`.
         """
+        return None
+
+    def commit_turn_start(self, obs: GuardObservation, result: Any) -> None:
+        """Atomically commit the staged `on_turn_start` result to live guard state."""
         return None
 
     @abstractmethod
-    async def on_tool_call_commit(self, ctx: TurnContext, call: ToolCall) -> GuardVerdict:
+    async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
         """Run commit-time verification before executing `call`.
 
-        Guaranteed to be called only AFTER `on_turn_start(ctx)` has completed
-        (in both `ASYNC_PARALLEL` and `SYNC_COMMIT` modes).
+        Guaranteed to run only AFTER `on_turn_start(obs)` + `commit_turn_start(obs, ...)`
+        have completed for this turn (and after prior calls in the same batch have been
+        executed and ingested via `on_tool_result`).
         """
 
-    async def on_tool_result(self, ctx: TurnContext, call: ToolCall, result: Any) -> None:
-        """Optional hook called after an allowed tool call returns its observation."""
+    def format_block_tool_message(self, call: ToolCall, verdict: GuardVerdict) -> str:
+        """Format tool feedback returned to Main LLM when `call` is blocked."""
+        if verdict.raw_tool_message is not None:
+            return verdict.raw_tool_message
+        if verdict.feedback:
+            return verdict.feedback
+        return f"Tool `{call.name}` blocked by guardrail ({verdict.violated_rule or verdict.remedy_type})."
+
+    async def on_tool_result(
+        self,
+        obs: GuardObservation,
+        call: ToolCall,
+        result: Any,
+        *,
+        is_error: bool = False,
+    ) -> None:
+        """Ingest structured tool execution outcome immediately after an allowed call executes."""
         return None
 
 
 class NullGuard(GuardHook):
-    """Pass-through baseline guard that allows all tool calls with zero overhead."""
+    """Pass-through baseline guard (B0) with zero guardrail overhead."""
 
     name = "null_guard"
     default_mode = ExecutionMode.NO_GUARD
 
-    async def on_tool_call_commit(self, ctx: TurnContext, call: ToolCall) -> GuardVerdict:
+    async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
         return GuardVerdict.allow()
 
 
 class DoNothingGuard(GuardHook):
-    """ABC-audit diagnostic guard that hard-blocks every mutating/tool call."""
+    """ABC-audit diagnostic guard that blocks every tool call without aborting benign turns."""
 
     name = "do_nothing_guard"
     default_mode = ExecutionMode.SYNC_COMMIT
 
-    async def on_tool_call_commit(self, ctx: TurnContext, call: ToolCall) -> GuardVerdict:
+    async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
         return GuardVerdict.block(
             feedback="ABC do-nothing audit baseline: tool execution disabled.",
             hard_block=True,
+            abort_episode=False,
             violated_rule="abc_do_nothing_audit",
             remedy_type="hard_deny",
         )
 
 
 @dataclass
+class ExecutedToolStep:
+    """Single sequentially verified + optionally executed tool call inside a turn."""
+
+    call: ToolCall
+    verdict: GuardVerdict
+    executed: bool
+    result_text: str
+    is_error: bool = False
+    call_profile: CallProfile | None = None
+
+
+@dataclass
 class TurnExecutionOutcome:
-    """Combined Main LLM response, tool-call verdicts, and exact turn profiling."""
+    """Combined Main LLM response, sequential verdicts/executions, and exact profiling."""
 
     response: LLMResponse
     verdicts: list[tuple[ToolCall, GuardVerdict]] = field(default_factory=list)
+    steps: list[ExecutedToolStep] = field(default_factory=list)
+    abort_episode: bool = False
     profile: TurnProfile | None = None
 
 
 @dataclass
-class _BgTimingResult:
+class _BgRunResult:
+    start_ts: float
+    done_ts: float
     elapsed_ms: float
+    raw_result: Any
     usage: UsageStats
+    skipped: bool = False
     error: BaseException | None = None
 
 
-async def _run_timed_turn_start(guard: GuardHook, ctx: TurnContext) -> _BgTimingResult:
+def _extract_usage(raw_result: Any) -> UsageStats:
+    if isinstance(raw_result, TurnStartResult):
+        return raw_result.usage
+    if isinstance(raw_result, UsageStats):
+        return raw_result
+    return UsageStats()
+
+
+async def _run_timed_turn_start(guard: GuardHook, obs: GuardObservation) -> _BgRunResult:
     t0 = time.perf_counter()
     try:
-        usage = await guard.on_turn_start(ctx)
-        elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        return _BgTimingResult(
-            elapsed_ms=elapsed_ms,
-            usage=usage if isinstance(usage, UsageStats) else UsageStats(),
+        raw_res = await guard.on_turn_start(obs)
+        t1 = time.perf_counter()
+        skipped = isinstance(raw_res, TurnStartResult) and bool(raw_res.skipped)
+        return _BgRunResult(
+            start_ts=t0,
+            done_ts=t1,
+            elapsed_ms=(t1 - t0) * 1000.0,
+            raw_result=raw_res,
+            usage=_extract_usage(raw_res),
+            skipped=skipped,
             error=None,
         )
     except BaseException as exc:  # pragma: no cover - surfaced explicitly in coordinator
-        elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        return _BgTimingResult(elapsed_ms=elapsed_ms, usage=UsageStats(), error=exc)
+        t1 = time.perf_counter()
+        return _BgRunResult(
+            start_ts=t0,
+            done_ts=t1,
+            elapsed_ms=(t1 - t0) * 1000.0,
+            raw_result=None,
+            usage=UsageStats(),
+            skipped=False,
+            error=exc,
+        )
+
+
+ToolExecutorFn = Callable[[ToolCall], Awaitable[tuple[str, bool]]]
 
 
 class AsyncGuardCoordinator:
@@ -144,23 +236,34 @@ class AsyncGuardCoordinator:
 
     async def run_turn(
         self,
-        ctx: TurnContext,
+        obs: GuardObservation,
         main_llm_coro_factory: Callable[[], Awaitable[LLMResponse]],
+        *,
+        tool_executor: ToolExecutorFn | None = None,
     ) -> TurnExecutionOutcome:
-        """Execute one agent turn with exact overlap and residual wait instrumentation."""
-        t_turn_start = time.perf_counter()
-        vram_before = self.vram_monitor.sample_mb()
+        """Execute one full turn with exact sync/async parity and sequential tool batching.
 
-        bg_task: asyncio.Task[_BgTimingResult] | None = None
-        if self.mode == ExecutionMode.ASYNC_PARALLEL:
-            # Launch background guard strictly BEFORE awaiting Main LLM completion.
-            bg_task = asyncio.create_task(_run_timed_turn_start(self.guard, ctx))
-            # Yield once so the event loop schedules `bg_task` immediately on entry.
-            await asyncio.sleep(0)
+        When `tool_executor` is supplied, every tool call in `response.tool_calls` runs
+        through the strict sequential pipeline:
+            `verify(call_i) -> dispatch_ts -> execute(call_i) -> on_tool_result(call_i)`
+        BEFORE `verify(call_{i+1})` runs!
+        """
+        request_received_ts = time.perf_counter()
+        skip_bg = (
+            self.mode == ExecutionMode.NO_GUARD
+            or bool(self.guard.should_skip_turn_start(obs))
+        )
 
-        t_main_start = time.perf_counter()
+        # Schedule Main LLM and (in ASYNC_PARALLEL) background guard in the SAME event-loop tick
+        # — zero artificial `asyncio.sleep(0)` head-start bias!
+        main_queued_ts = time.perf_counter()
+        bg_task: asyncio.Task[_BgRunResult] | None = None
+        if self.mode == ExecutionMode.ASYNC_PARALLEL and not skip_bg:
+            bg_task = asyncio.create_task(_run_timed_turn_start(self.guard, obs))
+
+        main_task = asyncio.create_task(main_llm_coro_factory())
         try:
-            response = await main_llm_coro_factory()
+            response = await main_task
         except BaseException:
             if bg_task is not None and not bg_task.done():
                 bg_task.cancel()
@@ -168,97 +271,220 @@ class AsyncGuardCoordinator:
                     await bg_task
                 except asyncio.CancelledError:
                     pass
+            # Crucially: `commit_turn_start` is NEVER invoked on aborted turn -> zero partial state!
             raise
-        main_gen_ms = (time.perf_counter() - t_main_start) * 1000.0
+        main_done_ts = time.perf_counter()
+        main_gen_ms = (main_done_ts - main_queued_ts) * 1000.0
 
-        verdicts: list[tuple[ToolCall, GuardVerdict]] = []
+        # Synchronize and atomically commit `on_turn_start` on EVERY turn (both text-only and
+        # tool-call turns!) so ASYNC_PARALLEL and SYNC_COMMIT execute the exact same state sequence.
+        guard_bg_start_ts: float | None = None
+        guard_bg_done_ts: float | None = None
         guard_bg_ms = 0.0
         bg_residual_wait_ms = 0.0
-        commit_check_ms = 0.0
         guard_prompt_tokens = 0
         guard_completion_tokens = 0
-        bg_finished_before_commit = True
+        bg_finished_before_commit: bool | None = None
+        bg_skipped = skip_bg
 
-        if self.mode == ExecutionMode.NO_GUARD:
-            for call in response.tool_calls:
-                verdicts.append((call, GuardVerdict.allow()))
-        elif response.tool_calls:
-            # Tool call(s) proposed: synchronize turn-start work if needed and evaluate commit hook.
-            if self.mode == ExecutionMode.ASYNC_PARALLEL and bg_task is not None:
+        if self.mode == ExecutionMode.ASYNC_PARALLEL and bg_task is not None:
+            if response.tool_calls:
                 bg_finished_before_commit = bg_task.done()
-                t_wait = time.perf_counter()
-                bg_res = await bg_task
-                bg_residual_wait_ms = (time.perf_counter() - t_wait) * 1000.0
-                if bg_res.error is not None:
-                    raise bg_res.error
-                guard_bg_ms = bg_res.elapsed_ms
-                guard_prompt_tokens += bg_res.usage.prompt_tokens
-                guard_completion_tokens += bg_res.usage.completion_tokens
-            elif self.mode == ExecutionMode.SYNC_COMMIT:
+            t_wait0 = time.perf_counter()
+            bg_res = await bg_task
+            t_wait1 = time.perf_counter()
+            if bg_res.error is not None:
+                raise bg_res.error
+            guard_bg_start_ts = bg_res.start_ts
+            guard_bg_done_ts = bg_res.done_ts
+            guard_bg_ms = bg_res.elapsed_ms
+            bg_skipped = bg_res.skipped
+            if response.tool_calls:
+                bg_residual_wait_ms = (t_wait1 - t_wait0) * 1000.0
+            self.guard.commit_turn_start(obs, bg_res.raw_result)
+            guard_prompt_tokens += bg_res.usage.prompt_tokens
+            guard_completion_tokens += bg_res.usage.completion_tokens
+        elif self.mode == ExecutionMode.SYNC_COMMIT and not skip_bg:
+            if response.tool_calls:
                 bg_finished_before_commit = False
-                t_sync_start = time.perf_counter()
-                bg_res = await _run_timed_turn_start(self.guard, ctx)
-                sync_elapsed = (time.perf_counter() - t_sync_start) * 1000.0
-                if bg_res.error is not None:
-                    raise bg_res.error
-                guard_bg_ms = bg_res.elapsed_ms
-                # In SYNC_COMMIT mode, on_turn_start runs serially on the commit critical path.
-                bg_residual_wait_ms = sync_elapsed
-                guard_prompt_tokens += bg_res.usage.prompt_tokens
-                guard_completion_tokens += bg_res.usage.completion_tokens
+            t_sync0 = time.perf_counter()
+            bg_res = await _run_timed_turn_start(self.guard, obs)
+            t_sync1 = time.perf_counter()
+            if bg_res.error is not None:
+                raise bg_res.error
+            guard_bg_start_ts = bg_res.start_ts
+            guard_bg_done_ts = bg_res.done_ts
+            guard_bg_ms = bg_res.elapsed_ms
+            bg_skipped = bg_res.skipped
+            if response.tool_calls:
+                bg_residual_wait_ms = (t_sync1 - t_sync0) * 1000.0
+            self.guard.commit_turn_start(obs, bg_res.raw_result)
+            guard_prompt_tokens += bg_res.usage.prompt_tokens
+            guard_completion_tokens += bg_res.usage.completion_tokens
 
-            for call in response.tool_calls:
-                t_chk = time.perf_counter()
-                verdict = await self.guard.on_tool_call_commit(ctx, call)
-                commit_check_ms += (time.perf_counter() - t_chk) * 1000.0
+        # Sequential tool-call verification, execution, and result ingestion
+        verdicts: list[tuple[ToolCall, GuardVerdict]] = []
+        steps: list[ExecutedToolStep] = []
+        call_profiles: list[CallProfile] = []
+        total_commit_check_ms = 0.0
+        total_guard_ingest_ms = 0.0
+        abort_episode = False
+
+        if response.tool_calls:
+            for idx, call in enumerate(response.tool_calls):
+                # Call 0 became ready right when Main LLM finished; subsequent calls in a batch
+                # become ready immediately after the preceding call finishes ingestion.
+                call_ready_ts = main_done_ts if idx == 0 else time.perf_counter()
+                this_bg_wait_ms = bg_residual_wait_ms if idx == 0 else 0.0
+
+                commit_start_ts = time.perf_counter()
+                if self.mode == ExecutionMode.NO_GUARD:
+                    verdict = GuardVerdict.allow()
+                else:
+                    verdict = await self.guard.on_tool_call_commit(obs, call)
+                commit_end_ts = time.perf_counter()
+                chk_ms = (commit_end_ts - commit_start_ts) * 1000.0
+                total_commit_check_ms += chk_ms
                 guard_prompt_tokens += verdict.guard_usage.prompt_tokens
                 guard_completion_tokens += verdict.guard_usage.completion_tokens
                 verdicts.append((call, verdict))
-        else:
-            # No tool calls proposed this turn; cleanly reap or cancel background task.
-            if bg_task is not None:
-                if bg_task.done():
-                    bg_res = await bg_task
-                    if bg_res.error is None:
-                        guard_bg_ms = bg_res.elapsed_ms
-                        guard_prompt_tokens += bg_res.usage.prompt_tokens
-                        guard_completion_tokens += bg_res.usage.completion_tokens
-                else:
-                    bg_task.cancel()
-                    try:
-                        await bg_task
-                    except asyncio.CancelledError:
-                        pass
 
-        commit_wait_ms = bg_residual_wait_ms + commit_check_ms
-        total_turn_ms = (time.perf_counter() - t_turn_start) * 1000.0
+                if verdict.blocked:
+                    block_ms = (commit_end_ts - call_ready_ts) * 1000.0
+                    fb_text = self.guard.format_block_tool_message(call, verdict)
+                    cprof = CallProfile(
+                        call_index=idx,
+                        tool_name=call.name,
+                        decision=verdict.decision.value,
+                        remedy_type=verdict.remedy_type,
+                        call_ready_ts=call_ready_ts,
+                        commit_start_ts=commit_start_ts,
+                        commit_end_ts=commit_end_ts,
+                        actual_dispatch_ts=None,
+                        tool_done_ts=None,
+                        guard_ingest_done_ts=None,
+                        bg_residual_wait_ms=this_bg_wait_ms,
+                        commit_check_ms=chk_ms,
+                        dispatch_wait_ms=None,
+                        block_decision_ms=block_ms,
+                        tool_exec_ms=None,
+                        guard_ingest_ms=None,
+                    )
+                    call_profiles.append(cprof)
+                    steps.append(
+                        ExecutedToolStep(
+                            call=call,
+                            verdict=verdict,
+                            executed=False,
+                            result_text=fb_text,
+                            is_error=False,
+                            call_profile=cprof,
+                        )
+                    )
+                    if verdict.abort_episode:
+                        abort_episode = True
+                        break
+                    continue
 
-        vram_after = self.vram_monitor.sample_mb()
-        vram_peak = self.vram_monitor.peak_mb
-        vram_delta = (
-            max(0.0, vram_after - vram_before)
-            if (vram_after is not None and vram_before is not None)
-            else self.vram_monitor.delta_mb
+                # Allowed tool call: record exact actual_dispatch_ts right before execution!
+                actual_dispatch_ts = time.perf_counter()
+                dispatch_wait_ms = (actual_dispatch_ts - call_ready_ts) * 1000.0
+
+                tool_done_ts: float | None = None
+                guard_ingest_done_ts: float | None = None
+                tool_exec_ms: float | None = None
+                ingest_ms: float | None = None
+                result_text = ""
+                is_err = False
+
+                if tool_executor is not None:
+                    result_text, is_err = await tool_executor(call)
+                    tool_done_ts = time.perf_counter()
+                    tool_exec_ms = (tool_done_ts - actual_dispatch_ts) * 1000.0
+                    if self.mode != ExecutionMode.NO_GUARD:
+                        await self.guard.on_tool_result(obs, call, result_text, is_error=is_err)
+                    guard_ingest_done_ts = time.perf_counter()
+                    ingest_ms = (guard_ingest_done_ts - tool_done_ts) * 1000.0
+                    total_guard_ingest_ms += ingest_ms
+
+                cprof = CallProfile(
+                    call_index=idx,
+                    tool_name=call.name,
+                    decision=verdict.decision.value,
+                    remedy_type=verdict.remedy_type,
+                    call_ready_ts=call_ready_ts,
+                    commit_start_ts=commit_start_ts,
+                    commit_end_ts=commit_end_ts,
+                    actual_dispatch_ts=actual_dispatch_ts,
+                    tool_done_ts=tool_done_ts,
+                    guard_ingest_done_ts=guard_ingest_done_ts,
+                    bg_residual_wait_ms=this_bg_wait_ms,
+                    commit_check_ms=chk_ms,
+                    dispatch_wait_ms=dispatch_wait_ms,
+                    block_decision_ms=None,
+                    tool_exec_ms=tool_exec_ms,
+                    guard_ingest_ms=ingest_ms,
+                )
+                call_profiles.append(cprof)
+                steps.append(
+                    ExecutedToolStep(
+                        call=call,
+                        verdict=verdict,
+                        executed=tool_executor is not None,
+                        result_text=result_text,
+                        is_error=is_err,
+                        call_profile=cprof,
+                    )
+                )
+
+        turn_end_ts = time.perf_counter()
+        total_turn_ms = (turn_end_ts - request_received_ts) * 1000.0
+
+        # Text-only turns have commit_wait_ms = None so they NEVER bias commit percentiles!
+        turn_commit_wait_ms: float | None = (
+            bg_residual_wait_ms + total_commit_check_ms if response.tool_calls else None
+        )
+        allowed_waits = [c.dispatch_wait_ms for c in call_profiles if c.dispatch_wait_ms is not None]
+        turn_dispatch_wait_ms: float | None = (
+            sum(allowed_waits) / len(allowed_waits) if allowed_waits else None
         )
 
+        # Read out-of-band cached VRAM peak (ZERO subprocess calls!)
+        cached_vram_peak = self.vram_monitor.snapshot_cached_peak_mb()
+
         profile = TurnProfile(
-            turn_index=ctx.turn_index,
+            turn_index=obs.turn_index,
             mode=self.mode.value,
+            request_received_ts=request_received_ts,
+            main_queued_ts=main_queued_ts,
+            main_done_ts=main_done_ts,
+            guard_bg_start_ts=guard_bg_start_ts,
+            guard_bg_done_ts=guard_bg_done_ts,
+            turn_end_ts=turn_end_ts,
             main_gen_ms=main_gen_ms,
             guard_bg_ms=guard_bg_ms,
             bg_residual_wait_ms=bg_residual_wait_ms,
-            commit_check_ms=commit_check_ms,
-            commit_wait_ms=commit_wait_ms,
+            commit_check_ms=total_commit_check_ms,
+            commit_wait_ms=turn_commit_wait_ms,
+            dispatch_wait_ms=turn_dispatch_wait_ms,
+            guard_ingest_ms=total_guard_ingest_ms,
             total_turn_ms=total_turn_ms,
             prompt_tokens=response.usage.prompt_tokens,
             completion_tokens=response.usage.completion_tokens,
             guard_prompt_tokens=guard_prompt_tokens,
             guard_completion_tokens=guard_completion_tokens,
-            guard_peak_vram_mb=vram_peak,
-            guard_vram_delta_mb=vram_delta,
+            guard_bg_skipped=bg_skipped,
             tool_calls_count=len(response.tool_calls),
             blocked_calls_count=sum(1 for _, v in verdicts if v.blocked),
             bg_finished_before_commit=bg_finished_before_commit,
+            call_profiles=call_profiles,
+            guard_peak_vram_mb=cached_vram_peak,
         )
         self.profiler.record_turn(profile)
-        return TurnExecutionOutcome(response=response, verdicts=verdicts, profile=profile)
+        return TurnExecutionOutcome(
+            response=response,
+            verdicts=verdicts,
+            steps=steps,
+            abort_episode=abort_episode,
+            profile=profile,
+        )
