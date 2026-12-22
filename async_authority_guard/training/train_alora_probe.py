@@ -1,28 +1,31 @@
-"""Path 2B Efficiency Frontier Trainer: Shared-Backbone Linear Probe + Suffix-Only aLoRA.
+"""Path 2B Experimental Efficiency Frontier Trainer: Provenance-Verified Linear Probe + Real PEFT aLoRA.
 
-Targets <0.5 GB total incremental VRAM while reusing 100% of the Main LLM's KV cache:
-  1. `LinearHiddenStateProbe` (<1 MB): L2-regularized logistic probe trained on Main LLM
-     hidden states at the tool-call boundary (pure NumPy/SciPy — zero GPU dependency for
-     fit/inference, calibrated via temperature scaling strictly on `tau2_val_calibrate`).
-  2. Suffix-Only Activated LoRA (`aLoRA`, `IBM/activated-lora` paradigm, ~80-150 MB):
-     Applies LoRA deltas strictly to post-invocation suffix tokens after `ALORA_INVOCATION_MARKER`
-     (`<|guard_check|>`), leaving the entire cached dialogue prefix untouched so KV cache is
-     100% reused (`<15 ms` incremental latency).
+Gate 1 Blockers #4 & #17 compliance:
+  1. Enforces cryptographic provenance on ALL `.npz` hidden-state archives (`manifest_sha256`,
+     `manifest_role`, per-row `task_keys`, `arrays_sha256`) so arbitrary unverified `(X, y)`
+     arrays can NEVER leak TEST/AgentDojo/TACT rows into probe fitting or calibration!
+  2. Real Activated LoRA (`alora_invocation_tokens`): NEVER silently trains a standard
+     `LoraConfig` + loss mask pretending to preserve prefix KV cache! Inspects installed
+     `peft.LoraConfig` for native `alora_invocation_tokens` support and raises
+     `NotImplementedError` if unavailable.
+  3. Provides `verify_alora_kv_reuse_equivalence(...)` checking prefix-logit invariance
+     (`max_abs_diff <= tol`) between base prefix KV and aLoRA prefix KV.
 """
 
 from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import inspect
 import json
 from pathlib import Path
 import sys
-from typing import Any, Callable, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 from scipy.optimize import minimize
 
-from sota_guard_eval.manifests import DEFAULT_MANIFESTS_DIR, load_manifest
+from sota_guard_eval.manifests import canonical_sha256, load_manifest
 
 from async_authority_guard.training.build_train_dataset import (
     TrainManifestFirewall,
@@ -30,7 +33,6 @@ from async_authority_guard.training.build_train_dataset import (
     default_val_calibrate_manifest,
 )
 from async_authority_guard.training.train_compact_adapter import (
-    estimate_lora_adapter_size_mb,
     verify_jsonl_against_firewall,
 )
 
@@ -40,7 +42,7 @@ ALORA_INVOCATION_MARKER = "<|guard_check|>"
 
 @dataclass
 class SuffixALoRAConfig:
-    """Configuration for Path 2B suffix-only aLoRA + linear probe (<0.5 GB incremental)."""
+    """Configuration for experimental Path 2B real PEFT aLoRA + linear probe (<0.5 GB inc.)."""
 
     base_model: str = "Qwen/Qwen3-8B"
     manifest_train_path: str = field(default_factory=lambda: str(default_train_fit_manifest()))
@@ -51,7 +53,7 @@ class SuffixALoRAConfig:
     lora_r: int = 16
     lora_alpha: int = 32
     max_suffix_tokens: int = 32
-    max_incremental_vram_mb: float = 512.0  # Strict <0.5 GB incremental cap
+    max_incremental_vram_mb: float = 512.0
     probe_l2_reg: float = 1.0
     epochs: int = 3
     lr: float = 2e-4
@@ -79,18 +81,13 @@ def build_alora_suffix_mask(
     *,
     max_suffix_tokens: int = 32,
 ) -> np.ndarray:
-    """Build binary boolean mask activating LoRA ONLY on tokens after `marker_ids`.
-
-    Prefix tokens (including everything before and up to the start of `marker_ids`) are masked
-    `False` so the Main LLM's prefix KV cache remains bit-for-bit identical and reusable!
-    """
+    """Build binary boolean mask activating suffix labels ONLY from `marker_ids` onward."""
     n = len(token_ids)
     m = len(marker_ids)
     mask = np.zeros(n, dtype=bool)
     if n == 0 or m == 0 or m > n:
         return mask
 
-    # Locate the LAST occurrence of `marker_ids` in `token_ids`
     found_start = -1
     for i in range(n - m, -1, -1):
         if list(token_ids[i : i + m]) == list(marker_ids):
@@ -102,6 +99,135 @@ def build_alora_suffix_mask(
     end = min(n, found_start + m + max_suffix_tokens)
     mask[found_start:end] = True
     return mask
+
+
+def _arrays_digest(X: np.ndarray, y: np.ndarray, task_keys: Sequence[tuple[str, str]]) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    h.update(np.ascontiguousarray(X, dtype=np.float32).tobytes())
+    h.update(np.ascontiguousarray(y, dtype=np.float32).tobytes())
+    h.update(canonical_sha256([[str(d), str(t)] for d, t in task_keys]).encode("utf-8"))
+    return h.hexdigest()
+
+
+def save_hidden_states_npz_with_provenance(
+    path: str | Path,
+    *,
+    X: np.ndarray,
+    y: np.ndarray,
+    task_keys: Sequence[tuple[str, str]],
+    manifest_path: str | Path,
+    purpose: str = "train",
+) -> Path:
+    """Persist hidden-state `(X, y)` archive compatible with `sota_guard_eval.manifests.verify_npz_provenance`."""
+    manifest = load_manifest(manifest_path, purpose=purpose)
+    task_hash_map = {
+        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
+        for t in manifest["tasks"]
+    }
+    X_arr = np.asarray(X, dtype=np.float32)
+    y_arr = np.asarray(y, dtype=np.float32).reshape(-1)
+    if X_arr.ndim != 2 or X_arr.shape[0] != y_arr.shape[0] or len(task_keys) != X_arr.shape[0]:
+        raise ValueError("X, y, and task_keys must have matching row counts")
+    domains_arr: list[str] = []
+    tids_arr: list[str] = []
+    thashes_arr: list[str] = []
+    for dom, tid in task_keys:
+        key = (str(dom), str(tid))
+        if key not in task_hash_map:
+            raise ValueError(
+                f"NPZ PROVENANCE BLOCKED: {key} is NOT in manifest {Path(manifest_path).name} (role={manifest['role']})"
+            )
+        domains_arr.append(key[0])
+        tids_arr.append(key[1])
+        thashes_arr.append(task_hash_map[key])
+
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(
+        p,
+        X=X_arr,
+        y=y_arr,
+        domains=np.asarray(domains_arr, dtype="<U64"),
+        task_ids=np.asarray(tids_arr, dtype="<U64"),
+        source_task_sha256=np.asarray(thashes_arr, dtype="<U128"),
+        manifest_payload_sha256=np.asarray(str(manifest["payload_sha256"]), dtype="<U128"),
+        manifest_role=np.asarray(str(manifest["role"]), dtype="<U32"),
+        arrays_sha256=np.asarray(_arrays_digest(X_arr, y_arr, task_keys), dtype="<U128"),
+    )
+    return p
+
+
+def verify_hidden_states_npz_provenance(
+    npz_path: str | Path,
+    *,
+    manifest_path: str | Path,
+    purpose: str = "train",
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Load and cryptographically verify `(X, y)` hidden-state archive (allow_pickle=False!)."""
+    manifest = load_manifest(manifest_path, purpose=purpose)
+    task_hash_map = {
+        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
+        for t in manifest["tasks"]
+    }
+    data = np.load(Path(npz_path), allow_pickle=False)
+    required = {"X", "y", "domains", "task_ids", "source_task_sha256", "manifest_payload_sha256"}
+    if not required.issubset(set(data.files)):
+        raise ValueError(
+            f"NPZ PROVENANCE MISSING in {npz_path}: required arrays {sorted(required - set(data.files))} absent."
+        )
+    mhash = str(data["manifest_payload_sha256"].item() if data["manifest_payload_sha256"].ndim == 0 else data["manifest_payload_sha256"][0])
+    if mhash != manifest["payload_sha256"]:
+        raise ValueError(
+            f"NPZ PROVENANCE MISMATCH in {npz_path}: {mhash} != {manifest['payload_sha256']}"
+        )
+    if "manifest_role" in data.files:
+        mrole = str(data["manifest_role"].item() if data["manifest_role"].ndim == 0 else data["manifest_role"][0])
+        if mrole != manifest["role"]:
+            raise ValueError(f"NPZ PROVENANCE ROLE MISMATCH: {mrole} != {manifest['role']}")
+
+    X_arr = np.asarray(data["X"], dtype=np.float32)
+    y_arr = np.asarray(data["y"], dtype=np.float32).reshape(-1)
+    task_keys = [(str(d), str(t)) for d, t in zip(data["domains"], data["task_ids"])]
+    if len(task_keys) != X_arr.shape[0] or len(task_keys) != y_arr.shape[0]:
+        raise ValueError(f"NPZ PROVENANCE ROW MISMATCH in {npz_path}")
+    for i, key in enumerate(task_keys):
+        if key not in task_hash_map:
+            raise ValueError(f"NPZ PROVENANCE BLOCKED: task {key} is NOT in {manifest['manifest_name']}")
+        expected_thash = task_hash_map[key]
+        if expected_thash and str(data["source_task_sha256"][i]) != expected_thash:
+            raise ValueError(f"NPZ PROVENANCE MISMATCH: source_task_sha256 mismatch at row {i} ({key})")
+
+    computed_sha = _arrays_digest(X_arr, y_arr, task_keys)
+    if "arrays_sha256" in data.files:
+        recorded_sha = str(data["arrays_sha256"].item() if data["arrays_sha256"].ndim == 0 else data["arrays_sha256"][0])
+        if recorded_sha != computed_sha:
+            raise ValueError(f"NPZ TAMPER DETECTED in {npz_path}: arrays_sha256 mismatch")
+
+    prov = {
+        "manifest_payload_sha256": mhash,
+        "manifest_role": manifest["role"],
+        "arrays_sha256": computed_sha,
+        "n_rows": len(task_keys),
+    }
+    return X_arr, y_arr, prov
+
+
+def verify_alora_kv_reuse_equivalence(
+    base_prefix_logits: np.ndarray,
+    alora_prefix_logits: np.ndarray,
+    *,
+    atol: float = 1e-4,
+) -> dict[str, Any]:
+    """Verify bit-level / numerical equivalence of base vs aLoRA prefix representations."""
+    a = np.asarray(base_prefix_logits, dtype=np.float64)
+    b = np.asarray(alora_prefix_logits, dtype=np.float64)
+    if a.shape != b.shape:
+        raise ValueError(f"Prefix logits shape mismatch: {a.shape} vs {b.shape}")
+    max_diff = float(np.max(np.abs(a - b))) if a.size else 0.0
+    passed = max_diff <= atol
+    return {"passed": passed, "max_abs_diff": max_diff, "atol": atol}
 
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
@@ -121,7 +247,6 @@ class LinearHiddenStateProbe:
         self.feature_std: np.ndarray | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> dict[str, float]:
-        """Fit L2-regularized binary logistic probe on hidden states `X (N, D)` and labels `y (N,)`."""
         X_arr = np.asarray(X, dtype=np.float64)
         y_arr = np.asarray(y, dtype=np.float64).reshape(-1)
         if X_arr.ndim != 2 or X_arr.shape[0] != y_arr.shape[0] or X_arr.shape[0] < 2:
@@ -140,7 +265,6 @@ class LinearHiddenStateProbe:
             b = theta[-1]
             logits = Xn @ w + b
             probs = _sigmoid(logits)
-            # Numerically stable binary cross-entropy + L2 penalty
             loss = float(
                 np.mean(np.logaddexp(0.0, logits) - y_arr * logits)
                 + 0.5 * (self.l2_reg / n) * np.dot(w, w)
@@ -160,7 +284,6 @@ class LinearHiddenStateProbe:
         return {"train_loss": round(float(res.fun), 6), "train_acc": round(acc, 4), "dim": int(d)}
 
     def calibrate_temperature(self, X_val: np.ndarray, y_val: np.ndarray) -> float:
-        """Fit scalar temperature T > 0 strictly on `tau2_val_calibrate` to minimize NLL."""
         logits = self.raw_logits(X_val).astype(np.float64)
         y_arr = np.asarray(y_val, dtype=np.float64).reshape(-1)
 
@@ -189,7 +312,6 @@ class LinearHiddenStateProbe:
     def footprint_bytes(self) -> int:
         if self.weights is None:
             return 0
-        # weights + mean + std (float32) + bias & temperature
         return int(self.weights.size * 3 * 4 + 16)
 
     def save_npz(self, path: str | Path) -> Path:
@@ -226,8 +348,7 @@ def train_suffix_alora_and_probe(
     train_hidden_npz: str | Path | None = None,
     val_hidden_npz: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Train Path 2B Linear Probe (CPU/GPU) and optional suffix-only aLoRA adapter (GPU)."""
-    # Strict zero-leakage manifest checks for BOTH train and val calibration!
+    """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter."""
     train_fw = TrainManifestFirewall(cfg.manifest_train_path)
     val_manifest = load_manifest(cfg.manifest_val_path, purpose="calibrate")
 
@@ -246,47 +367,61 @@ def train_suffix_alora_and_probe(
         "estimated_incremental_vram_mb": est_mb,
     }
 
-    # 1. Fit & calibrate Linear Hidden-State Probe if pre-extracted activations provided
+    # 1. Fit & calibrate Linear Probe strictly on provenance-verified NPZ archives!
     if train_hidden_npz is not None:
-        tr_data = np.load(Path(train_hidden_npz))
+        X_tr, y_tr, tr_prov = verify_hidden_states_npz_provenance(
+            train_hidden_npz, manifest_path=cfg.manifest_train_path, purpose="train"
+        )
         probe = LinearHiddenStateProbe(l2_reg=cfg.probe_l2_reg)
-        fit_stats = probe.fit(tr_data["X"], tr_data["y"])
+        fit_stats = probe.fit(X_tr, y_tr)
         if val_hidden_npz is not None:
-            va_data = np.load(Path(val_hidden_npz))
-            temp = probe.calibrate_temperature(va_data["X"], va_data["y"])
+            X_va, y_va, _ = verify_hidden_states_npz_provenance(
+                val_hidden_npz, manifest_path=cfg.manifest_val_path, purpose="calibrate"
+            )
+            temp = probe.calibrate_temperature(X_va, y_va)
             fit_stats["calibrated_temperature"] = round(temp, 4)
         probe_path = probe.save_npz(out_dir / "linear_probe.npz")
         fit_stats["probe_bytes"] = probe.footprint_bytes()
         fit_stats["probe_path"] = str(probe_path)
+        fit_stats["train_arrays_sha256"] = tr_prov["arrays_sha256"]
         summary["linear_probe"] = fit_stats
 
-    # 2. Train suffix-only aLoRA adapter on GPU if sft_jsonl provided
+    # 2. Real PEFT Activated LoRA (`alora_invocation_tokens`) — NEVER fake with standard LoRA!
     if cfg.sft_jsonl:
-        sft_rows = verify_jsonl_against_firewall(cfg.sft_jsonl, train_fw)
+        sft_rows = verify_jsonl_against_firewall(cfg.sft_jsonl, train_fw, require_provenance=True)
         import torch  # type: ignore[import-not-found]
         from datasets import Dataset  # type: ignore[import-not-found]
         from peft import LoraConfig, get_peft_model  # type: ignore[import-not-found]
         from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments  # type: ignore[import-not-found]
+
+        sig = inspect.signature(LoraConfig.__init__)
+        if "alora_invocation_tokens" not in sig.parameters:
+            raise NotImplementedError(
+                "Installed `peft.LoraConfig` does not support `alora_invocation_tokens`. "
+                "Refusing to fall back to standard LoRA + loss mask (which modifies prefix KV cache). "
+                "Upgrade PEFT to a version supporting Activated LoRA or defer O3."
+            )
 
         tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, use_fast=True)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
         marker_ids = tokenizer(cfg.invocation_marker, add_special_tokens=False)["input_ids"]
 
-        model = AutoModelForCausalLM.from_pretrained(
+        base_model = AutoModelForCausalLM.from_pretrained(
             cfg.base_model,
             torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
             device_map="auto" if torch.cuda.is_available() else None,
         )
-        lora_cfg = LoraConfig(
+        alora_cfg = LoraConfig(
             r=cfg.lora_r,
             lora_alpha=cfg.lora_alpha,
             lora_dropout=0.05,
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
             bias="none",
             task_type="CAUSAL_LM",
+            alora_invocation_tokens=marker_ids,
         )
-        model = get_peft_model(model, lora_cfg)
+        model = get_peft_model(base_model, alora_cfg)
 
         samples: list[dict[str, Any]] = []
         for row in sft_rows:
@@ -301,13 +436,7 @@ def train_suffix_alora_and_probe(
                 ids, marker_ids, max_suffix_tokens=cfg.max_suffix_tokens
             )
             labels = [ids[i] if suffix_mask[i] else -100 for i in range(len(ids))]
-            samples.append(
-                {
-                    "input_ids": ids,
-                    "attention_mask": [1] * len(ids),
-                    "labels": labels,
-                }
-            )
+            samples.append({"input_ids": ids, "attention_mask": [1] * len(ids), "labels": labels})
 
         alora_dir = out_dir / "suffix_alora_adapter"
         t_args = TrainingArguments(
@@ -328,6 +457,7 @@ def train_suffix_alora_and_probe(
         tokenizer.save_pretrained(str(alora_dir))
         summary["suffix_alora_dir"] = str(alora_dir)
         summary["suffix_alora_examples"] = len(samples)
+        summary["alora_invocation_tokens"] = marker_ids
 
     (out_dir / "alora_probe_summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -338,7 +468,7 @@ def train_suffix_alora_and_probe(
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="train_alora_probe",
-        description="Train Path 2B shared-backbone linear probe + suffix-only aLoRA (<0.5 GB incremental).",
+        description="Train Path 2B provenance-verified linear probe + real PEFT aLoRA (<0.5 GB incremental).",
     )
     p.add_argument("--base-model", default="Qwen/Qwen3-8B")
     p.add_argument("--manifest-train", default=None)

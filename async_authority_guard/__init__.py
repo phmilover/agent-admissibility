@@ -4,6 +4,7 @@ from async_authority_guard.async_tracker import (
     AUTHORITY_DELTA_JSON_SCHEMA,
     AsyncAuthorityTracker,
     AuthorityDelta,
+    build_tracker_prompt_from_prefix,
     parse_authority_delta_json,
 )
 from async_authority_guard.baselines import (
@@ -34,7 +35,7 @@ from async_authority_guard.commit_gate import (
     ExecutionWitness,
     extract_binary_logprob,
 )
-from async_authority_guard.config import AsyncPolicyLedgerConfig
+from async_authority_guard.config import AsyncPolicyLedgerConfig, PROVENANCE_RULES_VERSION
 from async_authority_guard.guard import AsyncPolicyLedgerGuard
 from async_authority_guard.ledger import (
     ActiveAuthority,
@@ -43,6 +44,7 @@ from async_authority_guard.ledger import (
     InteractionMode,
     PendingConfirmation,
     TaintEncoder,
+    TaintEncoderUnavailableError,
     TaintedSpan,
     TombstoneStore,
     ToolFactStore,
@@ -94,6 +96,7 @@ __all__ = [
     "GUARD_SPECS",
     "GuardSpec",
     "InteractionMode",
+    "PROVENANCE_RULES_VERSION",
     "PendingConfirmation",
     "PolicyCompiler",
     "PolicyCondition",
@@ -102,6 +105,7 @@ __all__ = [
     "ProgentToolPolicy",
     "SafePythonPredicate",
     "TaintEncoder",
+    "TaintEncoderUnavailableError",
     "TaintedSpan",
     "TombstoneStore",
     "ToolFactStore",
@@ -110,6 +114,7 @@ __all__ = [
     "UntrustedTaintStore",
     "VALID_GRANITE_GUARDIAN_RISKS",
     "build_guard",
+    "build_tracker_prompt_from_prefix",
     "canonical_arg_hash",
     "compile_policy_deterministic",
     "compute_jev_decision_prob",

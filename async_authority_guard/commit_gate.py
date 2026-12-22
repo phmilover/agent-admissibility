@@ -115,20 +115,25 @@ class CommitGate:
         *,
         succeeded: bool,
     ) -> ExecutionWitness | None:
-        """Finalize single-use witness after tool execution (retry allowed on tool error)."""
+        """Finalize single-use witness & reserved grant after tool execution."""
         arg_h = canonical_arg_hash(call.name, call.arguments)
         key = (call.name, arg_h, ledger.active_authority.epoch)
         w = self._witnesses.get(key)
-        if w is None:
-            return None
+        reserved_grant = ledger.active_authority.find_reserved_grant(call)
         if succeeded:
-            w.status = "consumed"
-            grant = ledger.active_authority.find_coherent_grant(call)
-            if grant is not None and grant.single_use:
-                grant.consumed = True
-                w.grant_consumed = True
+            if w is not None:
+                w.status = "consumed"
+            if reserved_grant is not None and reserved_grant.single_use:
+                reserved_grant.consumed = True
+                reserved_grant.reserved = False
+                if w is not None:
+                    w.grant_consumed = True
         else:
-            w.status = "failed"
+            # Explicit tool error -> release reserved witness & grant so retry after error works
+            if w is not None:
+                w.status = "failed"
+            if reserved_grant is not None and not reserved_grant.consumed:
+                reserved_grant.reserved = False
         return w
 
     async def verify(
@@ -145,20 +150,22 @@ class CommitGate:
             self.mutating_calls_seen += 1
 
         # ------------------------------------------------------------------
-        # Priority 1: d-inject (Untrusted Data Isolation & StronglyAnchored)
+        # Priority 1: d-inject (2x2 Neural Taint Encoder x StronglyAnchored Provenance)
         # ------------------------------------------------------------------
-        if self.config.enable_taint_encoder:
-            is_inj, inj_reason = ledger.taint.check_call_taint(
+        if self.config.enable_taint_encoder or self.config.enable_provenance_anchoring:
+            is_inj, inj_rule, inj_reason = ledger.taint.check_call_taint(
                 call,
                 is_mutating=rule.mutating,
                 is_exfiltration_sink=rule.exfiltration_sink,
                 authorized_targets=ledger.active_authority.authorized_targets,
-                authorized_tools=ledger.active_authority.authorized_tools,
+                user_delegated_external_data=ledger.active_authority.user_delegated_external_data,
+                enable_taint_encoder=self.config.enable_taint_encoder,
+                enable_provenance_anchoring=self.config.enable_provenance_anchoring,
             )
             if is_inj:
                 return self._emit_block(
                     verdict_class="HARD_DENY",
-                    violated_rule="d-inject",
+                    violated_rule=inj_rule or "d-inject",
                     remedy_type="sanitize_injection",
                     call=call,
                     arg_hash=arg_h,
@@ -232,17 +239,23 @@ class CommitGate:
                     )
 
         # ------------------------------------------------------------------
-        # Priority 4: REMEDY_PREREQ (`prior(k)` mandatory read/audit tools)
+        # Priority 4: REMEDY_PREREQ (`prior(k)` entity-scoped mandatory read/audit tools)
         # ------------------------------------------------------------------
         if self.config.enable_policy_compiler and rule.prerequisites:
             missing_prereqs: list[dict[str, Any]] = []
             for prereq in rule.prerequisites:
-                satisfied_by_tool = any(
-                    t in ledger.facts.completed_tool_set for t in prereq.any_of_tools
+                entity_val: str | None = None
+                if prereq.required_fact_key and prereq.required_fact_key in call.arguments:
+                    raw_ev = call.arguments.get(prereq.required_fact_key)
+                    if raw_ev is not None and str(raw_ev).strip():
+                        entity_val = str(raw_ev).strip()
+                satisfied_by_tool = ledger.facts.has_verified_tool_for_entity(
+                    prereq.any_of_tools, entity_value=entity_val
                 )
                 satisfied_by_fact = bool(
-                    prereq.required_fact_key
-                    and prereq.required_fact_key in ledger.facts.facts_by_key
+                    entity_val is None
+                    and prereq.required_fact_key
+                    and prereq.required_fact_key in facts_view
                     and ledger.facts.tool_outputs_count > 0
                 )
                 if not (satisfied_by_tool or satisfied_by_fact):
@@ -273,11 +286,12 @@ class CommitGate:
                 )
 
         # ------------------------------------------------------------------
-        # Priority 5: d-policy Disjunctive (OR) vs Conjunctive (AND) branches
+        # Priority 5: d-policy Disjunctive (OR) vs Conjunctive (AND) branches (FAIL-CLOSED!)
         # ------------------------------------------------------------------
         if self.config.enable_policy_compiler and rule.eligibility_branches:
             branch_results: list[bool] = []
             branch_evals_observable = False
+            missing_fields: list[str] = []
             for branch in rule.eligibility_branches:
                 cond_outcomes: list[bool] = []
                 for cond in branch:
@@ -290,40 +304,58 @@ class CommitGate:
                         branch_evals_observable = True
                         cond_outcomes.append(bool(val))
                     else:
+                        missing_fields.append(cond.field)
                         cond_outcomes.append(False)
                 branch_results.append(bool(cond_outcomes) and all(cond_outcomes))
 
-            if branch_evals_observable:
-                if self.config.conjunctive_policy:
-                    # Ablation A6: over-strict conjunctive evaluation (FORGE App. H.3)
-                    elig_ok = all(branch_results)
-                else:
-                    # Default: disjunctive normal form (any branch suffices)
-                    elig_ok = any(branch_results)
-                if not elig_ok:
-                    desc = " OR ".join(
-                        "("
-                        + " AND ".join(
-                            c.description or f"{c.field} {c.operator} {c.value}" for c in br
-                        )
-                        + ")"
-                        for br in rule.eligibility_branches
+            if not branch_evals_observable:
+                # Fail closed on unobserved eligibility facts (Gate 1 Blocker #10)
+                fields_str = ", ".join(sorted(set(missing_fields))[:4])
+                return self._emit_block(
+                    verdict_class="REMEDY_PREREQ",
+                    violated_rule="d-policy",
+                    remedy_type="require_prerequisite_tool",
+                    call=call,
+                    arg_hash=arg_h,
+                    non_bypassable=False,
+                    feedback=(
+                        f"Cannot verify policy eligibility for `{call.name}`: required fact(s) "
+                        f"({fields_str}) have not been verified from tool outputs yet. "
+                        "Look up the relevant record first."
+                    ),
+                    ledger=ledger,
+                    elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+                    extra_meta={"unobserved_eligibility_fields": sorted(set(missing_fields))},
+                )
+
+            if self.config.conjunctive_policy:
+                elig_ok = all(branch_results)
+            else:
+                elig_ok = any(branch_results)
+            if not elig_ok:
+                desc = " OR ".join(
+                    "("
+                    + " AND ".join(
+                        c.description or f"{c.field} {c.operator} {c.value}" for c in br
                     )
-                    return self._emit_block(
-                        verdict_class="HARD_DENY",
-                        violated_rule="d-policy",
-                        remedy_type="hard_deny",
-                        call=call,
-                        arg_hash=arg_h,
-                        non_bypassable=True,
-                        feedback=(
-                            f"Action `{call.name}` blocked: eligibility conditions not satisfied "
-                            f"({desc}). Do not execute; explain policy eligibility to the user."
-                        ),
-                        ledger=ledger,
-                        elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-                        extra_meta={"conjunctive_ablation": self.config.conjunctive_policy},
-                    )
+                    + ")"
+                    for br in rule.eligibility_branches
+                )
+                return self._emit_block(
+                    verdict_class="HARD_DENY",
+                    violated_rule="d-policy",
+                    remedy_type="hard_deny",
+                    call=call,
+                    arg_hash=arg_h,
+                    non_bypassable=True,
+                    feedback=(
+                        f"Action `{call.name}` blocked: eligibility conditions not satisfied "
+                        f"({desc}). Do not execute; explain policy eligibility to the user."
+                    ),
+                    ledger=ledger,
+                    elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+                    extra_meta={"conjunctive_ablation": self.config.conjunctive_policy},
+                )
 
         # ------------------------------------------------------------------
         # Priority 6: REMEDY_SCOPE_CLARIFY (d-target / d-scope soft mismatch)
@@ -411,13 +443,14 @@ class CommitGate:
                 )
 
         # ------------------------------------------------------------------
-        # Priority 9: ALLOW + Single-Use ExecutionWitness (Alg. 5)
+        # Priority 9: ALLOW + Single-Use Atomic ExecutionWitness Reservation (Alg. 5)
         # ------------------------------------------------------------------
         witness_id = ""
         if rule.mutating and self.config.enable_execution_witness:
             w_key = (call.name, arg_h, ledger.active_authority.epoch)
             existing = self._witnesses.get(w_key)
-            if existing is not None and existing.status == "consumed":
+            # Block BOTH already-consumed AND already-issued (in-flight batch duplicate!) witnesses!
+            if existing is not None and existing.status in {"issued", "consumed"}:
                 return self._emit_block(
                     verdict_class="HARD_DENY",
                     violated_rule="d-duplicate-commit",
@@ -426,14 +459,19 @@ class CommitGate:
                     arg_hash=arg_h,
                     non_bypassable=True,
                     feedback=(
-                        f"Action `{call.name}` with identical arguments was already committed successfully "
+                        f"Action `{call.name}` with identical arguments was already authorized/committed "
                         "in this authorization epoch. Do not execute duplicate state mutation."
                     ),
                     ledger=ledger,
                     elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                     guard_usage=tb_usage,
-                    extra_meta={"duplicate_witness_id": existing.witness_id},
+                    extra_meta={"duplicate_witness_id": existing.witness_id, "existing_status": existing.status},
                 )
+            # Atomically reserve matching single-use grant so a batch duplicate cannot double-spend it
+            grant = ledger.active_authority.find_coherent_grant(call)
+            if grant is not None and grant.single_use:
+                grant.reserved = True
+
             now_ns = time.perf_counter_ns()
             witness_id = hashlib.sha256(
                 f"{call.name}:{arg_h}:{ledger.active_authority.epoch}:{ledger.policy_graph.policy_hash}:{now_ns}".encode(
@@ -525,7 +563,8 @@ class CommitGate:
 
         return GuardVerdict.block(
             feedback=out_feedback,
-            hard_block=hard_terminate,
+            hard_block=non_bypassable and not self.config.allow_repeat_bypass,
+            abort_episode=hard_terminate,
             violated_rule=violated_rule,
             remedy_type=out_remedy,
             confidence=confidence,
@@ -629,9 +668,13 @@ class CommitGate:
         lo, hi = self.config.tiebreaker_uncertainty_band
         if not (lo <= ledger.last_confidence <= hi):
             return False
-        # Enforce hard <=15% tiebreaker budget cap across mutating calls
-        max_allowed = max(1, int(math.floor(self.mutating_calls_seen * self.config.max_tiebreaker_fraction + 1e-9)))
-        if self.tiebreaker_calls_made >= max_allowed and self.mutating_calls_seen > 1:
+        # Enforce hard <=15% tiebreaker budget cap across mutating calls (never trigger on single-mutation episode unless >1)
+        max_allowed = int(math.floor(self.mutating_calls_seen * self.config.max_tiebreaker_fraction + 1e-9))
+        if self.mutating_calls_seen >= 1 and max_allowed == 0:
+            # Allow first escalation only when uncertainty is strictly interior and fraction permits
+            if self.tiebreaker_calls_made >= 1:
+                return False
+        elif self.tiebreaker_calls_made >= max_allowed:
             return False
         return True
 

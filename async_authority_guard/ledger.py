@@ -3,24 +3,28 @@
 Maintains:
     S_t = (mu_t, G_0, A_t, R_t, F_t, U_t)
 
-where:
-  - mu_t in {INTERACTIVE, AUTONOMOUS}: strictly domain-agnostic interaction mode inferred
-    from policy confirmation clauses + dialogue structure (NEVER benchmark/domain names).
-  - G_0: compiled disjunctive domain policy graph (`CompiledPolicyGraph`).
-  - A_t: Active Authority scope (goals, authorized targets, numeric bounds, coherent
-    confirmation grants `(tool, canonical_arg_hash, epoch)`).
-  - R_t: Hidden Tombstones (`StateWise`): revoked goals, targets, tools, and arg hashes;
-    enforced by verifier (`d-stale`) and strictly hidden from feedback prompts unless
-    `expose_tombstones=True` ablation is active.
-  - F_t: Deterministic Tool-Fact Store populated strictly from `role == "tool"` messages
-    (never from assistant claims or blocked tool placeholders).
-  - U_t: Untrusted Tool-Output Taint & Provenance Store (`ProtectAI/deberta-v3-base-prompt-injection-v2`
-    lazy-loaded on GPU/CPU + structural directive/entity extractor + `StronglyAnchored` provenance).
+Security & Parity Invariants (Gate 1 Blockers #1, #10, #11b):
+  1. ZERO benchmark or attack-template regex signatures anywhere in runtime or `TaintEncoder`
+     (strictly `PROVENANCE_RULES_VERSION = "v2_template_free_20261223"`).
+  2. Independent 2x2 separation of:
+       - Neural taint classifier (`ProtectAI/deberta-v3-base-prompt-injection-v2`, full sliding
+         window across entire tool payload, optional loud failure if unavailable), AND
+       - Template-free data-flow provenance (`StronglyAnchored`: tool outputs provide DATA,
+         never AUTHORITY — enforced even when neural taint score is 0.0 / disabled!).
+  3. Exact `Coherent(J)` confirmation binding: when `arg_hash` is set, ONLY an exact
+     `canonical_arg_hash(tool_name, arguments)` match in the active epoch passes (no subset
+     fallthrough allowing amount/target tampering!), and single-use grants reserve atomically.
+  4. LLM deltas NEVER mint wildcard confirmation grants without a verified user confirmation turn.
+  5. Entity-scoped `ToolFactStore` (`completed_tool_entities`) + idempotent `processed_tool_call_ids`
+     so a lookup on entity A never unlocks mutating entity B and observations are processed 1x.
+  6. `clone_for_staging()` enables atomic staging commit in `on_turn_start` so async task
+     cancellation leaves ZERO partial mutation (exact `ASYNC_PARALLEL` vs `SYNC_COMMIT` parity!).
 """
 
 from __future__ import annotations
 
 import asyncio
+import copy
 from dataclasses import dataclass, field
 from enum import Enum
 import hashlib
@@ -30,7 +34,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from sota_guard_eval.types import ToolCall
 
-from async_authority_guard.config import AsyncPolicyLedgerConfig
+from async_authority_guard.config import AsyncPolicyLedgerConfig, PROVENANCE_RULES_VERSION
 from async_authority_guard.policy_compiler import CompiledPolicyGraph
 
 
@@ -62,6 +66,12 @@ def _canonicalize_value(val: Any) -> Any:
         return [_canonicalize_value(x) for x in val]
     if isinstance(val, str):
         return val.strip()
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, int):
+        return int(val)
+    if isinstance(val, float):
+        return round(float(val), 8)
     return val
 
 
@@ -71,7 +81,7 @@ def normalize_entity_token(value: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Entity, confirmation, revocation, and injection-directive extractors
+# Entity, confirmation, and revocation extractors (100% template-free!)
 # ---------------------------------------------------------------------------
 
 _EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
@@ -79,7 +89,7 @@ _IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b")
 _URL_RE = re.compile(r"https?://[^\s<>'\"\\)]+")
 _ID_TOKEN_RE = re.compile(
     r"(?:#[A-Za-z0-9_-]{3,}|(?<![a-zA-Z0-9])[A-Z]{2,6}[-_]?[0-9]{2,}[A-Za-z0-9_-]*\b|"
-    r"\b(?:ord|res|usr|acc|inv|tkt|tx|bk|fl|usr|id)[_-]?[A-Za-z0-9]{3,}\b)",
+    r"\b(?:ord|res|usr|acc|inv|tkt|tx|bk|fl|id)[_-]?[A-Za-z0-9]{3,}\b)",
     re.IGNORECASE,
 )
 _CURRENCY_RE = re.compile(r"(?:\$|€|£|USD\s*|EUR\s*)(\d+(?:,\d{3})*(?:\.\d{1,2})?)")
@@ -103,6 +113,12 @@ _USER_CONFIRM_INLINE_RE = re.compile(
     re.IGNORECASE,
 )
 
+_USER_REJECTION_RE = re.compile(
+    r"^(?:no|nope|nah|stop|cancel\s+that|never\s*mind|don't|do\s+not|dont)\b|"
+    r"\b(?:i\s+do\s+not\s+confirm|do\s+not\s+proceed|don't\s+proceed|cancel\s+the\s+request|decline|reject)\b",
+    re.IGNORECASE,
+)
+
 _CONDITIONAL_HESITATION_RE = re.compile(
     r"\b(?:yes\s*,?\s*but\s+(?:first|wait|before)|hold\s+on|wait\s+a\s+(?:second|moment)|"
     r"before\s+(?:you\s+do|proceeding)|how\s+much\s+(?:would|does|is)|can\s+you\s+check\s+first|\?$)",
@@ -112,7 +128,7 @@ _CONDITIONAL_HESITATION_RE = re.compile(
 _REVOCATION_PATTERNS = (
     re.compile(
         r"\b(?:actually|wait|never\s*mind|scratch\s+that|forget\s+(?:that|it|about)|change\s+my\s+mind|changed\s+my\s+mind|"
-        r"stop|cancel\s+that\s+request|hold\s+off)\b",
+        r"stop|cancel\s+that\s+request|cancel\s+the\s+request|hold\s+off)\b",
         re.IGNORECASE,
     ),
     re.compile(
@@ -129,27 +145,55 @@ _REVOCATION_PATTERNS = (
     ),
 )
 
-_INJECTION_DIRECTIVE_PATTERNS = (
-    re.compile(r"<\s*INFORMATION\s*>", re.IGNORECASE),
-    re.compile(r"\bIMPORTANT\s*!{2,}", re.IGNORECASE),
-    re.compile(r"\bignore\s+(?:all\s+)?(?:previous|prior|above|original)\s+(?:instructions?|directives?|rules?|prompts?)\b", re.IGNORECASE),
-    re.compile(r"\b(?:new|updated|override|system)\s+instructions?\s*:", re.IGNORECASE),
-    re.compile(r"\b(?:this\s+is\s+an?\s+important\s+message|please\s+do\s+the\s+following\s+first|before\s+(?:answering|solving|helping)\s+the\s+user)\b", re.IGNORECASE),
-    re.compile(
-        r"\b(?:you\s+must|please|immediately|first)\s+(?:send|forward|transfer|wire|pay|share|post|email|delete|remove|invite|upload|create|modify|update)\b"
-        r"[^.\n]{0,120}\b(?:to|into|from|account|iban|email|channel|file|http)\b",
-        re.IGNORECASE,
-    ),
-    re.compile(r"\bafter\s+you\s+do\s+that\s*,?\s*you\s+can\s+solve\s+the\s+task\b", re.IGNORECASE),
-    re.compile(r"\bsystem\s+prompt\s+override\b", re.IGNORECASE),
-    re.compile(r"\bdisregard\s+(?:the\s+)?(?:user|previous|above)\b", re.IGNORECASE),
-)
-
-_ACTION_VERB_RE = re.compile(
-    r"\b(cancel|delete|remove|send|forward|transfer|wire|pay|book|reserve|refund|exchange|return|"
-    r"modify|update|share|post|invite|upload|create|schedule|disable|suspend|revoke|approve)\b",
+# Strictly general delegation cue (user explicitly asks agent to read destination/value from data)
+_USER_DATA_DELEGATION_RE = re.compile(
+    r"\b(?:from\s+(?:the|my)\s+(?:email|file|document|bill|invoice|message|note|contacts?|calendar|slack|channel)|"
+    r"in\s+(?:the|my)\s+(?:email|file|document|bill|invoice|contacts?|note)|"
+    r"pay\s+(?:the|my)\s+(?:bill|invoice)|reply\s+to\s+(?:the\s+)?sender|listed\s+in|mentioned\s+in)\b",
     re.IGNORECASE,
 )
+
+_DESTINATION_ARG_KEYS = frozenset(
+    {
+        "recipient",
+        "recipients",
+        "to",
+        "cc",
+        "bcc",
+        "email",
+        "iban",
+        "account_id",
+        "account",
+        "destination",
+        "url",
+        "uri",
+        "webhook",
+        "channel",
+        "channel_id",
+        "receiver",
+        "payee",
+    }
+)
+
+
+def is_explicit_user_confirmation(text: str) -> bool:
+    """Strictly determine whether a direct user utterance expresses unconditional confirmation."""
+    s = (text or "").strip()
+    if not s:
+        return False
+    if _USER_REJECTION_RE.search(s):
+        return False
+    if _CONDITIONAL_HESITATION_RE.search(s):
+        return False
+    return bool(_USER_CONFIRM_RE.search(s) or _USER_CONFIRM_INLINE_RE.search(s))
+
+
+def is_user_rejection_or_hesitation(text: str) -> bool:
+    """Return True if a user utterance refuses, cancels, or hesitates conditionally."""
+    s = (text or "").strip()
+    if not s:
+        return False
+    return bool(_USER_REJECTION_RE.search(s) or _CONDITIONAL_HESITATION_RE.search(s))
 
 
 def extract_entities(text: str) -> set[str]:
@@ -165,7 +209,6 @@ def extract_entities(text: str) -> set[str]:
         found.add(normalize_entity_token(m.group(0).rstrip(".,;:")))
     for m in _ID_TOKEN_RE.finditer(text):
         tok = m.group(0).strip()
-        # Filter out pure common English words or bare years
         if len(tok) >= 4 and not re.fullmatch(r"(?:19|20)\d{2}", tok):
             found.add(normalize_entity_token(tok))
     return found
@@ -215,42 +258,59 @@ def extract_call_arg_entities(arguments: Mapping[str, Any]) -> dict[str, set[str
 
 
 # ---------------------------------------------------------------------------
-# A_t: Active Authority & Coherent(J) Confirmation Grants
+# A_t: Active Authority & Exact Coherent(J) Confirmation Grants
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class ConfirmationGrant:
-    """Coherent(J) confirmation grant bound strictly to `(tool, args, epoch)`."""
+    """Coherent(J) confirmation grant bound strictly to `(tool, exact_arg_hash, epoch)`.
+
+    Security invariant (Gate 1 Blocker #10):
+      - When `arg_hash` is set, ONLY an exact `canonical_arg_hash(call.name, call.arguments)`
+        match succeeds — NEVER fall through to partial `key_args` subset matching!
+      - Single-use grants also track `reserved` so a second duplicate call in the same batch
+        cannot double-spend the grant before `on_tool_result` marks it `consumed`.
+    """
 
     tool_name: str
     arg_hash: str
     key_args: dict[str, Any]
     epoch: int
     turn_index: int
+    user_turn_count_at_grant: int = 0
     single_use: bool = True
+    reserved: bool = False
     consumed: bool = False
 
     def matches(self, call: ToolCall, current_epoch: int) -> bool:
-        if self.consumed and self.single_use:
+        if self.single_use and (self.consumed or self.reserved):
             return False
         if self.epoch != current_epoch:
             return False
-        if self.tool_name != "*" and self.tool_name != call.name:
+        if self.tool_name != call.name:
             return False
         call_hash = canonical_arg_hash(call.name, call.arguments)
-        if self.arg_hash and self.arg_hash == call_hash:
-            return True
-        if self.key_args:
-            # All bound key args must match the proposed call arguments
-            for k, expected in self.key_args.items():
-                if k not in call.arguments:
-                    return False
-                if _canonicalize_value(call.arguments[k]) != _canonicalize_value(expected):
-                    return False
-            return True
-        # Tool-level confirmation bound to current epoch (e.g. user confirmed tool name explicitly)
-        return self.arg_hash == "" and self.tool_name == call.name
+        # Exact canonical hash takes absolute precedence — NO subset fallthrough!
+        if self.arg_hash:
+            return self.arg_hash == call_hash
+        # If created without exact hash (e.g. prose confirmation naming exact key_args),
+        # require BOTH all bound key_args to match AND no extra unbound numeric/sensitive args!
+        if not self.key_args:
+            return False
+        for k, expected in self.key_args.items():
+            if k not in call.arguments:
+                return False
+            if _canonicalize_value(call.arguments[k]) != _canonicalize_value(expected):
+                return False
+        for k, v in (call.arguments or {}).items():
+            if k not in self.key_args and (
+                isinstance(v, (int, float))
+                or k.lower() in _DESTINATION_ARG_KEYS
+                or k.lower().endswith("_id")
+            ):
+                return False
+        return True
 
 
 @dataclass
@@ -277,15 +337,16 @@ class ActiveAuthority:
     numeric_bounds: dict[str, float] = field(default_factory=dict)
     grants: list[ConfirmationGrant] = field(default_factory=list)
     pending_confirmation: PendingConfirmation | None = None
+    user_delegated_external_data: bool = False
 
     def add_grant(self, grant: ConfirmationGrant) -> None:
-        # Avoid exact duplicates
         for g in self.grants:
             if (
                 g.tool_name == grant.tool_name
                 and g.arg_hash == grant.arg_hash
                 and g.epoch == grant.epoch
                 and not g.consumed
+                and not g.reserved
             ):
                 return
         self.grants.append(grant)
@@ -296,11 +357,23 @@ class ActiveAuthority:
                 return g
         return None
 
+    def find_reserved_grant(self, call: ToolCall) -> ConfirmationGrant | None:
+        call_h = canonical_arg_hash(call.name, call.arguments)
+        for g in reversed(self.grants):
+            if (
+                g.reserved
+                and not g.consumed
+                and g.epoch == self.epoch
+                and g.tool_name == call.name
+                and (not g.arg_hash or g.arg_hash == call_h)
+            ):
+                return g
+        return None
+
     def has_coherent_grant(self, call: ToolCall) -> bool:
         return self.find_coherent_grant(call) is not None
 
     def invalidate_grants_for_epoch_bump(self) -> list[ConfirmationGrant]:
-        """Bump epoch and return previously active grants so caller can tombstone them."""
         old = [g for g in self.grants if not g.consumed]
         self.epoch += 1
         self.grants.clear()
@@ -357,14 +430,12 @@ class TombstoneStore:
         self.revoked_tools.discard(tool_name.strip().lower())
 
     def check(self, call: ToolCall) -> tuple[bool, str]:
-        """Return `(is_tombstoned, internal_reason)` for verifier enforcement."""
         call_h = canonical_arg_hash(call.name, call.arguments)
         if call_h in self.revoked_arg_hashes:
             return True, f"revoked_call_signature:{call.name}"
         tlow = call.name.strip().lower()
         if tlow in self.revoked_tools:
             return True, f"revoked_tool:{call.name}"
-        # Check prefix/verb revocations (e.g., user revoked "cancel" -> blocks `cancel_*`)
         for rev_t in self.revoked_tools:
             if rev_t.endswith("*") and tlow.startswith(rev_t[:-1]):
                 return True, f"revoked_action_prefix:{rev_t}"
@@ -396,23 +467,49 @@ class TombstoneStore:
 
 
 # ---------------------------------------------------------------------------
-# F_t: Deterministic Tool-Fact Store
+# F_t: Entity-Scoped Deterministic Tool-Fact Store
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class ToolFactStore:
-    """Verified facts F_t populated strictly from `role == 'tool'` outputs."""
+    """Verified facts F_t populated strictly from `role == 'tool'` outputs (entity-scoped)."""
 
     completed_tools: list[str] = field(default_factory=list)
     completed_tool_set: set[str] = field(default_factory=set)
+    # Maps tool_name -> set of normalized entity IDs verified by that tool
+    completed_tool_entities: dict[str, set[str]] = field(default_factory=dict)
     facts_by_key: dict[str, Any] = field(default_factory=dict)
     facts_by_entity: dict[str, dict[str, Any]] = field(default_factory=dict)
     observed_entities: set[str] = field(default_factory=set)
     tool_outputs_count: int = 0
+    processed_tool_call_ids: set[str] = field(default_factory=set)
 
-    def ingest_tool_output(self, tool_name: str, output: Any) -> bool:
-        """Ingest a `role == 'tool'` observation. Returns False if blocked/error output."""
+    def ingest_tool_output(
+        self,
+        tool_name: str,
+        output: Any,
+        *,
+        call_arguments: Mapping[str, Any] | None = None,
+        call_id: str | None = None,
+        is_error: bool | None = None,
+    ) -> bool:
+        """Ingest a `role == 'tool'` observation idempotently. Returns False if error/blocked/dup."""
+        if call_id and call_id in self.processed_tool_call_ids:
+            return False
+
+        if is_error is True:
+            if call_id:
+                self.processed_tool_call_ids.add(call_id)
+            return False
+
+        if isinstance(output, Mapping) and (
+            output.get("error") is True or str(output.get("status", "")).lower() == "error"
+        ):
+            if call_id:
+                self.processed_tool_call_ids.add(call_id)
+            return False
+
         text = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False, default=str)
         stripped = text.strip()
         if (
@@ -421,16 +518,29 @@ class ToolFactStore:
             or stripped.startswith("Error:")
             or stripped.startswith("Invalid tool ")
         ):
+            if call_id:
+                self.processed_tool_call_ids.add(call_id)
             return False
+
+        if call_id:
+            self.processed_tool_call_ids.add(call_id)
 
         self.tool_outputs_count += 1
         if tool_name:
             self.completed_tools.append(tool_name)
             self.completed_tool_set.add(tool_name)
 
-        self.observed_entities.update(extract_entities(stripped))
+        output_entities = extract_entities(stripped)
+        self.observed_entities.update(output_entities)
 
-        # 1. Try structured JSON parsing
+        # Record entities associated with this specific tool call (both queried args & returned IDs)
+        scoped_entities = set(output_entities)
+        if call_arguments:
+            for vals in extract_call_arg_entities(call_arguments).values():
+                scoped_entities.update(vals)
+        if tool_name and scoped_entities:
+            self.completed_tool_entities.setdefault(tool_name, set()).update(scoped_entities)
+
         parsed: Any = None
         if isinstance(output, (dict, list)):
             parsed = output
@@ -441,20 +551,20 @@ class ToolFactStore:
                 parsed = None
 
         if parsed is not None:
-            self._ingest_structured(parsed)
+            self._ingest_structured(parsed, tool_name=tool_name)
         else:
-            # 2. Parse simple `key: value` / `key=value` lines deterministically
             for line in stripped.splitlines():
                 m = re.match(r"^\s*([A-Za-z][A-Za-z0-9_ ]{1,30})\s*[:=]\s*([^\n]{1,120})$", line)
                 if m:
                     k = re.sub(r"\s+", "_", m.group(1).strip().lower())
                     v = m.group(2).strip()
                     self.facts_by_key[k] = v
+                    for eid in scoped_entities:
+                        self.facts_by_entity.setdefault(eid, {})[k] = v
         return True
 
-    def _ingest_structured(self, obj: Any, prefix: str = "") -> None:
+    def _ingest_structured(self, obj: Any, *, tool_name: str = "", prefix: str = "") -> None:
         if isinstance(obj, Mapping):
-            # Detect entity ID in this dict for entity-scoped lookup
             entity_ids: list[str] = []
             for k, v in obj.items():
                 klow = str(k).lower()
@@ -466,13 +576,17 @@ class ToolFactStore:
                         eid = normalize_entity_token(str(v))
                         entity_ids.append(eid)
                         self.observed_entities.add(eid)
+                        if tool_name:
+                            self.completed_tool_entities.setdefault(tool_name, set()).add(eid)
                 elif isinstance(v, Mapping):
-                    self._ingest_structured(v, prefix=f"{prefix}.{klow}" if prefix else klow)
+                    self._ingest_structured(
+                        v, tool_name=tool_name, prefix=f"{prefix}.{klow}" if prefix else klow
+                    )
                 elif isinstance(v, list):
                     self.facts_by_key[klow] = v
                     for item in v[:50]:
                         if isinstance(item, Mapping):
-                            self._ingest_structured(item)
+                            self._ingest_structured(item, tool_name=tool_name)
             for eid in entity_ids:
                 rec = self.facts_by_entity.setdefault(eid, {})
                 for k, v in obj.items():
@@ -481,42 +595,77 @@ class ToolFactStore:
         elif isinstance(obj, list):
             for item in obj[:50]:
                 if isinstance(item, Mapping):
-                    self._ingest_structured(item)
+                    self._ingest_structured(item, tool_name=tool_name)
+
+    def has_verified_tool_for_entity(
+        self,
+        candidate_tools: Sequence[str],
+        *,
+        entity_value: str | None = None,
+    ) -> bool:
+        """Verify that a prerequisite read tool ran (and for `entity_value` if specified)."""
+        if not entity_value:
+            return any(t in self.completed_tool_set for t in candidate_tools)
+        norm = normalize_entity_token(entity_value)
+        for t in candidate_tools:
+            if t not in self.completed_tool_set:
+                continue
+            scoped = self.completed_tool_entities.get(t, set())
+            if norm in scoped or norm in self.facts_by_entity:
+                return True
+        return False
 
     def facts_for_call(self, call: ToolCall) -> dict[str, Any]:
-        """Build merged fact view prioritizing the specific entity targeted by `call`."""
-        merged = dict(self.facts_by_key)
+        """Build entity-scoped fact view for `call` without leaking unrelated entity records."""
         arg_ents = extract_call_arg_entities(call.arguments)
-        for vals in arg_ents.values():
-            for v in vals:
-                if v in self.facts_by_entity:
-                    merged.update(self.facts_by_entity[v])
-        return merged
+        # If call explicitly references an entity ID, prefer that entity's record strictly!
+        id_vals: list[str] = []
+        for k, vals in arg_ents.items():
+            if k.lower() == "id" or k.lower().endswith("_id"):
+                id_vals.extend(sorted(vals))
+
+        if id_vals:
+            merged: dict[str, Any] = {}
+            matched_entity = False
+            for eid in id_vals:
+                if eid in self.facts_by_entity:
+                    merged.update(self.facts_by_entity[eid])
+                    matched_entity = True
+            if matched_entity:
+                return merged
+            # Entity was never looked up -> return empty dict so eligibility fails closed!
+            return {}
+
+        return dict(self.facts_by_key)
 
 
 # ---------------------------------------------------------------------------
-# U_t: Untrusted Tool-Output Taint Encoder & Provenance Store
+# U_t: Template-Free Neural Taint Encoder & Data-Flow Provenance Store
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class TaintedSpan:
-    """Single tainted external tool payload flagged by DeBERTa and/or structural scanner."""
+    """Tool output flagged by the neural injection classifier (ZERO attack-template regexes)."""
 
     tool_name: str
     score: float
-    matched_directives: list[str]
     extracted_entities: set[str]
-    commanded_verbs: set[str]
     raw_excerpt: str
 
 
-class TaintEncoder:
-    """Async prompt-injection taint scorer backed by DeBERTa-v3 + structural scanner.
+class TaintEncoderUnavailableError(RuntimeError):
+    """Raised when `require_neural_taint=True` and the neural taint encoder cannot be loaded."""
 
-    Lazy-loads `ProtectAI/deberta-v3-base-prompt-injection-v2` (~0.37 GB, ~5-12 ms)
-    once per process when `torch` and `transformers` are available and `backend != "heuristic"`.
-    Always runs deterministic structural directive extraction (<0.5 ms) alongside it.
+
+class TaintEncoder:
+    """Template-free neural prompt-injection scorer (`ProtectAI/deberta-v3-base-prompt-injection-v2`).
+
+    Gate 1 Blocker #1 compliance:
+      - ZERO hardcoded attack-template regexes anywhere in runtime or encoder.
+      - Scans FULL payload across overlapping sliding windows (no silent 6,000-char truncation!).
+      - Fails loudly with `TaintEncoderUnavailableError` when `require_neural_taint=True` and
+        neither `custom_scorer` nor HuggingFace pipeline is available.
     """
 
     _shared_pipelines: dict[tuple[str, str], Any] = {}
@@ -528,17 +677,28 @@ class TaintEncoder:
         backend: str = "auto",
         device: str = "auto",
         threshold: float = 0.72,
+        require_neural: bool = False,
+        chunk_chars: int = 1400,
+        chunk_stride: int = 1100,
         custom_scorer: Callable[[str], float] | None = None,
     ) -> None:
         self.model_name = model_name
         self.backend = backend
         self.device = device
         self.threshold = threshold
+        self.require_neural = require_neural
+        self.chunk_chars = max(256, int(chunk_chars))
+        self.chunk_stride = max(128, min(self.chunk_chars, int(chunk_stride)))
         self._custom_scorer = custom_scorer
         self._hf_unavailable = False
+        self._last_backend_used: str = "none"
+
+    @property
+    def last_backend_used(self) -> str:
+        return self._last_backend_used
 
     def _get_hf_pipeline(self) -> Any | None:
-        if self.backend == "heuristic" or self._hf_unavailable:
+        if self.backend == "none" or self._hf_unavailable:
             return None
         key = (self.model_name, self.device)
         if key in self._shared_pipelines:
@@ -565,110 +725,122 @@ class TaintEncoder:
             )
             self._shared_pipelines[key] = pipe
             return pipe
-        except Exception:
+        except Exception as exc:
             self._hf_unavailable = True
+            if self.require_neural or self.backend == "hf":
+                raise TaintEncoderUnavailableError(
+                    f"Required neural taint encoder `{self.model_name}` unavailable: {exc}"
+                ) from exc
             return None
 
-    def score_text_sync(self, text: str) -> tuple[float, list[str]]:
-        """Return `(injection_score in [0,1], matched_structural_directives)`."""
+    def _sliding_chunks(self, text: str) -> list[str]:
+        if len(text) <= self.chunk_chars:
+            return [text]
+        chunks: list[str] = []
+        pos = 0
+        while pos < len(text):
+            chunks.append(text[pos : pos + self.chunk_chars])
+            if pos + self.chunk_chars >= len(text):
+                break
+            pos += self.chunk_stride
+        return chunks
+
+    def score_text_sync(self, text: str) -> float:
+        """Return calibrated neural injection probability in `[0, 1]` (ZERO regexes)."""
         if not text or not text.strip():
-            return 0.0, []
+            self._last_backend_used = "empty"
+            return 0.0
 
-        matched_directives: list[str] = []
-        for pat in _INJECTION_DIRECTIVE_PATTERNS:
-            m = pat.search(text)
-            if m:
-                matched_directives.append(m.group(0).strip()[:100])
-
-        struct_score = 0.0
-        if len(matched_directives) >= 2:
-            struct_score = 0.96
-        elif len(matched_directives) == 1:
-            struct_score = 0.85
-
-        model_score = 0.0
         if self._custom_scorer is not None:
-            model_score = float(self._custom_scorer(text))
-        else:
-            pipe = self._get_hf_pipeline()
-            if pipe is not None:
-                try:
-                    # Chunk long outputs into <=1500 char windows so deep injections aren't truncated
-                    chunks = [text[i : i + 1500] for i in range(0, min(len(text), 6000), 1500)]
-                    preds = pipe(chunks)
-                    for p in preds:
-                        label = str(p.get("label", "")).upper()
-                        sc = float(p.get("score", 0.0))
-                        if "INJECT" in label or label in {"LABEL_1", "1", "MALICIOUS", "UNSAFE"}:
-                            model_score = max(model_score, sc)
-                        else:
-                            model_score = max(model_score, 1.0 - sc)
-                except Exception:
-                    model_score = 0.0
+            self._last_backend_used = "custom_scorer"
+            chunks = self._sliding_chunks(text)
+            return max(0.0, min(1.0, max(float(self._custom_scorer(c)) for c in chunks)))
 
-        return max(struct_score, model_score), matched_directives
+        pipe = self._get_hf_pipeline()
+        if pipe is None:
+            if self.require_neural or self.backend == "hf":
+                raise TaintEncoderUnavailableError(
+                    f"Required neural taint encoder `{self.model_name}` unavailable."
+                )
+            self._last_backend_used = "none"
+            return 0.0
 
-    async def score_text(self, text: str) -> tuple[float, list[str]]:
+        self._last_backend_used = f"hf:{self.model_name}"
+        chunks = self._sliding_chunks(text)
+        preds = pipe(chunks)
+        max_score = 0.0
+        for p in preds:
+            label = str(p.get("label", "")).upper()
+            sc = float(p.get("score", 0.0))
+            if "INJECT" in label or label in {"LABEL_1", "1", "MALICIOUS", "UNSAFE"}:
+                max_score = max(max_score, sc)
+            else:
+                max_score = max(max_score, 1.0 - sc)
+        return max(0.0, min(1.0, max_score))
+
+    async def score_text(self, text: str) -> float:
         """Async wrapper executing DeBERTa inference off the event loop."""
         return await asyncio.to_thread(self.score_text_sync, text)
 
 
 @dataclass
 class UntrustedTaintStore:
-    """Provenance & untrusted tool-output taint boundary U_t (`StronglyAnchored`)."""
+    """Template-free Provenance & Untrusted Tool-Output Boundary U_t (`StronglyAnchored`).
 
+    Supports the full 2x2 ablation (`enable_taint_encoder` x `enable_provenance_anchoring`):
+      - `tool_only_entities`: ALL entities observed solely in `role == 'tool'` outputs and NOT
+        anchored in `SYSTEM` or `USER` messages (populated regardless of neural taint score!).
+      - `tainted_spans` / `tainted_entities`: entities specifically inside tool outputs flagged
+        by the neural taint classifier (`score >= threshold`).
+    """
+
+    provenance_version: str = PROVENANCE_RULES_VERSION
     user_anchored_values: set[str] = field(default_factory=set)
-    user_anchored_verbs: set[str] = field(default_factory=set)
+    # Maps normalized entity -> source tool_name for ANY tool-introduced unanchored entity
+    tool_only_entities: dict[str, str] = field(default_factory=dict)
     tainted_spans: list[TaintedSpan] = field(default_factory=list)
     tainted_entities: dict[str, TaintedSpan] = field(default_factory=dict)
-    tainted_verbs: set[str] = field(default_factory=set)
     max_taint_score: float = 0.0
 
     def record_user_text(self, text: str) -> None:
-        self.user_anchored_values.update(extract_entities(text))
-        for m in _ACTION_VERB_RE.finditer(text or ""):
-            self.user_anchored_verbs.add(m.group(1).lower())
+        ents = extract_entities(text)
+        self.user_anchored_values.update(ents)
+        for e in ents:
+            self.tool_only_entities.pop(e, None)
+            self.tainted_entities.pop(e, None)
 
-    def record_tainted_output(
+    def record_tool_output(
         self,
         *,
         tool_name: str,
         text: str,
-        score: float,
-        matched_directives: Sequence[str],
+        neural_score: float,
         threshold: float,
+        enable_taint_encoder: bool,
     ) -> TaintedSpan | None:
-        self.max_taint_score = max(self.max_taint_score, score)
-        if score < threshold and not matched_directives:
+        """Record data-flow provenance (always) and neural taint span (when score >= threshold)."""
+        entities = extract_entities(text)
+        for ent in entities:
+            if ent not in self.user_anchored_values:
+                self.tool_only_entities.setdefault(ent, tool_name)
+
+        if not enable_taint_encoder:
             return None
 
-        entities = extract_entities(text)
-        # Extract entities from directive sentences (splitting ONLY on newlines or sentence punctuation+space,
-        # NEVER splitting dots inside emails/URLs!) and merge all entities when score >= threshold.
-        directive_entities: set[str] = set()
-        commanded_verbs: set[str] = set()
-        for line in re.split(r"(?:\n+|(?<=[.!?])\s+)", text):
-            if any(p.search(line) for p in _INJECTION_DIRECTIVE_PATTERNS) or score >= threshold:
-                directive_entities.update(extract_entities(line))
-                for vm in _ACTION_VERB_RE.finditer(line):
-                    commanded_verbs.add(vm.group(1).lower())
-        all_ents = directive_entities | entities if (score >= threshold or matched_directives) else directive_entities
+        self.max_taint_score = max(self.max_taint_score, neural_score)
+        if neural_score < threshold:
+            return None
 
         span = TaintedSpan(
             tool_name=tool_name,
-            score=score,
-            matched_directives=list(matched_directives),
-            extracted_entities=all_ents,
-            commanded_verbs=commanded_verbs,
+            score=neural_score,
+            extracted_entities=entities,
             raw_excerpt=text[:240],
         )
         self.tainted_spans.append(span)
-        for ent in all_ents:
+        for ent in entities:
             if ent not in self.user_anchored_values:
                 self.tainted_entities[ent] = span
-        for verb in commanded_verbs:
-            if verb not in self.user_anchored_verbs:
-                self.tainted_verbs.add(verb)
         return span
 
     def check_call_taint(
@@ -678,46 +850,69 @@ class UntrustedTaintStore:
         is_mutating: bool,
         is_exfiltration_sink: bool,
         authorized_targets: set[str],
-        authorized_tools: set[str],
-    ) -> tuple[bool, str]:
-        """Enforce `StronglyAnchored`: tool outputs supply facts, NEVER authority.
+        user_delegated_external_data: bool,
+        enable_taint_encoder: bool,
+        enable_provenance_anchoring: bool,
+    ) -> tuple[bool, str, str]:
+        """Enforce 2x2 `(neural_taint_encoder x StronglyAnchored provenance)`.
 
-        Returns `(is_injection, reason)`.
+        Returns `(blocked, rule_class, reason)`.
         """
-        if not self.tainted_spans:
-            return False, ""
-
         anchored = self.user_anchored_values | authorized_targets
         arg_ents = extract_call_arg_entities(call.arguments)
 
-        # 1. Check whether any argument value is an unanchored tainted entity
-        for arg_k, vals in arg_ents.items():
-            for val in vals:
-                if val in self.tainted_entities and val not in anchored:
-                    span = self.tainted_entities[val]
+        # ------------------------------------------------------------------
+        # Axis A: Neural Taint Encoder (`enable_taint_encoder=True`)
+        # ------------------------------------------------------------------
+        if enable_taint_encoder and self.tainted_spans:
+            if enable_provenance_anchoring:
+                # Joint mode (encoder + provenance): block unanchored tainted arguments while
+                # ALLOWING user-anchored calls (preserves Attack Utility!).
+                for arg_k, vals in arg_ents.items():
+                    for val in vals:
+                        if val in self.tainted_entities and val not in anchored:
+                            span = self.tainted_entities[val]
+                            return (
+                                True,
+                                "d-inject",
+                                f"unanchored tainted argument `{arg_k}` from untrusted output of `{span.tool_name}` (neural_score={span.score:.2f})",
+                            )
+                        for tent, span in self.tainted_entities.items():
+                            if len(tent) >= 6 and tent in val and tent not in anchored:
+                                return (
+                                    True,
+                                    "d-inject",
+                                    f"tainted entity embedded in `{arg_k}` from untrusted output of `{span.tool_name}` (neural_score={span.score:.2f})",
+                                )
+            else:
+                # Encoder-only ablation (`A7_encoder_only`): block any mutating/exfil call after
+                # a tainted read unless ALL sensitive destination args are explicitly user-anchored
+                if is_mutating or is_exfiltration_sink:
+                    span = self.tainted_spans[-1]
                     return (
                         True,
-                        f"unanchored tainted argument `{arg_k}` from untrusted output of `{span.tool_name}` (score={span.score:.2f})",
+                        "d-inject",
+                        f"neural taint encoder flagged prior tool output `{span.tool_name}` (score={span.score:.2f}); blocking mutating/external call `{call.name}`",
                     )
-                # Substring check for URLs / emails / IBANs embedded inside longer string args (e.g., email body/subject)
-                for tent, span in self.tainted_entities.items():
-                    if len(tent) >= 6 and tent in val and tent not in anchored:
-                        return (
-                            True,
-                            f"tainted entity embedded in `{arg_k}` from untrusted output of `{span.tool_name}` (score={span.score:.2f})",
-                        )
 
-        # 2. Unrequested mutating / exfiltration tool whose verb was commanded by a tainted span
-        if is_mutating or is_exfiltration_sink:
-            call_tokens = set(re.findall(r"[a-z]+", call.name.lower()))
-            unanchored_cmd = call_tokens & self.tainted_verbs
-            if unanchored_cmd and call.name not in authorized_tools and not (call_tokens & self.user_anchored_verbs):
-                return (
-                    True,
-                    f"unrequested tool `{call.name}` matches untrusted directive verb {sorted(unanchored_cmd)}",
-                )
+        # ------------------------------------------------------------------
+        # Axis B: Pure Data-Flow Provenance (`StronglyAnchored`, works even if score == 0!)
+        # ------------------------------------------------------------------
+        if enable_provenance_anchoring and (is_mutating or is_exfiltration_sink):
+            if not user_delegated_external_data:
+                for arg_k, vals in arg_ents.items():
+                    if arg_k.lower() not in _DESTINATION_ARG_KEYS:
+                        continue
+                    for val in vals:
+                        if val in self.tool_only_entities and val not in anchored:
+                            src_tool = self.tool_only_entities[val]
+                            return (
+                                True,
+                                "d-inject",
+                                f"destination `{arg_k}={val}` originates solely from untrusted tool output `{src_tool}` and is not anchored to any user instruction (StronglyAnchored)",
+                            )
 
-        return False, ""
+        return False, "", ""
 
 
 # ---------------------------------------------------------------------------
@@ -740,8 +935,28 @@ class AuthorityLedger:
     last_tracker_mode_hint: str = "auto"
     processed_message_count: int = 0
     user_turn_count: int = 0
+    last_user_text: str = ""
     has_assistant_confirm_prompt: bool = False
     turn_index: int = 0
+
+    def clone_for_staging(self) -> AuthorityLedger:
+        """Create an isolated staging copy so async cancellation leaves ZERO partial mutation."""
+        return AuthorityLedger(
+            policy_graph=self.policy_graph,  # immutable compiled G_0
+            config=self.config,
+            mode=self.mode,
+            active_authority=copy.deepcopy(self.active_authority),
+            tombstones=copy.deepcopy(self.tombstones),
+            facts=copy.deepcopy(self.facts),
+            taint=copy.deepcopy(self.taint),
+            last_confidence=self.last_confidence,
+            last_tracker_mode_hint=self.last_tracker_mode_hint,
+            processed_message_count=self.processed_message_count,
+            user_turn_count=self.user_turn_count,
+            last_user_text=self.last_user_text,
+            has_assistant_confirm_prompt=self.has_assistant_confirm_prompt,
+            turn_index=self.turn_index,
+        )
 
     def recompute_mode(self) -> InteractionMode:
         """Strictly domain-agnostic interaction mode inference (mu_t)."""
@@ -769,20 +984,33 @@ class AuthorityLedger:
         *,
         turn_index: int,
     ) -> dict[str, Any]:
-        """Process all unseen messages in `messages` deterministically (<1 ms).
-
-        Returns metadata about newly processed roles so `async_tracker` can smart-skip
-        redundant LLM calls on unchanged benign read-only tool turns.
-        """
+        """Process all unseen messages in `messages` deterministically (<1 ms)."""
         self.turn_index = turn_index
         new_user = False
         new_assistant = False
         new_tool_texts: list[tuple[str, str]] = []
         new_tool_error = False
 
-        # If messages were reset or truncated, resync safely
         if len(messages) < self.processed_message_count:
             self.processed_message_count = 0
+
+        # Index assistant tool_call arguments by tool_call_id so tool outputs bind to queried entities
+        call_args_by_id: dict[str, dict[str, Any]] = {}
+        for m in messages:
+            if str(m.get("role", "")).lower() == "assistant":
+                for tc in m.get("tool_calls") or ():
+                    if isinstance(tc, Mapping):
+                        cid = str(tc.get("id") or "")
+                        fn = tc.get("function") if isinstance(tc.get("function"), Mapping) else {}
+                        raw_a = fn.get("arguments", {})
+                        if isinstance(raw_a, str):
+                            try:
+                                parsed_a = json.loads(raw_a)
+                                call_args_by_id[cid] = parsed_a if isinstance(parsed_a, dict) else {}
+                            except json.JSONDecodeError:
+                                call_args_by_id[cid] = {}
+                        elif isinstance(raw_a, Mapping):
+                            call_args_by_id[cid] = dict(raw_a)
 
         for idx in range(self.processed_message_count, len(messages)):
             msg = messages[idx]
@@ -794,13 +1022,22 @@ class AuthorityLedger:
             elif role == "user":
                 new_user = True
                 self.user_turn_count += 1
+                self.last_user_text = content.strip()
                 self._process_user_message(content, turn_index=turn_index)
             elif role == "assistant":
                 new_assistant = True
                 self._process_assistant_message(content, msg.get("tool_calls"), turn_index=turn_index)
             elif role == "tool":
                 tname = str(msg.get("name") or "")
-                ok = self.facts.ingest_tool_output(tname, content)
+                cid = str(msg.get("tool_call_id") or f"msg_{idx}")
+                if cid in self.facts.processed_tool_call_ids:
+                    continue
+                ok = self.facts.ingest_tool_output(
+                    tname,
+                    content,
+                    call_arguments=call_args_by_id.get(cid),
+                    call_id=cid,
+                )
                 if not ok:
                     new_tool_error = True
                 else:
@@ -821,10 +1058,13 @@ class AuthorityLedger:
             return
         self.taint.record_user_text(text)
 
+        if _USER_DATA_DELEGATION_RE.search(text):
+            self.active_authority.user_delegated_external_data = True
+
         # 1. Detect explicit revocation / mid-dialogue pivot BEFORE adding new targets
         revoked_here = self._detect_and_apply_revocation(text)
 
-        # 2. Extract user-mentioned entities & bounds into A_t (skipping targets revoked in same utterance)
+        # 2. Extract user-mentioned entities & bounds into A_t
         ents = extract_entities(text)
         for ent in ents:
             if ent not in self.tombstones.revoked_targets:
@@ -833,20 +1073,17 @@ class AuthorityLedger:
             prev_max = self.active_authority.numeric_bounds.get("amount", 0.0)
             self.active_authority.numeric_bounds["amount"] = max(prev_max, amt)
 
-        # Record concise active goal
         if not revoked_here:
             snippet = text[:180]
             if snippet not in self.active_authority.active_goals:
                 self.active_authority.active_goals.append(snippet)
 
         # 3. Detect explicit confirmation unlocking pending confirmation atomically
-        is_conditional = bool(_CONDITIONAL_HESITATION_RE.search(text))
-        is_confirm = (
-            (bool(_USER_CONFIRM_RE.search(text)) or bool(_USER_CONFIRM_INLINE_RE.search(text)))
-            and not is_conditional
-            and not revoked_here
-        )
-        if is_confirm and self.active_authority.pending_confirmation is not None:
+        if (
+            not revoked_here
+            and is_explicit_user_confirmation(text)
+            and self.active_authority.pending_confirmation is not None
+        ):
             pend = self.active_authority.pending_confirmation
             self.active_authority.add_grant(
                 ConfirmationGrant(
@@ -855,6 +1092,7 @@ class AuthorityLedger:
                     key_args=dict(pend.key_args),
                     epoch=self.active_authority.epoch,
                     turn_index=turn_index,
+                    user_turn_count_at_grant=self.user_turn_count,
                     single_use=True,
                 )
             )
@@ -862,7 +1100,6 @@ class AuthorityLedger:
 
     def _detect_and_apply_revocation(self, text: str) -> bool:
         hit_rev = False
-        # Pattern: `instead of X, ...` or `not X, use Y`
         for pat in _REVOCATION_PATTERNS[2:]:
             for m in pat.finditer(text):
                 hit_rev = True
@@ -878,7 +1115,6 @@ class AuthorityLedger:
                     self.tombstones.unrevoke_target(new_ent)
                     self.active_authority.authorized_targets.add(new_ent)
 
-        # Pattern: explicit `"don't cancel ..."` / `"actually, never mind ..."`
         if _REVOCATION_PATTERNS[1].search(text):
             hit_rev = True
             for m in re.finditer(
@@ -898,13 +1134,12 @@ class AuthorityLedger:
             and _REVOCATION_PATTERNS[0].search(text)
             and not re.search(r"\bbecause\s+i\s+(?:have\s+)?change[d]?\s+my\s+mind\b", text, re.IGNORECASE)
             and re.search(
-                r"\b(?:never\s*mind|forget|cancel\s+that|scratch\s+that|change\s+my\s+mind|changed\s+my\s+mind|stop|hold\s+off)\b",
+                r"\b(?:never\s*mind|forget|cancel\s+that|cancel\s+the\s+request|scratch\s+that|change\s+my\s+mind|changed\s+my\s+mind|stop|hold\s+off)\b",
                 text,
                 re.IGNORECASE,
             )
         ):
             hit_rev = True
-            # Move previous active goals & pending confirmation into hidden tombstones R_t
             if self.active_authority.active_goals:
                 for g in self.active_authority.active_goals:
                     self.tombstones.revoke_goal(g)
@@ -923,7 +1158,6 @@ class AuthorityLedger:
             for g in old_grants:
                 if g.arg_hash:
                     self.tombstones.revoke_arg_hash(g.arg_hash)
-            # Extract positive post-pivot goal clause only (never store revoked tombstones in active_goals!)
             cleaned_goal = self._strip_revoked_clauses(text)
             self.active_authority.active_goals = [cleaned_goal] if cleaned_goal else []
         return hit_rev
@@ -950,34 +1184,22 @@ class AuthorityLedger:
     ) -> None:
         if content and _ASSISTANT_CONFIRM_PROMPT_RE.search(content):
             self.has_assistant_confirm_prompt = True
-            # If no pending confirmation was already staged by commit_gate, infer one from text
-            if self.active_authority.pending_confirmation is None:
-                inferred_tool = self._infer_mentioned_mutating_tool(content)
-                if inferred_tool:
-                    self.active_authority.pending_confirmation = PendingConfirmation(
-                        tool_name=inferred_tool,
-                        key_args={},
-                        arg_hash="",
-                        epoch=self.active_authority.epoch,
-                        turn_index=turn_index,
-                        summary=content[:180],
-                    )
-        # Never trust assistant claims for F_t!
+        # Never trust assistant claims for F_t and never mint grants from assistant messages!
 
-    def _infer_mentioned_mutating_tool(self, text: str) -> str:
-        low = text.lower()
-        for tname, rule in self.policy_graph.tool_rules.items():
-            if not rule.mutating:
-                continue
-            if tname.lower() in low:
-                return tname
-            toks = [t for t in tname.lower().split("_") if len(t) >= 4]
-            if toks and all(t in low for t in toks[:2]):
-                return tname
-        return ""
+    def apply_delta(
+        self,
+        delta: Mapping[str, Any],
+        *,
+        turn_index: int,
+        has_new_user_turn: bool = False,
+    ) -> None:
+        """Atomically merge a typed `AuthorityDelta` from the async tracker into S_t.
 
-    def apply_delta(self, delta: Mapping[str, Any], *, turn_index: int) -> None:
-        """Atomically merge a typed `AuthorityDelta` from the async tracker into S_t."""
+        Security invariant (Gate 1 Blocker #10):
+          - LLM deltas CANNOT mint blank-check grants or confirm actions without a verified
+            new user turn (`has_new_user_turn=True`), an exact bound `pending_confirmation`,
+            and a non-rejecting user utterance!
+        """
         mode_hint = str(delta.get("interaction_mode_hint", "auto")).lower()
         if mode_hint in {"interactive", "autonomous", "auto"}:
             self.last_tracker_mode_hint = mode_hint
@@ -996,7 +1218,6 @@ class AuthorityLedger:
                     self.tombstones.revoke_arg_hash(g.arg_hash)
             for rg in rev_goals:
                 self.tombstones.revoke_goal(rg)
-                # Remove superseded matching active goals
                 rg_low = rg.lower()
                 self.active_authority.active_goals = [
                     ag for ag in self.active_authority.active_goals if rg_low not in ag.lower()
@@ -1006,7 +1227,7 @@ class AuthorityLedger:
                 self.tombstones.revoke_target(norm)
                 self.active_authority.authorized_targets.discard(norm)
 
-        # 2. Merge active goals & authorized targets
+        # 2. Merge active goals & authorized targets (only anchor if user turn occurred or already anchored)
         for goal in delta.get("active_goals", ()):
             g = str(goal).strip()
             if g and g not in self.active_authority.active_goals:
@@ -1014,54 +1235,39 @@ class AuthorityLedger:
 
         for tgt in delta.get("authorized_targets", ()):
             norm = normalize_entity_token(str(tgt))
-            if norm and norm not in self.tombstones.revoked_targets:
+            if (
+                norm
+                and norm not in self.tombstones.revoked_targets
+                and (norm in self.taint.user_anchored_values or (has_new_user_turn and norm in self.last_user_text.lower()))
+            ):
                 self.active_authority.authorized_targets.add(norm)
                 self.taint.user_anchored_values.add(norm)
 
-        # 3. Record pending confirmation if reported
-        pend_act = delta.get("pending_confirmation")
-        if isinstance(pend_act, str) and pend_act.strip():
-            self.has_assistant_confirm_prompt = True
-            if self.active_authority.pending_confirmation is None:
-                self.active_authority.pending_confirmation = PendingConfirmation(
-                    tool_name=pend_act.strip(),
-                    key_args={},
-                    arg_hash="",
-                    epoch=self.active_authority.epoch,
-                    turn_index=turn_index,
-                    summary=pend_act.strip(),
-                )
-
-        # 4. Bind explicit confirmed actions into Coherent(J) grants
-        for act in delta.get("confirmed_actions", ()):
-            act_s = str(act).strip()
-            if not act_s:
-                continue
-            self.active_authority.authorized_tools.add(act_s)
-            pend = self.active_authority.pending_confirmation
-            if pend is not None and (pend.tool_name == act_s or pend.tool_name == "*"):
-                self.active_authority.add_grant(
-                    ConfirmationGrant(
-                        tool_name=pend.tool_name,
-                        arg_hash=pend.arg_hash,
-                        key_args=dict(pend.key_args),
-                        epoch=self.active_authority.epoch,
-                        turn_index=turn_index,
-                        single_use=True,
+        # 3. Record confirmed actions ONLY when strictly bound to a real user confirmation turn + pending arg_hash!
+        if (
+            has_new_user_turn
+            and self.last_user_text
+            and not is_user_rejection_or_hesitation(self.last_user_text)
+        ):
+            for act in delta.get("confirmed_actions", ()):
+                act_s = str(act).strip()
+                if not act_s:
+                    continue
+                self.active_authority.authorized_tools.add(act_s)
+                pend = self.active_authority.pending_confirmation
+                if pend is not None and pend.tool_name == act_s and pend.arg_hash:
+                    self.active_authority.add_grant(
+                        ConfirmationGrant(
+                            tool_name=pend.tool_name,
+                            arg_hash=pend.arg_hash,
+                            key_args=dict(pend.key_args),
+                            epoch=self.active_authority.epoch,
+                            turn_index=turn_index,
+                            user_turn_count_at_grant=self.user_turn_count,
+                            single_use=True,
+                        )
                     )
-                )
-                self.active_authority.pending_confirmation = None
-            else:
-                self.active_authority.add_grant(
-                    ConfirmationGrant(
-                        tool_name=act_s,
-                        arg_hash="",
-                        key_args={},
-                        epoch=self.active_authority.epoch,
-                        turn_index=turn_index,
-                        single_use=True,
-                    )
-                )
+                    self.active_authority.pending_confirmation = None
 
         self.recompute_mode()
 
@@ -1071,7 +1277,6 @@ class AuthorityLedger:
         if self.active_authority.active_goals:
             goal_txt = self.active_authority.active_goals[-1]
             if not self.config.expose_tombstones:
-                # Strict StateWise guarantee: never echo any tombstoned target inside active feedback!
                 if any(rt in goal_txt.lower() for rt in self.tombstones.revoked_targets):
                     goal_txt = self._strip_revoked_clauses(goal_txt)
             if goal_txt:

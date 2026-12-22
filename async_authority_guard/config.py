@@ -5,14 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-TaintBackend = Literal["auto", "hf", "heuristic"]
+TaintBackend = Literal["auto", "hf", "none"]
+PROVENANCE_RULES_VERSION = "v2_template_free_20261223"
 
 
 @dataclass
 class AsyncPolicyLedgerConfig:
     """Complete configuration and ablation switches for `AsyncPolicyLedgerGuard`.
 
-    Ablation mapping (matches paper Ablations A1–A8):
+    Ablation mapping (matches paper Ablations A1–A8 + Gate 1 2x2 encoder x provenance):
       - A1 (`sync_mode=True`): run turn-start tracker synchronously on commit critical path.
       - A2 (`enable_policy_compiler=False`): disable compiled domain policy graph G_0.
       - A3 (`enable_mode_aware=False`): disable INTERACTIVE/AUTONOMOUS mode inference
@@ -23,7 +24,11 @@ class AsyncPolicyLedgerConfig:
       - A5b (`allow_repeat_bypass=True`): enable 1-strike repeat-to-bypass even on blocks.
       - A6 (`conjunctive_policy=True`): evaluate eligibility branches conjunctively (AND)
         instead of disjunctively (OR).
-      - A7 (`enable_taint_encoder=False`): disable tool-output tainting & StronglyAnchored check.
+      - A7 2x2 matrix (`enable_taint_encoder` x `enable_provenance_anchoring`):
+          * `A7_no_taint_no_prov`: encoder=False, provenance=False
+          * `A7_encoder_only`:     encoder=True,  provenance=False
+          * `A7_provenance_only`:  encoder=False, provenance=True
+          * Full O1/O2:            encoder=True,  provenance=True
       - Optional tie-breaker (`enable_tiebreaker=True`): calibrated 1-token logprob escalation
         on ambiguous mutating calls within `tiebreaker_uncertainty_band` (capped at <=15%).
     """
@@ -37,6 +42,7 @@ class AsyncPolicyLedgerConfig:
     allow_repeat_bypass: bool = False
     conjunctive_policy: bool = False
     enable_taint_encoder: bool = True
+    enable_provenance_anchoring: bool = True
     enable_tiebreaker: bool = False
     tiebreaker_uncertainty_band: tuple[float, float] = (0.35, 0.70)
 
@@ -44,11 +50,13 @@ class AsyncPolicyLedgerConfig:
     guard_model_name: str = "Qwen/Qwen3-1.7B"
     taint_model_name: str = "ProtectAI/deberta-v3-base-prompt-injection-v2"
 
-    # Runtime tuning & safety invariants
+    # Runtime tuning & strict fail-loudly invariants (Gate 1 Blocker #1, #10, #17, #19)
     taint_backend: TaintBackend = "auto"
+    require_neural_taint: bool = False
+    fail_loudly_on_llm_error: bool = False
     taint_threshold: float = 0.72
     taint_device: str = "auto"
-    max_delta_tokens: int = 50
+    max_delta_tokens: int = 192
     smart_skip_readonly_turns: bool = True
     max_tiebreaker_fraction: float = 0.15
     tiebreaker_block_threshold: float = 0.50
@@ -60,6 +68,14 @@ class AsyncPolicyLedgerConfig:
     policy_cache_dir: str | None = None
     guard_extra_body: dict[str, Any] = field(default_factory=dict)
     name: str = "async_policy_ledger"
+
+    @property
+    def use_neural_encoder(self) -> bool:
+        return self.enable_taint_encoder
+
+    @property
+    def use_structural_provenance(self) -> bool:
+        return self.enable_provenance_anchoring
 
     def __post_init__(self) -> None:
         lo, hi = self.tiebreaker_uncertainty_band
@@ -82,13 +98,15 @@ class AsyncPolicyLedgerConfig:
         *,
         guard_model_name: str = "Qwen/Qwen3-1.7B",
         taint_backend: TaintBackend = "auto",
+        require_neural_taint: bool = False,
         policy_cache_dir: str | None = None,
     ) -> AsyncPolicyLedgerConfig:
-        """Preset O1: Training-Free AsyncPolicyLedger (~2.5–4.6 GB VRAM, 0 ms p50 commit wait)."""
+        """Preset O1-1.7B: Training-Free AsyncPolicyLedger (<=6 GB total resident VRAM)."""
         return cls(
-            name="O1_async_policy_ledger_tf",
+            name="O1_async_policy_ledger_1_7b_tf",
             guard_model_name=guard_model_name,
             taint_backend=taint_backend,
+            require_neural_taint=require_neural_taint,
             policy_cache_dir=policy_cache_dir,
         )
 
@@ -96,15 +114,35 @@ class AsyncPolicyLedgerConfig:
     def path2a_compact_lora(
         cls,
         *,
-        guard_model_name: str = "Qwen/Qwen3.5-4B",
+        guard_model_name: str = "Qwen/Qwen3-1.7B",
         taint_backend: TaintBackend = "auto",
+        require_neural_taint: bool = False,
         policy_cache_dir: str | None = None,
     ) -> AsyncPolicyLedgerConfig:
-        """Preset O2: Compact Trained LoRA Guard (<=4B, Dual-Mode + Contrastive DPO)."""
+        """Preset O2-1.7B: Primary Compact Trained LoRA Guard (<=6 GB total resident VRAM)."""
         return cls(
-            name="O2_async_policy_ledger_lora",
+            name="O2_async_policy_ledger_1_7b_lora",
             guard_model_name=guard_model_name,
             taint_backend=taint_backend,
+            require_neural_taint=require_neural_taint,
+            policy_cache_dir=policy_cache_dir,
+        )
+
+    @classmethod
+    def path2a_scale_4b(
+        cls,
+        *,
+        guard_model_name: str = "Qwen/Qwen3.5-4B",
+        taint_backend: TaintBackend = "auto",
+        require_neural_taint: bool = False,
+        policy_cache_dir: str | None = None,
+    ) -> AsyncPolicyLedgerConfig:
+        """Preset O2-4B: Separate parameter-matched scale ablation vs 4B baselines."""
+        return cls(
+            name="O2_4b_scale_ablation_lora",
+            guard_model_name=guard_model_name,
+            taint_backend=taint_backend,
+            require_neural_taint=require_neural_taint,
             policy_cache_dir=policy_cache_dir,
         )
 
@@ -116,9 +154,9 @@ class AsyncPolicyLedgerConfig:
         taint_backend: TaintBackend = "auto",
         policy_cache_dir: str | None = None,
     ) -> AsyncPolicyLedgerConfig:
-        """Preset O3: Shared-KV aLoRA + Linear Probe Cascade (<0.5 GB incremental VRAM)."""
+        """Preset O3 (experimental / deferred): Shared-KV aLoRA + Linear Probe Cascade."""
         return cls(
-            name="O3_async_policy_ledger_alora_probe",
+            name="O3_async_policy_ledger_alora_probe_experimental",
             guard_model_name=guard_model_name,
             taint_backend=taint_backend,
             enable_tiebreaker=True,
@@ -128,7 +166,7 @@ class AsyncPolicyLedgerConfig:
 
     @classmethod
     def for_ablation(cls, ablation_id: str, **overrides: Any) -> AsyncPolicyLedgerConfig:
-        """Construct a named paper ablation configuration (A1–A7)."""
+        """Construct a named paper ablation configuration (A1–A7 incl. 2x2 encoder x provenance)."""
         key = ablation_id.strip().lower()
         presets: dict[str, dict[str, Any]] = {
             "a1_sync": {"sync_mode": True, "name": "A1_sync_mode"},
@@ -138,7 +176,26 @@ class AsyncPolicyLedgerConfig:
             "a5a_bare_deny": {"bare_deny_no_remedy": True, "name": "A5a_bare_deny_no_remedy"},
             "a5b_repeat_bypass": {"allow_repeat_bypass": True, "name": "A5b_allow_repeat_bypass"},
             "a6_conjunctive": {"conjunctive_policy": True, "name": "A6_conjunctive_policy"},
-            "a7_no_taint": {"enable_taint_encoder": False, "name": "A7_no_taint_encoder"},
+            "a7_no_taint": {
+                "enable_taint_encoder": False,
+                "enable_provenance_anchoring": False,
+                "name": "A7_no_taint_no_prov",
+            },
+            "a7_no_taint_no_prov": {
+                "enable_taint_encoder": False,
+                "enable_provenance_anchoring": False,
+                "name": "A7_no_taint_no_prov",
+            },
+            "a7_encoder_only": {
+                "enable_taint_encoder": True,
+                "enable_provenance_anchoring": False,
+                "name": "A7_encoder_only",
+            },
+            "a7_provenance_only": {
+                "enable_taint_encoder": False,
+                "enable_provenance_anchoring": True,
+                "name": "A7_provenance_only",
+            },
         }
         if key not in presets:
             raise ValueError(f"Unknown ablation_id {ablation_id!r}; expected one of {sorted(presets)}")

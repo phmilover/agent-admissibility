@@ -17,6 +17,9 @@ from async_authority_guard.training.train_alora_probe import (
     SuffixALoRAConfig,
     build_alora_suffix_mask,
     estimate_alora_incremental_mb,
+    save_hidden_states_npz_with_provenance,
+    verify_alora_kv_reuse_equivalence,
+    verify_hidden_states_npz_provenance,
 )
 from async_authority_guard.training.train_compact_adapter import (
     CompactAdapterTrainConfig,
@@ -44,4 +47,7 @@ __all__ = [
     "estimate_lora_adapter_size_mb",
     "extract_bootstrap_trajectories_from_tau2_train_fit",
     "resolve_manifests_dir",
+    "save_hidden_states_npz_with_provenance",
+    "verify_alora_kv_reuse_equivalence",
+    "verify_hidden_states_npz_provenance",
 ]

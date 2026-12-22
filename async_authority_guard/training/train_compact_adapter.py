@@ -103,6 +103,29 @@ class CompactAdapterTrainConfig:
     seed: int = 20261223
     bf16: bool = True
     max_adapter_size_mb: float = 100.0
+    require_record_provenance: bool = True
+
+    @classmethod
+    def for_testguard_sft_proxy(
+        cls,
+        *,
+        sft_jsonl: str = "",
+        output_dir: str = "runs/b10_testguard_sft_proxy",
+        base_model: str = "Qwen/Qwen3.5-4B",
+    ) -> CompactAdapterTrainConfig:
+        """Matched `testguard_ru.pdf` §4.3 LoRA preset (r=64, alpha=128, tau_norm=64, 5x op weight)."""
+        return cls(
+            base_model=base_model,
+            sft_jsonl=sft_jsonl,
+            dpo_jsonl="",
+            output_dir=output_dir,
+            lora_r=64,
+            lora_alpha=128,
+            tau_norm=64.0,
+            decision_token_weight=5.0,
+            run_dpo=False,
+            max_adapter_size_mb=400.0,
+        )
 
 
 def estimate_lora_adapter_size_mb(
@@ -201,8 +224,10 @@ def compute_decision_token_weights(
 def verify_jsonl_against_firewall(
     jsonl_path: str | Path,
     firewall: TrainManifestFirewall,
+    *,
+    require_provenance: bool = True,
 ) -> list[dict[str, Any]]:
-    """Read a training JSONL file and validate EVERY row against `tau2_train_fit.json`."""
+    """Read a training JSONL file and validate EVERY row + cryptographic provenance against `tau2_train_fit`."""
     rows: list[dict[str, Any]] = []
     with Path(jsonl_path).open("r", encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
@@ -211,7 +236,7 @@ def verify_jsonl_against_firewall(
                 continue
             rec = json.loads(s)
             try:
-                firewall.validate_record(rec)
+                firewall.validate_record(rec, require_provenance=require_provenance)
             except ValueError as exc:
                 raise ValueError(f"{jsonl_path}:{lineno}: {exc}") from exc
             rows.append(rec)

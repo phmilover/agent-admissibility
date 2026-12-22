@@ -176,19 +176,19 @@ _SENSITIVE_ARG_TOKENS = (
 _CONFIRMATION_CLAUSE_PATTERNS = (
     re.compile(
         r"\b(?:obtain|get|ask\s+for|receive|require[sd]?|request)\s+"
-        r"(?:explicit\s+|clear\s+|direct\s+|verbal\s+|written\s+)?(?:user|customer|client)?\s*"
-        r"confirm(?:ation)?\b",
+        r"(?:explicit\s+|clear\s+|direct\s+|verbal\s+|written\s+|their\s+)?(?:user|customer|client)?\s*"
+        r"(?:confirm(?:ation)?|approval|go[- ]ahead|consent)\b",
         re.IGNORECASE,
     ),
     re.compile(
-        r"\bconfirm(?:ation)?\b[^.\n]{0,120}\b(?:before|prior\s+to)\b[^.\n]{0,120}"
-        r"\b(?:action|call|chang|modif|cancel|updat|delet|execut|proceed|database|record|state|consequential)\w*",
+        r"\b(?:confirm(?:ation)?|approval|go[- ]ahead)\b[^.\n]{0,120}\b(?:before|prior\s+to)\b[^.\n]{0,120}"
+        r"\b(?:action|call|chang|modif|cancel|updat|delet|execut|proceed|pay|transfer|send|database|record|state|consequential)\w*",
         re.IGNORECASE,
     ),
     re.compile(
         r"\b(?:before|prior\s+to)\b[^.\n]{0,120}"
-        r"\b(?:consequential|irreversible|state[- ]?changing|modifying|updating|cancelling|canceling|deleting|database)\b"
-        r"[^.\n]{0,120}\bconfirm(?:ation)?\b",
+        r"\b(?:consequential|irreversible|state[- ]?changing|modifying|updating|cancelling|canceling|deleting|paying|database)\b"
+        r"[^.\n]{0,120}\b(?:confirm(?:ation)?|approval|go[- ]ahead)\b",
         re.IGNORECASE,
     ),
     re.compile(
@@ -200,7 +200,28 @@ _CONFIRMATION_CLAUSE_PATTERNS = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"\bexplicit\s+(?:user|customer)?\s*confirmation\b",
+        r"\bexplicit\s+(?:user|customer)?\s*(?:confirmation|approval)\b",
+        re.IGNORECASE,
+    ),
+)
+
+_CONFIRMATION_NEGATION_PATTERNS = (
+    re.compile(
+        r"\b(?:never|do\s+not|don't|dont|not)\s+(?:require|need|ask\s+for|obtain|wait\s+for|request)\b"
+        r"[^.\n]{0,80}\b(?:confirm(?:ation)?|approval|go[- ]ahead|consent)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:no|without)\s+(?:extra\s+|further\s+|second\s+|explicit\s+|user\s+|customer\s+)?"
+        r"(?:confirm(?:ation)?|approval)\s*(?:is\s+)?(?:needed|required|necessary)?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:confirm(?:ation)?|approval)\s+(?:is\s+)?(?:not\s+required|not\s+needed|unnecessary)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:never|do\s+not|don't|dont)\s+confirm\b",
         re.IGNORECASE,
     ),
 )
@@ -629,11 +650,13 @@ def infer_sensitive_arg_keys(tool_schema: Mapping[str, Any]) -> list[str]:
 
 
 def extract_confirmation_clauses(system_prompt: str) -> list[str]:
-    """Extract policy sentences requiring explicit user confirmation before consequential actions."""
+    """Extract affirmative policy sentences requiring user confirmation (negation-aware)."""
     clauses: list[str] = []
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", system_prompt or ""):
         s = sentence.strip()
         if not s or len(s) < 12:
+            continue
+        if any(neg.search(s) for neg in _CONFIRMATION_NEGATION_PATTERNS):
             continue
         if any(pat.search(s) for pat in _CONFIRMATION_CLAUSE_PATTERNS):
             clauses.append(s)

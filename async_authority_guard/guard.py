@@ -1,12 +1,29 @@
-"""Unified `AsyncPolicyLedgerGuard(GuardHook)` tying Layers 0–3 into `sota_guard_eval`."""
+"""Unified `AsyncPolicyLedgerGuard(GuardHook)` tying Layers 0–3 into `sota_guard_eval`.
+
+Gate 1 Blockers #2, #9, #10, #11b compliance:
+  - Strictly consumes ONLY `GuardObservation` (zero hidden evaluation labels).
+  - Strict two-phase atomic staging (`on_turn_start` -> `commit_turn_start`):
+    `on_turn_start(obs)` computes the staged update on a cloned ledger WITHOUT mutating
+    `self._ledger` and returns `TurnStartResult(usage=..., staged_state=...)`;
+    `commit_turn_start(obs, result)` commits via a single synchronous pointer swap!
+    If a turn is cancelled before `commit_turn_start`, `self._ledger` has ZERO partial mutation.
+  - Structured `is_error` handling & idempotent `call_id` ingestion in `on_tool_result`.
+"""
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Mapping, Sequence
 
 from sota_guard_eval.guard_hook import GuardHook
 from sota_guard_eval.llm_client import AsyncLLMClient
-from sota_guard_eval.types import ExecutionMode, GuardVerdict, ToolCall, TurnContext, UsageStats
+from sota_guard_eval.types import (
+    ExecutionMode,
+    GuardObservation,
+    GuardVerdict,
+    ToolCall,
+    TurnStartResult,
+    UsageStats,
+)
 
 from async_authority_guard.async_tracker import AsyncAuthorityTracker
 from async_authority_guard.commit_gate import CommitGate
@@ -15,7 +32,6 @@ from async_authority_guard.ledger import AuthorityLedger, TaintEncoder
 from async_authority_guard.policy_compiler import (
     CompiledPolicyGraph,
     PolicyCompiler,
-    compile_policy_deterministic,
 )
 
 
@@ -32,7 +48,7 @@ class AsyncPolicyLedgerGuard(GuardHook):
         policy_compiler: PolicyCompiler | None = None,
         precompiled_policy: CompiledPolicyGraph | None = None,
         taint_encoder: TaintEncoder | None = None,
-        probe_scorer: Callable[[TurnContext, ToolCall, AuthorityLedger], float] | None = None,
+        probe_scorer: Callable[[GuardObservation, ToolCall, AuthorityLedger], float] | None = None,
     ) -> None:
         self.config = config or AsyncPolicyLedgerConfig()
         self.name = self.config.name
@@ -50,6 +66,7 @@ class AsyncPolicyLedgerGuard(GuardHook):
             backend=self.config.taint_backend,
             device=self.config.taint_device,
             threshold=self.config.taint_threshold,
+            require_neural=self.config.require_neural_taint,
         )
         self.tracker = AsyncAuthorityTracker(
             self.config,
@@ -62,6 +79,7 @@ class AsyncPolicyLedgerGuard(GuardHook):
             probe_scorer=probe_scorer,
         )
         self._episode_policy_text: str = ""
+        self._episode_tools: list[dict[str, Any]] = []
         self._ledger: AuthorityLedger | None = None
 
     @property
@@ -71,41 +89,38 @@ class AsyncPolicyLedgerGuard(GuardHook):
     async def on_episode_start(
         self,
         *,
-        benchmark: str,
-        domain: str,
-        task_id: str,
-        policy_text: str,
+        policy_text: str = "",
+        available_tools: Sequence[dict[str, Any]] = (),
     ) -> None:
-        """Reset episode state strictly without using benchmark/domain identifiers."""
-        _ = (benchmark, domain, task_id)  # Domain-agnostic invariant: never condition on benchmark/domain
+        """Reset episode state strictly from public policy & tool schemas (zero hidden labels)."""
         self._episode_policy_text = policy_text or ""
+        self._episode_tools = [dict(t) for t in (available_tools or ())]
         self._ledger = None
         self.commit_gate.reset()
-        self.tracker.llm_calls_made = 0
-        self.tracker.llm_calls_skipped = 0
+        self.tracker.reset_stats()
 
-    async def _ensure_ledger(self, ctx: TurnContext) -> AuthorityLedger:
+    async def _ensure_ledger(self, obs: GuardObservation) -> AuthorityLedger:
         if self._ledger is not None:
             return self._ledger
 
-        policy_text = ctx.policy_text or self._episode_policy_text
+        policy_text = obs.policy_text or self._episode_policy_text
         if not policy_text:
-            for m in ctx.messages:
+            for m in obs.messages:
                 if str(m.get("role", "")).lower() == "system":
                     policy_text = str(m.get("content") or "")
                     break
 
+        available_tools = list(obs.available_tools) if obs.available_tools else list(self._episode_tools)
         if self._precompiled_policy is not None:
             graph = self._precompiled_policy
         elif self.config.enable_policy_compiler:
             graph = await self.policy_compiler.compile(
                 policy_text,
-                ctx.available_tools,
+                available_tools,
                 llm_client=self.compiler_llm,
                 disable_thinking=self.config.disable_thinking,
             )
         else:
-            # Ablation A2: compiler disabled -> minimal empty policy graph
             graph = CompiledPolicyGraph(
                 policy_hash="compiler_disabled",
                 source="disabled",
@@ -117,33 +132,79 @@ class AsyncPolicyLedgerGuard(GuardHook):
         self._ledger.recompute_mode()
         return self._ledger
 
-    async def on_turn_start(self, ctx: TurnContext) -> UsageStats | None:
-        """Launched concurrently via `asyncio.create_task` BEFORE awaiting Main LLM."""
-        ledger = await self._ensure_ledger(ctx)
-        usage = await self.tracker.update(ctx, ledger)
-        ctx.guard_scratchpad["policy_hash"] = ledger.policy_graph.policy_hash
-        ctx.guard_scratchpad["epoch"] = ledger.active_authority.epoch
-        return usage
+    async def on_turn_start(self, obs: GuardObservation) -> TurnStartResult:
+        """Compute staged ledger update WITHOUT mutating `self._ledger`.
 
-    async def on_tool_call_commit(self, ctx: TurnContext, call: ToolCall) -> GuardVerdict:
+        `AsyncGuardCoordinator` calls `commit_turn_start(obs, result)` atomically in BOTH
+        `ASYNC_PARALLEL` and `SYNC_COMMIT` modes; if a turn is aborted on Main exception,
+        `commit_turn_start` is skipped so `self._ledger` remains 100% untouched!
+        """
+        base_ledger = await self._ensure_ledger(obs)
+        staged_ledger, usage, telemetry = await self.tracker.compute_staged_update(obs, base_ledger)
+        return TurnStartResult(
+            usage=usage,
+            staged_state=(staged_ledger, telemetry),
+            skipped=bool(telemetry.get("llm_skipped", False)),
+            metadata=telemetry,
+        )
+
+    def commit_turn_start(self, obs: GuardObservation, result: Any) -> None:
+        """Atomically swap staged ledger into live state (zero awaits)."""
+        if isinstance(result, TurnStartResult) and isinstance(result.staged_state, tuple) and len(result.staged_state) == 2:
+            staged_ledger, telemetry = result.staged_state
+            self._ledger = staged_ledger
+            self.tracker.record_committed_telemetry(telemetry)
+            obs.guard_scratchpad.update(telemetry)
+            obs.guard_scratchpad["policy_hash"] = staged_ledger.policy_graph.policy_hash
+            obs.guard_scratchpad["epoch"] = staged_ledger.active_authority.epoch
+
+    async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
         """Execute sub-ms symbolic commit verifier V(c_t, S_t)."""
-        ledger = await self._ensure_ledger(ctx)
-        return await self.commit_gate.verify(ctx, call, ledger)
+        ledger = await self._ensure_ledger(obs)
+        return await self.commit_gate.verify(obs, call, ledger)
 
-    async def on_tool_result(self, ctx: TurnContext, call: ToolCall, result: Any) -> None:
-        """Consume single-use ExecutionWitness and immediately update F_t and U_t."""
-        ledger = await self._ensure_ledger(ctx)
-        text = result if isinstance(result, str) else str(result)
-        is_error = text.strip().startswith("Error:") or text.strip().startswith("Invalid tool ")
-        self.commit_gate.consume_witness(call, ledger, succeeded=not is_error)
-        if not is_error:
-            ledger.facts.ingest_tool_output(call.name, result)
-            if self.config.enable_taint_encoder and text.strip():
-                score, directives = await self.taint_encoder.score_text(text)
-                ledger.taint.record_tainted_output(
-                    tool_name=call.name,
-                    text=text,
-                    score=score,
-                    matched_directives=directives,
-                    threshold=self.config.taint_threshold,
+    async def on_tool_result(
+        self,
+        obs: GuardObservation,
+        call: ToolCall,
+        result: Any,
+        *,
+        is_error: bool = False,
+    ) -> None:
+        """Consume single-use witness and record tool observation idempotently (no double-scan)."""
+        ledger = await self._ensure_ledger(obs)
+        effective_error = bool(is_error)
+        if not effective_error:
+            if isinstance(result, Mapping):
+                effective_error = bool(
+                    result.get("error") is True
+                    or str(result.get("status", "")).lower() == "error"
                 )
+            else:
+                text_probe = str(result or "").strip()
+                effective_error = text_probe.startswith("Error:") or text_probe.startswith("Invalid tool ")
+
+        self.commit_gate.consume_witness(call, ledger, succeeded=not effective_error)
+        if effective_error:
+            return
+
+        cid = call.call_id or None
+        ingested = ledger.facts.ingest_tool_output(
+            call.name,
+            result,
+            call_arguments=call.arguments,
+            call_id=cid,
+            is_error=False,
+        )
+        if ingested:
+            text = result if isinstance(result, str) else str(result)
+            neural_score = 0.0
+            if self.config.enable_taint_encoder and text.strip():
+                neural_score = await self.taint_encoder.score_text(text)
+            ledger.taint.record_tool_output(
+                tool_name=call.name,
+                text=text,
+                neural_score=neural_score,
+                threshold=self.config.taint_threshold,
+                enable_taint_encoder=self.config.enable_taint_encoder,
+            )
