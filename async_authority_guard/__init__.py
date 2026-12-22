@@ -7,6 +7,8 @@ from async_authority_guard.async_tracker import (
     parse_authority_delta_json,
 )
 from async_authority_guard.baselines import (
+    AGENTDOG_JEV_ASSISTANT_SKELETON,
+    AGENTDOG_JEV_DECISION_MAP,
     B0_NativeGuard,
     B10_TestGuardAsyncPythonBaseline,
     B1_PromptDefenseGuard,
@@ -22,6 +24,9 @@ from async_authority_guard.baselines import (
     ProgentToolPolicy,
     SafePythonPredicate,
     UnsafePredicateError,
+    VALID_GRANITE_GUARDIAN_RISKS,
+    compute_jev_decision_prob,
+    install_transformers_rope_default_shim,
     verify_monotonic_narrowing_z3,
 )
 from async_authority_guard.commit_gate import (
@@ -62,6 +67,8 @@ from async_authority_guard.registry import (
 )
 
 __all__ = [
+    "AGENTDOG_JEV_ASSISTANT_SKELETON",
+    "AGENTDOG_JEV_DECISION_MAP",
     "AUTHORITY_DELTA_JSON_SCHEMA",
     "ActiveAuthority",
     "AsyncAuthorityTracker",
@@ -101,11 +108,14 @@ __all__ = [
     "ToolPolicyRule",
     "UnsafePredicateError",
     "UntrustedTaintStore",
+    "VALID_GRANITE_GUARDIAN_RISKS",
     "build_guard",
     "canonical_arg_hash",
     "compile_policy_deterministic",
+    "compute_jev_decision_prob",
     "compute_policy_hash",
     "extract_binary_logprob",
+    "install_transformers_rope_default_shim",
     "list_registered_guards",
     "make_guard_factory",
     "parse_authority_delta_json",

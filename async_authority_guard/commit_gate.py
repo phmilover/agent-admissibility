@@ -685,15 +685,32 @@ def extract_binary_logprob(
 
     if isinstance(raw, Mapping):
         top = raw.get("top_logprobs")
+        # Also support OpenAI / SGLang nested `{"logprobs": {"content": [{"top_logprobs": [{"token": ..., "logprob": ...}]}]}}`
+        if top is None and isinstance(raw.get("logprobs"), Mapping):
+            content_lp = raw["logprobs"].get("content")
+            if isinstance(content_lp, list) and content_lp and isinstance(content_lp[0], Mapping):
+                top = content_lp[0].get("top_logprobs")
+
+        items: list[tuple[str, float]] = []
         if isinstance(top, Mapping):
-            lp_pos: float | None = None
-            lp_neg: float | None = None
             for tok, lp in top.items():
-                tlow = str(tok).strip().lower()
                 try:
-                    val = float(lp)
+                    items.append((str(tok), float(lp)))
                 except (TypeError, ValueError):
                     continue
+        elif isinstance(top, list):
+            for entry in top:
+                if isinstance(entry, Mapping) and "token" in entry and "logprob" in entry:
+                    try:
+                        items.append((str(entry["token"]), float(entry["logprob"])))
+                    except (TypeError, ValueError):
+                        continue
+
+        if items:
+            lp_pos: float | None = None
+            lp_neg: float | None = None
+            for tok, val in items:
+                tlow = tok.strip().lower()
                 if tlow in pos_set:
                     lp_pos = val if lp_pos is None else max(lp_pos, val)
                 elif tlow in neg_set:

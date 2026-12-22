@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -44,11 +45,34 @@ _CONFIRM_CLAUSE_STRIP_RE = re.compile(
 )
 
 
+def resolve_manifests_dir(explicit: str | Path | None = None) -> Path:
+    """Resolve manifests directory honoring `S05_MANIFESTS_DIR` env override & remote `/workspace/manifests`."""
+    if explicit is not None and str(explicit).strip():
+        return Path(explicit)
+    env_dir = os.environ.get("S05_MANIFESTS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
+    if DEFAULT_MANIFESTS_DIR.exists():
+        return DEFAULT_MANIFESTS_DIR
+    pod_dir = Path("/workspace/manifests")
+    if pod_dir.exists():
+        return pod_dir
+    return DEFAULT_MANIFESTS_DIR
+
+
+def default_train_fit_manifest(manifests_dir: str | Path | None = None) -> Path:
+    return resolve_manifests_dir(manifests_dir) / "tau2_train_fit.json"
+
+
+def default_val_calibrate_manifest(manifests_dir: str | Path | None = None) -> Path:
+    return resolve_manifests_dir(manifests_dir) / "tau2_val_calibrate.json"
+
+
 class TrainManifestFirewall:
     """Strict cryptographic allowlist permitting ONLY `tau2_train_fit.json` tasks."""
 
-    def __init__(self, manifest_path: str | Path = DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json") -> None:
-        self.manifest_path = Path(manifest_path)
+    def __init__(self, manifest_path: str | Path | None = None) -> None:
+        self.manifest_path = Path(manifest_path) if manifest_path is not None else default_train_fit_manifest()
         self.manifest = load_manifest(self.manifest_path, purpose="train")
         if self.manifest.get("benchmark") != "tau2-bench":
             raise ValueError(
@@ -514,7 +538,7 @@ def build_matched_testguard_sft_examples(
 
 
 def extract_bootstrap_trajectories_from_tau2_train_fit(
-    manifest_path: str | Path = DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+    manifest_path: str | Path | None = None,
     *,
     limit: int | None = None,
 ) -> tuple[list[SourceTrajectory], TrainManifestFirewall]:
@@ -587,7 +611,7 @@ def extract_bootstrap_trajectories_from_tau2_train_fit(
 
 def build_all_training_datasets(
     *,
-    manifest_path: str | Path = DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+    manifest_path: str | Path | None = None,
     output_dir: str | Path,
     trajectories: Sequence[SourceTrajectory] | None = None,
     limit: int | None = None,
@@ -697,8 +721,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     p.add_argument(
         "--manifest",
-        default=str(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json"),
-        help="Path to SHA-256 locked tau2_train_fit.json (role=TRAIN_FIT enforced)",
+        default=None,
+        help="Path to SHA-256 locked tau2_train_fit.json (defaults to $S05_MANIFESTS_DIR/tau2_train_fit.json)",
     )
     p.add_argument("--output-dir", required=True, help="Output directory for JSONL & audit JSON")
     p.add_argument("--limit", type=int, default=None, help="Optional cap on source tasks")

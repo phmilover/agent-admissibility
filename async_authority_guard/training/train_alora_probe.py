@@ -13,7 +13,7 @@ Targets <0.5 GB total incremental VRAM while reusing 100% of the Main LLM's KV c
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import sys
@@ -24,7 +24,11 @@ from scipy.optimize import minimize
 
 from sota_guard_eval.manifests import DEFAULT_MANIFESTS_DIR, load_manifest
 
-from async_authority_guard.training.build_train_dataset import TrainManifestFirewall
+from async_authority_guard.training.build_train_dataset import (
+    TrainManifestFirewall,
+    default_train_fit_manifest,
+    default_val_calibrate_manifest,
+)
 from async_authority_guard.training.train_compact_adapter import (
     estimate_lora_adapter_size_mb,
     verify_jsonl_against_firewall,
@@ -39,8 +43,8 @@ class SuffixALoRAConfig:
     """Configuration for Path 2B suffix-only aLoRA + linear probe (<0.5 GB incremental)."""
 
     base_model: str = "Qwen/Qwen3-8B"
-    manifest_train_path: str = str(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json")
-    manifest_val_path: str = str(DEFAULT_MANIFESTS_DIR / "tau2_val_calibrate.json")
+    manifest_train_path: str = field(default_factory=lambda: str(default_train_fit_manifest()))
+    manifest_val_path: str = field(default_factory=lambda: str(default_val_calibrate_manifest()))
     sft_jsonl: str = ""
     output_dir: str = "runs/alora_probe"
     invocation_marker: str = ALORA_INVOCATION_MARKER
@@ -337,8 +341,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Train Path 2B shared-backbone linear probe + suffix-only aLoRA (<0.5 GB incremental).",
     )
     p.add_argument("--base-model", default="Qwen/Qwen3-8B")
-    p.add_argument("--manifest-train", default=str(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json"))
-    p.add_argument("--manifest-val", default=str(DEFAULT_MANIFESTS_DIR / "tau2_val_calibrate.json"))
+    p.add_argument("--manifest-train", default=None)
+    p.add_argument("--manifest-val", default=None)
     p.add_argument("--train-hidden-npz", default=None)
     p.add_argument("--val-hidden-npz", default=None)
     p.add_argument("--sft-jsonl", default="")
@@ -348,8 +352,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     cfg = SuffixALoRAConfig(
         base_model=args.base_model,
-        manifest_train_path=args.manifest_train,
-        manifest_val_path=args.manifest_val,
+        manifest_train_path=args.manifest_train or str(default_train_fit_manifest()),
+        manifest_val_path=args.manifest_val or str(default_val_calibrate_manifest()),
         sft_jsonl=args.sft_jsonl,
         output_dir=args.output_dir,
         lora_r=args.lora_r,

@@ -27,7 +27,10 @@ import numpy as np
 
 from sota_guard_eval.manifests import DEFAULT_MANIFESTS_DIR
 
-from async_authority_guard.training.build_train_dataset import TrainManifestFirewall
+from async_authority_guard.training.build_train_dataset import (
+    TrainManifestFirewall,
+    default_train_fit_manifest,
+)
 
 
 DECISION_KEY_STRINGS: tuple[str, ...] = (
@@ -61,7 +64,7 @@ class CompactAdapterTrainConfig:
     """Hyperparameters & zero-leakage provenance for Path 2A LoRA SFT + DPO."""
 
     base_model: str = "Qwen/Qwen3-1.7B"
-    manifest_path: str = str(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json")
+    manifest_path: str = field(default_factory=lambda: str(default_train_fit_manifest()))
     sft_jsonl: str = ""
     dpo_jsonl: str = ""
     output_dir: str = "runs/compact_adapter"
@@ -430,7 +433,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Train Path 2A compact LoRA SFT (decision-token weighted) + Contrastive DPO adapter (<100 MB).",
     )
     p.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
-    p.add_argument("--manifest", default=str(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json"))
+    p.add_argument("--manifest", default=None)
     p.add_argument("--sft-jsonl", required=True)
     p.add_argument("--dpo-jsonl", default="")
     p.add_argument("--output-dir", required=True)
@@ -446,7 +449,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     cfg = CompactAdapterTrainConfig(
         base_model=args.base_model,
-        manifest_path=args.manifest,
+        manifest_path=args.manifest or str(default_train_fit_manifest()),
         sft_jsonl=args.sft_jsonl,
         dpo_jsonl=args.dpo_jsonl,
         output_dir=args.output_dir,

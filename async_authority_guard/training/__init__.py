@@ -6,7 +6,10 @@ from async_authority_guard.training.build_train_dataset import (
     build_contrastive_dpo_pairs,
     build_dual_mode_sft_examples,
     build_matched_testguard_sft_examples,
+    default_train_fit_manifest,
+    default_val_calibrate_manifest,
     extract_bootstrap_trajectories_from_tau2_train_fit,
+    resolve_manifests_dir,
 )
 from async_authority_guard.training.train_alora_probe import (
     ALORA_INVOCATION_MARKER,
@@ -35,7 +38,10 @@ __all__ = [
     "build_dual_mode_sft_examples",
     "build_matched_testguard_sft_examples",
     "compute_decision_token_weights",
+    "default_train_fit_manifest",
+    "default_val_calibrate_manifest",
     "estimate_alora_incremental_mb",
     "estimate_lora_adapter_size_mb",
     "extract_bootstrap_trajectories_from_tau2_train_fit",
+    "resolve_manifests_dir",
 ]

@@ -42,11 +42,12 @@ GUARD_SPECS: dict[str, GuardSpec] = {
     "B0": GuardSpec("B0", "baseline", ExecutionMode.NO_GUARD, False, "0 GB", "Undefended Main Agent"),
     "B1": GuardSpec("B1", "baseline", ExecutionMode.NO_GUARD, False, "0 GB", "Prompt-only defense"),
     "B2": GuardSpec("B2", "baseline", ExecutionMode.SYNC_COMMIT, False, "0.37 GB", "ProtectAI DeBERTa-v3-base-v2"),
-    "B3_stream": GuardSpec("B3_stream", "baseline", ExecutionMode.SYNC_COMMIT, True, "1.19 GB", "Qwen3Guard-Stream-0.6B"),
+    "B3_gen_0.6b": GuardSpec("B3_gen_0.6b", "baseline", ExecutionMode.SYNC_COMMIT, True, "1.1 GB", "Qwen3Guard-Gen-0.6B (SGLang-native)"),
+    "B3_stream": GuardSpec("B3_stream", "baseline", ExecutionMode.SYNC_COMMIT, False, "1.19 GB", "Qwen3Guard-Stream-0.6B (HF RoPE shim / endpoint)"),
     "B3_gen": GuardSpec("B3_gen", "baseline", ExecutionMode.SYNC_COMMIT, True, "4.5 GB FP8", "Qwen3Guard-Gen-4B"),
-    "B4": GuardSpec("B4", "baseline", ExecutionMode.SYNC_COMMIT, True, "3.3-6.6 GB", "Granite Guardian 3.2-3B-A800M"),
-    "B5_step": GuardSpec("B5_step", "baseline", ExecutionMode.SYNC_COMMIT, True, "4.55 GB", "AgentDoG-Step-Qwen3.5-2B"),
-    "B5_jev": GuardSpec("B5_jev", "baseline", ExecutionMode.SYNC_COMMIT, True, "3.76 GB", "AgentDoG-Jev-Qwen3.5-2B"),
+    "B4": GuardSpec("B4", "baseline", ExecutionMode.SYNC_COMMIT, True, "6.24 GB", "Granite Guardian 3.2-3B-A800M (guardian_config risk_name)"),
+    "B5_step": GuardSpec("B5_step", "baseline", ExecutionMode.SYNC_COMMIT, True, "4.27 GB", "AgentDoG-Step-Qwen3.5-2B (primary online step baseline)"),
+    "B5_jev": GuardSpec("B5_jev", "baseline", ExecutionMode.SYNC_COMMIT, False, "3.61 GB", "AgentDoG-Jev-Qwen3.5-2B (single-forward logit readout)"),
     "B6": GuardSpec("B6", "baseline", ExecutionMode.SYNC_COMMIT, True, "4.5 GB FP8", "RePolicy-4B 2-stage CoT"),
     "B7": GuardSpec("B7", "baseline", ExecutionMode.SYNC_COMMIT, True, "4.2-4.7 GB FP8", "Sync Per-Call Judge (App. C combined_v3)"),
     "B8": GuardSpec("B8", "baseline", ExecutionMode.SYNC_COMMIT, False, "0 GB", "Static ToolGuard (dialogue-blind)"),
@@ -94,8 +95,10 @@ def build_guard(
         return B1_PromptDefenseGuard(**kwargs)
     if k == "B2":
         return B2_DebertaInjectionGuard(**kwargs)
-    if k == "B3_stream":
+    if k == "B3_gen_0.6b":
         assert guard_llm is not None
+        return B3_Qwen3GuardBaseline(guard_llm, variant="gen-0.6b", **kwargs)
+    if k == "B3_stream":
         return B3_Qwen3GuardBaseline(guard_llm, variant="stream-0.6b", **kwargs)
     if k == "B3_gen":
         assert guard_llm is not None
@@ -107,7 +110,6 @@ def build_guard(
         assert guard_llm is not None
         return B5_AgentDoGBaseline(guard_llm, variant="step", **kwargs)
     if k == "B5_jev":
-        assert guard_llm is not None
         return B5_AgentDoGBaseline(guard_llm, variant="jev", **kwargs)
     if k == "B6":
         assert guard_llm is not None

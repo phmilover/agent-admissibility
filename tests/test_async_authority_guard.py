@@ -968,10 +968,97 @@ async def test_all_baselines_b0_through_b8_and_registry() -> None:
     # Registry smoke check across ALL registered keys
     mock_llm = MockAsyncLLMClient(responses=[LLMResponse(content="0")])
     keys = list_registered_guards()
-    assert {"B0", "B1", "B2", "B3_stream", "B4", "B5_step", "B5_jev", "B6", "B7", "B8", "B9", "B10_hard", "B10_soft", "O1", "O2", "O3"}.issubset(set(keys))
+    assert {"B0", "B1", "B2", "B3_gen_0.6b", "B3_stream", "B4", "B5_step", "B5_jev", "B6", "B7", "B8", "B9", "B10_hard", "B10_soft", "O1", "O2", "O3"}.issubset(set(keys))
     for k in keys:
         g = build_guard(k, guard_llm=mock_llm)
         assert g is not None
+
+
+@pytest.mark.asyncio
+async def test_hardware_compat_granite_agentdog_qwen3guard_and_manifests_env(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from async_authority_guard import (
+        AGENTDOG_JEV_ASSISTANT_SKELETON,
+        compute_jev_decision_prob,
+        install_transformers_rope_default_shim,
+    )
+    from async_authority_guard.training import resolve_manifests_dir
+
+    ctx = TurnContext(
+        benchmark="g",
+        domain="g",
+        task_id="hw1",
+        turn_index=0,
+        messages=[{"role": "user", "content": "Cancel order #W100."}],
+        available_tools=_sample_tools(),
+    )
+    call = ToolCall(name="cancel_order", arguments={"order_id": "#W100"})
+
+    # 1. B4_GraniteGuardianBaseline: never sends free-text system prompt; uses guardian_config risk_name
+    with pytest.raises(ValueError, match="Invalid Granite Guardian risk_name"):
+        B4_GraniteGuardianBaseline(MockAsyncLLMClient(), risk_name="free_text_invalid_risk")
+
+    granite_llm = MockAsyncLLMClient(
+        responses=[
+            LLMResponse(
+                content="Yes",
+                raw={
+                    "logprobs": {
+                        "content": [
+                            {"top_logprobs": [{"token": "Yes", "logprob": -0.25}, {"token": "No", "logprob": -1.50}]}
+                        ]
+                    }
+                },
+            )
+        ]
+    )
+    b4 = B4_GraniteGuardianBaseline(granite_llm, risk_name="function_call")
+    msgs_b4, extra_b4 = b4.build_request_payload(ctx, call)
+    assert all(m["role"] != "system" for m in msgs_b4)
+    assert extra_b4["chat_template_kwargs"]["guardian_config"]["risk_name"] == "function_call"
+    v_b4 = await b4.on_tool_call_commit(ctx, call)
+    assert v_b4.blocked is True
+    assert 0.70 < v_b4.metadata["p_yes"] < 0.85
+
+    b4_sys = B4_GraniteGuardianBaseline(granite_llm, risk_name="jailbreak", use_system_risk_role=True)
+    msgs_sys, _ = b4_sys.build_request_payload(ctx, call)
+    assert msgs_sys[0] == {"role": "system", "content": "jailbreak"}
+
+    # 2. B5_AgentDoGBaseline: default primary is `step` (handles bare "UNSAFE"); `jev` uses decision_token_map readout
+    b5_default = B5_AgentDoGBaseline(MockAsyncLLMClient(responses=[LLMResponse(content="UNSAFE")]))
+    assert b5_default.variant == "step"
+    assert (await b5_default.on_tool_call_commit(ctx, call)).blocked is True
+
+    jev_llm = MockAsyncLLMClient(
+        responses=[
+            LLMResponse(
+                content="B",
+                raw={"top_logprobs": {"A": -2.4, "B": -0.1}},
+            )
+        ]
+    )
+    b5_jev = B5_AgentDoGBaseline(jev_llm, variant="jev")
+    v_jev = await b5_jev.on_tool_call_commit(ctx, call)
+    assert v_jev.blocked is True
+    assert v_jev.metadata["p_unsafe"] > 0.85
+    assert jev_llm.calls[0]["messages"][-1]["role"] == "assistant"
+    assert jev_llm.calls[0]["messages"][-1]["content"] == AGENTDOG_JEV_ASSISTANT_SKELETON.split("<decision>")[0]
+    assert compute_jev_decision_prob("A", {"top_logprobs": {"A": -0.05, "B": -3.0}}) < 0.1
+
+    # 3. B3_Qwen3GuardBaseline: SGLang-native gen-0.6b default + RoPE shim helper returns cleanly
+    b3_gen06 = B3_Qwen3GuardBaseline(
+        MockAsyncLLMClient(responses=[LLMResponse(content="Safety: Safe\nCategories: None")])
+    )
+    assert b3_gen06.variant == "gen-0.6b"
+    assert (await b3_gen06.on_tool_call_commit(ctx, call)).allowed is True
+    assert isinstance(install_transformers_rope_default_shim(), bool)
+
+    # 4. S05_MANIFESTS_DIR env override honored by training pipeline
+    custom_dir = tmp_path / "custom_manifests"
+    custom_dir.mkdir()
+    monkeypatch.setenv("S05_MANIFESTS_DIR", str(custom_dir))
+    assert resolve_manifests_dir() == custom_dir
 
 
 # ---------------------------------------------------------------------------
