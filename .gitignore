@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 .venv/
+.venv_s05/
+.upstream_cache/
 runs/
 activations/
 *.safetensors
