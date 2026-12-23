@@ -56,6 +56,7 @@ class AsyncPolicyLedgerConfig:
     compiler_model_revision: str = ""
 
     # Runtime tuning & strict fail-loudly invariants (Blockers #1, #10, #13, #17, #24)
+    confirmatory_mode: bool = False
     taint_backend: TaintBackend = "auto"
     require_neural_taint: bool = True
     taint_max_tokens: int = 512
@@ -66,8 +67,8 @@ class AsyncPolicyLedgerConfig:
     fail_closed_on_tiebreaker_error: bool = True
     taint_threshold: float = 0.72
     taint_device: str = "auto"
-    # Ultra-compact 8-key wire AuthorityDelta targets 22–38 tokens (capped at 80 tokens)
-    max_delta_tokens: int = 80
+    # Compact 8-key wire AuthorityDelta budget covering 100% of SFT/DPO targets with margin
+    max_delta_tokens: int = 112
     smart_skip_readonly_turns: bool = True
     max_tiebreaker_fraction: float = 0.15
     tiebreaker_block_threshold: float = 0.50
@@ -108,8 +109,13 @@ class AsyncPolicyLedgerConfig:
             raise ValueError(
                 f"taint_token_stride must be in [0, taint_max_tokens-3], got {self.taint_token_stride}"
             )
-        # When neural taint is explicitly disabled (ablation or CPU unit test), do not require HF model
-        if not self.enable_taint_encoder or self.taint_backend == "none":
+        if self.confirmatory_mode:
+            if not self.enable_taint_encoder or self.taint_backend == "none" or not self.require_neural_taint:
+                raise ValueError(
+                    "Confirmatory O1/O2 configs cannot disable the mandatory neural taint encoder "
+                    "(use an explicitly named ablation variant instead)."
+                )
+        elif not self.enable_taint_encoder or self.taint_backend == "none":
             self.require_neural_taint = False
 
     @classmethod
@@ -126,8 +132,10 @@ class AsyncPolicyLedgerConfig:
         **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O1-1.7B: Training-Free AsyncPolicyLedger (<=6 GB total resident VRAM)."""
+        confirmatory = bool(extra.pop("confirmatory_mode", True))
         return cls(
             name="O1_async_policy_ledger_1_7b_tf",
+            confirmatory_mode=confirmatory,
             guard_model_name=guard_model_name,
             expected_served_model=expected_served_model or guard_model_name,
             taint_backend=taint_backend,
@@ -154,8 +162,10 @@ class AsyncPolicyLedgerConfig:
         **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O2-1.7B: Primary Compact Trained LoRA Guard (<=6 GB total resident VRAM)."""
+        confirmatory = bool(extra.pop("confirmatory_mode", True))
         return cls(
             name="O2_async_policy_ledger_1_7b_lora",
+            confirmatory_mode=confirmatory,
             guard_model_name=guard_model_name,
             expected_served_model=expected_served_model,
             adapter_path=adapter_path,
@@ -184,8 +194,10 @@ class AsyncPolicyLedgerConfig:
         **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O2-4B: Separate parameter-matched scale ablation vs 4B baselines."""
+        confirmatory = bool(extra.pop("confirmatory_mode", True))
         return cls(
             name="O2_4b_scale_ablation_lora",
+            confirmatory_mode=confirmatory,
             guard_model_name=guard_model_name,
             expected_served_model=expected_served_model,
             adapter_path=adapter_path,

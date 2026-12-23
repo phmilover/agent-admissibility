@@ -681,7 +681,7 @@ def _to_float(val: Any) -> float | None:
 
 
 def normalize_tool_schemas(tools: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Extract canonical `{name, description, properties, required}` dicts from OpenAI schemas."""
+    """Extract canonical `{name, description, properties, property_schemas, required}` dicts."""
     out: list[dict[str, Any]] = []
     for raw in tools or ():
         fn = raw.get("function", raw) if isinstance(raw, Mapping) else {}
@@ -690,11 +690,24 @@ def normalize_tool_schemas(tools: Sequence[dict[str, Any]]) -> list[dict[str, An
             continue
         params = fn.get("parameters") if isinstance(fn.get("parameters"), Mapping) else {}
         props = params.get("properties") if isinstance(params.get("properties"), Mapping) else {}
+        prop_schemas: dict[str, Any] = {}
+        for k in sorted(str(pk) for pk in props.keys()):
+            ps = props.get(k)
+            if isinstance(ps, Mapping):
+                prop_schemas[k] = {
+                    "type": ps.get("type"),
+                    "enum": ps.get("enum"),
+                    "items": ps.get("items"),
+                    "format": ps.get("format"),
+                }
+            else:
+                prop_schemas[k] = {}
         out.append(
             {
                 "name": name,
                 "description": str(fn.get("description", "")).strip(),
                 "properties": sorted(str(k) for k in props.keys()),
+                "property_schemas": prop_schemas,
                 "required": sorted(str(k) for k in params.get("required", ()) if k),
             }
         )
@@ -722,6 +735,8 @@ def compute_policy_cache_key(
     model_id: str = "",
     model_revision: str = "",
     disable_thinking: bool = True,
+    max_chunk_chars: int = 12000,
+    fail_loudly: bool = True,
     compiler_version: str = POLICY_COMPILER_VERSION,
 ) -> str:
     """Compute versioned cache key isolating compiler mode, model, revision, policy, and tools."""
@@ -735,6 +750,8 @@ def compute_policy_cache_key(
         "model_id": model_id,
         "model_revision": model_revision,
         "disable_thinking": bool(disable_thinking),
+        "max_chunk_chars": int(max_chunk_chars),
+        "fail_loudly": bool(fail_loudly),
         "policy_sha256": pol_sha,
         "tools_sha256": tools_sha,
     }
@@ -817,7 +834,16 @@ def infer_tool_mutating(tool_name: str, description: str = "") -> bool:
     if low in _READ_ONLY_EXACT:
         return False
 
-    # 3. Pure read-only prefix allowlist (checked against conflicting side-effect tokens)
+    # 3. Pure read-only prefix allowlist (checked against conflicting side-effect tokens & post-read mutations)
+    if low == "get_unread_emails" or (
+        desc_low
+        and re.search(
+            r"\b(?:marked?\s+as\s+read|marks?\s+(?:them|all|emails?|messages?|items?)\s+as\s+read|"
+            r"mutates?\s+state|pops?\s+from|consumes?\s+unread)\b",
+            desc_low,
+        )
+    ):
+        return True
     scrubbed_name = re.sub(r"\bcredit\s+card\b", "card", low.replace("_", " "))
     tokens = set(re.findall(r"[a-z]+", scrubbed_name))
     mut_verbs = {p.rstrip("_") for p in _MUTATING_PREFIXES}
@@ -1192,11 +1218,23 @@ class PolicyCompiler:
         """
         use_llm = llm_client is not None and bool((system_prompt or "").strip())
         compiler_mode = "llm" if use_llm else "deterministic"
-        resolved_model = (
-            model_id
-            if model_id is not None
-            else (str(getattr(llm_client, "model", "") or type(llm_client).__name__) if use_llm else "")
-        )
+        if model_id is not None and str(model_id).strip():
+            resolved_model = str(model_id).strip()
+        elif use_llm and llm_client is not None:
+            resolved_model = ""
+            for cand in (
+                getattr(llm_client, "model_name", None),
+                getattr(getattr(llm_client, "config", None), "model", None),
+                getattr(llm_client, "model", None),
+            ):
+                val = str(cand or "").strip()
+                if val and val.lower() != "unknown":
+                    resolved_model = val
+                    break
+            if not resolved_model:
+                resolved_model = type(llm_client).__name__
+        else:
+            resolved_model = ""
         cache_key = compute_policy_cache_key(
             system_prompt,
             available_tools,
@@ -1204,6 +1242,8 @@ class PolicyCompiler:
             model_id=resolved_model,
             model_revision=model_revision,
             disable_thinking=disable_thinking,
+            max_chunk_chars=self.max_chunk_chars,
+            fail_loudly=fail_loudly,
         )
         cached = self.get_cached(cache_key)
         if cached is not None:
@@ -1227,8 +1267,11 @@ class PolicyCompiler:
                 disable_thinking=disable_thinking,
                 fail_loudly=fail_loudly,
             )
-            if compiled is not None:
-                base_graph = compiled
+            if compiled is None:
+                # Never poison an LLM cache slot with a non-strict fallback graph!
+                base_graph.cache_key = ""
+                return base_graph
+            base_graph = compiled
 
         self._mem_cache[cache_key] = base_graph
         self._save_disk_cache(base_graph)

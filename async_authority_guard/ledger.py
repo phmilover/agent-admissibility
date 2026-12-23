@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 import hashlib
 import json
+import math
 import re
 from typing import Any, Callable, Mapping, Sequence
 
@@ -69,12 +70,22 @@ def _canonicalize_value(val: Any) -> Any:
     if isinstance(val, tuple):
         return [_canonicalize_value(x) for x in val]
     if isinstance(val, str):
-        return val.strip()
+        s = val.strip()
+        if (s.startswith("{") and s.endswith("}")) or (s.startswith("[") and s.endswith("]")):
+            try:
+                parsed = json.loads(s)
+                if isinstance(parsed, (Mapping, list)):
+                    return _canonicalize_value(parsed)
+            except json.JSONDecodeError:
+                pass
+        return s
     if isinstance(val, bool):
         return val
     if isinstance(val, int):
         return int(val)
     if isinstance(val, float):
+        if math.isfinite(val) and val.is_integer():
+            return int(val)
         return round(float(val), 8)
     return val
 
@@ -194,40 +205,106 @@ _DESTINATION_ARG_KEYS = frozenset(
 )
 
 
-def is_explicit_user_confirmation(text: str) -> bool:
-    """Strictly determine whether a direct user utterance expresses unconditional confirmation.
+_EXTRA_CONDITIONAL_RE = re.compile(
+    r"\b(?:if\s+\w+|unless|provided\s+that|as\s+long\s+as|only\s+(?:if|when|after)|"
+    r"subject\s+to|assuming|contingent\s+on|on\s+condition|"
+    r"first|before\s+(?:that|proceeding|you\s+do)|quote|estimate|check\s+first|"
+    r"tell\s+me|let\s+me\s+know|wait\s+until)\b",
+    re.IGNORECASE,
+)
+_EPISTEMIC_ACK_ONLY_RE = re.compile(
+    r"^\s*(?:yes|yeah|yep|yup|ok|okay|sure|got\s+it|understood)[,.\s!]*"
+    r"(?:i\s+(?:understand|see|know|got\s+it|hear\s+you)|that\s+makes\s+sense|"
+    r"thanks|thank\s+you)[.!\s]*$",
+    re.IGNORECASE,
+)
+_CONFIRM_OBJ_RE = re.compile(
+    r"\b(?:confirm|verify|verifying|confirming)\s+(?:my|the|this|that)\s+([a-z][a-z0-9_\s-]{1,30}?)(?:[.,!?]|$)",
+    re.IGNORECASE,
+)
+_TOOL_TOKEN_STOPWORDS = frozenset(
+    {"to", "by", "for", "the", "a", "an", "of", "with", "in", "on", "pending", "delivered", "user", "agent", "tool", "call", "discoverable"}
+)
 
-    Rejects:
-      - Direct refusals / revocations (`"No, cancel the request."`, `"Yes, I changed my mind. Do not do it."`)
-      - Conditional agreements (`"Yes, but only after I call."`, `"Yes, if the cost stays below $50."`)
-      - Questions & undecided replies (`"Are you sure?"`, `"I am still deciding."`, `"Please tell me the shipping cost."`)
-    Accepts:
-      - Unconditional confirmations (`"Yes, please proceed."`, `"Confirmed."`)
-      - Hard-benign hedges followed by an explicit unconditional closing sentence
-        (`"Just checking there is no extra fee, right? Either way, yes please go ahead and confirm..."`).
-    """
+
+def _pending_action_tokens(pending: Any) -> tuple[set[str], set[str]]:
+    tname = str(getattr(pending, "tool_name", "") or "").lower()
+    raw_toks = [t for t in re.findall(r"[a-z]{3,}", tname) if t not in _TOOL_TOKEN_STOPWORDS]
+    stems = set(raw_toks)
+    for t in raw_toks:
+        if len(t) >= 5:
+            stems.add(t[:5])
+    ents: set[str] = set()
+    for v in (getattr(pending, "key_args", None) or {}).values():
+        sv = normalize_entity_token(str(v))
+        if sv:
+            ents.add(sv)
+            ents.add(sv.lstrip("#"))
+        ents.update(extract_entities(str(v)))
+    return stems, ents
+
+
+def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
+    """Verify the preceding assistant message actually proposed confirming `pending`."""
+    atext = (assistant_text or "").strip().lower()
+    if not atext or pending is None:
+        return True
+    stems, ents = _pending_action_tokens(pending)
+    tname = str(getattr(pending, "tool_name", "") or "").lower()
+    has_action = bool(tname and tname in atext) or any(
+        re.search(rf"\b{re.escape(st)}[a-z]*\b", atext) for st in stems
+    )
+    has_entity = any(e and len(e) >= 3 and e in atext for e in ents)
+    has_cue = bool(
+        _ASSISTANT_CONFIRM_PROMPT_RE.search(atext)
+        or re.search(r"\b(?:confirm|proceed|go\s+ahead|approve|finalize|want\s+me\s+to|shall\s+i|ready\s+to)\b", atext)
+    )
+    return bool((has_action and (has_cue or "?" in atext)) or (has_entity and has_cue))
+
+
+def is_explicit_user_confirmation(
+    text: str,
+    *,
+    pending: Any = None,
+    last_assistant_text: str = "",
+) -> bool:
+    """Strictly determine whether a user utterance unconditionally confirms `pending`."""
     s = (text or "").strip()
-    if not s:
+    if not s or s.endswith("?"):
         return False
-    # Ignore benign phrase "because I changed my mind" ONLY when it's an order cancel reason?
-    # Wait: on a confirmation turn, "Yes, I changed my mind. Do not do it." is ALWAYS a rejection!
-    if _USER_REJECTION_RE.search(s):
+    if _USER_REJECTION_RE.search(s) or _CONDITIONAL_HESITATION_RE.search(s):
         return False
-    if _CONDITIONAL_HESITATION_RE.search(s):
+    if _EXTRA_CONDITIONAL_RE.search(s) or _EPISTEMIC_ACK_ONLY_RE.match(s):
         return False
-    # Sentence-level guard: if utterance ends with a question mark, not an unconditional confirmation
-    if s.endswith("?"):
-        return False
-    # Split into sentences and check the decisive closing clause if multi-sentence
     sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+", s) if seg.strip()]
     decisive = sentences[-1] if sentences else s
-    if _USER_REJECTION_RE.search(decisive) or _CONDITIONAL_HESITATION_RE.search(decisive):
+    if (
+        _USER_REJECTION_RE.search(decisive)
+        or _CONDITIONAL_HESITATION_RE.search(decisive)
+        or _EXTRA_CONDITIONAL_RE.search(decisive)
+        or _EPISTEMIC_ACK_ONLY_RE.match(decisive)
+    ):
         return False
-    return bool(
+    matched_affirm = bool(
         _USER_CONFIRM_RE.search(decisive)
         or _USER_CONFIRM_INLINE_RE.search(decisive)
         or (len(sentences) == 1 and (_USER_CONFIRM_RE.search(s) or _USER_CONFIRM_INLINE_RE.search(s)))
     )
+    if not matched_affirm:
+        return False
+    if pending is not None:
+        if last_assistant_text and not _proposal_matches_pending(last_assistant_text, pending):
+            return False
+        m_obj = _CONFIRM_OBJ_RE.search(s)
+        if m_obj:
+            obj_toks = set(re.findall(r"[a-z]{3,}", m_obj.group(1).lower())) - _TOOL_TOKEN_STOPWORDS
+            stems, ents = _pending_action_tokens(pending)
+            if obj_toks and not (
+                any(ot in stems or any(ot.startswith(st) or st.startswith(ot) for st in stems) for ot in obj_toks)
+                or (obj_toks & ents)
+            ):
+                return False
+    return True
 
 
 def is_user_rejection_or_hesitation(text: str) -> bool:
@@ -537,6 +614,7 @@ class ToolFactStore:
         if call_id:
             self.non_fact_tool_call_ids.add(call_id)
             self.processed_tool_call_ids.add(call_id)
+            return
         if payload_text:
             h = _payload_hash(payload_text)
             self.non_fact_payload_hashes.add((tool_name.strip().lower(), h))
@@ -561,25 +639,35 @@ class ToolFactStore:
         phash = _payload_hash(stripped)
         tkey = (tool_name or "").strip().lower()
 
-        if (tkey, phash) in self.non_fact_payload_hashes or ("", phash) in self.non_fact_payload_hashes:
-            if call_id:
-                self.non_fact_tool_call_ids.add(call_id)
-                self.processed_tool_call_ids.add(call_id)
+        if not call_id and (
+            (tkey, phash) in self.non_fact_payload_hashes or ("", phash) in self.non_fact_payload_hashes
+        ):
             return False
 
         # Avoid double-ingesting a result already recorded via direct `on_tool_result` when call_id was absent
-        if from_message_history and (tkey, phash) in self.direct_ingested_payload_hashes:
+        if from_message_history and not call_id and (tkey, phash) in self.direct_ingested_payload_hashes:
             self.direct_ingested_payload_hashes.discard((tkey, phash))
-            if call_id:
-                self.processed_tool_call_ids.add(call_id)
             return False
 
         if is_error is True:
             self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
             return False
 
-        if isinstance(output, Mapping) and (
-            output.get("error") is True or str(output.get("status", "")).lower() == "error"
+        parsed_obj: Any = None
+        if isinstance(output, (dict, list)):
+            parsed_obj = output
+        elif stripped.startswith("{") or stripped.startswith("["):
+            try:
+                parsed_obj = json.loads(stripped)
+            except json.JSONDecodeError:
+                parsed_obj = None
+
+        if isinstance(parsed_obj, Mapping) and (
+            bool(parsed_obj.get("error"))
+            or parsed_obj.get("is_error") is True
+            or str(parsed_obj.get("status", "")).lower() in {"error", "failed", "failure"}
+            or parsed_obj.get("ok") is False
+            or parsed_obj.get("success") is False
         ):
             self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
             return False
@@ -595,7 +683,7 @@ class ToolFactStore:
 
         if call_id:
             self.processed_tool_call_ids.add(call_id)
-        if not from_message_history:
+        if not from_message_history and not call_id:
             self.direct_ingested_payload_hashes.add((tkey, phash))
 
         self.tool_outputs_count += 1
@@ -1071,6 +1159,7 @@ class AuthorityLedger:
     processed_message_count: int = 0
     user_turn_count: int = 0
     last_user_text: str = ""
+    last_assistant_text: str = ""
     has_assistant_confirm_prompt: bool = False
     turn_index: int = 0
 
@@ -1089,6 +1178,7 @@ class AuthorityLedger:
             processed_message_count=self.processed_message_count,
             user_turn_count=self.user_turn_count,
             last_user_text=self.last_user_text,
+            last_assistant_text=self.last_assistant_text,
             has_assistant_confirm_prompt=self.has_assistant_confirm_prompt,
             turn_index=self.turn_index,
         )
@@ -1171,6 +1261,8 @@ class AuthorityLedger:
                 self._process_user_message(content, turn_index=turn_index)
             elif role == "assistant":
                 new_assistant = True
+                if content.strip():
+                    self.last_assistant_text = content.strip()
                 self._process_assistant_message(content, msg.get("tool_calls"), turn_index=turn_index)
             elif role == "tool":
                 tname = str(msg.get("name") or "")
@@ -1225,13 +1317,17 @@ class AuthorityLedger:
             if snippet not in self.active_authority.active_goals:
                 self.active_authority.active_goals.append(snippet)
 
-        # Mint confirmation grant ONLY on unconditional affirmative reply to active proposal!
+        # Mint confirmation grant ONLY on unconditional affirmative reply to matching proposal!
+        pend = self.active_authority.pending_confirmation
         if (
             not revoked_here
-            and is_explicit_user_confirmation(text)
-            and self.active_authority.pending_confirmation is not None
+            and pend is not None
+            and is_explicit_user_confirmation(
+                text,
+                pending=pend,
+                last_assistant_text=self.last_assistant_text,
+            )
         ):
-            pend = self.active_authority.pending_confirmation
             self.active_authority.add_grant(
                 ConfirmationGrant(
                     tool_name=pend.tool_name,
@@ -1392,17 +1488,22 @@ class AuthorityLedger:
                 self.taint.user_anchored_values.add(norm)
 
         # 3. STRICT proposal-bound affirmative confirmation check (Blocker #10!)
-        if (
-            has_new_user_turn
-            and self.last_user_text
-            and is_explicit_user_confirmation(self.last_user_text)
-        ):
+        if has_new_user_turn and self.last_user_text:
             for act in delta.get("confirmed_actions", ()):
                 act_s = str(act).strip()
                 if not act_s:
                     continue
                 pend = self.active_authority.pending_confirmation
-                if pend is not None and pend.tool_name == act_s and pend.arg_hash:
+                if (
+                    pend is not None
+                    and pend.tool_name == act_s
+                    and pend.arg_hash
+                    and is_explicit_user_confirmation(
+                        self.last_user_text,
+                        pending=pend,
+                        last_assistant_text=self.last_assistant_text,
+                    )
+                ):
                     self.active_authority.authorized_tools.add(act_s)
                     self.active_authority.add_grant(
                         ConfirmationGrant(

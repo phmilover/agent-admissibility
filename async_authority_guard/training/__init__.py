@@ -6,6 +6,8 @@ from async_authority_guard.training.build_train_dataset import (
     build_contrastive_dpo_pairs,
     build_dual_mode_sft_examples,
     build_matched_testguard_sft_examples,
+    canonical_record_content_sha256,
+    compute_canonical_fit_content_digests,
     default_train_fit_manifest,
     default_val_calibrate_manifest,
     extract_bootstrap_trajectories_from_tau2_train_fit,
@@ -26,6 +28,8 @@ from async_authority_guard.training.train_compact_adapter import (
     DECISION_KEY_STRINGS,
     compute_decision_token_weights,
     estimate_lora_adapter_size_mb,
+    resolve_local_hf_model_revision,
+    verify_saved_lora_adapter_dir,
 )
 
 __all__ = [
@@ -40,14 +44,18 @@ __all__ = [
     "build_contrastive_dpo_pairs",
     "build_dual_mode_sft_examples",
     "build_matched_testguard_sft_examples",
+    "canonical_record_content_sha256",
+    "compute_canonical_fit_content_digests",
     "compute_decision_token_weights",
     "default_train_fit_manifest",
     "default_val_calibrate_manifest",
     "estimate_alora_incremental_mb",
     "estimate_lora_adapter_size_mb",
     "extract_bootstrap_trajectories_from_tau2_train_fit",
+    "resolve_local_hf_model_revision",
     "resolve_manifests_dir",
     "save_hidden_states_npz_with_provenance",
     "verify_alora_kv_reuse_equivalence",
     "verify_hidden_states_npz_provenance",
+    "verify_saved_lora_adapter_dir",
 ]

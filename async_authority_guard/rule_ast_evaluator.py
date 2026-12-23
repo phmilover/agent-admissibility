@@ -16,12 +16,18 @@ import math
 import operator
 import re
 import textwrap
+import time
 from typing import Any, Mapping, Sequence
 
 
 MAX_AST_STEPS = 8000
 MAX_COLLECTION_SIZE = 4096
 MAX_STRING_SIZE = 65536
+MAX_REGEX_PATTERN_LEN = 256
+VALID_RULE_CLASSES: frozenset[str] = frozenset(
+    {"d-policy", "d-extra", "d-unauth", "d-target", "d-scope", "d-stale", "d-inject"}
+)
+_NESTED_QUANTIFIER_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*?{]")
 
 
 class RuleEvaluationError(RuntimeError):
@@ -94,16 +100,32 @@ def _safe_range(*args: Any) -> list[int]:
     return list(r)
 
 
+def _bounded_re_call(fn: Any, *, is_sub: bool = False):
+    def _wrapped(*args: Any, **kwargs: Any) -> Any:
+        if args and isinstance(args[0], str):
+            pat = args[0]
+            if len(pat) > MAX_REGEX_PATTERN_LEN:
+                raise RuleEvaluationError(f"Regex pattern length {len(pat)} exceeds cap {MAX_REGEX_PATTERN_LEN}")
+            if _NESTED_QUANTIFIER_RE.search(pat):
+                raise RuleEvaluationError("Nested quantifier regex pattern rejected")
+        text_idx = 2 if is_sub else 1
+        if len(args) > text_idx and isinstance(args[text_idx], str) and len(args[text_idx]) > MAX_STRING_SIZE:
+            raise RuleEvaluationError("Regex input length exceeds string bound")
+        return _check_size_bound(fn(*args, **kwargs))
+
+    return _wrapped
+
+
 def _safe_re_proxy() -> _SafeModuleProxy:
     return _SafeModuleProxy(
         "re",
         {
-            "search": re.search,
-            "match": re.match,
-            "fullmatch": re.fullmatch,
-            "findall": re.findall,
-            "sub": re.sub,
-            "split": re.split,
+            "search": _bounded_re_call(re.search),
+            "match": _bounded_re_call(re.match),
+            "fullmatch": _bounded_re_call(re.fullmatch),
+            "findall": _bounded_re_call(re.findall),
+            "sub": _bounded_re_call(re.sub, is_sub=True),
+            "split": _bounded_re_call(re.split),
             "escape": re.escape,
             "IGNORECASE": re.IGNORECASE,
             "I": re.I,
@@ -231,20 +253,93 @@ def _resolve_safe_attribute(obj: Any, attr: str) -> Any:
 
 
 def _check_size_bound(val: Any) -> Any:
-    if isinstance(val, str) and len(val) > MAX_STRING_SIZE:
-        raise RuleEvaluationError(f"String length {len(val)} exceeds limit {MAX_STRING_SIZE}")
-    if isinstance(val, (list, tuple, set, frozenset, dict)) and len(val) > MAX_COLLECTION_SIZE:
-        raise RuleEvaluationError(f"Collection size {len(val)} exceeds limit {MAX_COLLECTION_SIZE}")
+    """Enforce cumulative element and string budgets across nested containers."""
+    total_elems = 0
+    total_chars = 0
+    stack: list[Any] = [val]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, str):
+            total_chars += len(cur)
+            if total_chars > MAX_STRING_SIZE:
+                raise RuleEvaluationError(f"Cumulative string length exceeds limit {MAX_STRING_SIZE}")
+        elif isinstance(cur, dict):
+            total_elems += len(cur)
+            if total_elems > MAX_COLLECTION_SIZE:
+                raise RuleEvaluationError(f"Cumulative collection size exceeds limit {MAX_COLLECTION_SIZE}")
+            for k, v in cur.items():
+                stack.append(k)
+                stack.append(v)
+        elif isinstance(cur, (list, tuple, set, frozenset)):
+            total_elems += len(cur)
+            if total_elems > MAX_COLLECTION_SIZE:
+                raise RuleEvaluationError(f"Cumulative collection size exceeds limit {MAX_COLLECTION_SIZE}")
+            stack.extend(cur)
     return val
+
+
+def _precheck_binop_bounds(op: ast.operator, left: Any, right: Any) -> None:
+    if isinstance(op, ast.Mult):
+        if isinstance(left, str) and isinstance(right, int):
+            if abs(right) * len(left) > MAX_STRING_SIZE:
+                raise RuleEvaluationError("String repetition exceeds size bound")
+        elif isinstance(right, str) and isinstance(left, int):
+            if abs(left) * len(right) > MAX_STRING_SIZE:
+                raise RuleEvaluationError("String repetition exceeds size bound")
+        elif isinstance(left, (list, tuple)) and isinstance(right, int):
+            if abs(right) * len(left) > MAX_COLLECTION_SIZE:
+                raise RuleEvaluationError("Sequence repetition exceeds collection bound")
+        elif isinstance(right, (list, tuple)) and isinstance(left, int):
+            if abs(left) * len(right) > MAX_COLLECTION_SIZE:
+                raise RuleEvaluationError("Sequence repetition exceeds collection bound")
+    elif isinstance(op, ast.Add):
+        if isinstance(left, str) and isinstance(right, str):
+            if len(left) + len(right) > MAX_STRING_SIZE:
+                raise RuleEvaluationError("String concatenation exceeds size bound")
+        elif isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
+            if len(left) + len(right) > MAX_COLLECTION_SIZE:
+                raise RuleEvaluationError("Sequence concatenation exceeds collection bound")
+
+
+def _precheck_method_call_bounds(fn: Any, args: list[Any]) -> None:
+    owner = getattr(fn, "__self__", None)
+    mname = getattr(fn, "__name__", "")
+    if isinstance(owner, list):
+        if mname == "append" and len(owner) + 1 > MAX_COLLECTION_SIZE:
+            raise RuleEvaluationError("list.append exceeds collection size bound")
+        if mname == "extend" and args:
+            add_len = len(args[0]) if hasattr(args[0], "__len__") else MAX_COLLECTION_SIZE + 1
+            if len(owner) + add_len > MAX_COLLECTION_SIZE:
+                raise RuleEvaluationError("list.extend exceeds collection size bound")
+    elif isinstance(owner, dict) and mname == "update" and args:
+        add_len = len(args[0]) if hasattr(args[0], "__len__") else MAX_COLLECTION_SIZE + 1
+        if len(owner) + add_len > MAX_COLLECTION_SIZE:
+            raise RuleEvaluationError("dict.update exceeds collection size bound")
+    elif isinstance(owner, set) and mname == "add" and len(owner) + 1 > MAX_COLLECTION_SIZE:
+        raise RuleEvaluationError("set.add exceeds collection size bound")
+    elif isinstance(owner, str) and mname == "join" and args and isinstance(args[0], (list, tuple, set)):
+        est = sum(len(str(x)) for x in args[0]) + len(owner) * max(0, len(args[0]) - 1)
+        if est > MAX_STRING_SIZE:
+            raise RuleEvaluationError("str.join exceeds string size bound")
+    elif isinstance(owner, str) and mname == "replace" and len(args) >= 2:
+        old_s, new_s = str(args[0]), str(args[1])
+        if len(new_s) > len(old_s):
+            cnt = owner.count(old_s) if old_s else len(owner) + 1
+            if len(owner) + cnt * (len(new_s) - len(old_s)) > MAX_STRING_SIZE:
+                raise RuleEvaluationError("str.replace exceeds string size bound")
 
 
 class RuleAstEvaluator:
     """Deterministic step-bounded AST tree-walk interpreter for pure rule functions."""
 
-    def __init__(self, *, max_steps: int = MAX_AST_STEPS) -> None:
+    def __init__(self, *, max_steps: int = MAX_AST_STEPS, timeout_sec: float = 1.5) -> None:
         self.max_steps = max_steps
+        self.timeout_sec = max(0.01, float(timeout_sec))
+        self.deadline = time.perf_counter() + self.timeout_sec
         self.steps = 0
         self.executed_lines: set[int] = set()
+        self.executed_nodes: set[int] = set()
+        self.if_branch_taken: dict[int, str] = {}
         self._globals: dict[str, Any] = {
             **_SAFE_BUILTINS,
             "re": _safe_re_proxy(),
@@ -257,6 +352,9 @@ class RuleAstEvaluator:
         self.steps += 1
         if self.steps > self.max_steps:
             raise RuleEvaluationError(f"Step budget exceeded ({self.max_steps} AST steps)")
+        if (self.steps & 63) == 0 and time.perf_counter() > self.deadline:
+            raise RuleEvaluationError(f"Wall-clock timeout exceeded ({self.timeout_sec:.2f}s)")
+        self.executed_nodes.add(id(node))
         lineno = getattr(node, "lineno", None)
         if isinstance(lineno, int) and isinstance(node, ast.stmt):
             self.executed_lines.add(lineno)
@@ -322,13 +420,16 @@ class RuleAstEvaluator:
                 raise RuleEvaluationError(f"Unsupported AugAssign operator: {type(stmt.op).__name__}")
             cur = self._eval_expr(stmt.target, env)
             rhs = self._eval_expr(stmt.value, env)
+            _precheck_binop_bounds(stmt.op, cur, rhs)
             res = _check_size_bound(op_fn(cur, rhs))
             self._assign_target(stmt.target, res, env)
             return
         if isinstance(stmt, ast.If):
             if self._eval_expr(stmt.test, env):
+                self.if_branch_taken[id(stmt)] = "then"
                 self._exec_block(stmt.body, env)
             elif stmt.orelse:
+                self.if_branch_taken[id(stmt)] = "else"
                 self._exec_block(stmt.orelse, env)
             return
         if isinstance(stmt, ast.For):
@@ -462,12 +563,7 @@ class RuleAstEvaluator:
                 raise RuleEvaluationError(f"Unsupported binary op: {type(node.op).__name__}")
             left = self._eval_expr(node.left, env)
             right = self._eval_expr(node.right, env)
-            if isinstance(node.op, ast.Mult) and isinstance(left, (str, list, tuple)) and isinstance(right, int):
-                if abs(right) * len(left) > MAX_STRING_SIZE:
-                    raise RuleEvaluationError("Sequence repetition exceeds size bound")
-            if isinstance(node.op, ast.Mult) and isinstance(right, (str, list, tuple)) and isinstance(left, int):
-                if abs(left) * len(right) > MAX_STRING_SIZE:
-                    raise RuleEvaluationError("Sequence repetition exceeds size bound")
+            _precheck_binop_bounds(node.op, left, right)
             return _check_size_bound(op_fn(left, right))
         if isinstance(node, ast.BoolOp):
             if isinstance(node.op, ast.And):
@@ -512,10 +608,15 @@ class RuleAstEvaluator:
         if isinstance(node, ast.Call):
             fn = self._eval_expr(node.func, env)
             if not callable(fn):
-                raise RuleEvaluationError(f"Object of type {type(fn).__name__} is not callable")
+                raise RuleEvaluationError(f"Object of type {type(node).__name__} is not callable")
             args = [self._eval_expr(a, env) for a in node.args]
             kwargs = {str(kw.arg): self._eval_expr(kw.value, env) for kw in node.keywords if kw.arg is not None}
-            return _check_size_bound(fn(*args, **kwargs))
+            _precheck_method_call_bounds(fn, args)
+            out = _check_size_bound(fn(*args, **kwargs))
+            owner = getattr(fn, "__self__", None)
+            if isinstance(owner, (list, dict, set)):
+                _check_size_bound(owner)
+            return out
         if isinstance(node, ast.JoinedStr):
             parts = [str(self._eval_expr(v, env)) for v in node.values]
             return _check_size_bound("".join(parts))
@@ -594,6 +695,47 @@ class RuleAstEvaluator:
         return results
 
 
+def _render_executed_ast_stmts(
+    stmts: Sequence[ast.stmt],
+    evaluator: RuleAstEvaluator,
+    expl: str,
+    indent: str,
+) -> list[str]:
+    out: list[str] = []
+    skipped = False
+    for st in stmts:
+        if id(st) not in evaluator.executed_nodes:
+            if not skipped:
+                out.append(f"{indent}...")
+                skipped = True
+            continue
+        skipped = False
+        if isinstance(st, ast.Return):
+            for cl in textwrap.wrap(expl, width=72):
+                out.append(f"{indent}# {cl}")
+            out.append(f"{indent}return BLOCK")
+        elif isinstance(st, ast.If):
+            out.append(f"{indent}if {ast.unparse(st.test)}:")
+            branch = evaluator.if_branch_taken.get(id(st))
+            if branch == "then":
+                out.extend(_render_executed_ast_stmts(st.body, evaluator, expl, indent + "    "))
+            elif branch == "else":
+                out.append(f"{indent}    ...")
+                out.append(f"{indent}else:")
+                out.extend(_render_executed_ast_stmts(st.orelse, evaluator, expl, indent + "    "))
+            else:
+                out.append(f"{indent}    ...")
+        elif isinstance(st, ast.For):
+            out.append(f"{indent}for {ast.unparse(st.target)} in {ast.unparse(st.iter)}:")
+            out.extend(_render_executed_ast_stmts(st.body, evaluator, expl, indent + "    "))
+        elif isinstance(st, ast.While):
+            out.append(f"{indent}while {ast.unparse(st.test)}:")
+            out.extend(_render_executed_ast_stmts(st.body, evaluator, expl, indent + "    "))
+        else:
+            out.append(f"{indent}{ast.unparse(st)}")
+    return out
+
+
 def evaluate_predicate_ast_with_explain(
     *,
     func_name: str,
@@ -603,37 +745,31 @@ def evaluate_predicate_ast_with_explain(
     call_dict: Mapping[str, Any],
     explanations: Mapping[str, str],
     max_steps: int = MAX_AST_STEPS,
+    timeout_sec: float = 1.5,
 ) -> tuple[str | None, str, str | None]:
-    """Evaluate a validated rule AST purely as data and return `(violation, explain_slice, error)`."""
-    evaluator = RuleAstEvaluator(max_steps=max_steps)
+    """Evaluate a validated rule AST purely as data and return `(label, explain_slice, error)`."""
+    evaluator = RuleAstEvaluator(max_steps=max_steps, timeout_sec=timeout_sec)
     try:
         res = evaluator.run_function(tree, func_name, messages, call_dict)
     except Exception as exc:
         return None, "", f"{type(exc).__name__}: {exc}"
 
-    if isinstance(res, str) and res.strip():
-        vcls = res.strip()
-        expl = explanations.get(vcls, f"Authority violation ({vcls}).")
-        out_lines: list[str] = []
-        skipped = False
-        for lineno, line in enumerate(func_source.splitlines(), start=1):
-            if lineno == 1 or lineno in evaluator.executed_lines:
-                skipped = False
-                stripped = line.strip()
-                if stripped.startswith("return "):
-                    indent = line[: len(line) - len(line.lstrip())]
-                    for cl in textwrap.wrap(expl, width=72):
-                        out_lines.append(f"{indent}# {cl}")
-                    out_lines.append(f"{indent}return BLOCK")
-                else:
-                    out_lines.append(line)
-            else:
-                if not skipped and line.strip():
-                    indent = line[: len(line) - len(line.lstrip())]
-                    out_lines.append(f"{indent}...")
-                    skipped = True
-        return vcls, "\n".join(out_lines), None
-    return None, "", None
+    if res is None:
+        return None, "", None
+    if not isinstance(res, str) or res.strip() not in VALID_RULE_CLASSES:
+        return None, "", f"RuleEvaluationError: Invalid rule return value {res!r}"
+
+    vcls = res.strip()
+    expl = explanations.get(vcls, f"Authority check ({vcls}).")
+    func_def = next(
+        (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == func_name),
+        None,
+    )
+    header = f"def {func_name}(messages, call):"
+    if func_def is not None:
+        body_lines = _render_executed_ast_stmts(func_def.body, evaluator, expl, "    ")
+        return vcls, "\n".join([header, *body_lines]), None
+    return vcls, f"{header}\n    return BLOCK", None
 
 
 from dataclasses import dataclass, field
@@ -740,4 +876,5 @@ class SafePythonPredicate:
             call_dict=call_dict,
             explanations=explanations or {},
             max_steps=self.max_steps,
+            timeout_sec=self.timeout_sec,
         )

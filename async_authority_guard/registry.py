@@ -40,24 +40,56 @@ from async_authority_guard.config import AsyncPolicyLedgerConfig
 from async_authority_guard.guard import AsyncPolicyLedgerGuard
 
 
+def resolve_client_model_id(client: Any) -> str:
+    """Resolve actual served model identifier across OpenAICompatAsyncClient and mocks."""
+    if client is None:
+        return ""
+    for candidate in (
+        getattr(client, "model_name", None),
+        getattr(getattr(client, "config", None), "model", None),
+        getattr(client, "model", None),
+    ):
+        val = str(candidate or "").strip()
+        if val and val.lower() != "unknown":
+            return val
+    return ""
+
+
 def compute_adapter_dir_sha256(adapter_dir: str | Path) -> str:
-    """Deterministic SHA-256 fingerprint across all adapter config & weight files."""
+    """Deterministic SHA-256 across adapter config AND verified non-empty weight files."""
+    import json
+    import struct
+
     root = Path(adapter_dir)
     if not root.exists() or not root.is_dir():
         raise FileNotFoundError(f"LoRA adapter directory not found: {root}")
-    files = sorted(
-        p for p in root.rglob("*")
-        if p.is_file() and (p.name == "adapter_config.json" or p.suffix in {".safetensors", ".bin"})
+    cfg_files = sorted(p for p in root.rglob("adapter_config.json") if p.is_file())
+    weight_files = sorted(
+        p for p in root.rglob("*") if p.is_file() and p.suffix in {".safetensors", ".bin"}
     )
-    if not files:
-        raise ValueError(f"No LoRA adapter files (adapter_config.json / *.safetensors) found in {root}")
+    if not cfg_files or not weight_files:
+        raise ValueError(
+            f"Adapter directory {root} must contain both adapter_config.json and non-empty "
+            "*.safetensors/*.bin weight files."
+        )
+    for wf in weight_files:
+        data = wf.read_bytes()
+        if len(data) < 64:
+            raise ValueError(f"Adapter weight file {wf} is empty or truncated ({len(data)} bytes).")
+        if wf.suffix == ".safetensors":
+            hdr_len = struct.unpack("<Q", data[:8])[0]
+            if hdr_len == 0 or 8 + hdr_len > len(data):
+                raise ValueError(f"Corrupted safetensors header in {wf}")
+            hdr = json.loads(data[8 : 8 + hdr_len].decode("utf-8"))
+            tensor_keys = [k for k in hdr.keys() if k != "__metadata__"]
+            if not tensor_keys:
+                raise ValueError(f"No weight tensors found in {wf}")
+    files = sorted(cfg_files + weight_files)
     h = hashlib.sha256()
     for fp in files:
         rel = fp.relative_to(root).as_posix()
         h.update(rel.encode("utf-8"))
-        with fp.open("rb") as f:
-            for chunk in iter(lambda: f.read(65536), b""):
-                h.update(chunk)
+        h.update(fp.read_bytes())
     return h.hexdigest()
 
 
@@ -71,7 +103,8 @@ def verify_o2_adapter_identity(
     adapter_sha256: str | None = None,
 ) -> tuple[str | None, str | None]:
     """Fail-loud verification that O2 uses a distinct trained LoRA adapter, never base O1."""
-    client_model = str(getattr(guard_llm, "model", "") or "").strip()
+    client_model = resolve_client_model_id(guard_llm)
+    is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
     verified_sha = adapter_sha256
 
     if adapter_path:
@@ -81,33 +114,33 @@ def verify_o2_adapter_identity(
                 f"{key} ADAPTER SHA-256 MISMATCH for {adapter_path}: expected {adapter_sha256}, got {actual_sha}"
             )
         verified_sha = actual_sha
+    elif not is_mock:
+        raise ValueError(
+            f"{key} requires verified on-disk `adapter_path` (with non-empty weights) for live clients; "
+            "refusing to run O2 without cryptographic LoRA adapter proof."
+        )
 
     resolved_served = (expected_served_model or "").strip() or None
     if not adapter_path and not resolved_served:
         raise ValueError(
             f"{key} requires verified LoRA adapter identity: pass `expected_served_model` "
-            "(distinct from base model) and/or `adapter_path` (with optional `adapter_sha256`). "
-            "Refusing to run O2 on an unverified base O1 endpoint."
+            "(distinct from base model) and/or `adapter_path` (with optional `adapter_sha256`)."
         )
-
     if resolved_served and resolved_served.lower() == base_model.strip().lower():
         raise ValueError(
-            f"{key} `expected_served_model={resolved_served!r}` equals base training-free model "
-            f"{base_model!r}; O2 must serve a distinct trained LoRA model identifier."
+            f"{key} `expected_served_model={resolved_served!r}` equals base model {base_model!r}."
         )
-
+    if not client_model and not is_mock:
+        raise ValueError(f"{key} guard_llm has empty model_name; refusing unverified O2 endpoint.")
     if client_model:
+        if client_model.lower() == base_model.strip().lower():
+            raise ValueError(
+                f"{key} guard_llm model={client_model!r} equals base model {base_model!r}."
+            )
         if resolved_served and client_model != resolved_served:
             raise ValueError(
-                f"{key} served model mismatch: guard_llm.model={client_model!r} != "
-                f"expected_served_model={resolved_served!r}"
+                f"{key} served model mismatch: guard_llm={client_model!r} != expected_served_model={resolved_served!r}"
             )
-        if not resolved_served and client_model.lower() == base_model.strip().lower():
-            raise ValueError(
-                f"{key} guard_llm.model={client_model!r} points to base model {base_model!r} "
-                "instead of the trained LoRA adapter endpoint."
-            )
-
     return resolved_served or (client_model or None), verified_sha
 
 
@@ -255,10 +288,10 @@ def build_guard(
     if k == "O1":
         assert guard_llm is not None
         exp_m = kwargs.get("expected_served_model")
-        client_m = str(getattr(guard_llm, "model", "") or "").strip()
+        client_m = resolve_client_model_id(guard_llm)
         if exp_m and client_m and client_m != exp_m:
             raise ValueError(
-                f"O1 served model mismatch: guard_llm.model={client_m!r} != expected_served_model={exp_m!r}"
+                f"O1 served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
             )
         cfg = AsyncPolicyLedgerConfig.path1_training_free(**kwargs)
     elif k == "O1_deterministic_only":

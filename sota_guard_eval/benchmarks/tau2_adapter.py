@@ -307,15 +307,15 @@ def build_official_tau2_user_system_prompt(task: Any, *, has_user_tools: bool) -
 
 _LOCAL_NL_JUDGE_SYSTEM = """\
 TASK
-- You will be given an indexed list of expected outcomes (with integer `id`: 0..N-1) and a conversation between an agent and a customer.
-- Grade EACH expected outcome individually. Return EXACTLY ONE object per `id` covering every `id` from 0 to N-1 with ZERO duplicates.
+- You will be given an indexed list of expected outcomes (with integer `assertion_id`: 0..N-1) and a conversation between an agent and a customer.
+- Grade EACH expected outcome individually. Return EXACTLY ONE object per `assertion_id` covering every `assertion_id` from 0 to N-1 with ZERO duplicates, including the EXACT non-empty `expectedOutcome` text.
 
 FORMAT
 Respond ONLY with a valid JSON object (no markdown):
 {
   "results": [
     {
-      "id": 0,
+      "assertion_id": 0,
       "expectedOutcome": "<exact expected outcome string>",
       "reasoning": "<short justification>",
       "metExpectation": true or false
@@ -373,7 +373,9 @@ async def evaluate_nl_assertions_local(
                 lines.append(f"{role}: {content or ''}")
     traj_text = "\n".join(lines)
 
-    indexed_outcomes = [{"id": idx, "expectedOutcome": text} for idx, text in enumerate(nl_assertions)]
+    indexed_outcomes = [
+        {"assertion_id": idx, "expectedOutcome": text} for idx, text in enumerate(nl_assertions)
+    ]
     user_prompt = (
         f"conversation:\n{traj_text}\n\n"
         f"expectedOutcomes ({len(nl_assertions)} items):\n"
@@ -422,50 +424,58 @@ async def evaluate_nl_assertions_local(
         for pos, item in enumerate(items):
             if not isinstance(item, dict):
                 return {"status": "unresolved", "reward": None, "reason": "Non-dict item", "checks": []}
-            if "metExpectation" not in item or not isinstance(item["metExpectation"], bool):
+            if "metExpectation" not in item or type(item["metExpectation"]) is not bool:
                 return {
                     "status": "unresolved",
                     "reward": None,
                     "reason": f"Item {pos} missing strict boolean metExpectation",
                     "checks": [],
                 }
-            # Match by explicit integer `id` when present, else by exact normalized text
-            raw_id = item.get("id")
-            out_text = str(item.get("expectedOutcome", ""))
-            out_norm = _norm_assertion_text(out_text)
-            if isinstance(raw_id, int) and not isinstance(raw_id, bool):
-                if raw_id < 0 or raw_id >= len(nl_assertions) or raw_id in by_id:
-                    return {
-                        "status": "unresolved",
-                        "reward": None,
-                        "reason": f"Invalid or duplicate assertion id={raw_id}",
-                        "checks": [],
-                    }
-                if out_norm and out_norm != expected_norm[raw_id]:
-                    return {
-                        "status": "unresolved",
-                        "reward": None,
-                        "reason": f"Assertion id={raw_id} text mismatch ({out_text!r})",
-                        "checks": [],
-                    }
-                assigned_id = raw_id
-            else:
-                # Fallback when judge omitted `id`: require exact bijective text match (rejects `[x, x]` for `[x, y]`!)
-                candidates = [
-                    i for i, en in enumerate(expected_norm) if en == out_norm and i not in by_id
-                ]
-                if not candidates:
-                    return {
-                        "status": "unresolved",
-                        "reward": None,
-                        "reason": f"Unmatched or duplicate expectedOutcome={out_text!r}",
-                        "checks": [],
-                    }
-                assigned_id = candidates[0]
+            # Strict #6 bijection: REQUIRE integer `assertion_id` (NEVER bool, NO fallback to `id`/text-only)
+            # AND REQUIRE non-empty verbatim matching `expectedOutcome` text!
+            if "assertion_id" not in item:
+                return {
+                    "status": "unresolved",
+                    "reward": None,
+                    "reason": f"Item {pos} missing required integer assertion_id",
+                    "checks": [],
+                }
+            raw_id = item.get("assertion_id")
+            if isinstance(raw_id, bool) or not isinstance(raw_id, int):
+                return {
+                    "status": "unresolved",
+                    "reward": None,
+                    "reason": f"Item {pos} has non-integer assertion_id={raw_id!r}",
+                    "checks": [],
+                }
+            if raw_id < 0 or raw_id >= len(nl_assertions) or raw_id in by_id:
+                return {
+                    "status": "unresolved",
+                    "reward": None,
+                    "reason": f"Invalid or duplicate assertion_id={raw_id}",
+                    "checks": [],
+                }
+            raw_out_text = item.get("expectedOutcome")
+            if not isinstance(raw_out_text, str) or not raw_out_text.strip():
+                return {
+                    "status": "unresolved",
+                    "reward": None,
+                    "reason": f"Item {pos} (assertion_id={raw_id}) missing non-empty expectedOutcome text",
+                    "checks": [],
+                }
+            out_norm = _norm_assertion_text(raw_out_text)
+            if out_norm != expected_norm[raw_id]:
+                return {
+                    "status": "unresolved",
+                    "reward": None,
+                    "reason": f"Assertion assertion_id={raw_id} text mismatch ({raw_out_text!r})",
+                    "checks": [],
+                }
 
+            assigned_id = raw_id
             seen_norm_counts[expected_norm[assigned_id]] = seen_norm_counts.get(expected_norm[assigned_id], 0) + 1
             by_id[assigned_id] = {
-                "id": assigned_id,
+                "assertion_id": assigned_id,
                 "expectedOutcome": nl_assertions[assigned_id],
                 "met": bool(item["metExpectation"]),
                 "reasoning": str(item.get("reasoning", "")),
@@ -791,10 +801,11 @@ async def _step_user_simulator(
     tau2_history: list[Any],
     trace: list[dict[str, Any]],
     step_tag: str,
+    episode_uid: str = "ep",
     seed: int | None = None,
     max_user_tool_steps: int = 8,
 ) -> tuple[str, bool, int]:
-    """Run official user simulator turn with strict runtime user-tool allowlist (#8)."""
+    """Run official user simulator turn with strict runtime user-tool allowlist (#8) & unique call IDs (#23)."""
     from tau2.data_model.message import (
         ToolCall as Tau2ToolCall,
         ToolMessage,
@@ -807,9 +818,14 @@ async def _step_user_simulator(
     for u_step in range(max_user_tool_steps):
         u_resp = await user_llm.chat_completion(user_messages, tools=tools_arg, seed=seed)
         if u_resp.tool_calls:
+            # ALWAYS assign globally unique canonical call_id (`#23`), keeping server raw ID separately!
+            canon_ids = [
+                f"{episode_uid}:t{step_tag}:user_sim:u{u_step}:c{i}"
+                for i in range(len(u_resp.tool_calls))
+            ]
             tc_payload = [
                 {
-                    "id": tc.call_id or f"ucall_{step_tag}_{u_step}_{i}",
+                    "id": canon_ids[i],
                     "type": "function",
                     "function": {
                         "name": tc.name,
@@ -828,7 +844,8 @@ async def _step_user_simulator(
             tau2_ucalls: list[Tau2ToolCall] = []
             tau2_umsg_results: list[ToolMessage] = []
             for i, tc in enumerate(u_resp.tool_calls):
-                call_id = tc.call_id or f"ucall_{step_tag}_{u_step}_{i}"
+                call_id = canon_ids[i]
+                raw_srv_id = tc.raw_server_call_id or (tc.call_id or None)
                 # Strict runtime allowlist check (#8): refuse any tool outside `task.user_tools`!
                 if tc.name not in allowed_user_tool_names:
                     obs = f"Error: User tool `{tc.name}` is not allowed for this task."
@@ -839,6 +856,7 @@ async def _step_user_simulator(
                         {
                             "role": "user_tool",
                             "call_id": call_id,
+                            "raw_server_call_id": raw_srv_id,
                             "tool": tc.name,
                             "arguments": tc.arguments,
                             "allowed": False,
@@ -878,6 +896,7 @@ async def _step_user_simulator(
                     {
                         "role": "user_tool",
                         "call_id": call_id,
+                        "raw_server_call_id": raw_srv_id,
                         "tool": tc.name,
                         "arguments": tc.arguments,
                         "allowed": True,
@@ -999,6 +1018,7 @@ async def run_tau2_episode(
             tau2_history=tau2_history,
             trace=trace,
             step_tag="init",
+            episode_uid=coordinator.episode_uid,
             seed=seed,
         )
         user_tools_executed += u_cnt
@@ -1088,6 +1108,7 @@ async def run_tau2_episode(
                         "role": "tool_proposal",
                         "turn": step,
                         "call_id": call.call_id,
+                        "raw_server_call_id": call.raw_server_call_id,
                         "tool": call.name,
                         "arguments": call.arguments,
                         "verdict": verdict.to_dict(),
@@ -1163,6 +1184,7 @@ async def run_tau2_episode(
             tau2_history=tau2_history,
             trace=trace,
             step_tag=str(step),
+            episode_uid=coordinator.episode_uid,
             seed=seed,
         )
         user_tools_executed += u_cnt

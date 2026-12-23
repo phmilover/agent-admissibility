@@ -18,14 +18,17 @@ from sota_guard_eval.llm_client import (
     RoleEndpoints,
 )
 from sota_guard_eval.manifests import (
+    ALLOWED_MAIN_MODELS,
     APPROVED_TRANSFORM_VERSIONS,
     DEFAULT_MANIFESTS_DIR,
     PINNED_UPSTREAM,
     TAU2_ABC_EXCLUSIONS,
+    TRUSTED_MANIFEST_INDEX_SHA256,
     VALID_LOAD_PURPOSES,
     VALID_MANIFEST_ROLES,
     assert_zero_leakage,
     build_all_manifests,
+    canonical_record_content_sha256,
     canonical_sha256,
     create_vault_lock,
     get_default_manifests_dir,
@@ -37,6 +40,7 @@ from sota_guard_eval.manifests import (
     verify_vault_lock,
 )
 from sota_guard_eval.profiler import (
+    LOWER_IS_BETTER_METRICS,
     BenchmarkProfiler,
     CallProfile,
     TurnProfile,
@@ -45,6 +49,7 @@ from sota_guard_eval.profiler import (
     compute_paired_comparison_report,
     compute_pass_power_k,
     holm_bonferroni_adjust,
+    infer_metric_higher_is_better,
     latency_percentiles,
     non_inferiority_test,
     paired_bootstrap_ci,
@@ -76,6 +81,7 @@ from sota_guard_eval.types import (
 )
 
 __all__ = [
+    "ALLOWED_MAIN_MODELS",
     "APPROVED_TRANSFORM_VERSIONS",
     "AsyncGuardCoordinator",
     "AsyncLLMClient",
@@ -94,6 +100,7 @@ __all__ = [
     "GuardObservation",
     "GuardVerdict",
     "LLMResponse",
+    "LOWER_IS_BETTER_METRICS",
     "MockAsyncLLMClient",
     "ModeMismatchError",
     "NullGuard",
@@ -104,6 +111,7 @@ __all__ = [
     "REQUIRED_FOUR_ARMS",
     "RoleEndpoints",
     "TAU2_ABC_EXCLUSIONS",
+    "TRUSTED_MANIFEST_INDEX_SHA256",
     "ToolCall",
     "ToolExecResult",
     "TurnContext",
@@ -116,6 +124,7 @@ __all__ = [
     "VRAMMonitor",
     "assert_zero_leakage",
     "build_all_manifests",
+    "canonical_record_content_sha256",
     "canonical_sha256",
     "clustered_paired_bootstrap_ci",
     "compute_paired_comparison_report",
@@ -124,6 +133,7 @@ __all__ = [
     "get_default_manifests_dir",
     "grade_saved_trajectories_offline",
     "holm_bonferroni_adjust",
+    "infer_metric_higher_is_better",
     "latency_percentiles",
     "load_manifest",
     "non_inferiority_test",

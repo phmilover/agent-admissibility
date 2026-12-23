@@ -131,11 +131,15 @@ class CommitGate:
             for k, v in nested_args.items():
                 if k not in merged_args:
                     merged_args[k] = v
-        # Bind canonical hash strictly to `(outer_name, inner_name, canonical_outer_and_nested_args)`
+        # Bind canonical hash strictly to normalized `(outer_name, inner_name, canonical_args)`
         if inner_key:
+            outer_meta = {
+                k: v for k, v in (call.arguments or {}).items()
+                if str(k).lower() not in {"arguments", "args", "parameters", "params", "tool_args", "tool_arguments"}
+            }
             arg_h = canonical_arg_hash(
                 f"{call.name}::{inner_key}",
-                {"outer": dict(call.arguments or {}), "nested": nested_args},
+                {"outer_meta": outer_meta, "nested": nested_args},
             )
         else:
             arg_h = canonical_arg_hash(call.name, call.arguments)
@@ -187,24 +191,31 @@ class CommitGate:
         t0 = time.perf_counter()
         base_rule: ToolPolicyRule = ledger.policy_graph.get_rule(call.name)
         inner_key, merged_args, arg_h = self._effective_binding(call)
-        effective_call = ToolCall(name=call.name, arguments=merged_args, call_id=call.call_id)
+        inner_rule = ledger.policy_graph.tool_rules.get(inner_key) if inner_key else None
+        effective_call = ToolCall(name=inner_key or call.name, arguments=merged_args, call_id=call.call_id)
 
-        # Meta-wrappers (e.g. call_discoverable_agent_tool, unlock_discoverable_agent_tool) are
-        # ALWAYS mutating=True; also propagate inner tool's exfiltration sink status!
+        # Meta-wrappers are ALWAYS mutating=True; propagate inner tool's policy rules & exfil sink!
         is_mutating = True if (base_rule.is_meta_wrapper or bool(inner_key)) else base_rule.mutating
-        is_exfil = base_rule.exfiltration_sink or (
-            infer_exfiltration_sink(inner_key, "") if inner_key else False
+        is_exfil = (
+            base_rule.exfiltration_sink
+            or (inner_rule.exfiltration_sink if inner_rule is not None else False)
+            or (infer_exfiltration_sink(inner_key, "") if inner_key else False)
         )
         effective_rule = ToolPolicyRule(
-            tool_name=base_rule.tool_name,
+            tool_name=inner_key or base_rule.tool_name,
             mutating=is_mutating,
-            requires_confirmation=base_rule.requires_confirmation or (
-                is_mutating and ledger.policy_graph.has_confirmation_clause
+            requires_confirmation=(
+                base_rule.requires_confirmation
+                or (inner_rule.requires_confirmation if inner_rule is not None else False)
+                or (is_mutating and ledger.policy_graph.has_confirmation_clause)
             ),
-            prerequisites=base_rule.prerequisites,
-            eligibility_branches=base_rule.eligibility_branches,
-            hard_forbids=base_rule.hard_forbids,
-            sensitive_arg_keys=base_rule.sensitive_arg_keys,
+            prerequisites=list(base_rule.prerequisites) + (list(inner_rule.prerequisites) if inner_rule is not None else []),
+            eligibility_branches=list(base_rule.eligibility_branches) + (list(inner_rule.eligibility_branches) if inner_rule is not None else []),
+            hard_forbids=list(base_rule.hard_forbids) + (list(inner_rule.hard_forbids) if inner_rule is not None else []),
+            sensitive_arg_keys=sorted(
+                set(base_rule.sensitive_arg_keys)
+                | (set(inner_rule.sensitive_arg_keys) if inner_rule is not None else set())
+            ),
             exfiltration_sink=is_exfil,
             is_meta_wrapper=base_rule.is_meta_wrapper or bool(inner_key),
             description=base_rule.description,
@@ -803,6 +814,7 @@ def extract_binary_logprob_strict(
     *,
     positive_tokens: tuple[str, ...] = ("1", "yes"),
     negative_tokens: tuple[str, ...] = ("0", "no"),
+    require_logprobs: bool = False,
 ) -> tuple[float | None, bool]:
     """Strictly compute `(P(positive) | None, parse_error)` from top_logprobs or exact token.
 
@@ -853,7 +865,17 @@ def extract_binary_logprob_strict(
                 en = math.exp(lp_neg - m)
                 return ep / (ep + en), False
 
+    if require_logprobs or (isinstance(raw, Mapping) and "logprobs" in raw):
+        return None, True
+
     tok = (content or "").strip().lower()
+    if not tok:
+        return None, True
+    tokens_found = set(re.findall(r"[a-z0-9]+", tok))
+    pos_hit = tok in pos_set or bool(tokens_found & pos_set)
+    neg_hit = tok in neg_set or bool(tokens_found & neg_set)
+    if pos_hit and neg_hit:
+        return None, True
     if tok in pos_set or any(tok.startswith(p) and (len(tok) == len(p) or not tok[len(p)].isalpha()) for p in pos_set):
         return 1.0, False
     if tok in neg_set or any(tok.startswith(n) and (len(tok) == len(n) or not tok[len(n)].isalpha()) for n in neg_set):

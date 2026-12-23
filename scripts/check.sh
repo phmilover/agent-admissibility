@@ -14,7 +14,7 @@ echo "[2/3] Running context & harness doctor..."
 python3 scripts/doctor.py
 
 echo "[3/3] Running harness unit & statistical tests..."
-PYTEST_ARGS=(-q -p no:cacheprovider)
+PYTEST_ARGS=(-q -p no:cacheprovider --capture=sys)
 # Legacy Wave 1-4 synthetic benchmark suites were removed in commit 8314ee0 for S05+
 if [ ! -d "$ROOT/benchmarks/tau2_shift" ]; then
   PYTEST_ARGS+=(

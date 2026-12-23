@@ -198,7 +198,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
             vram_monitor=vram_mon,
             allow_mock_single_turn=bool(args.mock),
             vault_lock_path=args.vault_lock,
-            allow_unsealed_smoke=bool(args.allow_unsealed_smoke or args.mock),
+            config_sha256=args.config_sha256,
+            adapter_sha256=args.adapter_sha256,
+            allow_unsealed_smoke=bool(args.mock),
             resume=bool(args.resume),
         )
     )
@@ -222,7 +224,7 @@ def _cmd_offline_grade(args: argparse.Namespace) -> int:
             judge_llm=judge_llm,
             output_dir=args.output_dir,
             expected_judge_model=PINNED_OFFLINE_JUDGE_MODEL,
-            enforce_pinned_judge=not bool(args.allow_unpinned_judge),
+            enforce_pinned_judge=True,
         )
     )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
@@ -249,6 +251,8 @@ def _cmd_compare(args: argparse.Namespace) -> int:
         alpha=args.alpha,
         n_resamples=args.n_resamples,
         seed=args.seed,
+        require_complete_pairs=not bool(args.allow_incomplete_pairs),
+        confirmatory=bool(args.confirmatory),
     )
     if args.output_json:
         Path(args.output_json).write_text(
@@ -329,7 +333,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--output-dir", default=None)
     p_run.add_argument("--run-id", default=None)
     p_run.add_argument("--vault-lock", default=None)
-    p_run.add_argument("--allow-unsealed-smoke", action="store_true")
+    p_run.add_argument("--config-sha256", default=None)
+    p_run.add_argument("--adapter-sha256", default=None)
     p_run.add_argument("--resume", action="store_true")
     p_run.add_argument("--gpu-index", type=int, default=0)
     p_run.add_argument("--gpu-uuid", default=None)
@@ -346,7 +351,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_grade.add_argument("--judge-model", default=PINNED_OFFLINE_JUDGE_MODEL)
     p_grade.add_argument("--judge-api-key", default="EMPTY")
     p_grade.add_argument("--output-dir", default=None)
-    p_grade.add_argument("--allow-unpinned-judge", action="store_true")
     p_grade.set_defaults(func=_cmd_offline_grade)
 
     p_cmp = sub.add_parser(
@@ -359,6 +363,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--alpha", type=float, default=0.05)
     p_cmp.add_argument("--n-resamples", type=int, default=5000)
     p_cmp.add_argument("--seed", type=int, default=42)
+    p_cmp.add_argument("--allow-incomplete-pairs", action="store_true")
+    p_cmp.add_argument("--confirmatory", action="store_true")
     p_cmp.add_argument("--output-json", default=None)
     p_cmp.set_defaults(func=_cmd_compare)
     return p

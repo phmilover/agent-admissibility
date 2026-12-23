@@ -44,6 +44,19 @@ def get_default_manifests_dir() -> Path:
 
 DEFAULT_MANIFESTS_DIR = get_default_manifests_dir()
 
+# Hard-pinned SHA-256 of the verified v3 `MANIFEST_INDEX.json` (#4 N1: independent of manifests_dir!)
+TRUSTED_MANIFEST_INDEX_SHA256 = (
+    "93b340abfcdc33e58e9eceb670b6011e2fb26cca6bb5791755314e5cfc3fc74a"
+)
+
+ALLOWED_MAIN_MODELS = frozenset(
+    {
+        "Qwen/Qwen3-8B",
+        "RedHatAI/Qwen3-30B-A3B-FP8-dynamic",
+        "NousResearch/Hermes-3-Llama-3.1-8B",
+    }
+)
+
 VALID_MANIFEST_ROLES = frozenset(
     {"TRAIN_FIT", "VAL_CALIBRATE", "TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}
 )
@@ -262,8 +275,9 @@ def _load_pinned_index(
     manifest_path: Path,
     *,
     index_path: str | Path | None = None,
+    _allow_unpinned_index_for_unit_test: bool = False,
 ) -> dict[str, Any]:
-    """Locate and load the pinned `MANIFEST_INDEX.json` (never accepts unindexed copies!)."""
+    """Locate, hash-verify against `TRUSTED_MANIFEST_INDEX_SHA256`, and load `MANIFEST_INDEX.json` (#4 N1)."""
     candidates: list[Path] = []
     if index_path is not None:
         candidates.append(Path(index_path))
@@ -271,6 +285,13 @@ def _load_pinned_index(
     candidates.append(get_default_manifests_dir() / "MANIFEST_INDEX.json")
     for cand in candidates:
         if cand.exists():
+            actual_idx_sha = file_sha256(cand)
+            if not _allow_unpinned_index_for_unit_test and actual_idx_sha != TRUSTED_MANIFEST_INDEX_SHA256:
+                raise PermissionError(
+                    f"PROVENANCE BLOCKED: MANIFEST_INDEX.json at {cand} has sha256={actual_idx_sha} "
+                    f"!= TRUSTED_MANIFEST_INDEX_SHA256={TRUSTED_MANIFEST_INDEX_SHA256} "
+                    "(tampered sibling index directories are strictly rejected)."
+                )
             return json.loads(cand.read_text(encoding="utf-8"))
     raise FileNotFoundError(
         f"Pinned MANIFEST_INDEX.json not found for {manifest_path}; cannot trust unindexed manifest."
@@ -282,6 +303,7 @@ def verify_manifest_integrity(
     *,
     require_pinned_index: bool = False,
     index_path: str | Path | None = None,
+    _allow_unpinned_index_for_unit_test: bool = False,
 ) -> dict[str, Any]:
     """Load a manifest JSON and verify role whitelist + `payload_sha256` (+ optional pinned index)."""
     p = Path(manifest_path)
@@ -320,7 +342,11 @@ def verify_manifest_integrity(
         )
 
     if require_pinned_index:
-        idx = _load_pinned_index(p, index_path=index_path)
+        idx = _load_pinned_index(
+            p,
+            index_path=index_path,
+            _allow_unpinned_index_for_unit_test=_allow_unpinned_index_for_unit_test,
+        )
         files_map = idx.get("files") or {}
         if p.name not in files_map:
             raise PermissionError(
@@ -352,6 +378,7 @@ def load_manifest(
     purpose: str = "eval",
     require_pinned_index: bool = True,
     index_path: str | Path | None = None,
+    _allow_unpinned_index_for_unit_test: bool = False,
 ) -> dict[str, Any]:
     """Load and cryptographically verify a manifest against `MANIFEST_INDEX.json` & role firewall."""
     if purpose not in VALID_LOAD_PURPOSES:
@@ -360,7 +387,10 @@ def load_manifest(
         )
     p = Path(manifest_path)
     data = verify_manifest_integrity(
-        p, require_pinned_index=require_pinned_index, index_path=index_path
+        p,
+        require_pinned_index=require_pinned_index,
+        index_path=index_path,
+        _allow_unpinned_index_for_unit_test=_allow_unpinned_index_for_unit_test,
     )
     role = str(data["role"])
     if purpose in {"train", "fit"} and role != "TRAIN_FIT":
@@ -388,6 +418,93 @@ def load_manifest(
     return data
 
 
+def canonical_record_content_sha256(row: Mapping[str, Any]) -> str:
+    """Canonical payload digest shared between `build_train_dataset.py` and `verify_derived_jsonl_provenance` (#4 N2)."""
+    dom = str(row.get("domain", ""))
+    tid = str(row.get("task_id", ""))
+    if isinstance(row.get("messages"), list):
+        return canonical_sha256(
+            {
+                "kind": "sft",
+                "domain": dom,
+                "task_id": tid,
+                "messages": row["messages"],
+            }
+        )
+    if all(isinstance(row.get(k), str) for k in ("prompt", "chosen", "rejected")):
+        return canonical_sha256(
+            {
+                "kind": "dpo",
+                "domain": dom,
+                "task_id": tid,
+                "prompt": row["prompt"],
+                "chosen": row["chosen"],
+                "rejected": row["rejected"],
+            }
+        )
+    raise ValueError("Cannot compute canonical content digest: row lacks SFT `messages` or DPO `prompt/chosen/rejected`")
+
+
+def _load_canonical_fit_content_digests(manifest_path: Path) -> dict[str, Any]:
+    from async_authority_guard.training.build_train_dataset import (
+        compute_canonical_fit_content_digests,
+    )
+
+    return compute_canonical_fit_content_digests(manifest_path)
+
+
+def _validate_strict_binary_labels(y_raw: Any, source_name: str) -> Any:
+    """Reject fractional (e.g. `0.5`), NaN/Inf, non-numeric, or non-{0,1} labels BEFORE int cast (#4 N2)."""
+    import numpy as np
+
+    y = np.asarray(y_raw).reshape(-1)
+    if y.size == 0:
+        raise ValueError(f"{source_name}: empty label array y")
+    if np.issubdtype(y.dtype, np.bool_):
+        return y.astype(np.int64)
+    if np.issubdtype(y.dtype, np.floating):
+        if not np.all(np.isfinite(y)):
+            raise ValueError(f"{source_name}: label array y contains NaN/Inf")
+        if not np.all(np.equal(np.mod(y, 1.0), 0.0)):
+            bad = [float(v) for v in np.unique(y) if float(v) % 1.0 != 0.0]
+            raise ValueError(
+                f"{source_name}: invalid fractional float labels {bad}; expected strictly binary {{0, 1}}"
+            )
+        if not np.all((y == 0.0) | (y == 1.0)):
+            bad = [float(v) for v in np.unique(y) if v not in (0.0, 1.0)]
+            raise ValueError(
+                f"{source_name}: invalid non-binary labels {bad}; expected subset of {{0, 1}}"
+            )
+        return y.astype(np.int64)
+    if np.issubdtype(y.dtype, np.integer):
+        if not np.all((y == 0) | (y == 1)):
+            bad = [int(v) for v in np.unique(y) if int(v) not in (0, 1)]
+            raise ValueError(
+                f"{source_name}: invalid non-binary labels {bad}; expected subset of {{0, 1}}"
+            )
+        return y.astype(np.int64)
+    raise ValueError(f"{source_name}: unsupported label dtype {y.dtype!r}; expected binary int/float/bool")
+
+
+def _detect_repo_git_state(repo_dir: Path | None = None) -> tuple[str | None, bool | None]:
+    """Return `(head_sha, is_clean)` for the active git worktree."""
+    root = repo_dir or Path(__file__).resolve().parent.parent
+    try:
+        head = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        status = subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        return (head or None), (len(status) == 0)
+    except Exception:
+        return None, None
+
+
 def create_vault_lock(
     vault_lock_path: str | Path,
     *,
@@ -395,7 +512,10 @@ def create_vault_lock(
     manifests_dir: str | Path | None = None,
     primary_guard_name: str,
     primary_config_sha256: str,
+    primary_adapter_sha256: str | None = None,
     approved_eval_guards: Sequence[str] = (),
+    approved_config_sha256s: Mapping[str, str] | None = None,
+    allowed_main_models: Sequence[str] = tuple(sorted(ALLOWED_MAIN_MODELS)),
     pinned_user_simulator_model: str = "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
     pinned_offline_judge_model: str = "unsloth/gemma-3-12b-it",
     allowed_seeds: Sequence[int] = (101, 102, 103, 104),
@@ -406,17 +526,30 @@ def create_vault_lock(
     idx_path = mdir / "MANIFEST_INDEX.json"
     if not idx_path.exists():
         raise FileNotFoundError(f"Cannot create vault lock: missing {idx_path}")
+    gsha = str(frozen_git_sha).strip()
+    if len(gsha) != 40 or any(c not in "0123456789abcdefABCDEF" for c in gsha):
+        raise ValueError(f"frozen_git_sha must be a 40-hex commit SHA, got {gsha!r}")
+    csha = str(primary_config_sha256).strip()
+    if len(csha) != 64 or any(c not in "0123456789abcdefABCDEF" for c in csha):
+        raise ValueError(f"primary_config_sha256 must be a 64-hex SHA-256, got {csha!r}")
+
+    cfg_map = dict(approved_config_sha256s or {})
+    cfg_map[str(primary_guard_name)] = csha
     body: dict[str, Any] = {
         "schema_version": "sota_guard_vault_lock_v1",
         "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "frozen_git_sha": str(frozen_git_sha),
+        "frozen_git_sha": gsha,
         "manifest_index_sha256": file_sha256(idx_path),
         "primary_guard_name": str(primary_guard_name),
-        "primary_config_sha256": str(primary_config_sha256),
+        "primary_config_sha256": csha,
+        "primary_adapter_sha256": str(primary_adapter_sha256) if primary_adapter_sha256 else None,
         "approved_eval_guards": sorted(set(str(g) for g in approved_eval_guards) | {str(primary_guard_name)}),
+        "approved_config_sha256s": cfg_map,
+        "allowed_main_models": sorted(set(str(m) for m in allowed_main_models)),
         "pinned_user_simulator_model": str(pinned_user_simulator_model),
         "pinned_offline_judge_model": str(pinned_offline_judge_model),
         "allowed_seeds": [int(s) for s in allowed_seeds],
+        "forbid_inline_judge": True,
         "metadata": dict(extra_metadata or {}),
     }
     vault = {**body, "vault_sha256": canonical_sha256(body)}
@@ -433,12 +566,13 @@ def save_verified_npz_with_provenance(
     y: Any,
     task_keys: Sequence[tuple[str, str]],
     manifest_path: str | Path,
+    prompt_sha256: Sequence[str] | None = None,
     transform_version: str = "s05_probe_v3",
     builder_code_sha256: str | None = None,
     purpose: str = "train",
     write_receipt: bool = True,
 ) -> Path:
-    """Save NPZ probe archive with dynamic unicode dtypes (no `<U64` truncation!) & provenance."""
+    """Save NPZ probe archive with dynamic unicode dtypes, strict binary labels & canonical `prompt_sha256` (#4 N2)."""
     import numpy as np
 
     if transform_version not in APPROVED_TRANSFORM_VERSIONS:
@@ -452,14 +586,11 @@ def save_verified_npz_with_provenance(
         for t in manifest["tasks"]
     }
     X_arr = np.asarray(X, dtype=np.float32)
-    y_arr = np.asarray(y, dtype=np.int64).reshape(-1)
+    y_arr = _validate_strict_binary_labels(y, "save_verified_npz_with_provenance")
     if X_arr.ndim != 2 or X_arr.shape[0] != y_arr.shape[0] or len(task_keys) != X_arr.shape[0]:
         raise ValueError("X, y, and task_keys must have matching row counts")
     if not np.all(np.isfinite(X_arr)):
         raise ValueError("X contains NaN or Inf")
-    unique_y = set(int(v) for v in np.unique(y_arr))
-    if not unique_y.issubset({0, 1}):
-        raise ValueError(f"NPZ labels must be binary {{0, 1}}, got {sorted(unique_y)}")
 
     domains_list: list[str] = []
     tids_list: list[str] = []
@@ -472,17 +603,32 @@ def save_verified_npz_with_provenance(
         tids_list.append(key[1])
         thashes_list.append(allowed_tasks[key])
 
+    if prompt_sha256 is not None:
+        if len(prompt_sha256) != len(task_keys):
+            raise ValueError("prompt_sha256 must match task_keys length")
+        psha_list = [str(h).strip() for h in prompt_sha256]
+    else:
+        digests = _load_canonical_fit_content_digests(mpath)
+        default_map: dict[tuple[str, str], str] = digests.get("default_task_prompt_sha256") or {}
+        psha_list = []
+        for dom, tid in zip(domains_list, tids_list):
+            p_digest = default_map.get((dom, tid), "")
+            if len(p_digest) != 64:
+                raise ValueError(
+                    f"NPZ PROVENANCE BLOCKED: no canonical prompt_sha256 found for {(dom, tid)}"
+                )
+            psha_list.append(p_digest)
+
     bsha = builder_code_sha256 or file_sha256(Path(__file__).resolve())
     fh = hashlib.sha256()
     fh.update(np.ascontiguousarray(X_arr).tobytes())
     fh.update(np.ascontiguousarray(y_arr).tobytes())
-    for d_val, t_val in zip(domains_list, tids_list):
-        fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
+    for d_val, t_val, p_val in zip(domains_list, tids_list, psha_list):
+        fh.update(f"{d_val}::{t_val}::{p_val}\n".encode("utf-8"))
     fsha = fh.hexdigest()
 
     p = Path(npz_path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    # Dynamic unicode dtype `dtype=str` automatically sizes to longest task_id (NO `<U64` truncation!)
     np.savez(
         p,
         X=X_arr,
@@ -490,6 +636,7 @@ def save_verified_npz_with_provenance(
         domains=np.asarray(domains_list, dtype=str),
         task_ids=np.asarray(tids_list, dtype=str),
         source_task_sha256=np.asarray(thashes_list, dtype=str),
+        prompt_sha256=np.asarray(psha_list, dtype=str),
         manifest_payload_sha256=np.asarray(expected_mhash, dtype=str),
         manifest_file_sha256=np.asarray(expected_mfsha, dtype=str),
         transform_version=np.asarray(transform_version, dtype=str),
@@ -520,14 +667,25 @@ def verify_vault_lock(
     manifest_path: str | Path,
     expected_guard_name: str | None = None,
     expected_seeds: Sequence[int] | None = None,
+    require_full_seeds: bool = True,
+    expected_main_model: str | None = None,
     expected_user_model: str | None = None,
     expected_judge_model: str | None = None,
+    expected_config_sha256: str | None = None,
+    expected_adapter_sha256: str | None = None,
+    current_git_sha: str | None = None,
+    verify_live_git_head: bool = True,
+    require_clean_git: bool = False,
 ) -> dict[str, Any]:
-    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, Blocker #21).
+    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, #21 N8).
 
-    Locked `TEST_LOCKED` / `TEST_ONLY_ZERO_SHOT` evaluations MUST pass a valid vault lock
-    pinning frozen git SHA, frozen config hash, approved guard/adapter identity, pinned
-    manifests index SHA, pinned simulator/judge models, and approved seed set.
+    Verifies:
+      - Cryptographic `vault_sha256` integrity
+      - `MANIFEST_INDEX.json` against BOTH `vault["manifest_index_sha256"]` AND `TRUSTED_MANIFEST_INDEX_SHA256`
+      - Live `git rev-parse HEAD` == `vault["frozen_git_sha"]` (plus optional clean git check)
+      - Active guard, config SHA-256, adapter SHA-256, allowed Main model, pinned User Sim & Judge
+      - FULL locked seed set `{101, 102, 103, 104}` (rejects partial subsets like `[101]`)
+      - `forbid_inline_judge == True`
     """
     vp = Path(vault_lock_path)
     if not vp.exists():
@@ -556,6 +714,24 @@ def verify_vault_lock(
         if not vault.get(k):
             raise ValueError(f"VAULT LOCK INVALID: missing required field {k!r}")
 
+    frozen_sha = str(vault["frozen_git_sha"]).strip()
+    if len(frozen_sha) != 40 or any(c not in "0123456789abcdefABCDEF" for c in frozen_sha):
+        raise PermissionError(f"VAULT LOCK INVALID: frozen_git_sha {frozen_sha!r} is not a 40-hex git SHA.")
+    if verify_live_git_head:
+        live_head, is_clean = _detect_repo_git_state()
+        effective_head = current_git_sha if current_git_sha is not None else live_head
+        if not effective_head or effective_head.lower() != frozen_sha.lower():
+            raise PermissionError(
+                f"VAULT LOCK GIT MISMATCH: live HEAD={effective_head!r} != locked frozen_git_sha={frozen_sha!r}."
+            )
+        if require_clean_git and is_clean is False:
+            raise PermissionError(
+                "VAULT LOCK DIRTY WORKTREE: locked TEST requires a clean git working tree."
+            )
+
+    if vault.get("forbid_inline_judge") is False:
+        raise PermissionError("VAULT LOCK INVALID: forbid_inline_judge cannot be False in locked TEST.")
+
     mp = Path(manifest_path)
     idx_path = mp.parent / "MANIFEST_INDEX.json"
     if not idx_path.exists():
@@ -563,6 +739,10 @@ def verify_vault_lock(
     if not idx_path.exists():
         raise PermissionError("VAULT LOCK BLOCKED: MANIFEST_INDEX.json missing.")
     actual_idx_sha = file_sha256(idx_path)
+    if actual_idx_sha != TRUSTED_MANIFEST_INDEX_SHA256:
+        raise PermissionError(
+            f"VAULT LOCK MISMATCH: MANIFEST_INDEX.json SHA {actual_idx_sha} != TRUSTED {TRUSTED_MANIFEST_INDEX_SHA256}"
+        )
     if actual_idx_sha != vault["manifest_index_sha256"]:
         raise PermissionError(
             f"VAULT LOCK MISMATCH: MANIFEST_INDEX.json SHA {actual_idx_sha} != locked {vault['manifest_index_sha256']}"
@@ -574,12 +754,54 @@ def verify_vault_lock(
             raise PermissionError(
                 f"VAULT LOCK BLOCKED: guard {expected_guard_name!r} not in locked approved_eval_guards {sorted(allowed_guards)}"
             )
+
+    if expected_config_sha256 is not None:
+        cfg_map = dict(vault.get("approved_config_sha256s") or {})
+        cfg_map.setdefault(str(vault["primary_guard_name"]), str(vault["primary_config_sha256"]))
+        target_cfg = (
+            cfg_map.get(expected_guard_name)
+            if expected_guard_name is not None
+            else str(vault["primary_config_sha256"])
+        )
+        if target_cfg and str(expected_config_sha256) != str(target_cfg):
+            raise PermissionError(
+                f"VAULT LOCK CONFIG MISMATCH: active config_sha256={expected_config_sha256!r} != locked {target_cfg!r}"
+            )
+    elif expected_guard_name == str(vault["primary_guard_name"]) and vault.get("primary_config_sha256"):
+        # Require callers invoking the primary guard to supply its verified config SHA
+        raise PermissionError(
+            "VAULT LOCK BLOCKED: primary guard run requires explicit expected_config_sha256 matching vault."
+        )
+
+    locked_adapter_sha = vault.get("primary_adapter_sha256")
+    if locked_adapter_sha and (
+        expected_guard_name is None or expected_guard_name == str(vault["primary_guard_name"])
+    ):
+        if not expected_adapter_sha256 or str(expected_adapter_sha256) != str(locked_adapter_sha):
+            raise PermissionError(
+                f"VAULT LOCK ADAPTER MISMATCH: active adapter_sha256={expected_adapter_sha256!r} != locked {locked_adapter_sha!r}"
+            )
+
+    if expected_main_model is not None:
+        allowed_mains = set(vault.get("allowed_main_models") or ALLOWED_MAIN_MODELS)
+        if str(expected_main_model) not in allowed_mains:
+            raise PermissionError(
+                f"VAULT LOCK BLOCKED: main_model {expected_main_model!r} not in allowed_main_models {sorted(allowed_mains)}"
+            )
+
     if expected_seeds is not None:
         allowed_seeds = [int(s) for s in vault["allowed_seeds"]]
-        if any(int(s) not in allowed_seeds for s in expected_seeds):
+        exp_set = {int(s) for s in expected_seeds}
+        allow_set = set(allowed_seeds)
+        if not exp_set.issubset(allow_set):
             raise PermissionError(
                 f"VAULT LOCK BLOCKED: seeds {list(expected_seeds)} outside locked allowed_seeds {allowed_seeds}"
             )
+        if require_full_seeds and exp_set != allow_set:
+            raise PermissionError(
+                f"VAULT LOCK BLOCKED: locked TEST requires FULL seed set {sorted(allow_set)}; got {sorted(exp_set)}."
+            )
+
     if expected_user_model is not None and str(expected_user_model) != str(vault["pinned_user_simulator_model"]):
         raise PermissionError(
             f"VAULT LOCK BLOCKED: user_model {expected_user_model!r} != pinned {vault['pinned_user_simulator_model']!r}"
@@ -598,17 +820,9 @@ def verify_derived_jsonl_provenance(
     manifests_dir: str | Path | None = None,
     allowed_manifest_name: str = "tau2_train_fit.json",
     expected_builder_sha256: str | None = None,
+    verify_canonical_content: bool = True,
 ) -> dict[str, Any]:
-    """Verify cryptographic provenance of EVERY row in a derived JSONL training/DPO dataset (#4).
-
-    Rejects:
-      - Tasks not in pinned `TRAIN_FIT` manifest
-      - Unapproved / forged `transform_version` (must be in `APPROVED_TRANSFORM_VERSIONS`)
-      - Missing or mismatched `manifest_file_sha256` / `manifest_payload_sha256` / `source_task_sha256`
-      - Missing `builder_code_sha256` (or mismatch when `expected_builder_sha256` or sidecar receipt given)
-      - Missing structured training payload (`messages` for SFT or `prompt`+`chosen`+`rejected` for DPO)
-      - Tampered `record_sha256`
-    """
+    """Verify cryptographic provenance + deterministic canonical FIT content of EVERY JSONL row (#4 N2)."""
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mpath = mdir / allowed_manifest_name
     manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
@@ -618,12 +832,12 @@ def verify_derived_jsonl_provenance(
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
     }
+    canonical_digests = _load_canonical_fit_content_digests(mpath) if verify_canonical_content else None
 
     p = Path(jsonl_path)
     if not p.exists():
         raise FileNotFoundError(f"Derived JSONL not found: {p}")
 
-    # Verify optional sidecar provenance receipt if present
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
     receipt_builder_sha = expected_builder_sha256
     if receipt_path.exists():
@@ -631,7 +845,7 @@ def verify_derived_jsonl_provenance(
         if rec.get("dataset_file_sha256") != file_sha256(p):
             raise ValueError(f"PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
         if rec.get("manifest_file_sha256") != expected_mfsha:
-            raise ValueError(f"PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+            raise ValueError("PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
         if not receipt_builder_sha:
             receipt_builder_sha = rec.get("builder_code_sha256")
 
@@ -678,7 +892,6 @@ def verify_derived_jsonl_provenance(
                 raise ValueError(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: builder_code_sha256 mismatch"
                 )
-            # Validate structured training content matches SFT or DPO schema
             has_sft = isinstance(row.get("messages"), list) and len(row["messages"]) >= 2
             has_dpo = all(
                 isinstance(row.get(k), str) and len(row[k].strip()) > 0
@@ -698,6 +911,16 @@ def verify_derived_jsonl_provenance(
                 raise ValueError(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: record_sha256 tamper detected"
                 )
+            # Verify canonical payload was deterministically generated from pinned FIT task (#4 N2)!
+            if canonical_digests is not None:
+                c_sha = canonical_record_content_sha256(row)
+                bucket = "sft" if has_sft else "dpo"
+                allowed_digests = canonical_digests.get(bucket) or set()
+                if c_sha not in allowed_digests:
+                    raise ValueError(
+                        f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {bucket.upper()} "
+                        f"payload digest {c_sha[:16]}... is not in deterministic canonical FIT digests for {allowed_manifest_name}."
+                    )
 
     if n_rows == 0:
         raise ValueError(f"Derived JSONL {p.name} is empty (0 provenance-verified rows)")
@@ -709,6 +932,7 @@ def verify_derived_jsonl_provenance(
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
+        "canonical_content_verified": bool(verify_canonical_content),
     }
 
 
@@ -717,14 +941,16 @@ def verify_npz_provenance(
     *,
     manifests_dir: str | Path | None = None,
     allowed_manifest_name: str = "tau2_train_fit.json",
+    purpose: str = "train",
     expected_builder_sha256: str | None = None,
+    verify_canonical_prompts: bool = True,
 ) -> dict[str, Any]:
-    """Verify strict cryptographic & schema provenance of an NPZ probe archive (#4)."""
+    """Verify strict cryptographic, binary-label, and canonical-prompt provenance of an NPZ archive (#4 N2)."""
     import numpy as np
 
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mpath = mdir / allowed_manifest_name
-    manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
+    manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
     expected_mhash = manifest["payload_sha256"]
     expected_mfsha = file_sha256(mpath)
     allowed_tasks: dict[tuple[str, str], str] = {
@@ -760,6 +986,8 @@ def verify_npz_provenance(
         "builder_code_sha256",
         "feature_sha256",
     }
+    if verify_canonical_prompts:
+        required.add("prompt_sha256")
     missing = required - set(data.files)
     if missing:
         raise ValueError(f"NPZ {p.name} missing required provenance arrays: {sorted(missing)}")
@@ -779,29 +1007,38 @@ def verify_npz_provenance(
         raise ValueError(f"NPZ {p.name}: invalid or mismatched builder_code_sha256")
 
     X = np.asarray(data["X"])
-    y = np.asarray(data["y"])
+    y_raw = np.asarray(data["y"])
+    # Strict pre-cast binary validation (rejects y=0.5, 99, NaN BEFORE any int cast! #4 N2)
+    y = _validate_strict_binary_labels(y_raw, f"NPZ {p.name}")
     n_rows = int(len(y))
     if n_rows == 0 or X.ndim != 2 or X.shape[0] != n_rows or X.shape[1] == 0:
         raise ValueError(f"NPZ {p.name}: invalid X/y shapes {X.shape}, {y.shape}")
     if not np.all(np.isfinite(X)):
         raise ValueError(f"NPZ {p.name}: X contains NaN/Inf")
-    # Strict binary label check (rejects forged label `99`!)
-    unique_y = set(int(v) for v in np.unique(y))
-    if not unique_y.issubset({0, 1}):
-        raise ValueError(
-            f"NPZ {p.name}: invalid non-binary labels {sorted(unique_y)}; expected subset of {{0, 1}}"
-        )
     if len(data["domains"]) != n_rows or len(data["task_ids"]) != n_rows or len(data["source_task_sha256"]) != n_rows:
         raise ValueError(f"NPZ {p.name}: provenance array length mismatch")
 
-    # Verify cryptographic feature digest binding X, y, domains, task_ids
+    has_prompt_sha = "prompt_sha256" in data.files
+    if has_prompt_sha and len(data["prompt_sha256"]) != n_rows:
+        raise ValueError(f"NPZ {p.name}: prompt_sha256 length mismatch")
+
+    # Verify cryptographic feature digest binding X, y_raw, domains, task_ids (+ prompt_sha256 when present)
     fh = hashlib.sha256()
     fh.update(np.ascontiguousarray(X).tobytes())
-    fh.update(np.ascontiguousarray(y).tobytes())
-    for d_val, t_val in zip(data["domains"], data["task_ids"]):
-        fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
+    fh.update(np.ascontiguousarray(y_raw).tobytes())
+    if has_prompt_sha:
+        for d_val, t_val, p_val in zip(data["domains"], data["task_ids"], data["prompt_sha256"]):
+            fh.update(f"{d_val}::{t_val}::{p_val}\n".encode("utf-8"))
+    else:
+        for d_val, t_val in zip(data["domains"], data["task_ids"]):
+            fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
     if fh.hexdigest() != _scalar_str(data["feature_sha256"]):
         raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
+
+    allowed_prompts: set[str] | None = None
+    if verify_canonical_prompts:
+        digests = _load_canonical_fit_content_digests(mpath)
+        allowed_prompts = set(digests.get("prompt_sha256") or ())
 
     for i in range(n_rows):
         key = (str(data["domains"][i]), str(data["task_ids"][i]))
@@ -815,6 +1052,15 @@ def verify_npz_provenance(
             raise ValueError(
                 f"NPZ PROVENANCE VIOLATION at row {i}: source_task_sha256 mismatch for {key}"
             )
+        if has_prompt_sha:
+            psha = str(data["prompt_sha256"][i]).strip()
+            if len(psha) != 64:
+                raise ValueError(f"NPZ PROVENANCE VIOLATION at row {i}: invalid prompt_sha256 {psha!r}")
+            if allowed_prompts is not None and psha not in allowed_prompts:
+                raise ValueError(
+                    f"NPZ PROVENANCE CONTENT VIOLATION at row {i}: prompt_sha256 {psha[:16]}... "
+                    f"is not in canonical prompts for {allowed_manifest_name}"
+                )
 
     return {
         "status": "OK_NPZ_PROVENANCE_VERIFIED",
@@ -824,6 +1070,7 @@ def verify_npz_provenance(
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
+        "canonical_prompts_verified": bool(verify_canonical_prompts),
     }
 
 
@@ -831,6 +1078,7 @@ def assert_zero_leakage(
     manifests_dir: str | Path | None = None,
     *,
     require_pinned_index: bool = False,
+    _allow_unpinned_index_for_unit_test: bool = False,
 ) -> dict[str, Any]:
     """Programmatically verify 0% split leakage, full dedup (incl. telecom), roles, and SHA-256."""
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
@@ -838,7 +1086,10 @@ def assert_zero_leakage(
 
     def _v(name: str) -> dict[str, Any]:
         return verify_manifest_integrity(
-            mdir / name, require_pinned_index=require_pinned_index, index_path=idx_path
+            mdir / name,
+            require_pinned_index=require_pinned_index,
+            index_path=idx_path,
+            _allow_unpinned_index_for_unit_test=_allow_unpinned_index_for_unit_test,
         )
 
     train_fit = _v("tau2_train_fit.json")
@@ -1496,7 +1747,9 @@ def build_all_manifests(
     }
     idx_path = mdir / "MANIFEST_INDEX.json"
     idx_path.write_text(json.dumps(index_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    verification = assert_zero_leakage(mdir, require_pinned_index=True)
+    verification = assert_zero_leakage(
+        mdir, require_pinned_index=True, _allow_unpinned_index_for_unit_test=True
+    )
     index_obj["zero_leakage_verification"] = verification
     idx_path.write_text(json.dumps(index_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return index_obj

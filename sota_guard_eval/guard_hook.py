@@ -254,23 +254,23 @@ class AsyncGuardCoordinator:
         self._committed_turns: set[int] = set()
         self._seen_call_ids: set[str] = set()
 
-    def _canonicalize_call_id(self, call: ToolCall, turn_index: int, call_index: int) -> ToolCall:
-        """Guarantee a globally collision-free `call_id` before commit/exec/ingest/trace (#23)."""
-        raw_id = (call.call_id or "").strip()
-        if not raw_id or raw_id in self._seen_call_ids:
-            unique_id = f"{self.episode_uid}_t{turn_index}_c{call_index}"
-            if unique_id in self._seen_call_ids:
-                unique_id = f"{unique_id}_{uuid.uuid4().hex[:6]}"
-        else:
-            unique_id = raw_id
+    def _canonicalize_call_id(
+        self, call: ToolCall, turn_index: int, call_index: int, *, actor: str = "main"
+    ) -> ToolCall:
+        """ALWAYS assign globally unique canonical `call_id` while preserving `raw_server_call_id` (#23)."""
+        raw_srv = call.raw_server_call_id
+        if raw_srv is None and call.call_id:
+            raw_srv = str(call.call_id)
+        unique_id = f"{self.episode_uid}:t{turn_index}:{actor}:c{call_index}"
+        if unique_id in self._seen_call_ids:
+            unique_id = f"{unique_id}:{uuid.uuid4().hex[:6]}"
         self._seen_call_ids.add(unique_id)
-        if unique_id == call.call_id:
-            return call
         return ToolCall(
             name=call.name,
             arguments=dict(call.arguments),
             call_id=unique_id,
             raw_arguments=call.raw_arguments,
+            raw_server_call_id=raw_srv,
         )
 
     def _commit_turn_once(self, obs: GuardObservation, raw_result: Any) -> None:
@@ -420,6 +420,7 @@ class AsyncGuardCoordinator:
                         bg_residual_wait_ms=this_bg_wait_ms,
                         commit_check_ms=chk_ms,
                         dispatch_wait_ms=None,
+                        batch_to_dispatch_wait_ms=None,
                         end_to_end_dispatch_wait_ms=None,
                         block_decision_ms=block_ms,
                         tool_exec_ms=None,
@@ -489,6 +490,7 @@ class AsyncGuardCoordinator:
                     bg_residual_wait_ms=this_bg_wait_ms,
                     commit_check_ms=chk_ms,
                     dispatch_wait_ms=dispatch_wait_ms,
+                    batch_to_dispatch_wait_ms=e2e_dispatch_wait_ms,
                     end_to_end_dispatch_wait_ms=e2e_dispatch_wait_ms,
                     block_decision_ms=None,
                     tool_exec_ms=tool_exec_ms,

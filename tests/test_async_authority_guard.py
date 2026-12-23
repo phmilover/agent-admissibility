@@ -823,7 +823,7 @@ async def test_b0_to_b8_fairness_parse_errors_and_fail_loud_registry(
     o2_4b_llm = MockAsyncLLMClient(responses=[LLMResponse(content="0")], model="o2-4b-lora")
     o2 = build_guard("O2", guard_llm=o2_llm, expected_served_model="o2-1.7b-lora")
     o2_4b = build_guard("O2_4B", guard_llm=o2_4b_llm, expected_served_model="o2-4b-lora")
-    assert o1.config.guard_model_name == "Qwen/Qwen3-1.7B" and o1.config.max_delta_tokens == 80
+    assert o1.config.guard_model_name == "Qwen/Qwen3-1.7B" and o1.config.max_delta_tokens == 112
     assert o2.config.guard_model_name == "Qwen/Qwen3-1.7B"
     assert o2_4b.config.guard_model_name == "Qwen/Qwen3.5-4B"
 

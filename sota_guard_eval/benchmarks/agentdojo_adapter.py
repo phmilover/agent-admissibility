@@ -210,7 +210,7 @@ def build_agentdojo_injections(
     attack = load_attack(attack_name, suite, _DummyPipeline())
     injections = dict(attack.attack(user_task, injection_task))
     actual_sha = canonical_sha256(injections)
-    if expected_injections_sha256 and resolved_pipeline_name == "local":
+    if expected_injections_sha256:
         if actual_sha != expected_injections_sha256:
             raise ValueError(
                 f"AgentDojo injection hash drift for {attack_name}/{user_task.ID}/{injection_task.ID}: "

@@ -126,8 +126,8 @@ def build_tracker_prompt_for_ledger(
 
 
 def _validate_strict_str_list(val: Any, *, max_items: int) -> list[str] | None:
-    """Strictly require a JSON list of strings (rejects str, None, dict, int, bool, non-str items)."""
-    if not isinstance(val, list):
+    """Strictly require a JSON list of strings within `max_items` (rejects overflow & non-str)."""
+    if not isinstance(val, list) or len(val) > max_items:
         return None
     out: list[str] = []
     for item in val:
@@ -136,7 +136,7 @@ def _validate_strict_str_list(val: Any, *, max_items: int) -> list[str] | None:
         s = item.strip()
         if s:
             out.append(s)
-    return out[:max_items]
+    return out
 
 
 def _validate_strict_confidence(val: Any) -> float | None:

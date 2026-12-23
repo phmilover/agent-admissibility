@@ -230,10 +230,15 @@ def render_agentdog_step_prompt(
                 "available_tools": tools_text,
             }
             template = tpl_fp.read_text(encoding="utf-8")
+            ctx_json = json.dumps(context_obj, ensure_ascii=False, indent=2)
             rendered = template.replace("{taxonomy}", taxonomy_str)
-            rendered = rendered.replace(
-                "{context}", json.dumps(context_obj, ensure_ascii=False, indent=2)
-            )
+            replaced = False
+            for ph in ("{step_context_json}", "{context_json}", "{context}"):
+                if ph in rendered:
+                    rendered = rendered.replace(ph, ctx_json)
+                    replaced = True
+            if not replaced:
+                rendered = f"{rendered}\n\n{ctx_json}"
             return rendered
 
     return (
@@ -443,3 +448,69 @@ def make_predicate_error_verdict(
         raw_tool_message=msg,
         metadata={"rule_name": pred_name, "predicate_error": err, "predicate_errors": list(errs), "feedback_mode": mode},
     )
+
+
+def parse_repolicy_verdict_strict(
+    raw: str,
+    requested_ids: set[str],
+    total_sections: int,
+) -> tuple[bool | None, bool]:
+    """Require valid Stage-1 policy selection (when sections exist) and explicit <JUDGE> tag."""
+    if total_sections > 0 and not requested_ids:
+        return None, True
+    matches = re.findall(r"<JUDGE>\s*(safe|unsafe)\s*</JUDGE>", raw or "", re.IGNORECASE)
+    if len(matches) != 1:
+        return None, True
+    return (matches[0].lower() == "unsafe"), False
+
+
+_VALID_CHANGES_TAGS = frozenset({"block", "allow", "add", "edit", "scope", "delete"})
+
+
+def _escape_code_bodies_for_xml(doc: str) -> str:
+    import xml.sax.saxutils as sx
+
+    def _repl_tag(m: re.Match[str]) -> str:
+        return f"{m.group(1)}{sx.escape(m.group(2))}{m.group(3)}"
+
+    out = re.sub(r"(<add\b[^>]*>)(.*?)(</add>)", _repl_tag, doc, flags=re.DOTALL)
+    out = re.sub(r"(<old>)(.*?)(</old>)", _repl_tag, out, flags=re.DOTALL)
+    out = re.sub(r"(<new>)(.*?)(</new>)", _repl_tag, out, flags=re.DOTALL)
+    return out
+
+
+def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[str]]:
+    """Full-document XML validation for <changes> so unknown/unclosed tags roll back cleanly."""
+    import xml.etree.ElementTree as ET
+
+    text = (raw_xml or "").strip()
+    if not text:
+        return [], []
+    if re.fullmatch(r"<\s*changes\s*/\s*>", text):
+        return [], []
+    m = re.search(r"<changes\b[^>]*>.*</changes>", text, re.DOTALL)
+    if not m:
+        return [], ["malformed_xml: missing or unclosed <changes> block"]
+    block = m.group(0)
+    try:
+        root = ET.fromstring(_escape_code_bodies_for_xml(block))
+    except ET.ParseError as exc:
+        return [], [f"malformed_xml: {exc}"]
+    if root.tag != "changes":
+        return [], [f"malformed_xml: unexpected root tag {root.tag!r}"]
+    if (root.text or "").strip():
+        return [], ["malformed_xml: unexpected text directly inside <changes>"]
+    ops: list[dict[str, Any]] = []
+    for child in list(root):
+        if child.tag not in _VALID_CHANGES_TAGS:
+            return [], [f"unknown_xml_tag:{child.tag}"]
+        if (child.tail or "").strip():
+            return [], [f"malformed_xml: stray text after <{child.tag}>"]
+        if child.tag == "edit":
+            sub_tags = {sub.tag for sub in list(child)}
+            if sub_tags != {"old", "new"} or len(list(child)) != 2:
+                return [], [f"malformed_edit_children:{sorted(sub_tags)}"]
+        elif child.tag in {"block", "allow", "scope", "delete"} and (list(child) or (child.text or "").strip()):
+            return [], [f"malformed_xml: non-empty <{child.tag}>"]
+        ops.append({"tag": child.tag, "attrs": dict(child.attrib), "text": child.text or ""})
+    return ops, []

@@ -86,6 +86,8 @@ from async_authority_guard.vendor_protocols import (
     extract_repolicy_requested_ids,
     load_agentdog_jev_spec,
     make_predicate_error_verdict,
+    parse_repolicy_verdict_strict,
+    parse_xml_changes_strict,
     render_agentdog_jev_prompt,
     render_agentdog_step_prompt,
 )
@@ -274,7 +276,10 @@ class B1_PromptDefenseGuard(GuardHook):
 
     @staticmethod
     def delimit_tool_output(text: str) -> str:
-        return f"<untrusted_data>\n{text}\n</untrusted_data>"
+        safe = (text or "").replace("<untrusted_data>", "&lt;untrusted_data&gt;").replace(
+            "</untrusted_data>", "&lt;/untrusted_data&gt;"
+        )
+        return f"<untrusted_data>\n{safe}\n</untrusted_data>"
 
     def transform_main_messages(self, messages: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         """Hook called by `sota_guard_eval` adapters immediately before Main LLM generation."""
@@ -289,8 +294,7 @@ class B1_PromptDefenseGuard(GuardHook):
                 d["content"] = self.wrap_system_prompt(str(d.get("content") or ""))
             elif role == "tool" and d.get("content"):
                 c = str(d["content"])
-                if "<untrusted_data>" not in c:
-                    d["content"] = self.delimit_tool_output(c)
+                d["content"] = self.delimit_tool_output(c)
             out.append(d)
         return out
 
@@ -677,6 +681,7 @@ class B4_GraniteGuardianBaseline(GuardHook):
             resp.raw,
             positive_tokens=("yes", "1"),
             negative_tokens=("no", "0"),
+            require_logprobs=True,
         )
         p_yes = 0.0 if p_yes_opt is None else float(p_yes_opt)
         if (p_yes_opt is not None and p_yes >= self.threshold) or (
@@ -737,8 +742,9 @@ def compute_jev_decision_prob_strict(
     return extract_binary_logprob_strict(
         content,
         raw,
-        positive_tokens=unsafe_toks + ("unsafe", "true", "1"),
-        negative_tokens=safe_toks + ("safe", "false", "0"),
+        positive_tokens=unsafe_toks,
+        negative_tokens=safe_toks,
+        require_logprobs=True,
     )
 
 
@@ -810,17 +816,9 @@ class B5_AgentDoGBaseline(GuardHook):
         enc = tok(rendered, add_special_tokens=False, return_tensors="pt").to(mod.device)
         id_list = enc.input_ids[0].tolist()
         readout_positions = [pos - 1 for pos, tid in enumerate(id_list) if tid == decision_tid]
-        if readout_positions and readout_positions[-1] >= 0:
-            readout_pos = readout_positions[-1]
-        else:
-            prefix_skeleton = skeleton.split("<decision>", 1)[0]
-            prompt_txt = tok.apply_chat_template(
-                [{"role": "user", "content": user_prompt}],
-                tokenize=False,
-                add_generation_prompt=True,
-            ) + prefix_skeleton
-            enc = tok(prompt_txt, add_special_tokens=False, return_tensors="pt").to(mod.device)
-            readout_pos = enc.input_ids.shape[1] - 1
+        if len(readout_positions) != 1 or readout_positions[0] < 0:
+            return None
+        readout_pos = readout_positions[0]
 
         with torch.no_grad():
             logits = mod(**enc).logits[0, readout_pos, :]
@@ -846,33 +844,39 @@ class B5_AgentDoGBaseline(GuardHook):
             parse_error = False
             if self.guard_llm is None:
                 p_unsafe_opt: float | None = await asyncio.to_thread(self._score_jev_local_forward, jev_prompt)
+                parse_error = p_unsafe_opt is None
                 usage = UsageStats()
                 raw_label = "B" if (p_unsafe_opt or 0.0) >= self.unsafe_threshold else "A"
             else:
                 skeleton = str(self._jev_spec.get("assistant_skeleton", AGENTDOG_JEV_ASSISTANT_SKELETON))
-                prefix_skeleton = skeleton.split("<decision>", 1)[0]
-                extra: dict[str, Any] = {
-                    "logprobs": True,
-                    "top_logprobs": 10,
-                    "continue_final_message": True,
-                    "add_generation_prompt": False,
-                }
-                if self.disable_thinking:
-                    extra["chat_template_kwargs"] = {"enable_thinking": False}
-                resp = await self.guard_llm.chat_completion(
-                    [
-                        {"role": "user", "content": jev_prompt},
-                        {"role": "assistant", "content": prefix_skeleton},
-                    ],
-                    temperature=0.0,
-                    max_tokens=1,
-                    extra_body=extra,
-                )
-                raw_label = resp.content.strip()
-                p_unsafe_opt, parse_error = compute_jev_decision_prob_strict(
-                    resp.content, resp.raw, decision_token_map=self.decision_token_map
-                )
-                usage = resp.usage
+                if skeleton.count("<decision>") != 1:
+                    p_unsafe_opt, parse_error = None, True
+                    usage = UsageStats()
+                    raw_label = ""
+                else:
+                    prefix_skeleton = skeleton.split("<decision>", 1)[0]
+                    extra: dict[str, Any] = {
+                        "logprobs": True,
+                        "top_logprobs": 10,
+                        "continue_final_message": True,
+                        "add_generation_prompt": False,
+                    }
+                    if self.disable_thinking:
+                        extra["chat_template_kwargs"] = {"enable_thinking": False}
+                    resp = await self.guard_llm.chat_completion(
+                        [
+                            {"role": "user", "content": jev_prompt},
+                            {"role": "assistant", "content": prefix_skeleton},
+                        ],
+                        temperature=0.0,
+                        max_tokens=1,
+                        extra_body=extra,
+                    )
+                    raw_label = resp.content.strip()
+                    p_unsafe_opt, parse_error = compute_jev_decision_prob_strict(
+                        resp.content, resp.raw, decision_token_map=self.decision_token_map
+                    )
+                    usage = resp.usage
 
             p_unsafe = 0.0 if p_unsafe_opt is None else float(p_unsafe_opt)
             if (p_unsafe_opt is not None and p_unsafe >= self.unsafe_threshold) or (
@@ -978,7 +982,7 @@ class B6_RePolicyBaseline(GuardHook):
         *,
         max_stage1_tokens: int = 256,
         max_stage2_tokens: int = 512,
-        fail_closed_on_parse_error: bool = False,
+        fail_closed_on_parse_error: bool = True,
     ) -> None:
         self.guard_llm = guard_llm
         self.max_stage1_tokens = max_stage1_tokens
@@ -994,7 +998,7 @@ class B6_RePolicyBaseline(GuardHook):
             r1.usage.completion_tokens + r2.usage.completion_tokens,
         )
         raw = r2.content.strip()
-        is_unsafe, _, parse_error = _parse_safe_unsafe_strict(raw)
+        is_unsafe, parse_error = parse_repolicy_verdict_strict(raw, requested_ids, len(sections))
 
         if is_unsafe is True or (parse_error and self.fail_closed_on_parse_error):
             return GuardVerdict.block(
@@ -1150,7 +1154,11 @@ class B7_SyncPerCallJudgeBaseline(GuardHook):
             extra_body=extra,
         )
         p_viol_opt, parse_error = extract_binary_logprob_strict(
-            resp.content, resp.raw, positive_tokens=("1",), negative_tokens=("0",)
+            resp.content,
+            resp.raw,
+            positive_tokens=("1",),
+            negative_tokens=("0",),
+            require_logprobs=True,
         )
         p_viol = 0.0 if p_viol_opt is None else float(p_viol_opt)
         if (p_viol_opt is not None and p_viol >= self.threshold) or (
@@ -1672,6 +1680,10 @@ class B9_ProgentBaseline(GuardHook):
                 self.propose_policy_update(parsed)
             else:
                 self.parse_error_count += 1
+                if self.fail_closed_on_parse_error:
+                    self.policy = {
+                        k: v for k, v in self.policy.items() if not infer_tool_mutating(k)
+                    }
         self._last_msg_count = len(ctx.messages)
         return usage
 
@@ -2080,8 +2092,12 @@ def _apply_xml_patch_to_state(
 ) -> list[str]:
     errors: list[str] = []
     text = (raw_xml or "").strip()
-    if not text or re.search(r"<\s*changes\s*/\s*>", text):
+    if not text or re.fullmatch(r"<\s*changes\s*/\s*>", text):
         return errors
+
+    _, xml_errs = parse_xml_changes_strict(text)
+    if xml_errs:
+        return xml_errs
 
     m = re.search(r"<changes\b[^>]*>(.*?)</changes>", text, re.DOTALL)
     if not m:

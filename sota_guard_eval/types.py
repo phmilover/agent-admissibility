@@ -42,13 +42,17 @@ class ToolCall:
     arguments: dict[str, Any] = field(default_factory=dict)
     call_id: str = ""
     raw_arguments: str | None = None
+    raw_server_call_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "call_id": self.call_id,
             "name": self.name,
             "arguments": dict(self.arguments),
         }
+        if self.raw_server_call_id is not None:
+            out["raw_server_call_id"] = self.raw_server_call_id
+        return out
 
 
 @dataclass(frozen=True)

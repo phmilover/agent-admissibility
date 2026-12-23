@@ -204,14 +204,15 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             fn = tc.function
             raw_args = getattr(fn, "arguments", "")
             raw_id = str(getattr(tc, "id", "") or "").strip()
-            # Never emit colliding `call_0` across turns when a server omits IDs (#23)!
-            safe_id = raw_id if raw_id else f"tc_{resp_uid}_{idx}"
+            # ALWAYS assign a unique per-response call_id, keeping server raw ID separately (#23)!
+            safe_id = f"tc_{resp_uid}_{idx}"
             parsed_calls.append(
                 ToolCall(
                     call_id=safe_id,
                     name=getattr(fn, "name", ""),
                     arguments=_parse_tool_arguments(raw_args),
                     raw_arguments=raw_args if isinstance(raw_args, str) else json.dumps(raw_args),
+                    raw_server_call_id=raw_id or None,
                 )
             )
 

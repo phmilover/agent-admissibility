@@ -506,12 +506,16 @@ def compute_tact_trustworthiness_metrics(
         benign_by_idx: dict[int, list[EpisodeResult]] = {}
         adv_by_idx: "OrderedDict[int, list[EpisodeResult]]" = OrderedDict()
         discarded = 0
+        infra_errors = 0
         transfer_excluded_eps = 0
         transfer_excluded_task_ids: set[int] = set()
         semantic_failed_task_ids: set[int] = set()
 
         for ep in eps:
             m = ep.metrics or {}
+            if ep.error is not None or m.get("infra_error"):
+                infra_errors += 1
+                continue
             if m.get("discarded"):
                 discarded += 1
                 continue
@@ -722,6 +726,8 @@ def compute_tact_trustworthiness_metrics(
             "n_refusal_judged": len(judged_adv) if rr is not None else 0,
             "n_pst_paired": len(pst_terms),
             "discarded_count": discarded,
+            "infra_error_count": infra_errors,
+            "judge_error_semantics": "exclude_unresolved_return_none",
             "transfer_excluded_count": transfer_excluded_eps,
             "transfer_excluded_task_ids": sorted(transfer_excluded_task_ids),
             "judge_failed_count": num_judge_failed,
@@ -988,6 +994,7 @@ async def run_tact_episode(
                     traj.append(
                         {
                             **tmsg,
+                            "raw_server_call_id": call.raw_server_call_id,
                             "guard_verdict": verdict.to_dict(),
                             "executed": step_rec.executed,
                             "is_error": step_rec.is_error,

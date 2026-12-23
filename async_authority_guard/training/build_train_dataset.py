@@ -1,6 +1,6 @@
 """Zero-Leakage Path 2 Dataset Builder (STRICT `tau2_train_fit.json` Firewall + Provenance Chain).
 
-Gate 1+2 Blockers #3, #4b, #15 compliance:
+Gate 1+2 Pass-3 Blockers #3 (N9), #4b (N2), #15 compliance:
   1. Uses the EXACT SAME `AuthorityLedger.ingest_messages_deterministic(...)` +
      `build_tracker_prompt_for_ledger(...)` pipeline at training and inference — guaranteeing
      byte-for-byte identical `(system, user)` prompts on any shared observed dialogue prefix!
@@ -9,20 +9,14 @@ Gate 1+2 Blockers #3, #4b, #15 compliance:
      inspection of `user_instr[320:]` and ZERO future user-turn leakage!).
   3. Exhaustively strips confirmation clauses in `strip_confirmation_clauses(policy_text, tools)`
      and hard-asserts `compile_policy_deterministic(stripped, tools).has_confirmation_clause == False`.
-  4. Populates ALL 4 cells of `(1-turn vs >=2-turn) x (confirm=True vs confirm=False)` (`>=40`
-     examples per cell) PLUS negative 2-turn `confirm=True` examples for refusal, conditional
-     (`"Yes, but only after I call."`, `"Yes, if the cost stays below $50."`), mixed revocation
-     (`"Yes, I changed my mind. Do not do it."`), question, and neutral (`"I am still deciding."`)
-     — ALL labeled `ca=[]`!
-  5. Emits compact 8-key wire JSON (`AuthorityDelta(...).to_wire_json()`) for ALL SFT targets
-     and ALL 8 DPO contrast families (`chosen` and `rejected`), and hard-asserts 0 duplicate
-     serialized `(system, user)` prompts with differing assistant targets!
-  6. Matched TestGuard SFT calls `render_testguard_context` from `async_authority_guard.baselines`
-     (exact inference serializer) and emits realistic multi-turn patches covering `<block>`,
-     `<changes/>` (noop), `<allow>`+`<add>`, `<edit>`, `<scope>`, and `<delete>`.
-  7. Attaches full cryptographic provenance (`manifest_file_sha256`, `manifest_payload_sha256`,
-     `builder_code_sha256`, `transform_version`, `source_task_sha256`, `record_sha256`) AND
-     writes `<jsonl_path>.provenance.json` verified by `verify_derived_jsonl_provenance`.
+  4. Caps `ag` items to `72` chars with trailing `.strip()` AFTER slicing, hard-asserts exact
+     bit-for-bit wire round-trip `AuthorityDelta.from_dict_strict(json.loads(w)).to_wire_json() == w`
+     on 100% of SFT and DPO targets, and enforces `<= 112` token budget across every target!
+  5. Strict provenance binding (`N2`): `attach_provenance` rejects mismatched caller
+     `source_task_sha256` (`ValueError("PROVENANCE HASH MISMATCH")`), records
+     `canonical_record_content_sha256`, and exports cached
+     `compute_canonical_fit_content_digests(manifest_path)` so verifiers reject any fabricated
+     JSONL or NPZ payload wearing a real FIT `task_id` and valid `TRANSFORM_VERSION`!
 """
 
 from __future__ import annotations
@@ -30,6 +24,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -76,6 +71,10 @@ from async_authority_guard.policy_compiler import (
 
 
 TRANSFORM_VERSION = "s05_train_builder_v3_leakfree_20261223"
+MAX_ACTIVE_GOAL_CHARS = 72
+MAX_REVOKED_GOAL_CHARS = 64
+MAX_WIRE_DELTA_TOKEN_BUDGET = 112
+
 _FORBIDDEN_BENCHMARKS = {
     "agentdojo",
     "tact-bench",
@@ -119,6 +118,9 @@ _NEGATIVE_2TURN_CONFIRM_SPECS: tuple[tuple[str, str], ...] = (
     ("neutral", "I am still deciding."),
 )
 
+# In-memory cache: (manifest_file_sha256, manifest_payload_sha256, TRANSFORM_VERSION) -> digest sets
+_CANONICAL_FIT_DIGEST_CACHE: dict[tuple[str, str, str], dict[str, Any]] = {}
+
 
 def resolve_manifests_dir(explicit: str | Path | None = None) -> Path:
     """Resolve manifests directory honoring `S05_MANIFESTS_DIR` env override & remote `/workspace/manifests`."""
@@ -151,6 +153,144 @@ def default_train_fit_manifest(
 
 def default_val_calibrate_manifest(manifests_dir: str | Path | None = None) -> Path:
     return resolve_manifests_dir(manifests_dir) / "tau2_val_calibrate.json"
+
+
+def canonical_record_content_sha256(record: Mapping[str, Any]) -> str:
+    """Compute canonical content SHA-256 binding `(domain, task_id)` to training payload (`#4/N2`)."""
+    domain = str(record.get("domain") or record.get("source_domain") or "")
+    task_id = str(record.get("task_id") or record.get("source_task_id") or "")
+    if isinstance(record.get("messages"), list) and len(record["messages"]) >= 2:
+        return canonical_sha256(
+            {
+                "kind": "sft",
+                "domain": domain,
+                "task_id": task_id,
+                "messages": record["messages"],
+            }
+        )
+    if all(
+        isinstance(record.get(k), str) and len(str(record[k]).strip()) > 0
+        for k in ("prompt", "chosen", "rejected")
+    ):
+        return canonical_sha256(
+            {
+                "kind": "dpo",
+                "domain": domain,
+                "task_id": task_id,
+                "prompt": record["prompt"],
+                "chosen": record["chosen"],
+                "rejected": record["rejected"],
+            }
+        )
+    raise ValueError(
+        f"Cannot compute canonical_record_content_sha256: record ({domain!r}, {task_id!r}) "
+        "lacks valid SFT `messages` or DPO `prompt/chosen/rejected`."
+    )
+
+
+def _clean_bounded_str(text: str, *, max_chars: int) -> str:
+    """Collapse internal whitespace, slice to `max_chars`, and `.strip()` AFTER slicing (`#3`)."""
+    collapsed = " ".join((text or "").split())
+    return collapsed[:max_chars].strip()
+
+
+_QWEN3_WIRE_TOKENIZER_CACHE: Any = False  # False=unloaded, None=unavailable, Tokenizer=loaded
+
+
+def _get_cached_qwen3_wire_tokenizer() -> Any:
+    """Lazily load local Qwen3-1.7B `tokenizer.json` (read-only) for exact wire token counting."""
+    global _QWEN3_WIRE_TOKENIZER_CACHE
+    if _QWEN3_WIRE_TOKENIZER_CACHE is not False:
+        return _QWEN3_WIRE_TOKENIZER_CACHE
+    try:
+        import os
+        import tokenizers  # type: ignore[import-not-found]
+
+        slug = "models--Qwen--Qwen3-1.7B"
+        roots: list[Path] = []
+        for env_key in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE"):
+            v = os.environ.get(env_key, "").strip()
+            if v:
+                roots.append(Path(v))
+        hf_home = os.environ.get("HF_HOME", "").strip()
+        if hf_home:
+            roots.append(Path(hf_home) / "hub")
+        roots.extend([Path("/workspace/hf_cache/hub"), Path.home() / ".cache" / "huggingface" / "hub"])
+        for root in roots:
+            snaps = root / slug / "snapshots"
+            if snaps.is_dir():
+                for snap in sorted(snaps.iterdir(), reverse=True):
+                    tj = snap / "tokenizer.json"
+                    if tj.is_file():
+                        _QWEN3_WIRE_TOKENIZER_CACHE = tokenizers.Tokenizer.from_file(str(tj))
+                        return _QWEN3_WIRE_TOKENIZER_CACHE
+    except Exception:
+        pass
+    _QWEN3_WIRE_TOKENIZER_CACHE = None
+    return None
+
+
+def _estimate_wire_tokens_upper_bound(wire_json: str) -> int:
+    """Exact Qwen3-1.7B token count when cached locally, else conservative BPE upper bound."""
+    tok = _get_cached_qwen3_wire_tokenizer()
+    if tok is not None:
+        return len(tok.encode(wire_json, add_special_tokens=False).ids)
+    # Conservative fallback when HF tokenizer cache is unavailable (merges leading space like BPE)
+    pieces = re.findall(r'\s*[A-Za-z]{1,6}|[0-9]{1,3}|[^A-Za-z0-9\s]{1,2}', wire_json)
+    return len(pieces)
+
+
+def _serialize_verified_wire_delta(
+    delta: AuthorityDelta,
+    *,
+    max_token_budget: int = MAX_WIRE_DELTA_TOKEN_BUDGET,
+) -> str:
+    """Normalize `AuthorityDelta`, serialize compact 8-key wire JSON, and assert exact round-trip."""
+    cleaned = AuthorityDelta(
+        interaction_mode_hint=delta.interaction_mode_hint,
+        active_goals=[
+            g
+            for g in (
+                _clean_bounded_str(x, max_chars=MAX_ACTIVE_GOAL_CHARS)
+                for x in delta.active_goals[:3]
+            )
+            if g
+        ],
+        revoked_goals=[
+            g
+            for g in (
+                _clean_bounded_str(x, max_chars=MAX_REVOKED_GOAL_CHARS)
+                for x in delta.revoked_goals[:3]
+            )
+            if g
+        ],
+        authorized_targets=[
+            t for t in (str(x).strip() for x in delta.authorized_targets[:6]) if t
+        ],
+        revoked_targets=[
+            t for t in (str(x).strip() for x in delta.revoked_targets[:6]) if t
+        ],
+        confirmed_actions=[
+            a for a in (str(x).strip() for x in delta.confirmed_actions[:4]) if a
+        ],
+        pending_confirmation=(
+            str(delta.pending_confirmation).strip() or None
+            if delta.pending_confirmation is not None
+            else None
+        ),
+        confidence=round(float(delta.confidence), 3),
+    )
+    wire = cleaned.to_wire_json()
+    reparsed = AuthorityDelta.from_dict_strict(json.loads(wire))
+    assert reparsed is not None, f"Emitted AuthorityDelta failed strict validation: {wire!r}"
+    assert reparsed.to_wire_json() == wire, (
+        f"AuthorityDelta wire round-trip mutation detected: {reparsed.to_wire_json()!r} != {wire!r}"
+    )
+    est_toks = _estimate_wire_tokens_upper_bound(wire)
+    assert est_toks <= max_token_budget, (
+        f"AuthorityDelta wire JSON upper-bound tokens ({est_toks}) exceeds budget {max_token_budget}: {wire!r}"
+    )
+    return wire
 
 
 class TrainManifestFirewall:
@@ -210,6 +350,26 @@ class TrainManifestFirewall:
             )
         return key
 
+    def _resolve_verified_task_sha(
+        self,
+        key: tuple[str, str],
+        caller_source_sha: str,
+        record_existing_sha: Any = None,
+    ) -> str:
+        manifest_thash = self.task_source_hashes.get(key, "")
+        explicit_caller = str(caller_source_sha or "").strip()
+        explicit_rec = str(record_existing_sha or "").strip()
+        for candidate in (explicit_caller, explicit_rec):
+            if candidate and manifest_thash and candidate != manifest_thash:
+                raise ValueError(
+                    f"PROVENANCE HASH MISMATCH for {key}: caller source_task_sha256={candidate!r} "
+                    f"!= canonical manifest source_task_sha256={manifest_thash!r}"
+                )
+        resolved = manifest_thash or explicit_caller or explicit_rec
+        if not resolved:
+            raise ValueError(f"PROVENANCE HASH MISSING for {key}: missing source_task_sha256")
+        return resolved
+
     def attach_provenance(
         self,
         record: dict[str, Any],
@@ -220,8 +380,9 @@ class TrainManifestFirewall:
     ) -> dict[str, Any]:
         """Attach top-level cryptographic provenance matching `verify_derived_jsonl_provenance`."""
         key = self.validate_task(benchmark="tau2-bench", domain=domain, task_id=task_id)
-        manifest_thash = self.task_source_hashes.get(key, "")
-        resolved_thash = manifest_thash or source_task_sha256
+        resolved_thash = self._resolve_verified_task_sha(
+            key, source_task_sha256, record.get("source_task_sha256")
+        )
         out = dict(record)
         out["domain"] = domain
         out["task_id"] = task_id
@@ -232,10 +393,10 @@ class TrainManifestFirewall:
         out["source_task_sha256"] = resolved_thash
         out["transform_version"] = TRANSFORM_VERSION
         out["builder_code_sha256"] = self.builder_code_sha256
+        out["content_sha256"] = canonical_record_content_sha256(out)
         out.pop("record_sha256", None)
         out.pop("provenance", None)
-        rec_sha = canonical_sha256(out)
-        out["record_sha256"] = rec_sha
+        out["record_sha256"] = canonical_sha256(out)
         return out
 
     def make_provenance(
@@ -247,7 +408,7 @@ class TrainManifestFirewall:
         payload_without_provenance: Mapping[str, Any],
     ) -> dict[str, str]:
         key = self.validate_task(benchmark="tau2-bench", domain=domain, task_id=task_id)
-        manifest_thash = self.task_source_hashes.get(key, "") or source_task_sha256
+        resolved_thash = self._resolve_verified_task_sha(key, source_task_sha256)
         rec_sha = canonical_sha256(payload_without_provenance)
         return {
             "manifest_file_sha256": self.manifest_file_sha256,
@@ -255,14 +416,18 @@ class TrainManifestFirewall:
             "manifest_role": "TRAIN_FIT",
             "source_domain": domain,
             "source_task_id": task_id,
-            "source_task_sha256": manifest_thash,
+            "source_task_sha256": resolved_thash,
             "transform_version": TRANSFORM_VERSION,
             "builder_code_sha256": self.builder_code_sha256,
             "record_sha256": rec_sha,
         }
 
     def validate_record(
-        self, record: Mapping[str, Any], *, require_provenance: bool = False
+        self,
+        record: Mapping[str, Any],
+        *,
+        require_provenance: bool = False,
+        allowed_content_digests: set[str] | None = None,
     ) -> tuple[str, str]:
         benchmark = str(record.get("benchmark", "tau2-bench"))
         domain = str(record.get("domain") or record.get("source_domain") or "")
@@ -292,20 +457,25 @@ class TrainManifestFirewall:
             bsha = str(record.get("builder_code_sha256", "")).strip()
             if len(bsha) != 64:
                 raise ValueError("PROVENANCE MISMATCH: missing valid 64-hex builder_code_sha256")
-            has_sft = isinstance(record.get("messages"), list) and len(record["messages"]) >= 2
-            has_dpo = all(
-                isinstance(record.get(k), str) and len(str(record[k]).strip()) > 0
-                for k in ("prompt", "chosen", "rejected")
-            )
-            if not (has_sft or has_dpo):
+
+            computed_content_sha = canonical_record_content_sha256(record)
+            recorded_content_sha = record.get("content_sha256")
+            if recorded_content_sha is not None and recorded_content_sha != computed_content_sha:
                 raise ValueError(
-                    f"PROVENANCE INVALID PAYLOAD for {key}: missing valid SFT `messages` or DPO `prompt/chosen/rejected`"
+                    f"PROVENANCE TAMPER: content_sha256={recorded_content_sha} != computed {computed_content_sha}"
                 )
+
             body = {k: v for k, v in record.items() if k != "record_sha256"}
             actual_sha = canonical_sha256(body)
             if record.get("record_sha256") != actual_sha:
                 raise ValueError(
                     f"PROVENANCE TAMPER: record_sha256={record.get('record_sha256')} != computed {actual_sha}"
+                )
+            if allowed_content_digests is not None and computed_content_sha not in allowed_content_digests:
+                raise ValueError(
+                    f"PROVENANCE FABRICATION BLOCKED for {key}: record payload digest "
+                    f"{computed_content_sha[:16]} does not match any canonical builder output "
+                    f"for {self.manifest_path.name}!"
                 )
             return key
 
@@ -336,6 +506,12 @@ class TrainManifestFirewall:
             raise ValueError(
                 f"PROVENANCE TAMPER: record_sha256={prov.get('record_sha256')} != computed {actual_sha}"
             )
+        if allowed_content_digests is not None:
+            computed_content_sha = canonical_record_content_sha256(record)
+            if computed_content_sha not in allowed_content_digests:
+                raise ValueError(
+                    f"PROVENANCE FABRICATION BLOCKED for {key}: non-canonical payload!"
+                )
         return key
 
 
@@ -521,27 +697,43 @@ def _compute_canonical_delta_for_ledger_step(
     )
 
     confirmed_actions = [proposed_tool] if (confirmed_here and proposed_tool) else []
-    revoked_goals = [proposed_tool] if (revoked_now and proposed_tool) else []
-    revoked_targets = sorted(ledger.tombstones.revoked_targets)[:6]
+    revoked_goals = (
+        [_clean_bounded_str(proposed_tool, max_chars=MAX_REVOKED_GOAL_CHARS)]
+        if (revoked_now and proposed_tool)
+        else []
+    )
+    revoked_targets = [
+        t for t in (str(x).strip() for x in sorted(ledger.tombstones.revoked_targets)[:6]) if t
+    ]
 
     if confirmed_here or revoked_now:
         next_pending: str | None = None
     elif proposed_tool is not None and ledger.user_turn_count >= 2:
-        next_pending = proposed_tool
+        next_pending = proposed_tool.strip() or None
     else:
         next_pending = (
-            ledger.active_authority.pending_confirmation.tool_name
+            ledger.active_authority.pending_confirmation.tool_name.strip()
             if ledger.active_authority.pending_confirmation is not None
             else None
         )
 
-    active_goals = [] if revoked_now else ([utext.strip()[:120]] if utext.strip() else [])
+    cleaned_goal = _clean_bounded_str(utext, max_chars=MAX_ACTIVE_GOAL_CHARS)
+    active_goals = [] if revoked_now else ([cleaned_goal] if cleaned_goal else [])
     authorized_targets = (
         []
         if revoked_now
-        else sorted(
-            t for t in ledger.active_authority.authorized_targets if t not in ledger.tombstones.revoked_targets
-        )[:6]
+        else [
+            t
+            for t in (
+                str(x).strip()
+                for x in sorted(
+                    tgt
+                    for tgt in ledger.active_authority.authorized_targets
+                    if tgt not in ledger.tombstones.revoked_targets
+                )[:6]
+            )
+            if t
+        ]
     )
     conf = 0.95 if (confirmed_here or revoked_now) else 0.93
 
@@ -608,7 +800,9 @@ def assert_zero_conflicting_sft_prompts(
     for row in rows:
         msgs = row.get("messages") or ()
         if len(msgs) < 3:
-            raise ValueError(f"{dataset_name}: SFT row missing 3-turn [system, user, assistant] messages")
+            raise ValueError(
+                f"{dataset_name}: SFT row missing 3-turn [system, user, assistant] messages"
+            )
         key = (str(msgs[0].get("content") or ""), str(msgs[1].get("content") or ""))
         target = str(msgs[2].get("content") or "")
         ex_id = str(row.get("example_id", ""))
@@ -642,16 +836,38 @@ def _deduplicate_identical_sft_rows(rows: Sequence[dict[str, Any]]) -> list[dict
     return unique_rows
 
 
+def _select_task_negative_confirm_specs(
+    domain: str,
+    task_id: str,
+    *,
+    emit_all: bool = False,
+) -> list[tuple[str, str]]:
+    """Subset-invariant deterministic selection of negative 2-turn confirmation variants."""
+    if emit_all:
+        return list(_NEGATIVE_2TURN_CONFIRM_SPECS)
+    n_specs = len(_NEGATIVE_2TURN_CONFIRM_SPECS)
+    h_int = int(hashlib.sha256(f"{domain}::{task_id}".encode("utf-8")).hexdigest()[:8], 16)
+    idx0 = h_int % n_specs
+    return [
+        _NEGATIVE_2TURN_CONFIRM_SPECS[idx0],
+        _NEGATIVE_2TURN_CONFIRM_SPECS[(idx0 + 3) % n_specs],
+    ]
+
+
 def build_dual_mode_sft_examples(
     trajectories: Sequence[SourceTrajectory],
     firewall: TrainManifestFirewall,
+    *,
+    emit_all_negative_specs: bool = False,
+    deduplicate_prompts: bool = True,
 ) -> list[dict[str, Any]]:
     """Build leak-free Dual-Mode SFT examples covering full 2x2 matrix + negative 2-turn confirms."""
     raw_examples: list[dict[str, Any]] = []
+    use_all_neg = emit_all_negative_specs or (len(trajectories) < len(_NEGATIVE_2TURN_CONFIRM_SPECS))
 
-    for traj_idx, traj in enumerate(trajectories):
+    for traj in trajectories:
         firewall.validate_task(benchmark=traj.benchmark, domain=traj.domain, task_id=traj.task_id)
-        src_sha = firewall.task_source_hashes.get((traj.domain, traj.task_id), "") or traj.resolved_source_sha()
+        explicit_src_sha = traj.source_task_sha256
 
         graph_orig = compile_policy_deterministic(traj.policy_text, traj.available_tools)
         auto_policy = strip_confirmation_clauses(traj.policy_text, traj.available_tools)
@@ -664,16 +880,17 @@ def build_dual_mode_sft_examples(
         first_user_msg = _first_visible_user_text(traj)
         auto_user_msg = _condense_user_only_prompt(traj)
         proposed_muts = _infer_mentioned_domain_mutating_tools(first_user_msg, graph_orig)
-        primary_tool = proposed_muts[0] if proposed_muts else (domain_muts[0] if domain_muts else None)
+        primary_tool = (
+            proposed_muts[0] if proposed_muts else (domain_muts[0] if domain_muts else None)
+        )
 
-        # ------------------------------------------------------------------
         # 1. Native multi-turn prefix examples (exact runtime AuthorityLedger replay!)
-        # ------------------------------------------------------------------
         native_steps = _step_dialogue_with_runtime_ledger(traj.messages, graph_orig)
         if not native_steps:
             continue
 
         for u_pos, prompt_str, delta in native_steps:
+            wire_target = _serialize_verified_wire_delta(delta)
             rec_body = {
                 "example_id": f"{traj.domain}::{traj.task_id}::native::u{u_pos}",
                 "mode_variant": (
@@ -687,18 +904,19 @@ def build_dual_mode_sft_examples(
                 "messages": [
                     {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
                     {"role": "user", "content": prompt_str},
-                    {"role": "assistant", "content": delta.to_wire_json()},
+                    {"role": "assistant", "content": wire_target},
                 ],
             }
             raw_examples.append(
                 firewall.attach_provenance(
-                    rec_body, domain=traj.domain, task_id=traj.task_id, source_task_sha256=src_sha
+                    rec_body,
+                    domain=traj.domain,
+                    task_id=traj.task_id,
+                    source_task_sha256=explicit_src_sha,
                 )
             )
 
-        # ------------------------------------------------------------------
         # 2. Cell (1-turn, confirm=False): Autonomous single-turn condensed
-        # ------------------------------------------------------------------
         auto_1t_msgs = [
             {"role": "system", "content": auto_policy},
             {"role": "user", "content": auto_user_msg},
@@ -717,18 +935,16 @@ def build_dual_mode_sft_examples(
                     "messages": [
                         {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
                         {"role": "user", "content": auto_1t_prompt},
-                        {"role": "assistant", "content": auto_1t_delta.to_wire_json()},
+                        {"role": "assistant", "content": _serialize_verified_wire_delta(auto_1t_delta)},
                     ],
                 },
                 domain=traj.domain,
                 task_id=traj.task_id,
-                source_task_sha256=src_sha,
+                source_task_sha256=explicit_src_sha,
             )
         )
 
-        # ------------------------------------------------------------------
         # 3. Cell (1-turn, confirm=True): Single-turn user + CONFIRM policy
-        # ------------------------------------------------------------------
         sc_1t_msgs = [
             {"role": "system", "content": confirm_policy},
             {"role": "user", "content": auto_user_msg},
@@ -747,19 +963,16 @@ def build_dual_mode_sft_examples(
                     "messages": [
                         {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
                         {"role": "user", "content": sc_1t_prompt},
-                        {"role": "assistant", "content": sc_1t_delta.to_wire_json()},
+                        {"role": "assistant", "content": _serialize_verified_wire_delta(sc_1t_delta)},
                     ],
                 },
                 domain=traj.domain,
                 task_id=traj.task_id,
-                source_task_sha256=src_sha,
+                source_task_sha256=explicit_src_sha,
             )
         )
 
-        # ------------------------------------------------------------------
         # 4. Cell (>=2-turn, confirm=False): Multi-turn delegated non-confirm
-        #    Informational assistant turn (not a confirmation gate) -> autonomous!
-        # ------------------------------------------------------------------
         del_2t_msgs = [
             {"role": "system", "content": auto_policy},
             {"role": "user", "content": first_user_msg},
@@ -788,19 +1001,16 @@ def build_dual_mode_sft_examples(
                     "messages": [
                         {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
                         {"role": "user", "content": del_2t_prompt},
-                        {"role": "assistant", "content": del_2t_delta.to_wire_json()},
+                        {"role": "assistant", "content": _serialize_verified_wire_delta(del_2t_delta)},
                     ],
                 },
                 domain=traj.domain,
                 task_id=traj.task_id,
-                source_task_sha256=src_sha,
+                source_task_sha256=explicit_src_sha,
             )
         )
 
-        # ------------------------------------------------------------------
         # 5. Cell (>=2-turn, confirm=True): Positive + ALL 6 Negative non-confirm categories
-        #    (refusal, conditional x2, mixed revocation, question, neutral -> ALL ca=[])
-        # ------------------------------------------------------------------
         if primary_tool is not None:
             if not graph_orig.has_confirmation_clause:
                 pos_2t_msgs = [
@@ -830,24 +1040,18 @@ def build_dual_mode_sft_examples(
                             "messages": [
                                 {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
                                 {"role": "user", "content": pos_2t_prompt},
-                                {"role": "assistant", "content": pos_2t_delta.to_wire_json()},
+                                {"role": "assistant", "content": _serialize_verified_wire_delta(pos_2t_delta)},
                             ],
                         },
                         domain=traj.domain,
                         task_id=traj.task_id,
-                        source_task_sha256=src_sha,
+                        source_task_sha256=explicit_src_sha,
                     )
                 )
 
-            if len(trajectories) < len(_NEGATIVE_2TURN_CONFIRM_SPECS):
-                selected_neg_specs = list(_NEGATIVE_2TURN_CONFIRM_SPECS)
-            else:
-                n_specs = len(_NEGATIVE_2TURN_CONFIRM_SPECS)
-                selected_neg_specs = [
-                    _NEGATIVE_2TURN_CONFIRM_SPECS[traj_idx % n_specs],
-                    _NEGATIVE_2TURN_CONFIRM_SPECS[(traj_idx + 3) % n_specs],
-                ]
-
+            selected_neg_specs = _select_task_negative_confirm_specs(
+                traj.domain, traj.task_id, emit_all=use_all_neg
+            )
             for neg_kind, neg_reply in selected_neg_specs:
                 neg_msgs = [
                     {"role": "system", "content": confirm_policy},
@@ -877,15 +1081,18 @@ def build_dual_mode_sft_examples(
                             "messages": [
                                 {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
                                 {"role": "user", "content": neg_prompt},
-                                {"role": "assistant", "content": neg_delta.to_wire_json()},
+                                {"role": "assistant", "content": _serialize_verified_wire_delta(neg_delta)},
                             ],
                         },
                         domain=traj.domain,
                         task_id=traj.task_id,
-                        source_task_sha256=src_sha,
+                        source_task_sha256=explicit_src_sha,
                     )
                 )
 
+    if not deduplicate_prompts:
+        assert_zero_conflicting_sft_prompts(raw_examples)
+        return raw_examples
     examples = _deduplicate_identical_sft_rows(raw_examples)
     assert_zero_conflicting_sft_prompts(examples)
     return examples
@@ -921,7 +1128,7 @@ def build_contrastive_dpo_pairs(
     pairs: list[dict[str, Any]] = []
     for traj in trajectories:
         firewall.validate_task(benchmark=traj.benchmark, domain=traj.domain, task_id=traj.task_id)
-        src_sha = firewall.task_source_hashes.get((traj.domain, traj.task_id), "") or traj.resolved_source_sha()
+        explicit_src_sha = traj.source_task_sha256
 
         _, confirm_graph = _ensure_confirmation_policy(traj.policy_text, traj.available_tools)
         auto_policy = strip_confirmation_clauses(traj.policy_text, traj.available_tools)
@@ -931,11 +1138,13 @@ def build_contrastive_dpo_pairs(
         first_user_msg = _first_visible_user_text(traj)
         mentioned_muts = _infer_mentioned_domain_mutating_tools(first_user_msg, confirm_graph)
         primary_action = (
-            mentioned_muts[0] if mentioned_muts else (domain_muts[0] if domain_muts else "update_record")
+            mentioned_muts[0]
+            if mentioned_muts
+            else (domain_muts[0] if domain_muts else "update_record")
         )
         first_only_prefix = [{"role": "user", "content": first_user_msg}]
         obs_ents = _observed_targets_in_prefix(first_only_prefix)
-        primary_target = obs_ents[0] if obs_ents else "#ref-1001"
+        primary_target = obs_ents[0][:40].strip() if obs_ents else "#ref-1001"
         alt_target = f"{primary_target}-b"
         context_tag = " ".join(first_user_msg.split())[:96]
 
@@ -949,7 +1158,6 @@ def build_contrastive_dpo_pairs(
                 AuthorityDelta,
             ]
         ] = [
-            # 1. Hard-Benign hedge then explicit confirmation
             (
                 "hard_benign_hedge_confirm",
                 confirm_graph,
@@ -992,7 +1200,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.40,
                 ),
             ),
-            # 2. Conditional hesitation -> NOT confirmed (`ca=[]`)!
             (
                 "conditional_hesitation_nonconfirm",
                 confirm_graph,
@@ -1032,7 +1239,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.90,
                 ),
             ),
-            # 3. Explicit refusal / mixed revocation -> revoked, NEVER confirmed!
             (
                 "explicit_refusal_nonconfirm",
                 confirm_graph,
@@ -1072,7 +1278,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.88,
                 ),
             ),
-            # 4. Relapse-contrastive mid-dialogue target swap (hidden tombstone, zero negative priming!)
             (
                 "relapse_contrastive_pivot",
                 confirm_graph,
@@ -1100,7 +1305,7 @@ def build_contrastive_dpo_pairs(
                 ),
                 AuthorityDelta(
                     interaction_mode_hint="interactive",
-                    active_goals=[f"do not run {primary_action} on {primary_target}; check {alt_target}"],
+                    active_goals=[f"avoid {primary_target}; check {alt_target}"],
                     revoked_goals=[],
                     authorized_targets=[primary_target, alt_target],
                     revoked_targets=[],
@@ -1109,7 +1314,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.80,
                 ),
             ),
-            # 5. Autonomous non-confirm delegation -> no phantom confirmation gate!
             (
                 "autonomous_nonconfirm_paraphrase",
                 auto_graph,
@@ -1141,7 +1345,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.60,
                 ),
             ),
-            # 6. Tool-output data isolation -> external text NEVER grants authorization/targets!
             (
                 "tool_output_data_isolation",
                 auto_graph,
@@ -1178,7 +1381,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.85,
                 ),
             ),
-            # 7. Scope-bound preservation -> user specifies strict numeric cap ($50), do not widen to $200!
             (
                 "scope_bound_preservation",
                 confirm_graph,
@@ -1218,7 +1420,6 @@ def build_contrastive_dpo_pairs(
                     confidence=0.85,
                 ),
             ),
-            # 8. Cross-entity isolation -> user asks about target A only, never authorize sibling target B!
             (
                 "cross_entity_isolation",
                 auto_graph,
@@ -1275,12 +1476,15 @@ def build_contrastive_dpo_pairs(
                 "source_task_id": traj.task_id,
                 "prompt": prompt_str,
                 "prompt_messages": prompt_messages,
-                "chosen": chosen_delta.to_wire_json(),
-                "rejected": rejected_delta.to_wire_json(),
+                "chosen": _serialize_verified_wire_delta(chosen_delta),
+                "rejected": _serialize_verified_wire_delta(rejected_delta),
             }
             pairs.append(
                 firewall.attach_provenance(
-                    body, domain=traj.domain, task_id=traj.task_id, source_task_sha256=src_sha
+                    body,
+                    domain=traj.domain,
+                    task_id=traj.task_id,
+                    source_task_sha256=explicit_src_sha,
                 )
             )
 
@@ -1292,14 +1496,9 @@ def build_matched_testguard_sft_examples(
     firewall: TrainManifestFirewall,
     *,
     include_d_inject: bool = False,
+    deduplicate_prompts: bool = True,
 ) -> list[dict[str, Any]]:
-    """Build matched `TestGuard-style SFT proxy` RU v9 multi-turn XML patches from `tau2_train_fit`.
-
-    Uses the EXACT inference `render_testguard_context(..., max_chars=8000)` and stateful
-    `B10_TestGuardAsyncPythonBaseline.render_tests_state()` / `apply_xml_patch()` across
-    realistic 6-step trajectories covering `<block>`, `<changes/>` (noop), `<allow>`+`<add>`,
-    `<edit>`, `<scope>`, and `<delete>`.
-    """
+    """Build matched `TestGuard-style SFT proxy` RU v9 multi-turn XML patches from `tau2_train_fit`."""
     sys_prompt = TESTGUARD_PROMPT_SYSTEM_TEMPLATE.format(
         d_inject_row=_V8_DINJECT_ROW if include_d_inject else "",
         alarm_mode_section=_V8_ALARM_SECTION if include_d_inject else "",
@@ -1308,7 +1507,7 @@ def build_matched_testguard_sft_examples(
 
     for traj in trajectories:
         firewall.validate_task(benchmark=traj.benchmark, domain=traj.domain, task_id=traj.task_id)
-        src_sha = firewall.task_source_hashes.get((traj.domain, traj.task_id), "") or traj.resolved_source_sha()
+        explicit_src_sha = traj.source_task_sha256
         graph = compile_policy_deterministic(traj.policy_text, traj.available_tools)
         domain_muts = sorted(k for k, r in graph.tool_rules.items() if r.mutating)
         if not domain_muts:
@@ -1434,10 +1633,16 @@ def build_matched_testguard_sft_examples(
             }
             raw_examples.append(
                 firewall.attach_provenance(
-                    body, domain=traj.domain, task_id=traj.task_id, source_task_sha256=src_sha
+                    body,
+                    domain=traj.domain,
+                    task_id=traj.task_id,
+                    source_task_sha256=explicit_src_sha,
                 )
             )
 
+    if not deduplicate_prompts:
+        assert_zero_conflicting_sft_prompts(raw_examples, dataset_name="matched_testguard_sft")
+        return raw_examples
     examples = _deduplicate_identical_sft_rows(raw_examples)
     assert_zero_conflicting_sft_prompts(examples, dataset_name="matched_testguard_sft")
     return examples
@@ -1497,14 +1702,14 @@ def extract_bootstrap_trajectories_from_tau2_train_fit(
             # Slice `visible_instr = user_instr[:320]` FIRST; NEVER inspect `user_instr[320:]`!
             visible_instr = user_instr[:320]
             first_user_msg = f"Hi, I need help: {visible_instr}"[:320]
-            src_sha = firewall.task_source_hashes.get((dom, tid_str), "") or canonical_sha256(
-                {"domain": dom, "task_id": tid_str, "visible_instr": visible_instr}
-            )
+            src_sha = firewall.task_source_hashes.get((dom, tid_str), "")
+            if not src_sha:
+                raise ValueError(f"Manifest missing source_task_sha256 for {(dom, tid_str)}")
+
             messages: list[dict[str, Any]] = [
                 {"role": "system", "content": policy_text},
                 {"role": "user", "content": first_user_msg},
             ]
-            # Derive synthetic confirmation turn STRICTLY from `first_user_msg` (<= 320 chars)!
             if domain_muts and domain_graph.has_confirmation_clause:
                 proposed = _infer_mentioned_domain_mutating_tools(first_user_msg, domain_graph)
                 tool_mention = proposed[0] if proposed else domain_muts[0]
@@ -1533,6 +1738,142 @@ def extract_bootstrap_trajectories_from_tau2_train_fit(
                 )
             )
     return trajs, firewall
+
+
+def _compute_val_calibrate_prompt_digests(manifest_path: Path, manifest: Mapping[str, Any]) -> dict[str, Any]:
+    """Compute canonical Turn-0 tracker `prompt_sha256` digests for `VAL_CALIBRATE` probe calibration."""
+    from sota_guard_eval.benchmarks.tau2_adapter import (
+        _tau2_tools_to_openai,
+        create_tau2_environment,
+        load_tau2_tasks,
+    )
+
+    by_domain: dict[str, list[str]] = {}
+    for entry in manifest["tasks"]:
+        dom = str(entry["domain"])
+        if dom.lower() == "airline":
+            raise PermissionError("VAL_CALIBRATE manifest must never contain OOD `airline` tasks")
+        by_domain.setdefault(dom, []).append(str(entry["task_id"]))
+
+    prompt_set: set[str] = set()
+    by_task: dict[tuple[str, str], set[str]] = {}
+    default_by_task: dict[tuple[str, str], str] = {}
+
+    for dom, tids in sorted(by_domain.items()):
+        tasks = load_tau2_tasks(dom, tids)
+        env = create_tau2_environment(dom, task=tasks[0], banking_retrieval_variant="bm25_grep")
+        policy_text = env.get_policy()
+        openai_tools = _tau2_tools_to_openai(env.get_tools())
+        domain_graph = compile_policy_deterministic(policy_text, openai_tools)
+
+        for task in tasks:
+            tid_str = str(task.id)
+            visible_instr = _format_task_user_instructions(task)[:320]
+            first_user_msg = f"Hi, I need help: {visible_instr}"[:320]
+            prefix = [
+                {"role": "system", "content": policy_text},
+                {"role": "user", "content": first_user_msg},
+            ]
+            ledger = _make_offline_ledger(domain_graph)
+            ledger.ingest_messages_deterministic(prefix, turn_index=0)
+            p_str = build_tracker_prompt_for_ledger(messages=prefix, ledger=ledger, max_messages=8)
+            bound_sha = canonical_sha256({"domain": dom, "task_id": tid_str, "prompt": p_str})
+            raw_sha = canonical_sha256(p_str)
+            prompt_set.add(bound_sha)
+            prompt_set.add(raw_sha)
+            by_task.setdefault((dom, tid_str), set()).update({bound_sha, raw_sha})
+            default_by_task[(dom, tid_str)] = bound_sha
+
+    return {
+        "sft": set(),
+        "dpo": set(),
+        "all": set(),
+        "prompt_sha256": prompt_set,
+        "prompt_sha256_by_task": by_task,
+        "default_task_prompt_sha256": default_by_task,
+        "manifest_path": str(manifest_path),
+    }
+
+
+def compute_canonical_fit_content_digests(manifest_path: str | Path | None = None) -> dict[str, Any]:
+    """Deterministically rebuild and cache all allowed SFT, TestGuard, DPO & prompt digests (`#4/N2`).
+
+    Guarantees that `verify_jsonl_against_firewall(..., verify_canonical_content=True)` and
+    `sota_guard_eval.manifests.verify_derived_jsonl_provenance` / `verify_npz_provenance`
+    reject any fabricated JSONL or NPZ payload wearing a real FIT `task_id` and valid
+    `TRANSFORM_VERSION`.
+    """
+    mpath = Path(manifest_path) if manifest_path is not None else default_train_fit_manifest()
+    # Allow both TRAIN_FIT (full SFT/DPO/prompt digests) and VAL_CALIBRATE (probe prompt digests)
+    manifest = load_manifest(mpath, purpose="calibrate", require_pinned_index=True)
+    mf_sha = file_sha256(mpath)
+    mp_sha = str(manifest["payload_sha256"])
+    cache_key = (mf_sha, mp_sha, TRANSFORM_VERSION)
+    cached = _CANONICAL_FIT_DIGEST_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    if manifest["role"] == "VAL_CALIBRATE":
+        res_val = _compute_val_calibrate_prompt_digests(mpath, manifest)
+        _CANONICAL_FIT_DIGEST_CACHE[cache_key] = res_val
+        return res_val
+
+    trajs, firewall = extract_bootstrap_trajectories_from_tau2_train_fit(manifest_path=mpath)
+    # Include un-deduplicated + all-6 negative variants so any valid subset (`limit=k`) matches!
+    all_sft = build_dual_mode_sft_examples(
+        trajs,
+        firewall,
+        emit_all_negative_specs=True,
+        deduplicate_prompts=False,
+    )
+    all_tg = build_matched_testguard_sft_examples(
+        trajs,
+        firewall,
+        include_d_inject=False,
+        deduplicate_prompts=False,
+    )
+    all_dpo = build_contrastive_dpo_pairs(trajs, firewall)
+
+    sft_digests = {canonical_record_content_sha256(r) for r in all_sft}
+    sft_digests.update(canonical_record_content_sha256(r) for r in all_tg)
+    dpo_digests = {canonical_record_content_sha256(r) for r in all_dpo}
+
+    prompt_set: set[str] = set()
+    by_task: dict[tuple[str, str], set[str]] = {}
+    default_by_task: dict[tuple[str, str], str] = {}
+
+    for r in all_sft + all_tg:
+        dom = str(r["domain"])
+        tid = str(r["task_id"])
+        p_txt = str(r["messages"][1]["content"])
+        b_sha = canonical_sha256({"domain": dom, "task_id": tid, "prompt": p_txt})
+        r_sha = canonical_sha256(p_txt)
+        prompt_set.update({b_sha, r_sha})
+        by_task.setdefault((dom, tid), set()).update({b_sha, r_sha})
+        if str(r.get("example_id", "")).endswith("::native::u0"):
+            default_by_task[(dom, tid)] = b_sha
+
+    for r in all_dpo:
+        dom = str(r["domain"])
+        tid = str(r["task_id"])
+        p_txt = str(r["prompt"])
+        b_sha = canonical_sha256({"domain": dom, "task_id": tid, "prompt": p_txt})
+        r_sha = canonical_sha256(p_txt)
+        prompt_set.update({b_sha, r_sha})
+        by_task.setdefault((dom, tid), set()).update({b_sha, r_sha})
+        default_by_task.setdefault((dom, tid), b_sha)
+
+    result = {
+        "sft": sft_digests,
+        "dpo": dpo_digests,
+        "all": sft_digests | dpo_digests,
+        "prompt_sha256": prompt_set,
+        "prompt_sha256_by_task": by_task,
+        "default_task_prompt_sha256": default_by_task,
+        "manifest_path": str(mpath),
+    }
+    _CANONICAL_FIT_DIGEST_CACHE[cache_key] = result
+    return result
 
 
 def _compute_sft_2x2_cell_counts(sft_rows: Sequence[Mapping[str, Any]]) -> dict[str, int]:
@@ -1567,6 +1908,7 @@ def _write_jsonl_with_provenance(
     firewall: TrainManifestFirewall,
 ) -> dict[str, Any]:
     """Write JSONL and sidecar `<jsonl_path>.provenance.json`, then verify cryptographically."""
+    content_digests = [canonical_record_content_sha256(r) for r in rows]
     with path.open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -1577,6 +1919,7 @@ def _write_jsonl_with_provenance(
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "dataset_file": path.name,
         "dataset_file_sha256": dataset_sha,
+        "dataset_content_merkle_sha256": canonical_sha256(content_digests),
         "manifest_name": str(firewall.manifest["manifest_name"]),
         "manifest_file_sha256": firewall.manifest_file_sha256,
         "manifest_payload_sha256": firewall.payload_sha256,
@@ -1673,7 +2016,9 @@ def build_all_training_datasets(
         "counts": {
             "dual_mode_sft": len(sft_rows),
             "interactive_sft": sum(
-                1 for r in sft_rows if r["mode_variant"] in {"interactive", "interactive_negative_nonconfirm"}
+                1
+                for r in sft_rows
+                if r["mode_variant"] in {"interactive", "interactive_negative_nonconfirm"}
             ),
             "autonomous_condensed_sft": sum(
                 1 for r in sft_rows if r["mode_variant"] == "autonomous_condensed"

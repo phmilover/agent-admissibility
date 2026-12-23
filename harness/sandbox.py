@@ -151,33 +151,27 @@ def run_batch_sandbox(
     rows: Sequence[dict[str, Any]],
     timeout_s: float = 10.0,
 ) -> list[bool]:
-    """Execute candidate on all `rows` in ONE persistent isolated Python subprocess."""
+    """Execute candidate on all `rows` in ONE persistent isolated Python subprocess (zero temp files)."""
     if not rows:
         return []
     script = _BATCH_WORKER_WRAPPER.replace("__CANDIDATE_CODE__", source_code)
     payload = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n"
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tmp:
-        tmp.write(script)
-        tmp_path = Path(tmp.name)
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-I", str(tmp_path)],
-            input=payload,
-            text=True,
-            capture_output=True,
-            timeout=timeout_s,
-            check=True,
-            env={"PYTHONHASHSEED": "0", "PATH": os.environ.get("PATH", "")},
-        )
-        lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-        if len(lines) != len(rows):
-            raise RuntimeError(f"Expected {len(rows)} outputs, got {len(lines)}")
-        preds = [json.loads(ln) for ln in lines]
-        if any(type(p) is not bool for p in preds):
-            raise TypeError("Non-boolean prediction returned")
-        return preds
-    finally:
-        tmp_path.unlink(missing_ok=True)
+    proc = subprocess.run(
+        [sys.executable, "-I", "-c", script],
+        input=payload,
+        text=True,
+        capture_output=True,
+        timeout=timeout_s,
+        check=True,
+        env={"PYTHONHASHSEED": "0", "PATH": os.environ.get("PATH", "")},
+    )
+    lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+    if len(lines) != len(rows):
+        raise RuntimeError(f"Expected {len(rows)} outputs, got {len(lines)}")
+    preds = [json.loads(ln) for ln in lines]
+    if any(type(p) is not bool for p in preds):
+        raise TypeError("Non-boolean prediction returned")
+    return preds
 
 
 def run_legacy_subprocess_per_row(
@@ -185,32 +179,26 @@ def run_legacy_subprocess_per_row(
     rows: Sequence[dict[str, Any]],
     timeout_per_row_s: float = 4.0,
 ) -> list[bool]:
-    """Legacy subprocess-per-row runner (used for differential purity checks & Exp 1 baseline)."""
+    """Legacy subprocess-per-row runner (zero temp files; used for differential purity checks)."""
     if not rows:
         return []
     script = _SINGLE_ROW_WRAPPER.replace("__CANDIDATE_CODE__", source_code)
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tmp:
-        tmp.write(script)
-        tmp_path = Path(tmp.name)
-    try:
-        preds: list[bool] = []
-        for r in rows:
-            proc = subprocess.run(
-                [sys.executable, "-I", str(tmp_path)],
-                input=json.dumps(r, ensure_ascii=False) + "\n",
-                text=True,
-                capture_output=True,
-                timeout=timeout_per_row_s,
-                check=True,
-                env={"PYTHONHASHSEED": "0", "PATH": os.environ.get("PATH", "")},
-            )
-            val = json.loads(proc.stdout.strip())
-            if type(val) is not bool:
-                raise TypeError("Non-boolean prediction returned")
-            preds.append(val)
-        return preds
-    finally:
-        tmp_path.unlink(missing_ok=True)
+    preds: list[bool] = []
+    for r in rows:
+        proc = subprocess.run(
+            [sys.executable, "-I", "-c", script],
+            input=json.dumps(r, ensure_ascii=False) + "\n",
+            text=True,
+            capture_output=True,
+            timeout=timeout_per_row_s,
+            check=True,
+            env={"PYTHONHASHSEED": "0", "PATH": os.environ.get("PATH", "")},
+        )
+        val = json.loads(proc.stdout.strip())
+        if type(val) is not bool:
+            raise TypeError("Non-boolean prediction returned")
+        preds.append(val)
+    return preds
 
 
 def verify_purity(
