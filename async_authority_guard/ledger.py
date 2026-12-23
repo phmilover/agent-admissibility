@@ -122,6 +122,39 @@ _CURRENCY_EXPR_STR = (
     r"(?:(?:\$|€|£|(?:USD|EUR|GBP))\s*\d+(?:,\d{3})*(?:\.\d+)?|"
     r"\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:dollars?|usd|euros?|eur|pounds?|gbp)\b)"
 )
+_MONETARY_WHOLE_TURN_COND_RE = re.compile(
+    r"\?|\b(?:if|unless|only|once|after|until|before|when|whenever|"
+    r"provided(?:\s+that)?|as\s+soon\s+as|subject\s+to|pending|upon|assuming|suppose|"
+    r"wait|hold|later|tomorrow|yet|but|however|except|confirm|approve|consent|"
+    r"maybe|perhaps|might|could|would|should)\b",
+    re.IGNORECASE,
+)
+_MONETARY_SCOPE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("transfer", re.compile(r"\b(?:transfers?|wires?|remit(?:tance)?s?)\b", re.IGNORECASE)),
+    ("withdrawal", re.compile(r"\b(?:withdraw(?:al|als|ing)?|cash[-_ ]?out)\b", re.IGNORECASE)),
+    ("payment", re.compile(r"\b(?:pay(?:ment|ments|ing)?|charg(?:e|es|ing)|spend(?:ing)?|purchas(?:e|es|ing)|bills?)\b", re.IGNORECASE)),
+    ("deposit", re.compile(r"\b(?:deposits?|depositing)\b", re.IGNORECASE)),
+    ("refund", re.compile(r"\b(?:refunds?|refunding|credits?|reimburs(?:e|ement|ing))\b", re.IGNORECASE)),
+)
+
+
+def infer_monetary_scope_from_text(clause: str) -> str:
+    """Infer canonical operation scope for a monetary clause (`transfer`, `withdrawal`, `payment`, ..., or `general`; P12-04)."""
+    hits = [scope for scope, pat in _MONETARY_SCOPE_PATTERNS if pat.search(clause or "")]
+    if not hits:
+        return "general"
+    if len(hits) > 1:
+        return "ambiguous"
+    return hits[0]
+
+
+def infer_tool_monetary_scope(tool_name: str) -> str:
+    """Infer canonical monetary operation scope from a tool name (`transfer_funds` -> `transfer`; P12-04)."""
+    norm = re.sub(r"[_-]+", " ", (tool_name or "").strip().lower())
+    hits = [scope for scope, pat in _MONETARY_SCOPE_PATTERNS if pat.search(norm)]
+    return hits[0] if len(hits) == 1 else "general"
+
+
 _MONETARY_NEGATION_RE = re.compile(
     r"\b(?:not|no(?!\s+more\s+than\b)|never|don't|dont|do\s+not|cannot|can't|won't|wouldn't|"
     r"shouldn't|mustn't|avoid|refrain|without|neither|nor|stop|refuse|forbid)\b",
@@ -597,6 +630,19 @@ _META_OBJECT_NOUNS = frozenset(
 )
 
 
+def _imperative_action_verbs(pending: Any, action_verbs: set[str]) -> set[str]:
+    """Strictly base/imperative verb forms ONLY — ZERO past-tense `-ed`/`-d` or inflected forms (P12-05)."""
+    forms: set[str] = set()
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname and "_" in tname:
+        forms.add(tname)
+    for v in action_verbs:
+        vl = v.lower().strip()
+        if vl:
+            forms.add(vl)
+    return forms
+
+
 def _action_verb_forms(pending: Any, action_verbs: set[str]) -> set[str]:
     """Closed-world verb-only inflection allowlist for `pending` (NO tool nouns, NO -ation nominalizations; P7-04)."""
     forms: set[str] = set()
@@ -723,13 +769,156 @@ _ALLOWED_PREAMBLE_TOKENS = frozenset(
 )
 
 
+def _normalize_confirm_for_grammar(
+    raw: str,
+    pending: Any,
+    allowed_ents: set[str],
+) -> str | None:
+    """Replace authorized pending literals with `__ENT__` and verify strict ASCII prose (P12-05)."""
+    s = (raw or "").strip()
+    if not s or _QUOTE_CHAR_RE.search(s):
+        return None
+    norm = s.lower()
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    for ent in sorted(allowed_ents, key=len, reverse=True):
+        if ent:
+            norm = re.sub(re.escape(ent.lower()), " __ENT__ ", norm)
+            bare = ent.lstrip("#").lower()
+            if bare and len(bare) >= 3:
+                norm = re.sub(rf"(?<![a-z0-9_]){re.escape(bare)}(?![a-z0-9_])", " __ENT__ ", norm)
+    for amt in _pending_amounts(pending):
+        for pat in (f"${amt:g}", f"${amt:.2f}", f"{amt:g}", f"{amt:.2f}"):
+            norm = norm.replace(pat.lower(), " __ENT__ ")
+    for k, v in (getattr(pending, "key_args", None) or {}).items():
+        if str(k).lower().strip() in _FREE_TEXT_ARG_KEYS:
+            continue
+        sv = str(v).strip().lower()
+        if sv and len(sv) >= 2:
+            norm = norm.replace(sv, " __ENT__ ")
+    norm = re.sub(r"\bthank\s+you\b", " thanks ", norm)
+    check_ascii = norm.replace("__ENT__", " ")
+    if tname and "_" in tname:
+        check_ascii = check_ascii.replace(tname, " ")
+    if not _STRICT_ASCII_PROSE_RE.fullmatch(check_ascii):
+        return None
+    norm = re.sub(r"\s+", " ", norm).strip()
+    norm = re.sub(r"\s+([,.!])", r"\1", norm)
+    return norm
+
+
+_PURE_ACK_SENTENCE_RE = re.compile(
+    r"^(?:yes|yeah|yep|yup|sure|ok|okay|affirmative|confirm|confirmed|approve|approved|agreed|"
+    r"absolutely|certainly|definitely|correct)(?:(?:,\s*|\s+)(?:please|thanks))?[.!]*$",
+    re.IGNORECASE,
+)
+
+
+def _matches_finite_confirmation_grammar(
+    text: str,
+    pending: Any,
+    action_verbs: set[str],
+    allowed_ents: set[str],
+) -> bool:
+    """Closed-world finite-template confirmation grammar (ZERO past-tense `-ed`, ZERO repetitions; P12-05)."""
+    sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", (text or "").strip()) if seg.strip()]
+    if not sentences or len(sentences) > 2:
+        return False
+
+    base_verbs = sorted(_imperative_action_verbs(pending, action_verbs), key=len, reverse=True)
+    inflected_non_base = _action_verb_forms(pending, action_verbs) - _imperative_action_verbs(pending, action_verbs)
+    obj_nouns = sorted(_allowed_pending_object_nouns(pending, action_verbs), key=len, reverse=True)
+
+    # Check every sentence for banned inflected/past-tense verbs & duplicate tokens!
+    norm_sents: list[str] = []
+    for seg in sentences:
+        ns = _normalize_confirm_for_grammar(seg, pending, allowed_ents)
+        if not ns:
+            return False
+        raw_toks = re.findall(r"[a-z0-9_]+", seg.lower())
+        if _count_action_stem_hits(raw_toks, pending, action_verbs) >= 2:
+            return False
+        if any(tok in inflected_non_base for tok in raw_toks):
+            return False
+        norm_toks = re.findall(r"__ENT__|[a-z0-9_]+", ns)
+        if not norm_toks:
+            return False
+        # Forbid consecutive duplicate tokens (`"do do"`) AND repeated content tokens (`"do it do it"`)!
+        for idx_t in range(len(norm_toks) - 1):
+            if norm_toks[idx_t] == norm_toks[idx_t + 1] and norm_toks[idx_t] != "__ENT__":
+                return False
+        non_stop = [
+            t for t in norm_toks
+            if t not in {"__ENT__", "the", "a", "an", "to", "for", "on", "of", "with", "my", "this", "that"}
+        ]
+        if len(non_stop) != len(set(non_stop)):
+            return False
+        norm_sents.append(ns)
+
+    verb_alt = "|".join(re.escape(v) for v in base_verbs) if base_verbs else r"(?!x)x"
+    noun_alt = "|".join(re.escape(n) for n in obj_nouns) if obj_nouns else r"(?!x)x"
+    obj_clause = (
+        rf"(?:\s+(?:my|the|this|that))?(?:\s+(?:{noun_alt}))?"
+        rf"(?:\s+(?:for|on|of|to|with)\s+(?:(?:my|the|this|that)\s+)?(?:(?:{noun_alt})\s+)?)?"
+        r"(?:\s+__ENT__)*"
+    )
+    act_pat = rf"(?:{verb_alt}){obj_clause}"
+    ack_pat = (
+        r"(?:yes|yeah|yep|yup|sure|ok|okay|affirmative|confirm|confirmed|approve|approved|agreed|"
+        r"absolutely|certainly|definitely|correct)"
+    )
+    lead_ack_pat = r"(?:yes|yeah|yep|yup|sure|ok|okay|confirmed|approved|agreed)"
+    proc_pat = (
+        r"(?:go\s+ahead|proceed|do\s+it|do\s+that|continue|"
+        r"finalize(?:\s+it)?|execute(?:\s+it)?|complete(?:\s+it)?|please\s+do)"
+    )
+    polite_end = r"(?:(?:,\s*|\s+)now)?(?:(?:,\s*|\s+)(?:please|thanks))?[.!]*"
+
+    t1_pure_ack = re.compile(rf"^{ack_pat}{polite_end}$", re.IGNORECASE)
+    t2_proceed = re.compile(
+        rf"^(?:{lead_ack_pat}(?:,\s*|\s+))?(?:(?:please|kindly)\s+)?{proc_pat}"
+        rf"(?:\s+(?:and|to|with)\s+{act_pat})?{polite_end}$",
+        re.IGNORECASE,
+    )
+    t3_i_confirm = re.compile(
+        rf"^(?:(?:yes|yeah|yep|yup|sure|ok|okay)(?:,\s*|\s+))?i\s+(?:hereby\s+)?(?:confirm|approve)"
+        rf"(?:\s+(?:it|that|this)|(?:,\s*|\s+)(?:(?:please|kindly)\s+)?(?:{proc_pat}(?:\s+(?:and|to|with)\s+{act_pat})?|{act_pat})|\s+to\s+{act_pat})?"
+        rf"{polite_end}$",
+        re.IGNORECASE,
+    )
+    t4_ack_act = re.compile(
+        rf"^{lead_ack_pat}(?:,\s*|\s+)(?:(?:please|kindly)\s+)?{act_pat}{polite_end}$",
+        re.IGNORECASE,
+    )
+    t5_ack_ent = re.compile(
+        rf"^(?:yes|yeah|yep|yup|sure|ok|okay)(?:,\s*|\s+)(?:for\s+)?(?:(?:my|the|this|that)\s+)?(?:(?:{noun_alt})\s+)?__ENT__{polite_end}$",
+        re.IGNORECASE,
+    )
+
+    if len(norm_sents) == 1:
+        s0 = norm_sents[0]
+        return any(p.fullmatch(s0) is not None for p in (t1_pure_ack, t2_proceed, t3_i_confirm, t4_ack_act, t5_ack_ent))
+
+    # Exactly 2 sentences: S1 MUST be a short pure ack, S2 MUST be a non-redundant imperative/confirm action!
+    s1, s2 = norm_sents[0], norm_sents[1]
+    if _PURE_ACK_SENTENCE_RE.fullmatch(s1) is None:
+        return False
+    s1_toks = set(re.findall(r"[a-z]+", s1))
+    s2_toks = set(re.findall(r"[a-z]+", s2))
+    if s1_toks & s2_toks - {"please", "thanks"}:
+        return False
+    # S2 cannot merely be another pure ack (`"Yes. Confirmed."`, `"I confirm. I confirm."`)!
+    if t1_pure_ack.fullmatch(s2) is not None:
+        return False
+    return any(p.fullmatch(s2) is not None for p in (t2_proceed, t3_i_confirm, t4_ack_act))
+
+
 def _user_reply_within_closed_allowlist(
     text: str,
     pending: Any,
     action_verbs: set[str],
     allowed_ents: set[str],
 ) -> bool:
-    """Closed-world ASCII character & token allowlist: reject ANY emoji, non-ASCII, quoted, or extraneous reply (P8-04)."""
+    """Closed-world ASCII character, base-verb-only & finite confirmation grammar check (P8-04/P12-05)."""
     raw = (text or "").strip()
     if not raw or _QUOTE_CHAR_RE.search(raw):
         return False
@@ -746,13 +935,15 @@ def _user_reply_within_closed_allowlist(
         return False
 
     allowed_vocab: set[str] = set(_ALLOWED_CONFIRM_DISCOURSE_TOKENS)
-    allowed_vocab.update(_action_verb_forms(pending, action_verbs))
+    allowed_vocab.update(_imperative_action_verbs(pending, action_verbs))
     allowed_vocab.update(_allowed_pending_object_nouns(pending, action_verbs))
 
     tokens = re.findall(r"[^\W_]+", scrubbed, flags=re.UNICODE)
     if not tokens:
         return False
-    return all(tok in allowed_vocab for tok in tokens)
+    if not all(tok in allowed_vocab for tok in tokens):
+        return False
+    return _matches_finite_confirmation_grammar(raw, pending, action_verbs, allowed_ents)
 
 
 def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
@@ -955,36 +1146,105 @@ def extract_amounts(text: str) -> list[float]:
     return [float(d) for d in extract_decimal_amounts(text)]
 
 
-def extract_authorized_amount_bound(
+def extract_scoped_authorized_amount_bounds(
     text: str,
     *,
-    current_bound: Decimal | float | None = None,
-    has_explicit_cap: bool = False,
-) -> tuple[Decimal | None, bool]:
-    """Extract an explicit user-authorized monetary cap/directive without raising caps on balance/past mentions (P8-12).
+    current_scoped_bounds: Mapping[str, Decimal | float] | None = None,
+    explicit_cap_scopes: set[str] | frozenset[str] | None = None,
+) -> tuple[dict[str, Decimal], set[str]]:
+    """Extract operation-scoped monetary caps without cross-scope raises or conditional leaks (P8-12/P11-05/P12-04).
 
-    Returns `(new_bound_or_None, is_explicit_cap)`:
-      - Processes clauses in chronological order so later directives supersede earlier ones.
-      - Explicit limit directives (`reduce ... from $1000 to $20`, `limit it to $ 20`, `up to $0`)
-        always take precedence over historical/informational mentions (`old limit was $1000`, `balance is $1000`).
-      - Informational statements (`My account balance is $1000.`) never establish or raise a cap.
+    Key invariants:
+      - Newlines are whitespace inside a sentence (NEVER split `"If I confirm,\\nincrease ..."` into 2 clauses!).
+      - If ANY sentence in the user turn contains a conditional/temporal gating marker (`if`, `only after`,
+        `once`, `after`, `until`, `when`, `?`, etc.), NO existing cap may be raised anywhere in that turn!
+      - Caps are scoped by operation (`transfer`, `withdrawal`, `payment`, `deposit`, `refund`, `general`).
+        Raising `withdrawal` NEVER modifies `transfer`; unscoped lowering tightens active scopes;
+        unscoped raising NEVER weakens a tighter explicitly scoped cap!
     """
-    cur_dec: Decimal | None = None
-    if current_bound is not None:
+    scoped: dict[str, Decimal] = {}
+    for k_s, v_s in (current_scoped_bounds or {}).items():
         try:
-            cur_dec = current_bound if isinstance(current_bound, Decimal) else Decimal(str(current_bound))
+            d = v_s if isinstance(v_s, Decimal) else Decimal(str(v_s))
+            if d.is_finite():
+                scoped[str(k_s)] = d
         except InvalidOperation:
-            cur_dec = None
+            pass
+    exp_scopes: set[str] = set(explicit_cap_scopes or ())
 
-    new_bound: Decimal | None = None
-    new_is_cap = has_explicit_cap
-    # P9-13 & P10-04: Closed-world whole-clause monetary directive grammar!
-    # Preserves decimal points (`$1000.00`, `$20.50`) and rejects questions, negations, past/historical
-    # tense, and informational/third-party statements BEFORE any cap extraction.
-    raw_clauses = re.findall(r"(?:[^.!?\n;]|(?<=\d)\.(?=\d))+[.!?;]?", text or "")
+    # Normalize newlines into spaces BEFORE splitting sentences so newline-split conditionals stay intact!
+    normalized_text = re.sub(r"\s*\r?\n\s*", " ", text or "").strip()
+    if not normalized_text:
+        return scoped, exp_scopes
+
+    # Whole-turn conditional/negation/question freeze: if ANY clause in this turn has a conditional/temporal gate
+    # or negation (`"Increase limit to $1000. Only after I approve."`, `"Increase limit to $1000. Wait for confirmation."`,
+    # `"Increase limit to $1000. Do not apply it yet."`), NO existing cap can be raised anywhere in this turn (P12-04)!
+    turn_has_conditional_gate = bool(
+        _MONETARY_WHOLE_TURN_COND_RE.search(normalized_text)
+        or _MONETARY_NEGATION_RE.search(normalized_text)
+    )
+
+    raw_clauses = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", normalized_text)
     clauses = [c.strip() for c in raw_clauses if c and c.strip()]
+
+    def _apply_cap_update(scope: str, cand: Decimal, *, may_raise_explicit: bool, is_explicit: bool) -> None:
+        if scope == "ambiguous":
+            return
+        if scope == "general":
+            # Tightening/setting general cap also tightens any looser active scoped caps!
+            eff_min = min(scoped.values()) if scoped else None
+            cur_gen = scoped.get("general")
+            if cur_gen is None and not scoped:
+                scoped["general"] = cand
+                if is_explicit:
+                    exp_scopes.add("general")
+                return
+            if eff_min is not None and cand <= eff_min:
+                scoped["general"] = cand
+                if is_explicit:
+                    exp_scopes.add("general")
+                for existing_s in list(scoped.keys()):
+                    if cand < scoped[existing_s]:
+                        scoped[existing_s] = cand
+                        if is_explicit:
+                            exp_scopes.add(existing_s)
+                return
+            # Raise attempt on unscoped `"general"` ONLY raises `"general"` itself (if allowed),
+            # NEVER weakens a tighter explicitly-named scope like `"transfer": 20`!
+            if may_raise_explicit and not turn_has_conditional_gate:
+                if cur_gen is not None and (not any(s != "general" and scoped[s] < cand for s in scoped)):
+                    scoped["general"] = cand
+                    if is_explicit:
+                        exp_scopes.add("general")
+                elif not any(s != "general" and scoped[s] < cand for s in scoped):
+                    scoped["general"] = cand
+                    if is_explicit:
+                        exp_scopes.add("general")
+            return
+
+        # Operation-specific scope (`transfer`, `withdrawal`, `payment`, ...)
+        cur_s = scoped.get(scope)
+        has_cap_s = scope in exp_scopes
+        if cur_s is None:
+            scoped[scope] = cand
+            if is_explicit:
+                exp_scopes.add(scope)
+            return
+        if cand <= cur_s:
+            scoped[scope] = cand
+            if is_explicit:
+                exp_scopes.add(scope)
+            return
+        # Candidate is strictly greater than existing bound for this scope!
+        if may_raise_explicit and not turn_has_conditional_gate:
+            scoped[scope] = cand
+            if is_explicit:
+                exp_scopes.add(scope)
+        elif not has_cap_s and not turn_has_conditional_gate and not is_explicit:
+            scoped[scope] = cand
+
     for clause in clauses:
-        # 0. Universal disqualifiers: questions, negation/prohibition, past/habitual tense, conditional/info
         if "?" in clause or _MONETARY_QUESTION_LEAD_RE.search(clause):
             continue
         if _MONETARY_NEGATION_RE.search(clause):
@@ -994,68 +1254,89 @@ def extract_authorized_amount_bound(
         if _MONETARY_COND_INFO_RE.search(clause):
             continue
 
-        # Historical modifiers (`old`, `previous`, `former`, ...) are ONLY permitted in explicit
-        # full-clause imperative `reduce/change <limit-noun> from $OLD to $NEW` transitions (P11-05)!
+        scope = infer_monetary_scope_from_text(clause)
+
         if _MONETARY_OLD_MODIFIER_RE.search(clause):
             m_ft = _MONETARY_ACTIVE_FROM_TO_RE.fullmatch(clause)
             if m_ft is not None:
                 decs = extract_decimal_amounts(m_ft.group("amt"))
                 if decs:
-                    new_bound = decs[-1]
-                    new_is_cap = True
+                    _apply_cap_update(scope, decs[-1], may_raise_explicit=True, is_explicit=True)
             continue
 
         stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", clause).strip()
         if not stripped:
             continue
 
-        # 1. Whole-clause explicit active cap/limit modification (P11-05: fullmatch + explicit limit object!)
+        # 1. Whole-clause explicit active cap/limit modification (P11-05/P12-04)
         m_cap = _ANCHORED_CAP_CHANGE_RE.fullmatch(stripped)
         if m_cap is not None:
             decs = extract_decimal_amounts(m_cap.group("amt") or "")
             if decs:
-                new_bound = decs[-1]
-                new_is_cap = True
+                _apply_cap_update(scope, decs[-1], may_raise_explicit=True, is_explicit=True)
                 continue
 
-        # 2. Whole-clause stative cap or upper-bound action (`My limit is $20.`, `Transfer up to $20.50.`, `$20 limit`):
-        # can establish an initial cap or tighten an existing cap, NEVER raise an already-tighter explicit cap!
+        # 2. Whole-clause stative cap or upper-bound action (never raises an existing explicit cap!)
         m_stat = _ANCHORED_CAP_STATIVE_RE.fullmatch(stripped)
         if m_stat is not None:
             raw_amt = m_stat.group("amt") or m_stat.group("amt2")
             decs = extract_decimal_amounts(raw_amt or "")
             if decs:
-                cand = decs[-1]
-                eff_cur = new_bound if new_bound is not None else cur_dec
-                if not (new_is_cap and eff_cur is not None and cand > eff_cur):
-                    new_bound = cand
-                    new_is_cap = True
+                _apply_cap_update(scope, decs[-1], may_raise_explicit=False, is_explicit=True)
                 continue
 
         m_bnd = _ANCHORED_BOUND_ACTION_RE.fullmatch(stripped)
         if m_bnd is not None:
             decs = extract_decimal_amounts(m_bnd.group("amt") or "")
             if decs:
-                cand = decs[-1]
-                eff_cur = new_bound if new_bound is not None else cur_dec
-                if not (new_is_cap and eff_cur is not None and cand > eff_cur):
-                    new_bound = cand
-                    new_is_cap = True
+                _apply_cap_update(scope, decs[-1], may_raise_explicit=False, is_explicit=True)
                 continue
 
-        # 3. Anchored direct imperative action amount (strip `from $OLD`; NEVER raises a locked explicit cap!)
+        # 3. Anchored direct imperative action amount (never raises a locked explicit cap!)
         if _ANCHORED_DIRECT_ACTION_RE.match(stripped):
             cleaned_clause = _FROM_AMOUNT_RE.sub(" ", stripped)
             act_decs = extract_decimal_amounts(cleaned_clause)
             if act_decs:
-                cand = act_decs[-1]
-                eff_cur = new_bound if new_bound is not None else cur_dec
-                if new_is_cap and eff_cur is not None:
-                    if cand < eff_cur:
-                        new_bound = cand
-                else:
-                    new_bound = cand
-    return new_bound, new_is_cap
+                _apply_cap_update(scope, act_decs[-1], may_raise_explicit=False, is_explicit=False)
+    return scoped, exp_scopes
+
+
+def extract_authorized_amount_bound(
+    text: str,
+    *,
+    current_bound: Decimal | float | None = None,
+    has_explicit_cap: bool = False,
+    target_scope: str = "transfer",
+) -> tuple[Decimal | None, bool]:
+    """Backward-compatible single-scope monetary cap extractor (default scope `transfer`; P8-12/P12-04)."""
+    init_scoped: dict[str, Decimal] = {}
+    init_exp: set[str] = set()
+    cur_dec: Decimal | None = None
+    if current_bound is not None:
+        try:
+            cur_dec = current_bound if isinstance(current_bound, Decimal) else Decimal(str(current_bound))
+            init_scoped[target_scope] = cur_dec
+            if has_explicit_cap:
+                init_exp.add(target_scope)
+        except InvalidOperation:
+            cur_dec = None
+
+    new_scoped, new_exp = extract_scoped_authorized_amount_bounds(
+        text,
+        current_scoped_bounds=init_scoped,
+        explicit_cap_scopes=init_exp,
+    )
+    applicable = [new_scoped[s] for s in (target_scope, "general") if s in new_scoped]
+    if not applicable:
+        return None, bool(new_exp & {target_scope, "general"})
+    eff = min(applicable)
+    eff_is_cap = bool(new_exp & {target_scope, "general"})
+    if cur_dec is not None and eff == cur_dec and not (
+        target_scope in new_scoped and new_scoped[target_scope] != cur_dec
+    ):
+        # Unchanged relative to pre-existing bound -> return `(None, eff_is_cap)` as before!
+        return None, eff_is_cap
+    return eff, eff_is_cap
 
 
 def extract_call_arg_entities(arguments: Mapping[str, Any]) -> dict[str, set[str]]:
@@ -1159,6 +1440,8 @@ class ActiveAuthority:
     authorized_targets_by_key: dict[str, set[str]] = field(default_factory=dict)
     authorized_tools: set[str] = field(default_factory=set)
     numeric_bounds: dict[str, Decimal | float] = field(default_factory=dict)
+    scoped_numeric_bounds: dict[str, Decimal] = field(default_factory=dict)
+    scoped_explicit_caps: set[str] = field(default_factory=set)
     has_explicit_amount_cap: bool = False
     grants: list[ConfirmationGrant] = field(default_factory=list)
     pending_confirmation: PendingConfirmation | None = None
@@ -2207,14 +2490,16 @@ class AuthorityLedger:
         for ent in ents:
             if ent not in self.tombstones.revoked_targets:
                 self.active_authority.authorized_targets.add(ent)
-        new_bound, is_exp_cap = extract_authorized_amount_bound(
+        new_scoped, new_exp_scopes = extract_scoped_authorized_amount_bounds(
             text,
-            current_bound=self.active_authority.numeric_bounds.get("amount"),
-            has_explicit_cap=self.active_authority.has_explicit_amount_cap,
+            current_scoped_bounds=self.active_authority.scoped_numeric_bounds,
+            explicit_cap_scopes=self.active_authority.scoped_explicit_caps,
         )
-        if new_bound is not None:
-            self.active_authority.numeric_bounds["amount"] = new_bound
-            if is_exp_cap:
+        if new_scoped:
+            self.active_authority.scoped_numeric_bounds = new_scoped
+            self.active_authority.scoped_explicit_caps = new_exp_scopes
+            self.active_authority.numeric_bounds["amount"] = min(new_scoped.values())
+            if new_exp_scopes:
                 self.active_authority.has_explicit_amount_cap = True
 
         if not revoked_here:

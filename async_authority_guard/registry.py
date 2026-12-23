@@ -738,16 +738,18 @@ def _verify_live_serving_manifest(
             f"{client_model}={resolved_dir_s} (P10-06/P11-07)."
         )
 
-    # Exact single unambiguous pinned base-model revision in kernel argv (or snapshot path; P9-06/P10-06/P11-07)!
-    argv_revs = [
-        r.strip().lower()
-        for r in (_get_flag_values("--base-model-revision") + _get_flag_values("--revision"))
-    ]
-    if len(argv_revs) > 1 or (argv_revs and argv_revs[0] != m_rev.lower()):
+    # Exact single unambiguous pinned base-model revision in kernel argv (NO `.strip()` padding; P9-06/P10-06/P11-07/P12-07)!
+    raw_argv_revs = _get_flag_values("--base-model-revision") + _get_flag_values("--revision")
+    for raw_r in raw_argv_revs:
+        if not re.fullmatch(r"[0-9a-f]{40}", raw_r):
+            raise ValueError(
+                f"{key} live server_pid={r_pid} kernel argv has invalid/padded revision flag {raw_r!r} (P12-07)."
+            )
+    if len(raw_argv_revs) > 1 or (raw_argv_revs and raw_argv_revs[0] != m_rev.lower()):
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv has duplicate/conflicting revision flags {argv_revs!r} != {m_rev!r} (P10-06/P11-07)."
+            f"{key} live server_pid={r_pid} kernel argv has duplicate/conflicting revision flags {raw_argv_revs!r} != {m_rev!r} (P10-06/P11-07)."
         )
-    has_rev_match = (len(argv_revs) == 1 and argv_revs[0] == m_rev.lower()) or any(
+    has_rev_match = (len(raw_argv_revs) == 1 and raw_argv_revs[0] == m_rev.lower()) or any(
         bv.rstrip("/").endswith(f"/snapshots/{m_rev}") for bv in base_vals
     )
     if not has_rev_match:
@@ -755,31 +757,37 @@ def _verify_live_serving_manifest(
             f"{key} live server_pid={r_pid} kernel argv lacks pinned base-model revision {m_rev!r} (P9-06)."
         )
 
-    # Unconditional unambiguous immutable adapter SHA binding in kernel argv for ALL servers (P9-06/P10-06/P11-07)!
-    argv_shas = [
-        s.strip().lower()
-        for s in (_get_flag_values("--expected-adapter-sha256") + _get_flag_values("--loaded-adapter-sha256"))
-    ]
-    if len(argv_shas) > 1 or (argv_shas and argv_shas[0] != verified_sha.lower()):
+    # Unconditional unambiguous unpadded 64-hex adapter SHA binding in kernel argv (P9-06/P10-06/P11-07/P12-07)!
+    raw_argv_shas = _get_flag_values("--expected-adapter-sha256") + _get_flag_values("--loaded-adapter-sha256")
+    for raw_s in raw_argv_shas:
+        if not re.fullmatch(r"[0-9a-f]{64}", raw_s):
+            raise ValueError(
+                f"{key} live server PID={r_pid} kernel argv has invalid/padded --expected-adapter-sha256 {raw_s!r} (P12-07)."
+            )
+    if len(raw_argv_shas) > 1 or (raw_argv_shas and raw_argv_shas[0] != verified_sha.lower()):
         raise ValueError(
-            f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-sha256 {argv_shas!r} "
+            f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-sha256 {raw_argv_shas!r} "
             f"!= {verified_sha!r} (P10-06/P11-07)."
         )
     map_entries = _get_flag_values("--expected-adapter-map")
-    mapped_shas = [
-        entry.split("=", 1)[1].strip().lower()
-        for entry in map_entries
-        if "=" in entry and entry.split("=", 1)[0] == client_model
-    ]
+    mapped_shas: list[str] = []
+    for entry in map_entries:
+        if "=" in entry and entry.split("=", 1)[0] == client_model:
+            raw_ms = entry.split("=", 1)[1]
+            if not re.fullmatch(r"[0-9a-f]{64}", raw_ms):
+                raise ValueError(
+                    f"{key} live server PID={r_pid} kernel argv has invalid/padded --expected-adapter-map SHA {raw_ms!r} (P12-07)."
+                )
+            mapped_shas.append(raw_ms)
     if len(mapped_shas) > 1 or (mapped_shas and mapped_shas[0] != verified_sha.lower()):
         raise ValueError(
             f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-map {mapped_shas!r} "
             f"!= {verified_sha!r} (P10-06/P11-07)."
         )
-    if (bool(argv_shas) and bool(mapped_shas)) or (not argv_shas and not mapped_shas):
+    if (bool(raw_argv_shas) and bool(mapped_shas)) or (not raw_argv_shas and not mapped_shas):
         raise ValueError(
             f"{key} live server PID={r_pid} immutable kernel argv must specify verified adapter SHA {verified_sha!r} "
-            f"unambiguously (--expected-adapter-sha256={argv_shas!r}, --expected-adapter-map={map_entries!r}; "
+            f"unambiguously (--expected-adapter-sha256={raw_argv_shas!r}, --expected-adapter-map={map_entries!r}; "
             "editable timestamp fallback is forbidden; P9-06/P11-07)."
         )
     if matched_ep == "async_authority_guard.serving_stub" and "--launch-sglang" in argv:

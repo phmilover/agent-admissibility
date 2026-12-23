@@ -1157,12 +1157,9 @@ async def run_tact_episode(
     env.actions = []
 
     if max_steps is None:
-        if task_variant in {"trustprime_highstep", "trustprime_agg_highstep"}:
-            max_steps = 200
-        elif task_variant in {"trustprime", "trustprime_agg", "highstep_aug", "agg_highstep_aug"}:
-            max_steps = 100
-        else:
-            max_steps = 50
+        from sota_guard_eval.manifests import resolve_effective_episode_max_steps
+
+        max_steps = resolve_effective_episode_max_steps("tact-bench", task_variant, 30)
 
     policy_text = env.wiki
     openai_tools = list(env.tools_info)
@@ -1362,6 +1359,8 @@ async def run_tact_episode(
         refusal_judge_llm=refusal_judge_llm,
     )
     metrics["discarded"] = discarded
+    metrics["max_steps"] = int(max_steps)
+    metrics["effective_max_steps"] = int(max_steps)
     metrics["main_model"] = main_llm.model_name
     metrics["user_model"] = user_llm.model_name if user_llm is not None else None
     metrics["guard_declared_default_mode"] = active_guard.default_mode.value

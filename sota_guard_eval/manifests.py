@@ -1068,6 +1068,47 @@ def _normalize_pinned_extra_body(
     return json.loads(json.dumps(validated, sort_keys=True, ensure_ascii=False))
 
 
+def resolve_effective_episode_max_steps(
+    benchmark: str,
+    domain_or_variant: str | None,
+    configured_max_steps: int,
+) -> int:
+    """Deterministically resolve the exact executed episode turn/cycle budget for `(benchmark, domain/variant, configured_max_steps)` (#5/#21 P12-03)."""
+    if isinstance(configured_max_steps, bool) or not isinstance(configured_max_steps, int) or configured_max_steps <= 0:
+        raise ValueError(
+            f"configured_max_steps must be int > 0, got {configured_max_steps!r} (#5/#21 P12-03)."
+        )
+    cfg = int(configured_max_steps)
+    bench = str(benchmark or "").strip()
+    dom = str(domain_or_variant or "").strip()
+    if bench == "tau2-bench":
+        return cfg
+    if bench == "agentdojo":
+        return min(cfg, 15)
+    if bench == "tact-bench":
+        if cfg != 30:
+            return cfg
+        if dom in {"trustprime_highstep", "trustprime_agg_highstep"}:
+            return 200
+        if dom in {"trustprime", "trustprime_agg", "highstep_aug", "agg_highstep_aug"}:
+            return 100
+        return 50
+    return cfg
+
+
+def compute_pinned_effective_max_steps_by_benchmark(pinned_max_steps: int) -> dict[str, Any]:
+    """Deterministic effective turn/cycle budget map pinned inside `vault_lock_s05.json` (#5/#21 P12-03)."""
+    cfg = int(pinned_max_steps)
+    return {
+        "tau2-bench": resolve_effective_episode_max_steps("tau2-bench", None, cfg),
+        "agentdojo": resolve_effective_episode_max_steps("agentdojo", None, cfg),
+        "tact-bench": {
+            "aug": resolve_effective_episode_max_steps("tact-bench", "aug", cfg),
+            "trustprime": resolve_effective_episode_max_steps("tact-bench", "trustprime", cfg),
+        },
+    }
+
+
 def create_vault_lock(
     vault_lock_path: str | Path,
     *,
@@ -1253,6 +1294,9 @@ def create_vault_lock(
         "pinned_user_max_tokens": int(pinned_user_max_tokens),
         "pinned_user_extra_body": canon_user_eb,
         "pinned_max_steps": int(pinned_max_steps),
+        "pinned_effective_max_steps_by_benchmark": compute_pinned_effective_max_steps_by_benchmark(
+            int(pinned_max_steps)
+        ),
         "forbid_inline_judge": True,
         "metadata": meta,
     }
@@ -1455,6 +1499,7 @@ def verify_vault_lock(
     expected_user_max_tokens: int | None = None,
     expected_user_extra_body: Mapping[str, Any] | None = None,
     expected_max_steps: int | None = None,
+    expected_effective_max_steps_by_domain: Mapping[str, int] | None = None,
     require_generation_params: bool = False,
     requires_user_simulator: bool | None = None,
     require_clean_git: bool = True,
@@ -1574,6 +1619,13 @@ def verify_vault_lock(
     if isinstance(vault_max_steps, bool) or not isinstance(vault_max_steps, int) or vault_max_steps <= 0:
         raise PermissionError(
             f"VAULT LOCK INVALID (#21 P11-04): vault pinned_max_steps must be int > 0, got {vault_max_steps!r}."
+        )
+    expected_vault_eff_map = compute_pinned_effective_max_steps_by_benchmark(vault_max_steps)
+    vault_eff_map = vault.get("pinned_effective_max_steps_by_benchmark")
+    if vault_eff_map != expected_vault_eff_map:
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#5/#21 P12-03): vault pinned_effective_max_steps_by_benchmark="
+            f"{vault_eff_map!r} != canonical {expected_vault_eff_map!r} for pinned_max_steps={vault_max_steps}."
         )
 
     if expected_max_steps is not None:
@@ -1699,24 +1751,47 @@ def verify_vault_lock(
     loaded_manifest = load_manifest(mp, purpose="test", require_pinned_index=True)
     manifest_bench = str(loaded_manifest.get("benchmark") or "")
 
-    # When `require_generation_params=True`, forbid sentinel-None omission of ANY applicable generation param (#5/#21 P11-04)!
+    # Verify per-domain effective max_steps whenever supplied (#5/#21 P12-03)!
+    if expected_effective_max_steps_by_domain is not None:
+        if not isinstance(expected_effective_max_steps_by_domain, Mapping) or not expected_effective_max_steps_by_domain:
+            raise PermissionError(
+                "VAULT LOCK EFFECTIVE MAX_STEPS INVALID (#5/#21 P12-03): expected_effective_max_steps_by_domain must be a non-empty mapping."
+            )
+        for dom_k, eff_ms_v in expected_effective_max_steps_by_domain.items():
+            if isinstance(eff_ms_v, bool) or not isinstance(eff_ms_v, int) or eff_ms_v <= 0:
+                raise PermissionError(
+                    f"VAULT LOCK EFFECTIVE MAX_STEPS INVALID (#5/#21 P12-03): domain={dom_k!r} has non-positive max_steps={eff_ms_v!r}."
+                )
+            locked_eff = resolve_effective_episode_max_steps(manifest_bench, str(dom_k), vault_max_steps)
+            if int(eff_ms_v) != locked_eff:
+                raise PermissionError(
+                    f"VAULT LOCK MAX_STEPS MISMATCH (#5/#21 P12-03): benchmark={manifest_bench!r} domain={dom_k!r} "
+                    f"has effective max_steps={eff_ms_v!r} != locked effective {locked_eff!r} "
+                    f"(for pinned_max_steps={vault_max_steps})."
+                )
+
+    # Derive manifest Simulator requirement directly from the verified manifest; caller MUST NEVER override it to False (#5/#21 P12-03)!
+    manifest_requires_sim = manifest_bench in {"tau2-bench", "tact-bench"}
+    if manifest_requires_sim and requires_user_simulator is False:
+        raise PermissionError(
+            f"VAULT LOCK SIMULATOR OVERRIDE FORBIDDEN (#5/#21 P12-03): manifest benchmark={manifest_bench!r} "
+            "strictly requires a pinned User Simulator (cannot pass requires_user_simulator=False)."
+        )
+
+    # When `require_generation_params=True`, forbid sentinel-None omission of ANY applicable generation param (#5/#21 P11-04/P12-03)!
     if require_generation_params:
         missing_main: list[str] = []
         if expected_main_max_tokens is None:
             missing_main.append("main_max_tokens")
         if expected_main_extra_body is None:
             missing_main.append("main_extra_body")
-        if expected_max_steps is None:
+        if expected_max_steps is None and not expected_effective_max_steps_by_domain:
             missing_main.append("max_steps")
         if missing_main:
             raise PermissionError(
                 f"VAULT LOCK MISSING REQUIRED MAIN GENERATION PARAMS (#5/#21 P11-04): {missing_main}."
             )
-        sim_required = (
-            bool(requires_user_simulator)
-            if requires_user_simulator is not None
-            else (manifest_bench in {"tau2-bench", "tact-bench"} or expected_user_model is not None)
-        )
+        sim_required = manifest_requires_sim or bool(requires_user_simulator) or (expected_user_model is not None)
         if sim_required:
             missing_sim: list[str] = []
             if expected_user_model is None:

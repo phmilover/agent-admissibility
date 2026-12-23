@@ -160,38 +160,71 @@ def _parse_tool_arguments(raw_args: Any) -> dict[str, Any]:
     return {"_raw": raw_args}
 
 
-def _serialize_logprobs(lp_obj: Any) -> dict[str, Any] | None:
-    """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict."""
+_EXTRA_LOGPROB_KEYS: tuple[str, ...] = (
+    "logprob",
+    "token",
+    "tokens",
+    "token_logprobs",
+    "top_logprobs",
+)
+
+
+def _merge_model_extra(obj: Any, target: dict[str, Any]) -> None:
+    """Merge any Pydantic `model_extra` keys onto `target` without dropping conflicting logprob representations (#14 P12-08)."""
+    extra = getattr(obj, "model_extra", None)
+    if isinstance(extra, Mapping):
+        for k, v in extra.items():
+            if k not in target:
+                target[k] = v
+
+
+def _serialize_logprobs(lp_obj: Any) -> Any:
+    """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict preserving all `model_extra` fields (#14 P12-08)."""
     if lp_obj is None:
         return None
-    if isinstance(lp_obj, dict):
-        return lp_obj
+    if isinstance(lp_obj, Mapping):
+        return dict(lp_obj)
     if hasattr(lp_obj, "model_dump"):
         try:
-            return lp_obj.model_dump()
+            dumped = lp_obj.model_dump()
+            if isinstance(dumped, dict):
+                _merge_model_extra(lp_obj, dumped)
+                raw_content = getattr(lp_obj, "content", None)
+                dumped_content = dumped.get("content")
+                if isinstance(raw_content, list) and isinstance(dumped_content, list):
+                    for raw_item, dumped_item in zip(raw_content, dumped_content):
+                        if isinstance(dumped_item, dict):
+                            _merge_model_extra(raw_item, dumped_item)
+                return dumped
         except Exception:
             pass
     content = getattr(lp_obj, "content", None)
     if content is None:
-        return None
+        extra_only: dict[str, Any] = {}
+        _merge_model_extra(lp_obj, extra_only)
+        if extra_only:
+            return extra_only
+        return lp_obj if not isinstance(lp_obj, (bool,)) else None
     serialized_content: list[dict[str, Any]] = []
     for item in content:
         top_list: list[dict[str, Any]] = []
         for top in getattr(item, "top_logprobs", None) or ():
-            top_list.append(
-                {
-                    "token": getattr(top, "token", ""),
-                    "logprob": float(getattr(top, "logprob", 0.0)),
-                }
-            )
-        serialized_content.append(
-            {
-                "token": getattr(item, "token", ""),
-                "logprob": float(getattr(item, "logprob", 0.0)),
-                "top_logprobs": top_list,
+            top_d: dict[str, Any] = {
+                "token": getattr(top, "token", ""),
+                "logprob": float(getattr(top, "logprob", 0.0)),
             }
-        )
-    return {"content": serialized_content}
+            _merge_model_extra(top, top_d)
+            top_list.append(top_d)
+        item_d: dict[str, Any] = {
+            "token": getattr(item, "token", ""),
+            "logprob": float(getattr(item, "logprob", 0.0)),
+            "top_logprobs": top_list,
+        }
+        _merge_model_extra(item, item_d)
+        serialized_content.append(item_d)
+    out: dict[str, Any] = {"content": serialized_content}
+    _merge_model_extra(lp_obj, out)
+    return out
 
 
 class OpenAICompatAsyncClient(AsyncLLMClient):
@@ -311,6 +344,44 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             # logprob consumers fail closed when a server omits logprobs (#14).
             "logprobs": lp_serialized,
         }
+
+        # Preserve extra choice-level and response-level logprob fields (`model_extra` or direct attrs)
+        # so conflicting/spoofed server logprob representations are NEVER silently dropped by SDK serialization (#14 P12-08)!
+        choice_extra_map = getattr(choice, "model_extra", None)
+        choice_extras: dict[str, Any] = dict(choice_extra_map) if isinstance(choice_extra_map, Mapping) else {}
+        resp_extra_map = getattr(resp, "model_extra", None)
+        resp_extras: dict[str, Any] = dict(resp_extra_map) if isinstance(resp_extra_map, Mapping) else {}
+        for _ek in _EXTRA_LOGPROB_KEYS:
+            if _ek not in choice_extras and hasattr(choice, _ek):
+                choice_extras[_ek] = getattr(choice, _ek)
+            if _ek not in resp_extras and hasattr(resp, _ek):
+                resp_extras[_ek] = getattr(resp, _ek)
+
+        conflicting_extra_lp = False
+        for _ek in _EXTRA_LOGPROB_KEYS:
+            in_c = _ek in choice_extras
+            in_r = _ek in resp_extras
+            if in_c and in_r:
+                if choice_extras[_ek] != resp_extras[_ek]:
+                    conflicting_extra_lp = True
+                raw_payload[_ek] = choice_extras[_ek]
+            elif in_c:
+                raw_payload[_ek] = choice_extras[_ek]
+            elif in_r:
+                raw_payload[_ek] = resp_extras[_ek]
+
+        if "logprobs" in resp_extras:
+            resp_lp_ser = _serialize_logprobs(resp_extras["logprobs"])
+            if lp_serialized is None:
+                raw_payload["logprobs"] = resp_lp_ser
+            elif resp_lp_ser != lp_serialized:
+                conflicting_extra_lp = True
+
+        if conflicting_extra_lp:
+            raw_payload["_conflicting_extra_logprobs"] = True
+            # Also poison `token_logprobs` with a deterministic non-list sentinel so ANY strict
+            # logprob parser unconditionally fails closed even without inspecting custom marker keys!
+            raw_payload["token_logprobs"] = "__conflicting_extra_logprobs__"
 
         return LLMResponse(
             content=content,

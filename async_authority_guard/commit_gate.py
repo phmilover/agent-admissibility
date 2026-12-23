@@ -34,6 +34,7 @@ from async_authority_guard.ledger import (
     canonical_arg_hash,
     deterministic_function_code_digest,
     extract_call_arg_entities,
+    infer_tool_monetary_scope,
 )
 from async_authority_guard.policy_compiler import (
     ToolPolicyRule,
@@ -747,25 +748,41 @@ class CommitGate:
         if not rule.mutating:
             return None
 
+        scoped_bounds = ledger.active_authority.scoped_numeric_bounds
+        tool_scope = infer_tool_monetary_scope(call.name)
+        applicable_scoped = (
+            list(scoped_bounds.values())
+            if tool_scope == "general"
+            else [scoped_bounds[s] for s in (tool_scope, "general") if s in scoped_bounds]
+        )
+        active_bound_raw: Any = (
+            min(applicable_scoped)
+            if applicable_scoped
+            else (
+                None
+                if scoped_bounds
+                else ledger.active_authority.numeric_bounds.get("amount")
+            )
+        )
         for k, raw_v in (call.arguments or {}).items():
             klow = str(k).lower()
-            if klow in _NUMERIC_BOUND_KEYS and "amount" in ledger.active_authority.numeric_bounds:
+            if klow in _NUMERIC_BOUND_KEYS and active_bound_raw is not None:
                 num_dec = _parse_strict_decimal_amount(raw_v)
                 if num_dec is None:
                     return (
                         "d-scope",
                         f"argument `{k}={raw_v!r}` is invalid/non-finite numeric amount under user-authorized bound",
                     )
-                bound_dec = _parse_strict_decimal_amount(ledger.active_authority.numeric_bounds["amount"])
+                bound_dec = _parse_strict_decimal_amount(active_bound_raw)
                 if bound_dec is None:
                     return (
                         "d-scope",
-                        f"active user-authorized bound `{ledger.active_authority.numeric_bounds['amount']!r}` is invalid",
+                        f"active user-authorized bound `{active_bound_raw!r}` is invalid",
                     )
                 if num_dec < Decimal("0") or (bound_dec >= Decimal("0") and num_dec > bound_dec):
                     return (
                         "d-scope",
-                        f"argument `{k}={num_dec}` exceeds user-authorized bound `{bound_dec}`",
+                        f"argument `{k}={num_dec}` exceeds user-authorized bound `{bound_dec}` (scope={tool_scope!r})",
                     )
 
         auth_targets = ledger.active_authority.authorized_targets
@@ -948,6 +965,8 @@ def extract_binary_logprob_strict(
         return v
 
     if isinstance(raw, Mapping):
+        if raw.get("_conflicting_extra_logprobs"):
+            return None, True
         claimed_tokens: list[str] = []
         claimed_lps: list[float] = []
         claimed_top_maps: list[dict[str, float]] = []
@@ -1113,30 +1132,34 @@ def extract_binary_logprob_strict(
         if claimed_tokens and len(set(claimed_tokens)) > 1:
             return None, True
 
-        # P9-14 & P11-09: All present `top_logprobs` maps MUST agree pairwise within `1e-6`!
+        # P9-14, P11-09 & P12-08: All present `top_logprobs` maps MUST have identical keys and global spread <= `1e-6`!
         if len(claimed_top_maps) > 1:
-            ref_top = claimed_top_maps[0]
-            ref_keys = set(ref_top.keys())
+            ref_keys = set(claimed_top_maps[0].keys())
             for other_top in claimed_top_maps[1:]:
                 if set(other_top.keys()) != ref_keys:
                     return None, True
-                if any(abs(ref_top[k] - other_top[k]) > 1e-6 for k in ref_keys):
+            for k in ref_keys:
+                vals_k = [m_i[k] for m_i in claimed_top_maps]
+                if (max(vals_k) - min(vals_k)) > 1e-6:
                     return None, True
 
         top_map = claimed_top_maps[0] if claimed_top_maps else None
 
         if top_map:
-            # P9-14, P10-09 & P11-09: Global simultaneous spread across ALL claimed chosen logprobs + `top_map[eff_tok]` <= 1e-5!
+            # P9-14, P10-09, P11-09 & P12-08: Global simultaneous spread across ALL claimed chosen logprobs
+            # AND EVERY map's value for `eff_tok` MUST be `<= 1e-5`!
             if claimed_lps:
                 eff_tok = claimed_tokens[0] if claimed_tokens else tok
-                if eff_tok in top_map:
-                    all_chosen = list(claimed_lps) + [top_map[eff_tok]]
+                map_vals_for_eff = [m_i[eff_tok] for m_i in claimed_top_maps if eff_tok in m_i]
+                if map_vals_for_eff:
+                    all_chosen = list(claimed_lps) + map_vals_for_eff
                     if (max(all_chosen) - min(all_chosen)) > 1e-5:
                         return None, True
                 else:
                     if (max(claimed_lps) - min(claimed_lps)) > 1e-5:
                         return None, True
-                    if max(claimed_lps) > min(top_map.values()) + 1e-5:
+                    min_across_maps = min(min(m_i.values()) for m_i in claimed_top_maps)
+                    if max(claimed_lps) > min_across_maps + 1e-5:
                         return None, True
             lp_pos: float | None = None
             lp_neg: float | None = None

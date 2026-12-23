@@ -15,6 +15,7 @@ import base64
 from contextlib import contextmanager
 import json
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -111,10 +112,10 @@ def validate_serving_stub_cli_tokens(argv: Sequence[str] | None = None) -> tuple
         def error(self, message: str) -> None:  # type: ignore[override]
             raise ValueError(f"serving_stub CLI validation error: {message}")
 
-    p = _RaisingParser(prog="async_authority_guard.serving_stub", add_help=False)
+    p = _RaisingParser(prog="async_authority_guard.serving_stub", add_help=False, allow_abbrev=False)
     p.add_argument("--base-model", required=True, action=_SingleValueAction)
     p.add_argument("--base-model-revision", required=True, action=_SingleValueAction)
-    p.add_argument("--host", default="127.0.0.1", action=_SingleValueAction)
+    p.add_argument("--host", required=True, action=_SingleValueAction)
     p.add_argument("--port", type=int, required=True, action=_SingleValueAction)
     p.add_argument("--lora-paths", required=True, action=_SingleValueAction)
     p.add_argument("--expected-adapter-sha256", required=True, action=_SingleValueAction)
@@ -137,6 +138,19 @@ def validate_serving_stub_cli_tokens(argv: Sequence[str] | None = None) -> tuple
             )
     if "=" not in args.lora_paths:
         raise ValueError("Invalid --lora-paths format; expected <served_name>=<adapter_dir>")
+    # P12-06 & P12-07b: Reject padded/whitespace/LF SHAs, revisions, host & base_model (NO `.strip()` coercion!)
+    if not isinstance(args.host, str) or not args.host or args.host != args.host.strip():
+        raise ValueError(f"Invalid/whitespace-padded --host {args.host!r} (P12-06).")
+    if not isinstance(args.base_model, str) or not args.base_model or args.base_model != args.base_model.strip():
+        raise ValueError(f"Invalid/whitespace-padded --base-model {args.base_model!r} (P12-06).")
+    if not isinstance(args.base_model_revision, str) or not re.fullmatch(r"[0-9a-f]{40}", args.base_model_revision):
+        raise ValueError(
+            f"Invalid/padded --base-model-revision {args.base_model_revision!r}; expected unpadded lowercase 40-hex (P12-07)."
+        )
+    if not isinstance(args.expected_adapter_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", args.expected_adapter_sha256):
+        raise ValueError(
+            f"Invalid/padded --expected-adapter-sha256 {args.expected_adapter_sha256!r}; expected unpadded lowercase 64-hex (P12-07)."
+        )
     return args, extra_sglang_args
 
 
@@ -153,14 +167,14 @@ def _main(argv: list[str] | None = None) -> int:
         validate_and_hash_lora_safetensors_dir,
     )
 
-    pinned = PINNED_APPROVED_BASE_MODELS.get(args.base_model.strip())
-    if pinned is not None and args.base_model_revision.strip().lower() != pinned["revision"]:
+    pinned = PINNED_APPROVED_BASE_MODELS.get(args.base_model)
+    if pinned is not None and args.base_model_revision != pinned["revision"]:
         raise SystemExit(
             f"base-model-revision mismatch for {args.base_model}: "
             f"{args.base_model_revision!r} != {pinned['revision']!r}"
         )
 
-    exp_sha = args.expected_adapter_sha256.strip().lower()
+    exp_sha = args.expected_adapter_sha256
     if args.stdin_bundle:
         raw_line = sys.stdin.readline()
         if not raw_line:
