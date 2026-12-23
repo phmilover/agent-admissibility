@@ -179,7 +179,7 @@ def _merge_model_extra(obj: Any, target: dict[str, Any]) -> None:
 
 
 def _serialize_logprobs(lp_obj: Any) -> Any:
-    """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict preserving all `model_extra` fields (#14 P12-08)."""
+    """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict preserving all `model_extra` fields (#14 P12-08/P13-07)."""
     if lp_obj is None:
         return None
     if isinstance(lp_obj, Mapping):
@@ -195,6 +195,12 @@ def _serialize_logprobs(lp_obj: Any) -> Any:
                     for raw_item, dumped_item in zip(raw_content, dumped_content):
                         if isinstance(dumped_item, dict):
                             _merge_model_extra(raw_item, dumped_item)
+                            raw_tops = getattr(raw_item, "top_logprobs", None)
+                            dumped_tops = dumped_item.get("top_logprobs")
+                            if isinstance(raw_tops, list) and isinstance(dumped_tops, list):
+                                for raw_top, dumped_top in zip(raw_tops, dumped_tops):
+                                    if isinstance(dumped_top, dict):
+                                        _merge_model_extra(raw_top, dumped_top)
                 return dumped
         except Exception:
             pass
@@ -345,43 +351,61 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             "logprobs": lp_serialized,
         }
 
-        # Preserve extra choice-level and response-level logprob fields (`model_extra` or direct attrs)
-        # so conflicting/spoofed server logprob representations are NEVER silently dropped by SDK serialization (#14 P12-08)!
+        # Preserve ALL extra choice-level and response-level logprob fields (`model_extra` or direct attrs)
+        # without literal dict equality poisoning so downstream strict parsers can normalize & compare
+        # numeric logprobs jointly with consistent tolerance (#14 P12-08/P13-07)!
         choice_extra_map = getattr(choice, "model_extra", None)
-        choice_extras: dict[str, Any] = dict(choice_extra_map) if isinstance(choice_extra_map, Mapping) else {}
+        choice_extras_raw: Mapping[str, Any] = choice_extra_map if isinstance(choice_extra_map, Mapping) else {}
         resp_extra_map = getattr(resp, "model_extra", None)
-        resp_extras: dict[str, Any] = dict(resp_extra_map) if isinstance(resp_extra_map, Mapping) else {}
+        resp_extras_raw: Mapping[str, Any] = resp_extra_map if isinstance(resp_extra_map, Mapping) else {}
+
+        def _collect_extra_lp_fields(obj: Any, extra_map: Mapping[str, Any]) -> dict[str, Any]:
+            found: dict[str, Any] = {}
+            for k, v in extra_map.items():
+                ks = str(k)
+                if ks in _EXTRA_LOGPROB_KEYS or ("logprob" in ks.lower() and ks != "logprobs"):
+                    found[ks] = v
+            for _ek in _EXTRA_LOGPROB_KEYS:
+                if _ek not in found and hasattr(obj, _ek):
+                    attr_v = getattr(obj, _ek)
+                    if not callable(attr_v):
+                        found[_ek] = attr_v
+            return found
+
+        c_lp_fields = _collect_extra_lp_fields(choice, choice_extras_raw)
+        r_lp_fields = _collect_extra_lp_fields(resp, resp_extras_raw)
+
+        # Keep backward-compatible top-level population for extra logprob keys (choice preferred if both exist)
+        _RESERVED_RAW_KEYS = frozenset({"model", "finish_reason", "usage", "logprobs"})
         for _ek in _EXTRA_LOGPROB_KEYS:
-            if _ek not in choice_extras and hasattr(choice, _ek):
-                choice_extras[_ek] = getattr(choice, _ek)
-            if _ek not in resp_extras and hasattr(resp, _ek):
-                resp_extras[_ek] = getattr(resp, _ek)
+            if _ek in c_lp_fields:
+                raw_payload[_ek] = c_lp_fields[_ek]
+            elif _ek in r_lp_fields:
+                raw_payload[_ek] = r_lp_fields[_ek]
+        for _src_map in (c_lp_fields, r_lp_fields):
+            for _k, _v in _src_map.items():
+                if _k not in _RESERVED_RAW_KEYS and _k not in raw_payload:
+                    raw_payload[_k] = _v
 
-        conflicting_extra_lp = False
-        for _ek in _EXTRA_LOGPROB_KEYS:
-            in_c = _ek in choice_extras
-            in_r = _ek in resp_extras
-            if in_c and in_r:
-                if choice_extras[_ek] != resp_extras[_ek]:
-                    conflicting_extra_lp = True
-                raw_payload[_ek] = choice_extras[_ek]
-            elif in_c:
-                raw_payload[_ek] = choice_extras[_ek]
-            elif in_r:
-                raw_payload[_ek] = resp_extras[_ek]
+        extra_containers = [d for d in (c_lp_fields, r_lp_fields) if d]
+        if extra_containers:
+            raw_payload["_extra_logprobs_containers"] = extra_containers
 
-        if "logprobs" in resp_extras:
-            resp_lp_ser = _serialize_logprobs(resp_extras["logprobs"])
-            if lp_serialized is None:
-                raw_payload["logprobs"] = resp_lp_ser
-            elif resp_lp_ser != lp_serialized:
-                conflicting_extra_lp = True
+        extra_lp_objs: list[Any] = []
+        if "logprobs" in choice_extras_raw:
+            extra_lp_objs.append(_serialize_logprobs(choice_extras_raw["logprobs"]))
+        if "logprobs" in resp_extras_raw:
+            extra_lp_objs.append(_serialize_logprobs(resp_extras_raw["logprobs"]))
+        elif hasattr(resp, "logprobs"):
+            resp_lp_attr = getattr(resp, "logprobs")
+            if not callable(resp_lp_attr) and resp_lp_attr is not None:
+                extra_lp_objs.append(_serialize_logprobs(resp_lp_attr))
 
-        if conflicting_extra_lp:
-            raw_payload["_conflicting_extra_logprobs"] = True
-            # Also poison `token_logprobs` with a deterministic non-list sentinel so ANY strict
-            # logprob parser unconditionally fails closed even without inspecting custom marker keys!
-            raw_payload["token_logprobs"] = "__conflicting_extra_logprobs__"
+        if extra_lp_objs:
+            if lp_serialized is None and len(extra_lp_objs) == 1:
+                raw_payload["logprobs"] = extra_lp_objs[0]
+            else:
+                raw_payload["_extra_logprobs_objects"] = extra_lp_objs
 
         return LLMResponse(
             content=content,

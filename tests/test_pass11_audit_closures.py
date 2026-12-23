@@ -211,6 +211,7 @@ def test_p11_01_cross_process_deterministic_config_sha256_for_b0_o1_o2_o2_4b(
         "    expected_main_model='Qwen/Qwen3-8B',\n"
         "    expected_user_model=m_mod.PINNED_USER_SIMULATOR_MODEL,\n"
         "    expected_execution_mode='async_parallel',\n"
+        "    expected_temperature=0.7,\n"
         "    expected_main_max_tokens=1024,\n"
         "    expected_main_extra_body={},\n"
         "    expected_user_temperature=0.0,\n"

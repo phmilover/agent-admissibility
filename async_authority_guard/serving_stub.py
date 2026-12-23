@@ -59,6 +59,23 @@ _RESERVED_LAUNCH_FLAGS: frozenset[str] = frozenset(
 )
 
 
+_CANONICAL_PORT_RE = re.compile(r"^[1-9][0-9]{0,4}\Z")
+
+
+def validate_canonical_tcp_port_token(port_token: object) -> int:
+    """Validate an unpadded base-10 TCP port token (`1..65535`, no leading zeros/signs/whitespace/LF; P13-06)."""
+    if not isinstance(port_token, str) or not _CANONICAL_PORT_RE.fullmatch(port_token):
+        raise ValueError(
+            f"Invalid/non-canonical --port {port_token!r}; expected unpadded decimal integer in 1..65535 (P13-06)."
+        )
+    port_num = int(port_token)
+    if port_num < 1 or port_num > 65535:
+        raise ValueError(
+            f"Out-of-range --port {port_token!r}; expected integer in 1..65535 (P13-06)."
+        )
+    return port_num
+
+
 def validate_serving_stub_cli_tokens(argv: Sequence[str] | None = None) -> tuple[argparse.Namespace, list[str]]:
     """Shared strict CLI flag parser/validator used by BOTH launcher `_main` AND `_verify_live_serving_manifest` (P11-07)."""
     tok_list = list(argv) if argv is not None else list(sys.argv[1:])
@@ -116,7 +133,7 @@ def validate_serving_stub_cli_tokens(argv: Sequence[str] | None = None) -> tuple
     p.add_argument("--base-model", required=True, action=_SingleValueAction)
     p.add_argument("--base-model-revision", required=True, action=_SingleValueAction)
     p.add_argument("--host", required=True, action=_SingleValueAction)
-    p.add_argument("--port", type=int, required=True, action=_SingleValueAction)
+    p.add_argument("--port", required=True, action=_SingleValueAction)
     p.add_argument("--lora-paths", required=True, action=_SingleValueAction)
     p.add_argument("--expected-adapter-sha256", required=True, action=_SingleValueAction)
     p.add_argument("--stdin-bundle", action="store_true")
@@ -138,9 +155,13 @@ def validate_serving_stub_cli_tokens(argv: Sequence[str] | None = None) -> tuple
             )
     if "=" not in args.lora_paths:
         raise ValueError("Invalid --lora-paths format; expected <served_name>=<adapter_dir>")
-    # P12-06 & P12-07b: Reject padded/whitespace/LF SHAs, revisions, host & base_model (NO `.strip()` coercion!)
+    lora_alias, lora_dir_tok = args.lora_paths.split("=", 1)
+    if not lora_alias or lora_alias != lora_alias.strip() or not lora_dir_tok or lora_dir_tok != lora_dir_tok.strip():
+        raise ValueError(f"Invalid/whitespace-padded --lora-paths {args.lora_paths!r} (P13-06).")
+    # P12-06, P12-07b & P13-06: Reject padded/whitespace/LF host, port, base_model, SHAs & revisions (NO coercion!)
     if not isinstance(args.host, str) or not args.host or args.host != args.host.strip():
         raise ValueError(f"Invalid/whitespace-padded --host {args.host!r} (P12-06).")
+    args.port = validate_canonical_tcp_port_token(args.port)
     if not isinstance(args.base_model, str) or not args.base_model or args.base_model != args.base_model.strip():
         raise ValueError(f"Invalid/whitespace-padded --base-model {args.base_model!r} (P12-06).")
     if not isinstance(args.base_model_revision, str) or not re.fullmatch(r"[0-9a-f]{40}", args.base_model_revision):

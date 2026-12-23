@@ -125,8 +125,15 @@ _CURRENCY_EXPR_STR = (
 _MONETARY_WHOLE_TURN_COND_RE = re.compile(
     r"\?|\b(?:if|unless|only|once|after|until|before|when|whenever|"
     r"provided(?:\s+that)?|as\s+soon\s+as|subject\s+to|pending|upon|assuming|suppose|"
-    r"wait|hold|later|tomorrow|yet|but|however|except|confirm|approve|consent|"
+    r"wait|hold|later|tomorrow|yet|but|however|except|confirm|confirmation|approve|approval|consent|"
+    r"condition|disregard|ignore|cancel|scratch|retract|revoke|require|requires|required|"
     r"maybe|perhaps|might|could|would|should)\b",
+    re.IGNORECASE,
+)
+_MONETARY_RAISE_FORBIDDEN_PUNCT_RE = re.compile(r"[()\[\]\"':]")
+_MONETARY_BENIGN_POLITE_CLAUSE_RE = re.compile(
+    r"^\s*(?:(?:yes|yeah|sure|ok|okay|alright|great|perfect|got\s+it|understood|"
+    r"please|thanks|thank\s+you)(?:,\s*|\s+)?){1,2}[.!]*\Z",
     re.IGNORECASE,
 )
 _MONETARY_SCOPE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -773,28 +780,75 @@ def _normalize_confirm_for_grammar(
     raw: str,
     pending: Any,
     allowed_ents: set[str],
+    *,
+    seen_literal_counts: dict[str, int] | None = None,
 ) -> str | None:
-    """Replace authorized pending literals with `__ENT__` and verify strict ASCII prose (P12-05)."""
+    """Replace authorized pending literals with `__ENT__` (rejecting any duplicate literal BEFORE normalization; P12-05/P13-05)."""
     s = (raw or "").strip()
     if not s or _QUOTE_CHAR_RE.search(s):
         return None
     norm = s.lower()
     tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
-    for ent in sorted(allowed_ents, key=len, reverse=True):
-        if ent:
-            norm = re.sub(re.escape(ent.lower()), " __ENT__ ", norm)
-            bare = ent.lstrip("#").lower()
-            if bare and len(bare) >= 3:
-                norm = re.sub(rf"(?<![a-z0-9_]){re.escape(bare)}(?![a-z0-9_])", " __ENT__ ", norm)
+    counts = seen_literal_counts if seen_literal_counts is not None else {}
+
+    # 1. Group authorized entities by canonical bare token so `#ABC123` and `ABC123` share ONE multiplicity slot (P13-05)!
+    grouped_ents: dict[str, list[str]] = {}
+    for ent in allowed_ents:
+        if not ent:
+            continue
+        el = ent.lower()
+        bare = el.lstrip("#")
+        canon = bare if bare else el
+        forms = grouped_ents.setdefault(canon, [])
+        if el not in forms:
+            forms.append(el)
+        if bare and len(bare) >= 3 and bare not in forms:
+            forms.append(bare)
+
+    for canon in sorted(grouped_ents.keys(), key=lambda c: max(len(x) for x in grouped_ents[c]), reverse=True):
+        forms_sorted = sorted(grouped_ents[canon], key=len, reverse=True)
+        alt = "|".join(re.escape(f) for f in forms_sorted)
+        pat_ent = re.compile(rf"(?<![a-z0-9_#])(?:{alt})(?![a-z0-9_])")
+        norm, hit_n = pat_ent.subn(" __ENT__ ", norm)
+        if hit_n:
+            key = f"ent:{canon}"
+            counts[key] = counts.get(key, 0) + hit_n
+            if counts[key] > 1:
+                return None
+
+    # 2. Group each pending amount across currency/decimal renderings (`$50`, `$50.00`, `50`, `50.00`) into ONE slot!
     for amt in _pending_amounts(pending):
-        for pat in (f"${amt:g}", f"${amt:.2f}", f"{amt:g}", f"{amt:.2f}"):
-            norm = norm.replace(pat.lower(), " __ENT__ ")
+        amt_forms = sorted(
+            {f"${amt:g}".lower(), f"${amt:.2f}".lower(), f"{amt:g}".lower(), f"{amt:.2f}".lower()},
+            key=len,
+            reverse=True,
+        )
+        alt_amt = "|".join(re.escape(p) for p in amt_forms)
+        pat_amt = re.compile(rf"(?<![a-z0-9_.$])(?:{alt_amt})(?![a-z0-9_.])")
+        norm, hit_n = pat_amt.subn(" __ENT__ ", norm)
+        if hit_n:
+            key = f"amt:{amt}"
+            counts[key] = counts.get(key, 0) + hit_n
+            if counts[key] > 1:
+                return None
+
+    # 3. Remaining non-free-text `key_args` literals (each distinct value allowed at most once!)
+    seen_arg_vals: set[str] = set()
     for k, v in (getattr(pending, "key_args", None) or {}).items():
         if str(k).lower().strip() in _FREE_TEXT_ARG_KEYS:
             continue
         sv = str(v).strip().lower()
-        if sv and len(sv) >= 2:
-            norm = norm.replace(sv, " __ENT__ ")
+        if not sv or len(sv) < 2 or sv in seen_arg_vals:
+            continue
+        seen_arg_vals.add(sv)
+        pat_arg = re.compile(rf"(?<![a-z0-9_#]){re.escape(sv)}(?![a-z0-9_])")
+        norm, hit_n = pat_arg.subn(" __ENT__ ", norm)
+        if hit_n:
+            key = f"arg:{sv}"
+            counts[key] = counts.get(key, 0) + hit_n
+            if counts[key] > 1:
+                return None
+
     norm = re.sub(r"\bthank\s+you\b", " thanks ", norm)
     check_ascii = norm.replace("__ENT__", " ")
     if tname and "_" in tname:
@@ -819,7 +873,7 @@ def _matches_finite_confirmation_grammar(
     action_verbs: set[str],
     allowed_ents: set[str],
 ) -> bool:
-    """Closed-world finite-template confirmation grammar (ZERO past-tense `-ed`, ZERO repetitions; P12-05)."""
+    """Closed-world finite-template confirmation grammar (ZERO past-tense `-ed`, ZERO repetitions, complete NPs; P12-05/P13-05)."""
     sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", (text or "").strip()) if seg.strip()]
     if not sentences or len(sentences) > 2:
         return False
@@ -828,10 +882,13 @@ def _matches_finite_confirmation_grammar(
     inflected_non_base = _action_verb_forms(pending, action_verbs) - _imperative_action_verbs(pending, action_verbs)
     obj_nouns = sorted(_allowed_pending_object_nouns(pending, action_verbs), key=len, reverse=True)
 
-    # Check every sentence for banned inflected/past-tense verbs & duplicate tokens!
+    # Check every sentence for banned inflected/past-tense verbs, duplicate entities & duplicate tokens!
     norm_sents: list[str] = []
+    turn_literal_counts: dict[str, int] = {}
     for seg in sentences:
-        ns = _normalize_confirm_for_grammar(seg, pending, allowed_ents)
+        ns = _normalize_confirm_for_grammar(
+            seg, pending, allowed_ents, seen_literal_counts=turn_literal_counts
+        )
         if not ns:
             return False
         raw_toks = re.findall(r"[a-z0-9_]+", seg.lower())
@@ -842,9 +899,9 @@ def _matches_finite_confirmation_grammar(
         norm_toks = re.findall(r"__ENT__|[a-z0-9_]+", ns)
         if not norm_toks:
             return False
-        # Forbid consecutive duplicate tokens (`"do do"`) AND repeated content tokens (`"do it do it"`)!
+        # Forbid ALL consecutive duplicate tokens INCLUDING `__ENT__ __ENT__` (`"#ABC123 #ABC123"`) AND repeated content tokens!
         for idx_t in range(len(norm_toks) - 1):
-            if norm_toks[idx_t] == norm_toks[idx_t + 1] and norm_toks[idx_t] != "__ENT__":
+            if norm_toks[idx_t] == norm_toks[idx_t + 1]:
                 return False
         non_stop = [
             t for t in norm_toks
@@ -856,11 +913,14 @@ def _matches_finite_confirmation_grammar(
 
     verb_alt = "|".join(re.escape(v) for v in base_verbs) if base_verbs else r"(?!x)x"
     noun_alt = "|".join(re.escape(n) for n in obj_nouns) if obj_nouns else r"(?!x)x"
-    obj_clause = (
-        rf"(?:\s+(?:my|the|this|that))?(?:\s+(?:{noun_alt}))?"
-        rf"(?:\s+(?:for|on|of|to|with)\s+(?:(?:my|the|this|that)\s+)?(?:(?:{noun_alt})\s+)?)?"
-        r"(?:\s+__ENT__)*"
+    # Complete noun phrase: determiners (`my|the|this|that`) MUST be followed by a concrete `{noun_alt}` or `__ENT__` head!
+    # Prepositions (`for|on|of|to|with`) MUST be followed by a complete NP! At most one `__ENT__` per NP (P13-05)!
+    np_pat = (
+        rf"(?:(?:my|the|this|that)\s+(?:(?:{noun_alt})(?:\s+__ENT__)?|__ENT__)"
+        rf"|(?:{noun_alt})(?:\s+__ENT__)?|__ENT__)"
     )
+    pp_pat = rf"(?:\s+(?:for|on|of|to|with)\s+{np_pat})"
+    obj_clause = rf"(?:\s+(?:{np_pat}|it))?(?:{pp_pat})?"
     act_pat = rf"(?:{verb_alt}){obj_clause}"
     ack_pat = (
         r"(?:yes|yeah|yep|yup|sure|ok|okay|affirmative|confirm|confirmed|approve|approved|agreed|"
@@ -889,8 +949,9 @@ def _matches_finite_confirmation_grammar(
         rf"^{lead_ack_pat}(?:,\s*|\s+)(?:(?:please|kindly)\s+)?{act_pat}{polite_end}$",
         re.IGNORECASE,
     )
+    np_ent_pat = rf"(?:(?:my|the|this|that)\s+)?(?:(?:{noun_alt})\s+)?__ENT__"
     t5_ack_ent = re.compile(
-        rf"^(?:yes|yeah|yep|yup|sure|ok|okay)(?:,\s*|\s+)(?:for\s+)?(?:(?:my|the|this|that)\s+)?(?:(?:{noun_alt})\s+)?__ENT__{polite_end}$",
+        rf"^(?:yes|yeah|yep|yup|sure|ok|okay)(?:,\s*|\s+)(?:for\s+)?{np_ent_pat}{polite_end}$",
         re.IGNORECASE,
     )
 
@@ -1188,6 +1249,58 @@ def extract_scoped_authorized_amount_bounds(
     raw_clauses = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", normalized_text)
     clauses = [c.strip() for c in raw_clauses if c and c.strip()]
 
+    # P13-04: Closed-world positive verification of whole-turn unconditionality BEFORE allowing ANY cap raise!
+    # Unrecognized extra sentences (`"My approval is required first."`, `"On condition that I agree."`,
+    # `"Requires my approval."`, `"Do this on my confirmation."`, `"Disregard that request."`, etc.)
+    # NEVER pass the closed-world raise gate and CANNOT widen an existing cap!
+    def _parse_unconditional_cap_directive(cl: str) -> tuple[str, Decimal] | None:
+        if (
+            "?" in cl
+            or _MONETARY_QUESTION_LEAD_RE.search(cl)
+            or _MONETARY_NEGATION_RE.search(cl)
+            or _MONETARY_PAST_OR_HABITUAL_RE.search(cl)
+            or _MONETARY_COND_INFO_RE.search(cl)
+        ):
+            return None
+        sc = infer_monetary_scope_from_text(cl)
+        if sc == "ambiguous":
+            return None
+        if _MONETARY_OLD_MODIFIER_RE.search(cl):
+            m_ft = _MONETARY_ACTIVE_FROM_TO_RE.fullmatch(cl)
+            if m_ft is None:
+                return None
+            decs = extract_decimal_amounts(m_ft.group("amt"))
+            return (sc, decs[-1]) if decs else None
+        st = _MONETARY_CLAUSE_PREFIX_RE.sub("", cl).strip()
+        if not st:
+            return None
+        m_c = _ANCHORED_CAP_CHANGE_RE.fullmatch(st)
+        if m_c is None:
+            return None
+        decs = extract_decimal_amounts(m_c.group("amt") or "")
+        return (sc, decs[-1]) if decs else None
+
+    turn_allows_cap_raise = (
+        not turn_has_conditional_gate
+        and not _MONETARY_RAISE_FORBIDDEN_PUNCT_RE.search(normalized_text)
+        and bool(clauses)
+    )
+    if turn_allows_cap_raise:
+        directive_by_scope: dict[str, set[Decimal]] = {}
+        directive_count = 0
+        for cl in clauses:
+            parsed_dir = _parse_unconditional_cap_directive(cl)
+            if parsed_dir is not None:
+                directive_count += 1
+                directive_by_scope.setdefault(parsed_dir[0], set()).add(parsed_dir[1])
+            elif _MONETARY_BENIGN_POLITE_CLAUSE_RE.fullmatch(cl) is not None:
+                continue
+            else:
+                turn_allows_cap_raise = False
+                break
+        if directive_count == 0 or any(len(vals) > 1 for vals in directive_by_scope.values()):
+            turn_allows_cap_raise = False
+
     def _apply_cap_update(scope: str, cand: Decimal, *, may_raise_explicit: bool, is_explicit: bool) -> None:
         if scope == "ambiguous":
             return
@@ -1210,9 +1323,9 @@ def extract_scoped_authorized_amount_bounds(
                         if is_explicit:
                             exp_scopes.add(existing_s)
                 return
-            # Raise attempt on unscoped `"general"` ONLY raises `"general"` itself (if allowed),
+            # Raise attempt on unscoped `"general"` ONLY raises `"general"` itself when whole turn is positively unconditional,
             # NEVER weakens a tighter explicitly-named scope like `"transfer": 20`!
-            if may_raise_explicit and not turn_has_conditional_gate:
+            if may_raise_explicit and turn_allows_cap_raise:
                 if cur_gen is not None and (not any(s != "general" and scoped[s] < cand for s in scoped)):
                     scoped["general"] = cand
                     if is_explicit:
@@ -1236,12 +1349,12 @@ def extract_scoped_authorized_amount_bounds(
             if is_explicit:
                 exp_scopes.add(scope)
             return
-        # Candidate is strictly greater than existing bound for this scope!
-        if may_raise_explicit and not turn_has_conditional_gate:
+        # Candidate is strictly greater than existing bound for this scope: require closed-world whole-turn unconditionality!
+        if may_raise_explicit and turn_allows_cap_raise:
             scoped[scope] = cand
             if is_explicit:
                 exp_scopes.add(scope)
-        elif not has_cap_s and not turn_has_conditional_gate and not is_explicit:
+        elif not has_cap_s and turn_allows_cap_raise and not is_explicit:
             scoped[scope] = cand
 
     for clause in clauses:

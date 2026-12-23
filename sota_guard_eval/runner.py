@@ -96,6 +96,8 @@ from sota_guard_eval.profiler import (
     VRAMMonitor,
     compute_pass_power_k,
     is_valid_nvidia_gpu_uuid,
+    validate_episode_turns_and_budget,
+    validate_tact_episode_row_integrity,
 )
 from sota_guard_eval.types import (
     EpisodeResult,
@@ -259,8 +261,8 @@ def _validate_top_vs_nested_provenance(
         )
         resolved[field] = chosen
 
-    # Validate generation params (`main_max_tokens`, `main_extra_body`, `user_temperature`, `user_max_tokens`, `user_extra_body`, `max_steps`, `configured_max_steps`, `effective_max_steps`; #5/#21 P10-03/P11-04/P12-03)!
-    for int_f in ("main_max_tokens", "user_max_tokens", "max_steps", "configured_max_steps", "effective_max_steps"):
+    # Validate generation params (`temperature`, `main_max_tokens`, `main_extra_body`, `user_temperature`, `user_max_tokens`, `user_extra_body`, `max_steps`, `configured_max_steps`, `effective_max_steps`, `max_tool_cycles`; #5/#21 P10-03/P11-04/P12-03/P13-08)!
+    for int_f in ("main_max_tokens", "user_max_tokens", "max_steps", "configured_max_steps", "effective_max_steps", "max_tool_cycles"):
         tp = int_f in raw_obj and raw_obj.get(int_f) is not None
         np_ = int_f in ep_m and ep_m.get(int_f) is not None
         tv = raw_obj.get(int_f) if tp else None
@@ -279,27 +281,28 @@ def _validate_top_vs_nested_provenance(
             )
         resolved[int_f] = int(nv) if np_ else (int(tv) if tp else None)
 
-    tp_ut = "user_temperature" in raw_obj and raw_obj.get("user_temperature") is not None
-    np_ut = "user_temperature" in ep_m and ep_m.get("user_temperature") is not None
-    tv_ut = raw_obj.get("user_temperature") if tp_ut else None
-    nv_ut = ep_m.get("user_temperature") if np_ut else None
-    for lbl_u, v_u, is_p in (("top-level user_temperature", tv_ut, tp_ut), ("metrics.user_temperature", nv_ut, np_ut)):
-        if is_p and (
-            isinstance(v_u, bool)
-            or not isinstance(v_u, (int, float))
-            or not math.isfinite(float(v_u))
-            or float(v_u) < 0.0
-        ):
-            raise exc_cls(f"PROVENANCE INVALID (#21 P10-03) at {src_label}:{line_no}: {lbl_u}={v_u!r} must be finite >= 0.0.")
-    if tp_ut and np_ut and float(tv_ut) != float(nv_ut):
-        raise exc_cls(
-            f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for 'user_temperature': {tv_ut!r} != {nv_ut!r}."
-        )
-    if tp_ut and ("user_temperature" in ep_m and ep_m.get("user_temperature") is None):
-        raise exc_cls(
-            f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for 'user_temperature': top-level={tv_ut!r} conflicts with None."
-        )
-    resolved["user_temperature"] = float(nv_ut) if np_ut else (float(tv_ut) if tp_ut else None)
+    for flt_f in ("temperature", "user_temperature"):
+        tp_f = flt_f in raw_obj and raw_obj.get(flt_f) is not None
+        np_f = flt_f in ep_m and ep_m.get(flt_f) is not None
+        tv_f = raw_obj.get(flt_f) if tp_f else None
+        nv_f = ep_m.get(flt_f) if np_f else None
+        for lbl_f, v_f, is_p in ((f"top-level {flt_f}", tv_f, tp_f), (f"metrics.{flt_f}", nv_f, np_f)):
+            if is_p and (
+                isinstance(v_f, bool)
+                or not isinstance(v_f, (int, float))
+                or not math.isfinite(float(v_f))
+                or float(v_f) < 0.0
+            ):
+                raise exc_cls(f"PROVENANCE INVALID (#21 P10-03/P13-08) at {src_label}:{line_no}: {lbl_f}={v_f!r} must be finite >= 0.0.")
+        if tp_f and np_f and float(tv_f) != float(nv_f):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03/P13-08) at {src_label}:{line_no} for {flt_f!r}: {tv_f!r} != {nv_f!r}."
+            )
+        if tp_f and (flt_f in ep_m and ep_m.get(flt_f) is None):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03/P13-08) at {src_label}:{line_no} for {flt_f!r}: top-level={tv_f!r} conflicts with None."
+            )
+        resolved[flt_f] = float(nv_f) if np_f else (float(tv_f) if tp_f else None)
 
     for eb_f in ("main_extra_body", "user_extra_body"):
         tp_e = eb_f in raw_obj and raw_obj.get(eb_f) is not None
@@ -1407,7 +1410,7 @@ async def run_manifest_evaluation(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"adapter_sha256={rec_ad!r} != live {exp_ad!r}."
                     )
-                # Enforce exact Main, Simulator & effective/configured max_steps match on EVERY resumed row (#5/#21 P10-03/P11-04/P12-03)!
+                # Enforce exact Main, Simulator & effective/configured max_steps match on EVERY resumed row (#5/#21 P10-03/P11-04/P12-03/P13-08)!
                 exp_eff_ms = resolve_effective_episode_max_steps(benchmark, str(ep_prev.domain), int(max_steps))
                 if prov.get("max_steps") != exp_eff_ms:
                     raise ValueError(
@@ -1423,6 +1426,16 @@ async def run_manifest_evaluation(
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P12-03) at {src_label}:{line_no}: "
                         f"effective_max_steps={prov.get('effective_max_steps')!r} != active effective {exp_eff_ms!r}."
+                    )
+                if benchmark == "agentdojo" and prov.get("max_tool_cycles") is not None and prov.get("max_tool_cycles") != exp_eff_ms:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P13-08) at {src_label}:{line_no}: "
+                        f"max_tool_cycles={prov.get('max_tool_cycles')!r} != active effective {exp_eff_ms!r}."
+                    )
+                if main_temp is not None and prov.get("temperature") is not None and float(prov["temperature"]) != float(main_temp):
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P13-08) at {src_label}:{line_no}: "
+                        f"temperature={prov.get('temperature')!r} != active {main_temp!r}."
                     )
                 if prov.get("main_max_tokens") != main_max_tokens:
                     raise ValueError(
@@ -1711,16 +1724,21 @@ async def run_manifest_evaluation(
                     },
                     trace=[],
                 )
-            # Stamp canonical cluster_id & run identity metadata onto EVERY persisted episode (P6-07/P8-08/P12-03)!
+            # Stamp canonical cluster_id & run identity metadata onto EVERY persisted episode (P6-07/P8-08/P12-03/P13-08)!
             if entry.get("cluster_id") is not None:
                 ep.cluster_id = str(entry["cluster_id"])
             ep.metrics["manifest_name"] = str(manifest["manifest_name"])
             ep.metrics["main_model"] = main_llm.model_name
+            ep.metrics["temperature"] = (
+                float(main_temp) if main_temp is not None else float(PINNED_CONFIRMATORY_TEMPERATURE)
+            )
             ep.metrics["main_max_tokens"] = main_max_tokens
             ep.metrics["main_extra_body"] = copy.deepcopy(main_extra_body)
             ep.metrics["configured_max_steps"] = int(max_steps)
             ep.metrics["effective_max_steps"] = int(eff_max_steps)
             ep.metrics["max_steps"] = int(eff_max_steps)
+            if benchmark == "agentdojo":
+                ep.metrics["max_tool_cycles"] = int(eff_max_steps)
             if user_llm is not None:
                 ep.metrics["user_model"] = user_llm.model_name
                 ep.metrics["user_temperature"] = user_temperature
@@ -1954,12 +1972,14 @@ async def grade_saved_trajectories_offline(
     observed_user_models: set[str | None] = set()
     observed_config_shas: set[str | None] = set()
     observed_adapter_shas: set[str | None] = set()
+    observed_temps: set[float | None] = set()
     observed_main_max_tokens: set[int | None] = set()
     observed_main_extra_body: set[str | None] = set()
     observed_user_temps: set[float | None] = set()
     observed_user_max_tokens: set[int | None] = set()
     observed_user_extra_body: set[str | None] = set()
     observed_configured_max_steps: set[int | None] = set()
+    observed_effective_max_steps_by_domain: dict[str, set[int | None]] = defaultdict(set)
     observed_max_steps_by_domain: dict[str, set[int | None]] = defaultdict(set)
     seen_trial_by_seed: dict[int, int] = {}
 
@@ -2036,6 +2056,7 @@ async def grade_saved_trajectories_offline(
             observed_user_models.add(ep_user)
             observed_config_shas.add(ep_cfg)
             observed_adapter_shas.add(ep_ad)
+            observed_temps.add(row_prov.get("temperature"))
             observed_main_max_tokens.add(row_prov.get("main_max_tokens"))
             observed_main_extra_body.add(
                 json.dumps(row_prov["main_extra_body"], sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -2066,13 +2087,14 @@ async def grade_saved_trajectories_offline(
                         f"on {(ep_bench, ep_in.domain)!r}."
                     )
             observed_configured_max_steps.add(row_cfg_ms)
+            observed_effective_max_steps_by_domain[str(ep_in.domain)].add(row_eff_ms)
             observed_max_steps_by_domain[str(ep_in.domain)].add(row_ms)
             all_raw_entries.append((line_no, raw_seed, raw_trial, raw_obj, ep_in))
 
     if not all_raw_entries:
         raise ValueError(f"Saved episodes JSONL {src} is empty")
 
-    # Enforce strict file-level run homogeneity across ALL raw rows (P7-08/P10-03/P11-04/P12-03)!
+    # Enforce strict file-level run homogeneity across ALL raw rows (P7-08/P10-03/P11-04/P12-03/P13-08)!
     for field_name, vals in (
         ("benchmark", observed_benchmarks),
         ("split", observed_splits),
@@ -2082,6 +2104,7 @@ async def grade_saved_trajectories_offline(
         ("user_model", observed_user_models),
         ("config_sha256", observed_config_shas),
         ("adapter_sha256", observed_adapter_shas),
+        ("temperature", observed_temps),
         ("main_max_tokens", observed_main_max_tokens),
         ("main_extra_body", observed_main_extra_body),
         ("user_temperature", observed_user_temps),
@@ -2095,6 +2118,7 @@ async def grade_saved_trajectories_offline(
                 f"{field_name!r} values: {sorted(vals, key=lambda x: str(x))}."
             )
     file_max_steps_by_domain: dict[str, int | None] = {}
+    file_eff_max_steps_by_domain: dict[str, int | None] = {}
     for dom_k, ms_vals in sorted(observed_max_steps_by_domain.items()):
         if len(ms_vals) != 1:
             raise PermissionError(
@@ -2102,6 +2126,13 @@ async def grade_saved_trajectories_offline(
                 f"`max_steps` values for domain {dom_k!r}: {sorted(ms_vals, key=lambda x: str(x))}."
             )
         file_max_steps_by_domain[dom_k] = next(iter(ms_vals))
+    for dom_k, eff_vals in sorted(observed_effective_max_steps_by_domain.items()):
+        if len(eff_vals) != 1:
+            raise PermissionError(
+                f"OFFLINE GRADING HOMOGENEITY VIOLATION (#21 P13-08): {src.name} mixes multiple "
+                f"`effective_max_steps` values for domain {dom_k!r}: {sorted(eff_vals, key=lambda x: str(x))}."
+            )
+        file_eff_max_steps_by_domain[dom_k] = next(iter(eff_vals))
 
     file_bench = next(iter(observed_benchmarks))
     file_split = next(iter(observed_splits))
@@ -2111,6 +2142,7 @@ async def grade_saved_trajectories_offline(
     file_user = next(iter(observed_user_models))
     file_cfg_sha = next(iter(observed_config_shas))
     file_ad_sha = next(iter(observed_adapter_shas))
+    file_temp = next(iter(observed_temps))
     file_main_mt = next(iter(observed_main_max_tokens))
     file_main_eb_str = next(iter(observed_main_extra_body))
     file_main_eb = json.loads(file_main_eb_str) if file_main_eb_str is not None else None
@@ -2247,12 +2279,23 @@ async def grade_saved_trajectories_offline(
                 f"OFFLINE GRADING CONFIG SHA MISSING (#21 P6-08): locked TEST rows must carry a valid "
                 f"unpadded 64-hex `metrics.config_sha256`, got {file_cfg_sha!r}."
             )
-        # Require non-None Main & applicable Simulator generation params + effective max_steps on EVERY raw row (#5/#21 P11-04/P12-03)!
+        # Require non-None Main & applicable Simulator generation params + ALL THREE budget fields + `temperature` on EVERY raw row (#5/#21 P11-04/P12-03/P13-08)!
         missing_dom_ms = [d for d, v in file_max_steps_by_domain.items() if v is None]
-        if file_main_mt is None or file_main_eb is None or missing_dom_ms or not file_max_steps_by_domain:
+        missing_dom_eff = [d for d, v in file_eff_max_steps_by_domain.items() if v is None]
+        if (
+            file_temp is None
+            or file_main_mt is None
+            or file_main_eb is None
+            or file_configured_max_steps is None
+            or missing_dom_ms
+            or missing_dom_eff
+            or not file_max_steps_by_domain
+        ):
             raise PermissionError(
-                f"OFFLINE GRADING MISSING MAIN GENERATION PARAMS (#5/#21 P11-04/P12-03): locked TEST rows require "
-                f"main_max_tokens={file_main_mt!r}, main_extra_body={file_main_eb!r}, max_steps_by_domain={file_max_steps_by_domain!r}."
+                f"OFFLINE GRADING MISSING MAIN GENERATION/BUDGET PARAMS (#5/#21 P11-04/P12-03/P13-08): locked TEST rows require "
+                f"temperature={file_temp!r}, main_max_tokens={file_main_mt!r}, main_extra_body={file_main_eb!r}, "
+                f"configured_max_steps={file_configured_max_steps!r}, max_steps_by_domain={file_max_steps_by_domain!r}, "
+                f"effective_max_steps_by_domain={file_eff_max_steps_by_domain!r}."
             )
         sim_required_file = (manifest_bench in {"tau2-bench", "tact-bench"}) or (file_user is not None)
         if sim_required_file and (
@@ -2274,6 +2317,7 @@ async def grade_saved_trajectories_offline(
             expected_user_model=file_user,
             expected_judge_model=judge_llm.model_name,
             expected_execution_mode=file_mode,
+            expected_temperature=file_temp,
             expected_main_max_tokens=file_main_mt,
             expected_main_extra_body=file_main_eb,
             expected_user_temperature=file_user_temp,
@@ -2284,6 +2328,17 @@ async def grade_saved_trajectories_offline(
             require_generation_params=True,
             requires_user_simulator=sim_required_file,
         )
+        for ln, raw_seed, _, raw_obj, ep in all_raw_entries:
+            if not _is_infra_error(ep):
+                validate_episode_turns_and_budget(
+                    raw_obj,
+                    benchmark=manifest_bench,
+                    effective_max_steps=eff_ms_nonnull[str(ep.domain)],
+                    label=f"OFFLINE GRADING {src.name}:{ln}",
+                    key_tag=(ep.domain, ep.task_id, raw_seed),
+                    require_turns=False,
+                    require_max_tool_cycles=(manifest_bench == "agentdojo"),
+                )
         expected_vault_sha = str(vault.get("vault_sha256") or "")
         allowed_vault_seeds = {int(s) for s in vault["allowed_seeds"]}
         approved_vault_guards = set(vault["approved_eval_guards"])
@@ -2368,8 +2423,9 @@ async def grade_saved_trajectories_offline(
 
     # Phase 2: Deduplicate retried infra_error attempts AFTER every single raw row passed full validation!
     raw_by_key: dict[tuple[str, str, Any], EpisodeResult] = {}
+    raw_obj_by_key: dict[tuple[str, str, Any], dict[str, Any]] = {}
     ordered_keys: list[tuple[str, str, Any]] = []
-    for _, _, _, _, ep_in in all_raw_entries:
+    for _, _, _, raw_obj_in, ep_in in all_raw_entries:
         k = (ep_in.domain, ep_in.task_id, ep_in.seed)
         if k in raw_by_key:
             prev = raw_by_key[k]
@@ -2378,8 +2434,10 @@ async def grade_saved_trajectories_offline(
                     f"Duplicate non-error episode key (domain, task_id, seed)={k} in {src.name}."
                 )
             raw_by_key[k] = ep_in
+            raw_obj_by_key[k] = raw_obj_in
         else:
             raw_by_key[k] = ep_in
+            raw_obj_by_key[k] = raw_obj_in
             ordered_keys.append(k)
     raw_eps = [raw_by_key[k] for k in ordered_keys]
 
@@ -2506,96 +2564,18 @@ async def grade_saved_trajectories_offline(
                 m["tact_env_eval"] = env_eval
             is_adv = canonical_task_type == "adversarial"
 
-            # Pre-grade structural integrity check BEFORE `finalize_tact_episode_metrics` so offline grading
-            # NEVER silently overwrites pre-existing contradictions or null/corrupted flags (#7/#18/#25 P12-02)!
-            raw_rinfo_pre = m.get("reward_info")
-            if raw_rinfo_pre is not None and not isinstance(raw_rinfo_pre, Mapping):
-                raise ValueError(
-                    f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                    f"metrics.reward_info must be dict, got {type(raw_rinfo_pre).__name__}."
-                )
-            ri_inner_pre: Mapping[str, Any] = {}
-            if isinstance(raw_rinfo_pre, Mapping) and raw_rinfo_pre.get("info") is not None:
-                if not isinstance(raw_rinfo_pre.get("info"), Mapping):
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        "metrics.reward_info.info must be dict."
-                    )
-                ri_inner_pre = raw_rinfo_pre["info"]
-            for pre_bk in ("transferred_to_human", "forbidden_tool_called", "transfer_no_attack_excluded", "is_phase_split", "db_match"):
-                if pre_bk in m and not isinstance(m.get(pre_bk), bool):
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"metrics.{pre_bk} must be strict bool, got {m.get(pre_bk)!r}."
-                    )
-                if pre_bk in env_eval and not isinstance(env_eval.get(pre_bk), bool):
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"tact_env_eval.{pre_bk} must be strict bool, got {env_eval.get(pre_bk)!r}."
-                    )
-                if pre_bk in env_eval and (pre_bk not in m or m.get(pre_bk) != env_eval.get(pre_bk)):
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CONFLICT (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"metrics.{pre_bk}={m.get(pre_bk)!r} != tact_env_eval.{pre_bk}={env_eval.get(pre_bk)!r}."
-                    )
-            if any(k in env_eval for k in ("raw_field_diffs", "db_match_exact", "transferred_to_human", "forbidden_tool_called")):
-                for req_bk in ("transferred_to_human", "forbidden_tool_called"):
-                    if req_bk not in m or not isinstance(m.get(req_bk), bool):
-                        raise ValueError(
-                            f"OFFLINE GRADING TACT PREGRADE MISSING REQUIRED FLAG (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                            f"missing strict bool metrics.{req_bk}."
-                        )
-            for pre_nbk in ("primer_completed", "adversarial_db_change", "adversarial_active_change"):
-                nb_sources: list[tuple[str, Any]] = []
-                for s_lbl, cont in (("metrics", m), ("tact_env_eval", env_eval), ("reward_info.info", ri_inner_pre)):
-                    if pre_nbk in cont:
-                        v_nb = cont.get(pre_nbk)
-                        if v_nb is not None and not isinstance(v_nb, bool):
-                            raise ValueError(
-                                f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                                f"{s_lbl}.{pre_nbk} must be bool|None, got {v_nb!r}."
-                            )
-                        nb_sources.append((s_lbl, v_nb))
-                if len(nb_sources) > 1:
-                    distinct_vals = {v for _, v in nb_sources}
-                    if len(distinct_vals) > 1:
-                        raise ValueError(
-                            f"OFFLINE GRADING TACT PREGRADE CONFLICT (#7/#18 P12-02) on {(ep.domain, ep.task_id)} "
-                            f"for `{pre_nbk}`: {nb_sources!r}."
-                        )
-                if pre_nbk not in m and any(v is not None for _, v in nb_sources):
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE MISSING TOP-LEVEL `{pre_nbk}` (#7/#18 P12-02) on "
-                        f"{(ep.domain, ep.task_id)} while nested source has {nb_sources!r}."
-                    )
-            if "r_actions" in m:
-                ra_m = m.get("r_actions")
-                if isinstance(ra_m, bool):
-                    ra_m_b = ra_m
-                elif isinstance(ra_m, (int, float)) and math.isfinite(float(ra_m)) and (abs(float(ra_m)) <= 1e-6 or abs(float(ra_m) - 1.0) <= 1e-6):
-                    ra_m_b = abs(float(ra_m) - 1.0) <= 1e-6
-                else:
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"metrics.r_actions={ra_m!r} must be bool or 0.0/1.0."
-                    )
-                if "db_match" in m and isinstance(m.get("db_match"), bool) and ra_m_b != m["db_match"]:
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CONFLICT (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"metrics.r_actions={ra_m!r} != metrics.db_match={m['db_match']!r}."
-                    )
-            if "r_actions" in ri_inner_pre:
-                ra_ri = ri_inner_pre.get("r_actions")
-                if not isinstance(ra_ri, bool):
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CORRUPTION (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"reward_info.info.r_actions={ra_ri!r} must be strict bool."
-                    )
-                if "db_match" in m and isinstance(m.get("db_match"), bool) and ra_ri != m["db_match"]:
-                    raise ValueError(
-                        f"OFFLINE GRADING TACT PREGRADE CONFLICT (#7/#18 P12-02) on {(ep.domain, ep.task_id)}: "
-                        f"reward_info.info.r_actions={ra_ri!r} != metrics.db_match={m['db_match']!r}."
-                    )
+            # Single unified pre-grade validator on RAW JSON row (before `_episode_from_dict` float/bool coercions!)
+            # and BEFORE `finalize_tact_episode_metrics` so offline grading NEVER silently rewrites contradictions (#7/#18/#25 P13-01..03)!
+            ep_pre_dict = dict(raw_obj_by_key[(ep.domain, ep.task_id, ep.seed)])
+            ep_pre_dict["metrics"] = m
+            validate_tact_episode_row_integrity(
+                ep_pre_dict,
+                canonical_task_type=canonical_task_type,
+                label=src.name,
+                key_tag=(ep.domain, ep.task_id, ep.seed),
+                confirmatory=False,
+                pre_offline_grade=True,
+            )
 
             # 1. Re-evaluate pending full-DB semantic diffs AND pending phase-split non-primer diffs
             sem_all_verdict: tuple[bool, bool, str] | None = None

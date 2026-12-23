@@ -691,17 +691,30 @@ def _verify_live_serving_manifest(
     if parsed_url.scheme not in {"http", "https"} or not url_host or url_port is None:
         raise ValueError(f"{key} server_base_url {c_url!r} must include http(s) scheme, host, and TCP port (P8-06).")
 
-    argv_hosts = [h.strip().lower() for h in _get_flag_values("--host")]
+    raw_argv_hosts = _get_flag_values("--host")
+    for raw_h in raw_argv_hosts:
+        if not raw_h or raw_h != raw_h.strip():
+            raise ValueError(
+                f"{key} live server_pid={r_pid} kernel argv has invalid/padded --host {raw_h!r} (P13-06)."
+            )
+    argv_hosts = [h.lower() for h in raw_argv_hosts]
     if len(argv_hosts) != 1 or argv_hosts[0] != url_host:
         raise ValueError(
             f"{key} live server_pid={r_pid} kernel argv --host {argv_hosts!r} must uniquely match URL host {url_host!r} (P10-06)."
         )
+    from async_authority_guard.serving_stub import validate_canonical_tcp_port_token
+
     port_s = str(url_port)
     argv_ports = _get_flag_values("--port") + _get_flag_values("-p")
-    if len(argv_ports) != 1 or argv_ports[0] != port_s:
+    if len(argv_ports) != 1:
         raise ValueError(
             f"{key} live server_pid={r_pid} kernel argv --port {argv_ports!r} must uniquely match URL port {port_s!r} "
-            "(duplicate or conflicting --port flags forbidden; P10-06)."
+            "(duplicate or conflicting --port flags forbidden; P10-06/P13-06)."
+        )
+    parsed_argv_port = validate_canonical_tcp_port_token(argv_ports[0])
+    if parsed_argv_port != url_port or argv_ports[0] != port_s:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv --port {argv_ports!r} must uniquely match URL port {port_s!r} (P10-06/P13-06)."
         )
 
     # Exact single unambiguous base model flag match (`--base-model` / `--model-path` / `--model`; P10-06/P11-07)
