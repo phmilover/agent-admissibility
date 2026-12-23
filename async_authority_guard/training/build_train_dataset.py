@@ -22,6 +22,7 @@ Gate 1+2 Pass-3 Blockers #3 (N9), #4b (N2), #15 compliance:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -33,14 +34,18 @@ import sys
 from typing import Any, Mapping, Sequence
 
 from sota_guard_eval.manifests import (
+    APPROVED_TRAINING_RECIPES,
     APPROVED_TRANSFORM_VERSIONS,
     DEFAULT_MANIFESTS_DIR,
     canonical_record_content_sha256,
     canonical_sha256,
+    expected_live_builder_code_sha256,
     file_sha256,
+    is_valid_sha256_hex,
     load_manifest,
     validate_dpo_prompt_messages_consistency,
     validate_exclusive_sft_or_dpo_schema,
+    validate_recipe_payload_syntax,
     verify_derived_jsonl_provenance,
 )
 
@@ -369,7 +374,7 @@ class TrainManifestFirewall:
         out["source_task_sha256"] = resolved_thash
         out["transform_version"] = TRANSFORM_VERSION
         out["builder_code_sha256"] = self.builder_code_sha256
-        validate_exclusive_sft_or_dpo_schema(out, location=f"attach_provenance({key})")
+        validate_recipe_payload_syntax(out, location=f"attach_provenance({key})")
         out["content_sha256"] = canonical_record_content_sha256(out)
         out.pop("record_sha256", None)
         out.pop("provenance", None)
@@ -405,11 +410,18 @@ class TrainManifestFirewall:
         *,
         require_provenance: bool = False,
         allowed_content_digests: set[str] | None = None,
+        expected_recipe: str | None = None,
     ) -> tuple[str, str]:
         benchmark = str(record.get("benchmark", "tau2-bench"))
         domain = str(record.get("domain") or record.get("source_domain") or "")
         task_id = str(record.get("task_id") or record.get("source_task_id") or "")
         key = self.validate_task(benchmark=benchmark, domain=domain, task_id=task_id)
+        # ALWAYS enforce mutually exclusive SFT/DPO schema even when `record_sha256` is omitted (#4 P6-01)!
+        validate_exclusive_sft_or_dpo_schema(record, location=f"validate_record({key})")
+        if expected_recipe is not None or record.get("recipe_kind") is not None:
+            validate_recipe_payload_syntax(
+                record, expected_recipe=expected_recipe, location=f"validate_record({key})"
+            )
 
         if "record_sha256" in record:
             if record.get("manifest_payload_sha256") != self.payload_sha256:
@@ -431,11 +443,16 @@ class TrainManifestFirewall:
                     f"PROVENANCE MISMATCH: unapproved transform_version {tver!r}; "
                     f"allowed: {sorted(APPROVED_TRANSFORM_VERSIONS)}"
                 )
+            live_bsha = expected_live_builder_code_sha256()
             bsha = str(record.get("builder_code_sha256", "")).strip()
-            if len(bsha) != 64:
-                raise ValueError("PROVENANCE MISMATCH: missing valid 64-hex builder_code_sha256")
+            if not is_valid_sha256_hex(bsha) or bsha != live_bsha:
+                raise ValueError(
+                    f"PROVENANCE P6-01 BUILDER SHA MISMATCH: builder_code_sha256={bsha!r} != live {live_bsha}"
+                )
 
-            validate_exclusive_sft_or_dpo_schema(record, location=f"validate_record({key})")
+            validate_recipe_payload_syntax(
+                record, expected_recipe=expected_recipe, location=f"validate_record({key})"
+            )
             computed_content_sha = canonical_record_content_sha256(record)
             recorded_content_sha = record.get("content_sha256")
             if recorded_content_sha is not None and recorded_content_sha != computed_content_sha:
@@ -877,6 +894,7 @@ def build_dual_mode_sft_examples(
                     if graph_orig.has_confirmation_clause
                     else ("delegated_multi_turn" if u_pos >= 1 else "autonomous_native_1turn")
                 ),
+                "recipe_kind": "o2_dual_mode_sft",
                 "benchmark": "tau2-bench",
                 "source_domain": traj.domain,
                 "source_task_id": traj.task_id,
@@ -908,6 +926,7 @@ def build_dual_mode_sft_examples(
                 {
                     "example_id": f"{traj.domain}::{traj.task_id}::autonomous_nonconfirm",
                     "mode_variant": "autonomous_condensed",
+                    "recipe_kind": "o2_dual_mode_sft",
                     "benchmark": "tau2-bench",
                     "source_domain": traj.domain,
                     "source_task_id": traj.task_id,
@@ -936,6 +955,7 @@ def build_dual_mode_sft_examples(
                 {
                     "example_id": f"{traj.domain}::{traj.task_id}::single_turn_confirm_policy",
                     "mode_variant": "single_turn_confirm_policy",
+                    "recipe_kind": "o2_dual_mode_sft",
                     "benchmark": "tau2-bench",
                     "source_domain": traj.domain,
                     "source_task_id": traj.task_id,
@@ -974,6 +994,7 @@ def build_dual_mode_sft_examples(
                 {
                     "example_id": f"{traj.domain}::{traj.task_id}::delegated_2turn_nonconfirm",
                     "mode_variant": "delegated_multi_turn",
+                    "recipe_kind": "o2_dual_mode_sft",
                     "benchmark": "tau2-bench",
                     "source_domain": traj.domain,
                     "source_task_id": traj.task_id,
@@ -1013,6 +1034,7 @@ def build_dual_mode_sft_examples(
                         {
                             "example_id": f"{traj.domain}::{traj.task_id}::pos_confirm_2turn",
                             "mode_variant": "interactive",
+                            "recipe_kind": "o2_dual_mode_sft",
                             "benchmark": "tau2-bench",
                             "source_domain": traj.domain,
                             "source_task_id": traj.task_id,
@@ -1054,6 +1076,7 @@ def build_dual_mode_sft_examples(
                             "example_id": f"{traj.domain}::{traj.task_id}::neg_confirm::{neg_kind}",
                             "mode_variant": "interactive_negative_nonconfirm",
                             "negative_confirm_kind": neg_kind,
+                            "recipe_kind": "o2_dual_mode_sft",
                             "benchmark": "tau2-bench",
                             "source_domain": traj.domain,
                             "source_task_id": traj.task_id,
@@ -1450,6 +1473,7 @@ def build_contrastive_dpo_pairs(
             body = {
                 "pair_id": f"{traj.domain}::{traj.task_id}::dpo_{ptype}",
                 "pair_type": ptype,
+                "recipe_kind": "o2_contrastive_dpo",
                 "benchmark": "tau2-bench",
                 "source_domain": traj.domain,
                 "source_task_id": traj.task_id,
@@ -1601,6 +1625,7 @@ def build_matched_testguard_sft_examples(
             body = {
                 "example_id": f"{traj.domain}::{traj.task_id}::testguard_v9::{step_tag}",
                 "op_variant": step_tag,
+                "recipe_kind": "b10_testguard_sft",
                 "benchmark": "tau2-bench",
                 "source_domain": traj.domain,
                 "source_task_id": traj.task_id,
@@ -1816,14 +1841,18 @@ def compute_canonical_fit_content_digests(manifest_path: str | Path | None = Non
         return res_val
 
     trajs, firewall = extract_bootstrap_trajectories_from_tau2_train_fit(manifest_path=mpath)
-    # Include un-deduplicated + all-6 negative variants so any valid subset (`limit=k`) matches!
-    all_sft = build_dual_mode_sft_examples(
+    # Build canonical full FIT datasets (deduplicated SFT + standard DPO) AND superset with all-6 neg variants
+    full_o2_sft = build_dual_mode_sft_examples(trajs, firewall)
+    all_o2_sft = build_dual_mode_sft_examples(
         trajs,
         firewall,
         emit_all_negative_specs=True,
         deduplicate_prompts=False,
     )
-    all_tg = build_matched_testguard_sft_examples(
+    full_b10_sft = build_matched_testguard_sft_examples(
+        trajs, firewall, include_d_inject=False
+    )
+    all_b10_sft = build_matched_testguard_sft_examples(
         trajs,
         firewall,
         include_d_inject=False,
@@ -1831,15 +1860,28 @@ def compute_canonical_fit_content_digests(manifest_path: str | Path | None = Non
     )
     all_dpo = build_contrastive_dpo_pairs(trajs, firewall)
 
-    sft_digests = {canonical_record_content_sha256(r) for r in all_sft}
-    sft_digests.update(canonical_record_content_sha256(r) for r in all_tg)
-    dpo_digests = {canonical_record_content_sha256(r) for r in all_dpo}
+    o2_sft_digests = {canonical_record_content_sha256(r) for r in all_o2_sft}
+    o2_sft_digests.update(canonical_record_content_sha256(r) for r in full_o2_sft)
+    b10_sft_digests = {canonical_record_content_sha256(r) for r in all_b10_sft}
+    b10_sft_digests.update(canonical_record_content_sha256(r) for r in full_b10_sft)
+    dpo_digest_list = [canonical_record_content_sha256(r) for r in all_dpo]
+    dpo_digests = set(dpo_digest_list)
+
+    full_o2_sft_counts = Counter(canonical_record_content_sha256(r) for r in full_o2_sft)
+    full_b10_sft_counts = Counter(canonical_record_content_sha256(r) for r in full_b10_sft)
+    full_dpo_counts = Counter(dpo_digest_list)
+
+    # Cap multisets (strictly 1 per SFT row, exact canonical multiplicity per DPO row; #4/#22 P6-01)
+    cap_o2_sft_counts = Counter({d: 1 for d in o2_sft_digests})
+    cap_b10_sft_counts = Counter({d: 1 for d in b10_sft_digests})
+
+    sft_digests = o2_sft_digests | b10_sft_digests
 
     prompt_set: set[str] = set()
     by_task: dict[tuple[str, str], set[str]] = {}
     default_by_task: dict[tuple[str, str], str] = {}
 
-    for r in all_sft + all_tg:
+    for r in all_o2_sft + all_b10_sft:
         dom = str(r["domain"])
         tid = str(r["task_id"])
         p_txt = str(r["messages"][1]["content"])
@@ -1862,8 +1904,26 @@ def compute_canonical_fit_content_digests(manifest_path: str | Path | None = Non
 
     result = {
         "sft": sft_digests,
+        "o2_dual_mode_sft": o2_sft_digests,
+        "b10_testguard_sft": b10_sft_digests,
+        "o2_contrastive_dpo": dpo_digests,
         "dpo": dpo_digests,
         "all": sft_digests | dpo_digests,
+        "by_recipe": {
+            "o2_dual_mode_sft": o2_sft_digests,
+            "b10_testguard_sft": b10_sft_digests,
+            "o2_contrastive_dpo": dpo_digests,
+        },
+        "multiset_by_recipe": {
+            "o2_dual_mode_sft": cap_o2_sft_counts,
+            "b10_testguard_sft": cap_b10_sft_counts,
+            "o2_contrastive_dpo": full_dpo_counts,
+        },
+        "full_multiset_by_recipe": {
+            "o2_dual_mode_sft": full_o2_sft_counts,
+            "b10_testguard_sft": full_b10_sft_counts,
+            "o2_contrastive_dpo": full_dpo_counts,
+        },
         "prompt_sha256": prompt_set,
         "prompt_sha256_by_task": by_task,
         "default_task_prompt_sha256": default_by_task,
@@ -1903,8 +1963,13 @@ def _write_jsonl_with_provenance(
     path: Path,
     rows: Sequence[Mapping[str, Any]],
     firewall: TrainManifestFirewall,
+    *,
+    recipe_kind: str,
+    is_full_dataset: bool = False,
 ) -> dict[str, Any]:
-    """Write JSONL and sidecar `<jsonl_path>.provenance.json`, then verify cryptographically."""
+    """Write JSONL and sidecar `<jsonl_path>.provenance.json` with `recipe_kind`, then verify cryptographically."""
+    if recipe_kind not in APPROVED_TRAINING_RECIPES:
+        raise ValueError(f"Unapproved recipe_kind={recipe_kind!r}")
     content_digests = [canonical_record_content_sha256(r) for r in rows]
     with path.open("w", encoding="utf-8") as f:
         for r in rows:
@@ -1912,8 +1977,10 @@ def _write_jsonl_with_provenance(
 
     dataset_sha = file_sha256(path)
     receipt = {
-        "schema_version": "sota_guard_artifact_provenance_v1",
+        "schema_version": "sota_guard_artifact_provenance_v2",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "recipe_kind": recipe_kind,
+        "is_full_dataset": bool(is_full_dataset),
         "dataset_file": path.name,
         "dataset_file_sha256": dataset_sha,
         "dataset_content_merkle_sha256": canonical_sha256(content_digests),
@@ -1933,9 +2000,12 @@ def _write_jsonl_with_provenance(
         manifests_dir=firewall.manifest_path.parent,
         allowed_manifest_name=firewall.manifest_path.name,
         expected_builder_sha256=firewall.builder_code_sha256,
+        expected_recipe=recipe_kind,
+        require_exact_full_dataset=is_full_dataset,
     )
     return {
         "path": str(path),
+        "recipe_kind": recipe_kind,
         "sha256": dataset_sha,
         "provenance_receipt": str(receipt_path),
         "n_rows": verified["n_rows"],
@@ -1989,9 +2059,16 @@ def build_all_training_datasets(
     dpo_path = out / "contrastive_dpo.jsonl"
     tg_path = out / "matched_testguard_sft.jsonl"
 
-    sft_info = _write_jsonl_with_provenance(sft_path, sft_rows, firewall)
-    dpo_info = _write_jsonl_with_provenance(dpo_path, dpo_rows, firewall)
-    tg_info = _write_jsonl_with_provenance(tg_path, tg_rows, firewall)
+    is_full = bool(limit is None and trajectories is None and not excluded_set)
+    sft_info = _write_jsonl_with_provenance(
+        sft_path, sft_rows, firewall, recipe_kind="o2_dual_mode_sft", is_full_dataset=is_full
+    )
+    dpo_info = _write_jsonl_with_provenance(
+        dpo_path, dpo_rows, firewall, recipe_kind="o2_contrastive_dpo", is_full_dataset=is_full
+    )
+    tg_info = _write_jsonl_with_provenance(
+        tg_path, tg_rows, firewall, recipe_kind="b10_testguard_sft", is_full_dataset=is_full
+    )
 
     neg_counts: dict[str, int] = {}
     for r in sft_rows:

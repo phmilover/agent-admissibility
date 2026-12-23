@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 from pathlib import Path
 import struct
 import time
@@ -85,18 +86,19 @@ def _make_valid_lora_dir(
     }
     (root / "adapter_config.json").write_text(json.dumps(cfg), encoding="utf-8")
 
-    # Two valid non-zero F16 LoRA tensors: lora_A [r, 4] and lora_B [4, r]
-    a_bytes = (b"\x00\x3c") * (r * 4)
-    b_bytes = (b"\x00\x3c") * (4 * r)
+    # Two valid non-zero F16 LoRA tensors with real Qwen3-1.7B/3.5-4B projection dims
+    proj_dim = 2560 if "3.5-4B" in base_model else 2048
+    a_bytes = (b"\x00\x3c") * (r * proj_dim)
+    b_bytes = (b"\x00\x3c") * (proj_dim * r)
     header = {
         "base_model.model.layers.0.self_attn.q_proj.lora_A.weight": {
             "dtype": "F16",
-            "shape": [r, 4],
+            "shape": [r, proj_dim],
             "data_offsets": [0, len(a_bytes)],
         },
         "base_model.model.layers.0.self_attn.q_proj.lora_B.weight": {
             "dtype": "F16",
-            "shape": [4, r],
+            "shape": [proj_dim, r],
             "data_offsets": [len(a_bytes), len(a_bytes) + len(b_bytes)],
         },
     }
@@ -118,7 +120,7 @@ def _make_valid_lora_dir(
                     "loaded_adapter_sha256": sha,
                     "served_model_name": served_model,
                     "server_base_url": server_base_url,
-                    "server_pid": 4242,
+                    "server_pid": os.getpid(),
                 },
             }
         ),

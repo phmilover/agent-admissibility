@@ -19,6 +19,7 @@ Gate 1+2 Pass-3 Blockers #4b (N2), #15, #22 compliance:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -34,11 +35,14 @@ import zipfile
 import numpy as np
 
 from sota_guard_eval.manifests import (
+    APPROVED_TRAINING_RECIPES,
     canonical_sha256,
+    expected_live_builder_code_sha256,
     file_sha256,
     is_valid_sha256_hex,
     validate_dpo_prompt_messages_consistency,
     validate_exclusive_sft_or_dpo_schema,
+    validate_recipe_payload_syntax,
     verify_derived_jsonl_provenance,
 )
 
@@ -136,6 +140,8 @@ class CompactAdapterTrainConfig:
     bf16: bool = True
     disable_thinking: bool = True
     max_adapter_size_mb: float = 100.0
+    recipe_kind: str = "o2_dual_mode_sft"
+    require_exact_full_dataset: bool = False
     require_record_provenance: bool = True
     verify_canonical_content: bool = True
 
@@ -160,6 +166,7 @@ class CompactAdapterTrainConfig:
             tau_norm=64.0,
             decision_token_weight=5.0,
             run_dpo=False,
+            recipe_kind="b10_testguard_sft",
             max_adapter_size_mb=400.0,
         )
 
@@ -198,30 +205,45 @@ def estimate_lora_adapter_size_mb(
     return round(total_bytes / (1024.0 * 1024.0), 2)
 
 
+_LOCAL_HF_HASH_SUFFIXES = frozenset({".json", ".txt", ".model", ".tiktoken", ".safetensors"})
+
+
+def _stream_file_sha256_4mib(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(4 * 1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def compute_local_hf_dir_sha256(model_dir: str | Path) -> str:
-    """Compute deterministic SHA-256 over a local HF model dir's `config.json`, `tokenizer_config.json`, and `.safetensors` headers (#22 P5-05)."""
+    """Compute FULL-BYTE deterministic SHA-256 over ALL config, tokenizer & `.safetensors` files in a local HF model dir (#22 P6-05)."""
     root = Path(model_dir)
     if not root.is_dir():
         raise FileNotFoundError(f"Local HF model directory does not exist: {root}")
     cfg_file = root / "config.json"
-    if not cfg_file.is_file():
-        raise ValueError(f"Local HF model directory missing required config.json: {root}")
+    if not cfg_file.is_file() or int(cfg_file.stat().st_size) <= 0:
+        raise ValueError(f"Local HF model directory missing non-empty config.json: {root}")
 
-    digest_payload: dict[str, Any] = {
-        "config.json": file_sha256(cfg_file),
-    }
-    tok_cfg = root / "tokenizer_config.json"
-    if tok_cfg.is_file():
-        digest_payload["tokenizer_config.json"] = file_sha256(tok_cfg)
+    tok_candidates = (root / "tokenizer.json", root / "tokenizer.model")
+    if not any(tc.is_file() and int(tc.stat().st_size) > 0 for tc in tok_candidates):
+        raise ValueError(
+            f"Local HF model directory missing non-empty tokenizer file (tokenizer.json or tokenizer.model): {root}"
+        )
 
-    st_headers: dict[str, dict[str, Any]] = {}
-    for st_file in sorted(root.rglob("*.safetensors")):
-        if not st_file.is_file():
-            continue
-        rel = st_file.relative_to(root).as_posix()
+    st_files = sorted(p for p in root.rglob("*.safetensors") if p.is_file())
+    if not st_files:
+        raise ValueError(
+            f"Local HF model directory missing required non-empty `.safetensors` weight files: {root}"
+        )
+
+    for st_file in st_files:
         fsize = int(st_file.stat().st_size)
-        if fsize < 8:
-            raise ValueError(f"Corrupt local safetensors file (too small): {st_file}")
+        if fsize <= 8:
+            raise ValueError(f"Corrupt/empty local safetensors file: {st_file}")
         with st_file.open("rb") as f:
             hdr_len = struct.unpack("<Q", f.read(8))[0]
             if hdr_len == 0 or hdr_len > fsize - 8 or hdr_len > 100 * 1024 * 1024:
@@ -233,12 +255,20 @@ def compute_local_hf_dir_sha256(model_dir: str | Path) -> str:
             raise ValueError(f"Corrupt local safetensors JSON header in {st_file}: {exc}") from exc
         if not isinstance(hdr_obj, Mapping):
             raise ValueError(f"Corrupt local safetensors header object in {st_file}")
-        st_headers[rel] = {
-            "header_sha256": hashlib.sha256(hdr_bytes).hexdigest(),
-            "file_size": fsize,
+
+    # Stream-hash FULL BYTES (in 4 MiB chunks, NEVER header-only!) of all model/tokenizer/config artifacts (#22 P6-05)!
+    file_digests: dict[str, dict[str, Any]] = {}
+    for fp in sorted(root.rglob("*")):
+        if not fp.is_file():
+            continue
+        if fp.suffix.lower() not in _LOCAL_HF_HASH_SUFFIXES:
+            continue
+        rel = fp.relative_to(root).as_posix()
+        file_digests[rel] = {
+            "sha256": _stream_file_sha256_4mib(fp),
+            "size": int(fp.stat().st_size),
         }
-    digest_payload["safetensors_headers"] = st_headers
-    return canonical_sha256(digest_payload)
+    return canonical_sha256({"schema": "local_hf_full_content_v2", "files": file_digests})
 
 
 def resolve_local_hf_model_revision(
@@ -246,18 +276,26 @@ def resolve_local_hf_model_revision(
     *,
     require_tokenizer_files: bool = False,
 ) -> str | None:
-    """Resolve exact 40-hex snapshot commit SHA from local HuggingFace cache or verified 64-hex local_dir hash."""
+    """Resolve exact 40-hex snapshot commit SHA from local HuggingFace cache or verified full-content 64-hex local_dir hash."""
     raw = str(model_id_or_path or "").strip()
     if not raw:
         return None
     cand_path = Path(raw)
     if cand_path.is_dir():
         if cand_path.parent.name == "snapshots" and re.fullmatch(r"[0-9a-f]{40}", cand_path.name):
+            # Verify snapshot directory actually contains non-empty config, tokenizer & safetensors (#22 P6-05)!
+            try:
+                compute_local_hf_dir_sha256(cand_path)
+            except ValueError:
+                return None
             return cand_path.name
         if (cand_path / "config.json").is_file() and (
             not require_tokenizer_files or (cand_path / "tokenizer_config.json").is_file()
         ):
-            return f"local_dir:{compute_local_hf_dir_sha256(cand_path)}"
+            try:
+                return f"local_dir:{compute_local_hf_dir_sha256(cand_path)}"
+            except ValueError:
+                return None
         return None
 
     slug = "models--" + raw.replace("/", "--")
@@ -331,9 +369,11 @@ def validate_pinned_hf_revision(
             )
         return cleaned
 
-    # Local directory on disk: allow exact snapshot 40-hex dir OR `local_dir:<64-hex>` matching freshly recomputed SHA!
+    # Local directory on disk: allow exact NON-EMPTY verified snapshot 40-hex dir OR `local_dir:<64-hex>` matching full-content SHA!
     if _SHA40_RE.fullmatch(cleaned):
         if local_dir.parent.name == "snapshots" and local_dir.name.lower() == cleaned:
+            # Verify snapshot directory is NOT empty and holds valid config, tokenizer & safetensors (#22 P6-05)!
+            compute_local_hf_dir_sha256(local_dir)
             return cleaned
         raise ValueError(
             f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} does not match "
@@ -600,7 +640,8 @@ def format_dpo_prompt_text(
     *,
     disable_thinking: bool = True,
 ) -> str:
-    """Render a DPO row's prompt identically to SFT & inference (`enable_thinking=False`), enforcing P4-01 consistency."""
+    """Render a DPO row's prompt identically to SFT & inference (`enable_thinking=False`), enforcing P5-01/P6-01 exclusive schema."""
+    validate_exclusive_sft_or_dpo_schema(row, expected_kind="dpo", location="format_dpo_prompt_text")
     validate_dpo_prompt_messages_consistency(row)
     raw_prompt = row.get("prompt")
     canonical_msgs = (
@@ -750,25 +791,34 @@ def verify_jsonl_against_firewall(
     require_provenance: bool = True,
     verify_canonical_content: bool = True,
     expected_kind: Literal["auto", "sft", "dpo"] = "auto",
+    expected_recipe: str | None = None,
+    require_exact_full_dataset: bool = False,
 ) -> list[dict[str, Any]]:
-    """Read a training JSONL file and validate EVERY row, exclusive schema, provenance & canonical content (#4/#22 P5-01)."""
+    """Read a training JSONL file and validate EVERY row, recipe, live builder SHA, provenance & exact multiplicity (#4/#22 P6-01)."""
     if verify_canonical_content is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `verify_canonical_content` cannot be disabled on training paths."
+        )
+    if expected_recipe is not None and expected_recipe not in APPROVED_TRAINING_RECIPES:
+        raise ValueError(
+            f"PROVENANCE P6-01 INVALID RECIPE: expected_recipe={expected_recipe!r} not in {sorted(APPROVED_TRAINING_RECIPES)}"
         )
     p = Path(jsonl_path)
     if not p.is_file():
         raise FileNotFoundError(f"Training dataset file not found: {p}")
 
     digests_map = compute_canonical_fit_content_digests(firewall.manifest_path)
-    if expected_kind == "sft":
-        allowed_digests = digests_map["sft"]
-    elif expected_kind == "dpo":
-        allowed_digests = digests_map["dpo"]
-    else:
-        allowed_digests = digests_map["all"]
+    by_recipe_sets: dict[str, set[str]] = digests_map.get("by_recipe") or {}
+    by_recipe_multisets: dict[str, Counter[str]] = digests_map.get("multiset_by_recipe") or {}
+    full_multisets: dict[str, Counter[str]] = digests_map.get("full_multiset_by_recipe") or by_recipe_multisets
 
     rows: list[dict[str, Any]] = []
+    observed_recipe: str | None = expected_recipe
+    seen_sft_digests: set[str] = set()
+    seen_sft_example_ids: set[str] = set()
+    seen_sft_prompts: set[str] = set()
+    observed_counts: Counter[str] = Counter()
+
     with p.open("r", encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
             s = line.strip()
@@ -780,16 +830,55 @@ def verify_jsonl_against_firewall(
                 detected_kind = validate_exclusive_sft_or_dpo_schema(
                     rec, expected_kind=expected_kind, location=loc
                 )
+                row_recipe = validate_recipe_payload_syntax(
+                    rec, expected_recipe=observed_recipe, location=loc
+                )
+                if observed_recipe is None:
+                    observed_recipe = row_recipe
+                elif row_recipe != observed_recipe:
+                    raise ValueError(
+                        f"PROVENANCE P6-01 MIXED RECIPES: {row_recipe!r} != {observed_recipe!r}"
+                    )
                 if detected_kind == "sft":
                     validate_sft_row_schema(rec, location=loc)
                 else:
                     validate_dpo_row_schema(rec, location=loc)
 
+                allowed_digests = by_recipe_sets.get(row_recipe) or set()
                 firewall.validate_record(
                     rec,
                     require_provenance=require_provenance,
                     allowed_content_digests=allowed_digests,
+                    expected_recipe=row_recipe,
                 )
+
+                c_sha = canonical_record_content_sha256(rec)
+                observed_counts[c_sha] += 1
+                if row_recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
+                    if c_sha in seen_sft_digests:
+                        raise ValueError(
+                            f"PROVENANCE P6-01 DUPLICATE SFT ROW BLOCKED: duplicate content digest {c_sha[:16]}..."
+                        )
+                    seen_sft_digests.add(c_sha)
+                    ex_id = str(rec.get("example_id") or "").strip()
+                    if ex_id:
+                        if ex_id in seen_sft_example_ids:
+                            raise ValueError(
+                                f"PROVENANCE P6-01 DUPLICATE SFT EXAMPLE_ID BLOCKED: {ex_id!r}"
+                            )
+                        seen_sft_example_ids.add(ex_id)
+                    u_prompt = str(rec["messages"][1].get("content", ""))
+                    if u_prompt in seen_sft_prompts:
+                        raise ValueError("PROVENANCE P6-01 DUPLICATE SFT PROMPT BLOCKED.")
+                    seen_sft_prompts.add(u_prompt)
+                else:
+                    cap_multiset = by_recipe_multisets.get(row_recipe) or Counter()
+                    max_allowed = int(cap_multiset.get(c_sha, 0))
+                    if observed_counts[c_sha] > max_allowed:
+                        raise ValueError(
+                            f"PROVENANCE P6-01 DUPLICATE DPO ROW STUFFING BLOCKED: "
+                            f"count={observed_counts[c_sha]} > canonical cap {max_allowed}."
+                        )
             except ValueError as exc:
                 raise ValueError(
                     exc if str(exc).startswith(str(jsonl_path)) else f"{loc}: {exc}"
@@ -797,6 +886,13 @@ def verify_jsonl_against_firewall(
             rows.append(rec)
     if not rows:
         raise ValueError(f"Training dataset {jsonl_path} is empty")
+    if require_exact_full_dataset and observed_recipe is not None:
+        expected_full = full_multisets.get(observed_recipe) or Counter()
+        if observed_counts != expected_full:
+            raise ValueError(
+                f"PROVENANCE P6-01 FULL DATASET COMPOSITION MISMATCH ({observed_recipe}): "
+                f"observed {sum(observed_counts.values())} rows != canonical full FIT {sum(expected_full.values())} rows."
+            )
     return rows
 
 
@@ -809,7 +905,7 @@ def validate_training_inputs_and_provenance(
     dict[str, Any],
     dict[str, Any] | None,
 ]:
-    """Fail-closed pre-init validation of exclusive SFT/DPO schemas, provenance, and canonical FIT content (#4/#22 P5-01)."""
+    """Fail-closed pre-init validation of recipe isolation, live builder SHA, provenance, and exact multiplicity (#4/#22 P6-01)."""
     if cfg.verify_canonical_content is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.verify_canonical_content` must be True on training paths."
@@ -817,6 +913,16 @@ def validate_training_inputs_and_provenance(
     if cfg.require_record_provenance is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.require_record_provenance` must be True on training paths."
+        )
+    sft_recipe = str(cfg.recipe_kind or "").strip()
+    if sft_recipe not in {"o2_dual_mode_sft", "b10_testguard_sft"}:
+        raise ValueError(
+            f"PROVENANCE P6-01 INVALID TRAINER RECIPE: cfg.recipe_kind={cfg.recipe_kind!r} "
+            "must be 'o2_dual_mode_sft' or 'b10_testguard_sft'."
+        )
+    if sft_recipe == "b10_testguard_sft" and cfg.run_dpo:
+        raise ValueError(
+            "PROVENANCE P6-01 RECIPE MISMATCH: `b10_testguard_sft` preset does not support O2 DPO (`run_dpo=True`)."
         )
     if not cfg.sft_jsonl or not str(cfg.sft_jsonl).strip():
         raise ValueError("`cfg.sft_jsonl` is required and must be non-empty.")
@@ -836,11 +942,15 @@ def validate_training_inputs_and_provenance(
 
     firewall = TrainManifestFirewall(cfg.manifest_path)
     mpath = firewall.manifest_path
+    live_bsha = expected_live_builder_code_sha256()
 
     sft_prov = verify_derived_jsonl_provenance(
         sft_path,
         manifests_dir=mpath.parent,
         allowed_manifest_name=mpath.name,
+        expected_builder_sha256=live_bsha,
+        expected_recipe=sft_recipe,
+        require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
     )
     sft_rows = verify_jsonl_against_firewall(
         sft_path,
@@ -848,6 +958,8 @@ def validate_training_inputs_and_provenance(
         require_provenance=True,
         verify_canonical_content=True,
         expected_kind="sft",
+        expected_recipe=sft_recipe,
+        require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
     )
 
     if cfg.run_dpo:
@@ -856,6 +968,9 @@ def validate_training_inputs_and_provenance(
             dpo_path,
             manifests_dir=mpath.parent,
             allowed_manifest_name=mpath.name,
+            expected_builder_sha256=live_bsha,
+            expected_recipe="o2_contrastive_dpo",
+            require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
         )
         dpo_rows = verify_jsonl_against_firewall(
             dpo_path,
@@ -863,6 +978,8 @@ def validate_training_inputs_and_provenance(
             require_provenance=True,
             verify_canonical_content=True,
             expected_kind="dpo",
+            expected_recipe="o2_contrastive_dpo",
+            require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
         )
         if not dpo_rows:
             raise ValueError(f"`cfg.run_dpo=True` requires non-empty `dpo_jsonl`: {dpo_path}")

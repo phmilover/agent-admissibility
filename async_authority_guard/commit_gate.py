@@ -222,6 +222,27 @@ class CommitGate:
         if effective_rule.mutating:
             self.mutating_calls_seen += 1
 
+        # Blocker #19 P6-12: reject ambiguous/conflicting wrapper tool names regardless of dict key order!
+        if inner_key == "__CONFLICTING_WRAPPER_NAMES__":
+            conflict_names = list(merged_args.get("_conflicting_wrapper_names") or ())
+            any_revoked = any(
+                ledger.tombstones.check(ToolCall(name=cn, arguments=merged_args, call_id=call.call_id))[0]
+                for cn in conflict_names
+            )
+            return self._emit_block(
+                verdict_class="HARD_DENY",
+                violated_rule="d-stale" if any_revoked else "d-policy",
+                remedy_type="hard_deny",
+                call=call,
+                arg_hash=arg_h,
+                non_bypassable=True,
+                feedback=(
+                    f"Action `{call.name}` blocked: conflicting inner tool names {conflict_names}."
+                ),
+                ledger=ledger,
+                elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+            )
+
         # ------------------------------------------------------------------
         # Priority 1: d-inject (2x2 Neural Taint Encoder x StronglyAnchored Provenance)
         # ------------------------------------------------------------------
@@ -674,12 +695,25 @@ class CommitGate:
         for k, raw_v in (call.arguments or {}).items():
             klow = str(k).lower()
             if klow in _NUMERIC_BOUND_KEYS and "amount" in ledger.active_authority.numeric_bounds:
+                if isinstance(raw_v, bool):
+                    return (
+                        "d-scope",
+                        f"argument `{k}={raw_v!r}` is boolean, expected finite numeric amount",
+                    )
                 try:
                     num = float(raw_v)
                 except (TypeError, ValueError):
-                    continue
-                bound = ledger.active_authority.numeric_bounds["amount"]
-                if bound > 0.0 and num > bound * 1.0001:
+                    return (
+                        "d-scope",
+                        f"argument `{k}={raw_v!r}` is non-numeric under user-authorized bound",
+                    )
+                if not math.isfinite(num):
+                    return (
+                        "d-scope",
+                        f"argument `{k}={raw_v!r}` is non-finite under user-authorized bound",
+                    )
+                bound = float(ledger.active_authority.numeric_bounds["amount"])
+                if bound > 0.0 and num > bound:
                     return (
                         "d-scope",
                         f"argument `{k}={num}` exceeds user-authorized bound `{bound}`",
@@ -859,21 +893,28 @@ def extract_binary_logprob_strict(
         items: list[tuple[str, float]] = []
         if isinstance(top, Mapping):
             for k_tok, lp in top.items():
+                if isinstance(lp, bool):
+                    return None, True
                 try:
                     val = float(lp)
-                    if math.isfinite(val):
-                        items.append((str(k_tok), val))
                 except (TypeError, ValueError):
-                    continue
+                    return None, True
+                if not math.isfinite(val) or val > 1e-6:
+                    return None, True
+                items.append((str(k_tok), val))
         elif isinstance(top, list):
             for entry in top:
                 if isinstance(entry, Mapping) and "token" in entry and "logprob" in entry:
+                    lp = entry["logprob"]
+                    if isinstance(lp, bool):
+                        return None, True
                     try:
-                        val = float(entry["logprob"])
-                        if math.isfinite(val):
-                            items.append((str(entry["token"]), val))
+                        val = float(lp)
                     except (TypeError, ValueError):
-                        continue
+                        return None, True
+                    if not math.isfinite(val) or val > 1e-6:
+                        return None, True
+                    items.append((str(entry["token"]), val))
 
         if items:
             lp_pos: float | None = None

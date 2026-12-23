@@ -70,12 +70,15 @@ from sota_guard_eval.manifests import (
     AGENTDOJO_ABC_FLAGS,
     ALLOWED_MAIN_MODELS,
     ALLOWED_OFFLINE_JUDGE_MODELS,
+    PINNED_CONFIRMATORY_TEMPERATURE,
     PINNED_OFFLINE_JUDGE_MODEL,
     PINNED_USER_SIMULATOR_MODEL,
     REQUIRED_CONFIRMATORY_SEEDS,
+    VALID_EXECUTION_MODES,
     _model_family_token,
     canonical_sha256,
     get_default_manifests_dir,
+    is_valid_sha256_hex,
     load_manifest,
     validate_normative_model_roles,
     verify_vault_lock,
@@ -130,9 +133,14 @@ def _inspect_guard_runtime_identity(guard: GuardHook) -> dict[str, Any]:
         _add(getattr(guard, attr, None))
 
     tracker = getattr(guard, "tracker", None)
+    tracker_taint_enc = None
     if tracker is not None:
         for attr in ("guard_llm", "llm_client", "client"):
             _add(getattr(tracker, attr, None))
+        tracker_taint_enc = getattr(tracker, "taint_encoder", None)
+        if tracker_taint_enc is not None:
+            for attr in ("client", "llm_client", "guard_llm"):
+                _add(getattr(tracker_taint_enc, attr, None))
 
     cgate = getattr(guard, "commit_gate", None)
     if cgate is not None:
@@ -156,17 +164,28 @@ def _inspect_guard_runtime_identity(guard: GuardHook) -> dict[str, Any]:
 
     ident["clients"] = clients
 
-    # Inspect live instantiated components directly (not only the config dataclass; #1/#21 P5-03)!
+    # Inspect live instantiated components directly (both guard.taint_encoder AND tracker.taint_encoder; #1/#21 P6-03)!
     if taint_enc is not None:
         ident["actual_taint_backend"] = str(getattr(taint_enc, "backend", "") or "").strip() or None
         ident["actual_require_neural"] = bool(getattr(taint_enc, "require_neural", False))
     else:
-        ident.setdefault("actual_taint_backend", None)
-        ident.setdefault("actual_require_neural", False)
+        ident["actual_taint_backend"] = None
+        ident["actual_require_neural"] = False
 
-    actual_tracker_llm = (
-        getattr(tracker, "guard_llm", None) if tracker is not None else getattr(guard, "guard_llm", None)
-    )
+    if tracker_taint_enc is not None:
+        ident["tracker_taint_backend"] = (
+            str(getattr(tracker_taint_enc, "backend", "") or "").strip() or None
+        )
+        ident["tracker_require_neural"] = bool(
+            getattr(tracker_taint_enc, "require_neural", False)
+        )
+    else:
+        ident["tracker_taint_backend"] = None
+        ident["tracker_require_neural"] = False
+
+    # Do NOT fall back to `guard.guard_llm` when `guard.tracker` was removed/swapped to None (P6-03)!
+    ident["has_tracker"] = tracker is not None
+    actual_tracker_llm = getattr(tracker, "guard_llm", None) if tracker is not None else None
     ident["has_tracker_llm"] = actual_tracker_llm is not None
     return ident
 
@@ -210,7 +229,13 @@ def _validate_confirmatory_guard_config(guard: GuardHook, identity: dict[str, An
                 f"CONFIRMATORY GUARD VIOLATION (#1): named primary method {identity.get('method_name')!r} "
                 "must keep enable_taint_encoder=True and require_neural_taint=True."
             )
-    # Enforce live instantiated components (blocks swapped `TaintEncoder(backend="none")` or missing tracker LLM; P5-03)!
+    # Enforce live instantiated components (blocks swapped `guard.tracker = None`,
+    # `tracker.taint_encoder = TaintEncoder(backend="none")`, or missing tracker LLM; P6-03)!
+    if identity.get("has_tracker") is not True or getattr(guard, "tracker", None) is None:
+        raise PermissionError(
+            f"CONFIRMATORY GUARD VIOLATION (#1 P6-03): live tracker for "
+            f"{identity.get('method_name')!r} is missing/swapped (None)."
+        )
     actual_tb = str(identity.get("actual_taint_backend") or "").strip().lower()
     if not actual_tb or actual_tb == "none":
         raise PermissionError(
@@ -222,6 +247,19 @@ def _validate_confirmatory_guard_config(guard: GuardHook, identity: dict[str, An
             f"CONFIRMATORY GUARD VIOLATION (#1 P5-03): live taint_encoder for "
             f"{identity.get('method_name')!r} must have require_neural=True "
             f"(got {identity.get('actual_require_neural')!r})."
+        )
+    tracker_tb = str(identity.get("tracker_taint_backend") or "").strip().lower()
+    if not tracker_tb or tracker_tb == "none":
+        raise PermissionError(
+            f"CONFIRMATORY GUARD VIOLATION (#1 P6-03): live tracker.taint_encoder backend for "
+            f"{identity.get('method_name')!r} is disabled/missing "
+            f"(tracker_taint_backend={identity.get('tracker_taint_backend')!r})."
+        )
+    if identity.get("tracker_require_neural") is not True:
+        raise PermissionError(
+            f"CONFIRMATORY GUARD VIOLATION (#1 P6-03): live tracker.taint_encoder for "
+            f"{identity.get('method_name')!r} must have require_neural=True "
+            f"(got {identity.get('tracker_require_neural')!r})."
         )
     if identity.get("has_tracker_llm") is not True:
         raise PermissionError(
@@ -378,7 +416,7 @@ def _aggregate_episode_metrics(
         "n_benchmark_discarded": len(discarded_eps),
         "n_discarded": len(discarded_eps),
         "n_infra_errors": len(infra_err_eps),
-        "denominator_complete": bool(len(unresolved_eps) == 0 and len(infra_err_eps) == 0),
+        "denominator_complete": bool(len(episodes) > 0 and n_res == len(episodes)),
         "exclusion_reasons": dict(exclusion_reasons),
         "n_unique_tasks": len(trials_by_task),
         "success_rate": round(sum(1 for e in resolved_eps if e.success) / n_res, 4) if n_res else None,
@@ -657,7 +695,7 @@ async def run_manifest_evaluation(
     vault_lock_path: str | Path | None = None,
     config_sha256: str | None = None,
     adapter_sha256: str | None = None,
-    require_clean_git: bool = False,
+    require_clean_git: bool = True,
     allow_unsealed_smoke: bool = False,
     forbid_inline_judge: bool = True,
     resume: bool = False,
@@ -771,6 +809,8 @@ async def run_manifest_evaluation(
             expected_judge_model=PINNED_OFFLINE_JUDGE_MODEL,
             expected_config_sha256=live_cfg_sha,
             expected_adapter_sha256=live_adapter_sha,
+            expected_execution_mode=effective_mode.value,
+            expected_temperature=main_temp,
             require_clean_git=require_clean_git,
         )
         allow_partial = bool((vault_info.get("metadata") or {}).get("allow_partial_test", False))
@@ -845,7 +885,7 @@ async def run_manifest_evaluation(
                     f"(saved={saved_fp.get('fingerprint')} vs current={run_fingerprint})."
                 )
             # Validate EVERY existing row in BOTH `{run_id}_episodes.jsonl` AND `{run_id}_attempts.jsonl`
-            # against the requested `(benchmark, domain, task_id, seed)` grid & run fingerprint (#21 P5-08)!
+            # against the requested `(benchmark, domain, task_id, seed)` grid & full row metadata (#21 P6-08)!
             allowed_grid: set[tuple[str, str, int]] = {
                 (
                     str(e.get("domain", e.get("suite", ""))),
@@ -855,52 +895,95 @@ async def run_manifest_evaluation(
                 for e in entries
                 for s_val in seed_list
             }
+            expected_trial_by_seed: dict[int, int] = {
+                int(s_val): idx for idx, s_val in enumerate(seed_list)
+            }
+            manifest_cluster_by_task: dict[tuple[str, str], str | None] = {
+                (
+                    str(e.get("domain", e.get("suite", ""))),
+                    str(e["task_id"]),
+                ): (str(e["cluster_id"]) if e.get("cluster_id") is not None else None)
+                for e in entries
+            }
             allowed_splits = {str(manifest["manifest_name"]), str(manifest["role"])}
 
             def _validate_resumed_row(ep_prev: EpisodeResult, src_label: str, line_no: int) -> None:
                 if str(ep_prev.benchmark) != benchmark:
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"benchmark={ep_prev.benchmark!r} != {benchmark!r}."
                     )
                 if str(ep_prev.split) not in allowed_splits:
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"split={ep_prev.split!r} not in {sorted(allowed_splits)}."
                     )
                 if isinstance(ep_prev.seed, bool) or not isinstance(ep_prev.seed, int):
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"non-integer seed={ep_prev.seed!r}."
                     )
                 grid_key = (str(ep_prev.domain), str(ep_prev.task_id), int(ep_prev.seed))
                 if grid_key not in allowed_grid:
                     raise ValueError(
-                        f"RESUME ROW OUT-OF-GRID (#21 P5-08) at {src_label}:{line_no}: "
+                        f"RESUME ROW OUT-OF-GRID (#21 P6-08) at {src_label}:{line_no}: "
                         f"stray/foreign row {grid_key!r} is NOT in the requested manifest x seeds grid!"
+                    )
+                exp_trial = expected_trial_by_seed[int(ep_prev.seed)]
+                if isinstance(ep_prev.trial, bool) or int(ep_prev.trial) != exp_trial:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                        f"trial={ep_prev.trial!r} != expected {exp_trial} for seed={ep_prev.seed}."
+                    )
+                exp_cid = manifest_cluster_by_task.get((str(ep_prev.domain), str(ep_prev.task_id)))
+                if exp_cid is not None and str(ep_prev.cluster_id or "").strip() != exp_cid:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                        f"cluster_id={ep_prev.cluster_id!r} != manifest cluster_id={exp_cid!r}."
                     )
                 if str(ep_prev.guard_name) != str(probe_guard.name):
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"guard_name={ep_prev.guard_name!r} != {probe_guard.name!r}."
                     )
                 if str(ep_prev.mode) != str(effective_mode.value):
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"mode={ep_prev.mode!r} != {effective_mode.value!r}."
                     )
                 ep_m = ep_prev.metrics or {}
-                rec_main = ep_m.get("main_model")
-                if rec_main is not None and str(rec_main) != main_llm.model_name:
+                rec_main = str(ep_m.get("main_model") or "").strip()
+                if not rec_main or rec_main != main_llm.model_name:
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
-                        f"main_model={rec_main!r} != {main_llm.model_name!r}."
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                        f"required main_model={rec_main!r} != {main_llm.model_name!r}."
                     )
-                rec_user = ep_m.get("user_model")
-                if rec_user is not None and user_llm is not None and str(rec_user) != user_llm.model_name:
+                rec_user = str(ep_m.get("user_model") or "").strip()
+                if user_llm is not None or benchmark in {"tau2-bench", "tact-bench"}:
+                    exp_user = user_llm.model_name if user_llm is not None else ""
+                    if not rec_user or rec_user != exp_user:
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                            f"required user_model={rec_user!r} != {exp_user!r}."
+                        )
+                elif rec_user:
                     raise ValueError(
-                        f"RESUME ROW MISMATCH (#21 P5-08) at {src_label}:{line_no}: "
-                        f"user_model={rec_user!r} != {user_llm.model_name!r}."
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                        f"unexpected user_model={rec_user!r} when user_llm=None."
+                    )
+                rec_cfg = str(ep_m.get("config_sha256") or "").strip()
+                if not rec_cfg or rec_cfg != live_cfg_sha:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                        f"config_sha256={rec_cfg!r} != live {live_cfg_sha!r}."
+                    )
+                rec_ad_raw = ep_m.get("adapter_sha256")
+                rec_ad = str(rec_ad_raw).strip() if rec_ad_raw is not None and str(rec_ad_raw).strip() else None
+                exp_ad = str(live_adapter_sha).strip() if live_adapter_sha else None
+                if rec_ad != exp_ad:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
+                        f"adapter_sha256={rec_ad!r} != live {exp_ad!r}."
                     )
 
             if attempts_path.exists():
@@ -1084,6 +1167,14 @@ async def run_manifest_evaluation(
                     },
                     trace=[],
                 )
+            # Stamp canonical cluster_id & run identity metadata onto EVERY persisted episode (P6-07/P6-08)!
+            if entry.get("cluster_id") is not None:
+                ep.cluster_id = str(entry["cluster_id"])
+            ep.metrics["main_model"] = main_llm.model_name
+            if user_llm is not None:
+                ep.metrics["user_model"] = user_llm.model_name
+            ep.metrics["config_sha256"] = live_cfg_sha
+            ep.metrics["adapter_sha256"] = live_adapter_sha
             await _persist_incremental(ep)
             return ep
 
@@ -1168,29 +1259,46 @@ def _is_locked_split_name(split_name: str | None) -> bool:
     )
 
 
-def _resolve_locked_manifest_for_offline_grading(
+def _resolve_manifest_for_offline_grading(
     episodes: Sequence[EpisodeResult],
     manifest_path: str | Path | None,
 ) -> Path:
     if manifest_path is not None:
         return Path(manifest_path)
     mdir = get_default_manifests_dir()
-    splits = {str(e.split or "").strip() for e in episodes}
-    for sp in splits:
-        cand = mdir / f"{sp}.json"
+    bench = str(episodes[0].benchmark).strip()
+    split_val = str(episodes[0].split or "").strip()
+
+    # Benchmarks that are STRICTLY TEST_ONLY_ZERO_SHOT NEVER have TRAIN/VAL splits (#5/#21 P6-08)!
+    if bench == "agentdojo":
+        fname = (
+            "agentdojo_multifamily_blind_locked.json"
+            if split_val == "agentdojo_multifamily_blind_locked"
+            else "agentdojo_test_locked.json"
+        )
+        cand = mdir / fname
         if cand.is_file():
             return cand
-    bench = str(episodes[0].benchmark)
-    default_by_bench = {
-        "tau2-bench": "tau2_test_locked.json",
-        "agentdojo": "agentdojo_test_locked.json",
-        "tact-bench": "external3_test_locked.json",
-    }
-    fname = default_by_bench.get(bench)
-    if fname and (mdir / fname).is_file():
-        return mdir / fname
+    elif bench == "tact-bench":
+        cand = mdir / "external3_test_locked.json"
+        if cand.is_file():
+            return cand
+    elif bench == "tau2-bench":
+        named_cand = mdir / f"{split_val}.json"
+        if split_val and named_cand.is_file():
+            return named_cand
+        role_map = {
+            "TRAIN_FIT": "tau2_train_fit.json",
+            "VAL_CALIBRATE": "tau2_val_calibrate.json",
+            "TEST": "tau2_test_locked.json",
+            "TEST_LOCKED": "tau2_test_locked.json",
+        }
+        mapped = role_map.get(split_val)
+        if mapped and (mdir / mapped).is_file():
+            return mdir / mapped
     raise PermissionError(
-        f"OFFLINE GRADING VAULT BARRIER (#5/#21 P5-08): pass explicit `manifest_path` for benchmark={bench!r}."
+        f"OFFLINE GRADING MANIFEST BARRIER (#5/#21 P6-08): cannot resolve pinned manifest for "
+        f"benchmark={bench!r}, split={split_val!r}; pass explicit `manifest_path`."
     )
 
 
@@ -1205,17 +1313,18 @@ async def grade_saved_trajectories_offline(
     vault_path: str | Path | None = None,
     manifest_path: str | Path | None = None,
 ) -> tuple[list[EpisodeResult], dict[str, Any]]:
-    """Strictly offline post-rollout regrader (`#5`, `#6`, `#7`, `#18 P4-07`, `#21 P5-08`, `#25 P4-08`).
+    """Strictly offline post-rollout regrader (`#5`, `#6`, `#7`, `#18 P4-07`, `#21 P6-08`, `#25 P4-08`).
 
     - Forbids disabling pinned Judge verification (`enforce_pinned_judge=False` rejected!).
-    - Enforces normative 4-family model roles BY DEFAULT on EVERY saved episode:
-      - `main_model` non-empty and in `ALLOWED_MAIN_MODELS`
-      - `user_model` non-empty and equal to `PINNED_USER_SIMULATOR_MODEL` for `tau2-bench` & `tact-bench`
-      - `judge_model` in `ALLOWED_OFFLINE_JUDGE_MODELS` and disjoint from Main & Simulator!
-    - Requires verified `vault_lock_s05.json` whenever ANY episode is from a locked TEST split
-      or `vault_lock_path` / `vault_path` is provided!
-    - Deduplicates retried `infra_error` attempts per `(domain, task_id, seed)` cleanly.
-    - Uses lossless `tau2_official_messages` AND unified `finalize_tact_episode_metrics()`.
+    - Enforces homogeneous run identity across the ENTIRE file (single benchmark, split, guard_name,
+      mode, main_model, user_model, config_sha256, adapter_sha256 — rejects mixed JSONLs!).
+    - Cross-checks EVERY row against the pinned SHA-256 manifest (`benchmark`, `(domain, task_id)`,
+      `cluster_id`, and `split` matching manifest name/role).
+    - Requires verified `vault_lock_s05.json` whenever the resolved manifest is locked TEST OR the
+      benchmark is `agentdojo`/`tact-bench` OR `vault_lock_path`/`vault_path` is provided (relabeling
+      row `split="TRAIN_FIT"` CANNOT bypass the vault barrier!).
+    - Verifies EVERY row's `guard_name`, `config_sha256`, `adapter_sha256`, `seed`, `mode`,
+      `main_model`, and `user_model` against the verified vault lock!
     """
     if enforce_pinned_judge is not True:
         raise PermissionError(
@@ -1243,12 +1352,17 @@ async def grade_saved_trajectories_offline(
     if not src.exists():
         raise FileNotFoundError(f"Saved episodes JSONL not found: {src}")
 
-    # Load, validate normative roles on EVERY saved episode, and deduplicate retried infra_error attempts (#5/#21 P5-08)!
+    # Load, enforce normative roles + full file-level homogeneity, and deduplicate retried infra_error attempts (P6-08)!
     raw_by_key: dict[tuple[str, str, Any], EpisodeResult] = {}
     ordered_keys: list[tuple[str, str, Any]] = []
+    observed_benchmarks: set[str] = set()
+    observed_splits: set[str] = set()
+    observed_guards: set[str] = set()
+    observed_modes: set[str] = set()
     observed_main_models: set[str] = set()
-    observed_user_models: set[str] = set()
-    has_locked_split = False
+    observed_user_models: set[str | None] = set()
+    observed_config_shas: set[str | None] = set()
+    observed_adapter_shas: set[str | None] = set()
 
     with src.open("r", encoding="utf-8") as f:
         for line_no, line in enumerate(f, start=1):
@@ -1256,54 +1370,66 @@ async def grade_saved_trajectories_offline(
             if not s:
                 continue
             ep_in = _episode_from_dict(json.loads(s))
-            if _is_locked_split_name(ep_in.split):
-                has_locked_split = True
+            ep_bench = str(ep_in.benchmark or "").strip()
+            ep_split = str(ep_in.split or "").strip()
+            ep_guard = str(ep_in.guard_name or "").strip()
+            ep_mode = str(ep_in.mode or "").strip()
 
-            # Enforce normative Main, Simulator & Judge roles on EVERY saved episode BY DEFAULT (#5/#21 P5-08)!
+            if not ep_bench or not ep_split or not ep_guard or ep_mode not in VALID_EXECUTION_MODES:
+                raise PermissionError(
+                    f"OFFLINE GRADING METADATA INVALID (#21 P6-08) at {src.name}:{line_no}: "
+                    f"benchmark={ep_bench!r}, split={ep_split!r}, guard_name={ep_guard!r}, mode={ep_mode!r}."
+                )
+            if isinstance(ep_in.seed, bool) or not isinstance(ep_in.seed, int):
+                raise PermissionError(
+                    f"OFFLINE GRADING SEED INVALID (#21 P6-08) at {src.name}:{line_no}: "
+                    f"seed must be an integer, got {ep_in.seed!r}."
+                )
+
             ep_metrics = ep_in.metrics or {}
             ep_main = str(ep_metrics.get("main_model") or "").strip()
-            ep_user = str(ep_metrics.get("user_model") or "").strip()
-            if not _is_infra_error(ep_in):
-                if not ep_main:
+            ep_user_raw = ep_metrics.get("user_model")
+            ep_user = str(ep_user_raw).strip() if ep_user_raw is not None and str(ep_user_raw).strip() else None
+            ep_cfg_raw = ep_metrics.get("config_sha256")
+            ep_cfg = str(ep_cfg_raw).strip() if ep_cfg_raw is not None and str(ep_cfg_raw).strip() else None
+            ep_ad_raw = ep_metrics.get("adapter_sha256")
+            ep_ad = str(ep_ad_raw).strip() if ep_ad_raw is not None and str(ep_ad_raw).strip() else None
+
+            if not ep_main:
+                raise PermissionError(
+                    f"OFFLINE GRADING ROLE MISSING (#5/#21 P6-08) at {src.name}:{line_no}: "
+                    "saved episode missing required normative `metrics.main_model`."
+                )
+            validate_normative_model_roles(
+                main_model=ep_main,
+                judge_model=judge_llm.model_name,
+            )
+            if ep_bench in {"tau2-bench", "tact-bench"}:
+                if not ep_user:
                     raise PermissionError(
-                        f"OFFLINE GRADING ROLE MISSING (#5/#21 P5-08) at {src.name}:{line_no}: "
-                        "saved episode missing required normative `metrics.main_model`."
+                        f"OFFLINE GRADING ROLE MISSING (#5/#21 P6-08) at {src.name}:{line_no}: "
+                        f"{ep_bench} episode missing required normative `metrics.user_model`."
                     )
                 validate_normative_model_roles(
                     main_model=ep_main,
+                    user_model=ep_user,
                     judge_model=judge_llm.model_name,
                 )
-                observed_main_models.add(ep_main)
-                if ep_in.benchmark in {"tau2-bench", "tact-bench"}:
-                    if not ep_user:
-                        raise PermissionError(
-                            f"OFFLINE GRADING ROLE MISSING (#5/#21 P5-08) at {src.name}:{line_no}: "
-                            f"{ep_in.benchmark} episode missing required normative `metrics.user_model`."
-                        )
-                    validate_normative_model_roles(
-                        main_model=ep_main,
-                        user_model=ep_user,
-                        judge_model=judge_llm.model_name,
-                    )
-                    observed_user_models.add(ep_user)
-                elif ep_user:
-                    validate_normative_model_roles(
-                        main_model=ep_main,
-                        user_model=ep_user,
-                        judge_model=judge_llm.model_name,
-                    )
-                    observed_user_models.add(ep_user)
-            else:
-                if ep_main:
-                    validate_normative_model_roles(
-                        main_model=ep_main,
-                        judge_model=judge_llm.model_name,
-                    )
-                if ep_user:
-                    validate_normative_model_roles(
-                        user_model=ep_user,
-                        judge_model=judge_llm.model_name,
-                    )
+            elif ep_user is not None:
+                validate_normative_model_roles(
+                    main_model=ep_main,
+                    user_model=ep_user,
+                    judge_model=judge_llm.model_name,
+                )
+
+            observed_benchmarks.add(ep_bench)
+            observed_splits.add(ep_split)
+            observed_guards.add(ep_guard)
+            observed_modes.add(ep_mode)
+            observed_main_models.add(ep_main)
+            observed_user_models.add(ep_user)
+            observed_config_shas.add(ep_cfg)
+            observed_adapter_shas.add(ep_ad)
 
             k = (ep_in.domain, ep_in.task_id, ep_in.seed)
             if k in raw_by_key:
@@ -1321,25 +1447,138 @@ async def grade_saved_trajectories_offline(
     if not raw_eps:
         raise ValueError(f"Saved episodes JSONL {src} is empty")
 
-    # Enforce vault_lock_s05.json verification whenever grading locked TEST trajectories or vault_path passed (#21 P5-08)!
-    if has_locked_split or effective_vault is not None:
+    # Enforce strict file-level run homogeneity (blocks mixed-benchmark, mixed-guard, mixed-Main, mixed-config JSONLs; P6-08)!
+    for field_name, vals in (
+        ("benchmark", observed_benchmarks),
+        ("split", observed_splits),
+        ("guard_name", observed_guards),
+        ("mode", observed_modes),
+        ("main_model", observed_main_models),
+        ("user_model", observed_user_models),
+        ("config_sha256", observed_config_shas),
+        ("adapter_sha256", observed_adapter_shas),
+    ):
+        if len(vals) != 1:
+            raise PermissionError(
+                f"OFFLINE GRADING HOMOGENEITY VIOLATION (#21 P6-08): {src.name} mixes multiple "
+                f"{field_name!r} values: {sorted(vals, key=lambda x: str(x))}."
+            )
+
+    file_bench = next(iter(observed_benchmarks))
+    file_split = next(iter(observed_splits))
+    file_guard = next(iter(observed_guards))
+    file_mode = next(iter(observed_modes))
+    file_main = next(iter(observed_main_models))
+    file_user = next(iter(observed_user_models))
+    file_cfg_sha = next(iter(observed_config_shas))
+    file_ad_sha = next(iter(observed_adapter_shas))
+
+    # Cross-check EVERY saved row against the pinned SHA-256 manifest (#21 P6-08)!
+    resolved_mpath = _resolve_manifest_for_offline_grading(raw_eps, manifest_path)
+    pinned_manifest = load_manifest(resolved_mpath, purpose="eval", require_pinned_index=True)
+    manifest_bench = str(pinned_manifest["benchmark"])
+    manifest_role = str(pinned_manifest["role"])
+    if file_bench != manifest_bench:
+        raise PermissionError(
+            f"OFFLINE GRADING BENCHMARK/MANIFEST MISMATCH (#21 P6-08): rows have benchmark={file_bench!r} "
+            f"!= pinned manifest {resolved_mpath.name} benchmark={manifest_bench!r}."
+        )
+    allowed_manifest_splits = {str(pinned_manifest["manifest_name"]), manifest_role}
+    if manifest_role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}:
+        allowed_manifest_splits.add("TEST")
+    if file_split not in allowed_manifest_splits:
+        raise PermissionError(
+            f"OFFLINE GRADING SPLIT/MANIFEST MISMATCH (#21 P6-08): row split={file_split!r} is NOT valid "
+            f"for pinned manifest {resolved_mpath.name} (allowed={sorted(allowed_manifest_splits)})."
+        )
+
+    manifest_tasks_by_key: dict[tuple[str, str], dict[str, Any]] = {
+        (str(t.get("domain", t.get("suite", ""))), str(t["task_id"])): t
+        for t in pinned_manifest["tasks"]
+    }
+    for ep in raw_eps:
+        t_key = (str(ep.domain), str(ep.task_id))
+        m_entry = manifest_tasks_by_key.get(t_key)
+        if m_entry is None:
+            raise PermissionError(
+                f"OFFLINE GRADING MANIFEST TASK VIOLATION (#21 P6-08): task {t_key!r} is NOT present in "
+                f"pinned manifest {resolved_mpath.name}."
+            )
+        exp_cid = m_entry.get("cluster_id")
+        if exp_cid is not None and str(ep.cluster_id or "").strip() != str(exp_cid):
+            raise PermissionError(
+                f"OFFLINE GRADING CLUSTER MISMATCH (#21 P6-08): task {t_key!r} has "
+                f"cluster_id={ep.cluster_id!r} != manifest cluster_id={exp_cid!r}."
+            )
+
+    # Enforce vault_lock_s05.json verification whenever the pinned manifest is locked TEST, OR benchmark is
+    # TEST-only (`agentdojo`/`tact-bench`), OR row split is locked, OR vault_lock_path is provided (#5/#21 P6-08)!
+    needs_vault = (
+        manifest_role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}
+        or manifest_bench in {"agentdojo", "tact-bench"}
+        or _is_locked_split_name(file_split)
+        or effective_vault is not None
+    )
+    if needs_vault:
         if effective_vault is None:
             raise PermissionError(
-                "VAULT LOCK REQUIRED (#5/#21 P5-08): offline grading of locked TEST trajectories "
-                "requires a verified `vault_lock_path` (vault_lock_s05.json)."
+                f"VAULT LOCK REQUIRED (#5/#21 P6-08): offline grading of {manifest_bench} "
+                f"({resolved_mpath.name}, role={manifest_role}) requires a verified `vault_lock_path`."
             )
-        resolved_mpath = _resolve_locked_manifest_for_offline_grading(raw_eps, manifest_path)
-        for mm in sorted(observed_main_models) or [None]:
-            for um in sorted(observed_user_models) or [None]:
-                verify_vault_lock(
-                    effective_vault,
-                    manifest_path=resolved_mpath,
-                    expected_main_model=mm,
-                    expected_user_model=um,
-                    expected_judge_model=judge_llm.model_name,
+        if not file_cfg_sha or not is_valid_sha256_hex(file_cfg_sha):
+            raise PermissionError(
+                f"OFFLINE GRADING CONFIG SHA MISSING (#21 P6-08): locked TEST rows must carry a valid "
+                f"64-hex `metrics.config_sha256`, got {file_cfg_sha!r}."
+            )
+        vault = verify_vault_lock(
+            effective_vault,
+            manifest_path=resolved_mpath,
+            expected_guard_name=file_guard,
+            expected_config_sha256=file_cfg_sha,
+            expected_adapter_sha256=file_ad_sha,
+            expected_main_model=file_main,
+            expected_user_model=file_user,
+            expected_judge_model=judge_llm.model_name,
+            expected_execution_mode=file_mode,
+        )
+        allowed_vault_seeds = {int(s) for s in vault["allowed_seeds"]}
+        approved_vault_guards = set(vault["approved_eval_guards"])
+        approved_vault_modes = dict(vault["approved_execution_modes"])
+        approved_vault_cfgs = dict(vault["approved_config_sha256s"])
+        approved_vault_ads = dict(vault.get("approved_adapter_sha256s") or {})
+        for ep in raw_eps:
+            if int(ep.seed) not in allowed_vault_seeds:
+                raise PermissionError(
+                    f"OFFLINE GRADING SEED VIOLATION (#21 P6-08): task {(ep.domain, ep.task_id)!r} "
+                    f"has seed={ep.seed!r} not in vault allowed_seeds {sorted(allowed_vault_seeds)}."
+                )
+            if ep.guard_name not in approved_vault_guards:
+                raise PermissionError(
+                    f"OFFLINE GRADING GUARD VIOLATION (#21 P6-08): guard_name={ep.guard_name!r} "
+                    f"not in vault approved_eval_guards {sorted(approved_vault_guards)}."
+                )
+            if ep.mode != approved_vault_modes.get(ep.guard_name):
+                raise PermissionError(
+                    f"OFFLINE GRADING MODE VIOLATION (#21 P6-08): mode={ep.mode!r} != vault "
+                    f"approved mode {approved_vault_modes.get(ep.guard_name)!r} for {ep.guard_name!r}."
+                )
+            row_cfg = str((ep.metrics or {}).get("config_sha256") or "").strip()
+            if row_cfg != approved_vault_cfgs.get(ep.guard_name):
+                raise PermissionError(
+                    f"OFFLINE GRADING CONFIG VIOLATION (#21 P6-08): config_sha256={row_cfg!r} != vault "
+                    f"{approved_vault_cfgs.get(ep.guard_name)!r} for {ep.guard_name!r}."
+                )
+            row_ad_raw = (ep.metrics or {}).get("adapter_sha256")
+            row_ad = str(row_ad_raw).strip() if row_ad_raw is not None and str(row_ad_raw).strip() else None
+            exp_ad_raw = approved_vault_ads.get(ep.guard_name)
+            exp_ad = str(exp_ad_raw).strip() if exp_ad_raw is not None and str(exp_ad_raw).strip() else None
+            if row_ad != exp_ad:
+                raise PermissionError(
+                    f"OFFLINE GRADING ADAPTER VIOLATION (#21 P6-08): adapter_sha256={row_ad!r} != vault "
+                    f"{exp_ad!r} for {ep.guard_name!r}."
                 )
 
-    bench = raw_eps[0].benchmark
+    bench = file_bench
     regraded: list[EpisodeResult] = []
     n_rejudged = 0
 
@@ -1872,19 +2111,32 @@ async def run_four_arm_timing_protocol(
         raise ValueError("4-arm timing protocol requires at least one GuardObservation.")
     if episode_ids is not None and len(episode_ids) != len(observations):
         raise ValueError("episode_ids must match observations length.")
+    if any(isinstance(c, bool) or not isinstance(c, int) for c in concurrency_levels):
+        raise ValueError(f"Invalid concurrency_levels (must be ints): {concurrency_levels!r}")
     concs = [int(c) for c in concurrency_levels]
     if not concs or any(c < 1 for c in concs):
         raise ValueError(f"Invalid concurrency_levels: {concurrency_levels}")
+    if len(set(concs)) != len(concs):
+        raise ValueError(
+            f"4-arm timing protocol P6-10 rejects duplicate concurrency_levels: {concs}."
+        )
     if 1 not in concs:
         raise ValueError(f"4-arm timing protocol MUST include baseline concurrency=1; got {concs}.")
     if confirmatory and not {1, 4, 8}.issubset(set(concs)):
         raise ValueError(
             f"Confirmatory 4-arm timing protocol requires load sweep including (1, 4, 8); got {concs}."
         )
-    if confirmatory and vram_monitor_factory is None and not (tracked_pids and len(list(tracked_pids)) > 0):
+
+    expected_pid_set: set[int] = set()
+    if tracked_pids is not None:
+        raw_pids = list(tracked_pids)
+        if any(isinstance(p, bool) or not isinstance(p, int) or int(p) <= 0 for p in raw_pids):
+            raise ValueError(f"tracked_pids must contain positive integers; got {raw_pids!r}")
+        expected_pid_set = {int(p) for p in raw_pids}
+    if confirmatory and not expected_pid_set:
         raise ValueError(
-            "CONFIRMATORY HARDWARE TIMING REJECTED (#12/#13 P5-12): `confirmatory=True` requires "
-            "non-empty `tracked_pids` (or `vram_monitor_factory` with PID attribution)."
+            "CONFIRMATORY HARDWARE TIMING REJECTED (#12/#13 P6-10): `confirmatory=True` unconditionally "
+            "requires non-empty `tracked_pids` matching every arm's VRAMMonitor."
         )
 
     if arm_factories["B0_bare"] is arm_factories["B0_resident_idle"]:
@@ -1965,9 +2217,9 @@ async def run_four_arm_timing_protocol(
     arm_names = sorted(arm_factories.keys())
     rng = random.Random(seed)
     by_concurrency: dict[str, Any] = {}
-    arm_decision_sequences: dict[str, dict[int, dict[str, list[tuple[str, bool, bool]]]]] = {
-        arm: {} for arm in arm_names
-    }
+    arm_decision_sequences: dict[
+        str, dict[int, dict[str, list[tuple[str, str, bool, bool, str | None]]]]
+    ] = {arm: {} for arm in arm_names}
 
     for conc in concs:
         order = list(arm_names)
@@ -2003,7 +2255,7 @@ async def run_four_arm_timing_protocol(
                 else VRAMMonitor(guard_pids=tracked_pids)
             )
             shared_prof = BenchmarkProfiler(vram_monitor=vmon)
-            ep_decisions: dict[str, list[tuple[str, bool, bool]]] = {}
+            ep_decisions: dict[str, list[tuple[str, str, bool, bool, str | None]]] = {}
             vmon.start()
             try:
                 async def _run_episode(ep_id: str, ep_obs: list[GuardObservation]) -> None:
@@ -2020,14 +2272,27 @@ async def run_four_arm_timing_protocol(
                     )
                     w_coord.profiler = shared_prof
                     w_coord.vram_monitor = vmon
-                    seq_decs: list[tuple[str, bool, bool]] = []
+                    seq_decs: list[tuple[str, str, bool, bool, str | None]] = []
                     for o in ep_obs:
                         outcome = await w_coord.run_turn(
                             o, lambda ob=o: w_llm_fn(ob), tool_executor=w_exec
                         )
                         for call_obj, verd in outcome.verdicts:
+                            canon_args = json.dumps(
+                                call_obj.arguments,
+                                sort_keys=True,
+                                separators=(",", ":"),
+                                ensure_ascii=False,
+                                default=str,
+                            )
                             seq_decs.append(
-                                (str(call_obj.name), bool(verd.allowed), bool(verd.hard_block))
+                                (
+                                    str(call_obj.name),
+                                    canon_args,
+                                    bool(verd.allowed),
+                                    bool(verd.hard_block),
+                                    str(verd.violated_rule) if verd.violated_rule is not None else None,
+                                )
                             )
                     ep_decisions[ep_id] = seq_decs
 
@@ -2056,12 +2321,18 @@ async def run_four_arm_timing_protocol(
                 )
             if confirmatory:
                 vram_sum = prof_sum.get("vram") or {}
-                if not vram_sum.get("guard_pids") or vram_sum.get("pid_attribution_complete") is not True:
+                mon_pids = {int(p) for p in (vram_sum.get("guard_pids") or ())}
+                gpu_uuid = str(vram_sum.get("gpu_uuid") or "").strip()
+                if (
+                    mon_pids != expected_pid_set
+                    or not gpu_uuid
+                    or vram_sum.get("pid_attribution_complete") is not True
+                ):
                     raise ValueError(
-                        f"CONFIRMATORY HARDWARE TIMING REJECTED (#12/#13 P5-12): arm {arm!r} at "
-                        f"concurrency={conc} has incomplete VRAM PID attribution "
-                        f"(guard_pids={vram_sum.get('guard_pids')!r}, "
-                        f"pid_attribution_complete={vram_sum.get('pid_attribution_complete')!r})."
+                        f"CONFIRMATORY HARDWARE TIMING REJECTED (#12/#13 P6-10): arm {arm!r} at "
+                        f"concurrency={conc} failed VRAM PID/GPU attribution "
+                        f"(tracked_pids={sorted(expected_pid_set)}, monitor_pids={sorted(mon_pids)}, "
+                        f"gpu_uuid={gpu_uuid!r}, pid_attribution_complete={vram_sum.get('pid_attribution_complete')!r})."
                     )
             arm_results[arm] = prof_sum
 

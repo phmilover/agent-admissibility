@@ -247,7 +247,12 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     cand_rows = _load_jsonl(args.candidate_jsonl)
     chosen_metrics: tuple[str, ...]
     if args.metrics is not None:
-        chosen_metrics = tuple(args.metrics)
+        chosen_metrics = tuple(
+            tok.strip()
+            for item in args.metrics
+            for tok in str(item).split(",")
+            if tok.strip()
+        )
     elif args.manifest:
         from sota_guard_eval.manifests import load_manifest
 

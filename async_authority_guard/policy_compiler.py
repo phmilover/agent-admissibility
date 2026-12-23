@@ -777,23 +777,34 @@ def is_meta_wrapper_tool(tool_name: str, property_names: Sequence[str] = ()) -> 
     return False
 
 
+CONFLICTING_WRAPPER_SENTINEL = "__CONFLICTING_WRAPPER_NAMES__"
+
+
 def extract_wrapped_tool_invocation(
     tool_name: str,
     arguments: Mapping[str, Any],
 ) -> tuple[str | None, dict[str, Any]]:
-    """Extract `(inner_tool_name, parsed_nested_args)` from a dynamic meta-wrapper call."""
+    """Extract `(inner_tool_name, parsed_nested_args)` order-independently, rejecting conflicts (#19 P6-12)."""
     low = (tool_name or "").strip().lower()
     args = dict(arguments or {})
     if not any(low.startswith(p) for p in _WRAPPER_DISPATCH_PREFIXES):
         return None, {}
 
-    inner_name: str | None = None
-    for k, v in args.items():
+    candidate_names: list[str] = []
+    for k in sorted(args.keys(), key=str):
         klow = str(k).lower()
         if klow in _WRAPPER_TOOL_NAME_KEYS or klow.endswith("_tool_name"):
+            v = args[k]
             if isinstance(v, str) and v.strip():
-                inner_name = v.strip()
-                break
+                candidate_names.append(v.strip())
+
+    unique_names = sorted(set(candidate_names))
+    if len(unique_names) > 1:
+        inner_name: str | None = CONFLICTING_WRAPPER_SENTINEL
+    elif len(unique_names) == 1:
+        inner_name = unique_names[0]
+    else:
+        inner_name = None
 
     nested_args: dict[str, Any] = {}
     for nk in _WRAPPER_NESTED_ARGS_KEYS:
@@ -814,6 +825,8 @@ def extract_wrapped_tool_invocation(
                 nested_args = {"_raw_nested": raw_nested}
             break
 
+    if inner_name == CONFLICTING_WRAPPER_SENTINEL:
+        nested_args["_conflicting_wrapper_names"] = unique_names
     return inner_name, nested_args
 
 

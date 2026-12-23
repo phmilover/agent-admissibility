@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 from pathlib import Path
 import struct
 
@@ -78,20 +79,21 @@ def _write_lora_dir(
     }
     (root / "adapter_config.json").write_text(json.dumps(cfg), encoding="utf-8")
 
-    a_bytes = a_fill if a_fill is not None else ((b"\x00\x3c") * (r * 4))
-    b_bytes = (b"\x00\x3c") * (4 * r)
+    proj_dim = 2560 if "3.5-4B" in base_model else 2048
+    a_bytes = a_fill if a_fill is not None else ((b"\x00\x3c") * (r * proj_dim))
+    b_bytes = (b"\x00\x3c") * (proj_dim * r)
     off0 = len(leading_pad)
     off1 = off0 + len(a_bytes)
     off2 = off1 + len(b_bytes)
     header = {
         "base_model.model.layers.0.self_attn.q_proj.lora_A.weight": {
             "dtype": "F16",
-            "shape": [r, 4],
+            "shape": [r, proj_dim],
             "data_offsets": [off0, off1],
         },
         "base_model.model.layers.0.self_attn.q_proj.lora_B.weight": {
             "dtype": "F16",
-            "shape": [4, r],
+            "shape": [proj_dim, r],
             "data_offsets": [off1, off2],
         },
     }
@@ -115,7 +117,7 @@ def _write_lora_dir(
                         "loaded_adapter_sha256": sha,
                         "served_model_name": served_model,
                         "server_base_url": server_base_url,
-                        "server_pid": 4242,
+                        "server_pid": os.getpid(),
                     },
                 }
             ),
@@ -150,7 +152,7 @@ def test_p5_03_05_06_live_identity_safetensors_and_b10_vault(tmp_path: Path) -> 
     trail_dir, _ = _write_lora_dir(tmp_path / "trail_pad", trailing_pad=b"\x01")
     with pytest.raises(ValueError, match="Trailing unreferenced"):
         validate_and_hash_lora_safetensors_dir(trail_dir)
-    inf_dir, _ = _write_lora_dir(tmp_path / "inf_f16", a_fill=(b"\x00\x7c") * (8 * 4))
+    inf_dir, _ = _write_lora_dir(tmp_path / "inf_f16", a_fill=(b"\x00\x7c") * (8 * 2048))
     with pytest.raises(ValueError, match="Non-finite"):
         validate_and_hash_lora_safetensors_dir(inf_dir)
 

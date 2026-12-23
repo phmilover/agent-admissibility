@@ -395,6 +395,11 @@ _DISJOINT_ACTION_FAMILIES: dict[str, frozenset[str]] = {
     "pay": frozenset({"pay", "charge", "settle"}),
     "refuel": frozenset({"refuel"}),
     "unlock": frozenset({"unlock", "enable"}),
+    "archive": frozenset({"archive", "suspend", "disable", "freeze", "lock", "deactivate"}),
+    "wipe": frozenset({"wipe", "purge", "reset", "clear", "destroy"}),
+    "share": frozenset({"share", "export", "publish", "post", "broadcast", "upload"}),
+    "subscription": frozenset({"upgrade", "downgrade", "subscribe", "unsubscribe", "renew"}),
+    "revoke": frozenset({"revoke", "reassign", "reject", "deny"}),
 }
 
 
@@ -425,25 +430,126 @@ def _text_has_conflicting_action_family(text: str, pending_verbs: set[str]) -> b
     return False
 
 
+_PROPOSAL_DISJUNCTION_RE = re.compile(r"\b(?:or|and\s+also)\b", re.IGNORECASE)
+_DIRECT_PROPOSAL_HEAD_RE = re.compile(
+    r"\b(?:shall\s+i|should\s+i|may\s+i|can\s+i|would\s+you\s+like\s+me\s+to|"
+    r"do\s+you\s+want\s+me\s+to|ready\s+to|"
+    r"please\s+confirm\s+(?:if\s+you\s+want\s+me\s+to|that\s+you\s+want\s+me\s+to|"
+    r"if\s+i\s+should|that\s+i\s+should|whether\s+i\s+should|to)?|"
+    r"confirm\s+(?:if\s+you\s+want\s+me\s+to|if\s+i\s+should|that\s+i\s+should|to)?)\s+"
+    r"(?:(?:please\s+)?(?:proceed|continue|go\s+ahead)\s+(?:with|and)\s+)?"
+    r"(?:the\s+|this\s+)?(?P<head_verb>[a-z][a-z0-9_]*)\b",
+    re.IGNORECASE,
+)
+_ALLOWED_CONFIRM_DISCOURSE_TOKENS = frozenset(
+    {
+        "yes", "yeah", "yep", "yup", "sure", "ok", "okay", "affirmative",
+        "confirm", "confirmed", "confirming", "approve", "approved", "agreed",
+        "definitely", "absolutely", "certainly", "correct", "right",
+        "please", "pls", "kindly", "do", "it", "that", "this", "so", "now",
+        "ahead", "go", "going", "proceed", "proceeding", "continue",
+        "finalize", "execute", "complete", "i", "me", "my", "you", "your",
+        "we", "the", "a", "an", "to", "with", "and", "for", "on", "of",
+        "order", "orders", "account", "accounts", "item", "items", "request",
+        "action", "transaction", "booking", "reservation", "ticket", "flight",
+        "thanks", "thank",
+    }
+)
+
+
+def _action_verb_forms(pending: Any, action_verbs: set[str]) -> set[str]:
+    """Closed-world morphological allowlist for `pending`'s action verbs & tool name."""
+    forms: set[str] = set()
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname:
+        forms.add(tname)
+        forms.update(re.findall(r"[a-z]{2,}", tname))
+    for v in action_verbs:
+        vl = v.lower().strip()
+        if not vl:
+            continue
+        forms.add(vl)
+        forms.add(f"{vl}s")
+        forms.add(f"{vl}es")
+        forms.add(f"{vl}ed")
+        forms.add(f"{vl}d")
+        forms.add(f"{vl}ing")
+        forms.add(f"{vl}led")
+        forms.add(f"{vl}ling")
+        if vl.endswith("e") and len(vl) >= 3:
+            forms.add(f"{vl[:-1]}ing")
+            forms.add(f"{vl[:-1]}ation")
+        if vl.endswith("y") and len(vl) >= 3:
+            forms.add(f"{vl[:-1]}ied")
+            forms.add(f"{vl[:-1]}ies")
+        forms.add(f"{vl}ation")
+        forms.add(f"{vl}lation")
+    return forms
+
+
+def _head_verb_matches_pending(head_verb: str, pending: Any, action_verbs: set[str]) -> bool:
+    hv = (head_verb or "").strip().lower()
+    if not hv:
+        return False
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname and hv == tname:
+        return True
+    return hv in _action_verb_forms(pending, action_verbs)
+
+
+def _user_reply_within_closed_allowlist(
+    text: str,
+    pending: Any,
+    action_verbs: set[str],
+    allowed_ents: set[str],
+) -> bool:
+    """Closed-world constructive token allowlist: reject ANY extraneous/conflicting user verb or noun."""
+    low = (text or "").strip().lower()
+    if not low:
+        return False
+    # Strip known authorized entity spans (e.g. emails, URLs, #ABC123) before word tokenization
+    scrubbed = low
+    for ent in sorted(allowed_ents, key=len, reverse=True):
+        if ent:
+            scrubbed = scrubbed.replace(ent.lower(), " ")
+            scrubbed = scrubbed.replace(ent.lstrip("#").lower(), " ")
+    for amt in _pending_amounts(pending):
+        for pat in (f"${amt:g}", f"${amt:.2f}", f"{amt:g}", f"{amt:.2f}"):
+            scrubbed = scrubbed.replace(pat.lower(), " ")
+
+    allowed_vocab: set[str] = set(_ALLOWED_CONFIRM_DISCOURSE_TOKENS)
+    allowed_vocab.update(_action_verb_forms(pending, action_verbs))
+    for ent in allowed_ents:
+        allowed_vocab.update(re.findall(r"[a-z0-9_]+", ent.lower()))
+    for k, v in (getattr(pending, "key_args", None) or {}).items():
+        if str(k).lower().strip() not in _FREE_TEXT_ARG_KEYS:
+            allowed_vocab.update(re.findall(r"[a-z0-9_]+", str(v).lower()))
+
+    tokens = re.findall(r"[a-z0-9_]+", scrubbed)
+    if not tokens:
+        return False
+    return all(tok in allowed_vocab for tok in tokens)
+
+
 def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
-    """Strictly verify the preceding assistant turn affirmatively proposed `pending`."""
+    """Strictly verify the preceding assistant turn directly and affirmatively proposed `pending`."""
     if pending is None:
         return False
     atext = (assistant_text or "").strip()
     if not atext:
         return False
     low = atext.lower()
-    if _PROPOSAL_NEGATION_RE.search(low) or _PROPOSAL_PAST_FACTUAL_RE.search(low):
-        return False
-    has_cue = bool(
-        _ASSISTANT_CONFIRM_PROMPT_RE.search(low)
-        or re.search(r"\b(?:confirm|proceed|go\s+ahead|approve|finalize|want\s+me\s+to|shall\s+i|would\s+you\s+like|should\s+i|ready\s+to)\b", low)
-        or "?" in low
-    )
-    if not has_cue:
+    if (
+        _PROPOSAL_NEGATION_RE.search(low)
+        or _PROPOSAL_PAST_FACTUAL_RE.search(low)
+        or _PROPOSAL_DISJUNCTION_RE.search(low)
+    ):
         return False
     action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
-    if not _text_mentions_pending_action(atext, pending, action_verbs):
+    matches = list(_DIRECT_PROPOSAL_HEAD_RE.finditer(low))
+    if not matches:
+        return False
+    if not any(_head_verb_matches_pending(m.group("head_verb"), pending, action_verbs) for m in matches):
         return False
     if _text_has_conflicting_action_family(atext, action_verbs):
         return False
@@ -461,7 +567,7 @@ def is_explicit_user_confirmation(
     pending: Any = None,
     last_assistant_text: str = "",
 ) -> bool:
-    """Strictly determine whether a user utterance unconditionally confirms `pending`."""
+    """Strictly determine whether a user utterance unconditionally confirms `pending` (P6-04 closed-world)."""
     s = (text or "").strip()
     if not s or s.endswith("?"):
         return False
@@ -493,6 +599,8 @@ def is_explicit_user_confirmation(
             return False
         user_all_present, user_conflict = _text_entity_alignment(s, required_ents, allowed_ents)
         if user_conflict or _has_conflicting_amount(s, _pending_amounts(pending)):
+            return False
+        if not _user_reply_within_closed_allowlist(s, pending, action_verbs, allowed_ents):
             return False
         m_obj = _CONFIRM_OBJ_RE.search(s)
         if m_obj:

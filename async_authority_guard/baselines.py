@@ -1083,6 +1083,7 @@ class B7_SyncPerCallJudgeBaseline(GuardHook):
         fail_closed_on_parse_error: bool = True,
         expected_served_model: str | None = None,
     ) -> None:
+        is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
         client_model = ""
         for _cand in (
             getattr(guard_llm, "model_name", None),
@@ -1090,17 +1091,21 @@ class B7_SyncPerCallJudgeBaseline(GuardHook):
             getattr(guard_llm, "model", None),
         ):
             _v = str(_cand or "").strip()
-            if _v and _v.lower() != "unknown":
+            if _v:
                 client_model = _v
                 break
         exp_model = (expected_served_model or "").strip()
-        if (
-            exp_model
-            and client_model
-            and exp_model.lower() not in {"mock", "fake"}
-            and client_model.lower() not in {"mock", "fake"}
-            and client_model != exp_model
-        ):
+        if not is_mock:
+            if not client_model or client_model.lower() in {"unknown", "mock", "fake"}:
+                raise ValueError(
+                    f"B7 live client requires a valid non-placeholder served model name, got {client_model!r}"
+                )
+            if exp_model and client_model != exp_model:
+                raise ValueError(
+                    f"B7 served model mismatch: guard_llm.model={client_model!r} != "
+                    f"expected_served_model={exp_model!r}"
+                )
+        elif exp_model and client_model and client_model.lower() not in {"mock", "fake", "unknown"} and client_model != exp_model:
             raise ValueError(
                 f"B7 served model mismatch: guard_llm.model={client_model!r} != "
                 f"expected_served_model={exp_model!r}"

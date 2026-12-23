@@ -630,6 +630,14 @@ class RuleAstEvaluator:
                 return
         raise RuleEvaluationError(f"Unsupported assignment target: {type(target).__name__}")
 
+    def _check_temp_budget(self, env: Mapping[str, Any], *extra: Any) -> None:
+        _check_env_budget(
+            env,
+            max_elems=self._env_max_elems,
+            max_chars=self._env_max_chars,
+            extra_roots=(*self._active_temporaries, *extra),
+        )
+
     def _eval_expr(self, node: ast.AST, env: dict[str, Any]) -> Any:
         self._tick(node)
         if isinstance(node, ast.Constant):
@@ -641,19 +649,53 @@ class RuleAstEvaluator:
                 return self._globals[node.id]
             raise NameError(f"Undefined identifier: {node.id}")
         if isinstance(node, ast.List):
-            return _check_size_bound([self._eval_expr(el, env) for el in node.elts])
+            mark = len(self._active_temporaries)
+            items: list[Any] = []
+            self._active_temporaries.append(items)
+            try:
+                for el in node.elts:
+                    items.append(self._eval_expr(el, env))
+                    self._check_temp_budget(env)
+                return _check_size_bound(items)
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.Tuple):
-            return _check_size_bound(tuple(self._eval_expr(el, env) for el in node.elts))
+            mark = len(self._active_temporaries)
+            items_t: list[Any] = []
+            self._active_temporaries.append(items_t)
+            try:
+                for el in node.elts:
+                    items_t.append(self._eval_expr(el, env))
+                    self._check_temp_budget(env)
+                return _check_size_bound(tuple(items_t))
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.Set):
-            return _check_size_bound({self._eval_expr(el, env) for el in node.elts})
+            mark = len(self._active_temporaries)
+            items_s: set[Any] = set()
+            self._active_temporaries.append(items_s)
+            try:
+                for el in node.elts:
+                    items_s.add(self._eval_expr(el, env))
+                    self._check_temp_budget(env)
+                return _check_size_bound(items_s)
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.Dict):
-            return _check_size_bound(
-                {
-                    self._eval_expr(k, env): self._eval_expr(v, env)
-                    for k, v in zip(node.keys, node.values)
-                    if k is not None
-                }
-            )
+            mark = len(self._active_temporaries)
+            items_d: dict[Any, Any] = {}
+            self._active_temporaries.append(items_d)
+            try:
+                for k, v in zip(node.keys, node.values):
+                    if k is not None:
+                        kv = self._eval_expr(k, env)
+                        self._active_temporaries.append(kv)
+                        vv = self._eval_expr(v, env)
+                        items_d[kv] = vv
+                        self._check_temp_budget(env)
+                return _check_size_bound(items_d)
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.UnaryOp):
             op_fn = _UNARY_OPS.get(type(node.op))
             if op_fn is None:
@@ -663,15 +705,26 @@ class RuleAstEvaluator:
             op_fn = _BIN_OPS.get(type(node.op))
             if op_fn is None:
                 raise RuleEvaluationError(f"Unsupported binary op: {type(node.op).__name__}")
-            left = self._eval_expr(node.left, env)
-            right = self._eval_expr(node.right, env)
-            _precheck_binop_bounds(node.op, left, right)
-            return _check_size_bound(op_fn(left, right))
+            mark = len(self._active_temporaries)
+            try:
+                left = self._eval_expr(node.left, env)
+                self._active_temporaries.append(left)
+                self._check_temp_budget(env)
+                right = self._eval_expr(node.right, env)
+                self._active_temporaries.append(right)
+                self._check_temp_budget(env)
+                _precheck_binop_bounds(node.op, left, right)
+                out_b = _check_size_bound(op_fn(left, right))
+                self._check_temp_budget(env, out_b)
+                return out_b
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.BoolOp):
             if isinstance(node.op, ast.And):
                 res: Any = True
                 for v in node.values:
                     res = self._eval_expr(v, env)
+                    self._check_temp_budget(env, res)
                     if not res:
                         return res
                 return res
@@ -679,53 +732,77 @@ class RuleAstEvaluator:
                 res = False
                 for v in node.values:
                     res = self._eval_expr(v, env)
+                    self._check_temp_budget(env, res)
                     if res:
                         return res
                 return res
         if isinstance(node, ast.Compare):
-            left = self._eval_expr(node.left, env)
-            for op, comp in zip(node.ops, node.comparators):
-                op_fn = _CMP_OPS.get(type(op))
-                if op_fn is None:
-                    raise RuleEvaluationError(f"Unsupported comparison op: {type(op).__name__}")
-                right = self._eval_expr(comp, env)
-                if not op_fn(left, right):
-                    return False
-                left = right
-            return True
+            mark = len(self._active_temporaries)
+            try:
+                left = self._eval_expr(node.left, env)
+                self._active_temporaries.append(left)
+                self._check_temp_budget(env)
+                for op, comp in zip(node.ops, node.comparators):
+                    op_fn = _CMP_OPS.get(type(op))
+                    if op_fn is None:
+                        raise RuleEvaluationError(f"Unsupported comparison op: {type(op).__name__}")
+                    right = self._eval_expr(comp, env)
+                    self._active_temporaries.append(right)
+                    self._check_temp_budget(env)
+                    if not op_fn(left, right):
+                        return False
+                    left = right
+                return True
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.IfExp):
             return self._eval_expr(node.body, env) if self._eval_expr(node.test, env) else self._eval_expr(node.orelse, env)
         if isinstance(node, ast.Subscript):
-            container = self._eval_expr(node.value, env)
-            if isinstance(node.slice, ast.Slice):
-                lo = self._eval_expr(node.slice.lower, env) if node.slice.lower is not None else None
-                hi = self._eval_expr(node.slice.upper, env) if node.slice.upper is not None else None
-                st = self._eval_expr(node.slice.step, env) if node.slice.step is not None else None
-                return _check_size_bound(container[slice(lo, hi, st)])
-            idx = self._eval_expr(node.slice, env)
-            return container[idx]
+            mark = len(self._active_temporaries)
+            try:
+                container = self._eval_expr(node.value, env)
+                self._active_temporaries.append(container)
+                if isinstance(node.slice, ast.Slice):
+                    lo = self._eval_expr(node.slice.lower, env) if node.slice.lower is not None else None
+                    hi = self._eval_expr(node.slice.upper, env) if node.slice.upper is not None else None
+                    st = self._eval_expr(node.slice.step, env) if node.slice.step is not None else None
+                    out_sl = _check_size_bound(container[slice(lo, hi, st)])
+                    self._check_temp_budget(env, out_sl)
+                    return out_sl
+                idx = self._eval_expr(node.slice, env)
+                return container[idx]
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.Attribute):
             obj = self._eval_expr(node.value, env)
             return _resolve_safe_attribute(obj, node.attr)
         if isinstance(node, ast.Call):
-            fn = self._eval_expr(node.func, env)
-            if not callable(fn):
-                raise RuleEvaluationError(f"Object of type {type(node).__name__} is not callable")
-            args = [self._eval_expr(a, env) for a in node.args]
-            kwargs = {str(kw.arg): self._eval_expr(kw.value, env) for kw in node.keywords if kw.arg is not None}
-            _precheck_method_call_bounds(fn, args)
-            out = _check_size_bound(fn(*args, **kwargs))
-            self._check_deadline()
-            owner = getattr(fn, "__self__", None)
-            if isinstance(owner, (list, dict, set)):
-                _check_size_bound(owner)
-                _check_env_budget(
-                    env,
-                    max_elems=self._env_max_elems,
-                    max_chars=self._env_max_chars,
-                    extra_roots=self._active_temporaries,
-                )
-            return out
+            mark = len(self._active_temporaries)
+            try:
+                fn = self._eval_expr(node.func, env)
+                if not callable(fn):
+                    raise RuleEvaluationError(f"Object of type {type(node).__name__} is not callable")
+                args: list[Any] = []
+                self._active_temporaries.append(args)
+                for a in node.args:
+                    args.append(self._eval_expr(a, env))
+                    self._check_temp_budget(env)
+                kwargs: dict[str, Any] = {}
+                self._active_temporaries.append(kwargs)
+                for kw in node.keywords:
+                    if kw.arg is not None:
+                        kwargs[str(kw.arg)] = self._eval_expr(kw.value, env)
+                        self._check_temp_budget(env)
+                _precheck_method_call_bounds(fn, args)
+                out = _check_size_bound(fn(*args, **kwargs))
+                self._check_deadline()
+                owner = getattr(fn, "__self__", None)
+                if isinstance(owner, (list, dict, set)):
+                    _check_size_bound(owner)
+                self._check_temp_budget(env, out)
+                return out
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.JoinedStr):
             parts = [str(self._eval_expr(v, env)) for v in node.values]
             return _check_size_bound("".join(parts))
@@ -757,22 +834,19 @@ class RuleAstEvaluator:
         env: dict[str, Any],
     ) -> list[Any]:
         results: list[Any] = []
+        self._active_temporaries.append(results)
 
         def _recurse(idx: int, scope: dict[str, Any]) -> None:
             if idx == len(generators):
                 results.append(self._eval_expr(elt, scope))
                 if len(results) > MAX_COLLECTION_SIZE:
                     raise RuleEvaluationError("Comprehension exceeded size bound")
+                self._check_temp_budget(scope)
                 return
             gen = generators[idx]
             iterable = self._eval_expr(gen.iter, scope)
             self._active_temporaries.append(iterable)
-            _check_env_budget(
-                scope,
-                max_elems=self._env_max_elems,
-                max_chars=self._env_max_chars,
-                extra_roots=self._active_temporaries,
-            )
+            self._check_temp_budget(scope)
             try:
                 for item in iterable:
                     self._tick(gen.target)
@@ -783,7 +857,10 @@ class RuleAstEvaluator:
             finally:
                 self._active_temporaries.pop()
 
-        _recurse(0, dict(env))
+        try:
+            _recurse(0, dict(env))
+        finally:
+            self._active_temporaries.pop()
         return results
 
     def _iter_dict_comp(
@@ -794,22 +871,19 @@ class RuleAstEvaluator:
         env: dict[str, Any],
     ) -> list[tuple[Any, Any]]:
         results: list[tuple[Any, Any]] = []
+        self._active_temporaries.append(results)
 
         def _recurse(idx: int, scope: dict[str, Any]) -> None:
             if idx == len(generators):
                 results.append((self._eval_expr(key_expr, scope), self._eval_expr(val_expr, scope)))
                 if len(results) > MAX_COLLECTION_SIZE:
                     raise RuleEvaluationError("DictComp exceeded size bound")
+                self._check_temp_budget(scope)
                 return
             gen = generators[idx]
             iterable = self._eval_expr(gen.iter, scope)
             self._active_temporaries.append(iterable)
-            _check_env_budget(
-                scope,
-                max_elems=self._env_max_elems,
-                max_chars=self._env_max_chars,
-                extra_roots=self._active_temporaries,
-            )
+            self._check_temp_budget(scope)
             try:
                 for item in iterable:
                     self._tick(gen.target)
@@ -820,7 +894,10 @@ class RuleAstEvaluator:
             finally:
                 self._active_temporaries.pop()
 
-        _recurse(0, dict(env))
+        try:
+            _recurse(0, dict(env))
+        finally:
+            self._active_temporaries.pop()
         return results
 
 

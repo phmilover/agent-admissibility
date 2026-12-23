@@ -432,9 +432,33 @@ def train_suffix_alora_and_probe(
     expected_train_receipt_sha256: str | None = None,
     expected_val_receipt_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter."""
-    train_fw = TrainManifestFirewall(cfg.manifest_train_path)
-    val_manifest = load_manifest(cfg.manifest_val_path, purpose="calibrate", require_pinned_index=True)
+    """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter with strict FIT!=VAL separation (#4 P6-02)."""
+    train_path = Path(cfg.manifest_train_path).resolve()
+    val_path = Path(cfg.manifest_val_path).resolve()
+    if train_path == val_path:
+        raise PermissionError(
+            f"SPLIT SEPARATION VIOLATION (#4 P6-02): manifest_val_path ({val_path}) must be distinct from "
+            f"manifest_train_path ({train_path})."
+        )
+    train_fw = TrainManifestFirewall(train_path)
+    val_manifest = load_manifest(val_path, purpose="calibrate", require_pinned_index=True)
+    if str(train_fw.manifest.get("role", "")) != "TRAIN_FIT":
+        raise PermissionError(
+            f"SPLIT SEPARATION VIOLATION (#4 P6-02): train manifest role must be 'TRAIN_FIT', "
+            f"got {train_fw.manifest.get('role')!r}."
+        )
+    if str(val_manifest.get("role", "")) != "VAL_CALIBRATE":
+        raise PermissionError(
+            f"SPLIT SEPARATION VIOLATION (#4 P6-02): val manifest role must be 'VAL_CALIBRATE', "
+            f"got {val_manifest.get('role')!r}."
+        )
+    train_keys = {(str(t["domain"]), str(t["task_id"])) for t in train_fw.manifest["tasks"]}
+    val_keys = {(str(t["domain"]), str(t["task_id"])) for t in val_manifest["tasks"]}
+    overlap = train_keys & val_keys
+    if overlap:
+        raise PermissionError(
+            f"SPLIT SEPARATION VIOLATION (#4 P6-02): TRAIN_FIT and VAL_CALIBRATE share {len(overlap)} overlapping task(s): {sorted(overlap)[:5]}."
+        )
 
     est_mb = estimate_alora_incremental_mb(lora_r=cfg.lora_r)
     if est_mb > cfg.max_incremental_vram_mb:
@@ -617,6 +641,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--manifest-val", default=None)
     p.add_argument("--train-hidden-npz", default=None)
     p.add_argument("--val-hidden-npz", default=None)
+    p.add_argument(
+        "--expected-train-receipt-sha256",
+        default=None,
+        help="Externally pinned 64-hex extraction_receipt_sha256 for --train-hidden-npz (required for sensitive train)",
+    )
+    p.add_argument(
+        "--expected-val-receipt-sha256",
+        default=None,
+        help="Externally pinned 64-hex extraction_receipt_sha256 for --val-hidden-npz (required for sensitive calibrate)",
+    )
     p.add_argument("--sft-jsonl", default="")
     p.add_argument("--output-dir", required=True)
     p.add_argument("--lora-r", type=int, default=16)
@@ -634,6 +668,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         cfg,
         train_hidden_npz=args.train_hidden_npz,
         val_hidden_npz=args.val_hidden_npz,
+        expected_train_receipt_sha256=args.expected_train_receipt_sha256,
+        expected_val_receipt_sha256=args.expected_val_receipt_sha256,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0

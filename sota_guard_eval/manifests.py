@@ -17,7 +17,7 @@ Gate 1+2 hardening (#1, #4, #21):
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -61,6 +61,11 @@ PINNED_USER_SIMULATOR_MODEL = "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-
 PINNED_OFFLINE_JUDGE_MODEL = "unsloth/gemma-3-12b-it"
 ALLOWED_OFFLINE_JUDGE_MODELS = frozenset({PINNED_OFFLINE_JUDGE_MODEL})
 REQUIRED_CONFIRMATORY_SEEDS: tuple[int, ...] = (101, 102, 103, 104)
+PINNED_CONFIRMATORY_TEMPERATURE: float = 0.7
+VALID_EXECUTION_MODES = frozenset({"no_guard", "sync_commit", "async_parallel"})
+APPROVED_TRAINING_RECIPES = frozenset(
+    {"o2_dual_mode_sft", "b10_testguard_sft", "o2_contrastive_dpo"}
+)
 
 # Approved hidden-state extractor model specs for NPZ provenance verification (#4 P5-02)
 APPROVED_EXTRACTOR_MODEL_SPECS: dict[str, dict[str, int]] = {
@@ -636,15 +641,126 @@ def validate_exclusive_sft_or_dpo_schema(
     )
 
 
+def expected_live_builder_code_sha256() -> str:
+    """Return the exact live SHA-256 of `async_authority_guard/training/build_train_dataset.py` (#4/#22 P6-01)."""
+    root = Path(__file__).resolve().parent.parent
+    builder_path = root / "async_authority_guard" / "training" / "build_train_dataset.py"
+    if not builder_path.is_file():
+        raise FileNotFoundError(f"Canonical dataset builder not found: {builder_path}")
+    return file_sha256(builder_path)
+
+
+def _allowed_live_npz_builder_sha256s() -> frozenset[str]:
+    root = Path(__file__).resolve().parent.parent
+    paths = (
+        Path(__file__).resolve(),
+        root / "async_authority_guard" / "training" / "build_train_dataset.py",
+        root / "async_authority_guard" / "training" / "train_alora_probe.py",
+    )
+    return frozenset(file_sha256(p) for p in paths if p.is_file())
+
+
+def _default_execution_mode_for_guard(guard_name: str) -> str:
+    g = str(guard_name or "").strip()
+    low = g.lower()
+    if g in {"B0", "B1", "null_guard", "do_nothing_guard"} or low.startswith(("b0_", "b1_")):
+        return "no_guard"
+    if (
+        g in {"O1", "O2", "O2_4B", "O3", "B2_async", "B10_hard", "B10_soft"}
+        or low.startswith(("o1_", "o2_", "o3_", "b10_"))
+        or "async" in low
+    ):
+        return "async_parallel"
+    return "sync_commit"
+
+
+def validate_recipe_payload_syntax(
+    row: Mapping[str, Any],
+    *,
+    expected_recipe: str | None = None,
+    location: str = "record",
+) -> str:
+    """Enforce closed-world `recipe_kind` syntax (`AuthorityDelta` JSON vs B10 XML `<changes>`) (#4/#22 P6-01)."""
+    row_kind = validate_exclusive_sft_or_dpo_schema(row, location=location)
+    recipe = str(row.get("recipe_kind") or "").strip()
+    if recipe not in APPROVED_TRAINING_RECIPES:
+        raise ValueError(
+            f"PROVENANCE P6-01 RECIPE MISSING/INVALID ({location}): `recipe_kind`={row.get('recipe_kind')!r} "
+            f"must be in {sorted(APPROVED_TRAINING_RECIPES)}."
+        )
+    if expected_recipe is not None and recipe != str(expected_recipe).strip():
+        raise ValueError(
+            f"PROVENANCE P6-01 RECIPE MISMATCH ({location}): row recipe_kind={recipe!r} "
+            f"!= expected_recipe={expected_recipe!r}."
+        )
+
+    if recipe == "o2_dual_mode_sft":
+        if row_kind != "sft":
+            raise ValueError(
+                f"PROVENANCE P6-01 RECIPE SCHEMA MISMATCH ({location}): `o2_dual_mode_sft` requires SFT `messages`."
+            )
+        from async_authority_guard.async_tracker import AuthorityDelta
+
+        asst_text = str(row["messages"][-1].get("content", ""))
+        try:
+            parsed = json.loads(asst_text)
+        except Exception as exc:
+            raise ValueError(
+                f"PROVENANCE P6-01 O2 SFT SYNTAX ERROR ({location}): assistant completion is not valid JSON: {exc}"
+            ) from exc
+        if AuthorityDelta.from_dict_strict(parsed) is None:
+            raise ValueError(
+                f"PROVENANCE P6-01 O2 SFT SYNTAX ERROR ({location}): assistant completion failed AuthorityDelta.from_dict_strict()."
+            )
+    elif recipe == "b10_testguard_sft":
+        if row_kind != "sft":
+            raise ValueError(
+                f"PROVENANCE P6-01 RECIPE SCHEMA MISMATCH ({location}): `b10_testguard_sft` requires SFT `messages`."
+            )
+        from async_authority_guard.vendor_protocols import parse_xml_changes_strict
+
+        asst_text = str(row["messages"][-1].get("content", "")).strip()
+        if not asst_text.startswith("<changes"):
+            raise ValueError(
+                f"PROVENANCE P6-01 B10 SFT SYNTAX ERROR ({location}): assistant completion must be a <changes> XML patch."
+            )
+        _, xml_errs = parse_xml_changes_strict(asst_text)
+        if xml_errs:
+            raise ValueError(
+                f"PROVENANCE P6-01 B10 SFT SYNTAX ERROR ({location}): invalid <changes> XML patch: {xml_errs}"
+            )
+    elif recipe == "o2_contrastive_dpo":
+        if row_kind != "dpo":
+            raise ValueError(
+                f"PROVENANCE P6-01 RECIPE SCHEMA MISMATCH ({location}): `o2_contrastive_dpo` requires DPO `prompt/chosen/rejected`."
+            )
+        from async_authority_guard.async_tracker import AuthorityDelta
+
+        for field_name in ("chosen", "rejected"):
+            txt = str(row[field_name])
+            try:
+                parsed = json.loads(txt)
+            except Exception as exc:
+                raise ValueError(
+                    f"PROVENANCE P6-01 O2 DPO SYNTAX ERROR ({location}): `{field_name}` is not valid JSON: {exc}"
+                ) from exc
+            if AuthorityDelta.from_dict_strict(parsed) is None:
+                raise ValueError(
+                    f"PROVENANCE P6-01 O2 DPO SYNTAX ERROR ({location}): `{field_name}` failed AuthorityDelta.from_dict_strict()."
+                )
+    return recipe
+
+
 def canonical_record_content_sha256(row: Mapping[str, Any]) -> str:
-    """Canonical payload digest shared between `build_train_dataset.py` and `verify_derived_jsonl_provenance` (#4 P5-01)."""
+    """Canonical recipe-bound payload digest shared across builder & verifiers (#4 P6-01)."""
     dom = str(row.get("domain") or row.get("source_domain") or "")
     tid = str(row.get("task_id") or row.get("source_task_id") or "")
-    kind = validate_exclusive_sft_or_dpo_schema(row, location="canonical_record_content_sha256")
-    if kind == "sft":
+    recipe = validate_recipe_payload_syntax(row, location="canonical_record_content_sha256")
+    if recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
         return canonical_sha256(
             {
                 "kind": "sft",
+                "recipe_kind": recipe,
                 "domain": dom,
                 "task_id": tid,
                 "messages": row["messages"],
@@ -652,6 +768,7 @@ def canonical_record_content_sha256(row: Mapping[str, Any]) -> str:
         )
     dpo_obj: dict[str, Any] = {
         "kind": "dpo",
+        "recipe_kind": recipe,
         "domain": dom,
         "task_id": tid,
         "prompt": row["prompt"],
@@ -765,10 +882,15 @@ def compute_code_tree_sha256(repo_dir: Path | None = None) -> str:
 
 
 def _validate_non_degenerate_feature_matrix(X_arr: Any, source_name: str) -> Any:
-    """Reject non-finite, constant, zero-variance, or arithmetic-progression feature matrices (#4 P5-02)."""
+    """Reject non-float32/64 dtypes, non-finite, constant, zero-variance, or arithmetic-progression feature matrices (#4 P6-02)."""
     import numpy as np
 
     X = np.asarray(X_arr)
+    if X.dtype not in (np.dtype("float32"), np.dtype("float64")):
+        raise ValueError(
+            f"{source_name}: feature matrix X must have dtype float32 or float64 "
+            f"(got {X.dtype!r}; integer/bool/object/view reinterpretation blocked; #4 P6-02)."
+        )
     if X.ndim != 2 or X.shape[0] == 0 or X.shape[1] == 0:
         raise ValueError(f"{source_name}: invalid feature matrix shape {X.shape}")
     if not np.all(np.isfinite(X)):
@@ -813,13 +935,37 @@ def create_vault_lock(
     approved_eval_guards: Sequence[str] = (),
     approved_config_sha256s: Mapping[str, str] | None = None,
     approved_adapter_sha256s: Mapping[str, str] | None = None,
+    approved_execution_modes: Mapping[str, str] | None = None,
     allowed_main_models: Sequence[str] = tuple(sorted(ALLOWED_MAIN_MODELS)),
     pinned_user_simulator_model: str = PINNED_USER_SIMULATOR_MODEL,
     pinned_offline_judge_model: str = PINNED_OFFLINE_JUDGE_MODEL,
     allowed_seeds: Sequence[int] = REQUIRED_CONFIRMATORY_SEEDS,
+    temperature: float = PINNED_CONFIRMATORY_TEMPERATURE,
+    require_clean_git: bool = True,
     extra_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Create a canonical SHA-256 sealed `vault_lock_s05.json` for Gate 2/3 pre-TEST lock (#5/#21)."""
+    """Create a canonical SHA-256 sealed `vault_lock_s05.json` requiring a clean git source tree (#5/#21 P6-07)."""
+    if require_clean_git is not True:
+        raise PermissionError(
+            "VAULT LOCK OPT-OUT FORBIDDEN (#21 P6-07): `require_clean_git` cannot be disabled in create_vault_lock()."
+        )
+    source_clean = _is_source_tree_git_clean()
+    if source_clean is not True:
+        raise PermissionError(
+            "VAULT LOCK DIRTY SOURCE TREE (#21 P6-07): cannot freeze vault lock while tracked source trees "
+            "(async_authority_guard/, sota_guard_eval/) have uncommitted changes or unknown git state."
+        )
+
+    if (
+        isinstance(temperature, bool)
+        or not isinstance(temperature, (int, float))
+        or abs(float(temperature) - PINNED_CONFIRMATORY_TEMPERATURE) > 1e-9
+    ):
+        raise ValueError(
+            f"VAULT LOCK INVALID (#21 P6-07): locked TEST temperature must equal "
+            f"{PINNED_CONFIRMATORY_TEMPERATURE}; got {temperature!r}."
+        )
+
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     idx_path = mdir / "MANIFEST_INDEX.json"
     if not idx_path.exists():
@@ -834,13 +980,17 @@ def create_vault_lock(
     if not is_valid_sha256_hex(csha):
         raise ValueError(f"primary_config_sha256 must be a lowercase 64-hex SHA-256, got {primary_config_sha256!r}")
 
-    if any(isinstance(s, bool) or not isinstance(s, int) for s in allowed_seeds):
+    raw_seeds_list = list(allowed_seeds)
+    if any(isinstance(s, bool) or not isinstance(s, int) for s in raw_seeds_list):
         raise ValueError(f"allowed_seeds must be integers, got {allowed_seeds!r}")
-    seeds_norm = sorted(int(s) for s in allowed_seeds)
-    if len(set(seeds_norm)) != len(seeds_norm) or tuple(seeds_norm) != REQUIRED_CONFIRMATORY_SEEDS:
+    if (
+        len(raw_seeds_list) != len(REQUIRED_CONFIRMATORY_SEEDS)
+        or len(set(raw_seeds_list)) != len(raw_seeds_list)
+        or tuple(sorted(raw_seeds_list)) != REQUIRED_CONFIRMATORY_SEEDS
+    ):
         raise ValueError(
-            f"Vault lock requires exact normative 4-seed set {list(REQUIRED_CONFIRMATORY_SEEDS)}; "
-            f"got {list(allowed_seeds)}."
+            f"Vault lock requires exact 4 unique normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; "
+            f"got {raw_seeds_list!r}."
         )
 
     validate_normative_model_roles(
@@ -880,10 +1030,19 @@ def create_vault_lock(
                 f"Adapter-backed guard {g!r} requires a valid 64-hex adapter_sha256 in vault lock."
             )
 
+    raw_modes = {str(k): str(v).strip() for k, v in (approved_execution_modes or {}).items()}
+    mode_map: dict[str, str] = {}
+    for g in all_guards:
+        mval = raw_modes.get(g, _default_execution_mode_for_guard(g))
+        if mval not in VALID_EXECUTION_MODES:
+            raise ValueError(
+                f"Vault lock invalid execution mode {mval!r} for guard {g!r}; allowed {sorted(VALID_EXECUTION_MODES)}."
+            )
+        mode_map[g] = mval
+
     gen_sha = (idx_data.get("source_provenance_sha256") or {}).get("sota_guard_eval/manifests.py")
     val_sha = file_sha256(Path(__file__).resolve())
     code_tree_sha = compute_code_tree_sha256()
-    source_clean = _is_source_tree_git_clean()
     meta = dict(extra_metadata or {})
     meta.setdefault("manifests_generator_sha256", gen_sha)
     meta.setdefault("manifests_validator_sha256", val_sha)
@@ -893,7 +1052,7 @@ def create_vault_lock(
         "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "frozen_git_sha": gsha,
         "code_tree_sha256": code_tree_sha,
-        "git_worktree_clean_at_freeze": bool(source_clean is True),
+        "git_worktree_clean_at_freeze": True,
         "manifest_index_sha256": idx_sha,
         "manifests_generator_sha256": gen_sha,
         "manifests_validator_sha256": val_sha,
@@ -903,10 +1062,12 @@ def create_vault_lock(
         "approved_eval_guards": all_guards,
         "approved_config_sha256s": cfg_map,
         "approved_adapter_sha256s": ad_map,
+        "approved_execution_modes": mode_map,
         "allowed_main_models": sorted(set(str(m) for m in allowed_main_models)),
         "pinned_user_simulator_model": str(pinned_user_simulator_model),
         "pinned_offline_judge_model": str(pinned_offline_judge_model),
         "allowed_seeds": list(REQUIRED_CONFIRMATORY_SEEDS),
+        "temperature": float(PINNED_CONFIRMATORY_TEMPERATURE),
         "forbid_inline_judge": True,
         "metadata": meta,
     }
@@ -969,8 +1130,13 @@ def save_verified_npz_with_provenance(
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
     }
+    X_raw = np.asarray(X)
+    if X_raw.dtype not in (np.dtype("float32"), np.dtype("float64")):
+        raise ValueError(
+            f"save_verified_npz_with_provenance: X must have dtype float32 or float64, got {X_raw.dtype!r} (#4 P6-02)."
+        )
     X_arr = _validate_non_degenerate_feature_matrix(
-        np.asarray(X, dtype=np.float32), "save_verified_npz_with_provenance"
+        np.asarray(X_raw, dtype=np.float32), "save_verified_npz_with_provenance"
     )
     if int(X_arr.shape[1]) != spec["hidden_size"]:
         raise ValueError(
@@ -1008,6 +1174,7 @@ def save_verified_npz_with_provenance(
 
     bsha = builder_code_sha256 or file_sha256(Path(__file__).resolve())
     x_bytes_sha = hashlib.sha256(np.ascontiguousarray(X_arr).tobytes()).hexdigest()
+    x_f32_le_sha = hashlib.sha256(np.ascontiguousarray(X_arr, dtype="<f4").tobytes()).hexdigest()
     y_bytes_sha = hashlib.sha256(np.ascontiguousarray(y_arr).tobytes()).hexdigest()
     tids_sha = canonical_sha256([[d, t] for d, t in zip(domains_list, tids_list)])
     pshas_sha = canonical_sha256(psha_list)
@@ -1020,7 +1187,7 @@ def save_verified_npz_with_provenance(
     fsha = fh.hexdigest()
 
     extraction_receipt = {
-        "schema_version": "sota_guard_npz_extraction_receipt_v1",
+        "schema_version": "sota_guard_npz_extraction_receipt_v2",
         "extractor_model_id": emod,
         "extractor_model_revision": erev,
         "layer_index": int(layer_index),
@@ -1028,7 +1195,11 @@ def save_verified_npz_with_provenance(
         "manifest_payload_sha256": expected_mhash,
         "transform_version": transform_version,
         "builder_code_sha256": bsha,
+        "x_dtype": str(X_arr.dtype),
+        "x_byteorder": str(X_arr.dtype.byteorder),
+        "x_shape": [int(X_arr.shape[0]), int(X_arr.shape[1])],
         "X_sha256": x_bytes_sha,
+        "X_f32_le_sha256": x_f32_le_sha,
         "y_sha256": y_bytes_sha,
         "task_ids_sha256": tids_sha,
         "prompt_sha256s_sha256": pshas_sha,
@@ -1089,22 +1260,29 @@ def verify_vault_lock(
     expected_judge_model: str | None = None,
     expected_config_sha256: str | None = None,
     expected_adapter_sha256: str | None = None,
-    require_clean_git: bool = False,
+    expected_execution_mode: str | None = None,
+    expected_temperature: float | None = None,
+    require_clean_git: bool = True,
 ) -> dict[str, Any]:
-    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, #5, #21 P5-07).
+    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, #5, #21 P6-07).
 
     Zero opt-outs permitted:
+      - Unconditional clean git source tree BOTH at freeze AND at verify (`require_clean_git=True` mandatory!)
       - Cryptographic `vault_sha256` integrity
       - Target `manifest_path` exists on disk AND passes `load_manifest(..., purpose="test", require_pinned_index=True)`
       - `MANIFEST_INDEX.json` against BOTH `vault["manifest_index_sha256"]` AND `TRUSTED_MANIFEST_INDEX_SHA256`
       - Live `git rev-parse HEAD` == `vault["frozen_git_sha"]` AND live `code_tree_sha256` == `vault["code_tree_sha256"]`
-      - Clean source tree whenever `git_worktree_clean_at_freeze` is True or `require_clean_git=True`
       - Strict `forbid_inline_judge is True` (rejects False/0/1/None)
-      - Normative 4-seed set `{101, 102, 103, 104}` inside vault AND in active run
-      - Strict lowercase 64-hex SHA-256 on ALL config & adapter entries (primary + every secondary guard!)
-      - Exact agreement `primary_adapter_sha256 == approved_adapter_sha256s[primary_guard]` (zero split-brain!)
+      - Exact 4 unique normative seeds `{101, 102, 103, 104}` (rejects duplicate lists!)
+      - Pinned `temperature == 0.7` and `approved_execution_modes` per approved guard
+      - Strict lowercase 64-hex SHA-256 on ALL config & adapter entries (checked even when `expected_guard_name is None`!)
+      - Exact agreement `primary_adapter_sha256 == approved_adapter_sha256s[primary_guard]`
       - Normative 4-family role separation (Main / Simulator / Judge)
     """
+    if require_clean_git is not True:
+        raise PermissionError(
+            "VAULT LOCK OPT-OUT FORBIDDEN (#21 P6-07): `require_clean_git` cannot be disabled in verify_vault_lock()."
+        )
     vp = Path(vault_lock_path)
     if not vp.exists():
         raise PermissionError(
@@ -1125,13 +1303,15 @@ def verify_vault_lock(
         "manifest_index_sha256",
         "primary_guard_name",
         "primary_config_sha256",
+        "approved_execution_modes",
         "allowed_main_models",
         "pinned_user_simulator_model",
         "pinned_offline_judge_model",
         "allowed_seeds",
+        "temperature",
     )
     for k in required_keys:
-        if not vault.get(k):
+        if vault.get(k) is None or vault.get(k) == "" or vault.get(k) == [] or vault.get(k) == {}:
             raise ValueError(f"VAULT LOCK INVALID: missing required field {k!r}")
 
     # Strict boolean `is True` check (rejects False, 0, 1, None!)
@@ -1140,16 +1320,49 @@ def verify_vault_lock(
             f"VAULT LOCK INVALID (#21 P4-09): forbid_inline_judge must be boolean True, "
             f"got {vault.get('forbid_inline_judge')!r}."
         )
+    if vault.get("git_worktree_clean_at_freeze") is not True:
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P6-07): vault was NOT frozen on a clean source tree "
+            f"(git_worktree_clean_at_freeze={vault.get('git_worktree_clean_at_freeze')!r})."
+        )
+
+    vault_temp = vault.get("temperature")
+    if (
+        isinstance(vault_temp, bool)
+        or not isinstance(vault_temp, (int, float))
+        or abs(float(vault_temp) - PINNED_CONFIRMATORY_TEMPERATURE) > 1e-9
+    ):
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P6-07): vault temperature must equal "
+            f"{PINNED_CONFIRMATORY_TEMPERATURE}; got {vault_temp!r}."
+        )
+    if expected_temperature is not None:
+        if (
+            isinstance(expected_temperature, bool)
+            or not isinstance(expected_temperature, (int, float))
+            or abs(float(expected_temperature) - float(vault_temp)) > 1e-9
+        ):
+            raise PermissionError(
+                f"VAULT LOCK TEMPERATURE MISMATCH (#21 P6-07): active temperature={expected_temperature!r} "
+                f"!= locked {vault_temp!r}."
+            )
 
     frozen_sha = str(vault["frozen_git_sha"]).strip().lower()
     if not is_valid_git_sha40(frozen_sha):
         raise PermissionError(
             f"VAULT LOCK INVALID: frozen_git_sha {vault['frozen_git_sha']!r} is not a 40-hex git SHA."
         )
-    live_head, is_clean = _detect_repo_git_state()
+    live_head, _ = _detect_repo_git_state()
     if not live_head or live_head.lower() != frozen_sha:
         raise PermissionError(
             f"VAULT LOCK GIT MISMATCH (#21 P5-07): live HEAD={live_head!r} != locked frozen_git_sha={frozen_sha!r}."
+        )
+
+    src_clean = _is_source_tree_git_clean()
+    if src_clean is not True:
+        raise PermissionError(
+            "VAULT LOCK DIRTY SOURCE TREE (#21 P6-07): tracked source dirs (async_authority_guard/, sota_guard_eval/) "
+            "must be clean for locked TEST verification."
         )
 
     locked_code_tree_sha = str(vault.get("code_tree_sha256") or "").strip()
@@ -1163,27 +1376,18 @@ def verify_vault_lock(
             f"VAULT LOCK CODE TREE DRIFT (#21 P5-07): live code_tree_sha256={live_code_tree_sha} "
             f"!= locked {locked_code_tree_sha}."
         )
-    if require_clean_git and is_clean is not True:
-        raise PermissionError(
-            "VAULT LOCK DIRTY WORKTREE (#21 P5-07): locked TEST requires a clean git working tree."
-        )
-    if vault.get("git_worktree_clean_at_freeze") is True:
-        src_clean = _is_source_tree_git_clean()
-        if src_clean is not True:
-            raise PermissionError(
-                "VAULT LOCK DIRTY SOURCE TREE (#21 P5-07): tracked source dirs modified after clean vault freeze."
-            )
 
-    # Enforce normative 4-seed protocol INSIDE vault itself (rejects self-consistent [101] vaults!)
+    # Enforce exact 4 unique normative seeds INSIDE vault itself!
     raw_vault_seeds = vault.get("allowed_seeds")
     if (
         not isinstance(raw_vault_seeds, list)
+        or len(raw_vault_seeds) != len(REQUIRED_CONFIRMATORY_SEEDS)
         or any(isinstance(s, bool) or not isinstance(s, int) for s in raw_vault_seeds)
         or len(set(raw_vault_seeds)) != len(raw_vault_seeds)
         or tuple(sorted(raw_vault_seeds)) != REQUIRED_CONFIRMATORY_SEEDS
     ):
         raise PermissionError(
-            f"VAULT LOCK INVALID (#21 P4-09): vault allowed_seeds must equal normative 4-seed set "
+            f"VAULT LOCK INVALID (#21 P6-07): vault allowed_seeds must contain exact 4 unique normative seeds "
             f"{list(REQUIRED_CONFIRMATORY_SEEDS)}; got {raw_vault_seeds!r}."
         )
 
@@ -1227,7 +1431,7 @@ def verify_vault_lock(
         )
     idx_data = json.loads(idx_path.read_text(encoding="utf-8"))
 
-    # Validate strict 64-hex SHAs on primary AND EVERY secondary approved guard!
+    # Validate strict 64-hex SHAs & execution modes on primary AND EVERY secondary approved guard!
     primary_guard = str(vault["primary_guard_name"])
     primary_cfg_sha = vault.get("primary_config_sha256")
     if not is_valid_sha256_hex(primary_cfg_sha):
@@ -1241,11 +1445,17 @@ def verify_vault_lock(
         raise PermissionError(
             "VAULT LOCK INVALID: approved_config_sha256s[primary_guard_name] != primary_config_sha256."
         )
+    mode_map = dict(vault.get("approved_execution_modes") or {})
     for g in sorted(allowed_guards):
         if not is_valid_sha256_hex(cfg_map.get(g)):
             raise PermissionError(
                 f"VAULT LOCK INVALID (#21 P4-09): approved guard {g!r} missing valid 64-hex config_sha256 "
                 f"(got {cfg_map.get(g)!r})."
+            )
+        if str(mode_map.get(g) or "").strip() not in VALID_EXECUTION_MODES:
+            raise PermissionError(
+                f"VAULT LOCK INVALID (#21 P6-07): approved guard {g!r} missing valid execution mode in "
+                f"`approved_execution_modes` (got {mode_map.get(g)!r})."
             )
 
     ad_map = dict(vault.get("approved_adapter_sha256s") or {})
@@ -1274,6 +1484,7 @@ def verify_vault_lock(
                 f"VAULT LOCK INVALID (#21 P4-09): adapter-backed guard {g!r} missing pinned 64-hex adapter_sha256."
             )
 
+    target_guard = expected_guard_name if expected_guard_name is not None else primary_guard
     if expected_guard_name is not None:
         if expected_guard_name not in allowed_guards:
             raise PermissionError(
@@ -1285,7 +1496,7 @@ def verify_vault_lock(
                 f"VAULT LOCK CONFIG MISMATCH: active config_sha256={expected_config_sha256!r} != locked {target_cfg!r}"
             )
         locked_ad = ad_map.get(expected_guard_name)
-        if locked_ad is not None or guard_requires_adapter_sha256(expected_guard_name):
+        if locked_ad is not None or guard_requires_adapter_sha256(expected_guard_name) or expected_adapter_sha256 is not None:
             if (
                 not is_valid_sha256_hex(expected_adapter_sha256)
                 or not is_valid_sha256_hex(locked_ad)
@@ -1294,10 +1505,30 @@ def verify_vault_lock(
                 raise PermissionError(
                     f"VAULT LOCK ADAPTER MISMATCH: active adapter_sha256={expected_adapter_sha256!r} != locked {locked_ad!r}"
                 )
-    elif expected_config_sha256 is not None:
-        if not is_valid_sha256_hex(expected_config_sha256) or str(expected_config_sha256).strip() != str(primary_cfg_sha):
+    else:
+        # ALWAYS enforce `expected_config_sha256` & `expected_adapter_sha256` even when `expected_guard_name is None` (#21 P6-07)!
+        if expected_config_sha256 is not None:
+            if not is_valid_sha256_hex(expected_config_sha256) or str(expected_config_sha256).strip() != str(primary_cfg_sha):
+                raise PermissionError(
+                    f"VAULT LOCK CONFIG MISMATCH: active config_sha256={expected_config_sha256!r} != locked {primary_cfg_sha!r}"
+                )
+        if expected_adapter_sha256 is not None:
+            if (
+                not is_valid_sha256_hex(expected_adapter_sha256)
+                or not is_valid_sha256_hex(prim_ad)
+                or str(expected_adapter_sha256).strip() != str(prim_ad)
+            ):
+                raise PermissionError(
+                    f"VAULT LOCK ADAPTER MISMATCH (#21 P6-07): active adapter_sha256={expected_adapter_sha256!r} "
+                    f"!= locked primary_adapter_sha256={prim_ad!r}."
+                )
+
+    if expected_execution_mode is not None:
+        locked_mode = str(mode_map[target_guard])
+        if str(expected_execution_mode).strip() != locked_mode:
             raise PermissionError(
-                f"VAULT LOCK CONFIG MISMATCH: active config_sha256={expected_config_sha256!r} != locked {primary_cfg_sha!r}"
+                f"VAULT LOCK EXECUTION MODE MISMATCH (#21 P6-07): active mode={expected_execution_mode!r} "
+                f"!= locked {locked_mode!r} for guard {target_guard!r}."
             )
 
     if expected_main_model is not None:
@@ -1308,14 +1539,17 @@ def verify_vault_lock(
             )
 
     if expected_seeds is not None:
-        if any(isinstance(s, bool) or not isinstance(s, int) for s in expected_seeds):
+        exp_list = list(expected_seeds)
+        if any(isinstance(s, bool) or not isinstance(s, int) for s in exp_list):
             raise PermissionError(f"VAULT LOCK BLOCKED: non-integer seeds {expected_seeds!r}")
-        exp_set = {int(s) for s in expected_seeds}
-        allow_set = set(REQUIRED_CONFIRMATORY_SEEDS)
-        if exp_set != allow_set:
+        if (
+            len(exp_list) != len(REQUIRED_CONFIRMATORY_SEEDS)
+            or len(set(exp_list)) != len(exp_list)
+            or set(exp_list) != set(REQUIRED_CONFIRMATORY_SEEDS)
+        ):
             raise PermissionError(
-                f"VAULT LOCK BLOCKED (#21 P5-07): locked TEST requires EXACT normative seed set "
-                f"{sorted(allow_set)}; got {sorted(exp_set)}."
+                f"VAULT LOCK BLOCKED (#21 P6-07): locked TEST requires EXACT 4 unique normative seeds "
+                f"{list(REQUIRED_CONFIRMATORY_SEEDS)}; got {exp_list!r}."
             )
 
     if expected_user_model is not None:
@@ -1349,8 +1583,10 @@ def verify_derived_jsonl_provenance(
     manifests_dir: str | Path | None = None,
     allowed_manifest_name: str = "tau2_train_fit.json",
     expected_builder_sha256: str | None = None,
+    expected_recipe: str | None = None,
+    require_exact_full_dataset: bool = False,
 ) -> dict[str, Any]:
-    """Verify cryptographic provenance, exclusive SFT/DPO schema & canonical FIT content of EVERY JSONL row (#4 P5-01)."""
+    """Verify cryptographic provenance, recipe isolation, live builder SHA, and exact multiplicity of EVERY JSONL row (#4 P6-01)."""
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mpath = mdir / allowed_manifest_name
     manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
@@ -1361,23 +1597,57 @@ def verify_derived_jsonl_provenance(
         for t in manifest["tasks"]
     }
     canonical_digests = _load_canonical_fit_content_digests(mpath)
+    live_builder_sha = expected_live_builder_code_sha256()
+    if expected_builder_sha256 is not None:
+        if not is_valid_sha256_hex(expected_builder_sha256) or str(expected_builder_sha256).strip() != live_builder_sha:
+            raise ValueError(
+                f"PROVENANCE P6-01 BUILDER SHA MISMATCH: expected_builder_sha256={expected_builder_sha256!r} "
+                f"!= live build_train_dataset.py SHA {live_builder_sha}."
+            )
+    if expected_recipe is not None and str(expected_recipe).strip() not in APPROVED_TRAINING_RECIPES:
+        raise ValueError(
+            f"PROVENANCE P6-01 INVALID RECIPE: expected_recipe={expected_recipe!r} not in {sorted(APPROVED_TRAINING_RECIPES)}."
+        )
 
     p = Path(jsonl_path)
     if not p.exists():
         raise FileNotFoundError(f"Derived JSONL not found: {p}")
 
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
-    receipt_builder_sha = expected_builder_sha256
+    sidecar_recipe: str | None = None
+    sidecar_full_dataset = False
     if receipt_path.exists():
         rec = json.loads(receipt_path.read_text(encoding="utf-8"))
         if rec.get("dataset_file_sha256") != file_sha256(p):
             raise ValueError(f"PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
         if rec.get("manifest_file_sha256") != expected_mfsha:
             raise ValueError("PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
-        if not receipt_builder_sha:
-            receipt_builder_sha = rec.get("builder_code_sha256")
+        rec_bsha = str(rec.get("builder_code_sha256") or "").strip()
+        if not is_valid_sha256_hex(rec_bsha) or rec_bsha != live_builder_sha:
+            raise ValueError(
+                f"PROVENANCE RECEIPT MISMATCH (#4 P6-01): sidecar builder_code_sha256={rec_bsha!r} != live {live_builder_sha}."
+            )
+        if rec.get("recipe_kind") is not None:
+            sidecar_recipe = str(rec["recipe_kind"]).strip()
+            if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
+                raise ValueError(f"PROVENANCE RECEIPT INVALID: unknown recipe_kind={sidecar_recipe!r}")
+            if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
+                raise ValueError(
+                    f"PROVENANCE P6-01 RECIPE MISMATCH: sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
+                )
+        sidecar_full_dataset = bool(rec.get("is_full_dataset", False))
 
     n_rows = 0
+    observed_recipe: str | None = expected_recipe or sidecar_recipe
+    seen_sft_digests: set[str] = set()
+    seen_sft_example_ids: set[str] = set()
+    seen_sft_prompts: set[str] = set()
+    observed_digest_counts: Counter[str] = Counter()
+
+    by_recipe_sets: dict[str, set[str]] = canonical_digests.get("by_recipe") or {}
+    by_recipe_multisets: dict[str, Counter[str]] = canonical_digests.get("multiset_by_recipe") or {}
+    full_multisets: dict[str, Counter[str]] = canonical_digests.get("full_multiset_by_recipe") or by_recipe_multisets
+
     with p.open("r", encoding="utf-8") as f:
         for line_no, raw_line in enumerate(f, start=1):
             line = raw_line.strip()
@@ -1412,15 +1682,21 @@ def verify_derived_jsonl_provenance(
                     f"allowed: {sorted(APPROVED_TRANSFORM_VERSIONS)}"
                 )
             bsha = str(row.get("builder_code_sha256", "")).strip()
-            if len(bsha) != 64:
+            if not is_valid_sha256_hex(bsha) or bsha != live_builder_sha:
                 raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing valid 64-hex builder_code_sha256"
+                    f"PROVENANCE P6-01 BUILDER SHA VIOLATION at {p.name}:{line_no}: "
+                    f"builder_code_sha256={bsha!r} != live {live_builder_sha}."
                 )
-            if receipt_builder_sha and bsha != receipt_builder_sha:
+            row_recipe = validate_recipe_payload_syntax(
+                row, expected_recipe=observed_recipe, location=f"{p.name}:{line_no}"
+            )
+            if observed_recipe is None:
+                observed_recipe = row_recipe
+            elif row_recipe != observed_recipe:
                 raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: builder_code_sha256 mismatch"
+                    f"PROVENANCE P6-01 MIXED RECIPES at {p.name}:{line_no}: {row_recipe!r} != {observed_recipe!r}"
                 )
-            row_kind = validate_exclusive_sft_or_dpo_schema(row, location=f"{p.name}:{line_no}")
+
             rec_hash = row.get("record_sha256")
             if not rec_hash:
                 raise ValueError(
@@ -1432,23 +1708,70 @@ def verify_derived_jsonl_provenance(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: record_sha256 tamper detected"
                 )
             c_sha = canonical_record_content_sha256(row)
-            allowed_digests = canonical_digests.get(row_kind) or set()
+            if row.get("content_sha256") is not None and row.get("content_sha256") != c_sha:
+                raise ValueError(
+                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: content_sha256 tamper detected"
+                )
+            allowed_digests = by_recipe_sets.get(row_recipe) or set()
             if c_sha not in allowed_digests:
                 raise ValueError(
-                    f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {row_kind.upper()} "
+                    f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {row_recipe} "
                     f"payload digest {c_sha[:16]}... is not in deterministic canonical FIT digests for {allowed_manifest_name}."
                 )
 
+            observed_digest_counts[c_sha] += 1
+            if row_recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
+                if c_sha in seen_sft_digests:
+                    raise ValueError(
+                        f"PROVENANCE P6-01 DUPLICATE SFT ROW BLOCKED at {p.name}:{line_no}: "
+                        f"duplicate content_sha256 {c_sha[:16]}... (strict multiplicity == 1 required)."
+                    )
+                seen_sft_digests.add(c_sha)
+                ex_id = str(row.get("example_id") or "").strip()
+                if ex_id:
+                    if ex_id in seen_sft_example_ids:
+                        raise ValueError(
+                            f"PROVENANCE P6-01 DUPLICATE SFT EXAMPLE_ID BLOCKED at {p.name}:{line_no}: {ex_id!r}"
+                        )
+                    seen_sft_example_ids.add(ex_id)
+                user_prompt_txt = str(row["messages"][1].get("content", ""))
+                if user_prompt_txt in seen_sft_prompts:
+                    raise ValueError(
+                        f"PROVENANCE P6-01 DUPLICATE SFT PROMPT BLOCKED at {p.name}:{line_no}: duplicate rendered prompt."
+                    )
+                seen_sft_prompts.add(user_prompt_txt)
+            else:
+                cap_multiset = by_recipe_multisets.get(row_recipe) or Counter()
+                max_allowed = int(cap_multiset.get(c_sha, 0))
+                if observed_digest_counts[c_sha] > max_allowed:
+                    raise ValueError(
+                        f"PROVENANCE P6-01 DUPLICATE DPO ROW STUFFING BLOCKED at {p.name}:{line_no}: "
+                        f"count({c_sha[:16]}...)={observed_digest_counts[c_sha]} > canonical cap {max_allowed}."
+                    )
+
     if n_rows == 0:
         raise ValueError(f"Derived JSONL {p.name} is empty (0 provenance-verified rows)")
+
+    assert observed_recipe is not None
+    if require_exact_full_dataset or sidecar_full_dataset:
+        expected_full = full_multisets.get(observed_recipe) or Counter()
+        if observed_digest_counts != expected_full:
+            raise ValueError(
+                f"PROVENANCE P6-01 FULL DATASET COMPOSITION MISMATCH for {p.name} ({observed_recipe}): "
+                f"observed {sum(observed_digest_counts.values())} rows ({len(observed_digest_counts)} unique) "
+                f"!= canonical full FIT {sum(expected_full.values())} rows ({len(expected_full)} unique)."
+            )
+
     return {
         "status": "OK_PROVENANCE_VERIFIED",
         "file": str(p),
         "file_sha256": file_sha256(p),
         "n_rows": n_rows,
+        "recipe_kind": observed_recipe,
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
+        "builder_code_sha256": live_builder_sha,
         "canonical_content_verified": True,
     }
 
@@ -1462,7 +1785,7 @@ def verify_npz_provenance(
     expected_builder_sha256: str | None = None,
     expected_extraction_receipt_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Verify strict cryptographic, extractor-spec, external-receipt & canonical-prompt provenance of NPZ (#4 P5-02)."""
+    """Verify strict dtype/semantics, sidecar-binding, extractor-spec, external-receipt & canonical-prompt provenance of NPZ (#4 P6-02)."""
     import numpy as np
 
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
@@ -1493,17 +1816,33 @@ def verify_npz_provenance(
     p = Path(npz_path)
     if not p.exists():
         raise FileNotFoundError(f"NPZ archive not found: {p}")
+
+    # Require `<npz_path>.provenance.json` sidecar on sensitive purposes AND strictly verify it (#4 P6-02)!
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    sidecar_rec: dict[str, Any] | None = None
+    if purpose_norm in SENSITIVE_PINNED_PURPOSES and not receipt_path.is_file():
+        raise PermissionError(
+            f"NPZ PROVENANCE P6-02 SIDECAR MISSING (purpose={purpose!r}): required provenance sidecar "
+            f"{receipt_path.name} not found alongside {p.name}."
+        )
     receipt_builder_sha = expected_builder_sha256
-    if receipt_path.exists():
-        rec = json.loads(receipt_path.read_text(encoding="utf-8"))
-        rec_fsha = rec.get("artifact_file_sha256") or rec.get("dataset_file_sha256")
+    if receipt_path.is_file():
+        try:
+            parsed_sidecar = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise ValueError(f"NPZ PROVENANCE P6-02 SIDECAR MALFORMED: {exc}") from exc
+        if not isinstance(parsed_sidecar, Mapping):
+            raise ValueError("NPZ PROVENANCE P6-02 SIDECAR INVALID: must be a JSON object.")
+        sidecar_rec = dict(parsed_sidecar)
+        rec_fsha = sidecar_rec.get("artifact_file_sha256") or sidecar_rec.get("dataset_file_sha256")
         if rec_fsha != file_sha256(p):
             raise ValueError(f"NPZ PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
-        if rec.get("manifest_file_sha256") != expected_mfsha:
+        if sidecar_rec.get("manifest_file_sha256") != expected_mfsha:
             raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+        if sidecar_rec.get("manifest_payload_sha256") != expected_mhash:
+            raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_payload_sha256 mismatch!")
         if not receipt_builder_sha:
-            receipt_builder_sha = rec.get("builder_code_sha256")
+            receipt_builder_sha = sidecar_rec.get("builder_code_sha256")
 
     data = np.load(p, allow_pickle=False)
     required = {
@@ -1536,8 +1875,15 @@ def verify_npz_provenance(
     if tver not in APPROVED_TRANSFORM_VERSIONS:
         raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
     bsha = _scalar_str(data["builder_code_sha256"]).strip()
-    if not is_valid_sha256_hex(bsha) or (receipt_builder_sha and bsha != receipt_builder_sha):
-        raise ValueError(f"NPZ {p.name}: invalid or mismatched builder_code_sha256")
+    allowed_npz_builders = _allowed_live_npz_builder_sha256s()
+    if (
+        not is_valid_sha256_hex(bsha)
+        or bsha not in allowed_npz_builders
+        or (receipt_builder_sha and bsha != receipt_builder_sha)
+    ):
+        raise ValueError(
+            f"NPZ {p.name}: invalid or non-live builder_code_sha256={bsha!r}"
+        )
 
     X = _validate_non_degenerate_feature_matrix(np.asarray(data["X"]), f"NPZ {p.name}")
     y_raw = np.asarray(data["y"])
@@ -1564,10 +1910,11 @@ def verify_npz_provenance(
     fh.update(np.ascontiguousarray(y_raw).tobytes())
     for d_val, t_val, p_val in zip(domains_list, tids_list, psha_list):
         fh.update(f"{d_val}::{t_val}::{p_val}\n".encode("utf-8"))
-    if fh.hexdigest() != _scalar_str(data["feature_sha256"]):
+    actual_fsha = fh.hexdigest()
+    if actual_fsha != _scalar_str(data["feature_sha256"]):
         raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
 
-    # Verify immutable cryptographic extraction_receipt byte-for-byte against arrays & model specs (#4 P5-02)!
+    # Verify immutable cryptographic extraction_receipt byte-for-byte against arrays, dtype & model specs (#4 P6-02)!
     rec_raw = _scalar_str(data["extraction_receipt_json"])
     rec_sha_stored = _scalar_str(data["extraction_receipt_sha256"]).strip()
     try:
@@ -1584,6 +1931,19 @@ def verify_npz_provenance(
             f"NPZ PROVENANCE P5-02 RECEIPT MISMATCH: archive extraction_receipt_sha256={actual_rec_sha} "
             f"!= pinned expected_extraction_receipt_sha256={expected_extraction_receipt_sha256!r}."
         )
+    # Cross-check sidecar `.provenance.json` against internal receipt byte-for-byte (#4 P6-02)!
+    if sidecar_rec is not None:
+        if sidecar_rec.get("extraction_receipt_sha256") != actual_rec_sha:
+            raise ValueError(
+                f"NPZ PROVENANCE P6-02 SIDECAR MISMATCH: sidecar extraction_receipt_sha256="
+                f"{sidecar_rec.get('extraction_receipt_sha256')!r} != {actual_rec_sha!r}."
+            )
+        if sidecar_rec.get("extraction_receipt") != dict(ext_rec):
+            raise ValueError(
+                "NPZ PROVENANCE P6-02 SIDECAR MISMATCH: sidecar extraction_receipt differs from internal archive receipt."
+            )
+        if sidecar_rec.get("feature_sha256") != actual_fsha:
+            raise ValueError("NPZ PROVENANCE P6-02 SIDECAR MISMATCH: sidecar feature_sha256 mismatch.")
 
     emod = str(ext_rec.get("extractor_model_id", "") or "").strip()
     if emod not in APPROVED_EXTRACTOR_MODEL_SPECS:
@@ -1618,6 +1978,23 @@ def verify_npz_provenance(
             f"NPZ {p.name}: extraction_receipt feature_dim={rec_fdim!r} / X.shape[1]={X.shape[1]} "
             f"!= expected hidden_size={spec['hidden_size']} for {emod}"
         )
+
+    # Verify numerical dtype, byteorder, shape & canonical little-endian float32 digest (#4 P6-02)!
+    if ext_rec.get("x_dtype") != str(X.dtype):
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt x_dtype={ext_rec.get('x_dtype')!r} != actual {str(X.dtype)!r}"
+        )
+    if ext_rec.get("x_byteorder") != str(X.dtype.byteorder):
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt x_byteorder={ext_rec.get('x_byteorder')!r} != actual {str(X.dtype.byteorder)!r}"
+        )
+    if ext_rec.get("x_shape") != [int(X.shape[0]), int(X.shape[1])]:
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt x_shape={ext_rec.get('x_shape')!r} != actual {[int(X.shape[0]), int(X.shape[1])]!r}"
+        )
+    actual_x_f32_le_sha = hashlib.sha256(np.ascontiguousarray(X, dtype="<f4").tobytes()).hexdigest()
+    if ext_rec.get("X_f32_le_sha256") != actual_x_f32_le_sha:
+        raise ValueError(f"NPZ {p.name}: extraction_receipt X_f32_le_sha256 mismatch")
 
     actual_x_sha = hashlib.sha256(np.ascontiguousarray(X).tobytes()).hexdigest()
     actual_y_sha = hashlib.sha256(np.ascontiguousarray(y_raw).tobytes()).hexdigest()

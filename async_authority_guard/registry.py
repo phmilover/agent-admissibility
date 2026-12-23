@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, is_dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -95,14 +96,22 @@ def _validate_tensor_buffer_finite_nonzero(buf: bytes, *, dtype: str, tname: str
         raise ValueError(f"Unsupported tensor dtype {dtype!r} for {tname!r} in {st_path}")
 
 
+_KNOWN_MODEL_LORA_DIMS: dict[str, frozenset[int]] = {
+    "Qwen/Qwen3-1.7B": frozenset({1024, 2048, 6144}),
+    "Qwen/Qwen3.5-4B": frozenset({1024, 2560, 4096, 8192, 9216}),
+    "Qwen/Qwen3-8B": frozenset({1024, 4096, 12288}),
+}
+
+
 def validate_and_hash_lora_safetensors_dir(
     adapter_dir: str | Path,
     *,
     expected_r: int | None = None,
     expected_sha256: str | None = None,
+    expected_base_model: str | None = None,
     require_pinned_sha: bool = False,
 ) -> dict[str, Any]:
-    """Validate real PEFT LoRA safetensors weights (contiguous payload, finite values, A/B pairs) and SHA."""
+    """Validate real PEFT LoRA safetensors weights (contiguous payload, finite values, modules, dims) and SHA."""
     root = Path(adapter_dir)
     if not root.exists() or not root.is_dir():
         raise FileNotFoundError(f"LoRA adapter directory not found: {root}")
@@ -131,10 +140,25 @@ def validate_and_hash_lora_safetensors_dir(
     peft_type = str(cfg_obj.get("peft_type", "LORA") or "LORA").upper()
     if peft_type not in {"LORA", "ALORA"}:
         raise ValueError(f"Unsupported peft_type={peft_type!r} in {root}")
+
+    # P6-05: target_modules MUST be a valid non-empty list of non-empty strings (never str / [] / None)
     raw_targets = cfg_obj.get("target_modules")
-    allowed_targets: set[str] | None = None
-    if isinstance(raw_targets, list) and raw_targets and all(isinstance(x, str) and x.strip() for x in raw_targets):
-        allowed_targets = {x.strip() for x in raw_targets}
+    if (
+        not isinstance(raw_targets, list)
+        or not raw_targets
+        or any(not isinstance(x, str) or not x.strip() for x in raw_targets)
+    ):
+        raise ValueError(
+            f"adapter_config.json in {root} must specify a non-empty list of target_modules strings, "
+            f"got {raw_targets!r}"
+        )
+    allowed_targets: set[str] = {x.strip() for x in raw_targets}
+    covered_a_targets: set[str] = set()
+    covered_b_targets: set[str] = set()
+
+    cfg_base = str(cfg_obj.get("base_model_name_or_path", "") or "").strip()
+    eff_base = (expected_base_model or cfg_base or "").strip()
+    allowed_dims = _KNOWN_MODEL_LORA_DIMS.get(eff_base)
 
     st_bytes = st_path.read_bytes()
     if len(st_bytes) < 16:
@@ -195,17 +219,31 @@ def validate_and_hash_lora_safetensors_dir(
         mb = _LORA_B_RE.match(tname)
         if ma:
             prefix = ma.group("prefix")
+            mod_leaf = prefix.rsplit(".", 1)[-1]
             if shape[0] != lora_r:
                 raise ValueError(f"lora_A tensor {tname!r} shape {shape} does not match rank r={lora_r}")
-            if allowed_targets is not None and prefix.rsplit(".", 1)[-1] not in allowed_targets:
+            if mod_leaf not in allowed_targets:
                 raise ValueError(f"lora_A tensor {tname!r} target module not in adapter_config target_modules")
+            if allowed_dims is not None and shape[1] not in allowed_dims:
+                raise ValueError(
+                    f"lora_A tensor {tname!r} input dim {shape[1]} incompatible with {eff_base} "
+                    f"(expected one of {sorted(allowed_dims)})"
+                )
+            covered_a_targets.add(mod_leaf)
             lora_a_shapes[prefix] = (shape[0], shape[1])
         elif mb:
             prefix = mb.group("prefix")
+            mod_leaf = prefix.rsplit(".", 1)[-1]
             if shape[1] != lora_r:
                 raise ValueError(f"lora_B tensor {tname!r} shape {shape} does not match rank r={lora_r}")
-            if allowed_targets is not None and prefix.rsplit(".", 1)[-1] not in allowed_targets:
+            if mod_leaf not in allowed_targets:
                 raise ValueError(f"lora_B tensor {tname!r} target module not in adapter_config target_modules")
+            if allowed_dims is not None and shape[0] not in allowed_dims:
+                raise ValueError(
+                    f"lora_B tensor {tname!r} output dim {shape[0]} incompatible with {eff_base} "
+                    f"(expected one of {sorted(allowed_dims)})"
+                )
+            covered_b_targets.add(mod_leaf)
             lora_b_shapes[prefix] = (shape[0], shape[1])
         else:
             raise ValueError(f"Unexpected non-LoRA tensor {tname!r} in adapter {st_path}")
@@ -216,6 +254,12 @@ def validate_and_hash_lora_safetensors_dir(
         missing_b = sorted(set(lora_a_shapes.keys()) - set(lora_b_shapes.keys()))
         missing_a = sorted(set(lora_b_shapes.keys()) - set(lora_a_shapes.keys()))
         raise ValueError(f"Unpaired LoRA tensors in {st_path}: missing_B={missing_b}, missing_A={missing_a}")
+    if covered_a_targets != allowed_targets or covered_b_targets != allowed_targets:
+        missing_mods = sorted(allowed_targets - (covered_a_targets & covered_b_targets))
+        raise ValueError(
+            f"Incomplete target_modules coverage in {st_path}: declared {sorted(allowed_targets)}, "
+            f"missing weights for {missing_mods}"
+        )
 
     # Strict contiguous 0-gap payload coverage: intervals must cover exact [0, payload_len)
     intervals.sort(key=lambda item: (item[0], item[1]))
@@ -315,9 +359,9 @@ def _verify_live_serving_manifest(
             f"{key} adapter_config base_model_name_or_path={cfg_base_model!r} != {expected_base_model!r}"
         )
     m_rev = str(mdata.get("base_model_revision", "") or "").strip()
-    if not _COMMIT_SHA40_RE.fullmatch(m_rev):
+    if not _COMMIT_SHA40_RE.fullmatch(m_rev) or len(set(m_rev)) < 4:
         raise ValueError(
-            f"{key} serving manifest requires 40-hex base_model_revision, got {m_rev!r}"
+            f"{key} serving manifest requires a non-degenerate 40-hex base_model_revision, got {m_rev!r}"
         )
     m_r = mdata.get("lora_r")
     if isinstance(m_r, bool) or not isinstance(m_r, int) or m_r != expected_lora_r:
@@ -325,38 +369,43 @@ def _verify_live_serving_manifest(
             f"{key} serving manifest lora_r={m_r!r} != adapter_config rank r={expected_lora_r}"
         )
 
-    # Independent server load attestation: client-bound served_adapter_sha256 OR live server_load_receipt
+    # P6-06: ALWAYS require real server_load_receipt with a LIVE OS PID (client attribute alone is forbidden!)
     client_sha = getattr(guard_llm, "served_adapter_sha256", None)
     if client_sha is not None and str(client_sha).strip() != verified_sha:
         raise ValueError(
             f"{key} client served_adapter_sha256={client_sha!r} != verified {verified_sha!r}"
         )
     receipt = mdata.get("server_load_receipt")
-    receipt_ok = False
-    if isinstance(receipt, dict):
-        r_sha = str(receipt.get("loaded_adapter_sha256", "") or "").strip()
-        r_served = str(receipt.get("served_model_name", "") or "").strip()
-        r_pid = receipt.get("server_pid")
-        r_url = str(receipt.get("server_base_url", "") or "").strip().rstrip("/")
-        c_url = str(getattr(getattr(guard_llm, "config", None), "base_url", "") or "").strip().rstrip("/")
-        if r_sha != verified_sha or r_served != client_model:
-            raise ValueError(
-                f"{key} server_load_receipt mismatch (sha={r_sha!r}, served={r_served!r})"
-            )
-        if isinstance(r_pid, bool) or not isinstance(r_pid, int) or r_pid <= 0:
-            raise ValueError(f"{key} server_load_receipt requires positive int server_pid, got {r_pid!r}")
-        if c_url and r_url and r_url != c_url:
-            raise ValueError(
-                f"{key} server_load_receipt server_base_url={r_url!r} != client base_url={c_url!r}"
-            )
-        if not r_url:
-            raise ValueError(f"{key} server_load_receipt missing server_base_url")
-        receipt_ok = True
-    if not receipt_ok and str(client_sha or "").strip() != verified_sha:
+    if not isinstance(receipt, dict):
         raise ValueError(
-            f"{key} live endpoint lacks independent LoRA server load proof: provide verified "
-            "`server_load_receipt` in adapter_serving_manifest.json or client `served_adapter_sha256`."
+            f"{key} live endpoint requires `server_load_receipt` inside adapter_serving_manifest.json "
+            "(client-supplied served_adapter_sha256 cannot bypass server load attestation; P6-06)."
         )
+    r_sha = str(receipt.get("loaded_adapter_sha256", "") or "").strip()
+    r_served = str(receipt.get("served_model_name", "") or "").strip()
+    r_pid = receipt.get("server_pid")
+    r_url = str(receipt.get("server_base_url", "") or "").strip().rstrip("/")
+    c_url = str(getattr(getattr(guard_llm, "config", None), "base_url", "") or "").strip().rstrip("/")
+    if r_sha != verified_sha or r_served != client_model:
+        raise ValueError(
+            f"{key} server_load_receipt mismatch (sha={r_sha!r}, served={r_served!r})"
+        )
+    if isinstance(r_pid, bool) or not isinstance(r_pid, int) or r_pid <= 0:
+        raise ValueError(f"{key} server_load_receipt requires positive int server_pid, got {r_pid!r}")
+    try:
+        os.kill(r_pid, 0)
+    except ProcessLookupError as exc:
+        raise ValueError(
+            f"{key} server_load_receipt server_pid={r_pid} is not a live running OS process (P6-06)."
+        ) from exc
+    except PermissionError:
+        pass  # Process exists under another UID
+    if c_url and r_url and r_url != c_url:
+        raise ValueError(
+            f"{key} server_load_receipt server_base_url={r_url!r} != client base_url={c_url!r}"
+        )
+    if not r_url:
+        raise ValueError(f"{key} server_load_receipt missing server_base_url")
 
 
 def verify_o2_adapter_identity(
@@ -378,6 +427,7 @@ def verify_o2_adapter_identity(
         info = validate_and_hash_lora_safetensors_dir(
             adapter_path,
             expected_sha256=adapter_sha256,
+            expected_base_model=base_model,
             require_pinned_sha=not is_mock,
         )
         verified_sha = str(info["adapter_sha256"])
@@ -425,8 +475,24 @@ def verify_o2_adapter_identity(
     return resolved_served or (client_model or None), verified_sha
 
 
+def _describe_taint_encoder(enc: Any) -> dict[str, Any] | None:
+    if enc is None:
+        return None
+    return {
+        "class": enc.__class__.__name__,
+        "backend": str(getattr(enc, "backend", "") or "").strip() or None,
+        "require_neural": bool(getattr(enc, "require_neural", False)),
+        "model_name": str(getattr(enc, "model_name", "") or "").strip(),
+        "threshold": getattr(enc, "threshold", None),
+        "max_tokens": getattr(enc, "max_tokens", None),
+        "token_stride": getattr(enc, "token_stride", None),
+        "torch_dtype": getattr(enc, "torch_dtype", None),
+        "device": getattr(enc, "device", None),
+    }
+
+
 def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
-    """Compute canonical runtime config SHA-256 from LIVE components, verified adapter SHA, and ALL clients."""
+    """Compute canonical runtime config SHA-256 from LIVE component graph, policy, adapter & ALL clients (P6-03/06)."""
     cfg = getattr(guard, "config", None)
     method_name = str(getattr(guard, "name", guard.__class__.__name__))
     cfg_payload: dict[str, Any] = {"class": guard.__class__.__name__, "name": method_name}
@@ -434,6 +500,13 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
     confirmatory_mode = False
     taint_backend: str | None = None
     actual_require_neural: bool | None = None
+    apath: str | None = None
+
+    if isinstance(guard, AsyncPolicyLedgerGuard):
+        if getattr(guard, "tracker", None) is None:
+            raise ValueError(f"Corrupted AsyncPolicyLedgerGuard {method_name!r}: tracker is None (P6-03).")
+        if getattr(guard, "commit_gate", None) is None:
+            raise ValueError(f"Corrupted AsyncPolicyLedgerGuard {method_name!r}: commit_gate is None (P6-03).")
 
     if cfg is not None and is_dataclass(cfg):
         cfg_dict = asdict(cfg)
@@ -442,7 +515,11 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         taint_backend = str(getattr(cfg, "taint_backend", "")) or None
         apath = getattr(cfg, "adapter_path", None)
         if apath:
-            adapter_sha = compute_adapter_dir_sha256(apath)
+            adapter_sha = str(
+                validate_and_hash_lora_safetensors_dir(
+                    apath, expected_base_model=getattr(cfg, "guard_model_name", None)
+                )["adapter_sha256"]
+            )
     else:
         for attr in (
             "prompt_lang",
@@ -469,33 +546,71 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
                 cfg_payload[attr] = val.value if hasattr(val, "value") else val
         apath = getattr(guard, "adapter_path", None)
         if apath:
-            adapter_sha = compute_adapter_dir_sha256(apath)
+            adapter_sha = str(
+                validate_and_hash_lora_safetensors_dir(
+                    apath, expected_base_model=getattr(guard, "base_model_name", None)
+                )["adapter_sha256"]
+            )
 
-    # Reflect LIVE taint encoder state (never trust dataclass config alone; P5-03!)
+    # P6-06: Bind serving manifest metadata (incl. base_model_revision) into config_sha256 when present
+    if apath:
+        sm_path = Path(apath) / "adapter_serving_manifest.json"
+        if sm_path.is_file():
+            sm_raw = sm_path.read_bytes()
+            cfg_payload["adapter_serving_manifest_sha256"] = hashlib.sha256(sm_raw).hexdigest()
+            try:
+                sm_obj = json.loads(sm_raw.decode("utf-8"))
+                if isinstance(sm_obj, dict):
+                    cfg_payload["adapter_base_model_revision"] = sm_obj.get("base_model_revision")
+                    cfg_payload["adapter_served_model_name"] = sm_obj.get("served_model_name")
+            except Exception:
+                pass
+
+    # P6-03: Bind caller-injected precompiled_policy graph into config_sha256 so policy swaps NEVER share a SHA!
+    precomp = getattr(guard, "_precompiled_policy", None)
+    if precomp is not None:
+        cfg_payload["precompiled_policy"] = (
+            precomp.to_dict() if hasattr(precomp, "to_dict") else repr(precomp)
+        )
+
+    # Reflect LIVE taint encoder state on BOTH guard AND tracker (P6-03!)
     taint_enc = getattr(guard, "taint_encoder", None)
-    if taint_enc is not None:
-        live_tb = str(getattr(taint_enc, "backend", "") or "").strip() or None
-        live_req = bool(getattr(taint_enc, "require_neural", False))
-        live_tm = str(getattr(taint_enc, "model_name", "") or "").strip()
-        taint_backend = live_tb
-        actual_require_neural = live_req
-        cfg_payload["live_taint_encoder"] = {
-            "class": taint_enc.__class__.__name__,
-            "backend": live_tb,
-            "require_neural": live_req,
-            "model_name": live_tm,
-        }
+    tracker = getattr(guard, "tracker", None)
+    tracker_taint_enc = getattr(tracker, "taint_encoder", None) if tracker is not None else None
+    taint_desc = _describe_taint_encoder(taint_enc)
+    tracker_taint_desc = _describe_taint_encoder(tracker_taint_enc)
+    if taint_desc is not None:
+        taint_backend = taint_desc["backend"]
+        actual_require_neural = taint_desc["require_neural"]
+        cfg_payload["live_taint_encoder"] = taint_desc
+    if tracker_taint_desc is not None:
+        cfg_payload["tracker_taint_encoder"] = tracker_taint_desc
+        if tracker_taint_desc["backend"] in (None, "", "none") or not tracker_taint_desc["require_neural"]:
+            taint_backend = tracker_taint_desc["backend"]
+            actual_require_neural = False
+    if confirmatory_mode and isinstance(guard, AsyncPolicyLedgerGuard):
+        if taint_enc is None or tracker_taint_enc is None or tracker_taint_enc is not taint_enc:
+            raise ValueError(
+                f"Confirmatory {method_name} guard has missing or mismatched tracker.taint_encoder (P6-03)."
+            )
+        if taint_backend in (None, "", "none") or not actual_require_neural:
+            raise ValueError(
+                f"Confirmatory {method_name} guard has disabled taint_encoder "
+                f"(backend={taint_backend!r}, require_neural={actual_require_neural!r}) (P6-03)."
+            )
 
-    # Collect ALL attached & nested clients and bind their live model identities into config_sha256
+    # Collect ALL attached & nested clients (incl. base_url and tracker.taint_encoder.client!)
     clients: list[Any] = []
     seen_ids: set[int] = set()
     client_roles: dict[str, Any] = {}
 
     def _add_client(role: str, obj: Any) -> None:
         if obj is not None:
+            burl = getattr(getattr(obj, "config", None), "base_url", None) or getattr(obj, "base_url", None)
             client_roles[role] = {
                 "class": obj.__class__.__name__,
                 "model": resolve_client_model_id(obj),
+                "base_url": str(burl or "").strip(),
             }
             if id(obj) not in seen_ids:
                 seen_ids.add(id(obj))
@@ -506,17 +621,17 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
     for attr in ("guard_llm", "compiler_llm", "tiebreaker_llm", "policy_llm", "llm_client", "taint_client"):
         if hasattr(guard, attr):
             _add_client(attr, getattr(guard, attr, None))
-    tracker = getattr(guard, "tracker", None)
     if tracker is not None:
         _add_client("tracker.guard_llm", getattr(tracker, "guard_llm", None))
     cgate = getattr(guard, "commit_gate", None)
     if cgate is not None:
         _add_client("commit_gate.tiebreaker_llm", getattr(cgate, "tiebreaker_llm", None))
-    if taint_enc is not None:
-        if getattr(taint_enc, "client", None) is not None:
-            _add_client("taint_encoder.client", getattr(taint_enc, "client", None))
-        if getattr(taint_enc, "llm_client", None) is not None:
-            _add_client("taint_encoder.llm_client", getattr(taint_enc, "llm_client", None))
+    for enc_label, enc_obj in (("taint_encoder", taint_enc), ("tracker.taint_encoder", tracker_taint_enc)):
+        if enc_obj is not None:
+            if getattr(enc_obj, "client", None) is not None:
+                _add_client(f"{enc_label}.client", getattr(enc_obj, "client", None))
+            if getattr(enc_obj, "llm_client", None) is not None:
+                _add_client(f"{enc_label}.llm_client", getattr(enc_obj, "llm_client", None))
 
     cfg_payload["live_clients"] = client_roles
     cfg_payload["verified_adapter_sha256"] = adapter_sha
@@ -529,7 +644,11 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         "confirmatory_mode": confirmatory_mode,
         "taint_backend": taint_backend,
         "actual_require_neural": actual_require_neural,
-        "has_tracker_llm": getattr(tracker, "guard_llm", None) is not None if tracker is not None else None,
+        "has_tracker": tracker is not None,
+        "has_tracker_llm": getattr(tracker, "guard_llm", None) is not None if tracker is not None else False,
+        "tracker_taint_backend": tracker_taint_desc["backend"] if tracker_taint_desc is not None else taint_backend,
+        "tracker_require_neural": tracker_taint_desc["require_neural"] if tracker_taint_desc is not None else actual_require_neural,
+        "has_precompiled_policy": precomp is not None,
         "clients": clients,
     }
 
