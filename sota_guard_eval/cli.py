@@ -253,6 +253,10 @@ def _cmd_compare(args: argparse.Namespace) -> int:
             for tok in str(item).split(",")
             if tok.strip()
         )
+        if not chosen_metrics:
+            raise ValueError(
+                f"Empty --metrics specification {args.metrics!r}; pass at least one valid canonical metric (#18/#25 P7-09)."
+            )
     elif args.manifest:
         from sota_guard_eval.manifests import load_manifest
 
@@ -284,6 +288,7 @@ def _cmd_compare(args: argparse.Namespace) -> int:
         require_complete_pairs=not bool(args.allow_incomplete_pairs),
         confirmatory=bool(args.confirmatory),
         manifest_path=args.manifest,
+        vault_lock_path=args.vault_lock,
     )
     if args.output_json:
         Path(args.output_json).write_text(
@@ -404,6 +409,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--allow-incomplete-pairs", action="store_true")
     p_cmp.add_argument("--confirmatory", action="store_true")
     p_cmp.add_argument("--manifest", default=None, help="Locked manifest path (mandatory with --confirmatory)")
+    p_cmp.add_argument("--vault-lock", default=None, help="Optional vault_lock_s05.json to cross-verify both arms")
     p_cmp.add_argument("--output-json", default=None)
     p_cmp.set_defaults(func=_cmd_compare)
     return p

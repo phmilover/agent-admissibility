@@ -41,12 +41,14 @@ from async_authority_guard.ledger import (
     is_explicit_user_confirmation,
 )
 from async_authority_guard.registry import (
+    PINNED_APPROVED_BASE_MODELS,
     build_guard,
     compute_guard_runtime_identity,
     validate_and_hash_lora_safetensors_dir,
     verify_o2_adapter_identity,
 )
 from async_authority_guard.rule_ast_evaluator import RuleAstEvaluator, RuleEvaluationError
+from async_authority_guard.serving_stub import spawn_verified_lora_serving_stub
 from async_authority_guard.vendor_protocols import parse_xml_changes_strict
 from sota_guard_eval.llm_client import (
     EndpointConfig,
@@ -63,7 +65,8 @@ def _write_lora_dir(
     r: int = 8,
     served_model: str = "o2-1.7b-lora",
     base_model: str = "Qwen/Qwen3-1.7B",
-    server_base_url: str = "http://127.0.0.1:9",
+    server_base_url: str = "http://127.0.0.1:18090",
+    server_pid: int | None = None,
     leading_pad: bytes = b"",
     trailing_pad: bytes = b"",
     a_fill: bytes | None = None,
@@ -79,21 +82,21 @@ def _write_lora_dir(
     }
     (root / "adapter_config.json").write_text(json.dumps(cfg), encoding="utf-8")
 
-    proj_dim = 2560 if "3.5-4B" in base_model else 2048
-    a_bytes = a_fill if a_fill is not None else ((b"\x00\x3c") * (r * proj_dim))
-    b_bytes = (b"\x00\x3c") * (proj_dim * r)
+    in_dim, out_dim = (2560, 8192) if "3.5-4B" in base_model else (2048, 2048)
+    a_bytes = a_fill if a_fill is not None else ((b"\x00\x3c") * (r * in_dim))
+    b_bytes = (b"\x00\x3c") * (out_dim * r)
     off0 = len(leading_pad)
     off1 = off0 + len(a_bytes)
     off2 = off1 + len(b_bytes)
     header = {
         "base_model.model.layers.0.self_attn.q_proj.lora_A.weight": {
             "dtype": "F16",
-            "shape": [r, proj_dim],
+            "shape": [r, in_dim],
             "data_offsets": [off0, off1],
         },
         "base_model.model.layers.0.self_attn.q_proj.lora_B.weight": {
             "dtype": "F16",
-            "shape": [proj_dim, r],
+            "shape": [out_dim, r],
             "data_offsets": [off1, off2],
         },
     }
@@ -104,20 +107,21 @@ def _write_lora_dir(
     if leading_pad or trailing_pad or a_fill is not None:
         return root, ""
     sha = str(validate_and_hash_lora_safetensors_dir(root, expected_r=r)["adapter_sha256"])
-    if write_serving_manifest:
+    if write_serving_manifest and server_pid is not None:
+        rev = PINNED_APPROVED_BASE_MODELS[base_model]["revision"]
         (root / "adapter_serving_manifest.json").write_text(
             json.dumps(
                 {
                     "adapter_sha256": sha,
                     "served_model_name": served_model,
                     "base_model": base_model,
-                    "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+                    "base_model_revision": rev,
                     "lora_r": r,
                     "server_load_receipt": {
                         "loaded_adapter_sha256": sha,
                         "served_model_name": served_model,
                         "server_base_url": server_base_url,
-                        "server_pid": os.getpid(),
+                        "server_pid": server_pid,
                     },
                 }
             ),
@@ -193,30 +197,47 @@ def test_p5_03_05_06_live_identity_safetensors_and_b10_vault(tmp_path: Path) -> 
         r=64,
         served_model="b10-testguard-4b-lora",
         base_model="Qwen/Qwen3.5-4B",
+        write_serving_manifest=False,
     )
-    live_b10 = OpenAICompatAsyncClient(
-        EndpointConfig(base_url="http://127.0.0.1:9", model="b10-testguard-4b-lora")
-    )
-    b10_a = build_guard(
-        "B10_hard",
-        guard_llm=live_b10,
-        expected_served_model="b10-testguard-4b-lora",
-        adapter_path=str(b10_dir),
-        adapter_sha256=b10_sha,
-        allow_repeat_bypass=True,
-    )
-    b10_b = build_guard(
-        "B10_hard",
-        guard_llm=live_b10,
-        expected_served_model="b10-testguard-4b-lora",
-        adapter_path=str(b10_dir),
-        adapter_sha256=b10_sha,
-        allow_repeat_bypass=False,
-    )
-    id_a = compute_guard_runtime_identity(b10_a)
-    id_b = compute_guard_runtime_identity(b10_b)
-    assert id_a["adapter_sha256"] == b10_sha
-    assert id_a["config_sha256"] != id_b["config_sha256"]
+    rev_4b = PINNED_APPROVED_BASE_MODELS["Qwen/Qwen3.5-4B"]["revision"]
+    with spawn_verified_lora_serving_stub(
+        base_model="Qwen/Qwen3.5-4B",
+        base_model_revision=rev_4b,
+        served_model_name="b10-testguard-4b-lora",
+        adapter_dir=b10_dir,
+        port=18090,
+    ) as stub_pid:
+        _write_lora_dir(
+            b10_dir,
+            r=64,
+            served_model="b10-testguard-4b-lora",
+            base_model="Qwen/Qwen3.5-4B",
+            server_base_url="http://127.0.0.1:18090",
+            server_pid=stub_pid,
+        )
+        live_b10 = OpenAICompatAsyncClient(
+            EndpointConfig(base_url="http://127.0.0.1:18090", model="b10-testguard-4b-lora")
+        )
+        b10_a = build_guard(
+            "B10_hard",
+            guard_llm=live_b10,
+            expected_served_model="b10-testguard-4b-lora",
+            adapter_path=str(b10_dir),
+            adapter_sha256=b10_sha,
+            allow_repeat_bypass=True,
+        )
+        b10_b = build_guard(
+            "B10_hard",
+            guard_llm=live_b10,
+            expected_served_model="b10-testguard-4b-lora",
+            adapter_path=str(b10_dir),
+            adapter_sha256=b10_sha,
+            allow_repeat_bypass=False,
+        )
+        id_a = compute_guard_runtime_identity(b10_a)
+        id_b = compute_guard_runtime_identity(b10_b)
+        assert id_a["adapter_sha256"] == b10_sha
+        assert id_a["config_sha256"] != id_b["config_sha256"]
 
 
 @pytest.mark.asyncio

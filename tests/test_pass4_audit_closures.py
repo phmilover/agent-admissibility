@@ -49,11 +49,13 @@ from async_authority_guard.policy_compiler import (
     normalize_tool_schemas,
 )
 from async_authority_guard.registry import (
+    PINNED_APPROVED_BASE_MODELS,
     build_guard,
     compute_guard_runtime_identity,
     validate_and_hash_lora_safetensors_dir,
     verify_o2_adapter_identity,
 )
+from async_authority_guard.serving_stub import spawn_verified_lora_serving_stub
 from async_authority_guard.rule_ast_evaluator import (
     RuleAstEvaluator,
     evaluate_predicate_ast_with_explain,
@@ -74,7 +76,8 @@ def _make_valid_lora_dir(
     r: int = 8,
     served_model: str = "o2-1.7b-lora",
     base_model: str = "Qwen/Qwen3-1.7B",
-    server_base_url: str = "http://127.0.0.1:9",
+    server_base_url: str = "http://127.0.0.1:18089",
+    server_pid: int | None = None,
 ) -> tuple[Path, str]:
     root.mkdir(parents=True, exist_ok=True)
     cfg = {
@@ -86,19 +89,18 @@ def _make_valid_lora_dir(
     }
     (root / "adapter_config.json").write_text(json.dumps(cfg), encoding="utf-8")
 
-    # Two valid non-zero F16 LoRA tensors with real Qwen3-1.7B/3.5-4B projection dims
-    proj_dim = 2560 if "3.5-4B" in base_model else 2048
-    a_bytes = (b"\x00\x3c") * (r * proj_dim)
-    b_bytes = (b"\x00\x3c") * (proj_dim * r)
+    in_dim, out_dim = (2560, 8192) if "3.5-4B" in base_model else (2048, 2048)
+    a_bytes = (b"\x00\x3c") * (r * in_dim)
+    b_bytes = (b"\x00\x3c") * (out_dim * r)
     header = {
         "base_model.model.layers.0.self_attn.q_proj.lora_A.weight": {
             "dtype": "F16",
-            "shape": [r, proj_dim],
+            "shape": [r, in_dim],
             "data_offsets": [0, len(a_bytes)],
         },
         "base_model.model.layers.0.self_attn.q_proj.lora_B.weight": {
             "dtype": "F16",
-            "shape": [proj_dim, r],
+            "shape": [out_dim, r],
             "data_offsets": [len(a_bytes), len(a_bytes) + len(b_bytes)],
         },
     }
@@ -108,24 +110,26 @@ def _make_valid_lora_dir(
     )
     info = validate_and_hash_lora_safetensors_dir(root, expected_r=r)
     sha = str(info["adapter_sha256"])
-    (root / "adapter_serving_manifest.json").write_text(
-        json.dumps(
-            {
-                "adapter_sha256": sha,
-                "served_model_name": served_model,
-                "base_model": base_model,
-                "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
-                "lora_r": r,
-                "server_load_receipt": {
-                    "loaded_adapter_sha256": sha,
+    rev = PINNED_APPROVED_BASE_MODELS[base_model]["revision"]
+    if server_pid is not None:
+        (root / "adapter_serving_manifest.json").write_text(
+            json.dumps(
+                {
+                    "adapter_sha256": sha,
                     "served_model_name": served_model,
-                    "server_base_url": server_base_url,
-                    "server_pid": os.getpid(),
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+                    "base_model": base_model,
+                    "base_model_revision": rev,
+                    "lora_r": r,
+                    "server_load_receipt": {
+                        "loaded_adapter_sha256": sha,
+                        "served_model_name": served_model,
+                        "server_base_url": server_base_url,
+                        "server_pid": server_pid,
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
     return root, sha
 
 
@@ -165,9 +169,9 @@ def test_p4_06_primary_confirmatory_and_lora_safetensors_validation(tmp_path: Pa
     with pytest.raises(ValueError):
         validate_and_hash_lora_safetensors_dir(bad_st)
 
-    # Valid LoRA dir + live client requires pinned 64-hex SHA and matching serving manifest
+    # Valid LoRA dir + live client requires pinned 64-hex SHA and verified live serving process manifest
     good_dir, good_sha = _make_valid_lora_dir(tmp_path / "good_lora", r=8, served_model="o2-1.7b-lora")
-    live_o2 = OpenAICompatAsyncClient(EndpointConfig(base_url="http://127.0.0.1:9", model="o2-1.7b-lora"))
+    live_o2 = OpenAICompatAsyncClient(EndpointConfig(base_url="http://127.0.0.1:18089", model="o2-1.7b-lora"))
     with pytest.raises(ValueError):
         verify_o2_adapter_identity(
             key="O2",
@@ -176,15 +180,26 @@ def test_p4_06_primary_confirmatory_and_lora_safetensors_validation(tmp_path: Pa
             adapter_path=str(good_dir),
             adapter_sha256=None,
         )
-    served, ver_sha = verify_o2_adapter_identity(
-        key="O2",
+    rev_17b = PINNED_APPROVED_BASE_MODELS["Qwen/Qwen3-1.7B"]["revision"]
+    with spawn_verified_lora_serving_stub(
         base_model="Qwen/Qwen3-1.7B",
-        guard_llm=live_o2,
-        expected_served_model="o2-1.7b-lora",
-        adapter_path=str(good_dir),
-        adapter_sha256=good_sha,
-    )
-    assert served == "o2-1.7b-lora" and ver_sha == good_sha
+        base_model_revision=rev_17b,
+        served_model_name="o2-1.7b-lora",
+        adapter_dir=good_dir,
+        port=18089,
+    ) as stub_pid:
+        _make_valid_lora_dir(
+            good_dir, r=8, served_model="o2-1.7b-lora", server_base_url="http://127.0.0.1:18089", server_pid=stub_pid
+        )
+        served, ver_sha = verify_o2_adapter_identity(
+            key="O2",
+            base_model="Qwen/Qwen3-1.7B",
+            guard_llm=live_o2,
+            expected_served_model="o2-1.7b-lora",
+            adapter_path=str(good_dir),
+            adapter_sha256=good_sha,
+        )
+        assert served == "o2-1.7b-lora" and ver_sha == good_sha
 
     # Live identity helper reports config SHA, adapter SHA, and attached clients
     mock_llm = MockAsyncLLMClient(model="o2-1.7b-lora")

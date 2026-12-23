@@ -1083,7 +1083,9 @@ class B7_SyncPerCallJudgeBaseline(GuardHook):
         fail_closed_on_parse_error: bool = True,
         expected_served_model: str | None = None,
     ) -> None:
-        is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
+        from sota_guard_eval.llm_client import MockAsyncLLMClient
+
+        is_mock = type(guard_llm) is MockAsyncLLMClient
         client_model = ""
         for _cand in (
             getattr(guard_llm, "model_name", None),

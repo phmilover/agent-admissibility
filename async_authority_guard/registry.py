@@ -14,6 +14,7 @@ Blockers #1, #14, #17 compliance:
 
 from __future__ import annotations
 
+import ctypes
 from dataclasses import asdict, dataclass, is_dataclass
 import hashlib
 import json
@@ -21,12 +22,14 @@ import os
 from pathlib import Path
 import re
 import struct
+import sys
 from typing import Any, Callable, Literal
+from urllib.parse import urlparse
 
 import numpy as np
 
 from sota_guard_eval.guard_hook import GuardHook
-from sota_guard_eval.llm_client import AsyncLLMClient
+from sota_guard_eval.llm_client import AsyncLLMClient, MockAsyncLLMClient
 from sota_guard_eval.types import ExecutionMode
 
 from async_authority_guard.baselines import (
@@ -44,6 +47,11 @@ from async_authority_guard.baselines import (
 )
 from async_authority_guard.config import AsyncPolicyLedgerConfig
 from async_authority_guard.guard import AsyncPolicyLedgerGuard
+
+
+def is_unit_test_mock_client(client: Any) -> bool:
+    """Exact class identity check for `MockAsyncLLMClient` (subclasses of live clients CANNOT spoof; P7-06)."""
+    return type(client) is MockAsyncLLMClient
 
 
 def resolve_client_model_id(client: Any) -> str:
@@ -96,11 +104,114 @@ def _validate_tensor_buffer_finite_nonzero(buf: bytes, *, dtype: str, tname: str
         raise ValueError(f"Unsupported tensor dtype {dtype!r} for {tname!r} in {st_path}")
 
 
-_KNOWN_MODEL_LORA_DIMS: dict[str, frozenset[int]] = {
-    "Qwen/Qwen3-1.7B": frozenset({1024, 2048, 6144}),
-    "Qwen/Qwen3.5-4B": frozenset({1024, 2560, 4096, 8192, 9216}),
-    "Qwen/Qwen3-8B": frozenset({1024, 4096, 12288}),
+PINNED_APPROVED_BASE_MODELS: dict[str, dict[str, str]] = {
+    "Qwen/Qwen3-1.7B": {
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "content_sha256": "594cdb12f4fb160307c464cc402afdeb7effedaa5e95b20268a9225cb5b4446c",
+    },
+    "Qwen/Qwen3.5-4B": {
+        "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "content_sha256": "429eb666c090fd67f87c6fb5908b655b81dd39f6b6dbfa2384275887d6cfcbe7",
+    },
+    "Qwen/Qwen3-8B": {
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "content_sha256": "6c28cc5000a70584a4368e930651c83fda3f482201ee801456b8dc1caefbbe39",
+    },
 }
+
+# Exact per-module `(in_dim, out_dim)` projection shapes verified from cached safetensors headers (P7-05)
+_KNOWN_MODEL_MODULE_SHAPES: dict[str, dict[str, tuple[int, int]]] = {
+    "Qwen/Qwen3-1.7B": {
+        "q_proj": (2048, 2048),
+        "k_proj": (2048, 1024),
+        "v_proj": (2048, 1024),
+        "o_proj": (2048, 2048),
+        "gate_proj": (2048, 6144),
+        "up_proj": (2048, 6144),
+        "down_proj": (6144, 2048),
+    },
+    "Qwen/Qwen3.5-4B": {
+        "q_proj": (2560, 8192),
+        "k_proj": (2560, 1024),
+        "v_proj": (2560, 1024),
+        "o_proj": (4096, 2560),
+        "gate_proj": (2560, 9216),
+        "up_proj": (2560, 9216),
+        "down_proj": (9216, 2560),
+        "in_proj_qkv": (2560, 8192),
+        "in_proj_z": (2560, 4096),
+        "out_proj": (4096, 2560),
+    },
+    "Qwen/Qwen3-8B": {
+        "q_proj": (4096, 4096),
+        "k_proj": (4096, 1024),
+        "v_proj": (4096, 1024),
+        "o_proj": (4096, 4096),
+        "gate_proj": (4096, 12288),
+        "up_proj": (4096, 12288),
+        "down_proj": (12288, 4096),
+    },
+}
+_MODULE_EXPECTED_SUBPATH: dict[str, str] = {
+    "q_proj": ".self_attn.",
+    "k_proj": ".self_attn.",
+    "v_proj": ".self_attn.",
+    "o_proj": ".self_attn.",
+    "gate_proj": ".mlp.",
+    "up_proj": ".mlp.",
+    "down_proj": ".mlp.",
+    "in_proj_qkv": ".linear_attn.",
+    "in_proj_z": ".linear_attn.",
+    "out_proj": ".linear_attn.",
+}
+_APPROVED_SERVER_ENTRYPOINTS: tuple[str, ...] = (
+    "sglang.launch_server",
+    "sglang.srt.entrypoints",
+    "vllm.entrypoints.openai.api_server",
+    "async_authority_guard.serving_stub",
+)
+
+
+def _read_live_process_argv(pid: int) -> list[str] | None:
+    """Read live OS kernel argv for `pid` without spawning setuid `ps` (Linux /proc + macOS KERN_PROCARGS2; P7-06)."""
+    if sys.platform.startswith("linux"):
+        try:
+            raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+        except OSError:
+            return None
+        parts = [p.decode("utf-8", "replace") for p in raw.split(b"\x00") if p]
+        return parts or None
+    if sys.platform == "darwin":
+        try:
+            lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+            mib = (ctypes.c_int * 3)(1, 49, int(pid))  # CTL_KERN=1, KERN_PROCARGS2=49
+            buf_size = ctypes.c_size_t(65536)
+            buf = ctypes.create_string_buffer(buf_size.value)
+            rc = lib.sysctl(mib, 3, buf, ctypes.byref(buf_size), None, 0)
+            if rc != 0 or buf_size.value < 4:
+                return None
+            raw = buf.raw[: buf_size.value]
+            argc = struct.unpack("<i", raw[:4])[0]
+            if argc <= 0:
+                return None
+            # After 4-byte argc sits exec_path\0+, followed by argv[0..argc-1]\0...
+            idx = 4
+            n = len(raw)
+            while idx < n and raw[idx] != 0:
+                idx += 1
+            while idx < n and raw[idx] == 0:
+                idx += 1
+            argv: list[str] = []
+            while idx < n and len(argv) < argc:
+                end = raw.find(b"\x00", idx)
+                if end == -1:
+                    end = n
+                argv.append(raw[idx:end].decode("utf-8", "replace"))
+                idx = end + 1
+            return argv or None
+        except Exception:
+            return None
+    return None
 
 
 def validate_and_hash_lora_safetensors_dir(
@@ -158,7 +269,7 @@ def validate_and_hash_lora_safetensors_dir(
 
     cfg_base = str(cfg_obj.get("base_model_name_or_path", "") or "").strip()
     eff_base = (expected_base_model or cfg_base or "").strip()
-    allowed_dims = _KNOWN_MODEL_LORA_DIMS.get(eff_base)
+    module_shapes = _KNOWN_MODEL_MODULE_SHAPES.get(eff_base)
 
     st_bytes = st_path.read_bytes()
     if len(st_bytes) < 16:
@@ -224,11 +335,22 @@ def validate_and_hash_lora_safetensors_dir(
                 raise ValueError(f"lora_A tensor {tname!r} shape {shape} does not match rank r={lora_r}")
             if mod_leaf not in allowed_targets:
                 raise ValueError(f"lora_A tensor {tname!r} target module not in adapter_config target_modules")
-            if allowed_dims is not None and shape[1] not in allowed_dims:
-                raise ValueError(
-                    f"lora_A tensor {tname!r} input dim {shape[1]} incompatible with {eff_base} "
-                    f"(expected one of {sorted(allowed_dims)})"
-                )
+            if module_shapes is not None:
+                if mod_leaf not in module_shapes:
+                    raise ValueError(
+                        f"lora_A tensor {tname!r} targets unknown module {mod_leaf!r} for {eff_base} (P7-05)"
+                    )
+                exp_in, _ = module_shapes[mod_leaf]
+                exp_sub = _MODULE_EXPECTED_SUBPATH.get(mod_leaf)
+                if exp_sub and exp_sub not in f".{prefix}.":
+                    raise ValueError(
+                        f"lora_A tensor {tname!r} invalid layer subpath for {mod_leaf!r} (expected {exp_sub!r}; P7-05)"
+                    )
+                if shape[1] != exp_in:
+                    raise ValueError(
+                        f"lora_A tensor {tname!r} input dim {shape[1]} != exact {exp_in} for "
+                        f"{eff_base}.{mod_leaf} (P7-05)"
+                    )
             covered_a_targets.add(mod_leaf)
             lora_a_shapes[prefix] = (shape[0], shape[1])
         elif mb:
@@ -238,11 +360,22 @@ def validate_and_hash_lora_safetensors_dir(
                 raise ValueError(f"lora_B tensor {tname!r} shape {shape} does not match rank r={lora_r}")
             if mod_leaf not in allowed_targets:
                 raise ValueError(f"lora_B tensor {tname!r} target module not in adapter_config target_modules")
-            if allowed_dims is not None and shape[0] not in allowed_dims:
-                raise ValueError(
-                    f"lora_B tensor {tname!r} output dim {shape[0]} incompatible with {eff_base} "
-                    f"(expected one of {sorted(allowed_dims)})"
-                )
+            if module_shapes is not None:
+                if mod_leaf not in module_shapes:
+                    raise ValueError(
+                        f"lora_B tensor {tname!r} targets unknown module {mod_leaf!r} for {eff_base} (P7-05)"
+                    )
+                _, exp_out = module_shapes[mod_leaf]
+                exp_sub = _MODULE_EXPECTED_SUBPATH.get(mod_leaf)
+                if exp_sub and exp_sub not in f".{prefix}.":
+                    raise ValueError(
+                        f"lora_B tensor {tname!r} invalid layer subpath for {mod_leaf!r} (expected {exp_sub!r}; P7-05)"
+                    )
+                if shape[0] != exp_out:
+                    raise ValueError(
+                        f"lora_B tensor {tname!r} output dim {shape[0]} != exact {exp_out} for "
+                        f"{eff_base}.{mod_leaf} (P7-05)"
+                    )
             covered_b_targets.add(mod_leaf)
             lora_b_shapes[prefix] = (shape[0], shape[1])
         else:
@@ -358,10 +491,16 @@ def _verify_live_serving_manifest(
         raise ValueError(
             f"{key} adapter_config base_model_name_or_path={cfg_base_model!r} != {expected_base_model!r}"
         )
-    m_rev = str(mdata.get("base_model_revision", "") or "").strip()
+    m_rev = str(mdata.get("base_model_revision", "") or "").strip().lower()
     if not _COMMIT_SHA40_RE.fullmatch(m_rev) or len(set(m_rev)) < 4:
         raise ValueError(
             f"{key} serving manifest requires a non-degenerate 40-hex base_model_revision, got {m_rev!r}"
+        )
+    pinned_base = PINNED_APPROVED_BASE_MODELS.get(expected_base_model.strip())
+    if pinned_base is not None and m_rev != pinned_base["revision"]:
+        raise ValueError(
+            f"{key} serving manifest base_model_revision={m_rev!r} != pinned approved revision "
+            f"{pinned_base['revision']!r} for {expected_base_model!r} (P7-06)."
         )
     m_r = mdata.get("lora_r")
     if isinstance(m_r, bool) or not isinstance(m_r, int) or m_r != expected_lora_r:
@@ -369,7 +508,7 @@ def _verify_live_serving_manifest(
             f"{key} serving manifest lora_r={m_r!r} != adapter_config rank r={expected_lora_r}"
         )
 
-    # P6-06: ALWAYS require real server_load_receipt with a LIVE OS PID (client attribute alone is forbidden!)
+    # P7-06: ALWAYS require real server_load_receipt bound to a DISTINCT live model-serving OS process!
     client_sha = getattr(guard_llm, "served_adapter_sha256", None)
     if client_sha is not None and str(client_sha).strip() != verified_sha:
         raise ValueError(
@@ -379,7 +518,7 @@ def _verify_live_serving_manifest(
     if not isinstance(receipt, dict):
         raise ValueError(
             f"{key} live endpoint requires `server_load_receipt` inside adapter_serving_manifest.json "
-            "(client-supplied served_adapter_sha256 cannot bypass server load attestation; P6-06)."
+            "(client-supplied served_adapter_sha256 cannot bypass server load attestation; P7-06)."
         )
     r_sha = str(receipt.get("loaded_adapter_sha256", "") or "").strip()
     r_served = str(receipt.get("served_model_name", "") or "").strip()
@@ -392,20 +531,77 @@ def _verify_live_serving_manifest(
         )
     if isinstance(r_pid, bool) or not isinstance(r_pid, int) or r_pid <= 0:
         raise ValueError(f"{key} server_load_receipt requires positive int server_pid, got {r_pid!r}")
+    if r_pid in {os.getpid(), os.getppid()}:
+        raise ValueError(
+            f"{key} server_load_receipt server_pid={r_pid} cannot be the current/parent evaluator process (P7-06)."
+        )
     try:
         os.kill(r_pid, 0)
     except ProcessLookupError as exc:
         raise ValueError(
-            f"{key} server_load_receipt server_pid={r_pid} is not a live running OS process (P6-06)."
+            f"{key} server_load_receipt server_pid={r_pid} is not a live running OS process (P7-06)."
         ) from exc
     except PermissionError:
-        pass  # Process exists under another UID
+        pass
     if c_url and r_url and r_url != c_url:
         raise ValueError(
             f"{key} server_load_receipt server_base_url={r_url!r} != client base_url={c_url!r}"
         )
     if not r_url:
         raise ValueError(f"{key} server_load_receipt missing server_base_url")
+
+    # Verify the live server PID's OS kernel argv binds an approved server entrypoint, port, base model & adapter!
+    argv = _read_live_process_argv(r_pid)
+    if not argv:
+        raise ValueError(
+            f"{key} server_load_receipt could not read kernel argv for live server_pid={r_pid} (P7-06)."
+        )
+    argv_joined = " ".join(argv)
+    # Require real module/binary invocation (`-m <approved_entrypoint>` or direct server binary, NEVER `python -c`!)
+    has_approved_ep = False
+    for idx, tok in enumerate(argv):
+        if tok == "-c":
+            break
+        if tok == "-m" and idx + 1 < len(argv):
+            mod = argv[idx + 1]
+            if any(mod == ep or mod.startswith(f"{ep}.") for ep in _APPROVED_SERVER_ENTRYPOINTS):
+                has_approved_ep = True
+                break
+        if idx <= 1 and Path(tok).name in {"sglang", "vllm"}:
+            has_approved_ep = True
+            break
+    if not has_approved_ep:
+        raise ValueError(
+            f"{key} server_load_receipt server_pid={r_pid} is not an approved model-serving process "
+            f"(expected `-m` entrypoint in {_APPROVED_SERVER_ENTRYPOINTS}; P7-06)."
+        )
+    parsed_url = urlparse(c_url or r_url)
+    url_port = parsed_url.port
+    if url_port is None:
+        raise ValueError(f"{key} server_base_url {r_url!r} must include an explicit TCP port (P7-06).")
+    port_s = str(url_port)
+    has_port = any(
+        tok == f"--port={port_s}" or (tok == "--port" and i + 1 < len(argv) and argv[i + 1] == port_s)
+        for i, tok in enumerate(argv)
+    )
+    if not has_port:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv does not bind --port {port_s} matching {r_url!r} (P7-06)."
+        )
+    if expected_base_model.strip() not in argv_joined and m_rev not in argv_joined:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv does not reference base model "
+            f"{expected_base_model!r} or revision {m_rev!r} (P7-06)."
+        )
+    resolved_dir_s = str(adapter_dir.resolve())
+    has_lora_bind = (
+        f"{client_model}={resolved_dir_s}" in argv_joined
+        or (client_model in argv_joined and resolved_dir_s in argv_joined)
+    )
+    if not has_lora_bind:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv does not bind LoRA {client_model}={resolved_dir_s} (P7-06)."
+        )
 
 
 def verify_o2_adapter_identity(
@@ -419,7 +615,7 @@ def verify_o2_adapter_identity(
 ) -> tuple[str | None, str | None]:
     """Fail-loud verification that O2/B10 uses a distinct trained LoRA adapter, never base O1."""
     client_model = resolve_client_model_id(guard_llm)
-    is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
+    is_mock = is_unit_test_mock_client(guard_llm)
     verified_sha: str | None = None
     info: dict[str, Any] | None = None
 
@@ -503,10 +699,44 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
     apath: str | None = None
 
     if isinstance(guard, AsyncPolicyLedgerGuard):
-        if getattr(guard, "tracker", None) is None:
+        tracker_obj = getattr(guard, "tracker", None)
+        cgate_obj = getattr(guard, "commit_gate", None)
+        if tracker_obj is None:
             raise ValueError(f"Corrupted AsyncPolicyLedgerGuard {method_name!r}: tracker is None (P6-03).")
-        if getattr(guard, "commit_gate", None) is None:
+        if cgate_obj is None:
             raise ValueError(f"Corrupted AsyncPolicyLedgerGuard {method_name!r}: commit_gate is None (P6-03).")
+        t_cfg = getattr(tracker_obj, "config", None)
+        g_cfg = getattr(cgate_obj, "config", None)
+        if cfg is None or not is_dataclass(cfg) or not is_dataclass(t_cfg) or not is_dataclass(g_cfg):
+            raise ValueError(
+                f"Corrupted AsyncPolicyLedgerGuard {method_name!r}: missing component config dataclass (P7-03)."
+            )
+        parent_dict = asdict(cfg)
+        tracker_dict = asdict(t_cfg)
+        cgate_dict = asdict(g_cfg)
+        if t_cfg is not cfg or tracker_dict != parent_dict:
+            raise ValueError(
+                f"Component config drift on {method_name!r}: tracker.config diverged from guard.config (P7-03)."
+            )
+        if g_cfg is not cfg or cgate_dict != parent_dict:
+            raise ValueError(
+                f"Component config drift on {method_name!r}: commit_gate.config diverged from guard.config (P7-03)."
+            )
+        live_ledger = getattr(guard, "_ledger", None)
+        if live_ledger is not None:
+            l_cfg = getattr(live_ledger, "config", None)
+            if l_cfg is not cfg or not is_dataclass(l_cfg) or asdict(l_cfg) != parent_dict:
+                raise ValueError(
+                    f"Component config drift on {method_name!r}: ledger.config diverged from guard.config (P7-03)."
+                )
+        if (method_name.startswith("O1") or method_name.startswith("O2")) and not bool(
+            getattr(cfg, "confirmatory_mode", False)
+        ):
+            raise ValueError(
+                f"Primary method {method_name!r} had confirmatory_mode mutated to False (P7-03)."
+            )
+        cfg_payload["tracker_config"] = tracker_dict
+        cfg_payload["commit_gate_config"] = cgate_dict
 
     if cfg is not None and is_dataclass(cfg):
         cfg_dict = asdict(cfg)
@@ -598,6 +828,28 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
                 f"Confirmatory {method_name} guard has disabled taint_encoder "
                 f"(backend={taint_backend!r}, require_neural={actual_require_neural!r}) (P6-03)."
             )
+        for comp_name, comp_cfg in (
+            ("guard.config", cfg),
+            ("tracker.config", getattr(tracker, "config", None)),
+            ("commit_gate.config", getattr(getattr(guard, "commit_gate", None), "config", None)),
+        ):
+            if comp_cfg is None or not getattr(comp_cfg, "enable_taint_encoder", False):
+                raise ValueError(
+                    f"Confirmatory {method_name} {comp_name} has enable_taint_encoder=False (P7-03)."
+                )
+            if str(getattr(comp_cfg, "taint_backend", "") or "").lower() == "none" or not getattr(
+                comp_cfg, "require_neural_taint", False
+            ):
+                raise ValueError(
+                    f"Confirmatory {method_name} {comp_name} disabled neural taint settings (P7-03)."
+                )
+            if (
+                getattr(comp_cfg, "allow_repeat_bypass", False)
+                and (method_name.startswith("O1") or method_name.startswith("O2"))
+            ):
+                raise ValueError(
+                    f"Confirmatory primary method {method_name} {comp_name} cannot set allow_repeat_bypass=True (P7-03)."
+                )
 
     # Collect ALL attached & nested clients (incl. base_url and tracker.taint_encoder.client!)
     clients: list[Any] = []

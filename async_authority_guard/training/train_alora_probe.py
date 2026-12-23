@@ -35,6 +35,7 @@ from sota_guard_eval.manifests import (
     save_verified_npz_with_provenance,
     verify_derived_jsonl_provenance,
     verify_npz_provenance,
+    verify_npz_provenance_and_load,
 )
 
 from async_authority_guard.training.build_train_dataset import (
@@ -234,38 +235,11 @@ def verify_hidden_states_npz_provenance(
     expected_builder_sha256: str | None = None,
     expected_extraction_receipt_sha256: str | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Verify NPZ provenance via `verify_npz_provenance` (external receipt, extractor spec & per-task prompt binding; #4 P5-02)."""
+    """Single-open zero-TOCTOU NPZ verification & loading via `verify_npz_provenance_and_load` (#4 P7-02)."""
     mpath = Path(manifest_path)
     manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
 
-    p = Path(npz_path)
-    if not p.exists():
-        raise FileNotFoundError(f"NPZ archive not found: {p}")
-
-    raw_data = np.load(p, allow_pickle=False)
-    required_base = {
-        "X",
-        "y",
-        "domains",
-        "task_ids",
-        "source_task_sha256",
-        "manifest_payload_sha256",
-        "manifest_file_sha256",
-        "transform_version",
-        "builder_code_sha256",
-        "feature_sha256",
-        "prompt_sha256",
-        "extraction_receipt_json",
-        "extraction_receipt_sha256",
-    }
-    missing = required_base - set(raw_data.files)
-    if missing:
-        raise ValueError(
-            f"NPZ PROVENANCE MISSING in {p.name}: missing required provenance arrays: {sorted(missing)}"
-        )
-    y_arr = _validate_strict_binary_labels(raw_data["y"])
-
-    prov_info = verify_npz_provenance(
+    X_arr, y_arr, prov_info = verify_npz_provenance_and_load(
         npz_path,
         manifests_dir=mpath.parent,
         allowed_manifest_name=mpath.name,
@@ -273,21 +247,10 @@ def verify_hidden_states_npz_provenance(
         expected_builder_sha256=expected_builder_sha256,
         expected_extraction_receipt_sha256=expected_extraction_receipt_sha256,
     )
-
-    X_arr = np.asarray(raw_data["X"], dtype=np.float32)
-    row_pshas = [str(ps) for ps in raw_data["prompt_sha256"]]
-    fsha_raw = raw_data["feature_sha256"]
-    fsha = str(fsha_raw.item() if fsha_raw.ndim == 0 else fsha_raw[0])
-    tver_raw = raw_data["transform_version"]
-    tver = str(tver_raw.item() if tver_raw.ndim == 0 else tver_raw[0])
-
     prov = {
         **prov_info,
         "manifest_role": manifest["role"],
-        "transform_version": tver,
-        "feature_sha256": fsha,
-        "arrays_sha256": fsha,
-        "prompt_merkle_sha256": canonical_sha256(row_pshas),
+        "arrays_sha256": prov_info["feature_sha256"],
     }
     return X_arr, y_arr, prov
 
@@ -475,22 +438,30 @@ def train_suffix_alora_and_probe(
         "estimated_incremental_vram_mb": est_mb,
     }
 
+    # Verify BOTH train_hidden_npz AND val_hidden_npz BEFORE any probe.fit() call (#4 P7-02)!
+    verified_train: tuple[np.ndarray, np.ndarray, dict[str, Any]] | None = None
+    verified_val: tuple[np.ndarray, np.ndarray, dict[str, Any]] | None = None
     if train_hidden_npz is not None:
-        X_tr, y_tr, tr_prov = verify_hidden_states_npz_provenance(
+        verified_train = verify_hidden_states_npz_provenance(
             train_hidden_npz,
             manifest_path=cfg.manifest_train_path,
             purpose="train",
             expected_extraction_receipt_sha256=expected_train_receipt_sha256,
         )
+    if val_hidden_npz is not None:
+        verified_val = verify_hidden_states_npz_provenance(
+            val_hidden_npz,
+            manifest_path=cfg.manifest_val_path,
+            purpose="calibrate",
+            expected_extraction_receipt_sha256=expected_val_receipt_sha256,
+        )
+
+    if verified_train is not None:
+        X_tr, y_tr, tr_prov = verified_train
         probe = LinearHiddenStateProbe(l2_reg=cfg.probe_l2_reg)
         fit_stats = probe.fit(X_tr, y_tr)
-        if val_hidden_npz is not None:
-            X_va, y_va, _ = verify_hidden_states_npz_provenance(
-                val_hidden_npz,
-                manifest_path=cfg.manifest_val_path,
-                purpose="calibrate",
-                expected_extraction_receipt_sha256=expected_val_receipt_sha256,
-            )
+        if verified_val is not None:
+            X_va, y_va, _ = verified_val
             temp = probe.calibrate_temperature(X_va, y_va)
             fit_stats["calibrated_temperature"] = round(temp, 4)
         probe_path = probe.save_npz(out_dir / "linear_probe.npz")
@@ -506,6 +477,7 @@ def train_suffix_alora_and_probe(
             cfg.sft_jsonl,
             manifests_dir=mpath.parent,
             allowed_manifest_name=mpath.name,
+            expected_recipe="o2_dual_mode_sft",
         )
         sft_rows = verify_jsonl_against_firewall(
             cfg.sft_jsonl,
@@ -513,6 +485,7 @@ def train_suffix_alora_and_probe(
             require_provenance=True,
             verify_canonical_content=True,
             expected_kind="sft",
+            expected_recipe="o2_dual_mode_sft",
         )
 
         import torch  # type: ignore[import-not-found]

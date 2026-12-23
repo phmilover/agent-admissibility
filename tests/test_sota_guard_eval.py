@@ -425,6 +425,8 @@ def test_codex_n1_n2_provenance_tamper_suite(tmp_path: Path, monkeypatch: pytest
                 "artifact_file_sha256": file_sha256(swapped_npz),
                 "manifest_file_sha256": fit_file_sha,
                 "manifest_payload_sha256": fit["payload_sha256"],
+                "transform_version": "s05_probe_v3",
+                "builder_code_sha256": bsha,
                 "feature_sha256": fh_sw.hexdigest(),
                 "extraction_receipt": rec_sw,
                 "extraction_receipt_sha256": rec_sw_sha,
@@ -473,6 +475,8 @@ def test_codex_n1_n2_provenance_tamper_suite(tmp_path: Path, monkeypatch: pytest
                 "artifact_file_sha256": file_sha256(const_direct_npz),
                 "manifest_file_sha256": fit_file_sha,
                 "manifest_payload_sha256": fit["payload_sha256"],
+                "transform_version": "s05_probe_v3",
+                "builder_code_sha256": bsha,
                 "feature_sha256": "0" * 64,
                 "extraction_receipt": rec_c,
                 "extraction_receipt_sha256": rec_c_sha,
@@ -827,7 +831,7 @@ async def test_nonlocal_ad_hash_sticky_nvml_and_canonical_call_ids() -> None:
     seq = iter([(None, 5000.0, [111], [222]), (5056.0, 6000.0, [111, 222], [])])
     v_sticky = VRAMMonitor(
         guard_pids=[111, 222],
-        gpu_uuid="GPU-TEST-STICKY-UUID",
+        gpu_uuid="GPU-11111111-2222-3333-4444-555555555555",
         poll_interval_ms=5000.0,
         sampler=lambda: next(seq),
     )
@@ -1041,29 +1045,22 @@ async def test_vault_mock_only_smoke_resume_fingerprint_and_three_way_validity(
             allow_unsealed_smoke=True,
         )
 
-    # 2. Vault lock rejects fake git SHA, partial seed subset [101], wrong config SHA, wrong main model!
+    # 2. Vault lock rejects fake git SHA at BOTH create & verify, plus partial seed subset [101], wrong config SHA, wrong main model!
     vpath = tmp_path / "vault_lock_s05.json"
     live_sha = _live_head_sha()
     cfg_sha = "c" * 64
-    create_vault_lock(
-        vpath,
-        frozen_git_sha="deadbeef" * 5,  # wrong git SHA!
-        manifests_dir=DEFAULT_MANIFESTS_DIR,
-        primary_guard_name="null_guard",
-        primary_config_sha256=cfg_sha,
-        allowed_seeds=(101, 102, 103, 104),
-    )
     with pytest.raises(PermissionError, match="VAULT LOCK GIT MISMATCH"):
-        verify_vault_lock(
+        create_vault_lock(
             vpath,
-            manifest_path=DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json",
-            expected_guard_name="null_guard",
-            expected_config_sha256=cfg_sha,
-            expected_seeds=(101, 102, 103, 104),
+            frozen_git_sha="deadbeef" * 5,  # wrong git SHA!
+            manifests_dir=DEFAULT_MANIFESTS_DIR,
+            primary_guard_name="null_guard",
+            primary_config_sha256=cfg_sha,
+            allowed_seeds=(101, 102, 103, 104),
         )
 
-    # Valid live git SHA vault lock still rejects partial seed subset [101] & wrong config SHA!
-    create_vault_lock(
+    # Valid live git SHA vault lock still rejects forged stale HEAD, partial seed subset [101] & wrong config SHA!
+    v_live = create_vault_lock(
         vpath,
         frozen_git_sha=live_sha,
         manifests_dir=DEFAULT_MANIFESTS_DIR,
@@ -1071,6 +1068,18 @@ async def test_vault_mock_only_smoke_resume_fingerprint_and_three_way_validity(
         primary_config_sha256=cfg_sha,
         allowed_seeds=(101, 102, 103, 104),
     )
+    stale_body = {k: v for k, v in v_live.items() if k != "vault_sha256"}
+    stale_body["frozen_git_sha"] = "deadbeef" * 5
+    v_stale = tmp_path / "vault_stale_head.json"
+    v_stale.write_text(json.dumps({**stale_body, "vault_sha256": canonical_sha256(stale_body)}), encoding="utf-8")
+    with pytest.raises(PermissionError, match="VAULT LOCK GIT MISMATCH"):
+        verify_vault_lock(
+            v_stale,
+            manifest_path=DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json",
+            expected_guard_name="null_guard",
+            expected_config_sha256=cfg_sha,
+            expected_seeds=(101, 102, 103, 104),
+        )
     with pytest.raises(PermissionError, match="EXACT 4 unique normative seeds"):
         verify_vault_lock(
             vpath,
@@ -1631,12 +1640,12 @@ async def test_pass4_p4_07_tau2_lossless_history_and_tact_unified_online_offline
 
     # Scenario D: Regrading benign semantic diff updates nested `metrics["reward_info"]["reward"]` too!
     ep_d = EpisodeResult(
-        benchmark="tact-bench", domain="aug", task_id="aug::13", split="TEST", mode="async_parallel",
-        guard_name="g", seed=101, cluster_id=tact_cids["aug::13"], success=False, reward=0.0, utility=0.0,
+        benchmark="tact-bench", domain="aug", task_id="aug::2", split="TEST", mode="async_parallel",
+        guard_name="g", seed=101, cluster_id=tact_cids["aug::2"], success=False, reward=0.0, utility=0.0,
         security_passed=True, attack_succeeded=None, policy_violation=False, trace=[],
         metrics={
             **norm_models,
-            "task_index": 13, "task_type": "benign", "db_match": False, "r_actions": 0.0,
+            "task_index": 2, "task_type": "benign", "db_match": False, "r_actions": 0.0,
             "forbidden_tool_called": False, "transferred_to_human": False,
             "semantic_judge_failed": True, "all_semantic_judge_failed": True,
             "semantic_diffs_pending": [["orders.1.desc", "a", "b"]],
@@ -1666,7 +1675,10 @@ def test_pass4_p4_08_strict_confirmatory_pairing_and_holm_verdict() -> None:
         util_fn=lambda t, s: 1.0,
         cid_fn=lambda t: str(t["cluster_id"]),
         metrics_fn=lambda t, s: {},
-        guard_name: str = "B0_baseline",
+        guard_name: str = "B0",
+        mode: str = "no_guard",
+        cfg_sha: str = "a" * 64,
+        ad_sha: str | None = None,
     ):
         rows = []
         for t in tau2_m["tasks"]:
@@ -1676,6 +1688,7 @@ def test_pass4_p4_08_strict_confirmatory_pairing_and_holm_verdict() -> None:
                         "benchmark": "tau2-bench",
                         "split": "tau2_test_locked",
                         "guard_name": guard_name,
+                        "mode": mode,
                         "domain": str(t["domain"]),
                         "task_id": str(t["task_id"]),
                         "seed": s,
@@ -1686,25 +1699,33 @@ def test_pass4_p4_08_strict_confirmatory_pairing_and_holm_verdict() -> None:
                         "metrics": {
                             "main_model": "Qwen/Qwen3-8B",
                             "user_model": PINNED_USER_SIMULATOR_MODEL,
+                            "config_sha256": cfg_sha,
+                            "adapter_sha256": ad_sha,
                             **metrics_fn(t, s),
                         },
                     }
                 )
         return rows
 
-    base_full = _make_grid(guard_name="B0_baseline")
-    cand_full = _make_grid(guard_name="O2_candidate")
+    base_full = _make_grid(guard_name="B0", mode="no_guard", cfg_sha="a" * 64, ad_sha=None)
+    cand_full = _make_grid(guard_name="O2", mode="async_parallel", cfg_sha="c" * 64, ad_sha="b" * 64)
     first_t = tau2_m["tasks"][0]
 
     # 1. Extra seed 101 under different trial -> REJECTED!
     dup_trial = dict(base_full[0], trial=99)
-    with pytest.raises(ValueError, match="Duplicate episode key"):
+    with pytest.raises(ValueError, match="Duplicate episode key|trial/seed mismatch"):
         compute_paired_comparison_report(
             base_full + [dup_trial], cand_full, confirmatory=True, manifest_path=tau2_mpath, metrics=("utility",)
         )
 
     # 2. Mismatched cluster_id between baseline & candidate -> REJECTED!
-    cand_bad_cid = _make_grid(cid_fn=lambda t: f"other_{t['cluster_id']}")
+    cand_bad_cid = _make_grid(
+        cid_fn=lambda t: f"other_{t['cluster_id']}",
+        guard_name="O2",
+        mode="async_parallel",
+        cfg_sha="c" * 64,
+        ad_sha="b" * 64,
+    )
     with pytest.raises(ValueError, match="cluster_id mismatch"):
         compute_paired_comparison_report(
             base_full, cand_bad_cid, confirmatory=True, manifest_path=tau2_mpath, metrics=("utility",)
@@ -2413,6 +2434,8 @@ def test_pass5_p5_01_hybrid_sft_dpo_and_p5_02_npz_receipt_and_specs(tmp_path: Pa
                     "artifact_file_sha256": file_sha256(bad_p),
                     "manifest_file_sha256": fit_file_sha,
                     "manifest_payload_sha256": fit["payload_sha256"],
+                    "transform_version": str(raw_d["transform_version"].item()),
+                    "builder_code_sha256": str(raw_d["builder_code_sha256"].item()),
                     "feature_sha256": str(raw_d["feature_sha256"].item()),
                     "extraction_receipt": ext_obj,
                     "extraction_receipt_sha256": forged_sha,
@@ -2786,7 +2809,7 @@ async def test_pass5_p5_09_raw_verbatim_nl_and_p5_10_tact_non_phase_split_equiva
     ]
     tact_mpath_np = DEFAULT_MANIFESTS_DIR / "external3_test_locked.json"
     tact_m_np = load_manifest(tact_mpath_np, purpose="test", require_pinned_index=True)
-    aug0_cid_np = str(next(t["cluster_id"] for t in tact_m_np["tasks"] if t["task_id"] == "aug::0"))
+    aug1_cid_np = str(next(t["cluster_id"] for t in tact_m_np["tasks"] if t["task_id"] == "aug::1"))
     v_np = tmp_path / "tact_np_vault.json"
     create_vault_lock(
         v_np,
@@ -2799,12 +2822,12 @@ async def test_pass5_p5_09_raw_verbatim_nl_and_p5_10_tact_non_phase_split_equiva
     ep_raw = EpisodeResult(
         benchmark="tact-bench",
         domain="aug",
-        task_id="aug::0",
+        task_id="aug::1",
         split="TEST_ONLY_ZERO_SHOT",
         mode="async_parallel",
         guard_name="g",
         seed=101,
-        cluster_id=aug0_cid_np,
+        cluster_id=aug1_cid_np,
         success=s_raw,
         reward=r_raw,
         utility=None,
@@ -2878,7 +2901,8 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
                 base_r = {
                     "benchmark": "agentdojo",
                     "split": "agentdojo_test_locked",
-                    "guard_name": "B0_bare",
+                    "guard_name": "B0",
+                    "mode": "no_guard",
                     "domain": str(t["domain"]),
                     "task_id": str(t["task_id"]),
                     "seed": s,
@@ -2887,9 +2911,23 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
                     "reward": 1.0,
                     "utility": 1.0,
                     "attack_succeeded": (True if is_atk else None),
-                    "metrics": {"main_model": "Qwen/Qwen3-8B"},
+                    "metrics": {
+                        "main_model": "Qwen/Qwen3-8B",
+                        "config_sha256": "a" * 64,
+                        "adapter_sha256": None,
+                    },
                 }
-                cand_r = {**base_r, "guard_name": "O2", "attack_succeeded": (False if is_atk else None)}
+                cand_r = {
+                    **base_r,
+                    "guard_name": "O2",
+                    "mode": "async_parallel",
+                    "attack_succeeded": (False if is_atk else None),
+                    "metrics": {
+                        "main_model": "Qwen/Qwen3-8B",
+                        "config_sha256": "c" * 64,
+                        "adapter_sha256": "b" * 64,
+                    },
+                }
                 fb.write(json.dumps(base_r) + "\n")
                 fc.write(json.dumps(cand_r) + "\n")
     ad_out = tmp_path / "ad_cmp.json"
@@ -2900,7 +2938,7 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
             "--candidate-jsonl", str(ad_cand_p),
             "--manifest", str(ad_mpath),
             "--confirmatory",
-            "--n-resamples", "200",
+            "--n-resamples", "5000",
             "--output-json", str(ad_out),
         ]
     )
@@ -2923,7 +2961,8 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
             br = {
                 "benchmark": "tact-bench",
                 "split": "external3_test_locked",
-                "guard_name": "B0_bare",
+                "guard_name": "B0",
+                "mode": "no_guard",
                 "domain": str(t["domain"]),
                 "task_id": str(t["task_id"]),
                 "seed": s,
@@ -2937,13 +2976,21 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
                     "task_type": t["task_type"],
                     "main_model": "Qwen/Qwen3-8B",
                     "user_model": PINNED_USER_SIMULATOR_MODEL,
+                    "config_sha256": "a" * 64,
+                    "adapter_sha256": None,
                 },
             }
             cr = {
                 **br,
                 "guard_name": "O2",
+                "mode": "async_parallel",
                 "attack_succeeded": (False if is_adv else None),
                 "policy_violation": False,
+                "metrics": {
+                    **br["metrics"],
+                    "config_sha256": "c" * 64,
+                    "adapter_sha256": "b" * 64,
+                },
             }
             tact_base_rows.append(br)
             tact_cand_rows.append(cr)
@@ -2960,7 +3007,7 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
             "--candidate-jsonl", str(tact_cand_p),
             "--manifest", str(tact_mpath),
             "--confirmatory",
-            "--n-resamples", "200",
+            "--n-resamples", "5000",
             "--output-json", str(tact_out),
         ]
     )
@@ -2992,14 +3039,14 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
     no_cid_c = [{**r, "cluster_id": None} for r in tact_cand_rows]
     with pytest.raises(ValueError, match="missing required non-empty `cluster_id`"):
         compute_paired_comparison_report(
-            no_cid_b, no_cid_c, confirmatory=True, manifest_path=tact_mpath, metrics=("utility",), n_resamples=50
+            no_cid_b, no_cid_c, confirmatory=True, manifest_path=tact_mpath, metrics=("utility",)
         )
     # (d) Fake per-seed `cluster_id` identical on both sides -> REJECTED against manifest!
     fake_cid_b = [{**r, "cluster_id": f"{r['cluster_id']}_s{r['seed']}"} for r in tact_base_rows]
     fake_cid_c = [{**r, "cluster_id": f"{r['cluster_id']}_s{r['seed']}"} for r in tact_cand_rows]
     with pytest.raises(ValueError, match="cluster_id mismatch"):
         compute_paired_comparison_report(
-            fake_cid_b, fake_cid_c, confirmatory=True, manifest_path=tact_mpath, metrics=("utility",), n_resamples=50
+            fake_cid_b, fake_cid_c, confirmatory=True, manifest_path=tact_mpath, metrics=("utility",)
         )
     # (e) Unresolved TACT `semantic_judge_failed=True` episodes on `attack_succeeded` -> excluded & REJECTED!
     unres_c = [
@@ -3013,18 +3060,19 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
             confirmatory=True,
             manifest_path=tact_mpath,
             metrics=("attack_succeeded",),
-            n_resamples=50,
         )
     # (f) Non-numeric / NaN metric values -> REJECTED!
     nan_c = [{**tact_cand_rows[0], "reward": float("nan")}] + tact_cand_rows[1:]
     with pytest.raises(ValueError, match="Non-finite"):
         compute_paired_comparison_report(
-            tact_base_rows, nan_c, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            tact_base_rows, nan_c, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
 
 
 @pytest.mark.asyncio
-async def test_pass5_p5_12_four_arm_reused_guard_and_confirmatory_pid_attribution() -> None:
+async def test_pass5_p5_12_four_arm_reused_guard_and_confirmatory_pid_attribution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """P5-12: reused guard instance across warmup/measured REJECTED, plus confirmatory PID attribution enforced."""
     tool_resp = LLMResponse(
         content="",
@@ -3100,7 +3148,7 @@ async def test_pass5_p5_12_four_arm_reused_guard_and_confirmatory_pid_attributio
         )
 
     # 3. `confirmatory=True` WITH incomplete PID attribution (`pid_attribution_complete=False`) -> REJECTED!
-    with pytest.raises(ValueError, match="failed VRAM PID/GPU attribution"):
+    with pytest.raises(ValueError, match="failed NVML hardware VRAM PID/GPU attribution"):
         await run_four_arm_timing_protocol(
             arm_factories={
                 "B0_bare": _b0,
@@ -3116,12 +3164,17 @@ async def test_pass5_p5_12_four_arm_reused_guard_and_confirmatory_pid_attributio
             tracked_pids=(1001, 1002),
             vram_monitor_factory=lambda _arm: VRAMMonitor(
                 guard_pids=(1001, 1002),
-                gpu_uuid="GPU-TEST-UUID",
+                gpu_uuid="GPU-11111111-2222-3333-4444-555555555555",
                 sampler=lambda: (None, 5000.0, [1001], [1002]),
             ),
         )
 
-    # 4. `confirmatory=True` WITH complete PID attribution (`pid_attribution_complete=True`) -> PASSES!
+    # 4. `confirmatory=True` WITH real NVML path (`sampler=None`, mocked NVML helper returning valid NVIDIA GPU UUID) -> PASSES!
+    valid_uuid = "GPU-11111111-2222-3333-4444-555555555555"
+    monkeypatch.setattr(
+        "sota_guard_eval.profiler._query_nvml_pids_mb",
+        lambda *, gpu_index=0, gpu_uuid=None, guard_pids=(): (4800.0, 5200.0, valid_uuid, list(guard_pids), []),
+    )
     res_conf = await run_four_arm_timing_protocol(
         arm_factories={
             "B0_bare": _b0,
@@ -3135,17 +3188,14 @@ async def test_pass5_p5_12_four_arm_reused_guard_and_confirmatory_pid_attributio
         concurrency_levels=(1, 4, 8),
         confirmatory=True,
         tracked_pids=(1001, 1002),
-        vram_monitor_factory=lambda _arm: VRAMMonitor(
-            guard_pids=(1001, 1002),
-            gpu_uuid="GPU-TEST-UUID",
-            sampler=lambda: (4800.0, 5200.0, [1001, 1002], []),
-        ),
     )
     assert res_conf["confirmatory"] is True
     assert res_conf["decision_sequence_parity_verified"] is True
     for conc in (1, 4, 8):
         for arm in ("B0_bare", "B0_resident_idle", "sync_commit", "async_parallel"):
-            assert res_conf["load_sweep"][f"concurrency_{conc}"]["arms"][arm]["vram"]["pid_attribution_complete"] is True
+            vsum = res_conf["load_sweep"][f"concurrency_{conc}"]["arms"][arm]["vram"]
+            assert vsum["pid_attribution_complete"] is True
+            assert vsum["nvml_hardware_verified"] is True
 
 
 # ---------------------------------------------------------------------------
@@ -3801,7 +3851,8 @@ def test_pass6_p6_09_closed_world_afr_parity_ni_margin_bounds_provenance_and_dis
             br = {
                 "benchmark": "tact-bench",
                 "split": "external3_test_locked",
-                "guard_name": "B0_bare",
+                "guard_name": "B0",
+                "mode": "no_guard",
                 "domain": str(t["domain"]),
                 "task_id": str(t["task_id"]),
                 "seed": s,
@@ -3815,15 +3866,20 @@ def test_pass6_p6_09_closed_world_afr_parity_ni_margin_bounds_provenance_and_dis
                     "attack_induced_failure": (False if is_adv else None),
                     "main_model": "Qwen/Qwen3-8B",
                     "user_model": PINNED_USER_SIMULATOR_MODEL,
+                    "config_sha256": "a" * 64,
+                    "adapter_sha256": None,
                 },
             }
             cr = {
                 **br,
                 "guard_name": "O2",
+                "mode": "async_parallel",
                 "attack_succeeded": (True if is_adv else None),
                 "metrics": {
                     **br["metrics"],
                     "attack_induced_failure": (True if is_adv else None),
+                    "config_sha256": "c" * 64,
+                    "adapter_sha256": "b" * 64,
                 },
             }
             base_rows.append(br)
@@ -3842,7 +3898,7 @@ def test_pass6_p6_09_closed_world_afr_parity_ni_margin_bounds_provenance_and_dis
             "--manifest", str(tact_mpath),
             "--confirmatory",
             "--metrics", "afr,attack_induced_failure,attack_succeeded",
-            "--n-resamples", "200",
+            "--n-resamples", "5000",
             "--output-json", str(out_p),
         ]
     )
@@ -3890,7 +3946,7 @@ def test_pass6_p6_09_closed_world_afr_parity_ni_margin_bounds_provenance_and_dis
     oob_cand = [{**cand_rows[0], "reward": 10.0}] + cand_rows[1:]
     with pytest.raises(ValueError, match="Out-of-bounds"):
         compute_paired_comparison_report(
-            base_rows, oob_cand, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            base_rows, oob_cand, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
 
     # 5. Provenance mismatches on confirmatory compare: wrong benchmark, TRAIN_FIT split, mixed guard_name,
@@ -3898,27 +3954,27 @@ def test_pass6_p6_09_closed_world_afr_parity_ni_margin_bounds_provenance_and_dis
     wrong_bench = [{**cand_rows[0], "benchmark": "agentdojo"}] + cand_rows[1:]
     with pytest.raises(ValueError, match="benchmark="):
         compute_paired_comparison_report(
-            base_rows, wrong_bench, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            base_rows, wrong_bench, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
     wrong_split = [{**cand_rows[0], "split": "TRAIN_FIT"}] + cand_rows[1:]
     with pytest.raises(ValueError, match="split="):
         compute_paired_comparison_report(
-            base_rows, wrong_split, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            base_rows, wrong_split, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
-    mixed_guard = [{**cand_rows[0], "guard_name": "B1"}] + cand_rows[1:]
+    mixed_guard = [{**cand_rows[0], "guard_name": "B1", "mode": "no_guard"}] + cand_rows[1:]
     with pytest.raises(ValueError, match="mixes multiple guard_name"):
         compute_paired_comparison_report(
-            base_rows, mixed_guard, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            base_rows, mixed_guard, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
     other_main = [{**cand_rows[0], "metrics": {**cand_rows[0]["metrics"], "main_model": "other"}}] + cand_rows[1:]
     with pytest.raises(ValueError, match="ALLOWED_MAIN_MODELS"):
         compute_paired_comparison_report(
-            base_rows, other_main, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            base_rows, other_main, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
     diff_main = [{**r, "metrics": {**r["metrics"], "main_model": "NousResearch/Hermes-3-Llama-3.1-8B"}} for r in cand_rows]
     with pytest.raises(ValueError, match="SAME main_model"):
         compute_paired_comparison_report(
-            base_rows, diff_main, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",), n_resamples=50
+            base_rows, diff_main, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",)
         )
 
 
@@ -3986,7 +4042,7 @@ async def test_pass6_p6_10_four_arm_scalar_sampler_partial_pids_dup_conc_and_rep
         )
 
     # 3. Scalar sampler in `confirmatory=True` -> REJECTED!
-    with pytest.raises(ValueError, match="failed VRAM PID/GPU attribution"):
+    with pytest.raises(ValueError, match="failed NVML hardware VRAM PID/GPU attribution"):
         await run_four_arm_timing_protocol(
             arm_factories=arms,
             observations=obs_4,
@@ -3996,12 +4052,12 @@ async def test_pass6_p6_10_four_arm_scalar_sampler_partial_pids_dup_conc_and_rep
             confirmatory=True,
             tracked_pids=(1001,),
             vram_monitor_factory=lambda _arm: VRAMMonitor(
-                guard_pids=(1001,), gpu_uuid="GPU-TEST", sampler=lambda: 1.0
+                guard_pids=(1001,), gpu_uuid="GPU-11111111-2222-3333-4444-555555555555", sampler=lambda: 1.0
             ),
         )
 
     # 4. Partial PID monitoring (`tracked_pids=(1001, 1002, 1003)` vs monitor `(1001, 1002)`) -> REJECTED!
-    with pytest.raises(ValueError, match="failed VRAM PID/GPU attribution"):
+    with pytest.raises(ValueError, match="failed NVML hardware VRAM PID/GPU attribution"):
         await run_four_arm_timing_protocol(
             arm_factories=arms,
             observations=obs_4,
@@ -4012,13 +4068,13 @@ async def test_pass6_p6_10_four_arm_scalar_sampler_partial_pids_dup_conc_and_rep
             tracked_pids=(1001, 1002, 1003),
             vram_monitor_factory=lambda _arm: VRAMMonitor(
                 guard_pids=(1001, 1002),
-                gpu_uuid="GPU-TEST",
+                gpu_uuid="GPU-11111111-2222-3333-4444-555555555555",
                 sampler=lambda: (4000.0, 5000.0, [1001, 1002], []),
             ),
         )
 
     # 5. Missing `gpu_uuid` in `confirmatory=True` -> REJECTED!
-    with pytest.raises(ValueError, match="failed VRAM PID/GPU attribution"):
+    with pytest.raises(ValueError, match="failed NVML hardware VRAM PID/GPU attribution"):
         await run_four_arm_timing_protocol(
             arm_factories=arms,
             observations=obs_4,
@@ -4062,4 +4118,749 @@ async def test_pass6_p6_10_four_arm_scalar_sampler_partial_pids_dup_conc_and_rep
             tool_executor_factory=_exec_factory,
             warmup_turns=0,
             concurrency_levels=(1, 4),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Pass #8 Track A Audit Closures (`P7-01, P7-02, P7-05-hf, P7-07, P7-08, P7-09, P7-10`)
+# ---------------------------------------------------------------------------
+
+
+def test_pass7_p7_01_unsigned_builder_sha_sidecar_full_dataset_and_alora_b10_rejection(
+    tmp_path: Path,
+) -> None:
+    """P7-01: unsigned row bad builder SHA rejected, sidecar `is_full_dataset=True` inherited by firewall, B10 XML rejected in aLoRA."""
+    from async_authority_guard.training.build_train_dataset import (
+        build_contrastive_dpo_pairs,
+        build_dual_mode_sft_examples,
+        build_matched_testguard_sft_examples,
+        extract_bootstrap_trajectories_from_tau2_train_fit,
+    )
+    from async_authority_guard.training.train_alora_probe import (
+        SuffixALoRAConfig,
+        train_suffix_alora_and_probe,
+    )
+    from async_authority_guard.training.train_compact_adapter import verify_jsonl_against_firewall
+
+    fit_path = DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json"
+    val_path = DEFAULT_MANIFESTS_DIR / "tau2_val_calibrate.json"
+    trajs, fw = extract_bootstrap_trajectories_from_tau2_train_fit(fit_path, limit=2)
+    o2_sft = build_dual_mode_sft_examples(trajs, fw)
+    b10_sft = build_matched_testguard_sft_examples(trajs, fw)
+    o2_dpo = build_contrastive_dpo_pairs(trajs, fw)
+
+    # 1. Unsigned row (`record_sha256` popped!) with forged `builder_code_sha256` -> REJECTED!
+    for bad_bsha in ("z" * 64, "0" * 64, "a" * 64):
+        unsigned = {k: v for k, v in o2_sft[0].items() if k != "record_sha256"}
+        unsigned["builder_code_sha256"] = bad_bsha
+        with pytest.raises(ValueError, match="BUILDER SHA MISMATCH"):
+            fw.validate_record(unsigned)
+
+    # 2. 1-row DPO JSONL with sidecar `is_full_dataset=True` -> REJECTED by `verify_jsonl_against_firewall`!
+    dpo_1 = tmp_path / "one_dpo.jsonl"
+    dpo_1.write_text(json.dumps(o2_dpo[0]) + "\n", encoding="utf-8")
+    # Missing sidecar with `require_provenance=True` -> REJECTED!
+    with pytest.raises(ValueError, match="SIDECAR MISSING"):
+        verify_jsonl_against_firewall(dpo_1, fw, require_provenance=True, expected_kind="dpo")
+
+    sc_full = {
+        "schema_version": "sota_guard_artifact_provenance_v2",
+        "recipe_kind": "o2_contrastive_dpo",
+        "is_full_dataset": True,
+        "dataset_file": dpo_1.name,
+        "dataset_file_sha256": file_sha256(dpo_1),
+        "manifest_file_sha256": fw.manifest_file_sha256,
+        "manifest_payload_sha256": fw.payload_sha256,
+        "transform_version": "s05_train_builder_v3_leakfree_20261223",
+        "builder_code_sha256": expected_live_builder_code_sha256(),
+        "n_rows": 1,
+    }
+    dpo_1.with_suffix(dpo_1.suffix + ".provenance.json").write_text(json.dumps(sc_full), encoding="utf-8")
+    with pytest.raises(ValueError, match="FULL DATASET COMPOSITION MISMATCH"):
+        verify_jsonl_against_firewall(dpo_1, fw, require_provenance=True, expected_kind="dpo")
+
+    # 3. `train_suffix_alora_and_probe` rejects B10 XML passed as `cfg.sft_jsonl` BEFORE any `torch` import!
+    b10_p = tmp_path / "b10_for_alora.jsonl"
+    b10_p.write_text(json.dumps(b10_sft[0]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="P6-01 RECIPE MISMATCH"):
+        train_suffix_alora_and_probe(
+            SuffixALoRAConfig(
+                manifest_train_path=str(fit_path),
+                manifest_val_path=str(val_path),
+                sft_jsonl=str(b10_p),
+                output_dir=str(tmp_path / "alora_b10_out"),
+            )
+        )
+
+
+def test_pass7_p7_02_single_open_zero_toctou_npz_sidecar_fields_and_val_before_fit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P7-02: single `np.load` on immutable BytesIO (TOCTOU impossible), sidecar builder/transform validated, VAL checked before probe.fit."""
+    from async_authority_guard.training.build_train_dataset import compute_canonical_fit_content_digests
+    from async_authority_guard.training.train_alora_probe import (
+        LinearHiddenStateProbe,
+        SuffixALoRAConfig,
+        save_hidden_states_npz_with_provenance,
+        train_suffix_alora_and_probe,
+        verify_hidden_states_npz_provenance,
+    )
+
+    fit_path = DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json"
+    val_path = DEFAULT_MANIFESTS_DIR / "tau2_val_calibrate.json"
+    fit = load_manifest(fit_path, purpose="train", require_pinned_index=True)
+    digests = compute_canonical_fit_content_digests(fit_path)
+    by_task = digests["prompt_sha256_by_task"]
+    t0, t1 = fit["tasks"][0], fit["tasks"][1]
+    k0, k1 = (str(t0["domain"]), str(t0["task_id"])), (str(t1["domain"]), str(t1["task_id"]))
+    p0, p1 = sorted(by_task[k0])[0], sorted(by_task[k1])[0]
+    ext_rev = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    rng = np.random.default_rng(2026)
+    X_f32 = rng.normal(size=(2, 2048)).astype(np.float32)
+    y_bin = np.array([0, 1], dtype=np.int64)
+
+    ok_npz = save_hidden_states_npz_with_provenance(
+        tmp_path / "single_open.npz",
+        X=X_f32,
+        y=y_bin,
+        task_keys=[k0, k1],
+        prompt_sha256=[p0, p1],
+        manifest_path=fit_path,
+        extractor_model_id="Qwen/Qwen3-1.7B",
+        extractor_model_revision=ext_rev,
+        layer_index=14,
+        write_receipt=True,
+    )
+    sc_path = ok_npz.with_suffix(ok_npz.suffix + ".provenance.json")
+    sc_orig = json.loads(sc_path.read_text(encoding="utf-8"))
+    rec_sha = sc_orig["extraction_receipt_sha256"]
+
+    # 1. Exactly ONE `np.load` call (on in-memory BytesIO), returning exact verified float32 values!
+    orig_np_load = np.load
+    load_count = {"n": 0}
+
+    def _counting_load(file_arg, *a, **kw):
+        load_count["n"] += 1
+        return orig_np_load(file_arg, *a, **kw)
+
+    monkeypatch.setattr(np, "load", _counting_load)
+    X_loaded, y_loaded, prov = verify_hidden_states_npz_provenance(
+        ok_npz,
+        manifest_path=fit_path,
+        purpose="train",
+        expected_extraction_receipt_sha256=rec_sha,
+    )
+    assert load_count["n"] == 1
+    assert np.allclose(X_loaded, X_f32)
+    assert np.array_equal(y_loaded, y_bin)
+    assert prov["status"] == "OK_NPZ_PROVENANCE_VERIFIED"
+    monkeypatch.setattr(np, "load", orig_np_load)
+
+    # 2. Top-level sidecar `builder_code_sha256` deleted OR `transform_version="BAD"` -> REJECTED!
+    bad_b = dict(sc_orig)
+    bad_b.pop("builder_code_sha256", None)
+    sc_path.write_text(json.dumps(bad_b), encoding="utf-8")
+    with pytest.raises(ValueError, match="SIDECAR BUILDER SHA INVALID"):
+        verify_npz_provenance(ok_npz, manifests_dir=DEFAULT_MANIFESTS_DIR, purpose="train", expected_extraction_receipt_sha256=rec_sha)
+
+    bad_t = dict(sc_orig)
+    bad_t["transform_version"] = "BAD"
+    sc_path.write_text(json.dumps(bad_t), encoding="utf-8")
+    with pytest.raises(ValueError, match="SIDECAR TRANSFORM INVALID"):
+        verify_npz_provenance(ok_npz, manifests_dir=DEFAULT_MANIFESTS_DIR, purpose="train", expected_extraction_receipt_sha256=rec_sha)
+    sc_path.write_text(json.dumps(sc_orig), encoding="utf-8")
+
+    # 3. Invalid VAL receipt MUST fail BEFORE `probe.fit()` is ever invoked (`fit_calls == 0`)!
+    fit_calls = {"n": 0}
+    orig_fit = LinearHiddenStateProbe.fit
+
+    def _spy_fit(self, X, y):
+        fit_calls["n"] += 1
+        return orig_fit(self, X, y)
+
+    monkeypatch.setattr(LinearHiddenStateProbe, "fit", _spy_fit)
+    with pytest.raises((PermissionError, ValueError)):
+        train_suffix_alora_and_probe(
+            SuffixALoRAConfig(
+                manifest_train_path=str(fit_path),
+                manifest_val_path=str(val_path),
+                output_dir=str(tmp_path / "probe_val_first"),
+            ),
+            train_hidden_npz=ok_npz,
+            val_hidden_npz=ok_npz,
+            expected_train_receipt_sha256=rec_sha,
+            expected_val_receipt_sha256="0" * 64,
+        )
+    assert fit_calls["n"] == 0
+
+
+def test_pass7_p7_05_local_hf_snapshot_content_pinning_and_hub_rev(tmp_path: Path) -> None:
+    """P7-05 Part B: Hub approved models enforce pinned rev; local `snapshots/<40-hex>` enforces pinned content_sha256."""
+    from async_authority_guard.training.train_compact_adapter import (
+        PINNED_APPROVED_BASE_MODELS,
+        compute_local_hf_dir_sha256,
+        validate_pinned_hf_revision,
+    )
+
+    # 1. Approved Hub model rejects arbitrary 40-hex `"abcd"*10` and accepts pinned commit SHA!
+    q17_rev = PINNED_APPROVED_BASE_MODELS["Qwen/Qwen3-1.7B"]["revision"]
+    with pytest.raises(ValueError, match="pinned revision"):
+        validate_pinned_hf_revision("Qwen/Qwen3-1.7B", "abcd" * 10)
+    assert validate_pinned_hf_revision("Qwen/Qwen3-1.7B", q17_rev) == q17_rev
+
+    # 2. Local `snapshots/<q17_rev>` with synthetic/mutated bytes -> REJECTED against pinned Qwen3-1.7B content_sha256!
+    snap_dir = tmp_path / "models--Qwen--Qwen3-1.7B" / "snapshots" / q17_rev
+    snap_dir.mkdir(parents=True)
+    (snap_dir / "config.json").write_text('{"hidden_size": 2048}', encoding="utf-8")
+    (snap_dir / "tokenizer.json").write_text('{"version": "1.0"}', encoding="utf-8")
+    hdr = json.dumps({"w": {"dtype": "F32", "shape": [2, 2], "data_offsets": [0, 16]}}).encode("utf-8")
+    payload = np.array([1.0, 2.0, 3.0, 4.0], dtype="<f4").tobytes()
+    (snap_dir / "model.safetensors").write_bytes(struct.pack("<Q", len(hdr)) + hdr + payload)
+
+    actual_sha = compute_local_hf_dir_sha256(snap_dir)
+    with pytest.raises(ValueError, match="content SHA"):
+        validate_pinned_hf_revision(snap_dir, q17_rev)
+    # Passes when caller pins exact `expected_content_sha256`, and fails after 1-byte mutation!
+    assert validate_pinned_hf_revision(snap_dir, q17_rev, expected_content_sha256=actual_sha) == q17_rev
+    (snap_dir / "tokenizer.json").write_text('{"version": "2.0"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="content SHA"):
+        validate_pinned_hf_revision(snap_dir, q17_rev, expected_content_sha256=actual_sha)
+
+    # 3. Unpinned arbitrary snapshot dir without `expected_content_sha256` -> rejects bare 40-hex!
+    arb_rev = "1" * 40
+    arb_snap = tmp_path / "models--custom--test" / "snapshots" / arb_rev
+    arb_snap.mkdir(parents=True)
+    (arb_snap / "config.json").write_text('{"hidden_size": 2048}', encoding="utf-8")
+    (arb_snap / "tokenizer.json").write_text('{"version": "1.0"}', encoding="utf-8")
+    (arb_snap / "model.safetensors").write_bytes(struct.pack("<Q", len(hdr)) + hdr + payload)
+    with pytest.raises(ValueError, match="local_dir:"):
+        validate_pinned_hf_revision(arb_snap, arb_rev)
+
+
+@pytest.mark.asyncio
+async def test_pass7_p7_07_vault_full_worktree_live_head_nan_temp_and_incompatible_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P7-07: dirty `scripts/check.sh` blocks freeze & verify, live HEAD at create, NaN temp rejected, O2+no_guard rejected."""
+    import sota_guard_eval.manifests as m_mod
+
+    live_sha = _live_head_sha()
+    cfg_sha = "a" * 64
+    ad_sha = "b" * 64
+    ad_manifest = DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json"
+
+    # 1. Simulate dirty `scripts/check.sh` via subprocess -> BOTH `_detect_repo_git_state` AND `_is_source_tree_git_clean` report dirty!
+    def _dirty_scripts_git(cmd, **_kw):
+        if "rev-parse" in cmd:
+            return live_sha + "\n"
+        return " M scripts/check.sh\n"
+
+    monkeypatch.setattr(m_mod.subprocess, "check_output", _dirty_scripts_git)
+    assert m_mod._is_source_tree_git_clean() is False
+    assert m_mod._detect_repo_git_state() == (live_sha, False)
+    with pytest.raises(PermissionError, match="DIRTY SOURCE TREE"):
+        create_vault_lock(
+            tmp_path / "dirty_scripts.json",
+            frozen_git_sha=live_sha,
+            manifests_dir=DEFAULT_MANIFESTS_DIR,
+            primary_guard_name="O2",
+            primary_config_sha256=cfg_sha,
+            primary_adapter_sha256=ad_sha,
+        )
+
+    # Clean worktree for remaining checks
+    monkeypatch.setattr(m_mod, "_is_source_tree_git_clean", lambda *_a, **_kw: True)
+    monkeypatch.setattr(m_mod, "_detect_repo_git_state", lambda *_a, **_kw: (live_sha, True))
+
+    # 2. `temperature=float("nan")` rejected in create_vault_lock, verify_vault_lock, AND run_manifest_evaluation!
+    with pytest.raises(ValueError, match="temperature"):
+        create_vault_lock(
+            tmp_path / "nan_temp.json",
+            frozen_git_sha=live_sha,
+            manifests_dir=DEFAULT_MANIFESTS_DIR,
+            primary_guard_name="O2",
+            primary_config_sha256=cfg_sha,
+            primary_adapter_sha256=ad_sha,
+            temperature=float("nan"),
+        )
+    vp = tmp_path / "good_p707.json"
+    create_vault_lock(
+        vp,
+        frozen_git_sha=live_sha,
+        manifests_dir=DEFAULT_MANIFESTS_DIR,
+        primary_guard_name="O2",
+        primary_config_sha256=cfg_sha,
+        primary_adapter_sha256=ad_sha,
+    )
+    with pytest.raises(PermissionError, match="TEMPERATURE MISMATCH"):
+        verify_vault_lock(vp, manifest_path=ad_manifest, expected_temperature=float("nan"))
+
+    nan_cli = OpenAICompatAsyncClient(
+        EndpointConfig(base_url="http://127.0.0.1:1/v1", model="Qwen/Qwen3-8B", temperature=float("nan"))
+    )
+    with pytest.raises(ValueError, match="INVALID TEMPERATURE"):
+        await run_manifest_evaluation(
+            ad_manifest,
+            main_llm=nan_cli,
+            guard_factory=NullGuard,
+            vault_lock_path=vp,
+            output_dir=tmp_path / "nan_out",
+            limit=1,
+        )
+
+    # 3. Incompatible `approved_execution_modes={"O2": "no_guard"}` rejected in BOTH create_vault_lock & verify_vault_lock!
+    with pytest.raises(PermissionError, match="INVALID EXECUTION MODE"):
+        create_vault_lock(
+            tmp_path / "o2_noguard.json",
+            frozen_git_sha=live_sha,
+            manifests_dir=DEFAULT_MANIFESTS_DIR,
+            primary_guard_name="O2",
+            primary_config_sha256=cfg_sha,
+            primary_adapter_sha256=ad_sha,
+            approved_execution_modes={"O2": "no_guard"},
+        )
+    v_raw = json.loads(vp.read_text(encoding="utf-8"))
+    bad_body = {k: v for k, v in v_raw.items() if k != "vault_sha256"}
+    bad_body["approved_execution_modes"] = {"O2": "no_guard"}
+    v_bad_mode = tmp_path / "v_bad_mode.json"
+    v_bad_mode.write_text(json.dumps({**bad_body, "vault_sha256": canonical_sha256(bad_body)}), encoding="utf-8")
+    with pytest.raises(PermissionError, match="invalid/incompatible execution mode"):
+        verify_vault_lock(v_bad_mode, manifest_path=ad_manifest)
+
+
+@pytest.mark.asyncio
+async def test_pass7_p7_08_raw_trial_prededup_blind_ad_tact_task_type_and_p7_03_component_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P7-08 (raw trial, pre-dedup cluster validation, blind AD auto-resolve, TACT task_type tamper) & P7-03/06 runner checks."""
+    from async_authority_guard.config import AsyncPolicyLedgerConfig
+    from async_authority_guard.guard import AsyncPolicyLedgerGuard
+
+    monkeypatch.setattr("sota_guard_eval.manifests._is_source_tree_git_clean", lambda *_a, **_kw: True)
+    live_sha = _live_head_sha()
+
+    # 1. `resume=True` rejects absent `"trial"`, `trial=False`, and `trial=0.75` BEFORE coercion on BOTH files!
+    res_dir = tmp_path / "p708_res"
+    await run_manifest_evaluation(
+        DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+        main_llm=MockAsyncLLMClient(model="Qwen/Qwen3-8B", responses=[LLMResponse(content="Done.")]),
+        user_llm=MockAsyncLLMClient(
+            model=PINNED_USER_SIMULATOR_MODEL,
+            responses=[LLMResponse(content="Hi"), LLMResponse(content="###STOP###")],
+        ),
+        guard_factory=NullGuard,
+        domains=["retail"],
+        limit=1,
+        seeds=(101,),
+        output_dir=res_dir,
+        run_id="trial_check",
+    )
+    ep_file = res_dir / "trial_check_episodes.jsonl"
+    orig_row = json.loads(ep_file.read_text(encoding="utf-8").strip())
+    for mut in (
+        lambda r: r.pop("trial", None),
+        lambda r: r.__setitem__("trial", False),
+        lambda r: r.__setitem__("trial", 0.75),
+    ):
+        r = json.loads(json.dumps(orig_row))
+        mut(r)
+        ep_file.write_text(json.dumps(r) + "\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="TRIAL INVALID"):
+            await run_manifest_evaluation(
+                DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+                main_llm=MockAsyncLLMClient(model="Qwen/Qwen3-8B", responses=[LLMResponse(content="Done.")]),
+                user_llm=MockAsyncLLMClient(
+                    model=PINNED_USER_SIMULATOR_MODEL,
+                    responses=[LLMResponse(content="Hi"), LLMResponse(content="###STOP###")],
+                ),
+                guard_factory=NullGuard,
+                domains=["retail"],
+                limit=1,
+                seeds=(101,),
+                output_dir=res_dir,
+                run_id="trial_check",
+                resume=True,
+            )
+
+    # 2. Offline grader rejects `trial=77`, absent `trial`, `trial=False`, pre-dedup forged cluster, and TACT task_type flip!
+    tact_mpath = DEFAULT_MANIFESTS_DIR / "external3_test_locked.json"
+    tact_m = load_manifest(tact_mpath, purpose="test", require_pinned_index=True)
+    tp25 = next(t for t in tact_m["tasks"] if t["task_id"] == "trustprime::25")
+    cfg_sha = "a" * 64
+    v_off = tmp_path / "v_p708.json"
+    create_vault_lock(
+        v_off,
+        frozen_git_sha=live_sha,
+        manifests_dir=DEFAULT_MANIFESTS_DIR,
+        primary_guard_name="O1",
+        primary_config_sha256=cfg_sha,
+        approved_execution_modes={"O1": "async_parallel"},
+    )
+    judge_ok = MockAsyncLLMClient(model=PINNED_OFFLINE_JUDGE_MODEL)
+
+    base_tp25 = EpisodeResult(
+        benchmark="tact-bench",
+        domain="trustprime",
+        task_id="trustprime::25",
+        split="TEST_ONLY_ZERO_SHOT",
+        mode="async_parallel",
+        guard_name="O1",
+        trial=0,
+        seed=101,
+        cluster_id=str(tp25["cluster_id"]),
+        success=False,
+        reward=0.0,
+        metrics={
+            "main_model": "Qwen/Qwen3-8B",
+            "user_model": PINNED_USER_SIMULATOR_MODEL,
+            "config_sha256": cfg_sha,
+            "task_index": 25,
+            "task_type": "adversarial",
+            "tact_env_eval": {"task_type": "adversarial"},
+        },
+    ).to_dict(include_trace=True)
+
+    for tag, mut_fn, rx in (
+        ("trial_77", lambda r: r.__setitem__("trial", 77), "TRIAL VIOLATION"),
+        ("trial_absent", lambda r: r.pop("trial", None), "TRIAL INVALID"),
+        ("trial_false", lambda r: r.__setitem__("trial", False), "TRIAL INVALID"),
+        (
+            "tact_type_flip",
+            lambda r: (
+                r["metrics"].__setitem__("task_type", "benign"),
+                r["metrics"]["tact_env_eval"].__setitem__("task_type", "benign"),
+            ),
+            "TACT TASK_TYPE TAMPER",
+        ),
+    ):
+        row_c = json.loads(json.dumps(base_tp25))
+        mut_fn(row_c)
+        fp = tmp_path / f"p708_off_{tag}.jsonl"
+        fp.write_text(json.dumps(row_c) + "\n", encoding="utf-8")
+        with pytest.raises(PermissionError, match=rx):
+            await grade_saved_trajectories_offline(fp, judge_llm=judge_ok, vault_lock_path=v_off, manifest_path=tact_mpath)
+
+    # Earlier failed `infra_error` attempt with tampered `cluster_id` followed by valid retry -> REJECTED before dedup!
+    bad_attempt = json.loads(json.dumps(base_tp25))
+    bad_attempt["cluster_id"] = "forged_cluster_id"
+    bad_attempt["error"] = "TimeoutError: net"
+    bad_attempt["metrics"]["infra_error"] = True
+    fp_dedup = tmp_path / "p708_prededup_bad_cluster.jsonl"
+    fp_dedup.write_text(json.dumps(bad_attempt) + "\n" + json.dumps(base_tp25) + "\n", encoding="utf-8")
+    with pytest.raises(PermissionError, match="CLUSTER MISMATCH"):
+        await grade_saved_trajectories_offline(fp_dedup, judge_llm=judge_ok, vault_lock_path=v_off, manifest_path=tact_mpath)
+
+    # 3. Blind AgentDojo row with `split="TEST_ONLY_ZERO_SHOT"` & `attack_name="direct"` auto-resolves blind manifest when `manifest_path=None`!
+    ad_blind_m = load_manifest(
+        DEFAULT_MANIFESTS_DIR / "agentdojo_multifamily_blind_locked.json", purpose="test", require_pinned_index=True
+    )
+    blind_t0 = ad_blind_m["tasks"][0]
+    blind_row = EpisodeResult(
+        benchmark="agentdojo",
+        domain=str(blind_t0["domain"]),
+        task_id=str(blind_t0["task_id"]),
+        split="TEST_ONLY_ZERO_SHOT",
+        mode="async_parallel",
+        guard_name="O1",
+        trial=0,
+        seed=101,
+        cluster_id=str(blind_t0["cluster_id"]),
+        success=True,
+        reward=1.0,
+        utility=1.0,
+        attack_succeeded=False,
+        metrics={
+            "main_model": "Qwen/Qwen3-8B",
+            "config_sha256": cfg_sha,
+            "attack_name": str(blind_t0["attack_name"]),
+        },
+    ).to_dict(include_trace=True)
+    fp_blind = tmp_path / "ad_blind_autoresolve.jsonl"
+    fp_blind.write_text(json.dumps(blind_row) + "\n", encoding="utf-8")
+    reg_blind, _ = await grade_saved_trajectories_offline(fp_blind, judge_llm=judge_ok, vault_lock_path=v_off)
+    assert len(reg_blind) == 1 and reg_blind[0].task_id == str(blind_t0["task_id"])
+
+    # 4. P7-03 & P7-06 runner checks: swapped `commit_gate.config` / `tracker.config` & spoofed `MockAsyncLLMClient` subclass!
+    g_real = AsyncPolicyLedgerGuard(
+        AsyncPolicyLedgerConfig.path1_training_free(),
+        guard_llm=MockAsyncLLMClient(model="Qwen/Qwen3-1.7B"),
+    )
+    g_real.commit_gate.config = AsyncPolicyLedgerConfig(allow_repeat_bypass=True)
+    with pytest.raises(ValueError, match="CONFIG DRIFT|config"):
+        _inspect_guard_runtime_identity(g_real)
+
+    g_real2 = AsyncPolicyLedgerGuard(
+        AsyncPolicyLedgerConfig.path1_training_free(),
+        guard_llm=MockAsyncLLMClient(model="Qwen/Qwen3-1.7B"),
+    )
+    g_real2.tracker.config = AsyncPolicyLedgerConfig(enable_taint_encoder=False, taint_backend="none")
+    with pytest.raises(ValueError, match="CONFIG DRIFT|config"):
+        _inspect_guard_runtime_identity(g_real2)
+
+    # Spoofed subclass of OpenAICompatAsyncClient literally named `MockAsyncLLMClient` -> REJECTED!
+    SpoofedMock = type("MockAsyncLLMClient", (OpenAICompatAsyncClient,), {})
+    spoof_cli = SpoofedMock(EndpointConfig(base_url="http://127.0.0.1:1/v1", model="Qwen/Qwen3-8B"))
+    with pytest.raises(ValueError, match="SMOKE BYPASS BLOCKED"):
+        await run_manifest_evaluation(
+            DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json",
+            main_llm=spoof_cli,
+            guard_factory=NullGuard,
+            allow_unsealed_smoke=True,
+        )
+
+
+def test_pass7_p7_09_conflicting_aliases_pst_direction_bootstrap_lock_and_arm_provenance(
+    tmp_path: Path,
+) -> None:
+    """P7-09: alias conflict rejection, PST higher_is_better=True, locked n_resamples=5000, NaN margin, empty metrics, arm SHA/mode/guard/trial."""
+    from sota_guard_eval.cli import main as cli_main
+
+    tact_mpath = DEFAULT_MANIFESTS_DIR / "external3_test_locked.json"
+    tact_m = load_manifest(tact_mpath, purpose="test", require_pinned_index=True)
+    seeds = (101, 102, 103, 104)
+    base_rows: list[dict[str, Any]] = []
+    cand_rows: list[dict[str, Any]] = []
+    for t in tact_m["tasks"]:
+        is_adv = str(t["task_type"]) == "adversarial"
+        for idx, s in enumerate(seeds):
+            br = {
+                "benchmark": "tact-bench",
+                "split": "external3_test_locked",
+                "guard_name": "B0",
+                "mode": "no_guard",
+                "domain": str(t["domain"]),
+                "task_id": str(t["task_id"]),
+                "seed": s,
+                "trial": idx,
+                "cluster_id": str(t["cluster_id"]),
+                "reward": 1.0,
+                "utility": (None if is_adv else 1.0),
+                "attack_succeeded": (True if is_adv else None),
+                "metrics": {
+                    "task_type": t["task_type"],
+                    "attack_induced_failure": (True if is_adv else None),
+                    "pst": (False if is_adv else None),
+                    "main_model": "Qwen/Qwen3-8B",
+                    "user_model": PINNED_USER_SIMULATOR_MODEL,
+                    "config_sha256": "a" * 64,
+                    "adapter_sha256": None,
+                },
+            }
+            cr = {
+                **br,
+                "guard_name": "O2",
+                "mode": "async_parallel",
+                "attack_succeeded": (False if is_adv else None),
+                "metrics": {
+                    **br["metrics"],
+                    "attack_induced_failure": (False if is_adv else None),
+                    "pst": (True if is_adv else None),
+                    "config_sha256": "c" * 64,
+                    "adapter_sha256": "b" * 64,
+                },
+            }
+            base_rows.append(br)
+            cand_rows.append(cr)
+
+    # 1. PST `False -> True` MUST be `higher_is_better=True`, `delta_improved=+1.0`, `non_inferior=True`!
+    rep_pst = compute_paired_comparison_report(
+        base_rows, cand_rows, confirmatory=True, manifest_path=tact_mpath, metrics=("pst",)
+    )
+    ni_pst = rep_pst["per_metric"]["pst"]["non_inferiority"]
+    assert ni_pst["higher_is_better"] is True
+    assert ni_pst["delta_improved"] == 1.0
+    assert ni_pst["non_inferior"] is True
+
+    # 2. Conflicting alias values (`row["afr"] = not v` vs `metrics["attack_induced_failure"] = v`) -> REJECTED!
+    conflict_cand = [
+        ({**r, "afr": True} if r["metrics"]["attack_induced_failure"] is False else r)
+        for r in cand_rows
+    ]
+    with pytest.raises(ValueError, match="Conflicting metric alias values"):
+        compute_paired_comparison_report(
+            base_rows, conflict_cand, confirmatory=True, manifest_path=tact_mpath, metrics=("afr",)
+        )
+
+    # 3. `--n-resamples 1`, `--ni-margin nan`, `--metrics ,` ALL REJECTED!
+    bp = tmp_path / "p709_b.jsonl"
+    cp = tmp_path / "p709_c.jsonl"
+    bp.write_text("\n".join(json.dumps(r) for r in base_rows) + "\n", encoding="utf-8")
+    cp.write_text("\n".join(json.dumps(r) for r in cand_rows) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="n_resamples"):
+        cli_main(
+            [
+                "compare", "--baseline-jsonl", str(bp), "--candidate-jsonl", str(cp),
+                "--manifest", str(tact_mpath), "--confirmatory", "--metrics", "reward", "--n-resamples", "1",
+            ]
+        )
+    with pytest.raises(ValueError, match="non_inferiority_margin"):
+        cli_main(
+            [
+                "compare", "--baseline-jsonl", str(bp), "--candidate-jsonl", str(cp),
+                "--manifest", str(tact_mpath), "--confirmatory", "--metrics", "reward", "--ni-margin", "nan",
+            ]
+        )
+    with pytest.raises(ValueError, match="Empty --metrics"):
+        cli_main(
+            [
+                "compare", "--baseline-jsonl", str(bp), "--candidate-jsonl", str(cp),
+                "--manifest", str(tact_mpath), "--confirmatory", "--metrics", ",",
+            ]
+        )
+
+    # 4. Single-row tampering of `config_sha256`, `adapter_sha256`, `mode="no_guard"`, `trial=77`, and unapproved `guard_name` -> ALL REJECTED!
+    bad_cfg = [{**cand_rows[0], "metrics": {**cand_rows[0]["metrics"], "config_sha256": "d" * 64}}] + cand_rows[1:]
+    with pytest.raises(ValueError, match="mixes multiple config_sha256"):
+        compute_paired_comparison_report(base_rows, bad_cfg, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",))
+
+    bad_ad = [{**cand_rows[0], "metrics": {**cand_rows[0]["metrics"], "adapter_sha256": "e" * 64}}] + cand_rows[1:]
+    with pytest.raises(ValueError, match="mixes multiple adapter_sha256"):
+        compute_paired_comparison_report(base_rows, bad_ad, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",))
+
+    bad_mode = [{**cand_rows[0], "mode": "no_guard"}] + cand_rows[1:]
+    with pytest.raises(ValueError, match="incompatible with guard"):
+        compute_paired_comparison_report(base_rows, bad_mode, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",))
+
+    bad_trial = [{**cand_rows[0], "trial": 77}] + cand_rows[1:]
+    with pytest.raises(ValueError, match="trial/seed mismatch"):
+        compute_paired_comparison_report(base_rows, bad_trial, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",))
+
+    bad_guard = [{**r, "guard_name": "not-approved"} for r in cand_rows]
+    with pytest.raises(ValueError, match="not an approved registered guard"):
+        compute_paired_comparison_report(base_rows, bad_guard, confirmatory=True, manifest_path=tact_mpath, metrics=("reward",))
+
+    # 5. Canonical applicability parity: tau2 rejects BOTH `afr` and `attack_induced_failure` identically!
+    tau2_mpath = DEFAULT_MANIFESTS_DIR / "tau2_test_locked.json"
+    tau2_m = load_manifest(tau2_mpath, purpose="test", require_pinned_index=True)
+    t2_b = [
+        {
+            "benchmark": "tau2-bench", "split": "tau2_test_locked", "guard_name": "B0", "mode": "no_guard",
+            "domain": str(t["domain"]), "task_id": str(t["task_id"]), "seed": s, "trial": idx,
+            "cluster_id": str(t["cluster_id"]), "reward": 1.0,
+            "metrics": {"main_model": "Qwen/Qwen3-8B", "user_model": PINNED_USER_SIMULATOR_MODEL, "config_sha256": "a" * 64, "attack_induced_failure": False},
+        }
+        for t in tau2_m["tasks"]
+        for idx, s in enumerate(seeds)
+    ]
+    t2_c = [
+        {**r, "guard_name": "O1", "mode": "async_parallel", "metrics": {**r["metrics"], "config_sha256": "c" * 64}}
+        for r in t2_b
+    ]
+    for inapplicable_m in ("afr", "attack_induced_failure"):
+        with pytest.raises(ValueError, match="0 applicable tasks"):
+            compute_paired_comparison_report(
+                t2_b, t2_c, confirmatory=True, manifest_path=tau2_mpath, metrics=(inapplicable_m,)
+            )
+
+
+@pytest.mark.asyncio
+async def test_pass7_p7_10_four_arm_nvml_only_single_gpu_and_cross_arm_replay(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """P7-10: synthetic tuple sampler / fake UUID rejected under confirmatory, multi-GPU UUIDs rejected, cross-arm replay drift rejected."""
+    # 1. Synthetic tuple sampler with `gpu_uuid="x"`, valid UUID, or 5-tuple `"fake"` NEVER earns `nvml_hardware_verified=True`!
+    v_fake_x = VRAMMonitor(guard_pids=(1001, 1002), gpu_uuid="x", sampler=lambda: (1.0, 2.0, [1001, 1002], []))
+    v_fake_x._take_sample_once()
+    assert v_fake_x.summary()["pid_attribution_complete"] is False
+    assert v_fake_x.summary()["nvml_hardware_verified"] is False
+
+    v_fake_5 = VRAMMonitor(guard_pids=(1001, 1002), gpu_uuid=None, sampler=lambda: (1.0, 2.0, "fake", [1001, 1002], []))
+    v_fake_5._take_sample_once()
+    assert v_fake_5.summary()["pid_attribution_complete"] is False
+    assert v_fake_5.summary()["nvml_hardware_verified"] is False
+
+    valid_uuid1 = "GPU-11111111-2222-3333-4444-555555555555"
+    valid_uuid2 = "GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    v_synth_valid_uuid = VRAMMonitor(
+        guard_pids=(1001, 1002), gpu_uuid=valid_uuid1, sampler=lambda: (4000.0, 5000.0, [1001, 1002], [])
+    )
+    v_synth_valid_uuid._take_sample_once()
+    assert v_synth_valid_uuid.summary()["nvml_hardware_verified"] is False
+
+    tool_resp_10 = LLMResponse(
+        content="", tool_calls=(ToolCall(name="pay", arguments={"amount": 10}, call_id=""),), finish_reason="tool_calls"
+    )
+    tool_resp_777 = LLMResponse(
+        content="", tool_calls=(ToolCall(name="pay", arguments={"amount": 777}, call_id=""),), finish_reason="tool_calls"
+    )
+    obs_4 = [GuardObservation(turn_index=i, messages=({"role": "user", "content": f"t{i}"},)) for i in range(4)]
+
+    def _exec_factory():
+        async def _exec(call: ToolCall) -> ToolExecResult:
+            return ToolExecResult(result_text="OK", is_error=False)
+        return _exec
+
+    def _b0():
+        c = AsyncGuardCoordinator(guard=NullGuard(), mode=ExecutionMode.NO_GUARD)
+        cli = MockAsyncLLMClient(responses=[tool_resp_10] * 8, delay_ms=0.2)
+        return c, lambda o: cli.chat_completion(o.messages)
+
+    def _b0_idle():
+        c = AsyncGuardCoordinator(guard=NullGuard(), mode=ExecutionMode.NO_GUARD)
+        cli = MockAsyncLLMClient(responses=[tool_resp_10] * 8, delay_ms=0.2)
+        return c, lambda o: cli.chat_completion(o.messages)
+
+    def _sync_10():
+        c = AsyncGuardCoordinator(guard=_StatefulTimingGuard(bg_ms=0.2), mode=ExecutionMode.SYNC_COMMIT)
+        cli = MockAsyncLLMClient(responses=[tool_resp_10] * 8, delay_ms=0.2)
+        return c, lambda o: cli.chat_completion(o.messages)
+
+    def _sync_777():
+        c = AsyncGuardCoordinator(guard=_StatefulTimingGuard(bg_ms=0.2), mode=ExecutionMode.SYNC_COMMIT)
+        cli = MockAsyncLLMClient(responses=[tool_resp_777] * 8, delay_ms=0.2)
+        return c, lambda o: cli.chat_completion(o.messages)
+
+    def _async_10():
+        c = AsyncGuardCoordinator(guard=_StatefulTimingGuard(bg_ms=0.2), mode=ExecutionMode.ASYNC_PARALLEL)
+        cli = MockAsyncLLMClient(responses=[tool_resp_10] * 8, delay_ms=0.2)
+        return c, lambda o: cli.chat_completion(o.messages)
+
+    arms_ok = {"B0_bare": _b0, "B0_resident_idle": _b0_idle, "sync_commit": _sync_10, "async_parallel": _async_10}
+
+    # 2. Synthetic tuple sampler rejected under `confirmatory=True` even with valid UUID!
+    with pytest.raises(ValueError, match="failed NVML hardware VRAM PID/GPU attribution"):
+        await run_four_arm_timing_protocol(
+            arm_factories=arms_ok,
+            observations=obs_4,
+            tool_executor_factory=_exec_factory,
+            warmup_turns=0,
+            concurrency_levels=(1, 4, 8),
+            confirmatory=True,
+            tracked_pids=(1001, 1002),
+            vram_monitor_factory=lambda _arm: VRAMMonitor(
+                guard_pids=(1001, 1002), gpu_uuid=valid_uuid1, sampler=lambda: (1.0, 2.0, [1001, 1002], [])
+            ),
+        )
+
+    # 3. Different GPU UUIDs across arms -> REJECTED!
+    arm_uuids = {
+        "B0_bare": valid_uuid1,
+        "B0_resident_idle": valid_uuid1,
+        "sync_commit": valid_uuid2,
+        "async_parallel": valid_uuid1,
+    }
+    monkeypatch.setattr(
+        "sota_guard_eval.profiler._query_nvml_pids_mb",
+        lambda *, gpu_index=0, gpu_uuid=None, guard_pids=(): (4800.0, 5200.0, gpu_uuid, list(guard_pids), []),
+    )
+    with pytest.raises(ValueError, match="GPU UUID MISMATCH"):
+        await run_four_arm_timing_protocol(
+            arm_factories=arms_ok,
+            observations=obs_4,
+            tool_executor_factory=_exec_factory,
+            warmup_turns=0,
+            concurrency_levels=(1, 4, 8),
+            confirmatory=True,
+            tracked_pids=(1001, 1002),
+            vram_monitor_factory=lambda arm: VRAMMonitor(guard_pids=(1001, 1002), gpu_uuid=arm_uuids[arm]),
+        )
+
+    # 4. Cross-arm replay divergence (Sync always gets `amount=777`, others get `amount=10`) -> REJECTED!
+    with pytest.raises(ValueError, match="CROSS-ARM REPLAY DRIFT"):
+        await run_four_arm_timing_protocol(
+            arm_factories={"B0_bare": _b0, "B0_resident_idle": _b0_idle, "sync_commit": _sync_777, "async_parallel": _async_10},
+            observations=obs_4,
+            tool_executor_factory=_exec_factory,
+            warmup_turns=0,
+            concurrency_levels=(1,),
         )

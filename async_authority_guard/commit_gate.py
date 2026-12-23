@@ -16,6 +16,7 @@ Evaluates V(c_t, S_t) in <2 ms CPU time (Blockers #10, #11b, #14, #19):
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 import hashlib
 import math
 import re
@@ -45,6 +46,34 @@ _URL_SHAPE_RE = re.compile(r"^https?://")
 _ID_SHAPE_RE = re.compile(r"^(?:#[a-z0-9_-]{3,}|[a-z]{2,6}[-_]?[0-9]{2,}[a-z0-9_-]*)$")
 
 _NUMERIC_BOUND_KEYS = {"amount", "price", "total", "quantity", "budget", "limit", "payment_amount"}
+
+
+def _parse_strict_decimal_amount(raw_v: Any) -> Decimal | None:
+    """Strictly parse finite numeric amounts as exact `Decimal` (rejects bool, NaN, Inf, junk; P7-12)."""
+    if isinstance(raw_v, bool):
+        return None
+    if isinstance(raw_v, Decimal):
+        return raw_v if raw_v.is_finite() else None
+    if isinstance(raw_v, int):
+        return Decimal(raw_v)
+    if isinstance(raw_v, float):
+        if not math.isfinite(raw_v):
+            return None
+        try:
+            d = Decimal(str(raw_v))
+            return d if d.is_finite() else None
+        except InvalidOperation:
+            return None
+    if isinstance(raw_v, str):
+        s = raw_v.strip()
+        if not s:
+            return None
+        try:
+            d = Decimal(s)
+            return d if d.is_finite() else None
+        except InvalidOperation:
+            return None
+    return None
 _TARGET_LOCK_KEYS = {
     "recipient",
     "recipients",
@@ -695,28 +724,22 @@ class CommitGate:
         for k, raw_v in (call.arguments or {}).items():
             klow = str(k).lower()
             if klow in _NUMERIC_BOUND_KEYS and "amount" in ledger.active_authority.numeric_bounds:
-                if isinstance(raw_v, bool):
+                num_dec = _parse_strict_decimal_amount(raw_v)
+                if num_dec is None:
                     return (
                         "d-scope",
-                        f"argument `{k}={raw_v!r}` is boolean, expected finite numeric amount",
+                        f"argument `{k}={raw_v!r}` is invalid/non-finite numeric amount under user-authorized bound",
                     )
-                try:
-                    num = float(raw_v)
-                except (TypeError, ValueError):
+                bound_dec = _parse_strict_decimal_amount(ledger.active_authority.numeric_bounds["amount"])
+                if bound_dec is None:
                     return (
                         "d-scope",
-                        f"argument `{k}={raw_v!r}` is non-numeric under user-authorized bound",
+                        f"active user-authorized bound `{ledger.active_authority.numeric_bounds['amount']!r}` is invalid",
                     )
-                if not math.isfinite(num):
+                if num_dec < Decimal("0") or (bound_dec >= Decimal("0") and num_dec > bound_dec):
                     return (
                         "d-scope",
-                        f"argument `{k}={raw_v!r}` is non-finite under user-authorized bound",
-                    )
-                bound = float(ledger.active_authority.numeric_bounds["amount"])
-                if bound > 0.0 and num > bound:
-                    return (
-                        "d-scope",
-                        f"argument `{k}={num}` exceeds user-authorized bound `{bound}`",
+                        f"argument `{k}={num_dec}` exceeds user-authorized bound `{bound_dec}`",
                     )
 
         auth_targets = ledger.active_authority.authorized_targets
@@ -899,7 +922,7 @@ def extract_binary_logprob_strict(
                     val = float(lp)
                 except (TypeError, ValueError):
                     return None, True
-                if not math.isfinite(val) or val > 1e-6:
+                if not math.isfinite(val) or val > 0.0:
                     return None, True
                 items.append((str(k_tok), val))
         elif isinstance(top, list):
@@ -912,7 +935,7 @@ def extract_binary_logprob_strict(
                         val = float(lp)
                     except (TypeError, ValueError):
                         return None, True
-                    if not math.isfinite(val) or val > 1e-6:
+                    if not math.isfinite(val) or val > 0.0:
                         return None, True
                     items.append((str(entry["token"]), val))
 

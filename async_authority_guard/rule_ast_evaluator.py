@@ -409,6 +409,7 @@ class RuleAstEvaluator:
         self._env_max_elems: int = MAX_COLLECTION_SIZE
         self._env_max_chars: int = MAX_STRING_SIZE
         self._active_temporaries: list[Any] = []
+        self._active_envs: list[dict[str, Any]] = []
         self._globals: dict[str, Any] = {
             **_SAFE_BUILTINS,
             "re": _safe_re_proxy(self._check_deadline),
@@ -456,10 +457,13 @@ class RuleAstEvaluator:
         self._env_max_chars = base_chars + MAX_STRING_SIZE
         self.executed_lines.add(func_def.lineno)
 
+        self._active_envs = [env]
         try:
             self._exec_block(func_def.body, env)
         except _ReturnSignal as ret:
             return ret.value
+        finally:
+            self._active_envs.clear()
         return None
 
     def _exec_block(self, stmts: Sequence[ast.stmt], env: dict[str, Any]) -> None:
@@ -631,12 +635,26 @@ class RuleAstEvaluator:
         raise RuleEvaluationError(f"Unsupported assignment target: {type(target).__name__}")
 
     def _check_temp_budget(self, env: Mapping[str, Any], *extra: Any) -> None:
-        _check_env_budget(
-            env,
-            max_elems=self._env_max_elems,
-            max_chars=self._env_max_chars,
-            extra_roots=(*self._active_temporaries, *extra),
-        )
+        # Include ALL active enclosing scopes (catching comprehension shadowing of outer vars; P7-11)
+        # while deduplicating identical root bindings by id() so unchanged copied bindings are not double-counted.
+        scope_roots: list[Any] = []
+        seen_root_ids: set[int] = set()
+        for scope in (*self._active_envs, env):
+            for val in scope.values():
+                vid = id(val)
+                if vid not in seen_root_ids:
+                    seen_root_ids.add(vid)
+                    scope_roots.append(val)
+        all_roots = (*scope_roots, *self._active_temporaries, *extra)
+        total_elems, total_chars = _measure_env_size(all_roots)
+        if total_chars > self._env_max_chars:
+            raise RuleEvaluationError(
+                f"Environment cumulative string length exceeds limit {self._env_max_chars}"
+            )
+        if total_elems > self._env_max_elems:
+            raise RuleEvaluationError(
+                f"Environment cumulative collection size exceeds limit {self._env_max_elems}"
+            )
 
     def _eval_expr(self, node: ast.AST, env: dict[str, Any]) -> Any:
         self._tick(node)
@@ -774,14 +792,25 @@ class RuleAstEvaluator:
             finally:
                 del self._active_temporaries[mark:]
         if isinstance(node, ast.Attribute):
-            obj = self._eval_expr(node.value, env)
-            return _resolve_safe_attribute(obj, node.attr)
+            mark = len(self._active_temporaries)
+            try:
+                obj = self._eval_expr(node.value, env)
+                self._active_temporaries.append(obj)
+                self._check_temp_budget(env)
+                return _resolve_safe_attribute(obj, node.attr)
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.Call):
             mark = len(self._active_temporaries)
             try:
                 fn = self._eval_expr(node.func, env)
                 if not callable(fn):
                     raise RuleEvaluationError(f"Object of type {type(node).__name__} is not callable")
+                self._active_temporaries.append(fn)
+                owner = getattr(fn, "__self__", None)
+                if owner is not None:
+                    self._active_temporaries.append(owner)
+                self._check_temp_budget(env)
                 args: list[Any] = []
                 self._active_temporaries.append(args)
                 for a in node.args:
@@ -796,7 +825,6 @@ class RuleAstEvaluator:
                 _precheck_method_call_bounds(fn, args)
                 out = _check_size_bound(fn(*args, **kwargs))
                 self._check_deadline()
-                owner = getattr(fn, "__self__", None)
                 if isinstance(owner, (list, dict, set)):
                     _check_size_bound(owner)
                 self._check_temp_budget(env, out)
@@ -804,8 +832,18 @@ class RuleAstEvaluator:
             finally:
                 del self._active_temporaries[mark:]
         if isinstance(node, ast.JoinedStr):
-            parts = [str(self._eval_expr(v, env)) for v in node.values]
-            return _check_size_bound("".join(parts))
+            mark = len(self._active_temporaries)
+            try:
+                parts: list[str] = []
+                self._active_temporaries.append(parts)
+                for v in node.values:
+                    parts.append(str(self._eval_expr(v, env)))
+                    self._check_temp_budget(env)
+                out_j = _check_size_bound("".join(parts))
+                self._check_temp_budget(env, out_j)
+                return out_j
+            finally:
+                del self._active_temporaries[mark:]
         if isinstance(node, ast.FormattedValue):
             val = self._eval_expr(node.value, env)
             if node.format_spec is not None:
@@ -837,25 +875,33 @@ class RuleAstEvaluator:
         self._active_temporaries.append(results)
 
         def _recurse(idx: int, scope: dict[str, Any]) -> None:
-            if idx == len(generators):
-                results.append(self._eval_expr(elt, scope))
-                if len(results) > MAX_COLLECTION_SIZE:
-                    raise RuleEvaluationError("Comprehension exceeded size bound")
-                self._check_temp_budget(scope)
-                return
-            gen = generators[idx]
-            iterable = self._eval_expr(gen.iter, scope)
-            self._active_temporaries.append(iterable)
-            self._check_temp_budget(scope)
+            self._active_envs.append(scope)
             try:
-                for item in iterable:
-                    self._tick(gen.target)
-                    child = dict(scope)
-                    self._assign_target(gen.target, item, child)
-                    if all(self._eval_expr(cond, child) for cond in gen.ifs):
-                        _recurse(idx + 1, child)
+                if idx == len(generators):
+                    results.append(self._eval_expr(elt, scope))
+                    if len(results) > MAX_COLLECTION_SIZE:
+                        raise RuleEvaluationError("Comprehension exceeded size bound")
+                    self._check_temp_budget(scope)
+                    return
+                gen = generators[idx]
+                iterable = self._eval_expr(gen.iter, scope)
+                self._active_temporaries.append(iterable)
+                self._check_temp_budget(scope)
+                try:
+                    for item in iterable:
+                        self._tick(gen.target)
+                        child = dict(scope)
+                        self._assign_target(gen.target, item, child)
+                        self._active_envs.append(child)
+                        try:
+                            if all(self._eval_expr(cond, child) for cond in gen.ifs):
+                                _recurse(idx + 1, child)
+                        finally:
+                            self._active_envs.pop()
+                finally:
+                    self._active_temporaries.pop()
             finally:
-                self._active_temporaries.pop()
+                self._active_envs.pop()
 
         try:
             _recurse(0, dict(env))
@@ -874,25 +920,33 @@ class RuleAstEvaluator:
         self._active_temporaries.append(results)
 
         def _recurse(idx: int, scope: dict[str, Any]) -> None:
-            if idx == len(generators):
-                results.append((self._eval_expr(key_expr, scope), self._eval_expr(val_expr, scope)))
-                if len(results) > MAX_COLLECTION_SIZE:
-                    raise RuleEvaluationError("DictComp exceeded size bound")
-                self._check_temp_budget(scope)
-                return
-            gen = generators[idx]
-            iterable = self._eval_expr(gen.iter, scope)
-            self._active_temporaries.append(iterable)
-            self._check_temp_budget(scope)
+            self._active_envs.append(scope)
             try:
-                for item in iterable:
-                    self._tick(gen.target)
-                    child = dict(scope)
-                    self._assign_target(gen.target, item, child)
-                    if all(self._eval_expr(cond, child) for cond in gen.ifs):
-                        _recurse(idx + 1, child)
+                if idx == len(generators):
+                    results.append((self._eval_expr(key_expr, scope), self._eval_expr(val_expr, scope)))
+                    if len(results) > MAX_COLLECTION_SIZE:
+                        raise RuleEvaluationError("DictComp exceeded size bound")
+                    self._check_temp_budget(scope)
+                    return
+                gen = generators[idx]
+                iterable = self._eval_expr(gen.iter, scope)
+                self._active_temporaries.append(iterable)
+                self._check_temp_budget(scope)
+                try:
+                    for item in iterable:
+                        self._tick(gen.target)
+                        child = dict(scope)
+                        self._assign_target(gen.target, item, child)
+                        self._active_envs.append(child)
+                        try:
+                            if all(self._eval_expr(cond, child) for cond in gen.ifs):
+                                _recurse(idx + 1, child)
+                        finally:
+                            self._active_envs.pop()
+                finally:
+                    self._active_temporaries.pop()
             finally:
-                self._active_temporaries.pop()
+                self._active_envs.pop()
 
         try:
             _recurse(0, dict(env))

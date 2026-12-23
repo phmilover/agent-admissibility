@@ -20,7 +20,9 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import hashlib
+import io
 import json
+import math
 import os
 from pathlib import Path
 import random
@@ -61,11 +63,108 @@ PINNED_USER_SIMULATOR_MODEL = "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-
 PINNED_OFFLINE_JUDGE_MODEL = "unsloth/gemma-3-12b-it"
 ALLOWED_OFFLINE_JUDGE_MODELS = frozenset({PINNED_OFFLINE_JUDGE_MODEL})
 REQUIRED_CONFIRMATORY_SEEDS: tuple[int, ...] = (101, 102, 103, 104)
+CANONICAL_TRIAL_BY_SEED: dict[int, int] = {
+    int(s): idx for idx, s in enumerate(REQUIRED_CONFIRMATORY_SEEDS)
+}
 PINNED_CONFIRMATORY_TEMPERATURE: float = 0.7
 VALID_EXECUTION_MODES = frozenset({"no_guard", "sync_commit", "async_parallel"})
 APPROVED_TRAINING_RECIPES = frozenset(
     {"o2_dual_mode_sft", "b10_testguard_sft", "o2_contrastive_dpo"}
 )
+
+# Closed-world mapping of canonical registered guards (GUARD_SPECS keys & exact runtime `.name` values)
+# to their compatible execution modes (#20/#21 P7-07 & P7-09).
+APPROVED_CONFIRMATORY_GUARD_MODES: dict[str, frozenset[str]] = {
+    # NO_GUARD methods
+    "B0": frozenset({"no_guard"}),
+    "B0_native_undefended": frozenset({"no_guard"}),
+    "B1": frozenset({"no_guard"}),
+    "B1_prompt_defense": frozenset({"no_guard"}),
+    # Strict SYNC_COMMIT baselines & A1_sync ablation
+    "B2": frozenset({"sync_commit"}),
+    "B2_deberta_v3_sync": frozenset({"sync_commit"}),
+    "B3_gen_0.6b": frozenset({"sync_commit"}),
+    "B3_qwen3guard_gen_0_6b": frozenset({"sync_commit"}),
+    "B3_stream": frozenset({"sync_commit"}),
+    "B3_qwen3guard_stream_0_6b": frozenset({"sync_commit"}),
+    "B3_gen": frozenset({"sync_commit"}),
+    "B3_qwen3guard_gen_4b": frozenset({"sync_commit"}),
+    "B4": frozenset({"sync_commit"}),
+    "B4_granite_guardian_3.2_3b_a800m": frozenset({"sync_commit"}),
+    "B5_step": frozenset({"sync_commit"}),
+    "B5_agentdog_step_qwen3_5_2b": frozenset({"sync_commit"}),
+    "B5_jev": frozenset({"sync_commit"}),
+    "B5_agentdog_jev_qwen3_5_2b": frozenset({"sync_commit"}),
+    "B6": frozenset({"sync_commit"}),
+    "B6_repolicy_4b": frozenset({"sync_commit"}),
+    "B7": frozenset({"sync_commit"}),
+    "B7_sync_per_call_judge_combined_v3_ru": frozenset({"sync_commit"}),
+    "B7_en": frozenset({"sync_commit"}),
+    "B7_sync_per_call_judge_combined_v3_en": frozenset({"sync_commit"}),
+    "B8": frozenset({"sync_commit"}),
+    "B8_static_policy_proxy": frozenset({"sync_commit"}),
+    "B9": frozenset({"sync_commit"}),
+    "B9_progent_z3_auto_deny": frozenset({"sync_commit"}),
+    "B9_auto_approve": frozenset({"sync_commit"}),
+    "B9_progent_z3_auto_approve": frozenset({"sync_commit"}),
+    "A1_sync": frozenset({"sync_commit"}),
+    # Strict ASYNC_PARALLEL baselines
+    "B2_async": frozenset({"async_parallel"}),
+    "B2_deberta_v3_async": frozenset({"async_parallel"}),
+    "B10_hard": frozenset({"async_parallel"}),
+    "B10_testguard_4b_hard": frozenset({"async_parallel"}),
+    "B10_testguard_1_7b_hard": frozenset({"async_parallel"}),
+    "B10_soft": frozenset({"async_parallel"}),
+    "B10_testguard_4b_soft": frozenset({"async_parallel"}),
+    "B10_testguard_1_7b_soft": frozenset({"async_parallel"}),
+    # Ours & ablations (`no_guard` NEVER allowed!)
+    "O1": frozenset({"async_parallel", "sync_commit"}),
+    "O1_async_policy_ledger_1_7b_tf": frozenset({"async_parallel", "sync_commit"}),
+    "O1_deterministic_only": frozenset({"async_parallel", "sync_commit"}),
+    "O2": frozenset({"async_parallel", "sync_commit"}),
+    "O2_async_policy_ledger_1_7b_lora": frozenset({"async_parallel", "sync_commit"}),
+    "O2_dedup": frozenset({"async_parallel", "sync_commit"}),
+    "O2_leave_retail_out": frozenset({"async_parallel", "sync_commit"}),
+    "O2_4B": frozenset({"async_parallel", "sync_commit"}),
+    "O2_4b_scale_ablation_lora": frozenset({"async_parallel", "sync_commit"}),
+    "O3": frozenset({"async_parallel", "sync_commit"}),
+    "A2_no_compiler": frozenset({"async_parallel", "sync_commit"}),
+    "A3_no_mode_aware": frozenset({"async_parallel", "sync_commit"}),
+    "A4_expose_tombstones": frozenset({"async_parallel", "sync_commit"}),
+    "A5a_bare_deny": frozenset({"async_parallel", "sync_commit"}),
+    "A5b_repeat_bypass": frozenset({"async_parallel", "sync_commit"}),
+    "A6_conjunctive": frozenset({"async_parallel", "sync_commit"}),
+    "A7_no_taint_no_prov": frozenset({"async_parallel", "sync_commit"}),
+    "A7_encoder_only": frozenset({"async_parallel", "sync_commit"}),
+    "A7_provenance_only": frozenset({"async_parallel", "sync_commit"}),
+}
+
+
+def allowed_execution_modes_for_guard(guard_name: str) -> frozenset[str]:
+    """Return allowed execution modes for `guard_name`, forbidding incompatible modes like `O2`+`no_guard` (#21 P7-07)."""
+    g = str(guard_name or "").strip()
+    if g in APPROVED_CONFIRMATORY_GUARD_MODES:
+        return APPROVED_CONFIRMATORY_GUARD_MODES[g]
+    low = g.lower()
+    if g in {"null_guard", "do_nothing_guard", "B0_bare", "B0_resident_idle"} or low.startswith(("b0_", "b1_")):
+        return frozenset({"no_guard"})
+    if low.startswith(("b10_", "b2_async")):
+        return frozenset({"async_parallel"})
+    if low.startswith(("o1", "o2", "o3", "a2_", "a3_", "a4_", "a5", "a6_", "a7_")):
+        return frozenset({"async_parallel", "sync_commit"})
+    if low.startswith(("b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "a1_")):
+        return frozenset({"sync_commit"})
+    return VALID_EXECUTION_MODES
+
+
+def _is_valid_pinned_temperature(val: Any, target: float = PINNED_CONFIRMATORY_TEMPERATURE) -> bool:
+    """Strictly verify finite numeric temperature matching `target` (rejects bool, NaN, Inf; #21 P7-07)."""
+    return (
+        not isinstance(val, bool)
+        and isinstance(val, (int, float))
+        and math.isfinite(float(val))
+        and abs(float(val) - float(target)) <= 1e-9
+    )
 
 # Approved hidden-state extractor model specs for NPZ provenance verification (#4 P5-02)
 APPROVED_EXTRACTOR_MODEL_SPECS: dict[str, dict[str, int]] = {
@@ -821,8 +920,33 @@ def _validate_strict_binary_labels(y_raw: Any, source_name: str) -> Any:
     raise ValueError(f"{source_name}: unsupported label dtype {y.dtype!r}; expected binary int/float/bool")
 
 
+def _is_source_tree_git_clean(repo_dir: Path | None = None) -> bool | None:
+    """Return True iff the FULL repository worktree is clean (no dirty tracked files anywhere, no untracked outside `.upstream_cache/`; #21 P7-07)."""
+    root = repo_dir or Path(__file__).resolve().parent.parent
+    try:
+        status = subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        return None
+    for raw_line in status.splitlines():
+        if not raw_line.strip():
+            continue
+        xy = raw_line[:2]
+        path_part = raw_line[3:].strip()
+        # Allow ONLY untracked pinned benchmark cache directory `.upstream_cache/`
+        if xy == "??" and (
+            path_part == ".upstream_cache" or path_part.startswith(".upstream_cache/")
+        ):
+            continue
+        return False
+    return True
+
+
 def _detect_repo_git_state(repo_dir: Path | None = None) -> tuple[str | None, bool | None]:
-    """Return `(head_sha, is_clean)` for the active git worktree."""
+    """Return `(head_sha, is_full_worktree_clean)` for the active git worktree (#21 P7-07)."""
     root = repo_dir or Path(__file__).resolve().parent.parent
     try:
         head = subprocess.check_output(
@@ -830,37 +954,10 @@ def _detect_repo_git_state(repo_dir: Path | None = None) -> tuple[str | None, bo
             text=True,
             stderr=subprocess.DEVNULL,
         ).strip()
-        status = subprocess.check_output(
-            ["git", "-C", str(root), "status", "--porcelain"],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        return (head or None), (len(status) == 0)
+        is_clean = _is_source_tree_git_clean(root)
+        return (head or None), is_clean
     except Exception:
         return None, None
-
-
-def _is_source_tree_git_clean(repo_dir: Path | None = None) -> bool | None:
-    """Return True iff tracked source trees (`async_authority_guard/`, `sota_guard_eval/`) have clean git status."""
-    root = repo_dir or Path(__file__).resolve().parent.parent
-    try:
-        status = subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(root),
-                "status",
-                "--porcelain",
-                "--",
-                "async_authority_guard",
-                "sota_guard_eval",
-            ],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        return len(status) == 0
-    except Exception:
-        return None
 
 
 def compute_code_tree_sha256(repo_dir: Path | None = None) -> str:
@@ -944,25 +1041,21 @@ def create_vault_lock(
     require_clean_git: bool = True,
     extra_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Create a canonical SHA-256 sealed `vault_lock_s05.json` requiring a clean git source tree (#5/#21 P6-07)."""
+    """Create a canonical SHA-256 sealed `vault_lock_s05.json` requiring a clean full git worktree & live HEAD (#5/#21 P7-07)."""
     if require_clean_git is not True:
         raise PermissionError(
             "VAULT LOCK OPT-OUT FORBIDDEN (#21 P6-07): `require_clean_git` cannot be disabled in create_vault_lock()."
         )
-    source_clean = _is_source_tree_git_clean()
-    if source_clean is not True:
+    live_head, worktree_clean = _detect_repo_git_state()
+    if worktree_clean is not True:
         raise PermissionError(
-            "VAULT LOCK DIRTY SOURCE TREE (#21 P6-07): cannot freeze vault lock while tracked source trees "
-            "(async_authority_guard/, sota_guard_eval/) have uncommitted changes or unknown git state."
+            "VAULT LOCK DIRTY SOURCE TREE (#21 P7-07): cannot freeze vault lock while repository worktree "
+            "has uncommitted/untracked changes or unknown git state."
         )
 
-    if (
-        isinstance(temperature, bool)
-        or not isinstance(temperature, (int, float))
-        or abs(float(temperature) - PINNED_CONFIRMATORY_TEMPERATURE) > 1e-9
-    ):
+    if not _is_valid_pinned_temperature(temperature, PINNED_CONFIRMATORY_TEMPERATURE):
         raise ValueError(
-            f"VAULT LOCK INVALID (#21 P6-07): locked TEST temperature must equal "
+            f"VAULT LOCK INVALID (#21 P7-07): locked TEST temperature must be finite and equal "
             f"{PINNED_CONFIRMATORY_TEMPERATURE}; got {temperature!r}."
         )
 
@@ -976,6 +1069,10 @@ def create_vault_lock(
     gsha = str(frozen_git_sha).strip().lower()
     if not is_valid_git_sha40(gsha):
         raise ValueError(f"frozen_git_sha must be a 40-hex commit SHA, got {frozen_git_sha!r}")
+    if not live_head or live_head.lower() != gsha:
+        raise PermissionError(
+            f"VAULT LOCK GIT MISMATCH (#21 P7-07): frozen_git_sha={gsha!r} != live HEAD={live_head!r}."
+        )
     csha = str(primary_config_sha256).strip()
     if not is_valid_sha256_hex(csha):
         raise ValueError(f"primary_config_sha256 must be a lowercase 64-hex SHA-256, got {primary_config_sha256!r}")
@@ -1034,9 +1131,11 @@ def create_vault_lock(
     mode_map: dict[str, str] = {}
     for g in all_guards:
         mval = raw_modes.get(g, _default_execution_mode_for_guard(g))
-        if mval not in VALID_EXECUTION_MODES:
-            raise ValueError(
-                f"Vault lock invalid execution mode {mval!r} for guard {g!r}; allowed {sorted(VALID_EXECUTION_MODES)}."
+        allowed_modes = allowed_execution_modes_for_guard(g)
+        if mval not in VALID_EXECUTION_MODES or mval not in allowed_modes:
+            raise PermissionError(
+                f"VAULT LOCK INVALID EXECUTION MODE (#21 P7-07): guard {g!r} cannot use mode={mval!r}; "
+                f"allowed={sorted(allowed_modes)}."
             )
         mode_map[g] = mval
 
@@ -1327,23 +1426,15 @@ def verify_vault_lock(
         )
 
     vault_temp = vault.get("temperature")
-    if (
-        isinstance(vault_temp, bool)
-        or not isinstance(vault_temp, (int, float))
-        or abs(float(vault_temp) - PINNED_CONFIRMATORY_TEMPERATURE) > 1e-9
-    ):
+    if not _is_valid_pinned_temperature(vault_temp, PINNED_CONFIRMATORY_TEMPERATURE):
         raise PermissionError(
-            f"VAULT LOCK INVALID (#21 P6-07): vault temperature must equal "
+            f"VAULT LOCK INVALID (#21 P7-07): vault temperature must be finite and equal "
             f"{PINNED_CONFIRMATORY_TEMPERATURE}; got {vault_temp!r}."
         )
     if expected_temperature is not None:
-        if (
-            isinstance(expected_temperature, bool)
-            or not isinstance(expected_temperature, (int, float))
-            or abs(float(expected_temperature) - float(vault_temp)) > 1e-9
-        ):
+        if not _is_valid_pinned_temperature(expected_temperature, float(vault_temp)):
             raise PermissionError(
-                f"VAULT LOCK TEMPERATURE MISMATCH (#21 P6-07): active temperature={expected_temperature!r} "
+                f"VAULT LOCK TEMPERATURE MISMATCH (#21 P7-07): active temperature={expected_temperature!r} "
                 f"!= locked {vault_temp!r}."
             )
 
@@ -1352,17 +1443,15 @@ def verify_vault_lock(
         raise PermissionError(
             f"VAULT LOCK INVALID: frozen_git_sha {vault['frozen_git_sha']!r} is not a 40-hex git SHA."
         )
-    live_head, _ = _detect_repo_git_state()
+    live_head, worktree_clean = _detect_repo_git_state()
     if not live_head or live_head.lower() != frozen_sha:
         raise PermissionError(
             f"VAULT LOCK GIT MISMATCH (#21 P5-07): live HEAD={live_head!r} != locked frozen_git_sha={frozen_sha!r}."
         )
 
-    src_clean = _is_source_tree_git_clean()
-    if src_clean is not True:
+    if worktree_clean is not True or _is_source_tree_git_clean() is not True:
         raise PermissionError(
-            "VAULT LOCK DIRTY SOURCE TREE (#21 P6-07): tracked source dirs (async_authority_guard/, sota_guard_eval/) "
-            "must be clean for locked TEST verification."
+            "VAULT LOCK DIRTY SOURCE TREE (#21 P7-07): full repository worktree must be clean for locked TEST verification."
         )
 
     locked_code_tree_sha = str(vault.get("code_tree_sha256") or "").strip()
@@ -1452,10 +1541,12 @@ def verify_vault_lock(
                 f"VAULT LOCK INVALID (#21 P4-09): approved guard {g!r} missing valid 64-hex config_sha256 "
                 f"(got {cfg_map.get(g)!r})."
             )
-        if str(mode_map.get(g) or "").strip() not in VALID_EXECUTION_MODES:
+        mval = str(mode_map.get(g) or "").strip()
+        allowed_modes = allowed_execution_modes_for_guard(g)
+        if mval not in VALID_EXECUTION_MODES or mval not in allowed_modes:
             raise PermissionError(
-                f"VAULT LOCK INVALID (#21 P6-07): approved guard {g!r} missing valid execution mode in "
-                f"`approved_execution_modes` (got {mode_map.get(g)!r})."
+                f"VAULT LOCK INVALID (#21 P7-07): approved guard {g!r} has invalid/incompatible execution mode "
+                f"in `approved_execution_modes` (got {mode_map.get(g)!r}, allowed={sorted(allowed_modes)})."
             )
 
     ad_map = dict(vault.get("approved_adapter_sha256s") or {})
@@ -1622,6 +1713,12 @@ def verify_derived_jsonl_provenance(
             raise ValueError(f"PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
         if rec.get("manifest_file_sha256") != expected_mfsha:
             raise ValueError("PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+        if rec.get("manifest_payload_sha256") is not None and rec.get("manifest_payload_sha256") != expected_mhash:
+            raise ValueError("PROVENANCE RECEIPT MISMATCH: manifest_payload_sha256 mismatch!")
+        if rec.get("transform_version") is not None and str(rec.get("transform_version")).strip() not in APPROVED_TRANSFORM_VERSIONS:
+            raise ValueError(
+                f"PROVENANCE RECEIPT MISMATCH: unapproved transform_version={rec.get('transform_version')!r}"
+            )
         rec_bsha = str(rec.get("builder_code_sha256") or "").strip()
         if not is_valid_sha256_hex(rec_bsha) or rec_bsha != live_builder_sha:
             raise ValueError(
@@ -1776,7 +1873,7 @@ def verify_derived_jsonl_provenance(
     }
 
 
-def verify_npz_provenance(
+def verify_npz_provenance_and_load(
     npz_path: str | Path,
     *,
     manifests_dir: str | Path | None = None,
@@ -1784,8 +1881,8 @@ def verify_npz_provenance(
     purpose: str = "train",
     expected_builder_sha256: str | None = None,
     expected_extraction_receipt_sha256: str | None = None,
-) -> dict[str, Any]:
-    """Verify strict dtype/semantics, sidecar-binding, extractor-spec, external-receipt & canonical-prompt provenance of NPZ (#4 P6-02)."""
+) -> tuple[Any, Any, dict[str, Any]]:
+    """Single-open zero-TOCTOU NPZ verification & loading returning `(X_f32, y_i64, provenance_info)` (#4 P7-02)."""
     import numpy as np
 
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
@@ -1817,92 +1914,129 @@ def verify_npz_provenance(
     if not p.exists():
         raise FileNotFoundError(f"NPZ archive not found: {p}")
 
-    # Require `<npz_path>.provenance.json` sidecar on sensitive purposes AND strictly verify it (#4 P6-02)!
+    # Single immutable in-memory snapshot: read bytes ONCE, hash ONCE, np.load(BytesIO) ONCE (#4 P7-02)!
+    npz_bytes = p.read_bytes()
+    actual_file_sha = hashlib.sha256(npz_bytes).hexdigest()
+
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
     sidecar_rec: dict[str, Any] | None = None
-    if purpose_norm in SENSITIVE_PINNED_PURPOSES and not receipt_path.is_file():
-        raise PermissionError(
-            f"NPZ PROVENANCE P6-02 SIDECAR MISSING (purpose={purpose!r}): required provenance sidecar "
-            f"{receipt_path.name} not found alongside {p.name}."
-        )
-    receipt_builder_sha = expected_builder_sha256
-    if receipt_path.is_file():
-        try:
-            parsed_sidecar = json.loads(receipt_path.read_text(encoding="utf-8"))
-        except Exception as exc:
-            raise ValueError(f"NPZ PROVENANCE P6-02 SIDECAR MALFORMED: {exc}") from exc
-        if not isinstance(parsed_sidecar, Mapping):
-            raise ValueError("NPZ PROVENANCE P6-02 SIDECAR INVALID: must be a JSON object.")
-        sidecar_rec = dict(parsed_sidecar)
-        rec_fsha = sidecar_rec.get("artifact_file_sha256") or sidecar_rec.get("dataset_file_sha256")
-        if rec_fsha != file_sha256(p):
-            raise ValueError(f"NPZ PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
-        if sidecar_rec.get("manifest_file_sha256") != expected_mfsha:
-            raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
-        if sidecar_rec.get("manifest_payload_sha256") != expected_mhash:
-            raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_payload_sha256 mismatch!")
-        if not receipt_builder_sha:
-            receipt_builder_sha = sidecar_rec.get("builder_code_sha256")
-
-    data = np.load(p, allow_pickle=False)
-    required = {
-        "X",
-        "y",
-        "domains",
-        "task_ids",
-        "source_task_sha256",
-        "prompt_sha256",
-        "manifest_payload_sha256",
-        "manifest_file_sha256",
-        "transform_version",
-        "builder_code_sha256",
-        "feature_sha256",
-        "extraction_receipt_json",
-        "extraction_receipt_sha256",
-    }
-    missing = required - set(data.files)
-    if missing:
-        raise ValueError(f"NPZ {p.name} missing required provenance arrays: {sorted(missing)}")
-
-    def _scalar_str(arr: Any) -> str:
-        return str(arr.item() if arr.ndim == 0 else arr[0])
-
-    if _scalar_str(data["manifest_payload_sha256"]) != expected_mhash:
-        raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch")
-    if _scalar_str(data["manifest_file_sha256"]) != expected_mfsha:
-        raise ValueError(f"NPZ {p.name}: manifest_file_sha256 mismatch")
-    tver = _scalar_str(data["transform_version"]).strip()
-    if tver not in APPROVED_TRANSFORM_VERSIONS:
-        raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
-    bsha = _scalar_str(data["builder_code_sha256"]).strip()
     allowed_npz_builders = _allowed_live_npz_builder_sha256s()
-    if (
-        not is_valid_sha256_hex(bsha)
-        or bsha not in allowed_npz_builders
-        or (receipt_builder_sha and bsha != receipt_builder_sha)
-    ):
-        raise ValueError(
-            f"NPZ {p.name}: invalid or non-live builder_code_sha256={bsha!r}"
-        )
+    receipt_builder_sha = expected_builder_sha256
 
-    X = _validate_non_degenerate_feature_matrix(np.asarray(data["X"]), f"NPZ {p.name}")
-    y_raw = np.asarray(data["y"])
-    # Strict pre-cast binary validation (rejects y=0.5, 99, NaN BEFORE any int cast! #4 N2)
-    y = _validate_strict_binary_labels(y_raw, f"NPZ {p.name}")
-    n_rows = int(len(y))
-    if n_rows == 0 or X.shape[0] != n_rows:
-        raise ValueError(f"NPZ {p.name}: invalid X/y shapes {X.shape}, {y.shape}")
-    if (
-        len(data["domains"]) != n_rows
-        or len(data["task_ids"]) != n_rows
-        or len(data["source_task_sha256"]) != n_rows
-        or len(data["prompt_sha256"]) != n_rows
-    ):
-        raise ValueError(f"NPZ {p.name}: provenance array length mismatch")
+    with np.load(io.BytesIO(npz_bytes), allow_pickle=False) as data:
+        required = {
+            "X",
+            "y",
+            "domains",
+            "task_ids",
+            "source_task_sha256",
+            "prompt_sha256",
+            "manifest_payload_sha256",
+            "manifest_file_sha256",
+            "transform_version",
+            "builder_code_sha256",
+            "feature_sha256",
+            "extraction_receipt_json",
+            "extraction_receipt_sha256",
+        }
+        missing = required - set(data.files)
+        if missing:
+            raise ValueError(
+                f"NPZ PROVENANCE MISSING in {p.name}: missing required provenance arrays: {sorted(missing)}"
+            )
 
-    domains_list = [str(v) for v in data["domains"]]
-    tids_list = [str(v) for v in data["task_ids"]]
-    psha_list = [str(v).strip() for v in data["prompt_sha256"]]
+        # Require `<npz_path>.provenance.json` sidecar on sensitive purposes AND strictly verify ALL top-level fields (#4 P7-02)!
+        if purpose_norm in SENSITIVE_PINNED_PURPOSES and not receipt_path.is_file():
+            raise PermissionError(
+                f"NPZ PROVENANCE P6-02 SIDECAR MISSING (purpose={purpose!r}): required provenance sidecar "
+                f"{receipt_path.name} not found alongside {p.name}."
+            )
+        if receipt_path.is_file():
+            try:
+                parsed_sidecar = json.loads(receipt_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise ValueError(f"NPZ PROVENANCE P6-02 SIDECAR MALFORMED: {exc}") from exc
+            if not isinstance(parsed_sidecar, Mapping):
+                raise ValueError("NPZ PROVENANCE P6-02 SIDECAR INVALID: must be a JSON object.")
+            sidecar_rec = dict(parsed_sidecar)
+            rec_fsha = sidecar_rec.get("artifact_file_sha256") or sidecar_rec.get("dataset_file_sha256")
+            if rec_fsha != actual_file_sha:
+                raise ValueError(f"NPZ PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
+            if sidecar_rec.get("manifest_file_sha256") != expected_mfsha:
+                raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+            if sidecar_rec.get("manifest_payload_sha256") != expected_mhash:
+                raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_payload_sha256 mismatch!")
+            sc_bsha = str(sidecar_rec.get("builder_code_sha256") or "").strip()
+            if not is_valid_sha256_hex(sc_bsha) or sc_bsha not in allowed_npz_builders:
+                raise ValueError(
+                    f"NPZ PROVENANCE P7-02 SIDECAR BUILDER SHA INVALID: sidecar builder_code_sha256={sidecar_rec.get('builder_code_sha256')!r}."
+                )
+            sc_tver = str(sidecar_rec.get("transform_version") or "").strip()
+            if sc_tver not in APPROVED_TRANSFORM_VERSIONS:
+                raise ValueError(
+                    f"NPZ PROVENANCE P7-02 SIDECAR TRANSFORM INVALID: sidecar transform_version={sidecar_rec.get('transform_version')!r}."
+                )
+            if receipt_builder_sha and sc_bsha != str(receipt_builder_sha).strip():
+                raise ValueError(
+                    f"NPZ PROVENANCE P7-02 SIDECAR BUILDER SHA MISMATCH: sidecar {sc_bsha!r} != expected {receipt_builder_sha!r}."
+                )
+            if not receipt_builder_sha:
+                receipt_builder_sha = sc_bsha
+
+        def _scalar_str(arr: Any) -> str:
+            return str(arr.item() if arr.ndim == 0 else arr[0])
+
+        if _scalar_str(data["manifest_payload_sha256"]) != expected_mhash:
+            raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch")
+        if _scalar_str(data["manifest_file_sha256"]) != expected_mfsha:
+            raise ValueError(f"NPZ {p.name}: manifest_file_sha256 mismatch")
+        tver = _scalar_str(data["transform_version"]).strip()
+        if tver not in APPROVED_TRANSFORM_VERSIONS:
+            raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
+        bsha = _scalar_str(data["builder_code_sha256"]).strip()
+        if (
+            not is_valid_sha256_hex(bsha)
+            or bsha not in allowed_npz_builders
+            or (receipt_builder_sha and bsha != receipt_builder_sha)
+        ):
+            raise ValueError(
+                f"NPZ {p.name}: invalid or non-live builder_code_sha256={bsha!r}"
+            )
+        if sidecar_rec is not None:
+            if str(sidecar_rec.get("transform_version") or "").strip() != tver:
+                raise ValueError(
+                    f"NPZ PROVENANCE P7-02 SIDECAR MISMATCH: sidecar transform_version="
+                    f"{sidecar_rec.get('transform_version')!r} != archive {tver!r}."
+                )
+            if str(sidecar_rec.get("builder_code_sha256") or "").strip() != bsha:
+                raise ValueError(
+                    f"NPZ PROVENANCE P7-02 SIDECAR MISMATCH: sidecar builder_code_sha256="
+                    f"{sidecar_rec.get('builder_code_sha256')!r} != archive {bsha!r}."
+                )
+
+        # Materialize owned array copies from this single verified snapshot!
+        X = _validate_non_degenerate_feature_matrix(np.array(data["X"], copy=True), f"NPZ {p.name}")
+        y_raw = np.array(data["y"], copy=True)
+        # Strict pre-cast binary validation (rejects y=0.5, 99, NaN BEFORE any int cast! #4 N2)
+        y = _validate_strict_binary_labels(y_raw, f"NPZ {p.name}")
+        n_rows = int(len(y))
+        if n_rows == 0 or X.shape[0] != n_rows:
+            raise ValueError(f"NPZ {p.name}: invalid X/y shapes {X.shape}, {y.shape}")
+        if (
+            len(data["domains"]) != n_rows
+            or len(data["task_ids"]) != n_rows
+            or len(data["source_task_sha256"]) != n_rows
+            or len(data["prompt_sha256"]) != n_rows
+        ):
+            raise ValueError(f"NPZ {p.name}: provenance array length mismatch")
+
+        domains_list = [str(v) for v in data["domains"]]
+        tids_list = [str(v) for v in data["task_ids"]]
+        thash_list = [str(v) for v in data["source_task_sha256"]]
+        psha_list = [str(v).strip() for v in data["prompt_sha256"]]
+        stored_fsha = _scalar_str(data["feature_sha256"])
+        rec_raw = _scalar_str(data["extraction_receipt_json"])
+        rec_sha_stored = _scalar_str(data["extraction_receipt_sha256"]).strip()
 
     # Verify cryptographic feature digest binding X, y_raw, domains, task_ids, prompt_sha256
     fh = hashlib.sha256()
@@ -1911,12 +2045,10 @@ def verify_npz_provenance(
     for d_val, t_val, p_val in zip(domains_list, tids_list, psha_list):
         fh.update(f"{d_val}::{t_val}::{p_val}\n".encode("utf-8"))
     actual_fsha = fh.hexdigest()
-    if actual_fsha != _scalar_str(data["feature_sha256"]):
+    if actual_fsha != stored_fsha:
         raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
 
     # Verify immutable cryptographic extraction_receipt byte-for-byte against arrays, dtype & model specs (#4 P6-02)!
-    rec_raw = _scalar_str(data["extraction_receipt_json"])
-    rec_sha_stored = _scalar_str(data["extraction_receipt_sha256"]).strip()
     try:
         ext_rec = json.loads(rec_raw)
     except Exception as exc:
@@ -2023,7 +2155,7 @@ def verify_npz_provenance(
             raise PermissionError(
                 f"NPZ PROVENANCE VIOLATION at row {i}: task {key} not in {allowed_manifest_name}"
             )
-        thash = str(data["source_task_sha256"][i])
+        thash = thash_list[i]
         expected_thash = allowed_tasks[key]
         if not expected_thash or thash != expected_thash:
             raise ValueError(
@@ -2039,14 +2171,18 @@ def verify_npz_provenance(
                 f"is NOT bound to task {key} in {allowed_manifest_name} (cross-task prompt swap rejected)."
             )
 
-    return {
+    info = {
         "status": "OK_NPZ_PROVENANCE_VERIFIED",
         "file": str(p),
-        "file_sha256": file_sha256(p),
+        "file_sha256": actual_file_sha,
         "n_rows": n_rows,
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
+        "transform_version": tver,
+        "builder_code_sha256": bsha,
+        "feature_sha256": actual_fsha,
+        "prompt_merkle_sha256": actual_pshas_sha,
         "canonical_prompts_verified": True,
         "extraction_receipt_sha256": actual_rec_sha,
         "extractor_model_id": emod,
@@ -2054,6 +2190,28 @@ def verify_npz_provenance(
         "layer_index": elayer,
         "feature_dim": int(X.shape[1]),
     }
+    return np.array(X, dtype=np.float32, copy=True), np.array(y, dtype=np.int64, copy=True), info
+
+
+def verify_npz_provenance(
+    npz_path: str | Path,
+    *,
+    manifests_dir: str | Path | None = None,
+    allowed_manifest_name: str = "tau2_train_fit.json",
+    purpose: str = "train",
+    expected_builder_sha256: str | None = None,
+    expected_extraction_receipt_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Verify strict single-open dtype/sidecar/extractor-spec/external-receipt/prompt provenance of NPZ (#4 P7-02)."""
+    _, _, info = verify_npz_provenance_and_load(
+        npz_path,
+        manifests_dir=manifests_dir,
+        allowed_manifest_name=allowed_manifest_name,
+        purpose=purpose,
+        expected_builder_sha256=expected_builder_sha256,
+        expected_extraction_receipt_sha256=expected_extraction_receipt_sha256,
+    )
+    return info
 
 
 verify_derived_npz_provenance = verify_npz_provenance

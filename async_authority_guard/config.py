@@ -132,6 +132,14 @@ class AsyncPolicyLedgerConfig:
                     "Confirmatory O1/O2 configs cannot disable the mandatory neural taint encoder "
                     "(use an explicitly named ablation variant instead)."
                 )
+            if self.allow_repeat_bypass and (
+                self.name in _PRIMARY_CONFIRMATORY_NAMES
+                or self.name.startswith("O1")
+                or self.name.startswith("O2")
+            ):
+                raise ValueError(
+                    f"Confirmatory primary method {self.name!r} cannot enable allow_repeat_bypass=True (P7-03)."
+                )
         elif not self.enable_taint_encoder or self.taint_backend == "none":
             self.require_neural_taint = False
 

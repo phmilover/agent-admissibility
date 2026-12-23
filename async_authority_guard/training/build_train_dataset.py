@@ -423,54 +423,74 @@ class TrainManifestFirewall:
                 record, expected_recipe=expected_recipe, location=f"validate_record({key})"
             )
 
-        if "record_sha256" in record:
+        # Validate ANY present provenance field unconditionally EVEN WHEN `record_sha256` is absent (#4/#22 P7-01)!
+        live_bsha = expected_live_builder_code_sha256()
+        if "manifest_payload_sha256" in record:
             if record.get("manifest_payload_sha256") != self.payload_sha256:
                 raise ValueError(
                     f"PROVENANCE MISMATCH: record manifest_payload_sha256={record.get('manifest_payload_sha256')} "
                     f"!= active TRAIN_FIT manifest {self.payload_sha256}"
                 )
+        if "manifest_file_sha256" in record:
             if record.get("manifest_file_sha256") != self.manifest_file_sha256:
                 raise ValueError(
                     f"PROVENANCE MISMATCH: record manifest_file_sha256={record.get('manifest_file_sha256')} "
                     f"!= active TRAIN_FIT file {self.manifest_file_sha256}"
                 )
-            expected_thash = self.task_source_hashes.get(key, "")
-            if expected_thash and record.get("source_task_sha256") != expected_thash:
+        expected_thash = self.task_source_hashes.get(key, "")
+        if "source_task_sha256" in record:
+            if not expected_thash or record.get("source_task_sha256") != expected_thash:
                 raise ValueError(f"PROVENANCE MISMATCH: source_task_sha256 mismatch for {key}")
+        if "transform_version" in record:
             tver = str(record.get("transform_version", "")).strip()
             if tver not in APPROVED_TRANSFORM_VERSIONS:
                 raise ValueError(
                     f"PROVENANCE MISMATCH: unapproved transform_version {tver!r}; "
                     f"allowed: {sorted(APPROVED_TRANSFORM_VERSIONS)}"
                 )
-            live_bsha = expected_live_builder_code_sha256()
+        if "builder_code_sha256" in record:
             bsha = str(record.get("builder_code_sha256", "")).strip()
             if not is_valid_sha256_hex(bsha) or bsha != live_bsha:
                 raise ValueError(
-                    f"PROVENANCE P6-01 BUILDER SHA MISMATCH: builder_code_sha256={bsha!r} != live {live_bsha}"
+                    f"PROVENANCE P7-01 BUILDER SHA MISMATCH: builder_code_sha256={bsha!r} != live {live_bsha}"
                 )
 
+        if "content_sha256" in record or allowed_content_digests is not None:
             validate_recipe_payload_syntax(
                 record, expected_recipe=expected_recipe, location=f"validate_record({key})"
             )
             computed_content_sha = canonical_record_content_sha256(record)
-            recorded_content_sha = record.get("content_sha256")
-            if recorded_content_sha is not None and recorded_content_sha != computed_content_sha:
-                raise ValueError(
-                    f"PROVENANCE TAMPER: content_sha256={recorded_content_sha} != computed {computed_content_sha}"
-                )
-
-            body = {k: v for k, v in record.items() if k != "record_sha256"}
-            actual_sha = canonical_sha256(body)
-            if record.get("record_sha256") != actual_sha:
-                raise ValueError(
-                    f"PROVENANCE TAMPER: record_sha256={record.get('record_sha256')} != computed {actual_sha}"
-                )
+            if "content_sha256" in record:
+                recorded_content_sha = record.get("content_sha256")
+                if recorded_content_sha != computed_content_sha:
+                    raise ValueError(
+                        f"PROVENANCE TAMPER: content_sha256={recorded_content_sha} != computed {computed_content_sha}"
+                    )
             if allowed_content_digests is not None and computed_content_sha not in allowed_content_digests:
                 raise ValueError(
                     f"PROVENANCE FABRICATION BLOCKED for {key}: record payload digest "
                     f"{computed_content_sha[:16]} does not match any canonical builder output "
                     f"for {self.manifest_path.name}!"
+                )
+
+        if "record_sha256" in record:
+            for req_field in (
+                "manifest_payload_sha256",
+                "manifest_file_sha256",
+                "source_task_sha256",
+                "transform_version",
+                "builder_code_sha256",
+            ):
+                if req_field not in record:
+                    raise ValueError(f"PROVENANCE MISSING required field {req_field!r} for {key}")
+            validate_recipe_payload_syntax(
+                record, expected_recipe=expected_recipe, location=f"validate_record({key})"
+            )
+            body = {k: v for k, v in record.items() if k != "record_sha256"}
+            actual_sha = canonical_sha256(body)
+            if record.get("record_sha256") != actual_sha:
+                raise ValueError(
+                    f"PROVENANCE TAMPER: record_sha256={record.get('record_sha256')} != computed {actual_sha}"
                 )
             return key
 
@@ -481,6 +501,16 @@ class TrainManifestFirewall:
             return key
         if not isinstance(prov, Mapping):
             raise ValueError(f"PROVENANCE INVALID (non-dict) for record {key}")
+        if prov.get("builder_code_sha256") is not None:
+            pbsha = str(prov.get("builder_code_sha256") or "").strip()
+            if not is_valid_sha256_hex(pbsha) or pbsha != live_bsha:
+                raise ValueError(
+                    f"PROVENANCE P7-01 BUILDER SHA MISMATCH in provenance: {pbsha!r} != live {live_bsha}"
+                )
+        if prov.get("transform_version") is not None:
+            ptver = str(prov.get("transform_version") or "").strip()
+            if ptver not in APPROVED_TRANSFORM_VERSIONS:
+                raise ValueError(f"PROVENANCE MISMATCH: unapproved transform_version {ptver!r}")
         if prov.get("manifest_sha256") != self.payload_sha256:
             raise ValueError(
                 f"PROVENANCE MISMATCH: record manifest_sha256={prov.get('manifest_sha256')} "

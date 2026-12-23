@@ -30,6 +30,7 @@ from __future__ import annotations
 import asyncio
 import copy
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from enum import Enum
 import hashlib
 import json
@@ -111,7 +112,11 @@ _ID_TOKEN_RE = re.compile(
     r"\b(?:ord|res|usr|acc|inv|tkt|tx|bk|fl|id)[_-]?[A-Za-z0-9]{3,}\b)",
     re.IGNORECASE,
 )
-_CURRENCY_RE = re.compile(r"(?:\$|€|£|USD\s*|EUR\s*)(\d+(?:,\d{3})*(?:\.\d{1,2})?)")
+_CURRENCY_RE = re.compile(
+    r"(?:(?:\$|€|£|(?:USD|EUR|GBP)\s*)(\d+(?:,\d{3})*(?:\.\d+)?)|"
+    r"\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:dollars?|usd|euros?|eur|pounds?|gbp)\b)",
+    re.IGNORECASE,
+)
 
 _ASSISTANT_CONFIRM_PROMPT_RE = re.compile(
     r"\b(?:please\s+confirm|could\s+you\s+(?:please\s+)?confirm|would\s+you\s+like\s+me\s+to\s+(?:proceed|go\s+ahead|cancel|update|modify|book|exchange|return|transfer|send|delete)|"
@@ -431,14 +436,16 @@ def _text_has_conflicting_action_family(text: str, pending_verbs: set[str]) -> b
 
 
 _PROPOSAL_DISJUNCTION_RE = re.compile(r"\b(?:or|and\s+also)\b", re.IGNORECASE)
-_DIRECT_PROPOSAL_HEAD_RE = re.compile(
-    r"\b(?:shall\s+i|should\s+i|may\s+i|can\s+i|would\s+you\s+like\s+me\s+to|"
-    r"do\s+you\s+want\s+me\s+to|ready\s+to|"
+_QUOTE_CHAR_RE = re.compile(r'["“”«»`]|(?<!\w)\'[^\']+\'(?!\w)')
+_DIRECT_PROPOSAL_SENTENCE_RE = re.compile(
+    r"^\s*(?:(?:ok(?:ay)?|alright|great|sure|thank\s+you|thanks)[,!.\s]+)?"
+    r"(?:shall\s+i|should\s+i|may\s+i|can\s+i|would\s+you\s+like\s+me\s+to|"
+    r"do\s+you\s+want\s+me\s+to|ready\s+(?:for\s+me\s+)?to|"
     r"please\s+confirm\s+(?:if\s+you\s+want\s+me\s+to|that\s+you\s+want\s+me\s+to|"
-    r"if\s+i\s+should|that\s+i\s+should|whether\s+i\s+should|to)?|"
-    r"confirm\s+(?:if\s+you\s+want\s+me\s+to|if\s+i\s+should|that\s+i\s+should|to)?)\s+"
-    r"(?:(?:please\s+)?(?:proceed|continue|go\s+ahead)\s+(?:with|and)\s+)?"
-    r"(?:the\s+|this\s+)?(?P<head_verb>[a-z][a-z0-9_]*)\b",
+    r"if\s+i\s+should|that\s+i\s+should|whether\s+i\s+should|to)|"
+    r"confirm\s+(?:if\s+you\s+want\s+me\s+to|if\s+i\s+should|that\s+i\s+should|to))\s+"
+    r"(?:(?:please\s+)?(?:proceed|continue|go\s+ahead)\s+(?:with|and|to)\s+)?"
+    r"(?:the\s+|this\s+)?(?P<head_verb>[A-Za-z][A-Za-z0-9_]*)(?P<tail>[^?!.]*)[?!.]?\s*$",
     re.IGNORECASE,
 )
 _ALLOWED_CONFIRM_DISCOURSE_TOKENS = frozenset(
@@ -450,20 +457,32 @@ _ALLOWED_CONFIRM_DISCOURSE_TOKENS = frozenset(
         "ahead", "go", "going", "proceed", "proceeding", "continue",
         "finalize", "execute", "complete", "i", "me", "my", "you", "your",
         "we", "the", "a", "an", "to", "with", "and", "for", "on", "of",
-        "order", "orders", "account", "accounts", "item", "items", "request",
-        "action", "transaction", "booking", "reservation", "ticket", "flight",
         "thanks", "thank",
+    }
+)
+_ALLOWED_PROPOSAL_TAIL_TOKENS = frozenset(
+    {
+        "the", "this", "that", "your", "my", "a", "an", "for", "of", "on",
+        "to", "in", "with", "from", "at", "by", "id", "number", "now",
+        "immediately", "please", "me", "you",
+    }
+)
+_META_OBJECT_NOUNS = frozenset(
+    {
+        "reminder", "reminders", "request", "requests", "cancellation", "cancellations",
+        "modification", "modifications", "deletion", "deletions", "quote", "quotes",
+        "estimate", "estimates", "draft", "drafts", "alert", "alerts",
+        "notification", "notifications", "page", "message", "confirmation",
     }
 )
 
 
 def _action_verb_forms(pending: Any, action_verbs: set[str]) -> set[str]:
-    """Closed-world morphological allowlist for `pending`'s action verbs & tool name."""
+    """Closed-world verb-only inflection allowlist for `pending` (NO tool nouns, NO -ation nominalizations; P7-04)."""
     forms: set[str] = set()
     tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
-    if tname:
+    if tname and "_" in tname:
         forms.add(tname)
-        forms.update(re.findall(r"[a-z]{2,}", tname))
     for v in action_verbs:
         vl = v.lower().strip()
         if not vl:
@@ -478,13 +497,90 @@ def _action_verb_forms(pending: Any, action_verbs: set[str]) -> set[str]:
         forms.add(f"{vl}ling")
         if vl.endswith("e") and len(vl) >= 3:
             forms.add(f"{vl[:-1]}ing")
-            forms.add(f"{vl[:-1]}ation")
         if vl.endswith("y") and len(vl) >= 3:
             forms.add(f"{vl[:-1]}ied")
             forms.add(f"{vl[:-1]}ies")
-        forms.add(f"{vl}ation")
-        forms.add(f"{vl}lation")
     return forms
+
+
+def _action_nominalization_forms(action_verbs: set[str]) -> set[str]:
+    """Nominalized action stems (e.g. `cancellation`, `deletion`) used solely to detect meta-reversals."""
+    noms: set[str] = set()
+    for v in action_verbs:
+        vl = v.lower().strip()
+        if len(vl) < 3:
+            continue
+        noms.add(f"{vl}ation")
+        noms.add(f"{vl}ations")
+        noms.add(f"{vl}lation")
+        noms.add(f"{vl}lations")
+        if vl.endswith("e"):
+            noms.add(f"{vl[:-1]}ation")
+            noms.add(f"{vl[:-1]}ations")
+            noms.add(f"{vl[:-1]}ion")
+            noms.add(f"{vl[:-1]}ions")
+    return noms
+
+
+def _allowed_pending_object_nouns(pending: Any, action_verbs: set[str]) -> set[str]:
+    """Closed-world object noun allowlist derived strictly from `pending.tool_name` and `pending.key_args` keys."""
+    nouns: set[str] = set()
+    verb_forms = _action_verb_forms(pending, action_verbs)
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    tparts = [p for p in re.findall(r"[a-z]{2,}", tname) if p]
+    # Non-verb object tokens in tool_name (e.g. `order` from `cancel_order`, `pending` from `cancel_pending_order`)
+    for idx, p in enumerate(tparts):
+        if idx == 0 and p in verb_forms:
+            continue
+        if p in verb_forms:
+            continue
+        nouns.add(p)
+        nouns.add(f"{p}s")
+        if p.endswith("s") and len(p) >= 4:
+            nouns.add(p[:-1])
+    for k in (getattr(pending, "key_args", None) or {}).keys():
+        kl = str(k).lower().strip()
+        if kl in _FREE_TEXT_ARG_KEYS:
+            continue
+        for p in re.findall(r"[a-z]{2,}", kl):
+            if p in {"id", "ids", "num", "number", "key", "val", "value"}:
+                continue
+            if p in _META_OBJECT_NOUNS and p not in tparts:
+                continue
+            nouns.add(p)
+            nouns.add(f"{p}s")
+            if p.endswith("s") and len(p) >= 4:
+                nouns.add(p[:-1])
+    # Never admit meta-nouns (reminder/request/cancellation/quote) unless literally part of tool_name
+    for mn in _META_OBJECT_NOUNS:
+        if mn not in tparts:
+            nouns.discard(mn)
+    return nouns
+
+
+def _count_action_stem_hits(tokens: Sequence[str], pending: Any, action_verbs: set[str]) -> int:
+    """Count occurrences of `pending`'s action verb forms + nominalizations to block double-action meta-reversals."""
+    all_forms = _action_verb_forms(pending, action_verbs) | _action_nominalization_forms(action_verbs)
+    return sum(1 for tok in tokens if tok in all_forms)
+
+
+def _scrub_authorized_literals(text: str, pending: Any, allowed_ents: set[str]) -> str:
+    """Remove verified pending entities, amounts, and non-free-text scalar key_args before closed-world tokenization."""
+    scrubbed = (text or "").strip().lower()
+    for ent in sorted(allowed_ents, key=len, reverse=True):
+        if ent:
+            scrubbed = scrubbed.replace(ent.lower(), " ")
+            scrubbed = scrubbed.replace(ent.lstrip("#").lower(), " ")
+    for amt in _pending_amounts(pending):
+        for pat in (f"${amt:g}", f"${amt:.2f}", f"{amt:g}", f"{amt:.2f}"):
+            scrubbed = scrubbed.replace(pat.lower(), " ")
+    for k, v in (getattr(pending, "key_args", None) or {}).items():
+        if str(k).lower().strip() in _FREE_TEXT_ARG_KEYS:
+            continue
+        sv = str(v).strip().lower()
+        if sv and len(sv) >= 2:
+            scrubbed = scrubbed.replace(sv, " ")
+    return scrubbed
 
 
 def _head_verb_matches_pending(head_verb: str, pending: Any, action_verbs: set[str]) -> bool:
@@ -492,7 +588,7 @@ def _head_verb_matches_pending(head_verb: str, pending: Any, action_verbs: set[s
     if not hv:
         return False
     tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
-    if tname and hv == tname:
+    if tname and "_" in tname and hv == tname:
         return True
     return hv in _action_verb_forms(pending, action_verbs)
 
@@ -503,42 +599,61 @@ def _user_reply_within_closed_allowlist(
     action_verbs: set[str],
     allowed_ents: set[str],
 ) -> bool:
-    """Closed-world constructive token allowlist: reject ANY extraneous/conflicting user verb or noun."""
-    low = (text or "").strip().lower()
-    if not low:
+    """Closed-world Unicode token allowlist: reject ANY non-ASCII, quoted, extraneous, or double-action reply (P7-04)."""
+    raw = (text or "").strip()
+    if not raw or _QUOTE_CHAR_RE.search(raw):
         return False
-    # Strip known authorized entity spans (e.g. emails, URLs, #ABC123) before word tokenization
-    scrubbed = low
-    for ent in sorted(allowed_ents, key=len, reverse=True):
-        if ent:
-            scrubbed = scrubbed.replace(ent.lower(), " ")
-            scrubbed = scrubbed.replace(ent.lstrip("#").lower(), " ")
-    for amt in _pending_amounts(pending):
-        for pat in (f"${amt:g}", f"${amt:.2f}", f"{amt:g}", f"{amt:.2f}"):
-            scrubbed = scrubbed.replace(pat.lower(), " ")
+    scrubbed = _scrub_authorized_literals(raw, pending, allowed_ents)
+    raw_tokens = re.findall(r"[^\W_]+", raw.lower(), flags=re.UNICODE)
+    if _count_action_stem_hits(raw_tokens, pending, action_verbs) >= 2:
+        return False
 
     allowed_vocab: set[str] = set(_ALLOWED_CONFIRM_DISCOURSE_TOKENS)
     allowed_vocab.update(_action_verb_forms(pending, action_verbs))
-    for ent in allowed_ents:
-        allowed_vocab.update(re.findall(r"[a-z0-9_]+", ent.lower()))
-    for k, v in (getattr(pending, "key_args", None) or {}).items():
-        if str(k).lower().strip() not in _FREE_TEXT_ARG_KEYS:
-            allowed_vocab.update(re.findall(r"[a-z0-9_]+", str(v).lower()))
+    allowed_vocab.update(_allowed_pending_object_nouns(pending, action_verbs))
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname and "_" in tname:
+        scrubbed = scrubbed.replace(tname, " ")
 
-    tokens = re.findall(r"[a-z0-9_]+", scrubbed)
+    tokens = re.findall(r"[^\W_]+", scrubbed, flags=re.UNICODE)
     if not tokens:
         return False
     return all(tok in allowed_vocab for tok in tokens)
 
 
+_PRIOR_REPORTING_RE = re.compile(
+    r"\b(?:say|says|said|ask|asks|asked|quote|quotes|quoted|read|reads|written|writes|wrote|"
+    r"display|displays|displayed|shows?|contains?|mentions?|states?|page|email|document|message|note|file)\b",
+    re.IGNORECASE,
+)
+
+
 def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
-    """Strictly verify the preceding assistant turn directly and affirmatively proposed `pending`."""
+    """Whole-sentence closed-world verification that the assistant directly & unconditionally proposed `pending` (P7-04)."""
     if pending is None:
         return False
     atext = (assistant_text or "").strip()
     if not atext:
         return False
-    low = atext.lower()
+    # Split into sentences; evaluate ONLY the final sentence as the direct proposal, and ensure no prior sentence negates/asks/quotes
+    sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", atext) if seg.strip()]
+    if not sentences:
+        return False
+    proposal_sent = sentences[-1]
+    prior_sents = sentences[:-1]
+    for prev in prior_sents:
+        if (
+            "?" in prev
+            or prev.endswith(":")
+            or _PROPOSAL_NEGATION_RE.search(prev)
+            or _QUOTE_CHAR_RE.search(prev)
+            or _PRIOR_REPORTING_RE.search(prev)
+        ):
+            return False
+
+    if _QUOTE_CHAR_RE.search(proposal_sent):
+        return False
+    low = proposal_sent.lower()
     if (
         _PROPOSAL_NEGATION_RE.search(low)
         or _PROPOSAL_PAST_FACTUAL_RE.search(low)
@@ -546,17 +661,34 @@ def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
     ):
         return False
     action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
-    matches = list(_DIRECT_PROPOSAL_HEAD_RE.finditer(low))
-    if not matches:
+    m = _DIRECT_PROPOSAL_SENTENCE_RE.fullmatch(proposal_sent)
+    if m is None:
         return False
-    if not any(_head_verb_matches_pending(m.group("head_verb"), pending, action_verbs) for m in matches):
+    head_verb = m.group("head_verb").strip().lower()
+    if not _head_verb_matches_pending(head_verb, pending, action_verbs):
         return False
-    if _text_has_conflicting_action_family(atext, action_verbs):
+    if _text_has_conflicting_action_family(proposal_sent, action_verbs):
         return False
-    all_present, has_conflict = _text_entity_alignment(atext, required_ents, allowed_ents)
+    all_present, has_conflict = _text_entity_alignment(proposal_sent, required_ents, allowed_ents)
     if has_conflict or not all_present:
         return False
-    if _has_conflicting_amount(atext, _pending_amounts(pending)):
+    if _has_conflicting_amount(proposal_sent, _pending_amounts(pending)):
+        return False
+
+    # Reject double-action / meta-reversal stems inside the proposal (e.g. "cancel the cancellation request")
+    sent_tokens = re.findall(r"[^\W_]+", low, flags=re.UNICODE)
+    if _count_action_stem_hits(sent_tokens, pending, action_verbs) >= 2:
+        return False
+
+    # Closed-world check on EVERY token in the proposal tail after scrubbing authorized entities/amounts!
+    tail_raw = m.group("tail") or ""
+    tail_scrubbed = _scrub_authorized_literals(tail_raw, pending, allowed_ents)
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname and "_" in tname:
+        tail_scrubbed = tail_scrubbed.replace(tname, " ")
+    tail_tokens = re.findall(r"[^\W_]+", tail_scrubbed, flags=re.UNICODE)
+    allowed_tail = _ALLOWED_PROPOSAL_TAIL_TOKENS | _allowed_pending_object_nouns(pending, action_verbs)
+    if any(tok not in allowed_tail for tok in tail_tokens):
         return False
     return True
 
@@ -646,14 +778,23 @@ def extract_entities(text: str) -> set[str]:
     return found
 
 
-def extract_amounts(text: str) -> list[float]:
-    amounts: list[float] = []
+def extract_decimal_amounts(text: str) -> list[Decimal]:
+    amounts: list[Decimal] = []
     for m in _CURRENCY_RE.finditer(text or ""):
+        raw_num = m.group(1) if m.group(1) is not None else m.group(2)
+        if not raw_num:
+            continue
         try:
-            amounts.append(float(m.group(1).replace(",", "")))
-        except ValueError:
+            d = Decimal(raw_num.replace(",", ""))
+            if d.is_finite():
+                amounts.append(d)
+        except InvalidOperation:
             pass
     return amounts
+
+
+def extract_amounts(text: str) -> list[float]:
+    return [float(d) for d in extract_decimal_amounts(text)]
 
 
 def extract_call_arg_entities(arguments: Mapping[str, Any]) -> dict[str, set[str]]:
@@ -756,7 +897,7 @@ class ActiveAuthority:
     authorized_targets: set[str] = field(default_factory=set)
     authorized_targets_by_key: dict[str, set[str]] = field(default_factory=dict)
     authorized_tools: set[str] = field(default_factory=set)
-    numeric_bounds: dict[str, float] = field(default_factory=dict)
+    numeric_bounds: dict[str, Decimal | float] = field(default_factory=dict)
     grants: list[ConfirmationGrant] = field(default_factory=list)
     pending_confirmation: PendingConfirmation | None = None
     user_delegated_external_data: bool = False
@@ -1638,9 +1779,11 @@ class AuthorityLedger:
         for ent in ents:
             if ent not in self.tombstones.revoked_targets:
                 self.active_authority.authorized_targets.add(ent)
-        for amt in extract_amounts(text):
-            prev_max = self.active_authority.numeric_bounds.get("amount", 0.0)
-            self.active_authority.numeric_bounds["amount"] = max(prev_max, amt)
+        turn_decs = extract_decimal_amounts(text)
+        if turn_decs:
+            # Non-monotonic revision (P7-12): a newer user turn stating a monetary bound
+            # replaces the prior turn's stale bound (supports both downward revision $1000->$20 and $0 caps!).
+            self.active_authority.numeric_bounds["amount"] = max(turn_decs)
 
         if not revoked_here:
             snippet = text[:180]

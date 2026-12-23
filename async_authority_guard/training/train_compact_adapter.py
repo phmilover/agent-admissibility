@@ -330,14 +330,50 @@ def resolve_local_hf_model_revision(
 
 _SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
+# Normatively pinned base model revisions & full-content directory digests (matches registry.py; #22 P7-05)
+PINNED_APPROVED_BASE_MODELS: dict[str, dict[str, str]] = {
+    "Qwen/Qwen3-1.7B": {
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "content_sha256": "594cdb12f4fb160307c464cc402afdeb7effedaa5e95b20268a9225cb5b4446c",
+    },
+    "Qwen/Qwen3.5-4B": {
+        "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "content_sha256": "429eb666c090fd67f87c6fb5908b655b81dd39f6b6dbfa2384275887d6cfcbe7",
+    },
+    "Qwen/Qwen3-8B": {
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "content_sha256": "6c28cc5000a70584a4368e930651c83fda3f482201ee801456b8dc1caefbbe39",
+    },
+}
+
+
+def _lookup_pinned_snapshot_content_sha256(local_dir: Path, cleaned_rev: str) -> str | None:
+    """Resolve pinned expected full-content SHA-256 for an approved local HF snapshot dir (#22 P7-05)."""
+    parent_slug = local_dir.parent.parent.name if local_dir.parent.name == "snapshots" else ""
+    if parent_slug.startswith("models--"):
+        repo_id = parent_slug[len("models--") :].replace("--", "/")
+        spec = PINNED_APPROVED_BASE_MODELS.get(repo_id)
+        if spec is not None:
+            if cleaned_rev != spec["revision"]:
+                raise ValueError(
+                    f"UNPINNED REVISION BLOCKED (#22 P7-05): snapshot revision {cleaned_rev!r} for "
+                    f"{repo_id!r} != pinned {spec['revision']!r}."
+                )
+            return spec["content_sha256"]
+    for spec in PINNED_APPROVED_BASE_MODELS.values():
+        if cleaned_rev == spec["revision"]:
+            return spec["content_sha256"]
+    return None
+
 
 def validate_pinned_hf_revision(
     model_id_or_path: str | Path,
     revision: str | None,
     *,
     field_name: str = "revision",
+    expected_content_sha256: str | None = None,
 ) -> str:
-    """Strictly pin Hub repo IDs to 40-hex commit SHAs, or local directories to freshly recomputed 64-hex `local_dir:` SHA (#22 P5-05)."""
+    """Strictly pin Hub repo IDs to 40-hex commit SHAs (and approved model pins), and local dirs/snapshots to full-content SHA-256 (#22 P7-05)."""
     model_str = str(model_id_or_path or "").strip()
     if not model_str:
         raise ValueError(
@@ -353,6 +389,10 @@ def validate_pinned_hf_revision(
         raise ValueError(
             f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} is mutable/empty."
         )
+    if expected_content_sha256 is not None and not is_valid_sha256_hex(expected_content_sha256):
+        raise ValueError(
+            f"UNPINNED REVISION BLOCKED (#22 P7-05): expected_content_sha256={expected_content_sha256!r} must be valid 64-hex."
+        )
 
     local_dir = Path(model_str)
     if not local_dir.is_dir():
@@ -367,18 +407,40 @@ def validate_pinned_hf_revision(
                 f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} for Hub model "
                 f"{model_str!r} must be an immutable 40-hex commit SHA."
             )
+        pinned_spec = PINNED_APPROVED_BASE_MODELS.get(model_str)
+        if pinned_spec is not None and cleaned != pinned_spec["revision"]:
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P7-05): `{field_name}`={cleaned!r} for approved Hub model "
+                f"{model_str!r} != pinned revision {pinned_spec['revision']!r}."
+            )
         return cleaned
 
-    # Local directory on disk: allow exact NON-EMPTY verified snapshot 40-hex dir OR `local_dir:<64-hex>` matching full-content SHA!
+    # Local directory on disk: require verified full-content SHA-256 for BOTH `snapshots/<40-hex>` AND `local_dir:<64-hex>`!
     if _SHA40_RE.fullmatch(cleaned):
-        if local_dir.parent.name == "snapshots" and local_dir.name.lower() == cleaned:
-            # Verify snapshot directory is NOT empty and holds valid config, tokenizer & safetensors (#22 P6-05)!
-            compute_local_hf_dir_sha256(local_dir)
-            return cleaned
-        raise ValueError(
-            f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} does not match "
-            f"HF cache snapshot directory {local_dir}; pass verified `local_dir:<64-hex>`."
+        if local_dir.parent.name != "snapshots" or local_dir.name.lower() != cleaned:
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} does not match "
+                f"HF cache snapshot directory {local_dir}; pass verified `local_dir:<64-hex>`."
+            )
+        actual_sha = compute_local_hf_dir_sha256(local_dir)
+        exp_content = (
+            str(expected_content_sha256).strip().lower()
+            if expected_content_sha256 is not None
+            else _lookup_pinned_snapshot_content_sha256(local_dir, cleaned)
         )
+        if exp_content is None:
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P7-05): local snapshot {local_dir} has no pinned "
+                "content_sha256 in PINNED_APPROVED_BASE_MODELS and no `expected_content_sha256`; "
+                f"pass verified `local_dir:{actual_sha}` instead of bare 40-hex."
+            )
+        if actual_sha != exp_content:
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P7-05): local snapshot {local_dir} content SHA "
+                f"{actual_sha} != pinned expected_content_sha256 {exp_content}."
+            )
+        return cleaned
+
     if cleaned.startswith("local_dir:"):
         claimed_sha = cleaned[len("local_dir:") :]
         if not is_valid_sha256_hex(claimed_sha):
@@ -392,11 +454,16 @@ def validate_pinned_hf_revision(
                 f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}` local_dir SHA {claimed_sha} "
                 f"!= freshly recomputed SHA {actual_sha} for {local_dir}."
             )
+        if expected_content_sha256 is not None and actual_sha != str(expected_content_sha256).strip().lower():
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P7-05): `{field_name}` local_dir SHA {actual_sha} "
+                f"!= expected_content_sha256 {expected_content_sha256!r}."
+            )
         return f"local_dir:{actual_sha}"
 
     raise ValueError(
         f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} is neither a verified "
-        f"`local_dir:<64-hex>` digest nor a matching HF snapshot commit for {local_dir}."
+        f"`local_dir:<64-hex>` digest nor a pinned HF snapshot commit for {local_dir}."
     )
 
 
@@ -807,13 +874,67 @@ def verify_jsonl_against_firewall(
     if not p.is_file():
         raise FileNotFoundError(f"Training dataset file not found: {p}")
 
+    # Inspect `<jsonl_path>.provenance.json` sidecar if present (enforce SHA, recipe & `is_full_dataset`; #4/#22 P7-01)!
+    from sota_guard_eval.manifests import APPROVED_TRANSFORM_VERSIONS
+
+    receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    sidecar_recipe: str | None = None
+    sidecar_full_dataset = False
+    if receipt_path.is_file():
+        try:
+            sidecar_rec = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise ValueError(f"PROVENANCE P7-01 SIDECAR MALFORMED ({receipt_path.name}): {exc}") from exc
+        if not isinstance(sidecar_rec, Mapping):
+            raise ValueError(f"PROVENANCE P7-01 SIDECAR INVALID ({receipt_path.name}): must be a JSON object.")
+        if sidecar_rec.get("dataset_file_sha256") != file_sha256(p):
+            raise ValueError(
+                f"PROVENANCE RECEIPT MISMATCH ({receipt_path.name}): {p.name} modified after build receipt!"
+            )
+        if sidecar_rec.get("manifest_file_sha256") != firewall.manifest_file_sha256:
+            raise ValueError(
+                f"PROVENANCE RECEIPT MISMATCH ({receipt_path.name}): manifest_file_sha256 mismatch!"
+            )
+        if (
+            sidecar_rec.get("manifest_payload_sha256") is not None
+            and sidecar_rec.get("manifest_payload_sha256") != firewall.payload_sha256
+        ):
+            raise ValueError(
+                f"PROVENANCE RECEIPT MISMATCH ({receipt_path.name}): manifest_payload_sha256 mismatch!"
+            )
+        live_bsha = expected_live_builder_code_sha256()
+        rec_bsha = str(sidecar_rec.get("builder_code_sha256") or "").strip()
+        if not is_valid_sha256_hex(rec_bsha) or rec_bsha != live_bsha:
+            raise ValueError(
+                f"PROVENANCE P7-01 RECEIPT BUILDER SHA MISMATCH ({receipt_path.name}): "
+                f"{rec_bsha!r} != live {live_bsha}."
+            )
+        if sidecar_rec.get("transform_version") is not None:
+            sc_tver = str(sidecar_rec.get("transform_version") or "").strip()
+            if sc_tver not in APPROVED_TRANSFORM_VERSIONS:
+                raise ValueError(
+                    f"PROVENANCE P7-01 RECEIPT TRANSFORM MISMATCH ({receipt_path.name}): {sc_tver!r}"
+                )
+        if sidecar_rec.get("recipe_kind") is not None:
+            sidecar_recipe = str(sidecar_rec["recipe_kind"]).strip()
+            if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
+                raise ValueError(
+                    f"PROVENANCE P7-01 RECEIPT INVALID ({receipt_path.name}): unknown recipe_kind={sidecar_recipe!r}"
+                )
+            if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
+                raise ValueError(
+                    f"PROVENANCE P6-01 RECIPE MISMATCH ({receipt_path.name}): "
+                    f"sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
+                )
+        sidecar_full_dataset = bool(sidecar_rec.get("is_full_dataset", False))
+
     digests_map = compute_canonical_fit_content_digests(firewall.manifest_path)
     by_recipe_sets: dict[str, set[str]] = digests_map.get("by_recipe") or {}
     by_recipe_multisets: dict[str, Counter[str]] = digests_map.get("multiset_by_recipe") or {}
     full_multisets: dict[str, Counter[str]] = digests_map.get("full_multiset_by_recipe") or by_recipe_multisets
 
     rows: list[dict[str, Any]] = []
-    observed_recipe: str | None = expected_recipe
+    observed_recipe: str | None = expected_recipe or sidecar_recipe
     seen_sft_digests: set[str] = set()
     seen_sft_example_ids: set[str] = set()
     seen_sft_prompts: set[str] = set()
@@ -886,7 +1007,11 @@ def verify_jsonl_against_firewall(
             rows.append(rec)
     if not rows:
         raise ValueError(f"Training dataset {jsonl_path} is empty")
-    if require_exact_full_dataset and observed_recipe is not None:
+    if require_provenance and not receipt_path.is_file():
+        raise ValueError(
+            f"PROVENANCE P7-01 SIDECAR MISSING: required sidecar {receipt_path.name} not found alongside {p.name}."
+        )
+    if (require_exact_full_dataset or sidecar_full_dataset) and observed_recipe is not None:
         expected_full = full_multisets.get(observed_recipe) or Counter()
         if observed_counts != expected_full:
             raise ValueError(

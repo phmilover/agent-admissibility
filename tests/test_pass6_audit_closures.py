@@ -283,7 +283,7 @@ def test_p6_05_06_lora_structural_and_live_manifest_verification(tmp_path: Path)
         out_dim=4,
         write_manifest=False,
     )
-    with pytest.raises(ValueError, match="incompatible with Qwen/Qwen3-1.7B"):
+    with pytest.raises(ValueError, match="input dim 4 != exact 2048"):
         validate_and_hash_lora_safetensors_dir(tiny_dir)
 
     # P6-05 positive control: real Qwen/Qwen3.5-4B q_proj [r, 2560] & [8192, r] passes
@@ -294,6 +294,7 @@ def test_p6_05_06_lora_structural_and_live_manifest_verification(tmp_path: Path)
         served_model="o2-4b-lora",
         in_dim=2560,
         out_dim=8192,
+        base_model_revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
     )
     assert len(q35_sha) == 64
 

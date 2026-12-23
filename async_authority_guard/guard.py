@@ -103,12 +103,15 @@ class AsyncPolicyLedgerGuard(GuardHook):
                     f"(backend={enc_backend!r}, require_neural={enc_req!r})."
                 )
         if self.name in {"O1", "O1_async_policy_ledger_1_7b_tf"}:
-            from async_authority_guard.registry import resolve_client_model_id
+            from async_authority_guard.registry import (
+                is_unit_test_mock_client,
+                resolve_client_model_id,
+            )
 
             assert guard_llm is not None
             exp_m = str(self.config.expected_served_model or self.config.guard_model_name or "").strip()
             client_m = resolve_client_model_id(guard_llm)
-            is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
+            is_mock = is_unit_test_mock_client(guard_llm)
             if not is_mock and (not client_m or client_m != exp_m):
                 raise ValueError(
                     f"O1 served model mismatch on direct init: guard_llm={client_m!r} != {exp_m!r}"
