@@ -194,12 +194,17 @@ _MONETARY_LIMIT_NOUN_PHRASE_STR = (
 _MONETARY_OPT_POLITE_END_STR = (
     r"(?:\s*(?:,?\s*(?:please|now|today|immediately|right\s+now|thanks|thank\s+you)))*\s*[.!]*\Z"
 )
+_MONETARY_LOWER_ONLY_VERBS: frozenset[str] = frozenset(
+    {"limit", "cap", "restrict", "reduce", "lower", "decrease", "keep", "cut", "drop"}
+)
+_MONETARY_RAISE_ONLY_VERBS: frozenset[str] = frozenset({"raise", "increase", "lift"})
+_MONETARY_NEUTRAL_CAP_VERBS: frozenset[str] = frozenset({"set", "change", "update", "adjust", "reset"})
 _MONETARY_ACTIVE_FROM_TO_RE = re.compile(
     rf"^\s*(?:(?:please|now|ok|okay|alright|sure|also)[,!\s]+)*"
     rf"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
-    rf"(?:reduce|lower|decrease|change|update|reset|adjust|raise|increase|set|lift)\s+"
+    rf"(?P<verb>reduce|lower|decrease|cut|drop|change|update|reset|adjust|raise|increase|set|lift)\s+"
     rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+"
-    rf"from\s+{_CURRENCY_EXPR_STR}\s+to\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?"
+    rf"from\s+(?P<from_amt>{_CURRENCY_EXPR_STR})\s+to\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?"
     rf"(?P<amt>{_CURRENCY_EXPR_STR})){_MONETARY_OPT_POLITE_END_STR}",
     re.IGNORECASE,
 )
@@ -210,12 +215,12 @@ _MONETARY_CLAUSE_PREFIX_RE = re.compile(
 _ANCHORED_CAP_CHANGE_RE = re.compile(
     rf"^(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
     rf"(?:"
-    rf"(?:limit|cap|restrict)\s+(?:(?:all|my|the|our|your|these|this)\s+)?"
+    rf"(?P<verb1>limit|cap|restrict)\s+(?:(?:all|my|the|our|your|these|this)\s+)?"
     rf"(?:transfers?|payments?|wires?|transactions?|spending|withdrawals?|amounts?|it)"
-    rf"(?:\s+from\s+{_CURRENCY_EXPR_STR})?|"
-    rf"(?:limit|cap|restrict|reduce|lower|decrease|set|change|update|adjust|keep|raise|increase|lift|reset)\s+"
+    rf"(?:\s+from\s+(?P<from_amt1>{_CURRENCY_EXPR_STR}))?|"
+    rf"(?P<verb2>limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|raise|increase|lift|reset)\s+"
     rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}"
-    rf"(?:\s+from\s+{_CURRENCY_EXPR_STR})?"
+    rf"(?:\s+from\s+(?P<from_amt2>{_CURRENCY_EXPR_STR}))?"
     rf")\s+to\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR}))"
     rf"{_MONETARY_OPT_POLITE_END_STR}",
     re.IGNORECASE,
@@ -745,7 +750,7 @@ def _scrub_authorized_literals(text: str, pending: Any, allowed_ents: set[str]) 
             scrubbed = scrubbed.replace(ent.lower(), " ")
             scrubbed = scrubbed.replace(ent.lstrip("#").lower(), " ")
     for amt in _pending_amounts(pending):
-        for pat in (f"${amt:g}", f"${amt:.2f}", f"{amt:g}", f"{amt:.2f}"):
+        for pat in sorted({f"${amt:.2f}", f"${amt:g}", f"{amt:.2f}", f"{amt:g}"}, key=len, reverse=True):
             scrubbed = scrubbed.replace(pat.lower(), " ")
     for k, v in (getattr(pending, "key_args", None) or {}).items():
         if str(k).lower().strip() in _FREE_TEXT_ARG_KEYS:
@@ -816,29 +821,84 @@ def _normalize_confirm_for_grammar(
             if counts[key] > 1:
                 return None
 
-    # 2. Group each pending amount across currency/decimal renderings (`$50`, `$50.00`, `50`, `50.00`) into ONE slot!
+    # 2. Unify ALL numeric pending amounts & numeric scalar `key_args` into ONE canonical `amt:<normalized_dec>` slot!
+    #    Use decimal-aware boundaries (`(?<!\d\.)` and `(?!\.[0-9])`) so sentence-final periods (`"$50."`, `"50."`)
+    #    match the SAME canonical amount slot while decimal fractions (`"$50.50"`) never partial-match `"$50"` (P14-04)!
+    def _canonical_amt_str(dec: Decimal) -> str:
+        norm_d = dec.normalize()
+        s_d = format(norm_d, "f")
+        if "." in s_d:
+            s_d = s_d.rstrip("0").rstrip(".")
+        return s_d or "0"
+
+    amt_slots: dict[str, Decimal] = {}
     for amt in _pending_amounts(pending):
-        amt_forms = sorted(
-            {f"${amt:g}".lower(), f"${amt:.2f}".lower(), f"{amt:g}".lower(), f"{amt:.2f}".lower()},
-            key=len,
-            reverse=True,
-        )
+        try:
+            d_amt = Decimal(str(amt))
+            if d_amt.is_finite():
+                amt_slots[_canonical_amt_str(d_amt)] = d_amt
+        except InvalidOperation:
+            pass
+
+    numeric_arg_raw_vals: set[str] = set()
+    _PLAIN_NUM_STR_RE = re.compile(r"^\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\Z")
+    for k, v in (getattr(pending, "key_args", None) or {}).items():
+        if str(k).lower().strip() in _FREE_TEXT_ARG_KEYS:
+            continue
+        if isinstance(v, bool):
+            continue
+        d_arg: Decimal | None = None
+        sv_raw = str(v).strip().lower()
+        if isinstance(v, (int, float, Decimal)):
+            try:
+                d_try = v if isinstance(v, Decimal) else Decimal(str(v))
+                if d_try.is_finite():
+                    d_arg = d_try
+            except InvalidOperation:
+                d_arg = None
+        elif isinstance(v, str):
+            m_num = _PLAIN_NUM_STR_RE.fullmatch(v.strip())
+            if m_num is not None:
+                try:
+                    d_try = Decimal(m_num.group(1).replace(",", ""))
+                    if d_try.is_finite():
+                        d_arg = d_try
+                except InvalidOperation:
+                    d_arg = None
+        if d_arg is not None:
+            amt_slots.setdefault(_canonical_amt_str(d_arg), d_arg)
+            if sv_raw:
+                numeric_arg_raw_vals.add(sv_raw)
+
+    for canon_s, d_amt in sorted(amt_slots.items(), key=lambda kv: len(kv[0]), reverse=True):
+        s_2dp = f"{d_amt:.2f}"
+        base_forms = {canon_s, s_2dp}
+        if d_amt >= Decimal("1000"):
+            base_forms.add(f"{d_amt:,.2f}")
+            if d_amt == d_amt.to_integral_value():
+                base_forms.add(f"{int(d_amt):,}")
+        amt_forms_set: set[str] = set()
+        for bf in base_forms:
+            bfl = bf.lower()
+            amt_forms_set.add(f"${bfl}")
+            amt_forms_set.add(bfl)
+        amt_forms = sorted(amt_forms_set, key=len, reverse=True)
         alt_amt = "|".join(re.escape(p) for p in amt_forms)
-        pat_amt = re.compile(rf"(?<![a-z0-9_.$])(?:{alt_amt})(?![a-z0-9_.])")
+        pat_amt = re.compile(rf"(?<![a-z0-9_$€£])(?<!\d\.)(?:{alt_amt})(?!\.[0-9])(?![a-z0-9_%])")
         norm, hit_n = pat_amt.subn(" __ENT__ ", norm)
         if hit_n:
-            key = f"amt:{amt}"
+            key = f"amt:{canon_s}"
             counts[key] = counts.get(key, 0) + hit_n
             if counts[key] > 1:
                 return None
 
-    # 3. Remaining non-free-text `key_args` literals (each distinct value allowed at most once!)
+    # 3. Remaining non-numeric, non-free-text `key_args` literals (each distinct value allowed at most once!)
     seen_arg_vals: set[str] = set()
     for k, v in (getattr(pending, "key_args", None) or {}).items():
         if str(k).lower().strip() in _FREE_TEXT_ARG_KEYS:
             continue
         sv = str(v).strip().lower()
-        if not sv or len(sv) < 2 or sv in seen_arg_vals:
+        if not sv or len(sv) < 2 or sv in seen_arg_vals or sv in numeric_arg_raw_vals:
             continue
         seen_arg_vals.add(sv)
         pat_arg = re.compile(rf"(?<![a-z0-9_#]){re.escape(sv)}(?![a-z0-9_])")
@@ -1249,11 +1309,19 @@ def extract_scoped_authorized_amount_bounds(
     raw_clauses = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", normalized_text)
     clauses = [c.strip() for c in raw_clauses if c and c.strip()]
 
-    # P13-04: Closed-world positive verification of whole-turn unconditionality BEFORE allowing ANY cap raise!
-    # Unrecognized extra sentences (`"My approval is required first."`, `"On condition that I agree."`,
-    # `"Requires my approval."`, `"Do this on my confirmation."`, `"Disregard that request."`, etc.)
-    # NEVER pass the closed-world raise gate and CANNOT widen an existing cap!
-    def _parse_unconditional_cap_directive(cl: str) -> tuple[str, Decimal] | None:
+    # P13-04 & P14-03: Closed-world positive verification of whole-turn unconditionality, directional verbs,
+    # and overlapping-scope consistency BEFORE allowing ANY cap raise!
+    def _verb_direction(verb_str: str) -> str | None:
+        vl = (verb_str or "").strip().lower()
+        if vl in _MONETARY_LOWER_ONLY_VERBS:
+            return "lower"
+        if vl in _MONETARY_RAISE_ONLY_VERBS:
+            return "raise"
+        if vl in _MONETARY_NEUTRAL_CAP_VERBS:
+            return "neutral"
+        return None
+
+    def _parse_unconditional_cap_directive(cl: str) -> tuple[str, Decimal, str] | None:
         if (
             "?" in cl
             or _MONETARY_QUESTION_LEAD_RE.search(cl)
@@ -1265,20 +1333,43 @@ def extract_scoped_authorized_amount_bounds(
         sc = infer_monetary_scope_from_text(cl)
         if sc == "ambiguous":
             return None
+        verb_tok = ""
+        from_str: str | None = None
+        to_str: str | None = None
         if _MONETARY_OLD_MODIFIER_RE.search(cl):
             m_ft = _MONETARY_ACTIVE_FROM_TO_RE.fullmatch(cl)
             if m_ft is None:
                 return None
-            decs = extract_decimal_amounts(m_ft.group("amt"))
-            return (sc, decs[-1]) if decs else None
-        st = _MONETARY_CLAUSE_PREFIX_RE.sub("", cl).strip()
-        if not st:
+            verb_tok = m_ft.group("verb") or ""
+            from_str = m_ft.group("from_amt")
+            to_str = m_ft.group("amt")
+        else:
+            st = _MONETARY_CLAUSE_PREFIX_RE.sub("", cl).strip()
+            if not st:
+                return None
+            m_c = _ANCHORED_CAP_CHANGE_RE.fullmatch(st)
+            if m_c is None:
+                return None
+            verb_tok = m_c.group("verb1") or m_c.group("verb2") or ""
+            from_str = m_c.group("from_amt1") or m_c.group("from_amt2")
+            to_str = m_c.group("amt")
+        direction = _verb_direction(verb_tok)
+        if direction is None or not to_str:
             return None
-        m_c = _ANCHORED_CAP_CHANGE_RE.fullmatch(st)
-        if m_c is None:
+        to_decs = extract_decimal_amounts(to_str)
+        if not to_decs:
             return None
-        decs = extract_decimal_amounts(m_c.group("amt") or "")
-        return (sc, decs[-1]) if decs else None
+        to_amt = to_decs[-1]
+        if from_str:
+            from_decs = extract_decimal_amounts(from_str)
+            if from_decs:
+                from_amt = from_decs[-1]
+                # Reject contradictory directional `from -> to` clauses (`"Reduce from $20 to $1000"` / `"Raise from $1000 to $20"`; P14-03)!
+                if direction == "lower" and to_amt > from_amt:
+                    return None
+                if direction == "raise" and to_amt < from_amt:
+                    return None
+        return sc, to_amt, direction
 
     turn_allows_cap_raise = (
         not turn_has_conditional_gate
@@ -1300,56 +1391,70 @@ def extract_scoped_authorized_amount_bounds(
                 break
         if directive_count == 0 or any(len(vals) > 1 for vals in directive_by_scope.values()):
             turn_allows_cap_raise = False
+        # Overlapping-scope same-turn conflict check: if `"general"` is set to `g_amt` AND any specific scope
+        # asks for `s_amt > g_amt` in the SAME turn (in ANY sentence order!), forbid raising (P14-03)!
+        if turn_allows_cap_raise and "general" in directive_by_scope:
+            g_min = min(directive_by_scope["general"])
+            for s_other, s_vals in directive_by_scope.items():
+                if s_other != "general" and max(s_vals) > g_min:
+                    turn_allows_cap_raise = False
+                    break
 
-    def _apply_cap_update(scope: str, cand: Decimal, *, may_raise_explicit: bool, is_explicit: bool) -> None:
+    def _apply_cap_update(
+        scope: str,
+        cand: Decimal,
+        *,
+        direction: str,
+        is_explicit: bool,
+    ) -> None:
         if scope == "ambiguous":
             return
+        may_raise_explicit = direction in {"raise", "neutral"}
         if scope == "general":
-            # Tightening/setting general cap also tightens any looser active scoped caps!
-            eff_min = min(scoped.values()) if scoped else None
+            # Compare `"general"` against its OWN slot `cur_gen` (NEVER `min` across unrelated scopes like `withdrawal=10`; P14-03)!
             cur_gen = scoped.get("general")
-            if cur_gen is None and not scoped:
-                scoped["general"] = cand
-                if is_explicit:
-                    exp_scopes.add("general")
-                return
-            if eff_min is not None and cand <= eff_min:
+            if cur_gen is None or cand <= cur_gen:
+                if direction == "raise" and cur_gen is not None and cand < cur_gen:
+                    return
                 scoped["general"] = cand
                 if is_explicit:
                     exp_scopes.add("general")
                 for existing_s in list(scoped.keys()):
-                    if cand < scoped[existing_s]:
+                    if existing_s != "general" and cand < scoped[existing_s]:
                         scoped[existing_s] = cand
                         if is_explicit:
                             exp_scopes.add(existing_s)
                 return
-            # Raise attempt on unscoped `"general"` ONLY raises `"general"` itself when whole turn is positively unconditional,
-            # NEVER weakens a tighter explicitly-named scope like `"transfer": 20`!
+            # Raise attempt on `"general"` (`cand > cur_gen`): ONLY updates `"general"` itself when whole turn
+            # is positively unconditional, NEVER weakens tighter explicitly-scoped bounds (like `transfer: 20` or `withdrawal: 10`)!
             if may_raise_explicit and turn_allows_cap_raise:
-                if cur_gen is not None and (not any(s != "general" and scoped[s] < cand for s in scoped)):
-                    scoped["general"] = cand
-                    if is_explicit:
-                        exp_scopes.add("general")
-                elif not any(s != "general" and scoped[s] < cand for s in scoped):
-                    scoped["general"] = cand
-                    if is_explicit:
-                        exp_scopes.add("general")
+                scoped["general"] = cand
+                if is_explicit:
+                    exp_scopes.add("general")
             return
 
         # Operation-specific scope (`transfer`, `withdrawal`, `payment`, ...)
         cur_s = scoped.get(scope)
+        cur_gen = scoped.get("general")
+        eff_applicable = [v for v in (cur_s, cur_gen) if v is not None]
+        eff_cur = min(eff_applicable) if eff_applicable else None
         has_cap_s = scope in exp_scopes
-        if cur_s is None:
+        if eff_cur is None:
             scoped[scope] = cand
             if is_explicit:
                 exp_scopes.add(scope)
             return
-        if cand <= cur_s:
+        if cand <= eff_cur:
+            if direction == "raise" and cand < eff_cur:
+                return
             scoped[scope] = cand
             if is_explicit:
                 exp_scopes.add(scope)
             return
-        # Candidate is strictly greater than existing bound for this scope: require closed-world whole-turn unconditionality!
+        # Candidate exceeds effective bound for this scope: NEVER pierce an active `"general"` ceiling,
+        # and require directional raise-capable verb + closed-world whole-turn unconditionality (P13-04/P14-03)!
+        if cur_gen is not None and cand > cur_gen:
+            return
         if may_raise_explicit and turn_allows_cap_raise:
             scoped[scope] = cand
             if is_explicit:
@@ -1367,27 +1472,20 @@ def extract_scoped_authorized_amount_bounds(
         if _MONETARY_COND_INFO_RE.search(clause):
             continue
 
-        scope = infer_monetary_scope_from_text(clause)
-
-        if _MONETARY_OLD_MODIFIER_RE.search(clause):
-            m_ft = _MONETARY_ACTIVE_FROM_TO_RE.fullmatch(clause)
-            if m_ft is not None:
-                decs = extract_decimal_amounts(m_ft.group("amt"))
-                if decs:
-                    _apply_cap_update(scope, decs[-1], may_raise_explicit=True, is_explicit=True)
+        # 1. Whole-clause explicit active cap/limit modification (with directional `from -> to` check; P11-05/P12-04/P14-03)
+        parsed_explicit = _parse_unconditional_cap_directive(clause)
+        if parsed_explicit is not None:
+            p_scope, p_amt, p_dir = parsed_explicit
+            _apply_cap_update(p_scope, p_amt, direction=p_dir, is_explicit=True)
             continue
 
+        if _MONETARY_OLD_MODIFIER_RE.search(clause):
+            continue
+
+        scope = infer_monetary_scope_from_text(clause)
         stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", clause).strip()
         if not stripped:
             continue
-
-        # 1. Whole-clause explicit active cap/limit modification (P11-05/P12-04)
-        m_cap = _ANCHORED_CAP_CHANGE_RE.fullmatch(stripped)
-        if m_cap is not None:
-            decs = extract_decimal_amounts(m_cap.group("amt") or "")
-            if decs:
-                _apply_cap_update(scope, decs[-1], may_raise_explicit=True, is_explicit=True)
-                continue
 
         # 2. Whole-clause stative cap or upper-bound action (never raises an existing explicit cap!)
         m_stat = _ANCHORED_CAP_STATIVE_RE.fullmatch(stripped)
@@ -1395,14 +1493,14 @@ def extract_scoped_authorized_amount_bounds(
             raw_amt = m_stat.group("amt") or m_stat.group("amt2")
             decs = extract_decimal_amounts(raw_amt or "")
             if decs:
-                _apply_cap_update(scope, decs[-1], may_raise_explicit=False, is_explicit=True)
+                _apply_cap_update(scope, decs[-1], direction="lower", is_explicit=True)
                 continue
 
         m_bnd = _ANCHORED_BOUND_ACTION_RE.fullmatch(stripped)
         if m_bnd is not None:
             decs = extract_decimal_amounts(m_bnd.group("amt") or "")
             if decs:
-                _apply_cap_update(scope, decs[-1], may_raise_explicit=False, is_explicit=True)
+                _apply_cap_update(scope, decs[-1], direction="lower", is_explicit=True)
                 continue
 
         # 3. Anchored direct imperative action amount (never raises a locked explicit cap!)
@@ -1410,7 +1508,7 @@ def extract_scoped_authorized_amount_bounds(
             cleaned_clause = _FROM_AMOUNT_RE.sub(" ", stripped)
             act_decs = extract_decimal_amounts(cleaned_clause)
             if act_decs:
-                _apply_cap_update(scope, act_decs[-1], may_raise_explicit=False, is_explicit=False)
+                _apply_cap_update(scope, act_decs[-1], direction="lower", is_explicit=False)
     return scoped, exp_scopes
 
 
