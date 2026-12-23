@@ -125,6 +125,7 @@ class ExecutionWitness:
     policy_hash: str
     turn_index: int
     issued_at_ns: int
+    call_id: str = ""
     status: str = "issued"  # "issued" | "consumed" (terminal) | "failed"
     grant_consumed: bool = False
 
@@ -147,6 +148,8 @@ class CommitGate:
     def reset(self) -> None:
         # Maps (tool_name, inner_tool_name, arg_hash, epoch) -> ExecutionWitness
         self._witnesses: dict[tuple[str, str, str, int], ExecutionWitness] = {}
+        # Maps consumed `(epoch, call_id)` so replaying a consumed call_id is always rejected (P9-15)
+        self._consumed_call_ids: set[tuple[int, str]] = set()
         # Maps (rule_key, tool_name, arg_hash) -> hit count
         self._block_strikes: dict[tuple[str, str, str], int] = {}
         self.mutating_calls_seen: int = 0
@@ -184,21 +187,33 @@ class CommitGate:
     ) -> ExecutionWitness | None:
         """Finalize single-use witness & reserved grant after tool execution.
 
-        Blocker #10 invariant: `consumed` is terminal & immutable — a late error can NEVER
-        revert a consumed witness back to `failed` or reopen a consumed single-use grant!
+        Blocker #10/#11 (P9-15) invariants:
+          - `consumed` is terminal & immutable — a late error can NEVER revert it.
+          - Active witness resolution is bound strictly to `call.call_id`: a late duplicate error
+            from a prior attempt (`c1`) can NEVER cancel an in-flight newer attempt (`c2`)!
         """
         inner_key, _, arg_h = self._effective_binding(call)
-        key = (call.name, inner_key, arg_h, ledger.active_authority.epoch)
+        epoch = ledger.active_authority.epoch
+        key = (call.name, inner_key, arg_h, epoch)
         w = self._witnesses.get(key)
 
         # Immutable terminal guard: once consumed, NEVER undo!
         if w is not None and w.status == "consumed":
             return w
 
+        cid = str(getattr(call, "call_id", "") or "").strip()
+        if w is not None and (w.call_id or cid) and cid != w.call_id:
+            # Stale/mismatched `call_id` callback: NEVER mutate another in-flight attempt's witness or grant!
+            return None
+        if cid and (epoch, cid) in self._consumed_call_ids:
+            return w
+
         reserved_grant = ledger.active_authority.find_reserved_grant(call)
         if succeeded:
             if w is not None:
                 w.status = "consumed"
+            if cid:
+                self._consumed_call_ids.add((epoch, cid))
             if reserved_grant is not None and reserved_grant.single_use:
                 reserved_grant.consumed = True
                 reserved_grant.reserved = False
@@ -579,9 +594,13 @@ class CommitGate:
         # ------------------------------------------------------------------
         witness_id = ""
         if effective_rule.mutating and self.config.enable_execution_witness:
-            w_key = (call.name, inner_key, arg_h, ledger.active_authority.epoch)
+            epoch = ledger.active_authority.epoch
+            cid = str(getattr(call, "call_id", "") or "").strip()
+            w_key = (call.name, inner_key, arg_h, epoch)
             existing = self._witnesses.get(w_key)
-            if existing is not None and existing.status in {"issued", "consumed"}:
+            if (cid and (epoch, cid) in self._consumed_call_ids) or (
+                existing is not None and existing.status in {"issued", "consumed"}
+            ):
                 return self._emit_block(
                     verdict_class="HARD_DENY",
                     violated_rule="d-duplicate-commit",
@@ -597,8 +616,8 @@ class CommitGate:
                     elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                     guard_usage=tb_usage,
                     extra_meta={
-                        "duplicate_witness_id": existing.witness_id,
-                        "existing_status": existing.status,
+                        "duplicate_witness_id": existing.witness_id if existing is not None else "",
+                        "existing_status": existing.status if existing is not None else "finalized_call_id",
                         "inner_tool_name": inner_key,
                     },
                 )
@@ -609,7 +628,7 @@ class CommitGate:
 
             now_ns = time.perf_counter_ns()
             witness_id = hashlib.sha256(
-                f"{call.name}:{inner_key}:{arg_h}:{ledger.active_authority.epoch}:{ledger.policy_graph.policy_hash}:{now_ns}".encode(
+                f"{call.name}:{inner_key}:{arg_h}:{epoch}:{cid}:{ledger.policy_graph.policy_hash}:{now_ns}".encode(
                     "utf-8"
                 )
             ).hexdigest()[:16]
@@ -618,10 +637,11 @@ class CommitGate:
                 tool_name=call.name,
                 inner_tool_name=inner_key,
                 arg_hash=arg_h,
-                epoch=ledger.active_authority.epoch,
+                epoch=epoch,
                 policy_hash=ledger.policy_graph.policy_hash,
                 turn_index=ctx.turn_index,
                 issued_at_ns=now_ns,
+                call_id=cid,
                 status="issued",
             )
 
@@ -932,7 +952,8 @@ def extract_binary_logprob_strict(
 
         chosen_tok_norm: str | None = None
         chosen_lp_val: float | None = None
-        top = raw.get("top_logprobs")
+        raw_top = raw.get("top_logprobs")
+        nested_top: Any = None
         logprobs_obj = raw.get("logprobs")
         if isinstance(logprobs_obj, Mapping):
             tok_lps = logprobs_obj.get("token_logprobs")
@@ -962,34 +983,63 @@ def extract_binary_logprob_strict(
                     surf_neg = tok in neg_set
                     if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
                         return None, True
-                if top is None:
-                    top = first_entry.get("top_logprobs")
+                nested_top = first_entry.get("top_logprobs")
 
-        items: list[tuple[str, float]] = []
-        if isinstance(top, Mapping):
-            for k_tok, lp in top.items():
-                val = _parse_valid_logprob(lp)
-                if val is None:
-                    return None, True
-                items.append((str(k_tok), val))
-        elif isinstance(top, list):
-            for entry in top:
-                if isinstance(entry, Mapping) and "token" in entry and "logprob" in entry:
+        def _parse_top_lp_strict(src: Any) -> dict[str, float] | None:
+            """Parse `top_logprobs` into a unique normalized token->logprob dict (rejects duplicate normalized tokens; P9-14)."""
+            out_map: dict[str, float] = {}
+            if isinstance(src, Mapping):
+                for k_tok, lp in src.items():
+                    val = _parse_valid_logprob(lp)
+                    if val is None:
+                        return None
+                    tnorm = str(k_tok).strip().lower()
+                    if not tnorm or tnorm in out_map:
+                        return None
+                    out_map[tnorm] = val
+                return out_map
+            if isinstance(src, list):
+                for entry in src:
+                    if not isinstance(entry, Mapping) or "token" not in entry or "logprob" not in entry:
+                        return None
                     val = _parse_valid_logprob(entry["logprob"])
                     if val is None:
-                        return None, True
-                    items.append((str(entry["token"]), val))
+                        return None
+                    tnorm = str(entry["token"]).strip().lower()
+                    if not tnorm or tnorm in out_map:
+                        return None
+                    out_map[tnorm] = val
+                return out_map
+            return None
 
-        if items:
-            # Verify chosen token logprob consistency with top_logprobs when both present (P8-13)
+        parsed_raw_top: dict[str, float] | None = None
+        parsed_nested_top: dict[str, float] | None = None
+        if raw_top is not None:
+            parsed_raw_top = _parse_top_lp_strict(raw_top)
+            if parsed_raw_top is None:
+                return None, True
+        if nested_top is not None:
+            parsed_nested_top = _parse_top_lp_strict(nested_top)
+            if parsed_nested_top is None:
+                return None, True
+
+        # P9-14: Reject conflicting top-level vs nested `top_logprobs`!
+        if parsed_raw_top is not None and parsed_nested_top is not None:
+            if set(parsed_raw_top.keys()) != set(parsed_nested_top.keys()):
+                return None, True
+            if any(abs(parsed_raw_top[k] - parsed_nested_top[k]) > 1e-6 for k in parsed_raw_top):
+                return None, True
+
+        top_map = parsed_raw_top if parsed_raw_top is not None else parsed_nested_top
+
+        if top_map:
+            # P9-14: Strict exact-consistency check (`<= 1e-5`, zero duplicate tokens) against chosen token logprob!
             if chosen_tok_norm is not None and chosen_lp_val is not None:
-                matching_top = [val for k_tok, val in items if k_tok.strip().lower() == chosen_tok_norm]
-                if matching_top and all(abs(chosen_lp_val - tv) > 1e-2 for tv in matching_top):
+                if chosen_tok_norm in top_map and abs(chosen_lp_val - top_map[chosen_tok_norm]) > 1e-5:
                     return None, True
             lp_pos: float | None = None
             lp_neg: float | None = None
-            for k_tok, val in items:
-                tlow = k_tok.strip().lower()
+            for tlow, val in top_map.items():
                 if tlow in pos_set:
                     lp_pos = val if lp_pos is None else max(lp_pos, val)
                 elif tlow in neg_set:

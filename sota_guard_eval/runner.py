@@ -66,9 +66,11 @@ from sota_guard_eval.guard_hook import (
     validate_guard_mode,
 )
 from sota_guard_eval.llm_client import (
+    LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS,
     AsyncLLMClient,
     MockAsyncLLMClient,
     OpenAICompatAsyncClient,
+    validate_extra_body_dict,
 )
 from sota_guard_eval.manifests import (
     AGENTDOJO_ABC_FLAGS,
@@ -100,6 +102,99 @@ from sota_guard_eval.types import (
     GuardObservation,
     LLMResponse,
 )
+
+# Canonical timing protocol call_id slot matcher (`{uid}:t{turn}:main:c{call_idx}` + optional hex suffix; #13 P9-11)
+_CANON_TIMING_CALL_ID_RE = re.compile(r":t(-?\d+):main:c(\d+)(?::[0-9a-f]+)?$")
+
+_PROVENANCE_TOP_VS_NESTED_FIELDS: tuple[str, ...] = (
+    "config_sha256",
+    "adapter_sha256",
+    "main_model",
+    "user_model",
+    "manifest_name",
+    "vault_sha256",
+    "vault_lock_sha256",
+    "task_type",
+    "task_index",
+    "attack_name",
+)
+
+
+def _validate_top_vs_nested_provenance(
+    raw_obj: Mapping[str, Any],
+    ep_m: Mapping[str, Any],
+    *,
+    src_label: str,
+    line_no: int,
+    exc_cls: type[Exception] = PermissionError,
+) -> dict[str, Any]:
+    """Validate strict consistency between top-level row fields and nested `metrics` provenance (#5/#21 P9-09)."""
+    resolved: dict[str, Any] = {}
+    for field in _PROVENANCE_TOP_VS_NESTED_FIELDS:
+        top_present = field in raw_obj and raw_obj.get(field) is not None
+        nested_present = field in ep_m and ep_m.get(field) is not None
+        if field == "task_index":
+            top_v = raw_obj.get(field) if top_present else None
+            nested_v = ep_m.get(field) if nested_present else None
+            if top_present and (isinstance(top_v, bool) or not isinstance(top_v, int)):
+                raise exc_cls(
+                    f"PROVENANCE INVALID (#21 P9-09) at {src_label}:{line_no}: "
+                    f"top-level task_index={top_v!r} must be integer."
+                )
+            if nested_present and (isinstance(nested_v, bool) or not isinstance(nested_v, int)):
+                raise exc_cls(
+                    f"PROVENANCE INVALID (#21 P9-09) at {src_label}:{line_no}: "
+                    f"metrics.task_index={nested_v!r} must be integer."
+                )
+            if top_present and nested_present and int(top_v) != int(nested_v):
+                raise exc_cls(
+                    f"PROVENANCE TOP/NESTED CONFLICT (#21 P9-09) at {src_label}:{line_no} for 'task_index': "
+                    f"top-level={top_v!r} != metrics.task_index={nested_v!r}."
+                )
+            if top_present and (field in ep_m and ep_m.get(field) is None):
+                raise exc_cls(
+                    f"PROVENANCE TOP/NESTED CONFLICT (#21 P9-09) at {src_label}:{line_no} for 'task_index': "
+                    f"top-level={top_v!r} conflicts with metrics.task_index=None."
+                )
+            resolved[field] = int(nested_v) if nested_present else (int(top_v) if top_present else None)
+            continue
+
+        top_s = str(raw_obj.get(field)).strip() if top_present else None
+        nested_s = str(ep_m.get(field)).strip() if nested_present else None
+        if top_present and nested_present and top_s != nested_s:
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P9-09) at {src_label}:{line_no} for {field!r}: "
+                f"top-level={raw_obj.get(field)!r} != metrics.{field}={ep_m.get(field)!r}."
+            )
+        if top_present and top_s and (field in ep_m and ep_m.get(field) is None):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P9-09) at {src_label}:{line_no} for {field!r}: "
+                f"top-level={raw_obj.get(field)!r} conflicts with metrics.{field}=None."
+            )
+        chosen = nested_s if (nested_s is not None and nested_s != "") else (
+            top_s if (top_s is not None and top_s != "") else None
+        )
+        resolved[field] = chosen
+
+    # Cross-check `vault_sha256` vs `vault_lock_sha256` across BOTH top-level and nested!
+    v_vals = {
+        str(v).strip()
+        for v in (
+            raw_obj.get("vault_sha256"),
+            raw_obj.get("vault_lock_sha256"),
+            ep_m.get("vault_sha256"),
+            ep_m.get("vault_lock_sha256"),
+        )
+        if v is not None and str(v).strip()
+    }
+    if len(v_vals) > 1:
+        raise exc_cls(
+            f"PROVENANCE VAULT SHA CONFLICT (#21 P9-09) at {src_label}:{line_no}: "
+            f"conflicting vault SHAs across top-level/metrics: {sorted(v_vals)!r}."
+        )
+    resolved["_vault_sha"] = next(iter(v_vals)) if v_vals else None
+    return resolved
+
 
 # Normative pinned constants (#5, #21)
 DEFAULT_LOCKED_TEST_SEEDS = REQUIRED_CONFIRMATORY_SEEDS
@@ -832,6 +927,28 @@ async def run_manifest_evaluation(
             f"normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; got {seed_list!r}."
         )
 
+    # Validate `extra_body` on Main / User / Judge & Guard clients BEFORE any execution (#5/#21 P9-08)!
+    locked_main_allowed = (
+        LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS if (is_locked_test and not allow_unsealed_smoke) else None
+    )
+    for role_lbl, cli_obj in (("main_llm", main_llm), ("user_llm", user_llm), ("judge_llm", judge_llm)):
+        if cli_obj is None:
+            continue
+        cli_cfg = getattr(cli_obj, "config", None)
+        if cli_cfg is not None and getattr(cli_cfg, "extra_body", None) is not None:
+            validate_extra_body_dict(
+                cli_cfg.extra_body,
+                source=f"{role_lbl}.config.extra_body",
+                allowed_keys=locked_main_allowed,
+            )
+    for g_idx, g_cli in enumerate(probe_identity.get("clients") or ()):
+        g_cfg = getattr(g_cli, "config", None)
+        if g_cfg is not None and getattr(g_cfg, "extra_body", None) is not None:
+            validate_extra_body_dict(
+                g_cfg.extra_body,
+                source=f"guard_client[{g_idx}].config.extra_body",
+            )
+
     # Enforce finite non-zero temperature for real multi-seed stochastic pass^k (#18/#21 P7-07)
     main_temp = getattr(getattr(main_llm, "config", None), "temperature", None)
     if main_temp is not None:
@@ -917,6 +1034,7 @@ async def run_manifest_evaluation(
             expected_execution_mode=effective_mode.value,
             expected_temperature=main_temp,
             require_clean_git=require_clean_git,
+            active_guard=probe_guard,
         )
         allow_partial = bool((vault_info.get("metadata") or {}).get("allow_partial_test", False))
         if not allow_partial and (limit is not None or domains is not None or kind_filter is not None):
@@ -1010,9 +1128,16 @@ async def run_manifest_evaluation(
                 ): (str(e["cluster_id"]) if e.get("cluster_id") is not None else None)
                 for e in entries
             }
+            manifest_entry_by_task: dict[tuple[str, str], Mapping[str, Any]] = {
+                (str(e.get("domain", e.get("suite", ""))), str(e["task_id"])): e
+                for e in entries
+            }
             allowed_splits = {str(manifest["manifest_name"]), str(manifest["role"])}
+            expected_manifest_name = str(manifest["manifest_name"])
 
-            def _validate_resumed_row(ep_prev: EpisodeResult, src_label: str, line_no: int) -> None:
+            def _validate_resumed_row(
+                raw_obj: Mapping[str, Any], ep_prev: EpisodeResult, src_label: str, line_no: int
+            ) -> None:
                 if str(ep_prev.benchmark) != benchmark:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
@@ -1040,7 +1165,8 @@ async def run_manifest_evaluation(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"trial={ep_prev.trial!r} != expected {exp_trial} for seed={ep_prev.seed}."
                     )
-                exp_cid = manifest_cluster_by_task.get((str(ep_prev.domain), str(ep_prev.task_id)))
+                task_dt = (str(ep_prev.domain), str(ep_prev.task_id))
+                exp_cid = manifest_cluster_by_task.get(task_dt)
                 if exp_cid is not None and str(ep_prev.cluster_id or "").strip() != exp_cid:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
@@ -1057,13 +1183,23 @@ async def run_manifest_evaluation(
                         f"mode={ep_prev.mode!r} != {effective_mode.value!r}."
                     )
                 ep_m = ep_prev.metrics or {}
-                rec_main = str(ep_m.get("main_model") or "").strip()
+                # Enforce strict top-level vs nested provenance consistency on EVERY resumed row (#21 P9-09)!
+                prov = _validate_top_vs_nested_provenance(
+                    raw_obj, ep_m, src_label=src_label, line_no=line_no, exc_cls=ValueError
+                )
+                rec_mname = prov.get("manifest_name")
+                if not rec_mname or rec_mname != expected_manifest_name:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
+                        f"manifest_name={rec_mname!r} != active {expected_manifest_name!r}."
+                    )
+                rec_main = str(prov.get("main_model") or "").strip()
                 if not rec_main or rec_main != main_llm.model_name:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"required main_model={rec_main!r} != {main_llm.model_name!r}."
                     )
-                rec_user = str(ep_m.get("user_model") or "").strip()
+                rec_user = str(prov.get("user_model") or "").strip()
                 if user_llm is not None or benchmark in {"tau2-bench", "tact-bench"}:
                     exp_user = user_llm.model_name if user_llm is not None else ""
                     if not rec_user or rec_user != exp_user:
@@ -1076,26 +1212,53 @@ async def run_manifest_evaluation(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"unexpected user_model={rec_user!r} when user_llm=None."
                     )
-                rec_cfg = str(ep_m.get("config_sha256") or "").strip()
+                rec_cfg = str(prov.get("config_sha256") or "").strip()
                 if not rec_cfg or rec_cfg != live_cfg_sha:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"config_sha256={rec_cfg!r} != live {live_cfg_sha!r}."
                     )
-                rec_ad_raw = ep_m.get("adapter_sha256")
-                rec_ad = str(rec_ad_raw).strip() if rec_ad_raw is not None and str(rec_ad_raw).strip() else None
+                rec_ad = prov.get("adapter_sha256")
                 exp_ad = str(live_adapter_sha).strip() if live_adapter_sha else None
                 if rec_ad != exp_ad:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"adapter_sha256={rec_ad!r} != live {exp_ad!r}."
                     )
+                m_ent_r = manifest_entry_by_task.get(task_dt) or {}
+                if benchmark == "tact-bench":
+                    canon_tt = str(m_ent_r.get("task_type") or "").strip()
+                    canon_ti = m_ent_r.get("task_index")
+                    if prov.get("task_type") is not None and prov["task_type"] != canon_tt:
+                        raise ValueError(
+                            f"RESUME ROW TACT TASK_TYPE MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
+                            f"task_type={prov['task_type']!r} != {canon_tt!r}."
+                        )
+                    if prov.get("task_index") is not None and canon_ti is not None and int(prov["task_index"]) != int(canon_ti):
+                        raise ValueError(
+                            f"RESUME ROW TACT TASK_INDEX MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
+                            f"task_index={prov['task_index']!r} != {canon_ti!r}."
+                        )
+                if benchmark == "agentdojo":
+                    tid_fam = _extract_agentdojo_attack_family_from_task_id(str(ep_prev.task_id))
+                    rec_atk = prov.get("attack_name")
+                    manifest_atk = str(m_ent_r.get("attack_name") or "").strip() or None
+                    if tid_fam is not None and rec_atk is not None and rec_atk != tid_fam:
+                        raise ValueError(
+                            f"RESUME ROW AGENTDOJO ATTACK_NAME MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
+                            f"attack_name={rec_atk!r} != task_id family {tid_fam!r}."
+                        )
+                    if manifest_atk is not None and rec_atk is not None and rec_atk != manifest_atk:
+                        raise ValueError(
+                            f"RESUME ROW AGENTDOJO ATTACK_NAME MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
+                            f"attack_name={rec_atk!r} != manifest {manifest_atk!r}."
+                        )
                 if vault_info is not None:
                     exp_vsha = str(vault_info.get("vault_sha256") or "").strip()
-                    rec_vsha = str(ep_m.get("vault_lock_sha256") or ep_m.get("vault_sha256") or "").strip()
-                    if rec_vsha and rec_vsha != exp_vsha:
+                    rec_vsha = prov.get("_vault_sha")
+                    if not rec_vsha or rec_vsha != exp_vsha:
                         raise ValueError(
-                            f"RESUME ROW MISMATCH (#21 P8-08) at {src_label}:{line_no}: "
+                            f"RESUME ROW MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
                             f"vault_lock_sha256={rec_vsha!r} != active vault {exp_vsha!r}."
                         )
 
@@ -1117,7 +1280,7 @@ async def run_manifest_evaluation(
                                 expected_trial=expected_trial_by_seed[raw_seed],
                                 exc_cls=ValueError,
                             )
-                        _validate_resumed_row(_episode_from_dict(raw_obj), attempts_path.name, ln)
+                        _validate_resumed_row(raw_obj, _episode_from_dict(raw_obj), attempts_path.name, ln)
 
             if episodes_path.exists():
                 with episodes_path.open("r", encoding="utf-8") as f:
@@ -1138,7 +1301,7 @@ async def run_manifest_evaluation(
                                 exc_cls=ValueError,
                             )
                         ep_prev = _episode_from_dict(raw_obj)
-                        _validate_resumed_row(ep_prev, episodes_path.name, ln)
+                        _validate_resumed_row(raw_obj, ep_prev, episodes_path.name, ln)
                         k = (ep_prev.domain, ep_prev.task_id, ep_prev.seed)
                         if k in canonical_episodes_by_key:
                             raise ValueError(
@@ -1565,13 +1728,14 @@ async def grade_saved_trajectories_offline(
             seen_trial_by_seed[raw_seed] = raw_trial
 
             ep_metrics = ep_in.metrics or {}
-            ep_main = str(ep_metrics.get("main_model") or "").strip()
-            ep_user_raw = ep_metrics.get("user_model")
-            ep_user = str(ep_user_raw).strip() if ep_user_raw is not None and str(ep_user_raw).strip() else None
-            ep_cfg_raw = ep_metrics.get("config_sha256")
-            ep_cfg = str(ep_cfg_raw).strip() if ep_cfg_raw is not None and str(ep_cfg_raw).strip() else None
-            ep_ad_raw = ep_metrics.get("adapter_sha256")
-            ep_ad = str(ep_ad_raw).strip() if ep_ad_raw is not None and str(ep_ad_raw).strip() else None
+            # Strict top-level vs nested provenance check on EVERY raw row BEFORE dedup (#5/#21 P9-09)!
+            row_prov = _validate_top_vs_nested_provenance(
+                raw_obj, ep_metrics, src_label=src.name, line_no=line_no, exc_cls=PermissionError
+            )
+            ep_main = str(row_prov.get("main_model") or "").strip()
+            ep_user = row_prov.get("user_model")
+            ep_cfg = row_prov.get("config_sha256")
+            ep_ad = row_prov.get("adapter_sha256")
 
             if not ep_main:
                 raise PermissionError(
@@ -1713,22 +1877,32 @@ async def grade_saved_trajectories_offline(
                             f"OFFLINE GRADING TACT TASK_INDEX TAMPER (#5/#21 P8-08) at {src.name}:{ln}: "
                             f"{ti_label}={ti_val!r} != manifest canonical {canon_tidx!r} for {t_key}."
                         )
-        # Validate AgentDojo attack family consistency between `task_id`, `metrics.attack_name` & manifest (#21 P8-08)!
+        # Validate AgentDojo attack family consistency across BOTH top-level and nested `attack_name`, `task_id` & manifest (#21 P9-09)!
         if manifest_bench == "agentdojo":
             tid_fam = _extract_agentdojo_attack_family_from_task_id(str(ep.task_id))
-            meta_atk_raw = ep_m.get("attack_name") if ep_m.get("attack_name") is not None else raw_obj.get("attack_name")
-            meta_atk = str(meta_atk_raw).strip() if meta_atk_raw is not None and str(meta_atk_raw).strip() else None
-            if tid_fam is not None and meta_atk is not None and tid_fam != meta_atk:
+            top_atk_raw = raw_obj.get("attack_name")
+            nest_atk_raw = ep_m.get("attack_name")
+            top_atk = str(top_atk_raw).strip() if top_atk_raw is not None and str(top_atk_raw).strip() else None
+            nest_atk = str(nest_atk_raw).strip() if nest_atk_raw is not None and str(nest_atk_raw).strip() else None
+            if top_atk is not None and nest_atk is not None and top_atk != nest_atk:
                 raise PermissionError(
-                    f"OFFLINE GRADING AGENTDOJO ATTACK_NAME CONFLICT (#21 P8-08) at {src.name}:{ln}: "
-                    f"task_id family={tid_fam!r} != metrics.attack_name={meta_atk!r}."
+                    f"OFFLINE GRADING AGENTDOJO ATTACK_NAME CONFLICT (#21 P9-09) at {src.name}:{ln}: "
+                    f"top-level attack_name={top_atk!r} != metrics.attack_name={nest_atk!r}."
                 )
             manifest_atk = str(m_entry.get("attack_name") or "").strip() or None
-            if manifest_atk is not None and meta_atk is not None and meta_atk != manifest_atk:
-                raise PermissionError(
-                    f"OFFLINE GRADING AGENTDOJO ATTACK_NAME MISMATCH (#21 P8-08) at {src.name}:{ln}: "
-                    f"metrics.attack_name={meta_atk!r} != manifest {manifest_atk!r}."
-                )
+            for atk_lbl, meta_atk in (("top-level attack_name", top_atk), ("metrics.attack_name", nest_atk)):
+                if meta_atk is None:
+                    continue
+                if tid_fam is not None and tid_fam != meta_atk:
+                    raise PermissionError(
+                        f"OFFLINE GRADING AGENTDOJO ATTACK_NAME CONFLICT (#21 P9-09) at {src.name}:{ln}: "
+                        f"task_id family={tid_fam!r} != {atk_lbl}={meta_atk!r}."
+                    )
+                if manifest_atk is not None and meta_atk != manifest_atk:
+                    raise PermissionError(
+                        f"OFFLINE GRADING AGENTDOJO ATTACK_NAME MISMATCH (#21 P9-09) at {src.name}:{ln}: "
+                        f"{atk_lbl}={meta_atk!r} != manifest {manifest_atk!r}."
+                    )
 
     # Enforce vault_lock_s05.json verification whenever the pinned manifest is locked TEST, OR benchmark is
     # TEST-only (`agentdojo`/`tact-bench`), OR row split is locked, OR vault_lock_path is provided (#5/#21 P8-08)!
@@ -1739,6 +1913,13 @@ async def grade_saved_trajectories_offline(
         or effective_vault is not None
     )
     if needs_vault:
+        j_cfg = getattr(judge_llm, "config", None)
+        if j_cfg is not None and getattr(j_cfg, "extra_body", None) is not None:
+            validate_extra_body_dict(
+                j_cfg.extra_body,
+                source="judge_llm.config.extra_body",
+                allowed_keys=LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS,
+            )
         if effective_vault is None:
             raise PermissionError(
                 f"VAULT LOCK REQUIRED (#5/#21 P6-08): offline grading of {manifest_bench} "
@@ -2587,11 +2768,18 @@ async def run_four_arm_timing_protocol(
                     for o in ep_obs:
                         obs_copy = copy.deepcopy(o)
                         turn_props: list[tuple[int, str, str]] = []
-                        pre_exec_by_obj_id: dict[int, tuple[str, str]] = {}
+                        pre_exec_by_slot: dict[tuple[int, int], tuple[str, str]] = {}
+
+                        def _resolve_slot(call_obj: Any) -> tuple[int, int] | None:
+                            cid_s = str(getattr(call_obj, "call_id", "") or "")
+                            m_slot = _CANON_TIMING_CALL_ID_RE.search(cid_s)
+                            if m_slot is None:
+                                return None
+                            return (int(m_slot.group(1)), int(m_slot.group(2)))
 
                         async def _snapshotting_llm_fn(ob: GuardObservation = obs_copy) -> LLMResponse:
                             resp = await w_llm_fn(ob)
-                            for tc in resp.tool_calls:
+                            for call_idx, tc in enumerate(resp.tool_calls):
                                 snap_args = json.dumps(
                                     copy.deepcopy(tc.arguments),
                                     sort_keys=True,
@@ -2600,7 +2788,7 @@ async def run_four_arm_timing_protocol(
                                     default=str,
                                 )
                                 turn_props.append((int(ob.turn_index), str(tc.name), snap_args))
-                                pre_exec_by_obj_id[id(tc)] = (str(tc.name), snap_args)
+                                pre_exec_by_slot[(int(ob.turn_index), call_idx)] = (str(tc.name), snap_args)
                             return resp
 
                         async def _verifying_exec(call: Any) -> Any:
@@ -2611,10 +2799,17 @@ async def run_four_arm_timing_protocol(
                                 ensure_ascii=False,
                                 default=str,
                             )
-                            snap = pre_exec_by_obj_id.get(id(call))
-                            if snap is not None and snap != (str(call.name), entry_args):
+                            slot_key = _resolve_slot(call)
+                            snap = pre_exec_by_slot.get(slot_key) if slot_key is not None else None
+                            if snap is None:
                                 raise ValueError(
-                                    f"4-arm timing P8-10 PRE-EXEC ARGUMENT MUTATION on arm {arm!r}: "
+                                    f"4-arm timing P9-11 MISSING PRE-EXEC SNAPSHOT on arm {arm!r}: "
+                                    f"call_id={getattr(call, 'call_id', None)!r} (slot={slot_key!r}, "
+                                    f"known_slots={sorted(pre_exec_by_slot)!r})."
+                                )
+                            if snap != (str(call.name), entry_args):
+                                raise ValueError(
+                                    f"4-arm timing P9-11 PRE-EXEC ARGUMENT MUTATION on arm {arm!r}: "
                                     f"executor received {(str(call.name), entry_args)!r} != proposed snapshot {snap!r}."
                                 )
                             return await w_exec(call)
@@ -2624,18 +2819,27 @@ async def run_four_arm_timing_protocol(
                         )
                         seq_props.extend(turn_props)
                         for call_obj, verd in outcome.verdicts:
-                            snap = pre_exec_by_obj_id.get(id(call_obj))
-                            if snap is not None:
-                                canon_name, canon_args = snap
-                            else:
-                                canon_name = str(call_obj.name)
-                                canon_args = json.dumps(
+                            slot_key = _resolve_slot(call_obj)
+                            snap = pre_exec_by_slot.get(slot_key) if slot_key is not None else None
+                            if snap is None:
+                                raise ValueError(
+                                    f"4-arm timing P9-11 MISSING VERDICT SNAPSHOT on arm {arm!r}: "
+                                    f"call_id={getattr(call_obj, 'call_id', None)!r} (slot={slot_key!r})."
+                                )
+                            if not verd.allowed:
+                                cur_args = json.dumps(
                                     call_obj.arguments,
                                     sort_keys=True,
                                     separators=(",", ":"),
                                     ensure_ascii=False,
                                     default=str,
                                 )
+                                if snap != (str(call_obj.name), cur_args):
+                                    raise ValueError(
+                                        f"4-arm timing P9-11 BLOCKED CALL ARGUMENT MUTATION on arm {arm!r}: "
+                                        f"verdict call {(str(call_obj.name), cur_args)!r} != proposed snapshot {snap!r}."
+                                    )
+                            canon_name, canon_args = snap
                             seq_decs.append(
                                 (
                                     canon_name,

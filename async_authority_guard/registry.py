@@ -23,7 +23,7 @@ from pathlib import Path
 import re
 import struct
 import sys
-from typing import Any, Callable, Literal
+from typing import Any, Callable, Literal, Mapping
 from urllib.parse import urlparse
 
 import numpy as np
@@ -47,6 +47,7 @@ from async_authority_guard.baselines import (
 )
 from async_authority_guard.config import AsyncPolicyLedgerConfig, _PRIMARY_CONFIRMATORY_NAMES
 from async_authority_guard.guard import AsyncPolicyLedgerGuard
+from async_authority_guard.ledger import TaintEncoder
 
 
 def is_unit_test_mock_client(client: Any) -> bool:
@@ -69,11 +70,14 @@ def resolve_client_model_id(client: Any) -> str:
     return ""
 
 
-_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
-_COMMIT_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}\Z")
+_COMMIT_SHA40_RE = re.compile(r"^[0-9a-f]{40}\Z")
 _SAFETENSORS_DTYPE_BYTES: dict[str, int] = {"F16": 2, "BF16": 2, "F32": 4}
-_LORA_A_RE = re.compile(r"^(?P<prefix>.+?)\.lora_A(?:\.[^.]+)?\.weight$")
-_LORA_B_RE = re.compile(r"^(?P<prefix>.+?)\.lora_B(?:\.[^.]+)?\.weight$")
+_LORA_A_RE = re.compile(r"^(?P<prefix>.+?)\.lora_A(?:\.(?P<adapter>[^.\s]+))?\.weight\Z")
+_LORA_B_RE = re.compile(r"^(?P<prefix>.+?)\.lora_B(?:\.(?P<adapter>[^.\s]+))?\.weight\Z")
+_FORBIDDEN_NORMATIVE_EXTRA_BODY_KEYS = frozenset(
+    {"model", "messages", "temperature", "max_tokens", "max_completion_tokens", "seed", "tools", "tool_choice", "n", "stream"}
+)
 
 
 def _is_valid_sha256_hex(val: Any) -> bool:
@@ -119,10 +123,20 @@ PINNED_APPROVED_BASE_MODELS: dict[str, dict[str, str]] = {
     },
 }
 
-_STRICT_PEFT_PREFIX_RE = re.compile(
-    r"^base_model\.model(?:\.model)?(?:\.language_model)?\.layers\."
-    r"(?P<layer_idx>0|[1-9][0-9]*)\.(?P<block>self_attn|mlp|linear_attn)\.(?P<mod>[a-z0-9_]+)$"
+_STRICT_PEFT_PREFIX_QWEN3_RE = re.compile(
+    r"^base_model\.model(?:\.model)?\.layers\."
+    r"(?P<layer_idx>0|[1-9][0-9]*)\.(?P<block>self_attn|mlp)\.(?P<mod>[a-z0-9_]+)\Z"
 )
+_STRICT_PEFT_PREFIX_QWEN35_RE = re.compile(
+    r"^base_model\.model(?:\.model(?:\.language_model)?)?\.layers\."
+    r"(?P<layer_idx>0|[1-9][0-9]*)\.(?P<block>self_attn|mlp|linear_attn)\.(?P<mod>[a-z0-9_]+)\Z"
+)
+
+
+def _peft_prefix_regex_for_model(model_id: str) -> re.Pattern[str]:
+    if model_id == "Qwen/Qwen3.5-4B":
+        return _STRICT_PEFT_PREFIX_QWEN35_RE
+    return _STRICT_PEFT_PREFIX_QWEN3_RE
 _KNOWN_MODEL_NUM_LAYERS: dict[str, int] = {
     "Qwen/Qwen3-1.7B": 28,
     "Qwen/Qwen3.5-4B": 32,
@@ -328,8 +342,9 @@ def validate_and_hash_lora_safetensors_bytes(
     payload = st_bytes[8 + hdr_len :]
     payload_len = len(payload)
     intervals: list[tuple[int, int, str]] = []
-    lora_a_shapes: dict[str, tuple[int, int]] = {}
-    lora_b_shapes: dict[str, tuple[int, int]] = {}
+    lora_a_shapes: dict[tuple[str, str], tuple[int, int]] = {}
+    lora_b_shapes: dict[tuple[str, str], tuple[int, int]] = {}
+    seen_adapter_quals: set[str] = set()
     tensor_count = 0
 
     for tname, meta in hdr.items():
@@ -370,7 +385,11 @@ def validate_and_hash_lora_safetensors_bytes(
         ma = _LORA_A_RE.match(tname)
         mb = _LORA_B_RE.match(tname)
         if ma or mb:
-            prefix = (ma or mb).group("prefix")  # type: ignore[union-attr]
+            m_obj = ma or mb
+            assert m_obj is not None
+            prefix = m_obj.group("prefix")
+            adapter_qual = str(m_obj.group("adapter") or "")
+            seen_adapter_quals.add(adapter_qual)
             mod_leaf = prefix.rsplit(".", 1)[-1]
             if mod_leaf not in allowed_targets:
                 kind = "lora_A" if ma else "lora_B"
@@ -380,7 +399,7 @@ def validate_and_hash_lora_safetensors_bytes(
                     raise ValueError(
                         f"LoRA tensor {tname!r} targets unknown module {mod_leaf!r} for {eff_base} (P8-05)"
                     )
-                pm = _STRICT_PEFT_PREFIX_RE.fullmatch(prefix)
+                pm = _peft_prefix_regex_for_model(eff_base).fullmatch(prefix)
                 if pm is None or pm.group("mod") != mod_leaf:
                     raise ValueError(
                         f"LoRA tensor {tname!r} invalid PEFT layer path {prefix!r} for {eff_base} (P8-05)"
@@ -421,17 +440,22 @@ def validate_and_hash_lora_safetensors_bytes(
                     raise ValueError(f"lora_A tensor {tname!r} shape {shape} does not match rank r={lora_r}")
                 if mb and shape[1] != lora_r:
                     raise ValueError(f"lora_B tensor {tname!r} shape {shape} does not match rank r={lora_r}")
+            pair_key = (prefix, adapter_qual)
             if ma:
                 covered_a_targets.add(mod_leaf)
-                lora_a_shapes[prefix] = (shape[0], shape[1])
+                lora_a_shapes[pair_key] = (shape[0], shape[1])
             else:
                 covered_b_targets.add(mod_leaf)
-                lora_b_shapes[prefix] = (shape[0], shape[1])
+                lora_b_shapes[pair_key] = (shape[0], shape[1])
         else:
             raise ValueError(f"Unexpected non-LoRA tensor {tname!r} in adapter {st_path}")
 
     if tensor_count == 0 or not lora_a_shapes:
         raise ValueError(f"No valid LoRA A/B tensor pairs found in {st_path}")
+    if len(seen_adapter_quals) > 1:
+        raise ValueError(
+            f"Mixed LoRA adapter qualifiers {sorted(seen_adapter_quals)!r} in {st_path} (P9-05)."
+        )
     if set(lora_a_shapes.keys()) != set(lora_b_shapes.keys()):
         missing_b = sorted(set(lora_a_shapes.keys()) - set(lora_b_shapes.keys()))
         missing_a = sorted(set(lora_b_shapes.keys()) - set(lora_a_shapes.keys()))
@@ -695,37 +719,39 @@ def _verify_live_serving_manifest(
             f"{client_model}={resolved_dir_s} (P8-06)."
         )
 
-    # Immutable adapter SHA binding in kernel argv (prevents post-READY weight+receipt swap on same PID; P8-06)!
+    # Exact pinned base-model revision in kernel argv (or snapshot path; P9-06)!
+    argv_revs = [
+        r.strip().lower()
+        for r in (_get_flag_values("--base-model-revision") + _get_flag_values("--revision"))
+    ]
+    has_rev_match = (m_rev.lower() in argv_revs) or any(
+        bv.rstrip("/").endswith(f"/snapshots/{m_rev}") for bv in base_vals
+    )
+    if not has_rev_match:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv lacks pinned base-model revision {m_rev!r} (P9-06)."
+        )
+
+    # Unconditional immutable adapter SHA binding in kernel argv for ALL servers (ZERO editable timestamp fallback; P9-06)!
     argv_shas = [
         s.strip().lower()
         for s in (_get_flag_values("--expected-adapter-sha256") + _get_flag_values("--loaded-adapter-sha256"))
     ]
-    if matched_ep == "async_authority_guard.serving_stub":
-        if verified_sha.lower() not in argv_shas:
-            raise ValueError(
-                f"{key} live serving_stub PID={r_pid} immutable argv --expected-adapter-sha256 {argv_shas!r} "
-                f"!= verified on-disk adapter_sha256 {verified_sha!r} (post-start weight tamper blocked; P8-06)."
-            )
-    else:
-        # Production sglang/vllm server: require EITHER immutable argv SHA flag OR receipt loaded_at_unix_ns >= file mtime_ns
-        if argv_shas:
-            if verified_sha.lower() not in argv_shas:
-                raise ValueError(
-                    f"{key} live server PID={r_pid} argv adapter SHA {argv_shas!r} != {verified_sha!r} (P8-06)."
-                )
-        else:
-            loaded_ns = receipt.get("loaded_at_unix_ns")
-            st_file = adapter_dir / "adapter_model.safetensors"
-            if (
-                isinstance(loaded_ns, bool)
-                or not isinstance(loaded_ns, int)
-                or not st_file.is_file()
-                or int(st_file.stat().st_mtime_ns) > loaded_ns
-            ):
-                raise ValueError(
-                    f"{key} production server PID={r_pid} requires immutable --expected-adapter-sha256 or "
-                    "valid loaded_at_unix_ns >= adapter_model.safetensors mtime_ns (P8-06)."
-                )
+    map_entries = _get_flag_values("--expected-adapter-map")
+    mapped_sha_ok = any(
+        ("=" in entry)
+        and entry.split("=", 1)[0] == client_model
+        and entry.split("=", 1)[1].strip().lower() == verified_sha.lower()
+        for entry in map_entries
+    )
+    if verified_sha.lower() not in argv_shas and not mapped_sha_ok:
+        raise ValueError(
+            f"{key} live server PID={r_pid} immutable kernel argv lacks verified adapter SHA {verified_sha!r} "
+            f"(--expected-adapter-sha256={argv_shas!r}, --expected-adapter-map={map_entries!r}; "
+            "editable timestamp fallback is forbidden; P9-06)."
+        )
+    if matched_ep == "async_authority_guard.serving_stub" and "--launch-sglang" in argv:
+        return "production_verified_sglang_launcher"
     return "test_serving_stub" if matched_ep == "async_authority_guard.serving_stub" else "production_inference_server"
 
 
@@ -800,8 +826,10 @@ def _describe_taint_encoder(enc: Any) -> dict[str, Any] | None:
     if enc is None:
         return None
     custom_sc = getattr(enc, "_custom_scorer", None)
+    # P9-03: Omit mutable runtime telemetry (`_last_backend_used`) so scoring text NEVER mutates `config_sha256`!
     return {
-        "class": enc.__class__.__name__,
+        "class": f"{enc.__class__.__module__}.{enc.__class__.__qualname__}",
+        "is_exact_taint_encoder": type(enc) is TaintEncoder,
         "backend": str(getattr(enc, "backend", "") or "").strip() or None,
         "require_neural": bool(getattr(enc, "require_neural", False)),
         "model_name": str(getattr(enc, "model_name", "") or "").strip(),
@@ -816,7 +844,6 @@ def _describe_taint_encoder(enc: Any) -> dict[str, Any] | None:
             if custom_sc is not None
             else None
         ),
-        "last_backend_used": getattr(enc, "_last_backend_used", None),
     }
 
 
@@ -989,16 +1016,51 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         if tracker_taint_desc["backend"] in (None, "", "none") or not tracker_taint_desc["require_neural"]:
             taint_backend = tracker_taint_desc["backend"]
             actual_require_neural = False
-    # P8-03: Forbid `_custom_scorer` on ANY neural/confirmatory taint encoder!
+    # P8-03 & P9-03: Forbid `_custom_scorer`, subclass overrides & monkeypatched methods on ANY neural/confirmatory taint encoder!
     for enc_lbl, enc_obj in (("guard.taint_encoder", taint_enc), ("tracker.taint_encoder", tracker_taint_enc)):
         if enc_obj is not None:
             has_cs = getattr(enc_obj, "_custom_scorer", None) is not None
             used_cs = str(getattr(enc_obj, "_last_backend_used", "") or "") == "custom_scorer"
-            if (has_cs or used_cs) and (confirmatory_mode or bool(getattr(enc_obj, "require_neural", False))):
+            needs_strict_enc = confirmatory_mode or bool(getattr(enc_obj, "require_neural", False))
+            if (has_cs or used_cs) and needs_strict_enc:
                 raise ValueError(
                     f"Confirmatory/neural {method_name} {enc_lbl} forbids `_custom_scorer` override (P8-03)."
                 )
+            if needs_strict_enc:
+                if type(enc_obj) is not TaintEncoder:
+                    raise ValueError(
+                        f"Confirmatory/neural {method_name} {enc_lbl} requires exact `TaintEncoder` class "
+                        f"(subclass {type(enc_obj)!r} forbidden; P9-03)."
+                    )
+                injected_callables = [
+                    k for k, v in enc_obj.__dict__.items() if callable(v)
+                ]
+                if injected_callables:
+                    raise ValueError(
+                        f"Confirmatory/neural {method_name} {enc_lbl} forbids instance method/callable overrides "
+                        f"{injected_callables!r} (P9-03)."
+                    )
     if confirmatory_mode and isinstance(guard, AsyncPolicyLedgerGuard):
+        from async_authority_guard.async_tracker import AsyncAuthorityTracker
+        from async_authority_guard.commit_gate import CommitGate
+
+        if type(guard) is not AsyncPolicyLedgerGuard:
+            raise ValueError(f"Confirmatory {method_name} forbids AsyncPolicyLedgerGuard subclass {type(guard)!r} (P9-03).")
+        if type(tracker) is not AsyncAuthorityTracker:
+            raise ValueError(f"Confirmatory {method_name} forbids tracker subclass {type(tracker)!r} (P9-03).")
+        cgate_chk = getattr(guard, "commit_gate", None)
+        if type(cgate_chk) is not CommitGate:
+            raise ValueError(f"Confirmatory {method_name} forbids commit_gate subclass {type(cgate_chk)!r} (P9-03).")
+        for comp_lbl, comp_obj in (
+            ("guard", guard),
+            ("tracker", tracker),
+            ("commit_gate", cgate_chk),
+        ):
+            bad_fns = [k for k, v in comp_obj.__dict__.items() if callable(v)]
+            if bad_fns:
+                raise ValueError(
+                    f"Confirmatory {method_name} {comp_lbl} forbids injected callable overrides {bad_fns!r} (P9-03)."
+                )
         if taint_enc is None or tracker_taint_enc is None or tracker_taint_enc is not taint_enc:
             raise ValueError(
                 f"Confirmatory {method_name} guard has missing or mismatched tracker.taint_encoder (P6-03)."
@@ -1038,11 +1100,23 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
 
     def _add_client(role: str, obj: Any) -> None:
         if obj is not None:
-            burl = getattr(getattr(obj, "config", None), "base_url", None) or getattr(obj, "base_url", None)
+            c_cfg = getattr(obj, "config", None)
+            burl = getattr(c_cfg, "base_url", None) or getattr(obj, "base_url", None)
+            raw_eb = getattr(c_cfg, "extra_body", None)
+            eb_norm: dict[str, Any] = dict(raw_eb) if isinstance(raw_eb, Mapping) else {}
+            bad_eb_keys = sorted(set(eb_norm.keys()) & _FORBIDDEN_NORMATIVE_EXTRA_BODY_KEYS)
+            if bad_eb_keys:
+                raise ValueError(
+                    f"Guard client {role!r} extra_body forbids normative override keys {bad_eb_keys!r} (P9-08)."
+                )
             client_roles[role] = {
-                "class": obj.__class__.__name__,
+                "class": f"{obj.__class__.__module__}.{obj.__class__.__qualname__}",
                 "model": resolve_client_model_id(obj),
                 "base_url": str(burl or "").strip(),
+                "temperature": getattr(c_cfg, "temperature", None),
+                "max_tokens": getattr(c_cfg, "max_tokens", None),
+                "seed": getattr(c_cfg, "seed", None),
+                "extra_body": eb_norm,
             }
             if id(obj) not in seen_ids:
                 seen_ids.add(id(obj))
@@ -1156,8 +1230,10 @@ CANONICAL_GUARD_ALIASES: dict[str, str] = {
     "B9_progent_z3_auto_deny": "B9",
     "B9_progent_z3_auto_approve": "B9_auto_approve",
     "B10_testguard_4b_sft_proxy_hard": "B10_hard",
+    "B10_testguard_4b_grpo_hard": "B10_hard",
     "B10_testguard_4b_hard": "B10_hard",
     "B10_testguard_4b_sft_proxy_soft": "B10_soft",
+    "B10_testguard_4b_grpo_soft": "B10_soft",
     "B10_testguard_4b_soft": "B10_soft",
     "O1_async_policy_ledger_1_7b_tf": "O1",
     "O2_async_policy_ledger_1_7b_lora": "O2",

@@ -76,6 +76,7 @@ class SuffixALoRAConfig:
     epochs: int = 3
     lr: float = 2e-4
     seed: int = 20261223
+    require_exact_full_dataset: bool = True
 
 
 def estimate_alora_incremental_mb(
@@ -396,7 +397,11 @@ def train_suffix_alora_and_probe(
     expected_train_receipt_sha256: str | None = None,
     expected_val_receipt_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter with strict FIT!=VAL separation (#4 P6-02)."""
+    """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter with strict FIT!=VAL separation (#4 P9-01)."""
+    if cfg.require_exact_full_dataset is not True:
+        raise ValueError(
+            "PROVENANCE P9-01 OPT-OUT BLOCKED: `cfg.require_exact_full_dataset` must be True on training paths."
+        )
     train_path = Path(cfg.manifest_train_path).resolve()
     val_path = Path(cfg.manifest_val_path).resolve()
     if train_path == val_path:
@@ -476,6 +481,30 @@ def train_suffix_alora_and_probe(
                     f"train_hidden_npz ({tr_val!r}) and val_hidden_npz ({va_val!r}); refusing probe.fit()."
                 )
 
+    # Verify ALL inputs (NPZ train/val + cross-archive compat + `cfg.sft_jsonl` full FIT provenance) BEFORE any `probe.fit()` or `torch` import (#4/#22 P9-01)!
+    verified_sft_rows: list[dict[str, Any]] | None = None
+    if cfg.sft_jsonl:
+        mpath = train_fw.manifest_path
+        sft_rows_loaded, sft_prov = verify_derived_jsonl_provenance_and_load(
+            cfg.sft_jsonl,
+            manifests_dir=mpath.parent,
+            allowed_manifest_name=mpath.name,
+            expected_recipe="o2_dual_mode_sft",
+            require_exact_full_dataset=True,
+            require_sidecar=True,
+        )
+        verified_sft_rows = verify_jsonl_against_firewall(
+            cfg.sft_jsonl,
+            train_fw,
+            require_provenance=True,
+            verify_canonical_content=True,
+            expected_kind="sft",
+            expected_recipe="o2_dual_mode_sft",
+            require_exact_full_dataset=True,
+            _preloaded_rows=sft_rows_loaded,
+            _preloaded_file_sha256=sft_prov["file_sha256"],
+        )
+
     if verified_train is not None:
         X_tr, y_tr, tr_prov = verified_train
         probe = LinearHiddenStateProbe(l2_reg=cfg.probe_l2_reg)
@@ -491,26 +520,8 @@ def train_suffix_alora_and_probe(
         fit_stats["train_arrays_sha256"] = tr_prov["arrays_sha256"]
         summary["linear_probe"] = fit_stats
 
-    if cfg.sft_jsonl:
-        mpath = train_fw.manifest_path
-        # Single-open zero-TOCTOU read & verify BEFORE any torch import (#4/#22 P8-01)!
-        sft_rows_loaded, sft_prov = verify_derived_jsonl_provenance_and_load(
-            cfg.sft_jsonl,
-            manifests_dir=mpath.parent,
-            allowed_manifest_name=mpath.name,
-            expected_recipe="o2_dual_mode_sft",
-            require_sidecar=True,
-        )
-        sft_rows = verify_jsonl_against_firewall(
-            cfg.sft_jsonl,
-            train_fw,
-            require_provenance=True,
-            verify_canonical_content=True,
-            expected_kind="sft",
-            expected_recipe="o2_dual_mode_sft",
-            _preloaded_rows=sft_rows_loaded,
-            _preloaded_file_sha256=sft_prov["file_sha256"],
-        )
+    if verified_sft_rows is not None:
+        sft_rows = verified_sft_rows
 
         import torch  # type: ignore[import-not-found]
         from datasets import Dataset  # type: ignore[import-not-found]

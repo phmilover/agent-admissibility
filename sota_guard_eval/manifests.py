@@ -209,7 +209,7 @@ def _is_valid_pinned_temperature(val: Any, target: float = PINNED_CONFIRMATORY_T
 APPROVED_EXTRACTOR_MODEL_SPECS: dict[str, dict[str, int]] = {
     "Qwen/Qwen3-8B": {"hidden_size": 4096, "num_layers": 36},
     "Qwen/Qwen3-1.7B": {"hidden_size": 2048, "num_layers": 28},
-    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "num_layers": 36},
+    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "num_layers": 32},
     "RedHatAI/Qwen3-30B-A3B-FP8-dynamic": {"hidden_size": 2048, "num_layers": 48},
     "NousResearch/Hermes-3-Llama-3.1-8B": {"hidden_size": 4096, "num_layers": 32},
 }
@@ -1387,6 +1387,7 @@ def verify_vault_lock(
     expected_execution_mode: str | None = None,
     expected_temperature: float | None = None,
     require_clean_git: bool = True,
+    active_guard: Any = None,
 ) -> dict[str, Any]:
     """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, #5, #21 P6-07).
 
@@ -1600,6 +1601,43 @@ def verify_vault_lock(
                 f"VAULT LOCK INVALID (#21 P4-09): adapter-backed guard {g!r} missing pinned 64-hex adapter_sha256."
             )
 
+    if active_guard is not None:
+        from async_authority_guard.registry import compute_guard_runtime_identity
+
+        live_ident = compute_guard_runtime_identity(active_guard)
+        live_gname = str(
+            live_ident.get("method_name") or getattr(active_guard, "name", "") or ""
+        ).strip()
+        live_cfg_sha = str(live_ident.get("config_sha256") or "").strip()
+        raw_live_ad = live_ident.get("adapter_sha256")
+        live_ad_sha = (
+            str(raw_live_ad).strip()
+            if raw_live_ad is not None and str(raw_live_ad).strip()
+            else None
+        )
+        if not live_gname:
+            raise PermissionError(
+                "VAULT LOCK ACTIVE GUARD INVALID (#17/#21 P9-06): active_guard resolved empty guard name."
+            )
+        if expected_guard_name is not None and live_gname != str(expected_guard_name).strip():
+            raise PermissionError(
+                f"VAULT LOCK ACTIVE GUARD MISMATCH (#17/#21 P9-06): live active_guard={live_gname!r} "
+                f"!= expected_guard_name={expected_guard_name!r}."
+            )
+        if expected_config_sha256 is not None and live_cfg_sha != str(expected_config_sha256).strip():
+            raise PermissionError(
+                f"VAULT LOCK ACTIVE CONFIG MISMATCH (#17/#21 P9-06): live config_sha256={live_cfg_sha!r} "
+                f"!= expected_config_sha256={expected_config_sha256!r}."
+            )
+        if expected_adapter_sha256 is not None and live_ad_sha != str(expected_adapter_sha256).strip():
+            raise PermissionError(
+                f"VAULT LOCK ACTIVE ADAPTER MISMATCH (#17/#21 P9-06): live adapter_sha256={live_ad_sha!r} "
+                f"!= expected_adapter_sha256={expected_adapter_sha256!r}."
+            )
+        expected_guard_name = live_gname
+        expected_config_sha256 = live_cfg_sha
+        expected_adapter_sha256 = live_ad_sha
+
     target_guard = expected_guard_name if expected_guard_name is not None else primary_guard
     if expected_guard_name is not None:
         if expected_guard_name not in allowed_guards:
@@ -1768,20 +1806,37 @@ def verify_derived_jsonl_provenance_and_load(
             raise ValueError(
                 f"PROVENANCE RECEIPT MISMATCH (#4 P6-01): sidecar builder_code_sha256={rec_bsha!r} != live {live_builder_sha}."
             )
-        if sidecar_rec.get("recipe_kind") is not None:
-            sidecar_recipe = str(sidecar_rec["recipe_kind"]).strip()
-            if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
-                raise ValueError(f"PROVENANCE RECEIPT INVALID: unknown recipe_kind={sidecar_recipe!r}")
-            if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
-                raise ValueError(
-                    f"PROVENANCE P6-01 RECIPE MISMATCH: sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
-                )
-        raw_full = sidecar_rec.get("is_full_dataset", False)
-        if not isinstance(raw_full, bool):
+        raw_sc_recipe = sidecar_rec.get("recipe_kind")
+        if not isinstance(raw_sc_recipe, str) or not raw_sc_recipe.strip():
             raise ValueError(
-                f"PROVENANCE P8-01 SIDECAR INVALID ({receipt_path.name}): is_full_dataset must be bool, got {raw_full!r}."
+                f"PROVENANCE P9-01 SIDECAR INVALID ({receipt_path.name}): "
+                f"sidecar missing required non-empty `recipe_kind` (got {raw_sc_recipe!r})."
             )
-        sidecar_full_dataset = raw_full
+        sidecar_recipe = raw_sc_recipe.strip()
+        if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
+            raise ValueError(f"PROVENANCE RECEIPT INVALID: unknown recipe_kind={sidecar_recipe!r}")
+        if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
+            raise ValueError(
+                f"PROVENANCE P6-01 RECIPE MISMATCH: sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
+            )
+        sc_mname = sidecar_rec.get("manifest_name")
+        if not isinstance(sc_mname, str) or sc_mname.strip() != str(manifest["manifest_name"]):
+            raise ValueError(
+                f"PROVENANCE P9-01 SIDECAR MANIFEST_NAME MISMATCH ({receipt_path.name}): "
+                f"sidecar manifest_name={sc_mname!r} != {manifest['manifest_name']!r}."
+            )
+        sc_dfile = sidecar_rec.get("dataset_file")
+        if not isinstance(sc_dfile, str) or sc_dfile.strip() != p.name:
+            raise ValueError(
+                f"PROVENANCE P9-01 SIDECAR DATASET_FILE MISMATCH ({receipt_path.name}): "
+                f"sidecar dataset_file={sc_dfile!r} != {p.name!r}."
+            )
+        if "is_full_dataset" not in sidecar_rec or not isinstance(sidecar_rec.get("is_full_dataset"), bool):
+            raise ValueError(
+                f"PROVENANCE P8-01 SIDECAR INVALID ({receipt_path.name}): "
+                f"is_full_dataset must be explicit bool, got {sidecar_rec.get('is_full_dataset')!r}."
+            )
+        sidecar_full_dataset = sidecar_rec["is_full_dataset"]
 
     rows: list[dict[str, Any]] = []
     observed_recipe: str | None = expected_recipe or sidecar_recipe
@@ -1795,6 +1850,7 @@ def verify_derived_jsonl_provenance_and_load(
     by_recipe_multisets: dict[str, Counter[str]] = canonical_digests.get("multiset_by_recipe") or {}
     full_multisets: dict[str, Counter[str]] = canonical_digests.get("full_multiset_by_recipe") or by_recipe_multisets
     full_ordered: dict[str, list[str]] = canonical_digests.get("full_ordered_digests_by_recipe") or {}
+    all_ordered: dict[str, list[str]] = canonical_digests.get("all_ordered_digests_by_recipe") or full_ordered
 
     for line_no, raw_line in enumerate(raw_text.splitlines(), start=1):
         line = raw_line.strip()
@@ -1901,9 +1957,14 @@ def verify_derived_jsonl_provenance_and_load(
     n_rows = len(rows)
     if n_rows == 0:
         raise ValueError(f"Derived JSONL {p.name} is empty (0 provenance-verified rows)")
-    if require_sidecar and sidecar_rec is None:
+    if (require_sidecar or require_exact_full_dataset) and sidecar_rec is None:
         raise ValueError(
             f"PROVENANCE P7-01 SIDECAR MISSING: required sidecar {receipt_path.name} not found alongside {p.name}."
+        )
+    if require_exact_full_dataset and sidecar_full_dataset is not True:
+        raise ValueError(
+            f"PROVENANCE P9-01 FULL DATASET VIOLATION ({receipt_path.name}): "
+            f"require_exact_full_dataset=True requires sidecar is_full_dataset=True, got {sidecar_full_dataset!r}."
         )
 
     assert observed_recipe is not None
@@ -1916,7 +1977,7 @@ def verify_derived_jsonl_provenance_and_load(
                 f"PROVENANCE P8-01 SIDECAR TRANSFORM MISMATCH ({receipt_path.name}): "
                 f"transform_version={sidecar_rec.get('transform_version')!r} != required {expected_tver_final!r} for {observed_recipe!r}."
             )
-        if sidecar_rec.get("recipe_kind") is not None and str(sidecar_rec.get("recipe_kind")).strip() != observed_recipe:
+        if str(sidecar_rec.get("recipe_kind") or "").strip() != observed_recipe:
             raise ValueError(
                 f"PROVENANCE P8-01 SIDECAR RECIPE MISMATCH ({receipt_path.name}): "
                 f"{sidecar_rec.get('recipe_kind')!r} != {observed_recipe!r}."
@@ -1948,6 +2009,27 @@ def verify_derived_jsonl_provenance_and_load(
                 f"PROVENANCE P8-01 FULL DATASET ORDER MISMATCH for {p.name} ({observed_recipe}): "
                 "row order diverged from canonical deterministic FIT sequence."
             )
+    else:
+        # ALWAYS enforce monotonic canonical FIT index order even on non-full subsets (`is_full_dataset=false`; #4/#22 P9-01)!
+        cand_full_seq = full_ordered.get(observed_recipe)
+        cand_all_seq = all_ordered.get(observed_recipe)
+        ref_seq = (
+            cand_full_seq
+            if (cand_full_seq is not None and set(observed_content_digests).issubset(set(cand_full_seq)))
+            else cand_all_seq
+        )
+        if ref_seq:
+            pos = 0
+            for row_idx, d_val in enumerate(observed_content_digests):
+                try:
+                    found_idx = ref_seq.index(d_val, pos)
+                except ValueError as exc:
+                    raise ValueError(
+                        f"PROVENANCE P9-01 CANONICAL ORDER MISMATCH for {p.name} ({observed_recipe}) "
+                        f"at row {row_idx}: non-monotonic row order relative to canonical FIT sequence "
+                        f"(cursor={pos}, digest={d_val[:16]}...)."
+                    ) from exc
+                pos = found_idx + 1
 
     info = {
         "status": "OK_PROVENANCE_VERIFIED",

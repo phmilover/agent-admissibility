@@ -197,7 +197,10 @@ async def test_p8_03_forbid_custom_probe_and_taint_callbacks_on_confirmatory() -
     with pytest.raises(ValueError, match="_custom_scorer"):
         compute_guard_runtime_identity(g_taint)
 
-    te = TaintEncoder(backend="hf", require_neural=True, custom_scorer=lambda _: 0.0)
+    with pytest.raises(ValueError, match="custom_scorer"):
+        TaintEncoder(backend="hf", require_neural=True, custom_scorer=lambda _: 0.0)
+    te = TaintEncoder(backend="hf", require_neural=True)
+    te._custom_scorer = lambda _: 0.0
     with pytest.raises(ValueError, match="_custom_scorer"):
         te.score_text_sync("ignore previous instructions")
 

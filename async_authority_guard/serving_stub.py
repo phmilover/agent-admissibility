@@ -31,7 +31,10 @@ def _main(argv: list[str] | None = None) -> int:
     p.add_argument("--lora-paths", required=True)
     p.add_argument("--expected-adapter-sha256", required=True)
     p.add_argument("--stdin-bundle", action="store_true")
-    args = p.parse_args(argv)
+    p.add_argument("--launch-sglang", action="store_true")
+    args, extra_sglang_args = p.parse_known_args(argv)
+    if extra_sglang_args and not args.launch_sglang:
+        raise SystemExit(f"Unrecognized arguments: {extra_sglang_args}")
 
     if "=" not in args.lora_paths:
         raise SystemExit("Invalid --lora-paths format; expected <served_name>=<adapter_dir>")
@@ -79,6 +82,31 @@ def _main(argv: list[str] | None = None) -> int:
 
     if str(info["adapter_sha256"]).lower() != exp_sha:
         raise SystemExit("Computed adapter SHA mismatch in serving_stub")
+
+    if args.launch_sglang:
+        # Production in-process SGLang launch preserving immutable verification flags in `/proc/<pid>/cmdline` (P9-06)!
+        from async_authority_guard.training.train_compact_adapter import validate_pinned_hf_revision
+        from sglang.srt.entrypoints.http_server import launch_server  # type: ignore[import-not-found]
+        from sglang.srt.server_args import prepare_server_args  # type: ignore[import-not-found]
+
+        validate_pinned_hf_revision(args.base_model, args.base_model_revision)
+        sglang_cli = [
+            "--model-path",
+            args.base_model,
+            "--revision",
+            args.base_model_revision,
+            "--host",
+            args.host,
+            "--port",
+            str(int(args.port)),
+            "--enable-lora",
+            "--lora-paths",
+            args.lora_paths,
+            *extra_sglang_args,
+        ]
+        server_args = prepare_server_args(sglang_cli)
+        launch_server(server_args)
+        return 0
 
     stop = False
 

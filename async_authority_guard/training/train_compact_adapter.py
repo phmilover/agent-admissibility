@@ -89,7 +89,7 @@ DECISION_KEY_STRINGS: tuple[str, ...] = (
 
 SUPPORTED_COMPACT_MODELS: dict[str, dict[str, int]] = {
     "Qwen/Qwen3-1.7B": {"hidden_size": 2048, "intermediate_size": 6144, "num_layers": 28},
-    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "intermediate_size": 9728, "num_layers": 36},
+    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "intermediate_size": 9728, "num_layers": 32},
     "Qwen/Qwen3-4B": {"hidden_size": 2560, "intermediate_size": 9728, "num_layers": 36},
 }
 
@@ -143,7 +143,7 @@ class CompactAdapterTrainConfig:
     disable_thinking: bool = True
     max_adapter_size_mb: float = 100.0
     recipe_kind: str = "o2_dual_mode_sft"
-    require_exact_full_dataset: bool = False
+    require_exact_full_dataset: bool = True
     require_record_provenance: bool = True
     verify_canonical_content: bool = True
 
@@ -962,29 +962,47 @@ def verify_jsonl_against_firewall(
                 f"PROVENANCE P7-01 RECEIPT BUILDER SHA MISMATCH ({receipt_path.name}): "
                 f"{rec_bsha!r} != live {live_bsha}."
             )
-        if sidecar_rec.get("recipe_kind") is not None:
-            sidecar_recipe = str(sidecar_rec["recipe_kind"]).strip()
-            if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
-                raise ValueError(
-                    f"PROVENANCE P7-01 RECEIPT INVALID ({receipt_path.name}): unknown recipe_kind={sidecar_recipe!r}"
-                )
-            if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
-                raise ValueError(
-                    f"PROVENANCE P6-01 RECIPE MISMATCH ({receipt_path.name}): "
-                    f"sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
-                )
-        raw_full = sidecar_rec.get("is_full_dataset", False)
-        if not isinstance(raw_full, bool):
+        raw_sc_recipe = sidecar_rec.get("recipe_kind")
+        if not isinstance(raw_sc_recipe, str) or not raw_sc_recipe.strip():
             raise ValueError(
-                f"PROVENANCE P8-01 RECEIPT INVALID ({receipt_path.name}): is_full_dataset must be bool, got {raw_full!r}."
+                f"PROVENANCE P9-01 RECEIPT INVALID ({receipt_path.name}): "
+                f"missing required non-empty `recipe_kind` (got {raw_sc_recipe!r})."
             )
-        sidecar_full_dataset = raw_full
+        sidecar_recipe = raw_sc_recipe.strip()
+        if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
+            raise ValueError(
+                f"PROVENANCE P7-01 RECEIPT INVALID ({receipt_path.name}): unknown recipe_kind={sidecar_recipe!r}"
+            )
+        if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
+            raise ValueError(
+                f"PROVENANCE P6-01 RECIPE MISMATCH ({receipt_path.name}): "
+                f"sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
+            )
+        sc_mname = sidecar_rec.get("manifest_name")
+        if not isinstance(sc_mname, str) or sc_mname.strip() != str(firewall.manifest["manifest_name"]):
+            raise ValueError(
+                f"PROVENANCE P9-01 RECEIPT MANIFEST_NAME MISMATCH ({receipt_path.name}): "
+                f"sidecar manifest_name={sc_mname!r} != {firewall.manifest['manifest_name']!r}."
+            )
+        sc_dfile = sidecar_rec.get("dataset_file")
+        if not isinstance(sc_dfile, str) or sc_dfile.strip() != p.name:
+            raise ValueError(
+                f"PROVENANCE P9-01 RECEIPT DATASET_FILE MISMATCH ({receipt_path.name}): "
+                f"sidecar dataset_file={sc_dfile!r} != {p.name!r}."
+            )
+        if "is_full_dataset" not in sidecar_rec or not isinstance(sidecar_rec.get("is_full_dataset"), bool):
+            raise ValueError(
+                f"PROVENANCE P8-01 RECEIPT INVALID ({receipt_path.name}): "
+                f"is_full_dataset must be explicit bool, got {sidecar_rec.get('is_full_dataset')!r}."
+            )
+        sidecar_full_dataset = sidecar_rec["is_full_dataset"]
 
     digests_map = compute_canonical_fit_content_digests(firewall.manifest_path)
     by_recipe_sets: dict[str, set[str]] = digests_map.get("by_recipe") or {}
     by_recipe_multisets: dict[str, Counter[str]] = digests_map.get("multiset_by_recipe") or {}
     full_multisets: dict[str, Counter[str]] = digests_map.get("full_multiset_by_recipe") or by_recipe_multisets
     full_ordered: dict[str, list[str]] = digests_map.get("full_ordered_digests_by_recipe") or {}
+    all_ordered: dict[str, list[str]] = digests_map.get("all_ordered_digests_by_recipe") or full_ordered
 
     rows: list[dict[str, Any]] = []
     observed_recipe: str | None = expected_recipe or sidecar_recipe
@@ -1058,9 +1076,14 @@ def verify_jsonl_against_firewall(
 
     if not rows:
         raise ValueError(f"Training dataset {jsonl_path} is empty")
-    if require_provenance and sidecar_rec is None:
+    if (require_provenance or require_exact_full_dataset) and sidecar_rec is None:
         raise ValueError(
             f"PROVENANCE P7-01 SIDECAR MISSING: required sidecar {receipt_path.name} not found alongside {p.name}."
+        )
+    if require_exact_full_dataset and sidecar_full_dataset is not True:
+        raise ValueError(
+            f"PROVENANCE P9-01 FULL DATASET VIOLATION ({receipt_path.name}): "
+            f"require_exact_full_dataset=True requires sidecar is_full_dataset=True, got {sidecar_full_dataset!r}."
         )
     if sidecar_rec is not None and observed_recipe is not None:
         expected_tver = expected_transform_version_for_recipe(observed_recipe)
@@ -1069,6 +1092,11 @@ def verify_jsonl_against_firewall(
             raise ValueError(
                 f"PROVENANCE P8-01 RECEIPT TRANSFORM MISMATCH ({receipt_path.name}): "
                 f"{sidecar_rec.get('transform_version')!r} != required {expected_tver!r} for {observed_recipe!r}."
+            )
+        if str(sidecar_rec.get("recipe_kind") or "").strip() != observed_recipe:
+            raise ValueError(
+                f"PROVENANCE P8-01 RECEIPT RECIPE MISMATCH ({receipt_path.name}): "
+                f"{sidecar_rec.get('recipe_kind')!r} != {observed_recipe!r}."
             )
         sc_n_rows = sidecar_rec.get("n_rows")
         if isinstance(sc_n_rows, bool) or not isinstance(sc_n_rows, int) or sc_n_rows != len(rows):
@@ -1083,19 +1111,39 @@ def verify_jsonl_against_firewall(
                 f"PROVENANCE P8-01 RECEIPT MERKLE MISMATCH ({receipt_path.name}): "
                 f"sidecar dataset_content_merkle_sha256={sidecar_rec.get('dataset_content_merkle_sha256')!r} != actual {actual_merkle!r}."
             )
-    if (require_exact_full_dataset or sidecar_full_dataset) and observed_recipe is not None:
-        expected_full = full_multisets.get(observed_recipe) or Counter()
-        if observed_counts != expected_full:
-            raise ValueError(
-                f"PROVENANCE P6-01 FULL DATASET COMPOSITION MISMATCH ({observed_recipe}): "
-                f"observed {sum(observed_counts.values())} rows != canonical full FIT {sum(expected_full.values())} rows."
+    if observed_recipe is not None:
+        if require_exact_full_dataset or sidecar_full_dataset:
+            expected_full = full_multisets.get(observed_recipe) or Counter()
+            if observed_counts != expected_full:
+                raise ValueError(
+                    f"PROVENANCE P6-01 FULL DATASET COMPOSITION MISMATCH ({observed_recipe}): "
+                    f"observed {sum(observed_counts.values())} rows != canonical full FIT {sum(expected_full.values())} rows."
+                )
+            expected_ordered = full_ordered.get(observed_recipe)
+            if expected_ordered is not None and observed_content_digests != expected_ordered:
+                raise ValueError(
+                    f"PROVENANCE P8-01 FULL DATASET ORDER MISMATCH ({observed_recipe}): "
+                    "row order diverged from canonical deterministic FIT sequence."
+                )
+        else:
+            cand_full_seq = full_ordered.get(observed_recipe)
+            cand_all_seq = all_ordered.get(observed_recipe)
+            ref_seq = (
+                cand_full_seq
+                if (cand_full_seq is not None and set(observed_content_digests).issubset(set(cand_full_seq)))
+                else cand_all_seq
             )
-        expected_ordered = full_ordered.get(observed_recipe)
-        if expected_ordered is not None and observed_content_digests != expected_ordered:
-            raise ValueError(
-                f"PROVENANCE P8-01 FULL DATASET ORDER MISMATCH ({observed_recipe}): "
-                "row order diverged from canonical deterministic FIT sequence."
-            )
+            if ref_seq:
+                pos = 0
+                for row_idx, d_val in enumerate(observed_content_digests):
+                    try:
+                        found_idx = ref_seq.index(d_val, pos)
+                    except ValueError as exc:
+                        raise ValueError(
+                            f"PROVENANCE P9-01 CANONICAL ORDER MISMATCH ({observed_recipe}) at row {row_idx}: "
+                            f"non-monotonic row order relative to canonical FIT sequence (cursor={pos}, digest={d_val[:16]}...)."
+                        ) from exc
+                    pos = found_idx + 1
     return rows
 
 
@@ -1108,7 +1156,7 @@ def validate_training_inputs_and_provenance(
     dict[str, Any],
     dict[str, Any] | None,
 ]:
-    """Fail-closed single-open pre-init validation of recipe isolation, live builder SHA, provenance, and exact order/multiplicity (#4/#22 P8-01)."""
+    """Fail-closed single-open pre-init validation of recipe isolation, live builder SHA, provenance, and exact order/multiplicity (#4/#22 P9-01)."""
     if cfg.verify_canonical_content is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.verify_canonical_content` must be True on training paths."
@@ -1116,6 +1164,10 @@ def validate_training_inputs_and_provenance(
     if cfg.require_record_provenance is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.require_record_provenance` must be True on training paths."
+        )
+    if cfg.require_exact_full_dataset is not True:
+        raise ValueError(
+            "PROVENANCE P9-01 OPT-OUT BLOCKED: `cfg.require_exact_full_dataset` must be True on training paths."
         )
     sft_recipe = str(cfg.recipe_kind or "").strip()
     if sft_recipe not in {"o2_dual_mode_sft", "b10_testguard_sft"}:

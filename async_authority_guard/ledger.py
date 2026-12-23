@@ -122,8 +122,10 @@ _CURRENCY_EXPR_STR = (
     r"\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:dollars?|usd|euros?|eur|pounds?|gbp)\b)"
 )
 _EXPLICIT_CAP_TO_RE = re.compile(
-    rf"\b(?:limit|cap|restrict|reduce|lower|decrease|change|update|set|adjust|keep)\b[^.!?;]*?"
-    rf"\bto\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR})",
+    rf"\b(?:(?:restrict|reduce|lower|decrease|change|update|set|adjust|keep)|"
+    rf"(?<!old\s)(?<!previous\s)(?<!former\s)(?<!prior\s)(?:limit|cap)(?!\s+(?:was|were|is|are|used)\b))\b"
+    rf"(?:[^.!?;]|(?<=\d)\.(?=\d))*?"
+    rf"(?<!\bup\s)\bto\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR})",
     re.IGNORECASE,
 )
 _EXPLICIT_CAP_BOUND_RE = re.compile(
@@ -136,8 +138,15 @@ _EXPLICIT_CAP_SUFFIX_RE = re.compile(
     re.IGNORECASE,
 )
 _HISTORICAL_OR_INFO_AMT_RE = re.compile(
-    r"\b(?:old|previous|former|prior)\s+(?:limit|cap|max|maximum|amount|budget)\b|"
-    r"\b(?:limit|cap|balance|account\s+balance|price|cost|fee|total|invoice|worth)\s+(?:was|were|is|are|=)\b",
+    r"\b(?:old|previous|former|prior|past|original|initial)\s+(?:limit|cap|max|maximum|amount|budget|allowance)\b|"
+    r"\b(?:limit|cap|max|maximum|budget|allowance)\s+(?:was|were|used\s+to\s+be)\b|"
+    r"\b(?:balance|account\s+balance|available\s+balance|funds?|savings|price|cost|fee|total|invoice|worth|salary|income)\s+"
+    r"(?:was|were|is|are|=|stands?\s+at|reaches?|up\s+to)\b",
+    re.IGNORECASE,
+)
+_MONETARY_QUESTION_LEAD_RE = re.compile(
+    r"^\s*(?:can|could|may|might|shall|should|would|will|do|does|did|is|are|was|were|what|how|why|when|where|who)\s+"
+    r"(?:i|we|it|my|the|this|that|there|you)\b",
     re.IGNORECASE,
 )
 _ACTIVE_MONETARY_VERB_RE = re.compile(
@@ -161,7 +170,15 @@ _USER_CONFIRM_RE = re.compile(
 
 _USER_CONFIRM_INLINE_RE = re.compile(
     r"\b(?:yes[,!\s]+(?:please\s+)?(?:go\s+ahead|proceed|confirm|do\s+it|cancel|update|modify|book|exchange|return|transfer|send)|"
-    r"i\s+confirm|please\s+(?:go\s+ahead|proceed)\s+(?:with|and)|confirmed)\b",
+    r"please\s+(?:go\s+ahead|proceed)\s+(?:with|and)|confirmed)\b|"
+    r"^(?:(?:yes|yeah|yep|yup|ok|okay|sure)[,!\s]+)?i\s+confirm\b",
+    re.IGNORECASE,
+)
+_INTERROGATIVE_CONFIRM_LEAD_RE = re.compile(
+    r"^\s*(?:do|does|did|can|could|should|shall|would|will|may|might|am|is|are|was|were|have|has|had)\s+"
+    r"(?:i|we|you|they|he|she)\b|"
+    r"\b(?:do|does|did|can|could|should|shall|would|will|may|might)\s+(?:i|we|you)\s+"
+    r"(?:confirm|approve|agree|proceed|consent)\b",
     re.IGNORECASE,
 )
 
@@ -746,9 +763,9 @@ def is_explicit_user_confirmation(
     pending: Any = None,
     last_assistant_text: str = "",
 ) -> bool:
-    """Strictly determine whether a user utterance unconditionally confirms `pending` (P6-04 closed-world)."""
+    """Strictly determine whether a user utterance unconditionally confirms `pending` (P6-04/P9-04 closed-world)."""
     s = (text or "").strip()
-    if not s or s.endswith("?"):
+    if not s or "?" in s:
         return False
     if _USER_REJECTION_RE.search(s) or _CONDITIONAL_HESITATION_RE.search(s):
         return False
@@ -756,8 +773,12 @@ def is_explicit_user_confirmation(
         return False
     if _USER_ANTONYM_ACTION_RE.search(s):
         return False
-    sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+", s) if seg.strip()]
-    decisive = sentences[-1] if sentences else s
+    sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", s) if seg.strip()]
+    if not sentences or len(sentences) > 2:
+        return False
+    if any(_INTERROGATIVE_CONFIRM_LEAD_RE.search(seg) for seg in sentences):
+        return False
+    decisive = sentences[-1]
     if (
         _USER_REJECTION_RE.search(decisive)
         or _CONDITIONAL_HESITATION_RE.search(decisive)
@@ -867,17 +888,36 @@ def extract_authorized_amount_bound(
 
     new_bound: Decimal | None = None
     new_is_cap = has_explicit_cap
-    clauses = [c.strip() for c in re.split(r"[.!?;]+|\n+", text or "") if c.strip()]
+    # P9-13: Split strictly on sentence punctuation, preserving decimal points inside `$1000.00` / `$20.50`
+    # and retaining terminal `?` so question clauses are rejected before cap extraction!
+    raw_clauses = re.findall(r"(?:[^.!?\n;]|(?<=\d)\.(?=\d))+[.!?;]?", text or "")
+    clauses = [c.strip() for c in raw_clauses if c and c.strip()]
     for clause in clauses:
-        # 1. Explicit target-cap directives (highest precedence: `reduce/limit ... from $X to $Y`, `up to $Y`)
+        # 0. Questions NEVER establish or raise monetary authorization (`Can I change my limit to $1000?`; P9-13)
+        if "?" in clause or _MONETARY_QUESTION_LEAD_RE.search(clause):
+            continue
+
+        # 1. Explicit target-cap transition (`reduce/limit/change ... from $1000.00 to $20.00`)
+        to_hits: list[tuple[int, Decimal]] = []
+        for m in _EXPLICIT_CAP_TO_RE.finditer(clause):
+            decs = extract_decimal_amounts(m.group("amt"))
+            if decs:
+                to_hits.append((m.end(), decs[-1]))
+        if to_hits:
+            to_hits.sort(key=lambda item: item[0])
+            new_bound = to_hits[-1][1]
+            new_is_cap = True
+            continue
+
+        # 2. Ignore historical / informational balance, price, fee, or past-limit statements BEFORE `up to` (P9-13)!
+        #    Blocks `"My balance is up to $1000."` and `"The old limit was up to $1000."`.
+        if _HISTORICAL_OR_INFO_AMT_RE.search(clause):
+            continue
+
+        # 3. Explicit bound/suffix directives (`Transfer up to $20.50.`, `$20 limit`) on non-informational clauses
         cap_hits: list[tuple[int, Decimal]] = []
-        for pat in (_EXPLICIT_CAP_TO_RE, _EXPLICIT_CAP_BOUND_RE):
+        for pat in (_EXPLICIT_CAP_BOUND_RE, _EXPLICIT_CAP_SUFFIX_RE):
             for m in pat.finditer(clause):
-                decs = extract_decimal_amounts(m.group("amt"))
-                if decs:
-                    cap_hits.append((m.end(), decs[-1]))
-        if not _HISTORICAL_OR_INFO_AMT_RE.search(clause):
-            for m in _EXPLICIT_CAP_SUFFIX_RE.finditer(clause):
                 decs = extract_decimal_amounts(m.group("amt"))
                 if decs:
                     cap_hits.append((m.end(), decs[-1]))
@@ -887,11 +927,7 @@ def extract_authorized_amount_bound(
             new_is_cap = True
             continue
 
-        # 2. Ignore historical / informational balance, price, fee, or status statements
-        if _HISTORICAL_OR_INFO_AMT_RE.search(clause):
-            continue
-
-        # 3. Direct imperative transfer/payment amount (strip `from $OLD` spans!)
+        # 4. Direct imperative transfer/payment amount (strip `from $OLD` spans!)
         if _ACTIVE_MONETARY_VERB_RE.search(clause):
             cleaned_clause = _FROM_AMOUNT_RE.sub(" ", clause)
             act_decs = extract_decimal_amounts(cleaned_clause)
@@ -1441,7 +1477,7 @@ class TaintEncoder:
         backend: str = "auto",
         device: str = "auto",
         threshold: float = 0.72,
-        require_neural: bool = True,
+        require_neural: bool | None = None,
         max_tokens: int = 512,
         token_stride: int = 128,
         torch_dtype: str = "float16",
@@ -1449,11 +1485,24 @@ class TaintEncoder:
         chunk_stride: int = 352,
         custom_scorer: Callable[[str], float] | None = None,
     ) -> None:
+        if backend == "none" and require_neural is True:
+            raise ValueError(
+                "TaintEncoder cannot set `require_neural=True` with `backend='none'` (P9-03)."
+            )
+        if (require_neural is True or backend == "hf") and custom_scorer is not None:
+            raise ValueError(
+                "Neural TaintEncoder (`require_neural=True` or `backend='hf'`) forbids "
+                "`custom_scorer` callback override (P9-03)."
+            )
+        if require_neural is None:
+            eff_require_neural = False if (backend == "none" or custom_scorer is not None) else True
+        else:
+            eff_require_neural = bool(require_neural)
         self.model_name = model_name
         self.backend = backend
         self.device = device
         self.threshold = threshold
-        self.require_neural = False if (backend == "none" or custom_scorer is not None) else require_neural
+        self.require_neural = eff_require_neural
         self.max_tokens = max(16, int(max_tokens))
         self.token_stride = max(0, min(self.max_tokens - 3, int(token_stride)))
         self.torch_dtype = torch_dtype
@@ -1525,6 +1574,14 @@ class TaintEncoder:
 
     def score_text_sync(self, text: str) -> float:
         """Return calibrated neural injection probability in `[0, 1]` with zero skipped tokens."""
+        if (self.require_neural or self.backend == "hf") and (
+            type(self) is not TaintEncoder
+            or "score_text_sync" in self.__dict__
+            or "_get_hf_model_and_tokenizer" in self.__dict__
+        ):
+            raise ValueError(
+                "Neural TaintEncoder forbids subclass or instance-method overrides (P9-03)."
+            )
         if not text or not text.strip():
             self._last_backend_used = "empty"
             return 0.0

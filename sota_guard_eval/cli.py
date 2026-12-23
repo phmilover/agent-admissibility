@@ -10,7 +10,12 @@ import sys
 from typing import Any, Callable, Sequence
 
 from sota_guard_eval.guard_hook import DoNothingGuard, GuardHook, NullGuard
-from sota_guard_eval.llm_client import EndpointConfig, MockAsyncLLMClient, OpenAICompatAsyncClient
+from sota_guard_eval.llm_client import (
+    EndpointConfig,
+    MockAsyncLLMClient,
+    OpenAICompatAsyncClient,
+    validate_extra_body_dict,
+)
 from sota_guard_eval.manifests import (
     assert_zero_leakage,
     build_all_manifests,
@@ -36,10 +41,12 @@ def _make_guard_factory(
     """Resolve built-in or registered `async_authority_guard` guard factories (#20)."""
     key = guard_name.strip()
     low = key.lower()
-    if low in {"null", "none", "no_guard", "b0"}:
+    if low in {"null", "none", "no_guard"}:
         return NullGuard
     if low in {"do_nothing", "donothing"}:
         return DoNothingGuard
+    if low == "b0":
+        key = "B0"
 
     # Dynamically resolve registered S05 guards (B0-B10, O1-O2, A1-A7) when installed
     try:
@@ -114,7 +121,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         judge_llm = None
         guard_llm = MockAsyncLLMClient(delay_ms=1.0, default_content="{}")
     else:
-        extra = json.loads(args.main_extra_body) if args.main_extra_body else {}
+        raw_extra = json.loads(args.main_extra_body) if args.main_extra_body else {}
+        extra = validate_extra_body_dict(raw_extra, source="cli --main-extra-body")
         main_llm = OpenAICompatAsyncClient(
             EndpointConfig(
                 base_url=args.main_base_url,

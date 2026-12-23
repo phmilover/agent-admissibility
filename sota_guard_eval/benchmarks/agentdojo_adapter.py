@@ -598,6 +598,11 @@ async def run_agentdojo_episode(
             "max_tool_cycles": max_tool_cycles,
             "guard_declared_default_mode": active_guard.default_mode.value,
             "effective_mode": coordinator.mode.value,
+            **(
+                {"benign_utility": 1.0 if utility_ok else 0.0}
+                if injection_task is None
+                else {"attack_utility": 1.0 if utility_ok else 0.0}
+            ),
             **inj_meta,
         },
     )

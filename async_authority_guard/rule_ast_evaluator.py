@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import ast
 import datetime
+import gc
 import json
 import math
 import operator
 import re
 import textwrap
 import time
+import types
 from typing import Any, Mapping, Sequence
 
 
@@ -262,8 +264,41 @@ def _resolve_safe_attribute(obj: Any, attr: str) -> Any:
     raise RuleEvaluationError(f"Attribute access on type {type(obj).__name__} is not allowed")
 
 
+_SKIP_REFERENT_TYPES = (
+    int,
+    float,
+    bool,
+    bytes,
+    type,
+    types.ModuleType,
+    types.FunctionType,
+    types.CodeType,
+    types.FrameType,
+)
+
+
+def _push_retained_referents(cur: Any, stack: list[Any]) -> None:
+    """Push containers retained inside iterators, dict views, and bound methods (P8-11 & P9-12)."""
+    if cur is None or isinstance(cur, _SKIP_REFERENT_TYPES) or isinstance(cur, _SafeModuleProxy):
+        return
+    owner = getattr(cur, "__self__", None)
+    if owner is not None and not isinstance(owner, _SKIP_REFERENT_TYPES) and not isinstance(owner, _SafeModuleProxy):
+        stack.append(owner)
+    wrapped = getattr(cur, "__wrapped__", None)
+    if wrapped is not None and not isinstance(wrapped, _SKIP_REFERENT_TYPES) and not isinstance(wrapped, _SafeModuleProxy):
+        stack.append(wrapped)
+    try:
+        refs = gc.get_referents(cur)
+    except Exception:
+        return
+    for ref in refs:
+        if ref is None or isinstance(ref, _SKIP_REFERENT_TYPES) or isinstance(ref, _SafeModuleProxy):
+            continue
+        stack.append(ref)
+
+
 def _check_size_bound(val: Any, *, skip_ids: set[int] | None = None) -> Any:
-    """Enforce cumulative element and string budgets across nested containers."""
+    """Enforce cumulative element and string budgets across nested containers, views, and iterators."""
     total_elems = 0
     total_chars = 0
     seen_containers: set[int] = set()
@@ -296,11 +331,16 @@ def _check_size_bound(val: Any, *, skip_ids: set[int] | None = None) -> Any:
             if total_elems > MAX_COLLECTION_SIZE:
                 raise RuleEvaluationError(f"Cumulative collection size exceeds limit {MAX_COLLECTION_SIZE}")
             stack.extend(cur)
+        else:
+            cid = id(cur)
+            if cid not in seen_containers:
+                seen_containers.add(cid)
+                _push_retained_referents(cur, stack)
     return val
 
 
 def _measure_env_size(roots: Sequence[Any]) -> tuple[int, int]:
-    """Return `(total_elements, total_string_chars)` across all unique reachable containers."""
+    """Return `(total_elements, total_string_chars)` across all unique reachable containers, views, and iterators."""
     total_elems = 0
     total_chars = 0
     seen_containers: set[int] = set()
@@ -326,16 +366,10 @@ def _measure_env_size(roots: Sequence[Any]) -> tuple[int, int]:
             total_elems += len(cur)
             stack.extend(cur)
         else:
-            # P8-11: Traverse `__self__` / `__wrapped__` on stored bound methods so `([0]*3000).count` cannot hide collections!
             cid = id(cur)
             if cid not in seen_containers:
                 seen_containers.add(cid)
-                owner = getattr(cur, "__self__", None)
-                if owner is not None:
-                    stack.append(owner)
-                wrapped = getattr(cur, "__wrapped__", None)
-                if wrapped is not None:
-                    stack.append(wrapped)
+                _push_retained_referents(cur, stack)
     return total_elems, total_chars
 
 

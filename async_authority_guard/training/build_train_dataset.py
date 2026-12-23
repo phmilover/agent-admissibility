@@ -1964,6 +1964,11 @@ def compute_canonical_fit_content_digests(manifest_path: str | Path | None = Non
             "b10_testguard_sft": [canonical_record_content_sha256(r) for r in full_b10_sft],
             "o2_contrastive_dpo": list(dpo_digest_list),
         },
+        "all_ordered_digests_by_recipe": {
+            "o2_dual_mode_sft": [canonical_record_content_sha256(r) for r in all_o2_sft],
+            "b10_testguard_sft": [canonical_record_content_sha256(r) for r in all_b10_sft],
+            "o2_contrastive_dpo": list(dpo_digest_list),
+        },
         "prompt_sha256": prompt_set,
         "prompt_sha256_by_task": by_task,
         "default_task_prompt_sha256": default_by_task,

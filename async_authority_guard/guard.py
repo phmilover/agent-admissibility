@@ -105,6 +105,13 @@ class AsyncPolicyLedgerGuard(GuardHook):
                 raise ValueError(
                     f"Primary confirmatory guard {self.name!r} forbids taint_encoder._custom_scorer override (P8-03)."
                 )
+            if type(self.taint_encoder) is not TaintEncoder or any(
+                fn_name in self.taint_encoder.__dict__
+                for fn_name in ("score_text_sync", "_get_hf_model_and_tokenizer")
+            ):
+                raise ValueError(
+                    f"Primary confirmatory guard {self.name!r} requires exact unpatched TaintEncoder instance (P9-03)."
+                )
         if self.name in {"O1", "O1_async_policy_ledger_1_7b_tf"}:
             from async_authority_guard.registry import (
                 is_unit_test_mock_client,

@@ -13,10 +13,74 @@ from dataclasses import dataclass, field
 import json
 import os
 import time
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 import uuid
 
 from sota_guard_eval.types import LLMResponse, ToolCall, UsageStats
+
+
+# Normative request parameters that MUST NEVER be overridden through `extra_body` (#5/#21 P9-08).
+FORBIDDEN_NORMATIVE_EXTRA_BODY_KEYS: frozenset[str] = frozenset(
+    {
+        "model",
+        "messages",
+        "temperature",
+        "max_tokens",
+        "max_completion_tokens",
+        "seed",
+        "tools",
+        "tool_choice",
+        "n",
+        "stream",
+    }
+)
+
+# Locked TEST evaluation allows at most `chat_template_kwargs` on Main / User / Judge clients (#5/#21 P9-08).
+LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS: frozenset[str] = frozenset(
+    {"chat_template_kwargs"}
+)
+
+
+def validate_extra_body_dict(
+    extra_body: Any,
+    *,
+    source: str = "extra_body",
+    allowed_keys: frozenset[str] | None = None,
+) -> dict[str, Any]:
+    """Fail-closed validation forbidding normative OpenAI field overrides in `extra_body` (#5/#21 P9-08)."""
+    if extra_body is None:
+        return {}
+    if not isinstance(extra_body, Mapping):
+        raise ValueError(
+            f"INVALID EXTRA_BODY (#5/#21 P9-08) in {source}: must be a JSON object/mapping, "
+            f"got {type(extra_body).__name__}."
+        )
+    out: dict[str, Any] = {}
+    bad_normative: list[str] = []
+    disallowed_locked: list[str] = []
+    for raw_k, val in extra_body.items():
+        if not isinstance(raw_k, str) or not raw_k.strip():
+            raise ValueError(
+                f"INVALID EXTRA_BODY KEY (#5/#21 P9-08) in {source}: key must be non-empty str, got {raw_k!r}."
+            )
+        k_str = raw_k.strip()
+        if k_str in FORBIDDEN_NORMATIVE_EXTRA_BODY_KEYS or k_str.lower() in FORBIDDEN_NORMATIVE_EXTRA_BODY_KEYS:
+            bad_normative.append(k_str)
+        elif allowed_keys is not None and k_str not in allowed_keys:
+            disallowed_locked.append(k_str)
+        out[raw_k] = val
+    if bad_normative:
+        raise ValueError(
+            f"NORMATIVE EXTRA_BODY OVERRIDE FORBIDDEN (#5/#21 P9-08) in {source}: "
+            f"normative override keys {sorted(set(bad_normative))!r} cannot be passed via extra_body."
+        )
+    if disallowed_locked:
+        raise PermissionError(
+            f"LOCKED TEST EXTRA_BODY VIOLATION (#5/#21 P9-08) in {source}: "
+            f"keys {sorted(set(disallowed_locked))!r} are not permitted on locked TEST "
+            f"(allowed={sorted(allowed_keys or ())!r})."
+        )
+    return out
 
 
 @dataclass(frozen=True)
@@ -31,6 +95,9 @@ class EndpointConfig:
     timeout_sec: float = 120.0
     seed: int | None = None
     extra_body: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        validate_extra_body_dict(self.extra_body, source="EndpointConfig.extra_body")
 
     @classmethod
     def from_env(
@@ -177,9 +244,19 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             if tool_choice is not None:
                 kwargs["tool_choice"] = tool_choice
 
-        merged_extra = dict(self.config.extra_body)
-        if extra_body:
-            merged_extra.update(extra_body)
+        merged_extra = validate_extra_body_dict(
+            self.config.extra_body, source="OpenAICompatAsyncClient.config.extra_body"
+        )
+        if extra_body is not None:
+            merged_extra.update(
+                validate_extra_body_dict(
+                    extra_body, source="OpenAICompatAsyncClient.chat_completion.extra_body"
+                )
+            )
+        # Re-check merged dict before serializing into OpenAI HTTP request (#5/#21 P9-08)
+        merged_extra = validate_extra_body_dict(
+            merged_extra, source="OpenAICompatAsyncClient.merged_extra_body"
+        )
 
         lp_flag = logprobs if logprobs is not None else merged_extra.pop("logprobs", None)
         top_lp = top_logprobs if top_logprobs is not None else merged_extra.pop("top_logprobs", None)
@@ -286,6 +363,13 @@ class MockAsyncLLMClient(AsyncLLMClient):
         top_logprobs: int | None = None,
         extra_body: dict[str, Any] | None = None,
     ) -> LLMResponse:
+        validated_extra = (
+            validate_extra_body_dict(
+                extra_body, source="MockAsyncLLMClient.chat_completion.extra_body"
+            )
+            if extra_body is not None
+            else None
+        )
         self.calls.append(
             {
                 "messages": list(messages),
@@ -295,7 +379,7 @@ class MockAsyncLLMClient(AsyncLLMClient):
                 "seed": seed,
                 "logprobs": logprobs,
                 "top_logprobs": top_logprobs,
-                "extra_body": extra_body,
+                "extra_body": validated_extra,
             }
         )
         t0 = time.perf_counter()
