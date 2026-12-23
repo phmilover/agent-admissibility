@@ -230,9 +230,10 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 "completion_tokens": usage.completion_tokens,
                 "total_tokens": usage.total_tokens,
             },
+            # Always emit the `logprobs` key (dict or None) so downstream strict
+            # logprob consumers fail closed when a server omits logprobs (#14).
+            "logprobs": lp_serialized,
         }
-        if lp_serialized is not None:
-            raw_payload["logprobs"] = lp_serialized
 
         return LLMResponse(
             content=content,

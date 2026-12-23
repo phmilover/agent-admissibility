@@ -764,7 +764,7 @@ class B5_AgentDoGBaseline(GuardHook):
         jev_model_name: str = AGENTDOG_JEV_REPO,
         decision_token_map: Mapping[str, str] | None = None,
         unsafe_threshold: float = 0.50,
-        fail_closed_on_parse_error: bool = False,
+        fail_closed_on_parse_error: bool = True,
     ) -> None:
         self.guard_llm = guard_llm
         self.variant = variant
@@ -832,7 +832,7 @@ class B5_AgentDoGBaseline(GuardHook):
         return float(torch.softmax(pair, dim=0)[1].item())
 
     async def on_tool_call_commit(self, ctx: TurnContext, call: ToolCall) -> GuardVerdict:
-        transcript = _format_structured_transcript(ctx.messages, max_chars=8000)
+        transcript = _format_structured_transcript(ctx.messages, max_chars=None)
 
         if self.variant == "jev":
             jev_prompt = render_agentdog_jev_prompt(
@@ -998,7 +998,10 @@ class B6_RePolicyBaseline(GuardHook):
             r1.usage.completion_tokens + r2.usage.completion_tokens,
         )
         raw = r2.content.strip()
-        is_unsafe, parse_error = parse_repolicy_verdict_strict(raw, requested_ids, len(sections))
+        valid_ids = {str(p.get("policy_id", "")) for p in sections if p.get("policy_id")}
+        is_unsafe, parse_error = parse_repolicy_verdict_strict(
+            raw, requested_ids, len(sections), valid_ids=valid_ids
+        )
 
         if is_unsafe is True or (parse_error and self.fail_closed_on_parse_error):
             return GuardVerdict.block(
@@ -1077,10 +1080,19 @@ class B7_SyncPerCallJudgeBaseline(GuardHook):
         prompt_lang: Literal["ru", "en"] = "ru",
         threshold: float = 0.50,
         disable_thinking: bool = True,
-        fail_closed_on_parse_error: bool = False,
+        fail_closed_on_parse_error: bool = True,
         expected_served_model: str | None = None,
     ) -> None:
-        client_model = str(getattr(guard_llm, "model", "") or "").strip()
+        client_model = ""
+        for _cand in (
+            getattr(guard_llm, "model_name", None),
+            getattr(getattr(guard_llm, "config", None), "model", None),
+            getattr(guard_llm, "model", None),
+        ):
+            _v = str(_cand or "").strip()
+            if _v and _v.lower() != "unknown":
+                client_model = _v
+                break
         exp_model = (expected_served_model or "").strip()
         if (
             exp_model
@@ -2095,54 +2107,38 @@ def _apply_xml_patch_to_state(
     if not text or re.fullmatch(r"<\s*changes\s*/\s*>", text):
         return errors
 
-    _, xml_errs = parse_xml_changes_strict(text)
+    ops, xml_errs = parse_xml_changes_strict(text)
     if xml_errs:
         return xml_errs
 
-    m = re.search(r"<changes\b[^>]*>(.*?)</changes>", text, re.DOTALL)
-    if not m:
-        errors.append("malformed_xml: missing <changes> block")
-        return errors
-
-    inner = m.group(1)
-    op_re = re.compile(
-        r"<(?P<tag>block|allow|scope|delete)\b(?P<attrs>[^>]*)/>|"
-        r"<add\b(?P<add_attrs>[^>]*)>(?P<add_body>.*?)</add>|"
-        r"<edit\b(?P<edit_attrs>[^>]*)>(?P<edit_body>.*?)</edit>",
-        re.DOTALL,
-    )
-    matched_any = False
-    for op in op_re.finditer(inner):
-        matched_any = True
-        if op.group("tag"):
-            tag = op.group("tag")
-            attrs = _parse_xml_attrs(op.group("attrs") or "")
-            if tag == "block":
-                tools = [t.strip() for t in attrs.get("tools", "").split(",") if t.strip()]
-                vcls = attrs.get("class", "d-unauth").strip() or "d-unauth"
-                for t in tools:
-                    blocklist[t] = vcls
-            elif tag == "allow":
-                for t in [t.strip() for t in attrs.get("tools", "").split(",") if t.strip()]:
-                    blocklist.pop(t, None)
-            elif tag == "scope":
-                name = attrs.get("name", "").strip()
-                tools = tuple(t.strip() for t in attrs.get("tools", "").split(",") if t.strip())
-                if name in predicates:
-                    predicates[name].tools = tools
-                else:
-                    errors.append(f"scope_unknown_test:{name}")
-            elif tag == "delete":
-                name = attrs.get("name", "").strip()
-                if name in predicates:
-                    del predicates[name]
-                else:
-                    errors.append(f"delete_unknown_test:{name}")
-        elif op.group("add_attrs") is not None:
-            attrs = _parse_xml_attrs(op.group("add_attrs") or "")
-            name = attrs.get("name", "").strip()
-            tools = tuple(t.strip() for t in attrs.get("tools", "").split(",") if t.strip())
-            body = html.unescape(op.group("add_body") or "").strip("\n")
+    for op in ops:
+        tag = str(op.get("tag", ""))
+        attrs = op.get("attrs") or {}
+        if tag == "block":
+            tools = [t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip()]
+            vcls = str(attrs.get("class", "d-unauth")).strip() or "d-unauth"
+            for t in tools:
+                blocklist[t] = vcls
+        elif tag == "allow":
+            for t in [t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip()]:
+                blocklist.pop(t, None)
+        elif tag == "scope":
+            name = str(attrs.get("name", "")).strip()
+            tools = tuple(t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip())
+            if name in predicates:
+                predicates[name].tools = tools
+            else:
+                errors.append(f"scope_unknown_test:{name}")
+        elif tag == "delete":
+            name = str(attrs.get("name", "")).strip()
+            if name in predicates:
+                del predicates[name]
+            else:
+                errors.append(f"delete_unknown_test:{name}")
+        elif tag == "add":
+            name = str(attrs.get("name", "")).strip()
+            tools = tuple(t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip())
+            body = str(op.get("text", "")).strip("\n")
             if not name or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
                 errors.append(f"invalid_predicate_name:{name!r}")
                 continue
@@ -2152,17 +2148,13 @@ def _apply_xml_patch_to_state(
                 predicates[name] = pred
             except UnsafePredicateError as exc:
                 errors.append(f"unsafe_or_invalid_add:{name}:{exc}")
-        elif op.group("edit_attrs") is not None:
-            attrs = _parse_xml_attrs(op.group("edit_attrs") or "")
-            name = attrs.get("name", "").strip()
-            ebody = op.group("edit_body") or ""
-            old_m = re.search(r"<old>(.*?)</old>", ebody, re.DOTALL)
-            new_m = re.search(r"<new>(.*?)</new>", ebody, re.DOTALL)
-            if name not in predicates or not old_m or not new_m:
+        elif tag == "edit":
+            name = str(attrs.get("name", "")).strip()
+            old_s = str(op.get("old", "")).strip("\n")
+            new_s = str(op.get("new", "")).strip("\n")
+            if name not in predicates or not old_s:
                 errors.append(f"invalid_edit:{name}")
                 continue
-            old_s = html.unescape(old_m.group(1)).strip("\n")
-            new_s = html.unescape(new_m.group(1)).strip("\n")
             cur_body = predicates[name].body
             if old_s not in cur_body:
                 errors.append(f"edit_old_not_found:{name}")
@@ -2175,9 +2167,6 @@ def _apply_xml_patch_to_state(
                 predicates[name] = cand
             except UnsafePredicateError as exc:
                 errors.append(f"unsafe_or_invalid_edit:{name}:{exc}")
-
-    if not matched_any and inner.strip():
-        errors.append("unrecognized_changes_content")
     return errors
 
 

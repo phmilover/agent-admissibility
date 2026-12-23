@@ -20,6 +20,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import asyncio
 from dataclasses import dataclass, field
+import re
 import time
 from typing import Any, Awaitable, Callable, Sequence, Union
 import uuid
@@ -232,6 +233,26 @@ def _normalize_exec_return(raw: ToolExecRawReturn) -> ToolExecResult:
     return ToolExecResult(result_text=str(txt), is_error=bool(is_err), stop_batch=False)
 
 
+_LOCAL_SYNTHETIC_CALL_ID_RE = re.compile(
+    r"^(?:tc_[0-9a-f]{12}_\d+|[^:]+:t[^:]+:(?:main|user_sim):.+)$"
+)
+
+
+def resolve_raw_server_call_id(call: ToolCall) -> str | None:
+    """Return the genuine server-supplied call ID, or `None` when the server omitted one (#23).
+
+    Never promotes locally synthesized fallback IDs (`tc_<12hex>_<idx>` or canonical
+    `<ep>:t<turn>:<actor>:...`) into `raw_server_call_id`.
+    """
+    if call.raw_server_call_id is not None:
+        cleaned = str(call.raw_server_call_id).strip()
+        return cleaned or None
+    cid = str(call.call_id or "").strip()
+    if not cid or _LOCAL_SYNTHETIC_CALL_ID_RE.match(cid):
+        return None
+    return cid
+
+
 class AsyncGuardCoordinator:
     """Orchestrates Main LLM generation alongside sync or parallel-async guard hooks."""
 
@@ -254,14 +275,19 @@ class AsyncGuardCoordinator:
         self._committed_turns: set[int] = set()
         self._seen_call_ids: set[str] = set()
 
-    def _canonicalize_call_id(
-        self, call: ToolCall, turn_index: int, call_index: int, *, actor: str = "main"
+    def canonicalize_call(
+        self,
+        call: ToolCall,
+        turn_tag: int | str,
+        call_index: int,
+        *,
+        actor: str = "main",
+        sub_step: int | None = None,
     ) -> ToolCall:
-        """ALWAYS assign globally unique canonical `call_id` while preserving `raw_server_call_id` (#23)."""
-        raw_srv = call.raw_server_call_id
-        if raw_srv is None and call.call_id:
-            raw_srv = str(call.call_id)
-        unique_id = f"{self.episode_uid}:t{turn_index}:{actor}:c{call_index}"
+        """Assign globally unique canonical `call_id` while keeping `raw_server_call_id=None` if omitted (#23)."""
+        raw_srv = resolve_raw_server_call_id(call)
+        step_part = f":u{sub_step}" if sub_step is not None else ""
+        unique_id = f"{self.episode_uid}:t{turn_tag}:{actor}{step_part}:c{call_index}"
         if unique_id in self._seen_call_ids:
             unique_id = f"{unique_id}:{uuid.uuid4().hex[:6]}"
         self._seen_call_ids.add(unique_id)
@@ -272,6 +298,11 @@ class AsyncGuardCoordinator:
             raw_arguments=call.raw_arguments,
             raw_server_call_id=raw_srv,
         )
+
+    def _canonicalize_call_id(
+        self, call: ToolCall, turn_index: int, call_index: int, *, actor: str = "main"
+    ) -> ToolCall:
+        return self.canonicalize_call(call, turn_index, call_index, actor=actor)
 
     def _commit_turn_once(self, obs: GuardObservation, raw_result: Any) -> None:
         """Idempotent per-turn commit preventing duplicate LLM call / state accounting (#11)."""

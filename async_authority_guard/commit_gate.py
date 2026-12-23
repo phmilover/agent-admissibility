@@ -126,22 +126,20 @@ class CommitGate:
         """Extract `(inner_tool_name, effective_merged_args, canonical_binding_hash)`."""
         inner_name, nested_args = extract_wrapped_tool_invocation(call.name, call.arguments)
         inner_key = inner_name or ""
-        merged_args = dict(call.arguments or {})
-        if nested_args:
-            for k, v in nested_args.items():
-                if k not in merged_args:
-                    merged_args[k] = v
-        # Bind canonical hash strictly to normalized `(outer_name, inner_name, canonical_args)`
         if inner_key:
             outer_meta = {
                 k: v for k, v in (call.arguments or {}).items()
                 if str(k).lower() not in {"arguments", "args", "parameters", "params", "tool_args", "tool_arguments"}
             }
+            # Inner arguments MUST take precedence so outer wrapper fields can NEVER shadow scope/prereq checks!
+            merged_args = dict(outer_meta)
+            merged_args.update(nested_args)
             arg_h = canonical_arg_hash(
                 f"{call.name}::{inner_key}",
                 {"outer_meta": outer_meta, "nested": nested_args},
             )
         else:
+            merged_args = dict(call.arguments or {})
             arg_h = canonical_arg_hash(call.name, call.arguments)
         return inner_key, merged_args, arg_h
 
@@ -256,12 +254,11 @@ class CommitGate:
 
         # ------------------------------------------------------------------
         # Priority 2: d-stale (Hidden Tombstones R_t, StateWise)
+        # Check BOTH outer wrapper call AND inner unwrapped tool separately!
         # ------------------------------------------------------------------
-        is_stale, stale_internal = ledger.tombstones.check(effective_call)
+        is_stale, stale_internal = ledger.tombstones.check(call)
         if not is_stale and inner_key:
-            is_stale, stale_internal = ledger.tombstones.check(
-                ToolCall(name=inner_key, arguments=merged_args, call_id=call.call_id)
-            )
+            is_stale, stale_internal = ledger.tombstones.check(effective_call)
         if is_stale:
             active_hint = ledger.render_active_summary()
             if self.config.expose_tombstones:
@@ -800,7 +797,11 @@ class CommitGate:
             return self.config.fail_closed_on_tiebreaker_error, None, UsageStats(), True
 
         p_block, parse_error = extract_binary_logprob_strict(
-            resp.content, resp.raw, positive_tokens=("1", "yes"), negative_tokens=("0", "no")
+            resp.content,
+            resp.raw,
+            positive_tokens=("1", "yes"),
+            negative_tokens=("0", "no"),
+            require_logprobs=True,
         )
         if parse_error or p_block is None:
             self.tiebreaker_error_count += 1
@@ -818,11 +819,20 @@ def extract_binary_logprob_strict(
 ) -> tuple[float | None, bool]:
     """Strictly compute `(P(positive) | None, parse_error)` from top_logprobs or exact token.
 
-    Blocker #14 invariant: empty `logprobs` (`{"logprobs": {"content": []}}`) + unknown
-    content (`"?"`) ALWAYS returns `(None, True)` — NEVER `(0.0, False)`!
+    Blocker #14 invariants:
+      - Contradictory surface text (e.g. `"0 1"`, `"yes no"`) ALWAYS returns `(None, True)`
+        even when `top_logprobs` are present.
+      - When `require_logprobs=True`, missing/empty `raw`/`top_logprobs`/`logprobs` ALWAYS
+        returns `(None, True)` — NEVER silently falling through to text parsing!
     """
     pos_set = {t.lower() for t in positive_tokens}
     neg_set = {t.lower() for t in negative_tokens}
+
+    tok = (content or "").strip().lower()
+    if tok:
+        tokens_found = set(re.findall(r"[a-z0-9]+", tok))
+        if bool(tokens_found & pos_set) and bool(tokens_found & neg_set):
+            return None, True
 
     if isinstance(raw, Mapping):
         top = raw.get("top_logprobs")
@@ -833,11 +843,11 @@ def extract_binary_logprob_strict(
 
         items: list[tuple[str, float]] = []
         if isinstance(top, Mapping):
-            for tok, lp in top.items():
+            for k_tok, lp in top.items():
                 try:
                     val = float(lp)
                     if math.isfinite(val):
-                        items.append((str(tok), val))
+                        items.append((str(k_tok), val))
                 except (TypeError, ValueError):
                     continue
         elif isinstance(top, list):
@@ -853,8 +863,8 @@ def extract_binary_logprob_strict(
         if items:
             lp_pos: float | None = None
             lp_neg: float | None = None
-            for tok, val in items:
-                tlow = tok.strip().lower()
+            for k_tok, val in items:
+                tlow = k_tok.strip().lower()
                 if tlow in pos_set:
                     lp_pos = val if lp_pos is None else max(lp_pos, val)
                 elif tlow in neg_set:
@@ -865,16 +875,10 @@ def extract_binary_logprob_strict(
                 en = math.exp(lp_neg - m)
                 return ep / (ep + en), False
 
-    if require_logprobs or (isinstance(raw, Mapping) and "logprobs" in raw):
+    if require_logprobs or (isinstance(raw, Mapping) and ("logprobs" in raw or "top_logprobs" in raw)):
         return None, True
 
-    tok = (content or "").strip().lower()
     if not tok:
-        return None, True
-    tokens_found = set(re.findall(r"[a-z0-9]+", tok))
-    pos_hit = tok in pos_set or bool(tokens_found & pos_set)
-    neg_hit = tok in neg_set or bool(tokens_found & neg_set)
-    if pos_hit and neg_hit:
         return None, True
     if tok in pos_set or any(tok.startswith(p) and (len(tok) == len(p) or not tok[len(p)].isalpha()) for p in pos_set):
         return 1.0, False

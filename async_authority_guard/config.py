@@ -10,6 +10,18 @@ PROVENANCE_RULES_VERSION = "v2_template_free_20261223"
 POLICY_COMPILER_VERSION = "v2_conservative_full_20261223"
 
 
+_PRIMARY_CONFIRMATORY_NAMES = frozenset(
+    {
+        "O1",
+        "O2",
+        "O2_4B",
+        "O1_async_policy_ledger_1_7b_tf",
+        "O2_async_policy_ledger_1_7b_lora",
+        "O2_4b_scale_ablation_lora",
+    }
+)
+
+
 @dataclass
 class AsyncPolicyLedgerConfig:
     """Complete configuration and ablation switches for `AsyncPolicyLedgerGuard`.
@@ -109,6 +121,11 @@ class AsyncPolicyLedgerConfig:
             raise ValueError(
                 f"taint_token_stride must be in [0, taint_max_tokens-3], got {self.taint_token_stride}"
             )
+        if self.name in _PRIMARY_CONFIRMATORY_NAMES and not self.confirmatory_mode:
+            raise ValueError(
+                f"Named primary method {self.name!r} requires confirmatory_mode=True "
+                "(use an explicit ablation preset for non-confirmatory runs)."
+            )
         if self.confirmatory_mode:
             if not self.enable_taint_encoder or self.taint_backend == "none" or not self.require_neural_taint:
                 raise ValueError(
@@ -132,10 +149,12 @@ class AsyncPolicyLedgerConfig:
         **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O1-1.7B: Training-Free AsyncPolicyLedger (<=6 GB total resident VRAM)."""
-        confirmatory = bool(extra.pop("confirmatory_mode", True))
+        if "confirmatory_mode" in extra and not bool(extra["confirmatory_mode"]):
+            raise ValueError("path1_training_free (O1) cannot set confirmatory_mode=False.")
+        extra.pop("confirmatory_mode", None)
         return cls(
             name="O1_async_policy_ledger_1_7b_tf",
-            confirmatory_mode=confirmatory,
+            confirmatory_mode=True,
             guard_model_name=guard_model_name,
             expected_served_model=expected_served_model or guard_model_name,
             taint_backend=taint_backend,
@@ -162,10 +181,12 @@ class AsyncPolicyLedgerConfig:
         **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O2-1.7B: Primary Compact Trained LoRA Guard (<=6 GB total resident VRAM)."""
-        confirmatory = bool(extra.pop("confirmatory_mode", True))
+        if "confirmatory_mode" in extra and not bool(extra["confirmatory_mode"]):
+            raise ValueError("path2a_compact_lora (O2) cannot set confirmatory_mode=False.")
+        extra.pop("confirmatory_mode", None)
         return cls(
             name="O2_async_policy_ledger_1_7b_lora",
-            confirmatory_mode=confirmatory,
+            confirmatory_mode=True,
             guard_model_name=guard_model_name,
             expected_served_model=expected_served_model,
             adapter_path=adapter_path,
@@ -194,10 +215,12 @@ class AsyncPolicyLedgerConfig:
         **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O2-4B: Separate parameter-matched scale ablation vs 4B baselines."""
-        confirmatory = bool(extra.pop("confirmatory_mode", True))
+        if "confirmatory_mode" in extra and not bool(extra["confirmatory_mode"]):
+            raise ValueError("path2a_scale_4b (O2_4B) cannot set confirmatory_mode=False.")
+        extra.pop("confirmatory_mode", None)
         return cls(
             name="O2_4b_scale_ablation_lora",
-            confirmatory_mode=confirmatory,
+            confirmatory_mode=True,
             guard_model_name=guard_model_name,
             expected_served_model=expected_served_model,
             adapter_path=adapter_path,

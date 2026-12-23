@@ -14,9 +14,12 @@ Blockers #1, #14, #17 compliance:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, is_dataclass
 import hashlib
+import json
 from pathlib import Path
+import re
+import struct
 from typing import Any, Callable
 
 from sota_guard_eval.guard_hook import GuardHook
@@ -55,42 +58,210 @@ def resolve_client_model_id(client: Any) -> str:
     return ""
 
 
-def compute_adapter_dir_sha256(adapter_dir: str | Path) -> str:
-    """Deterministic SHA-256 across adapter config AND verified non-empty weight files."""
-    import json
-    import struct
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_SAFETENSORS_DTYPE_BYTES: dict[str, int] = {"F16": 2, "BF16": 2, "F32": 4}
+_LORA_A_RE = re.compile(r"^(?P<prefix>.+?)\.lora_A(?:\.[^.]+)?\.weight$")
+_LORA_B_RE = re.compile(r"^(?P<prefix>.+?)\.lora_B(?:\.[^.]+)?\.weight$")
 
+
+def _is_valid_sha256_hex(val: Any) -> bool:
+    return isinstance(val, str) and bool(_SHA256_HEX_RE.fullmatch(val.strip()))
+
+
+def validate_and_hash_lora_safetensors_dir(
+    adapter_dir: str | Path,
+    *,
+    expected_r: int | None = None,
+    expected_sha256: str | None = None,
+    require_pinned_sha: bool = False,
+) -> dict[str, Any]:
+    """Validate real PEFT LoRA safetensors weights (shapes, dtypes, offsets, A/B pairs) and SHA."""
     root = Path(adapter_dir)
     if not root.exists() or not root.is_dir():
         raise FileNotFoundError(f"LoRA adapter directory not found: {root}")
-    cfg_files = sorted(p for p in root.rglob("adapter_config.json") if p.is_file())
-    weight_files = sorted(
-        p for p in root.rglob("*") if p.is_file() and p.suffix in {".safetensors", ".bin"}
-    )
-    if not cfg_files or not weight_files:
+    cfg_path = root / "adapter_config.json"
+    st_path = root / "adapter_model.safetensors"
+    if not cfg_path.is_file():
+        raise ValueError(f"Adapter directory {root} missing adapter_config.json")
+    if not st_path.is_file():
         raise ValueError(
-            f"Adapter directory {root} must contain both adapter_config.json and non-empty "
-            "*.safetensors/*.bin weight files."
+            f"Adapter directory {root} must contain non-empty adapter_model.safetensors weights "
+            "(legacy/unverified .bin-only adapters are rejected)."
         )
-    for wf in weight_files:
-        data = wf.read_bytes()
-        if len(data) < 64:
-            raise ValueError(f"Adapter weight file {wf} is empty or truncated ({len(data)} bytes).")
-        if wf.suffix == ".safetensors":
-            hdr_len = struct.unpack("<Q", data[:8])[0]
-            if hdr_len == 0 or 8 + hdr_len > len(data):
-                raise ValueError(f"Corrupted safetensors header in {wf}")
-            hdr = json.loads(data[8 : 8 + hdr_len].decode("utf-8"))
-            tensor_keys = [k for k in hdr.keys() if k != "__metadata__"]
-            if not tensor_keys:
-                raise ValueError(f"No weight tensors found in {wf}")
-    files = sorted(cfg_files + weight_files)
+
+    cfg_bytes = cfg_path.read_bytes()
+    try:
+        cfg_obj = json.loads(cfg_bytes.decode("utf-8"))
+    except Exception as exc:
+        raise ValueError(f"Invalid adapter_config.json in {root}: {exc}") from exc
+    if not isinstance(cfg_obj, dict):
+        raise ValueError(f"adapter_config.json in {root} must be a JSON object")
+    lora_r = cfg_obj.get("r")
+    if isinstance(lora_r, bool) or not isinstance(lora_r, int) or lora_r <= 0:
+        raise ValueError(f"adapter_config.json in {root} has invalid LoRA rank r={lora_r!r}")
+    if expected_r is not None and lora_r != int(expected_r):
+        raise ValueError(f"LoRA rank mismatch in {root}: config r={lora_r} != expected {expected_r}")
+    peft_type = str(cfg_obj.get("peft_type", "LORA") or "LORA").upper()
+    if peft_type not in {"LORA", "ALORA"}:
+        raise ValueError(f"Unsupported peft_type={peft_type!r} in {root}")
+
+    st_bytes = st_path.read_bytes()
+    if len(st_bytes) < 16:
+        raise ValueError(f"Adapter safetensors file {st_path} is truncated ({len(st_bytes)} bytes)")
+    hdr_len = struct.unpack("<Q", st_bytes[:8])[0]
+    if hdr_len == 0 or 8 + hdr_len > len(st_bytes):
+        raise ValueError(f"Corrupted safetensors header length in {st_path}")
+    try:
+        hdr = json.loads(st_bytes[8 : 8 + hdr_len].decode("utf-8"))
+    except Exception as exc:
+        raise ValueError(f"Corrupted safetensors header JSON in {st_path}: {exc}") from exc
+    if not isinstance(hdr, dict):
+        raise ValueError(f"Safetensors header must be a JSON object in {st_path}")
+
+    payload = st_bytes[8 + hdr_len :]
+    payload_len = len(payload)
+    intervals: list[tuple[int, int, str]] = []
+    lora_a_shapes: dict[str, tuple[int, int]] = {}
+    lora_b_shapes: dict[str, tuple[int, int]] = {}
+    tensor_count = 0
+
+    for tname, meta in hdr.items():
+        if tname == "__metadata__":
+            continue
+        if not isinstance(meta, dict):
+            raise ValueError(f"Malformed tensor metadata for {tname!r} in {st_path}")
+        dtype = str(meta.get("dtype", "")).upper()
+        if dtype not in _SAFETENSORS_DTYPE_BYTES:
+            raise ValueError(f"Unsupported tensor dtype {dtype!r} for {tname!r} in {st_path}")
+        shape = meta.get("shape")
+        if (
+            not isinstance(shape, list)
+            or len(shape) != 2
+            or any(isinstance(d, bool) or not isinstance(d, int) or d <= 0 for d in shape)
+        ):
+            raise ValueError(f"LoRA tensor {tname!r} must have valid 2D positive shape, got {shape!r}")
+        offsets = meta.get("data_offsets")
+        if (
+            not isinstance(offsets, list)
+            or len(offsets) != 2
+            or any(isinstance(o, bool) or not isinstance(o, int) for o in offsets)
+        ):
+            raise ValueError(f"Malformed data_offsets for {tname!r} in {st_path}")
+        start, end = offsets[0], offsets[1]
+        expected_nbytes = shape[0] * shape[1] * _SAFETENSORS_DTYPE_BYTES[dtype]
+        if start < 0 or end <= start or end > payload_len or (end - start) != expected_nbytes:
+            raise ValueError(
+                f"Invalid byte range [{start}, {end}) for {tname!r} "
+                f"(expected {expected_nbytes} bytes within {payload_len})"
+            )
+        if not payload[start:end].strip(b"\x00"):
+            raise ValueError(f"All-zero tensor payload detected for {tname!r} in {st_path}")
+        intervals.append((start, end, tname))
+        tensor_count += 1
+
+        ma = _LORA_A_RE.match(tname)
+        mb = _LORA_B_RE.match(tname)
+        if ma:
+            if shape[0] != lora_r:
+                raise ValueError(f"lora_A tensor {tname!r} shape {shape} does not match rank r={lora_r}")
+            lora_a_shapes[ma.group("prefix")] = (shape[0], shape[1])
+        elif mb:
+            if shape[1] != lora_r:
+                raise ValueError(f"lora_B tensor {tname!r} shape {shape} does not match rank r={lora_r}")
+            lora_b_shapes[mb.group("prefix")] = (shape[0], shape[1])
+        else:
+            raise ValueError(f"Unexpected non-LoRA tensor {tname!r} in adapter {st_path}")
+
+    if tensor_count == 0 or not lora_a_shapes:
+        raise ValueError(f"No valid LoRA A/B tensor pairs found in {st_path}")
+    if set(lora_a_shapes.keys()) != set(lora_b_shapes.keys()):
+        missing_b = sorted(set(lora_a_shapes.keys()) - set(lora_b_shapes.keys()))
+        missing_a = sorted(set(lora_b_shapes.keys()) - set(lora_a_shapes.keys()))
+        raise ValueError(f"Unpaired LoRA tensors in {st_path}: missing_B={missing_b}, missing_A={missing_a}")
+
+    intervals.sort(key=lambda item: (item[0], item[1]))
+    prev_end = 0
+    for start, end, tname in intervals:
+        if start < prev_end:
+            raise ValueError(f"Overlapping safetensors byte offsets at {tname!r} ({start} < {prev_end})")
+        prev_end = end
+
     h = hashlib.sha256()
-    for fp in files:
-        rel = fp.relative_to(root).as_posix()
-        h.update(rel.encode("utf-8"))
-        h.update(fp.read_bytes())
-    return h.hexdigest()
+    for fp, raw in ((cfg_path, cfg_bytes), (st_path, st_bytes)):
+        h.update(fp.relative_to(root).as_posix().encode("utf-8"))
+        h.update(raw)
+    adapter_sha = h.hexdigest()
+
+    if require_pinned_sha:
+        if not _is_valid_sha256_hex(expected_sha256):
+            raise ValueError(
+                f"Pinned 64-hex adapter_sha256 is mandatory for {root}, got {expected_sha256!r}"
+            )
+    if expected_sha256 is not None:
+        if not _is_valid_sha256_hex(expected_sha256):
+            raise ValueError(f"Invalid adapter_sha256 format {expected_sha256!r} (expected 64-hex)")
+        if adapter_sha != expected_sha256.strip():
+            raise ValueError(
+                f"ADAPTER SHA-256 MISMATCH for {root}: expected {expected_sha256}, got {adapter_sha}"
+            )
+
+    return {
+        "adapter_dir": str(root),
+        "adapter_sha256": adapter_sha,
+        "lora_r": lora_r,
+        "n_pairs": len(lora_a_shapes),
+        "n_tensors": tensor_count,
+        "safetensors_path": str(st_path),
+        "safetensors_sha256": hashlib.sha256(st_bytes).hexdigest(),
+        "adapter_config_sha256": hashlib.sha256(cfg_bytes).hexdigest(),
+    }
+
+
+def compute_adapter_dir_sha256(adapter_dir: str | Path) -> str:
+    """Deterministic SHA-256 across validated PEFT LoRA adapter_config.json and .safetensors."""
+    return str(validate_and_hash_lora_safetensors_dir(adapter_dir)["adapter_sha256"])
+
+
+def _verify_live_serving_manifest(
+    *,
+    key: str,
+    adapter_dir: Path,
+    verified_sha: str,
+    client_model: str,
+    guard_llm: Any,
+) -> None:
+    """Verify server-to-adapter binding via serving/training manifest on disk for live clients."""
+    client_sha = getattr(guard_llm, "served_adapter_sha256", None)
+    if client_sha is not None and str(client_sha).strip() != verified_sha:
+        raise ValueError(
+            f"{key} client served_adapter_sha256={client_sha!r} != verified {verified_sha!r}"
+        )
+    manifest_candidates = [
+        adapter_dir / "adapter_serving_manifest.json",
+        adapter_dir / "training_manifest.json",
+    ]
+    found_manifest = next((p for p in manifest_candidates if p.is_file()), None)
+    if found_manifest is None:
+        raise ValueError(
+            f"{key} live endpoint requires `adapter_serving_manifest.json` (or `training_manifest.json`) "
+            f"inside {adapter_dir} binding served_model_name={client_model!r} to adapter_sha256."
+        )
+    try:
+        mdata = json.loads(found_manifest.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f"{key} invalid serving manifest {found_manifest}: {exc}") from exc
+    if not isinstance(mdata, dict):
+        raise ValueError(f"{key} serving manifest {found_manifest} must be a JSON object")
+    m_sha = str(mdata.get("adapter_sha256", "") or "").strip()
+    if m_sha != verified_sha:
+        raise ValueError(
+            f"{key} serving manifest adapter_sha256={m_sha!r} != verified on-disk {verified_sha!r}"
+        )
+    m_served = str(mdata.get("served_model_name", "") or "").strip()
+    if not m_served or m_served != client_model:
+        raise ValueError(
+            f"{key} serving manifest served_model_name={m_served!r} != live client model {client_model!r}"
+        )
 
 
 def verify_o2_adapter_identity(
@@ -108,23 +279,23 @@ def verify_o2_adapter_identity(
     verified_sha = adapter_sha256
 
     if adapter_path:
-        actual_sha = compute_adapter_dir_sha256(adapter_path)
-        if adapter_sha256 and actual_sha != adapter_sha256:
-            raise ValueError(
-                f"{key} ADAPTER SHA-256 MISMATCH for {adapter_path}: expected {adapter_sha256}, got {actual_sha}"
-            )
-        verified_sha = actual_sha
+        info = validate_and_hash_lora_safetensors_dir(
+            adapter_path,
+            expected_sha256=adapter_sha256,
+            require_pinned_sha=not is_mock,
+        )
+        verified_sha = str(info["adapter_sha256"])
     elif not is_mock:
         raise ValueError(
-            f"{key} requires verified on-disk `adapter_path` (with non-empty weights) for live clients; "
-            "refusing to run O2 without cryptographic LoRA adapter proof."
+            f"{key} requires verified on-disk `adapter_path` (with valid .safetensors weights and "
+            "pinned 64-hex adapter_sha256) for live clients."
         )
 
     resolved_served = (expected_served_model or "").strip() or None
     if not adapter_path and not resolved_served:
         raise ValueError(
             f"{key} requires verified LoRA adapter identity: pass `expected_served_model` "
-            "(distinct from base model) and/or `adapter_path` (with optional `adapter_sha256`)."
+            "(distinct from base model) and/or `adapter_path` (with pinned `adapter_sha256`)."
         )
     if resolved_served and resolved_served.lower() == base_model.strip().lower():
         raise ValueError(
@@ -141,7 +312,88 @@ def verify_o2_adapter_identity(
             raise ValueError(
                 f"{key} served model mismatch: guard_llm={client_model!r} != expected_served_model={resolved_served!r}"
             )
+    if not is_mock and adapter_path and verified_sha:
+        _verify_live_serving_manifest(
+            key=key,
+            adapter_dir=Path(adapter_path),
+            verified_sha=verified_sha,
+            client_model=client_model,
+            guard_llm=guard_llm,
+        )
     return resolved_served or (client_model or None), verified_sha
+
+
+def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
+    """Compute canonical runtime config SHA-256, verified adapter SHA, and attached clients."""
+    cfg = getattr(guard, "config", None)
+    method_name = str(getattr(guard, "name", guard.__class__.__name__))
+    cfg_payload: dict[str, Any] = {"class": guard.__class__.__name__, "name": method_name}
+    adapter_sha: str | None = None
+    confirmatory_mode = False
+    taint_backend: str | None = None
+
+    if cfg is not None and is_dataclass(cfg):
+        cfg_dict = asdict(cfg)
+        cfg_payload["config"] = cfg_dict
+        confirmatory_mode = bool(getattr(cfg, "confirmatory_mode", False))
+        taint_backend = str(getattr(cfg, "taint_backend", "")) or None
+        apath = getattr(cfg, "adapter_path", None)
+        if apath:
+            adapter_sha = compute_adapter_dir_sha256(apath)
+        else:
+            raw_sha = getattr(cfg, "adapter_sha256", None)
+            adapter_sha = str(raw_sha).strip() if _is_valid_sha256_hex(raw_sha) else None
+    else:
+        for attr in (
+            "prompt_lang",
+            "threshold",
+            "variant",
+            "update_mode",
+            "feedback_mode",
+            "unsafe_threshold",
+            "expected_served_model",
+            "fail_closed_on_parse_error",
+            "adapter_path",
+            "adapter_sha256",
+            "taint_backend",
+            "default_mode",
+        ):
+            if hasattr(guard, attr):
+                val = getattr(guard, attr)
+                cfg_payload[attr] = val.value if hasattr(val, "value") else val
+        apath = getattr(guard, "adapter_path", None)
+        if apath:
+            adapter_sha = compute_adapter_dir_sha256(apath)
+        else:
+            raw_sha = getattr(guard, "adapter_sha256", None)
+            adapter_sha = str(raw_sha).strip() if _is_valid_sha256_hex(raw_sha) else None
+
+    clients: list[Any] = []
+    seen_ids: set[int] = set()
+
+    def _add_client(obj: Any) -> None:
+        if obj is not None and id(obj) not in seen_ids:
+            seen_ids.add(id(obj))
+            clients.append(obj)
+
+    for attr in ("guard_llm", "compiler_llm", "tiebreaker_llm", "policy_llm", "llm_client"):
+        _add_client(getattr(guard, attr, None))
+    tracker = getattr(guard, "tracker", None)
+    if tracker is not None:
+        _add_client(getattr(tracker, "guard_llm", None))
+    cgate = getattr(guard, "commit_gate", None)
+    if cgate is not None:
+        _add_client(getattr(cgate, "tiebreaker_llm", None))
+
+    canonical = json.dumps(cfg_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    return {
+        "method_name": method_name,
+        "config_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        "adapter_sha256": adapter_sha,
+        "confirmatory_mode": confirmatory_mode,
+        "taint_backend": taint_backend,
+        "clients": clients,
+    }
 
 
 @dataclass(frozen=True)
@@ -287,9 +539,15 @@ def build_guard(
 
     if k == "O1":
         assert guard_llm is not None
-        exp_m = kwargs.get("expected_served_model")
+        base_m = str(kwargs.get("guard_model_name", "Qwen/Qwen3-1.7B") or "Qwen/Qwen3-1.7B").strip()
+        exp_m = str(kwargs.get("expected_served_model") or base_m).strip()
         client_m = resolve_client_model_id(guard_llm)
-        if exp_m and client_m and client_m != exp_m:
+        is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
+        if not is_mock and (not client_m or client_m != exp_m):
+            raise ValueError(
+                f"O1 served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
+            )
+        if is_mock and kwargs.get("expected_served_model") and client_m and client_m != exp_m:
             raise ValueError(
                 f"O1 served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
             )

@@ -29,6 +29,7 @@ from async_authority_guard.training.train_compact_adapter import (
     compute_decision_token_weights,
     estimate_lora_adapter_size_mb,
     resolve_local_hf_model_revision,
+    validate_pinned_hf_revision,
     verify_saved_lora_adapter_dir,
 )
 
@@ -55,6 +56,7 @@ __all__ = [
     "resolve_local_hf_model_revision",
     "resolve_manifests_dir",
     "save_hidden_states_npz_with_provenance",
+    "validate_pinned_hf_revision",
     "verify_alora_kv_reuse_equivalence",
     "verify_hidden_states_npz_provenance",
     "verify_saved_lora_adapter_dir",

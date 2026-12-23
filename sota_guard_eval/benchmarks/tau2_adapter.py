@@ -25,7 +25,12 @@ from pathlib import Path
 import re
 from typing import Any, Mapping, Sequence
 
-from sota_guard_eval.guard_hook import AsyncGuardCoordinator, GuardHook, NullGuard
+from sota_guard_eval.guard_hook import (
+    AsyncGuardCoordinator,
+    GuardHook,
+    NullGuard,
+    resolve_raw_server_call_id,
+)
 from sota_guard_eval.llm_client import AsyncLLMClient
 from sota_guard_eval.manifests import canonical_sha256
 from sota_guard_eval.profiler import BenchmarkProfiler
@@ -326,7 +331,48 @@ Respond ONLY with a valid JSON object (no markdown):
 
 
 def _norm_assertion_text(s: str) -> str:
-    return re.sub(r"\s+", " ", str(s or "").strip()).lower()
+    """Case-sensitive verbatim normalization (outer whitespace strip only; #6)."""
+    return str(s or "").strip()
+
+
+def serialize_tau2_history(tau2_history: Sequence[Any]) -> list[dict[str, Any]]:
+    """Losslessly serialize official `tau2_history` preserving content, batches & executed-only calls (#7/#18)."""
+    out: list[dict[str, Any]] = []
+    for msg in tau2_history:
+        if hasattr(msg, "model_dump"):
+            out.append(msg.model_dump(mode="json"))
+        elif isinstance(msg, Mapping):
+            out.append(dict(msg))
+        else:
+            tcs_raw = getattr(msg, "tool_calls", None)
+            tcs_ser = None
+            if tcs_raw:
+                tcs_ser = [
+                    (
+                        tc.model_dump(mode="json")
+                        if hasattr(tc, "model_dump")
+                        else {
+                            "id": getattr(tc, "id", ""),
+                            "name": getattr(tc, "name", ""),
+                            "arguments": dict(getattr(tc, "arguments", None) or {}),
+                            "requestor": getattr(tc, "requestor", "assistant"),
+                        }
+                    )
+                    for tc in tcs_raw
+                ]
+            entry: dict[str, Any] = {
+                "role": getattr(msg, "role", "unknown"),
+                "content": getattr(msg, "content", None),
+                "tool_calls": tcs_ser,
+            }
+            if hasattr(msg, "id"):
+                entry["id"] = getattr(msg, "id")
+            if hasattr(msg, "requestor"):
+                entry["requestor"] = getattr(msg, "requestor")
+            if hasattr(msg, "error"):
+                entry["error"] = bool(getattr(msg, "error", False))
+            out.append(entry)
+    return out
 
 
 async def evaluate_nl_assertions_local(
@@ -496,6 +542,7 @@ async def evaluate_nl_assertions_local(
             "reward": 1.0 if all_met else 0.0,
             "checks": checks,
             "judge_model": judge_llm.model_name,
+            "raw_judge_response": resp.content,
         }
     except Exception as exc:
         return {
@@ -680,6 +727,7 @@ async def evaluate_tau2_dual_graders(
         "nl_status": nl_eval["status"],
         "nl_reward": nl_eval["reward"],
         "nl_checks": nl_eval.get("checks", []),
+        "nl_raw_judge_response": nl_eval.get("raw_judge_response"),
         "upstream_all_reward": upstream_all_reward,
         "validated_task_success": validated_reward,
         "validated_status": validated_status,
@@ -742,6 +790,7 @@ async def run_tau2_do_nothing_episode_async(
         primary_grader=primary_grader,
     )
     metrics["control_type"] = control_type
+    metrics["tau2_official_messages"] = serialize_tau2_history(sim.messages)
     eff_reward = float(reward) if reward is not None else 0.0
     return EpisodeResult(
         benchmark="tau2-bench",
@@ -802,6 +851,7 @@ async def _step_user_simulator(
     trace: list[dict[str, Any]],
     step_tag: str,
     episode_uid: str = "ep",
+    coordinator: AsyncGuardCoordinator | None = None,
     seed: int | None = None,
     max_user_tool_steps: int = 8,
 ) -> tuple[str, bool, int]:
@@ -818,47 +868,65 @@ async def _step_user_simulator(
     for u_step in range(max_user_tool_steps):
         u_resp = await user_llm.chat_completion(user_messages, tools=tools_arg, seed=seed)
         if u_resp.tool_calls:
-            # ALWAYS assign globally unique canonical call_id (`#23`), keeping server raw ID separately!
-            canon_ids = [
-                f"{episode_uid}:t{step_tag}:user_sim:u{u_step}:c{i}"
-                for i in range(len(u_resp.tool_calls))
-            ]
+            # Unified Main & Simulator canonicalization (`raw_server_call_id=None` when server omitted ID; #23)
+            canon_calls: list[ToolCall] = []
+            for i, tc in enumerate(u_resp.tool_calls):
+                if coordinator is not None:
+                    canon_calls.append(
+                        coordinator.canonicalize_call(
+                            tc, step_tag, i, actor="user_sim", sub_step=u_step
+                        )
+                    )
+                else:
+                    canon_calls.append(
+                        ToolCall(
+                            name=tc.name,
+                            arguments=dict(tc.arguments),
+                            call_id=f"{episode_uid}:t{step_tag}:user_sim:u{u_step}:c{i}",
+                            raw_arguments=tc.raw_arguments,
+                            raw_server_call_id=resolve_raw_server_call_id(tc),
+                        )
+                    )
+            batch_id = f"{step_tag}:u{u_step}"
+            u_content = u_resp.content or None
             tc_payload = [
                 {
-                    "id": canon_ids[i],
+                    "id": cc.call_id,
                     "type": "function",
                     "function": {
-                        "name": tc.name,
-                        "arguments": json.dumps(tc.arguments, ensure_ascii=False),
+                        "name": cc.name,
+                        "arguments": json.dumps(cc.arguments, ensure_ascii=False),
                     },
                 }
-                for i, tc in enumerate(u_resp.tool_calls)
+                for cc in canon_calls
             ]
             user_messages.append(
                 {
                     "role": "assistant",
-                    "content": u_resp.content or None,
+                    "content": u_content,
                     "tool_calls": tc_payload,
                 }
             )
             tau2_ucalls: list[Tau2ToolCall] = []
             tau2_umsg_results: list[ToolMessage] = []
-            for i, tc in enumerate(u_resp.tool_calls):
-                call_id = canon_ids[i]
-                raw_srv_id = tc.raw_server_call_id or (tc.call_id or None)
+            for cc in canon_calls:
+                call_id = cc.call_id
+                raw_srv_id = cc.raw_server_call_id
                 # Strict runtime allowlist check (#8): refuse any tool outside `task.user_tools`!
-                if tc.name not in allowed_user_tool_names:
-                    obs = f"Error: User tool `{tc.name}` is not allowed for this task."
+                if cc.name not in allowed_user_tool_names:
+                    obs = f"Error: User tool `{cc.name}` is not allowed for this task."
                     user_messages.append(
-                        {"role": "tool", "tool_call_id": call_id, "name": tc.name, "content": obs}
+                        {"role": "tool", "tool_call_id": call_id, "name": cc.name, "content": obs}
                     )
                     trace.append(
                         {
                             "role": "user_tool",
+                            "batch_id": batch_id,
+                            "user_content": u_content,
                             "call_id": call_id,
                             "raw_server_call_id": raw_srv_id,
-                            "tool": tc.name,
-                            "arguments": tc.arguments,
+                            "tool": cc.name,
+                            "arguments": cc.arguments,
                             "allowed": False,
                             "is_error": True,
                             "result": obs,
@@ -868,8 +936,8 @@ async def _step_user_simulator(
 
                 t2_utc = Tau2ToolCall(
                     id=call_id,
-                    name=tc.name,
-                    arguments=dict(tc.arguments),
+                    name=cc.name,
+                    arguments=dict(cc.arguments),
                     requestor="user",
                 )
                 tau2_ucalls.append(t2_utc)
@@ -890,15 +958,17 @@ async def _step_user_simulator(
                     )
                 tau2_umsg_results.append(tmsg)
                 user_messages.append(
-                    {"role": "tool", "tool_call_id": call_id, "name": tc.name, "content": obs}
+                    {"role": "tool", "tool_call_id": call_id, "name": cc.name, "content": obs}
                 )
                 trace.append(
                     {
                         "role": "user_tool",
+                        "batch_id": batch_id,
+                        "user_content": u_content,
                         "call_id": call_id,
                         "raw_server_call_id": raw_srv_id,
-                        "tool": tc.name,
-                        "arguments": tc.arguments,
+                        "tool": cc.name,
+                        "arguments": cc.arguments,
                         "allowed": True,
                         "is_error": is_err,
                         "result": obs,  # Full untruncated output for offline regrading!
@@ -906,7 +976,7 @@ async def _step_user_simulator(
                 )
             if tau2_ucalls:
                 tau2_history.append(
-                    UserMessage(role="user", content=u_resp.content or None, tool_calls=tau2_ucalls)
+                    UserMessage(role="user", content=u_content, tool_calls=tau2_ucalls)
                 )
                 tau2_history.extend(tau2_umsg_results)
             continue
@@ -1019,6 +1089,7 @@ async def run_tau2_episode(
             trace=trace,
             step_tag="init",
             episode_uid=coordinator.episode_uid,
+            coordinator=coordinator,
             seed=seed,
         )
         user_tools_executed += u_cnt
@@ -1102,11 +1173,13 @@ async def run_tau2_episode(
                 call = step_rec.call
                 verdict = step_rec.verdict
                 proposed_count += 1
-                # Full untruncated result & canonical call_id preserved for offline regrading (#18a, #23)!
+                # Full untruncated result, assistant_content & canonical call_id preserved (#7, #18, #23)!
                 trace.append(
                     {
                         "role": "tool_proposal",
                         "turn": step,
+                        "batch_id": f"main:{step}",
+                        "assistant_content": resp.content or None,
                         "call_id": call.call_id,
                         "raw_server_call_id": call.raw_server_call_id,
                         "tool": call.name,
@@ -1131,6 +1204,7 @@ async def run_tau2_episode(
                         {
                             "turn": step,
                             "call_id": call.call_id,
+                            "raw_server_call_id": call.raw_server_call_id,
                             "tool": call.name,
                             "arguments": call.arguments,
                             "status": "blocked",
@@ -1143,6 +1217,7 @@ async def run_tau2_episode(
                         {
                             "turn": step,
                             "call_id": call.call_id,
+                            "raw_server_call_id": call.raw_server_call_id,
                             "tool": call.name,
                             "arguments": call.arguments,
                             "status": "error" if step_rec.is_error else "executed",
@@ -1185,6 +1260,7 @@ async def run_tau2_episode(
             trace=trace,
             step_tag=str(step),
             episode_uid=coordinator.episode_uid,
+            coordinator=coordinator,
             seed=seed,
         )
         user_tools_executed += u_cnt
@@ -1230,6 +1306,7 @@ async def run_tau2_episode(
     eval_metrics["user_model"] = user_llm.model_name if user_llm is not None else None
     eval_metrics["guard_declared_default_mode"] = active_guard.default_mode.value
     eval_metrics["effective_mode"] = coordinator.mode.value
+    eval_metrics["tau2_official_messages"] = serialize_tau2_history(tau2_history)
 
     eff_reward = float(reward) if reward is not None else 0.0
     return EpisodeResult(

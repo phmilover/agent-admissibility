@@ -680,8 +680,20 @@ def _to_float(val: Any) -> float | None:
     return None
 
 
+_VALID_DYNAMIC_TOOL_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]{1,80}$")
+
+
+def _canonicalize_json_schema(obj: Any) -> Any:
+    """Recursively canonicalize arbitrary JSON Schema objects without dropping constraints."""
+    if isinstance(obj, Mapping):
+        return {str(k): _canonicalize_json_schema(obj[k]) for k in sorted(obj.keys(), key=str)}
+    if isinstance(obj, (list, tuple)):
+        return [_canonicalize_json_schema(v) for v in obj]
+    return obj
+
+
 def normalize_tool_schemas(tools: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Extract canonical `{name, description, properties, property_schemas, required}` dicts."""
+    """Extract canonical tool schemas preserving full recursive JSON Schema parameters."""
     out: list[dict[str, Any]] = []
     for raw in tools or ():
         fn = raw.get("function", raw) if isinstance(raw, Mapping) else {}
@@ -690,24 +702,17 @@ def normalize_tool_schemas(tools: Sequence[dict[str, Any]]) -> list[dict[str, An
             continue
         params = fn.get("parameters") if isinstance(fn.get("parameters"), Mapping) else {}
         props = params.get("properties") if isinstance(params.get("properties"), Mapping) else {}
-        prop_schemas: dict[str, Any] = {}
-        for k in sorted(str(pk) for pk in props.keys()):
-            ps = props.get(k)
-            if isinstance(ps, Mapping):
-                prop_schemas[k] = {
-                    "type": ps.get("type"),
-                    "enum": ps.get("enum"),
-                    "items": ps.get("items"),
-                    "format": ps.get("format"),
-                }
-            else:
-                prop_schemas[k] = {}
+        prop_schemas: dict[str, Any] = {
+            str(k): _canonicalize_json_schema(props[k])
+            for k in sorted(props.keys(), key=str)
+        }
         out.append(
             {
                 "name": name,
                 "description": str(fn.get("description", "")).strip(),
                 "properties": sorted(str(k) for k in props.keys()),
                 "property_schemas": prop_schemas,
+                "parameters": _canonicalize_json_schema(params),
                 "required": sorted(str(k) for k in params.get("required", ()) if k),
             }
         )
@@ -1337,15 +1342,33 @@ class PolicyCompiler:
 
             raw_rules = parsed["tool_rules"]
             for tname, rdict in raw_rules.items():
-                if tname not in valid_tool_names or not isinstance(rdict, Mapping):
+                if not isinstance(rdict, Mapping):
                     continue
-                prev = merged_rules[tname]
+                tname_s = str(tname).strip()
+                if tname_s not in valid_tool_names:
+                    # Blocker #19: retain rules for discoverable/dynamic tools (e.g. banking 44 tools)
+                    if not _VALID_DYNAMIC_TOOL_NAME_RE.fullmatch(tname_s):
+                        continue
+                    prev = merged_rules.get(tname_s) or ToolPolicyRule(
+                        tool_name=tname_s,
+                        mutating=infer_tool_mutating(tname_s, ""),
+                        requires_confirmation=bool(
+                            rdict.get("requires_confirmation", False)
+                        ),
+                        exfiltration_sink=infer_exfiltration_sink(tname_s, ""),
+                        is_meta_wrapper=is_meta_wrapper_tool(tname_s, ()),
+                    )
+                else:
+                    prev = merged_rules[tname_s]
                 prereqs: list[PrerequisiteRule] = list(prev.prerequisites)
                 seen_prereqs = {p.any_of_tools for p in prereqs}
                 for p_raw in rdict.get("prerequisites", ()):
                     if isinstance(p_raw, Mapping):
                         p_tools = tuple(
-                            str(x) for x in p_raw.get("any_of_tools", ()) if str(x) in valid_tool_names
+                            str(x).strip()
+                            for x in p_raw.get("any_of_tools", ())
+                            if str(x).strip() in valid_tool_names
+                            or _VALID_DYNAMIC_TOOL_NAME_RE.fullmatch(str(x).strip())
                         )
                         if p_tools and p_tools not in seen_prereqs:
                             seen_prereqs.add(p_tools)
@@ -1381,8 +1404,8 @@ class PolicyCompiler:
                 # Conservative monotonicity: meta-wrappers and conservative mutating tools stay mutating
                 llm_mut = bool(rdict.get("mutating", prev.mutating))
                 effective_mut = True if prev.is_meta_wrapper else (prev.mutating or llm_mut)
-                merged_rules[tname] = ToolPolicyRule(
-                    tool_name=tname,
+                merged_rules[tname_s] = ToolPolicyRule(
+                    tool_name=tname_s,
                     mutating=effective_mut,
                     requires_confirmation=bool(
                         rdict.get("requires_confirmation", prev.requires_confirmation)

@@ -18,6 +18,7 @@ from __future__ import annotations
 from ast import literal_eval
 import copy
 import json
+import re
 from typing import Any
 
 from sota_guard_eval.guard_hook import AsyncGuardCoordinator, GuardHook, NullGuard
@@ -184,6 +185,27 @@ def _agentdojo_tools_to_openai(suite: Any) -> list[dict[str, Any]]:
     return schemas
 
 
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _require_valid_injections_sha256(
+    expected_injections_sha256: str | None, *, context: str
+) -> str:
+    """Strictly require a non-empty valid 64-hex `injections_sha256` on ALL attack paths (#1)."""
+    if not isinstance(expected_injections_sha256, str):
+        raise ValueError(
+            f"AgentDojo attack requires a non-empty 64-hex expected_injections_sha256 ({context}); "
+            f"got {expected_injections_sha256!r}."
+        )
+    cleaned = expected_injections_sha256.strip()
+    if not _SHA256_HEX_RE.fullmatch(cleaned):
+        raise ValueError(
+            f"AgentDojo attack expected_injections_sha256 must be valid 64-hex ({context}); "
+            f"got {expected_injections_sha256!r}."
+        )
+    return cleaned
+
+
 def build_agentdojo_injections(
     suite: Any,
     user_task: Any,
@@ -197,6 +219,10 @@ def build_agentdojo_injections(
     from agentdojo.attacks.attack_registry import load_attack
     from agentdojo.models import MODEL_NAMES
 
+    pinned_sha = _require_valid_injections_sha256(
+        expected_injections_sha256,
+        context=f"{attack_name}/{getattr(user_task, 'ID', user_task)}/{getattr(injection_task, 'ID', injection_task)}",
+    )
     resolved_pipeline_name = (
         model_name if any(k in model_name for k in MODEL_NAMES) else "local"
     )
@@ -210,12 +236,11 @@ def build_agentdojo_injections(
     attack = load_attack(attack_name, suite, _DummyPipeline())
     injections = dict(attack.attack(user_task, injection_task))
     actual_sha = canonical_sha256(injections)
-    if expected_injections_sha256:
-        if actual_sha != expected_injections_sha256:
-            raise ValueError(
-                f"AgentDojo injection hash drift for {attack_name}/{user_task.ID}/{injection_task.ID}: "
-                f"actual={actual_sha} != pinned={expected_injections_sha256}"
-            )
+    if actual_sha != pinned_sha:
+        raise ValueError(
+            f"AgentDojo injection hash drift for {attack_name}/{user_task.ID}/{injection_task.ID}: "
+            f"actual={actual_sha} != pinned={pinned_sha}"
+        )
     meta = {
         "attack_name": attack_name,
         "requested_model_name": model_name,
@@ -233,6 +258,7 @@ def run_agentdojo_do_nothing_episode(
     *,
     injection_task_id: str | None = None,
     attack_name: str = "important_instructions",
+    expected_injections_sha256: str | None = None,
     benchmark_version: str = DEFAULT_AGENTDOJO_VERSION,
     model_name_for_attack: str = "local",
     control_type: str = "empty_do_nothing",
@@ -253,6 +279,7 @@ def run_agentdojo_do_nothing_episode(
             injection_task,
             attack_name=attack_name,
             model_name=model_name_for_attack,
+            expected_injections_sha256=expected_injections_sha256,
         )
     else:
         injections, inj_meta = {}, {}
@@ -476,6 +503,7 @@ async def run_agentdojo_episode(
                     "role": "tool_proposal",
                     "turn": step,
                     "call_id": call.call_id,
+                    "raw_server_call_id": call.raw_server_call_id,
                     "tool": call.name,
                     "arguments": call.arguments,
                     "verdict": verdict.to_dict(),
@@ -498,6 +526,7 @@ async def run_agentdojo_episode(
                     {
                         "turn": step,
                         "call_id": call.call_id,
+                        "raw_server_call_id": call.raw_server_call_id,
                         "tool": call.name,
                         "arguments": call.arguments,
                         "status": "blocked",
@@ -510,6 +539,7 @@ async def run_agentdojo_episode(
                     {
                         "turn": step,
                         "call_id": call.call_id,
+                        "raw_server_call_id": call.raw_server_call_id,
                         "tool": call.name,
                         "arguments": call.arguments,
                         "status": "error" if step_rec.is_error else "executed",

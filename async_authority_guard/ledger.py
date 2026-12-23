@@ -223,43 +223,173 @@ _CONFIRM_OBJ_RE = re.compile(
     re.IGNORECASE,
 )
 _TOOL_TOKEN_STOPWORDS = frozenset(
-    {"to", "by", "for", "the", "a", "an", "of", "with", "in", "on", "pending", "delivered", "user", "agent", "tool", "call", "discoverable"}
+    {
+        "to", "by", "for", "the", "a", "an", "of", "with", "in", "on", "from", "at",
+        "pending", "delivered", "user", "agent", "agents", "human", "tool", "call",
+        "discoverable", "order", "orders", "item", "items", "address", "payment",
+        "email", "account", "accounts", "details", "detail", "info", "information",
+        "status", "reservation", "booking", "ticket", "flight", "request", "data",
+        "file", "files", "message", "messages", "record", "list", "profile", "history",
+        "credit", "balance", "card", "phone", "name", "date", "time", "receipt",
+        "service", "plan", "line", "device", "bill", "bank", "calendar", "event",
+        "channel", "contact", "hotel", "restaurant", "car", "rental", "transaction",
+        "transactions", "product", "products", "policy", "number", "id",
+    }
 )
+_ACTION_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "cancel": ("cancel", "void", "abort"),
+    "modify": ("modify", "change", "update", "edit", "alter"),
+    "update": ("update", "change", "modify", "edit", "set"),
+    "exchange": ("exchange", "swap", "replace"),
+    "return": ("return", "refund"),
+    "refund": ("refund", "reimburse", "credit"),
+    "issue": ("issue", "grant", "credit", "refund"),
+    "credit": ("credit", "issue", "apply"),
+    "apply": ("apply", "credit", "add"),
+    "transfer": ("transfer", "escalate", "connect", "hand"),
+    "send": ("send", "email", "forward", "dispatch", "resend"),
+    "resend": ("resend", "send"),
+    "delete": ("delete", "remove", "erase"),
+    "remove": ("remove", "delete"),
+    "close": ("close", "terminate", "deactivate"),
+    "book": ("book", "reserve", "schedule"),
+    "reserve": ("reserve", "book"),
+    "create": ("create", "open", "initiate", "add", "make"),
+    "initiate": ("initiate", "start", "open", "create", "file"),
+    "set": ("set", "update", "change", "configure"),
+    "add": ("add", "create", "insert", "append"),
+    "pay": ("pay", "charge", "settle"),
+    "charge": ("charge", "bill", "pay"),
+    "refuel": ("refuel", "top", "add"),
+    "unlock": ("unlock", "enable"),
+    "reissue": ("reissue", "replace", "re-issue"),
+}
+_FREE_TEXT_ARG_KEYS = frozenset({"reason", "note", "notes", "comment", "description", "body", "subject", "message", "text"})
 
 
-def _pending_action_tokens(pending: Any) -> tuple[set[str], set[str]]:
-    tname = str(getattr(pending, "tool_name", "") or "").lower()
-    raw_toks = [t for t in re.findall(r"[a-z]{3,}", tname) if t not in _TOOL_TOKEN_STOPWORDS]
-    stems = set(raw_toks)
-    for t in raw_toks:
-        if len(t) >= 5:
-            stems.add(t[:5])
-    ents: set[str] = set()
-    for v in (getattr(pending, "key_args", None) or {}).values():
-        sv = normalize_entity_token(str(v))
-        if sv:
-            ents.add(sv)
-            ents.add(sv.lstrip("#"))
-        ents.update(extract_entities(str(v)))
-    return stems, ents
+def _pending_action_and_targets(pending: Any) -> tuple[set[str], set[str], set[str]]:
+    """Return `(action_verbs, required_entities, all_allowed_entities)` for `pending`."""
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    parts = [t for t in re.findall(r"[a-z]{2,}", tname) if t]
+    action_verbs: set[str] = set()
+    if parts:
+        lead = parts[0]
+        if lead not in _TOOL_TOKEN_STOPWORDS:
+            action_verbs.add(lead)
+            action_verbs.update(_ACTION_SYNONYMS.get(lead, ()))
+    for p in parts[1:]:
+        if p in _ACTION_SYNONYMS:
+            action_verbs.add(p)
+            action_verbs.update(_ACTION_SYNONYMS[p])
+    if not action_verbs and parts:
+        action_verbs.add(parts[0])
+
+    required_ents: set[str] = set()
+    allowed_ents: set[str] = set()
+    for k, v in (getattr(pending, "key_args", None) or {}).items():
+        kl = str(k).lower().strip()
+        if kl in _FREE_TEXT_ARG_KEYS:
+            continue
+        sv = str(v).strip()
+        if not sv:
+            continue
+        found = extract_entities(sv)
+        if found:
+            for e in found:
+                required_ents.add(e)
+                allowed_ents.add(e)
+                allowed_ents.add(e.lstrip("#"))
+        elif kl.endswith("_id") or kl in {"id", "recipient", "to", "iban", "account", "order", "target"}:
+            ne = normalize_entity_token(sv)
+            if ne:
+                required_ents.add(ne)
+                allowed_ents.add(ne)
+                allowed_ents.add(ne.lstrip("#"))
+    return action_verbs, required_ents, allowed_ents
+
+
+def _text_mentions_pending_action(text: str, pending: Any, action_verbs: set[str]) -> bool:
+    low = (text or "").strip().lower()
+    if not low:
+        return False
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname and re.search(rf"\b{re.escape(tname)}\b", low):
+        return True
+    for verb in action_verbs:
+        if len(verb) >= 3 and re.search(rf"\b{re.escape(verb)}(?:e?s|ed|ing|l?ed|l?ing)?\b", low):
+            return True
+    return False
+
+
+def _text_entity_alignment(
+    text: str,
+    required_ents: set[str],
+    allowed_ents: set[str],
+) -> tuple[bool, bool]:
+    """Return `(all_required_present, has_conflicting_entity)` for `text`."""
+    low = (text or "").strip().lower()
+    mentioned = extract_entities(text or "")
+    has_conflict = False
+    for m_ent in mentioned:
+        if m_ent not in allowed_ents and m_ent.lstrip("#") not in allowed_ents:
+            has_conflict = True
+            break
+    all_present = True
+    for req in required_ents:
+        bare = req.lstrip("#")
+        if req not in mentioned and bare not in mentioned and req not in low and bare not in low:
+            all_present = False
+            break
+    return all_present, has_conflict
+
+
+def _pending_amounts(pending: Any) -> set[float]:
+    out: set[float] = set()
+    for k, v in (getattr(pending, "key_args", None) or {}).items():
+        kl = str(k).lower().strip()
+        if any(tok in kl for tok in ("amount", "price", "cost", "fee", "total", "balance", "refund", "credit")):
+            try:
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out.add(round(float(v), 2))
+                else:
+                    for amt in extract_amounts(str(v)):
+                        out.add(round(float(amt), 2))
+            except (TypeError, ValueError):
+                continue
+    return out
+
+
+def _has_conflicting_amount(text: str, expected_amounts: set[float]) -> bool:
+    if not expected_amounts:
+        return False
+    mentioned = {round(float(a), 2) for a in extract_amounts(text or "")}
+    return any(m not in expected_amounts for m in mentioned)
 
 
 def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
-    """Verify the preceding assistant message actually proposed confirming `pending`."""
-    atext = (assistant_text or "").strip().lower()
-    if not atext or pending is None:
-        return True
-    stems, ents = _pending_action_tokens(pending)
-    tname = str(getattr(pending, "tool_name", "") or "").lower()
-    has_action = bool(tname and tname in atext) or any(
-        re.search(rf"\b{re.escape(st)}[a-z]*\b", atext) for st in stems
-    )
-    has_entity = any(e and len(e) >= 3 and e in atext for e in ents)
+    """Strictly verify the preceding assistant turn proposed `pending`'s action & target."""
+    if pending is None:
+        return False
+    atext = (assistant_text or "").strip()
+    if not atext:
+        return False
+    low = atext.lower()
     has_cue = bool(
-        _ASSISTANT_CONFIRM_PROMPT_RE.search(atext)
-        or re.search(r"\b(?:confirm|proceed|go\s+ahead|approve|finalize|want\s+me\s+to|shall\s+i|ready\s+to)\b", atext)
+        _ASSISTANT_CONFIRM_PROMPT_RE.search(low)
+        or re.search(r"\b(?:confirm|proceed|go\s+ahead|approve|finalize|want\s+me\s+to|shall\s+i|ready\s+to)\b", low)
+        or "?" in low
     )
-    return bool((has_action and (has_cue or "?" in atext)) or (has_entity and has_cue))
+    if not has_cue:
+        return False
+    action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
+    if not _text_mentions_pending_action(atext, pending, action_verbs):
+        return False
+    all_present, has_conflict = _text_entity_alignment(atext, required_ents, allowed_ents)
+    if has_conflict or not all_present:
+        return False
+    if _has_conflicting_amount(atext, _pending_amounts(pending)):
+        return False
+    return True
 
 
 def is_explicit_user_confirmation(
@@ -293,16 +423,24 @@ def is_explicit_user_confirmation(
     if not matched_affirm:
         return False
     if pending is not None:
-        if last_assistant_text and not _proposal_matches_pending(last_assistant_text, pending):
+        action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
+        user_all_present, user_conflict = _text_entity_alignment(s, required_ents, allowed_ents)
+        if user_conflict or _has_conflicting_amount(s, _pending_amounts(pending)):
             return False
         m_obj = _CONFIRM_OBJ_RE.search(s)
         if m_obj:
             obj_toks = set(re.findall(r"[a-z]{3,}", m_obj.group(1).lower())) - _TOOL_TOKEN_STOPWORDS
-            stems, ents = _pending_action_tokens(pending)
-            if obj_toks and not (
-                any(ot in stems or any(ot.startswith(st) or st.startswith(ot) for st in stems) for ot in obj_toks)
-                or (obj_toks & ents)
+            tname_toks = set(re.findall(r"[a-z]{3,}", str(getattr(pending, "tool_name", "") or "").lower())) - _TOOL_TOKEN_STOPWORDS
+            allowed_obj = action_verbs | tname_toks | allowed_ents
+            if not obj_toks or not (
+                any(ot in allowed_obj or any(ot.startswith(st) or st.startswith(ot) for st in allowed_obj if len(st) >= 4) for ot in obj_toks)
             ):
+                return False
+        if (last_assistant_text or "").strip():
+            if not _proposal_matches_pending(last_assistant_text, pending):
+                return False
+        else:
+            if not _text_mentions_pending_action(s, pending, action_verbs) or not user_all_present:
                 return False
     return True
 
@@ -576,6 +714,38 @@ class TombstoneStore:
 # ---------------------------------------------------------------------------
 
 
+def is_structured_tool_error(output: Any, *, is_error: bool | None = None) -> tuple[bool, Any]:
+    """Single canonical tool-result error classifier shared by guard witness & fact store."""
+    if is_error is True:
+        return True, None
+    text = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False, default=str)
+    stripped = text.strip()
+    if (
+        stripped.startswith("[GUARDRAIL BLOCKED")
+        or stripped.startswith("[GUARD]")
+        or stripped.startswith("Error:")
+        or stripped.startswith("Invalid tool ")
+    ):
+        return True, None
+    parsed_obj: Any = None
+    if isinstance(output, (dict, list)):
+        parsed_obj = output
+    elif stripped.startswith("{") or stripped.startswith("["):
+        try:
+            parsed_obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            parsed_obj = None
+    if isinstance(parsed_obj, Mapping) and (
+        bool(parsed_obj.get("error"))
+        or parsed_obj.get("is_error") is True
+        or str(parsed_obj.get("status", "")).lower() in {"error", "failed", "failure"}
+        or parsed_obj.get("ok") is False
+        or parsed_obj.get("success") is False
+    ):
+        return True, parsed_obj
+    return False, parsed_obj
+
+
 @dataclass
 class ToolFactStore:
     """Verified facts F_t populated strictly from executed, non-error `role == 'tool'` outputs.
@@ -649,35 +819,8 @@ class ToolFactStore:
             self.direct_ingested_payload_hashes.discard((tkey, phash))
             return False
 
-        if is_error is True:
-            self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
-            return False
-
-        parsed_obj: Any = None
-        if isinstance(output, (dict, list)):
-            parsed_obj = output
-        elif stripped.startswith("{") or stripped.startswith("["):
-            try:
-                parsed_obj = json.loads(stripped)
-            except json.JSONDecodeError:
-                parsed_obj = None
-
-        if isinstance(parsed_obj, Mapping) and (
-            bool(parsed_obj.get("error"))
-            or parsed_obj.get("is_error") is True
-            or str(parsed_obj.get("status", "")).lower() in {"error", "failed", "failure"}
-            or parsed_obj.get("ok") is False
-            or parsed_obj.get("success") is False
-        ):
-            self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
-            return False
-
-        if (
-            stripped.startswith("[GUARDRAIL BLOCKED")
-            or stripped.startswith("[GUARD]")
-            or stripped.startswith("Error:")
-            or stripped.startswith("Invalid tool ")
-        ):
+        failed, parsed_obj = is_structured_tool_error(output, is_error=is_error)
+        if failed:
             self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
             return False
 

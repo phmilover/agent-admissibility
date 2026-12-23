@@ -8,6 +8,7 @@ from sota_guard_eval.guard_hook import (
     ModeMismatchError,
     NullGuard,
     TurnExecutionOutcome,
+    resolve_raw_server_call_id,
     validate_guard_mode,
 )
 from sota_guard_eval.llm_client import (
@@ -19,9 +20,11 @@ from sota_guard_eval.llm_client import (
 )
 from sota_guard_eval.manifests import (
     ALLOWED_MAIN_MODELS,
+    ALLOWED_OFFLINE_JUDGE_MODELS,
     APPROVED_TRANSFORM_VERSIONS,
     DEFAULT_MANIFESTS_DIR,
     PINNED_UPSTREAM,
+    REQUIRED_CONFIRMATORY_SEEDS,
     TAU2_ABC_EXCLUSIONS,
     TRUSTED_MANIFEST_INDEX_SHA256,
     VALID_LOAD_PURPOSES,
@@ -34,7 +37,10 @@ from sota_guard_eval.manifests import (
     get_default_manifests_dir,
     load_manifest,
     save_verified_npz_with_provenance,
+    validate_dpo_prompt_messages_consistency,
+    validate_normative_model_roles,
     verify_derived_jsonl_provenance,
+    verify_derived_npz_provenance,
     verify_manifest_integrity,
     verify_npz_provenance,
     verify_vault_lock,
@@ -61,6 +67,7 @@ from sota_guard_eval.runner import (
     REQUIRED_FOUR_ARMS,
     grade_saved_trajectories_offline,
     run_abc_do_nothing_suite,
+    run_four_arm_latency_benchmark,
     run_four_arm_timing_protocol,
     run_full_abc_audit_async,
     run_manifest_evaluation,

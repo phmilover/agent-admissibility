@@ -45,6 +45,7 @@ from async_authority_guard.training.build_train_dataset import (
 )
 from async_authority_guard.training.train_compact_adapter import (
     render_chat_template_text,
+    validate_pinned_hf_revision,
     verify_jsonl_against_firewall,
 )
 
@@ -58,6 +59,8 @@ class SuffixALoRAConfig:
     """Configuration for experimental Path 2B real PEFT aLoRA + linear probe (<0.5 GB inc.)."""
 
     base_model: str = "Qwen/Qwen3-8B"
+    base_model_revision: str = ""
+    tokenizer_revision: str = ""
     manifest_train_path: str = field(default_factory=lambda: str(default_train_fit_manifest()))
     manifest_val_path: str = field(default_factory=lambda: str(default_val_calibrate_manifest()))
     sft_jsonl: str = ""
@@ -139,12 +142,16 @@ def _resolve_verified_row_prompt_shas(
     prompts: Sequence[str] | None = None,
     prompt_sha256: Sequence[str] | None = None,
 ) -> list[str]:
-    """Derive or verify canonical per-row `prompt_sha256` against pinned manifest tasks."""
+    """Verify explicit per-row `prompt_sha256` (or `prompts`) bound to each task (NEVER auto-populates; #4 P4-02)."""
+    if prompts is None and prompt_sha256 is None:
+        raise ValueError(
+            "NPZ PROVENANCE BLOCKED (#4 P4-02): explicit `prompt_sha256` or `prompts` is mandatory "
+            "(auto-populating missing prompt hashes is strictly forbidden)."
+        )
     mpath = Path(manifest_path)
     _ = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
     digests = compute_canonical_fit_content_digests(mpath)
     by_task: dict[tuple[str, str], set[str]] = digests["prompt_sha256_by_task"]
-    defaults: dict[tuple[str, str], str] = digests["default_task_prompt_sha256"]
 
     if prompts is not None and len(prompts) != len(task_keys):
         raise ValueError("`prompts` length must match `task_keys` length")
@@ -162,10 +169,9 @@ def _resolve_verified_row_prompt_shas(
             cand_sha = canonical_sha256(
                 {"domain": key[0], "task_id": key[1], "prompt": str(prompts[idx])}
             )
-        elif prompt_sha256 is not None:
-            cand_sha = str(prompt_sha256[idx]).strip()
         else:
-            cand_sha = defaults[key]
+            assert prompt_sha256 is not None
+            cand_sha = str(prompt_sha256[idx]).strip()
 
         if cand_sha not in by_task[key]:
             raise ValueError(
@@ -183,6 +189,9 @@ def save_hidden_states_npz_with_provenance(
     y: np.ndarray,
     task_keys: Sequence[tuple[str, str]],
     manifest_path: str | Path,
+    extractor_model_id: str,
+    extractor_model_revision: str,
+    layer_index: int,
     purpose: str = "train",
     prompts: Sequence[str] | None = None,
     prompt_sha256: Sequence[str] | None = None,
@@ -190,7 +199,7 @@ def save_hidden_states_npz_with_provenance(
     builder_code_sha256: str | None = None,
     write_receipt: bool = True,
 ) -> Path:
-    """Persist NPZ probe archive with canonical `prompt_sha256` & delegate to `save_verified_npz_with_provenance`."""
+    """Persist NPZ probe archive with per-task `prompt_sha256`, non-degenerate `X` & cryptographic extraction receipt (#4 P4-02)."""
     y_bin = _validate_strict_binary_labels(y)
     bsha = builder_code_sha256 or file_sha256(Path(__file__).resolve())
     row_prompt_shas = _resolve_verified_row_prompt_shas(
@@ -200,161 +209,21 @@ def save_hidden_states_npz_with_provenance(
         prompts=prompts,
         prompt_sha256=prompt_sha256,
     )
-
-    save_sig = inspect.signature(save_verified_npz_with_provenance)
-    extra_kwargs: dict[str, Any] = {}
-    if "prompt_sha256" in save_sig.parameters:
-        extra_kwargs["prompt_sha256"] = row_prompt_shas
-
-    out_path = save_verified_npz_with_provenance(
+    return save_verified_npz_with_provenance(
         path,
         X=X,
         y=y_bin,
         task_keys=task_keys,
         manifest_path=manifest_path,
+        prompt_sha256=row_prompt_shas,
+        extractor_model_id=extractor_model_id,
+        extractor_model_revision=extractor_model_revision,
+        layer_index=layer_index,
         transform_version=transform_version,
         builder_code_sha256=bsha,
         purpose=purpose,
         write_receipt=write_receipt,
-        **extra_kwargs,
     )
-
-    # Ensure `prompt_sha256` array is always present inside the NPZ archive & receipt SHA matches
-    existing = np.load(out_path, allow_pickle=False)
-    if "prompt_sha256" not in existing.files:
-        arrays = {k: existing[k] for k in existing.files}
-        arrays["prompt_sha256"] = np.asarray(row_prompt_shas, dtype=str)
-        np.savez(out_path, **arrays)
-        receipt_path = out_path.with_suffix(out_path.suffix + ".provenance.json")
-        if write_receipt and receipt_path.exists():
-            rec = json.loads(receipt_path.read_text(encoding="utf-8"))
-            rec["artifact_file_sha256"] = file_sha256(out_path)
-            rec["prompt_merkle_sha256"] = canonical_sha256(row_prompt_shas)
-            receipt_path.write_text(
-                json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-            )
-    return out_path
-
-
-def _verify_val_calibrate_npz_provenance(
-    npz_path: str | Path,
-    *,
-    manifest_path: Path,
-    purpose: str,
-    expected_builder_sha256: str | None = None,
-) -> dict[str, Any]:
-    """Verify `VAL_CALIBRATE` NPZ using identical pinned-index & schema checks as `verify_npz_provenance`."""
-    manifest = load_manifest(manifest_path, purpose=purpose, require_pinned_index=True)
-    expected_mhash = str(manifest["payload_sha256"])
-    expected_mfsha = file_sha256(manifest_path)
-    allowed_tasks: dict[tuple[str, str], str] = {
-        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
-        for t in manifest["tasks"]
-    }
-
-    p = Path(npz_path)
-    if not p.exists():
-        raise FileNotFoundError(f"NPZ archive not found: {p}")
-
-    receipt_path = p.with_suffix(p.suffix + ".provenance.json")
-    receipt_builder_sha = expected_builder_sha256
-    if receipt_path.exists():
-        rec = json.loads(receipt_path.read_text(encoding="utf-8"))
-        rec_fsha = rec.get("artifact_file_sha256") or rec.get("dataset_file_sha256")
-        if rec_fsha != file_sha256(p):
-            raise ValueError(f"NPZ PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
-        if rec.get("manifest_file_sha256") != expected_mfsha:
-            raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
-        if not receipt_builder_sha:
-            receipt_builder_sha = rec.get("builder_code_sha256")
-
-    data = np.load(p, allow_pickle=False)
-    required = {
-        "X",
-        "y",
-        "domains",
-        "task_ids",
-        "source_task_sha256",
-        "manifest_payload_sha256",
-        "manifest_file_sha256",
-        "transform_version",
-        "builder_code_sha256",
-        "feature_sha256",
-        "prompt_sha256",
-    }
-    missing = required - set(data.files)
-    if missing:
-        raise ValueError(
-            f"NPZ PROVENANCE MISSING in {p.name}: missing required provenance arrays: {sorted(missing)}"
-        )
-
-    def _scalar_str(arr: Any) -> str:
-        return str(arr.item() if arr.ndim == 0 else arr[0])
-
-    if _scalar_str(data["manifest_payload_sha256"]) != expected_mhash:
-        raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch")
-    if _scalar_str(data["manifest_file_sha256"]) != expected_mfsha:
-        raise ValueError(f"NPZ {p.name}: manifest_file_sha256 mismatch")
-    tver = _scalar_str(data["transform_version"]).strip()
-    if tver not in APPROVED_TRANSFORM_VERSIONS:
-        raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
-    bsha = _scalar_str(data["builder_code_sha256"]).strip()
-    if len(bsha) != 64 or (receipt_builder_sha and bsha != receipt_builder_sha):
-        raise ValueError(f"NPZ {p.name}: invalid or mismatched builder_code_sha256")
-
-    X = np.asarray(data["X"])
-    y_bin = _validate_strict_binary_labels(data["y"])
-    n_rows = int(len(y_bin))
-    if X.ndim != 2 or X.shape[0] != n_rows or X.shape[1] == 0:
-        raise ValueError(f"NPZ {p.name}: invalid X/y shapes {X.shape}, {y_bin.shape}")
-    if not np.all(np.isfinite(X)):
-        raise ValueError(f"NPZ {p.name}: X contains NaN/Inf")
-    if (
-        len(data["domains"]) != n_rows
-        or len(data["task_ids"]) != n_rows
-        or len(data["source_task_sha256"]) != n_rows
-        or len(data["prompt_sha256"]) != n_rows
-    ):
-        raise ValueError(f"NPZ {p.name}: provenance array length mismatch")
-
-    fh = hashlib.sha256()
-    fh.update(np.ascontiguousarray(X).tobytes())
-    fh.update(np.ascontiguousarray(data["y"]).tobytes())
-    for d_val, t_val in zip(data["domains"], data["task_ids"]):
-        fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
-    if fh.hexdigest() != _scalar_str(data["feature_sha256"]):
-        # Also accept feature_sha256 if manifests.py bound prompt_sha256 into feature_sha256
-        fh2 = hashlib.sha256()
-        fh2.update(np.ascontiguousarray(X).tobytes())
-        fh2.update(np.ascontiguousarray(data["y"]).tobytes())
-        for d_val, t_val, p_val in zip(data["domains"], data["task_ids"], data["prompt_sha256"]):
-            fh2.update(f"{d_val}::{t_val}::{p_val}\n".encode("utf-8"))
-        if fh2.hexdigest() != _scalar_str(data["feature_sha256"]):
-            raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
-
-    for i in range(n_rows):
-        key = (str(data["domains"][i]), str(data["task_ids"][i]))
-        if key not in allowed_tasks:
-            raise PermissionError(
-                f"NPZ PROVENANCE VIOLATION at row {i}: task {key} not in {manifest_path.name}"
-            )
-        thash = str(data["source_task_sha256"][i])
-        expected_thash = allowed_tasks[key]
-        if not expected_thash or thash != expected_thash:
-            raise ValueError(
-                f"NPZ PROVENANCE VIOLATION at row {i}: source_task_sha256 mismatch for {key}"
-            )
-
-    return {
-        "status": "OK_NPZ_PROVENANCE_VERIFIED",
-        "file": str(p),
-        "file_sha256": file_sha256(p),
-        "n_rows": n_rows,
-        "manifest_name": manifest["manifest_name"],
-        "manifest_role": manifest["role"],
-        "manifest_payload_sha256": expected_mhash,
-        "manifest_file_sha256": expected_mfsha,
-    }
 
 
 def verify_hidden_states_npz_provenance(
@@ -364,7 +233,7 @@ def verify_hidden_states_npz_provenance(
     purpose: str = "train",
     expected_builder_sha256: str | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Verify NPZ provenance (strict pre-cast binary `y`, `verify_npz_provenance`, canonical `prompt_sha256`)."""
+    """Verify NPZ provenance via `verify_npz_provenance` (per-task prompt binding, non-degenerate `X` & extraction receipt)."""
     mpath = Path(manifest_path)
     manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
 
@@ -372,8 +241,6 @@ def verify_hidden_states_npz_provenance(
     if not p.exists():
         raise FileNotFoundError(f"NPZ archive not found: {p}")
 
-    # Pre-check raw arrays BEFORE `verify_npz_provenance` so fractional `y=0.5` & missing `prompt_sha256`
-    # ALWAYS fail loudly regardless of int casting!
     raw_data = np.load(p, allow_pickle=False)
     required_base = {
         "X",
@@ -387,6 +254,8 @@ def verify_hidden_states_npz_provenance(
         "builder_code_sha256",
         "feature_sha256",
         "prompt_sha256",
+        "extraction_receipt_json",
+        "extraction_receipt_sha256",
     }
     missing = required_base - set(raw_data.files)
     if missing:
@@ -395,50 +264,17 @@ def verify_hidden_states_npz_provenance(
         )
     y_arr = _validate_strict_binary_labels(raw_data["y"])
 
-    verify_sig = inspect.signature(verify_npz_provenance)
-    if purpose in {"train", "fit"} or manifest["role"] == "TRAIN_FIT":
-        try:
-            v_kwargs: dict[str, Any] = {
-                "manifests_dir": mpath.parent,
-                "allowed_manifest_name": mpath.name,
-                "expected_builder_sha256": expected_builder_sha256,
-            }
-            if "purpose" in verify_sig.parameters:
-                v_kwargs["purpose"] = purpose
-            prov_info = verify_npz_provenance(npz_path, **v_kwargs)
-        except ValueError as exc:
-            if "missing required provenance arrays" in str(exc):
-                raise ValueError(f"NPZ PROVENANCE MISSING: {exc}") from exc
-            raise
-    elif "purpose" in verify_sig.parameters:
-        prov_info = verify_npz_provenance(
-            npz_path,
-            manifests_dir=mpath.parent,
-            allowed_manifest_name=mpath.name,
-            expected_builder_sha256=expected_builder_sha256,
-            purpose=purpose,
-        )
-    else:
-        prov_info = _verify_val_calibrate_npz_provenance(
-            npz_path,
-            manifest_path=mpath,
-            purpose=purpose,
-            expected_builder_sha256=expected_builder_sha256,
-        )
-
-    X_arr = np.asarray(raw_data["X"], dtype=np.float32)
-    if len(raw_data["prompt_sha256"]) != len(y_arr):
-        raise ValueError(f"NPZ {p.name}: `prompt_sha256` row count mismatch")
-
-    task_keys = [(str(d), str(t)) for d, t in zip(raw_data["domains"], raw_data["task_ids"])]
-    row_pshas = [str(ps) for ps in raw_data["prompt_sha256"]]
-    _ = _resolve_verified_row_prompt_shas(
-        task_keys=task_keys,
-        manifest_path=mpath,
+    prov_info = verify_npz_provenance(
+        npz_path,
+        manifests_dir=mpath.parent,
+        allowed_manifest_name=mpath.name,
         purpose=purpose,
-        prompt_sha256=row_pshas,
+        expected_builder_sha256=expected_builder_sha256,
+        verify_canonical_prompts=True,
     )
 
+    X_arr = np.asarray(raw_data["X"], dtype=np.float32)
+    row_pshas = [str(ps) for ps in raw_data["prompt_sha256"]]
     fsha_raw = raw_data["feature_sha256"]
     fsha = str(fsha_raw.item() if fsha_raw.ndim == 0 else fsha_raw[0])
     tver_raw = raw_data["transform_version"]
@@ -672,16 +508,27 @@ def train_suffix_alora_and_probe(
             torch.cuda.manual_seed_all(cfg.seed)
         hf_set_seed(cfg.seed)
 
-        tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, use_fast=True)
+        resolved_mrev = validate_pinned_hf_revision(
+            cfg.base_model_revision, field_name="base_model_revision"
+        )
+        resolved_trev = validate_pinned_hf_revision(
+            cfg.tokenizer_revision, field_name="tokenizer_revision"
+        )
+        tok_kw: dict[str, Any] = {"use_fast": True}
+        if not resolved_trev.startswith("local_dir:"):
+            tok_kw["revision"] = resolved_trev
+        tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, **tok_kw)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
         marker_ids = tokenizer(cfg.invocation_marker, add_special_tokens=False)["input_ids"]
 
-        base_model = AutoModelForCausalLM.from_pretrained(
-            cfg.base_model,
-            torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
-            device_map="auto" if torch.cuda.is_available() else None,
-        )
+        mod_kw: dict[str, Any] = {
+            "torch_dtype": torch.bfloat16 if torch.cuda.is_available() else torch.float32,
+            "device_map": "auto" if torch.cuda.is_available() else None,
+        }
+        if not resolved_mrev.startswith("local_dir:"):
+            mod_kw["revision"] = resolved_mrev
+        base_model = AutoModelForCausalLM.from_pretrained(cfg.base_model, **mod_kw)
         alora_cfg = LoraConfig(
             r=cfg.lora_r,
             lora_alpha=cfg.lora_alpha,

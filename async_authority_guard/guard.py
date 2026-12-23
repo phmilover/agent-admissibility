@@ -30,10 +30,15 @@ from sota_guard_eval.types import (
 from async_authority_guard.async_tracker import AsyncAuthorityTracker
 from async_authority_guard.commit_gate import CommitGate
 from async_authority_guard.config import AsyncPolicyLedgerConfig
-from async_authority_guard.ledger import AuthorityLedger, TaintEncoder
+from async_authority_guard.ledger import (
+    AuthorityLedger,
+    TaintEncoder,
+    is_structured_tool_error,
+)
 from async_authority_guard.policy_compiler import (
     CompiledPolicyGraph,
     PolicyCompiler,
+    compile_policy_deterministic,
 )
 
 
@@ -168,9 +173,28 @@ class AsyncPolicyLedgerGuard(GuardHook):
         base.recompute_mode()
         return base
 
+    def _sync_discovered_tools(self, ledger: AuthorityLedger, obs: GuardObservation) -> None:
+        """Merge newly discovered mid-episode tools into policy_graph without clobbering rules."""
+        if not obs.available_tools:
+            return
+        missing = []
+        for raw in obs.available_tools:
+            fn = raw.get("function", raw) if isinstance(raw, Mapping) else {}
+            tname = str(fn.get("name", "")).strip()
+            if tname and tname not in ledger.policy_graph.tool_rules:
+                missing.append(raw)
+        if not missing:
+            return
+        policy_text = obs.policy_text or self._episode_policy_text
+        extra_graph = compile_policy_deterministic(policy_text, obs.available_tools)
+        for tname, rule in extra_graph.tool_rules.items():
+            if tname not in ledger.policy_graph.tool_rules:
+                ledger.policy_graph.tool_rules[tname] = rule
+
     async def _ensure_ledger(self, obs: GuardObservation) -> AuthorityLedger:
         if self._ledger is None:
             self._ledger = await self._build_base_ledger(obs)
+        self._sync_discovered_tools(self._ledger, obs)
         return self._ledger
 
     async def on_turn_start(self, obs: GuardObservation) -> TurnStartResult:
@@ -222,17 +246,8 @@ class AsyncPolicyLedgerGuard(GuardHook):
     ) -> None:
         """Consume single-use witness and record non-error tool observation idempotently."""
         ledger = await self._ensure_ledger(obs)
-        effective_error = bool(is_error)
         result_text = result if isinstance(result, str) else str(result)
-        if not effective_error:
-            if isinstance(result, Mapping):
-                effective_error = bool(
-                    result.get("error") is True
-                    or str(result.get("status", "")).lower() == "error"
-                )
-            else:
-                text_probe = result_text.strip()
-                effective_error = text_probe.startswith("Error:") or text_probe.startswith("Invalid tool ")
+        effective_error, _ = is_structured_tool_error(result, is_error=bool(is_error))
 
         self.commit_gate.consume_witness(call, ledger, succeeded=not effective_error)
         if effective_error:

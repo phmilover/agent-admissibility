@@ -926,13 +926,25 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
     w = compute_decision_token_weights(toks, mask, tau_norm=64.0, decision_weight=5.0)
     assert w[0] == 0.0 and np.isclose(w[4], 5.0 / 64.0) and np.isclose(w[6], 1.0 / 64.0)
 
+    from async_authority_guard.training.build_train_dataset import compute_canonical_fit_content_digests
+
     rng = np.random.default_rng(7)
     X = rng.normal(size=(4, 16)).astype(np.float32)
     y = np.array([0, 1, 0, 1], dtype=np.float32)
     fit_keys = [(t["domain"], t["task_id"]) for t in fw.manifest["tasks"][:4]]
+    fit_by_task = compute_canonical_fit_content_digests(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json")["prompt_sha256_by_task"]
+    row_prompt_shas = [sorted(fit_by_task[k])[0] for k in fit_keys]
     npz_path = save_hidden_states_npz_with_provenance(
-        tmp_path / "train_h.npz", X=X, y=y, task_keys=fit_keys,
-        manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json", purpose="train",
+        tmp_path / "train_h.npz",
+        X=X,
+        y=y,
+        task_keys=fit_keys,
+        prompt_sha256=row_prompt_shas,
+        manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+        extractor_model_id="Qwen/Qwen3-8B",
+        extractor_model_revision="70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        layer_index=18,
+        purpose="train",
     )
     X_ok, y_ok, _ = verify_hidden_states_npz_provenance(
         npz_path, manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json", purpose="train"

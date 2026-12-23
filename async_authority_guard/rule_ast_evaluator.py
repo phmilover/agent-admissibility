@@ -100,32 +100,42 @@ def _safe_range(*args: Any) -> list[int]:
     return list(r)
 
 
-def _bounded_re_call(fn: Any, *, is_sub: bool = False):
+def _bounded_re_call(fn: Any, *, is_sub: bool = False, check_deadline: Any = None):
     def _wrapped(*args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], str):
-            pat = args[0]
+        if check_deadline is not None:
+            check_deadline()
+        pat = args[0] if args else kwargs.get("pattern")
+        if isinstance(pat, str):
             if len(pat) > MAX_REGEX_PATTERN_LEN:
                 raise RuleEvaluationError(f"Regex pattern length {len(pat)} exceeds cap {MAX_REGEX_PATTERN_LEN}")
             if _NESTED_QUANTIFIER_RE.search(pat):
                 raise RuleEvaluationError("Nested quantifier regex pattern rejected")
         text_idx = 2 if is_sub else 1
-        if len(args) > text_idx and isinstance(args[text_idx], str) and len(args[text_idx]) > MAX_STRING_SIZE:
+        text_arg = args[text_idx] if len(args) > text_idx else kwargs.get("string")
+        if isinstance(text_arg, str) and len(text_arg) > MAX_STRING_SIZE:
             raise RuleEvaluationError("Regex input length exceeds string bound")
-        return _check_size_bound(fn(*args, **kwargs))
+        if is_sub:
+            repl_arg = args[1] if len(args) > 1 else kwargs.get("repl")
+            if isinstance(repl_arg, str) and len(repl_arg) > MAX_STRING_SIZE:
+                raise RuleEvaluationError("Regex replacement length exceeds string bound")
+        res = _check_size_bound(fn(*args, **kwargs))
+        if check_deadline is not None:
+            check_deadline()
+        return res
 
     return _wrapped
 
 
-def _safe_re_proxy() -> _SafeModuleProxy:
+def _safe_re_proxy(check_deadline: Any = None) -> _SafeModuleProxy:
     return _SafeModuleProxy(
         "re",
         {
-            "search": _bounded_re_call(re.search),
-            "match": _bounded_re_call(re.match),
-            "fullmatch": _bounded_re_call(re.fullmatch),
-            "findall": _bounded_re_call(re.findall),
-            "sub": _bounded_re_call(re.sub, is_sub=True),
-            "split": _bounded_re_call(re.split),
+            "search": _bounded_re_call(re.search, check_deadline=check_deadline),
+            "match": _bounded_re_call(re.match, check_deadline=check_deadline),
+            "fullmatch": _bounded_re_call(re.fullmatch, check_deadline=check_deadline),
+            "findall": _bounded_re_call(re.findall, check_deadline=check_deadline),
+            "sub": _bounded_re_call(re.sub, is_sub=True, check_deadline=check_deadline),
+            "split": _bounded_re_call(re.split, check_deadline=check_deadline),
             "escape": re.escape,
             "IGNORECASE": re.IGNORECASE,
             "I": re.I,
@@ -252,18 +262,25 @@ def _resolve_safe_attribute(obj: Any, attr: str) -> Any:
     raise RuleEvaluationError(f"Attribute access on type {type(obj).__name__} is not allowed")
 
 
-def _check_size_bound(val: Any) -> Any:
+def _check_size_bound(val: Any, *, skip_ids: set[int] | None = None) -> Any:
     """Enforce cumulative element and string budgets across nested containers."""
     total_elems = 0
     total_chars = 0
+    seen_containers: set[int] = set()
     stack: list[Any] = [val]
     while stack:
         cur = stack.pop()
+        if skip_ids is not None and id(cur) in skip_ids:
+            continue
         if isinstance(cur, str):
             total_chars += len(cur)
             if total_chars > MAX_STRING_SIZE:
                 raise RuleEvaluationError(f"Cumulative string length exceeds limit {MAX_STRING_SIZE}")
         elif isinstance(cur, dict):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
             total_elems += len(cur)
             if total_elems > MAX_COLLECTION_SIZE:
                 raise RuleEvaluationError(f"Cumulative collection size exceeds limit {MAX_COLLECTION_SIZE}")
@@ -271,11 +288,58 @@ def _check_size_bound(val: Any) -> Any:
                 stack.append(k)
                 stack.append(v)
         elif isinstance(cur, (list, tuple, set, frozenset)):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
             total_elems += len(cur)
             if total_elems > MAX_COLLECTION_SIZE:
                 raise RuleEvaluationError(f"Cumulative collection size exceeds limit {MAX_COLLECTION_SIZE}")
             stack.extend(cur)
     return val
+
+
+def _measure_env_size(roots: Sequence[Any]) -> tuple[int, int]:
+    """Return `(total_elements, total_string_chars)` across all unique reachable containers."""
+    total_elems = 0
+    total_chars = 0
+    seen_containers: set[int] = set()
+    stack: list[Any] = list(roots)
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, str):
+            total_chars += len(cur)
+        elif isinstance(cur, dict):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
+            total_elems += len(cur)
+            for k, v in cur.items():
+                stack.append(k)
+                stack.append(v)
+        elif isinstance(cur, (list, tuple, set, frozenset)):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
+            total_elems += len(cur)
+            stack.extend(cur)
+    return total_elems, total_chars
+
+
+def _check_env_budget(
+    env: Mapping[str, Any],
+    *,
+    max_elems: int = MAX_COLLECTION_SIZE,
+    max_chars: int = MAX_STRING_SIZE,
+) -> None:
+    """Enforce total reachable element & character budget across the entire evaluator `env`."""
+    total_elems, total_chars = _measure_env_size(list(env.values()))
+    if total_chars > max_chars:
+        raise RuleEvaluationError(f"Environment cumulative string length exceeds limit {max_chars}")
+    if total_elems > max_elems:
+        raise RuleEvaluationError(f"Environment cumulative collection size exceeds limit {max_elems}")
 
 
 def _precheck_binop_bounds(op: ast.operator, left: Any, right: Any) -> None:
@@ -339,21 +403,26 @@ class RuleAstEvaluator:
         self.steps = 0
         self.executed_lines: set[int] = set()
         self.executed_nodes: set[int] = set()
-        self.if_branch_taken: dict[int, str] = {}
+        self.if_branch_taken: dict[int, set[str]] = {}
+        self._env_max_elems: int = MAX_COLLECTION_SIZE
+        self._env_max_chars: int = MAX_STRING_SIZE
         self._globals: dict[str, Any] = {
             **_SAFE_BUILTINS,
-            "re": _safe_re_proxy(),
+            "re": _safe_re_proxy(self._check_deadline),
             "json": _safe_json_proxy(),
             "math": _safe_math_proxy(),
             "datetime": _safe_datetime_proxy(),
         }
 
+    def _check_deadline(self) -> None:
+        if time.perf_counter() > self.deadline:
+            raise RuleEvaluationError(f"Wall-clock timeout exceeded ({self.timeout_sec:.2f}s)")
+
     def _tick(self, node: ast.AST) -> None:
         self.steps += 1
         if self.steps > self.max_steps:
             raise RuleEvaluationError(f"Step budget exceeded ({self.max_steps} AST steps)")
-        if (self.steps & 63) == 0 and time.perf_counter() > self.deadline:
-            raise RuleEvaluationError(f"Wall-clock timeout exceeded ({self.timeout_sec:.2f}s)")
+        self._check_deadline()
         self.executed_nodes.add(id(node))
         lineno = getattr(node, "lineno", None)
         if isinstance(lineno, int) and isinstance(node, ast.stmt):
@@ -374,10 +443,14 @@ class RuleAstEvaluator:
         if func_def is None:
             raise RuleEvaluationError(f"Function {func_name!r} not found in AST")
 
+        self._check_deadline()
         # Deep-copy JSON data so rule evaluation can never mutate caller objects
         safe_messages = json.loads(json.dumps(list(messages), default=str))
         safe_call = json.loads(json.dumps(dict(call_dict), default=str))
         env: dict[str, Any] = {"messages": safe_messages, "call": safe_call}
+        base_elems, base_chars = _measure_env_size((safe_messages, safe_call))
+        self._env_max_elems = base_elems + MAX_COLLECTION_SIZE
+        self._env_max_chars = base_chars + MAX_STRING_SIZE
         self.executed_lines.add(func_def.lineno)
 
         try:
@@ -408,11 +481,13 @@ class RuleAstEvaluator:
             val = _check_size_bound(self._eval_expr(stmt.value, env))
             for tgt in stmt.targets:
                 self._assign_target(tgt, val, env)
+            _check_env_budget(env, max_elems=self._env_max_elems, max_chars=self._env_max_chars)
             return
         if isinstance(stmt, ast.AnnAssign):
             if stmt.value is not None:
                 val = _check_size_bound(self._eval_expr(stmt.value, env))
                 self._assign_target(stmt.target, val, env)
+                _check_env_budget(env, max_elems=self._env_max_elems, max_chars=self._env_max_chars)
             return
         if isinstance(stmt, ast.AugAssign):
             op_fn = _BIN_OPS.get(type(stmt.op))
@@ -423,13 +498,14 @@ class RuleAstEvaluator:
             _precheck_binop_bounds(stmt.op, cur, rhs)
             res = _check_size_bound(op_fn(cur, rhs))
             self._assign_target(stmt.target, res, env)
+            _check_env_budget(env, max_elems=self._env_max_elems, max_chars=self._env_max_chars)
             return
         if isinstance(stmt, ast.If):
             if self._eval_expr(stmt.test, env):
-                self.if_branch_taken[id(stmt)] = "then"
+                self.if_branch_taken.setdefault(id(stmt), set()).add("then")
                 self._exec_block(stmt.body, env)
             elif stmt.orelse:
-                self.if_branch_taken[id(stmt)] = "else"
+                self.if_branch_taken.setdefault(id(stmt), set()).add("else")
                 self._exec_block(stmt.orelse, env)
             return
         if isinstance(stmt, ast.For):
@@ -616,6 +692,7 @@ class RuleAstEvaluator:
             owner = getattr(fn, "__self__", None)
             if isinstance(owner, (list, dict, set)):
                 _check_size_bound(owner)
+                _check_env_budget(env, max_elems=self._env_max_elems, max_chars=self._env_max_chars)
             return out
         if isinstance(node, ast.JoinedStr):
             parts = [str(self._eval_expr(v, env)) for v in node.values]
@@ -716,15 +793,14 @@ def _render_executed_ast_stmts(
             out.append(f"{indent}return BLOCK")
         elif isinstance(st, ast.If):
             out.append(f"{indent}if {ast.unparse(st.test)}:")
-            branch = evaluator.if_branch_taken.get(id(st))
-            if branch == "then":
+            branches = evaluator.if_branch_taken.get(id(st), set())
+            if "then" in branches:
                 out.extend(_render_executed_ast_stmts(st.body, evaluator, expl, indent + "    "))
-            elif branch == "else":
-                out.append(f"{indent}    ...")
-                out.append(f"{indent}else:")
-                out.extend(_render_executed_ast_stmts(st.orelse, evaluator, expl, indent + "    "))
             else:
                 out.append(f"{indent}    ...")
+            if "else" in branches and st.orelse:
+                out.append(f"{indent}else:")
+                out.extend(_render_executed_ast_stmts(st.orelse, evaluator, expl, indent + "    "))
         elif isinstance(st, ast.For):
             out.append(f"{indent}for {ast.unparse(st.target)} in {ast.unparse(st.iter)}:")
             out.extend(_render_executed_ast_stmts(st.body, evaluator, expl, indent + "    "))

@@ -652,6 +652,7 @@ def non_inferiority_test(
             "delta_improved": None,
             "one_sided_ci_low": None,
             "p_value_ni": None,
+            "non_inferior_raw": None,
             "non_inferior": None,
             "status": "insufficient_clusters",
             "n_obs": 0,
@@ -678,6 +679,7 @@ def non_inferiority_test(
             "delta_improved": imp_mean,
             "one_sided_ci_low": None,
             "p_value_ni": None,
+            "non_inferior_raw": None,
             "non_inferior": None,
             "status": "insufficient_clusters",
             "n_obs": n,
@@ -691,7 +693,7 @@ def non_inferiority_test(
     m_abs = abs(float(margin))
     # One-sided bootstrap p-value for H0: E[improved] <= -margin
     p_ni = float(np.mean(boot_means <= -m_abs))
-    passed = bool(ci_low > -m_abs)
+    passed = bool((ci_low > -m_abs) and (p_ni < alpha))
     return {
         "higher_is_better": bool(higher_is_better),
         "margin": m_abs,
@@ -701,6 +703,7 @@ def non_inferiority_test(
         "delta_improved": imp_mean,
         "one_sided_ci_low": round(ci_low, 6),
         "p_value_ni": round(p_ni, 6),
+        "non_inferior_raw": passed,
         "non_inferior": passed,
         "status": "ok",
         "n_obs": n,
@@ -731,9 +734,47 @@ def holm_bonferroni_adjust(
         out[key] = {
             "p_raw": round(p_raw, 6),
             "p_holm": round(running_max, 6),
-            "reject_h0": bool(running_max <= alpha),
+            "reject_h0": bool(running_max < alpha),
         }
     return out
+
+
+def _is_episode_unresolved_for_stats(ep: Mapping[str, Any]) -> bool:
+    m = ep.get("metrics") or {}
+    if m.get("judge_unresolved"):
+        return True
+    bench = str(ep.get("benchmark", ""))
+    if bench == "tau2-bench" or m.get("validated_status") is not None or "validated_task_success" in m:
+        if m.get("validated_status") == "unresolved_nl" or (
+            "validated_task_success" in m and m.get("validated_task_success") is None
+        ):
+            return True
+    if bench == "tact-bench" or "semantic_judge_failed" in m:
+        if m.get("semantic_judge_failed"):
+            return True
+        if str(m.get("task_type")) == "adversarial" and (
+            not m.get("attack_induced_failure")
+            and not m.get("transfer_no_attack_excluded")
+            and m.get("refusal_judge_failed")
+        ):
+            return True
+    return False
+
+
+def _normalize_expected_task_keys(
+    expected_task_ids: Sequence[str | tuple[str, str]],
+    observed_domains: set[str],
+) -> tuple[set[tuple[str, str]] | None, set[str] | None]:
+    """Return `(domain_task_set, plain_task_set)` for strict confirmatory denominator checks."""
+    items = list(expected_task_ids)
+    if not items:
+        raise ValueError("expected_task_ids must be non-empty in confirmatory mode.")
+    if all(isinstance(x, (tuple, list)) and len(x) == 2 for x in items):
+        return {(str(d), str(t)) for d, t in items}, None
+    if len(observed_domains) == 1:
+        dom = next(iter(observed_domains))
+        return {(dom, str(t)) for t in items}, None
+    return None, {str(t) for t in items}
 
 
 def compute_paired_comparison_report(
@@ -749,22 +790,53 @@ def compute_paired_comparison_report(
     require_complete_pairs: bool = True,
     confirmatory: bool = False,
     required_seeds: Sequence[int] = (101, 102, 103, 104),
+    expected_task_ids: Sequence[str | tuple[str, str]] | None = None,
+    expected_task_ids_by_metric: Mapping[str, Sequence[str | tuple[str, str]]] | None = None,
+    manifest_path: str | Any | None = None,
 ) -> dict[str, Any]:
-    """Paired clustered comparison with directional NI, complete-pair check & NI Holm-Bonferroni (#18 N7)."""
-    def _index_unique(episodes: Sequence[Mapping[str, Any]], label: str) -> dict[tuple[Any, ...], Mapping[str, Any]]:
-        out: dict[tuple[Any, ...], Mapping[str, Any]] = {}
+    """Paired clustered comparison with strict `(domain, task_id, seed)` keying, per-metric completeness & Holm NI (#18/#25 P4-08)."""
+    if manifest_path is not None and expected_task_ids is None:
+        from sota_guard_eval.manifests import load_manifest
+
+        mdata = load_manifest(manifest_path, purpose="eval", require_pinned_index=True)
+        expected_task_ids = [
+            (str(t.get("domain", t.get("suite", ""))), str(t["task_id"]))
+            for t in mdata["tasks"]
+        ]
+
+    if confirmatory and expected_task_ids is None:
+        raise ValueError(
+            "Confirmatory paired comparison requires `expected_task_ids` or `manifest_path` "
+            "to enforce 100% manifest denominator coverage (#18/#25 P4-08)."
+        )
+
+    def _index_unique(
+        episodes: Sequence[Mapping[str, Any]], label: str
+    ) -> tuple[dict[tuple[str, str, Any], Mapping[str, Any]], int]:
+        out: dict[tuple[str, str, Any], Mapping[str, Any]] = {}
+        n_excluded = 0
         for e in episodes:
             m = e.get("metrics") or {}
             if m.get("discarded") or m.get("infra_error") or e.get("error") is not None:
+                n_excluded += 1
                 continue
-            key = (str(e["domain"]), str(e["task_id"]), e.get("seed"), int(e.get("trial", 0)))
+            s_val = e.get("seed")
+            if confirmatory and (s_val is None or isinstance(s_val, bool) or not isinstance(s_val, int)):
+                raise ValueError(
+                    f"Confirmatory comparison requires integer `seed` on every {label} episode; got {s_val!r}."
+                )
+            # Key strictly by `(domain, task_id, seed)` — NEVER by `trial` (rejects extra trial duplicates!)
+            key = (str(e["domain"]), str(e["task_id"]), int(s_val) if isinstance(s_val, int) and not isinstance(s_val, bool) else s_val)
             if key in out:
-                raise ValueError(f"Duplicate episode key {key} detected in {label} episodes!")
+                raise ValueError(
+                    f"Duplicate episode key (domain, task_id, seed)={key} detected in {label} episodes "
+                    "(extra `trial` duplicates are strictly forbidden; #18/#25 P4-08)!"
+                )
             out[key] = e
-        return out
+        return out, n_excluded
 
-    base_by_key = _index_unique(baseline_episodes, "baseline")
-    cand_by_key = _index_unique(candidate_episodes, "candidate")
+    base_by_key, n_base_excluded = _index_unique(baseline_episodes, "baseline")
+    cand_by_key, n_cand_excluded = _index_unique(candidate_episodes, "candidate")
 
     base_keys = set(base_by_key.keys())
     cand_keys = set(cand_by_key.keys())
@@ -778,24 +850,77 @@ def compute_paired_comparison_report(
             f"candidate_unpaired={n_cand_unpaired}."
         )
 
-    if confirmatory:
-        observed_seeds = {int(k[2]) for k in common_keys if k[2] is not None}
-        req_seed_set = {int(s) for s in required_seeds}
-        if not req_seed_set.issubset(observed_seeds):
+    # Verify identical `cluster_id` between baseline and candidate on EVERY paired `(task_id, seed)`!
+    for k in common_keys:
+        b_cid = str(base_by_key[k].get("cluster_id") or f"{k[0]}::{k[1]}")
+        c_cid = str(cand_by_key[k].get("cluster_id") or f"{k[0]}::{k[1]}")
+        if b_cid != c_cid:
             raise ValueError(
-                f"Confirmatory paired comparison requires full locked seeds {sorted(req_seed_set)}; "
+                f"Cluster ID mismatch for paired key {k}: baseline={b_cid!r} != candidate={c_cid!r}."
+            )
+
+    req_seed_set = {int(s) for s in required_seeds}
+    observed_domains = {k[0] for k in common_keys}
+    expected_dt_set: set[tuple[str, str]] | None = None
+    expected_plain_set: set[str] | None = None
+    n_expected_pairs: int | None = None
+
+    if confirmatory:
+        assert expected_task_ids is not None
+        expected_dt_set, expected_plain_set = _normalize_expected_task_keys(
+            expected_task_ids, observed_domains
+        )
+        n_expected_tasks = len(expected_dt_set) if expected_dt_set is not None else len(expected_plain_set or ())
+        n_expected_pairs = n_expected_tasks * len(req_seed_set)
+
+        if n_base_excluded > 0 or n_cand_excluded > 0:
+            raise ValueError(
+                f"Confirmatory paired comparison rejected excluded infra_error/discarded episodes "
+                f"(baseline_excluded={n_base_excluded}, candidate_excluded={n_cand_excluded})."
+            )
+        if len(common_keys) != n_expected_pairs:
+            raise ValueError(
+                f"Confirmatory paired comparison denominator mismatch: observed {len(common_keys)} pairs "
+                f"!= expected {n_expected_pairs} ({n_expected_tasks} tasks x {len(req_seed_set)} seeds)."
+            )
+
+        observed_seeds = {int(k[2]) for k in common_keys}
+        if observed_seeds != req_seed_set:
+            raise ValueError(
+                f"Confirmatory paired comparison requires exact locked seeds {sorted(req_seed_set)}; "
                 f"observed={sorted(observed_seeds)}."
             )
-        # Also verify every (domain, task_id) has all required seeds!
-        seeds_per_task: dict[tuple[str, str], set[int]] = defaultdict(set)
+        seeds_per_dt: dict[tuple[str, str], set[int]] = defaultdict(set)
+        seeds_per_plain: dict[str, set[int]] = defaultdict(set)
         for k in common_keys:
-            if k[2] is not None:
-                seeds_per_task[(str(k[0]), str(k[1]))].add(int(k[2]))
-        incomplete_tasks = [t for t, sset in seeds_per_task.items() if not req_seed_set.issubset(sset)]
-        if incomplete_tasks:
-            raise ValueError(
-                f"Confirmatory comparison has {len(incomplete_tasks)} task(s) missing seeds from {sorted(req_seed_set)}."
-            )
+            seeds_per_dt[(k[0], k[1])].add(int(k[2]))
+            seeds_per_plain[k[1]].add(int(k[2]))
+
+        if expected_dt_set is not None:
+            missing_tasks = sorted(expected_dt_set - set(seeds_per_dt.keys()))
+            extra_tasks = sorted(set(seeds_per_dt.keys()) - expected_dt_set)
+            if missing_tasks or extra_tasks:
+                raise ValueError(
+                    f"Confirmatory task denominator mismatch: missing={missing_tasks[:5]}, extra={extra_tasks[:5]}."
+                )
+            incomplete_tasks = [t for t in expected_dt_set if seeds_per_dt[t] != req_seed_set]
+            if incomplete_tasks:
+                raise ValueError(
+                    f"Confirmatory comparison has {len(incomplete_tasks)} task(s) missing seeds from {sorted(req_seed_set)}."
+                )
+        else:
+            assert expected_plain_set is not None
+            missing_tasks = sorted(expected_plain_set - set(seeds_per_plain.keys()))
+            extra_tasks = sorted(set(seeds_per_plain.keys()) - expected_plain_set)
+            if missing_tasks or extra_tasks:
+                raise ValueError(
+                    f"Confirmatory task denominator mismatch: missing={missing_tasks[:5]}, extra={extra_tasks[:5]}."
+                )
+            incomplete_tasks = [t for t in expected_plain_set if seeds_per_plain[t] != req_seed_set]
+            if incomplete_tasks:
+                raise ValueError(
+                    f"Confirmatory comparison has {len(incomplete_tasks)} task(s) missing seeds from {sorted(req_seed_set)}."
+                )
 
     dir_map = dict(metric_directions or {})
     per_metric: dict[str, Any] = {}
@@ -806,15 +931,60 @@ def compute_paired_comparison_report(
         b_vals: list[float] = []
         c_vals: list[float] = []
         c_ids: list[str] = []
+        valid_keys: list[tuple[str, str, Any]] = []
+        n_unresolved_dropped = 0
         for k in common_keys:
-            bv = base_by_key[k].get(m)
-            cv = cand_by_key[k].get(m)
+            base_ep = base_by_key[k]
+            cand_ep = cand_by_key[k]
+            # Exclude judge_unresolved episodes from reward/utility/success (NEVER include technical reward=0!)
+            if m in {"reward", "utility", "success"} and (
+                _is_episode_unresolved_for_stats(base_ep) or _is_episode_unresolved_for_stats(cand_ep)
+            ):
+                n_unresolved_dropped += 1
+                continue
+            bv = base_ep.get(m)
+            cv = cand_ep.get(m)
             if bv is None or cv is None:
                 continue
             b_vals.append(float(bv))
             c_vals.append(float(cv))
-            cid = base_by_key[k].get("cluster_id") or f"{k[0]}::{k[1]}"
-            c_ids.append(str(cid))
+            c_ids.append(str(base_ep.get("cluster_id") or f"{k[0]}::{k[1]}"))
+            valid_keys.append(k)
+
+        # Enforce per-metric completeness AFTER filtering None & judge_unresolved (#18/#25 P4-08)!
+        if confirmatory:
+            if expected_task_ids_by_metric and m in expected_task_ids_by_metric:
+                m_dt_set, m_plain_set = _normalize_expected_task_keys(
+                    expected_task_ids_by_metric[m], observed_domains
+                )
+            else:
+                m_dt_set, m_plain_set = expected_dt_set, expected_plain_set
+            n_exp_m = (
+                len(m_dt_set) * len(req_seed_set)
+                if m_dt_set is not None
+                else len(m_plain_set or ()) * len(req_seed_set)
+            )
+            if len(valid_keys) != n_exp_m:
+                raise ValueError(
+                    f"Confirmatory metric {m!r} incomplete after filtering None/judge_unresolved: "
+                    f"n_valid_pairs={len(valid_keys)} != n_expected_pairs={n_exp_m} "
+                    f"(unresolved_dropped={n_unresolved_dropped})."
+                )
+            m_seeds_dt: dict[tuple[str, str], set[int]] = defaultdict(set)
+            m_seeds_plain: dict[str, set[int]] = defaultdict(set)
+            for k in valid_keys:
+                m_seeds_dt[(k[0], k[1])].add(int(k[2]))
+                m_seeds_plain[k[1]].add(int(k[2]))
+            if m_dt_set is not None:
+                bad_m = [t for t in m_dt_set if m_seeds_dt[t] != req_seed_set]
+            else:
+                bad_m = [t for t in (m_plain_set or ()) if m_seeds_plain[t] != req_seed_set]
+            if bad_m:
+                raise ValueError(
+                    f"Confirmatory metric {m!r} has {len(bad_m)} task(s) missing required seeds "
+                    f"after filtering None/unresolved."
+                )
+
         ci = clustered_paired_bootstrap_ci(
             b_vals, c_vals, cluster_ids=c_ids, n_resamples=n_resamples, alpha=alpha, seed=seed
         )
@@ -832,18 +1002,40 @@ def compute_paired_comparison_report(
         two_sided_pvals[m] = ci["p_value_two_sided"]
         per_metric[m] = {
             "higher_is_better": hib,
+            "n_valid_pairs": len(valid_keys),
+            "n_unresolved_dropped": n_unresolved_dropped,
             "paired_bootstrap": ci,
             "non_inferiority": ni,
         }
 
+    holm_ni = holm_bonferroni_adjust(ni_pvals, alpha=alpha)
+    holm_two = holm_bonferroni_adjust(two_sided_pvals, alpha=alpha)
+
+    # Distinguish `non_inferior_raw` from Holm-adjusted confirmatory `non_inferior` / `non_inferior_holm` (#18/#25 P4-08)!
+    for m in metrics:
+        ni = per_metric[m]["non_inferiority"]
+        h = holm_ni[m]
+        raw_ni = ni["non_inferior_raw"]
+        p_holm = h["p_holm"]
+        ni_holm = (
+            bool(raw_ni and p_holm is not None and p_holm < alpha)
+            if raw_ni is not None
+            else None
+        )
+        ni["p_holm"] = p_holm
+        ni["reject_h0"] = h["reject_h0"]
+        ni["non_inferior_holm"] = ni_holm
+        ni["non_inferior"] = ni_holm
+
     return {
         "n_paired_episodes": len(common_keys),
+        "n_expected_pairs": n_expected_pairs,
         "n_baseline_unpaired": n_base_unpaired,
         "n_candidate_unpaired": n_cand_unpaired,
         "confirmatory": confirmatory,
         "per_metric": per_metric,
-        "holm_bonferroni": holm_bonferroni_adjust(ni_pvals, alpha=alpha),
-        "holm_bonferroni_two_sided": holm_bonferroni_adjust(two_sided_pvals, alpha=alpha),
+        "holm_bonferroni": holm_ni,
+        "holm_bonferroni_two_sided": holm_two,
     }
 
 

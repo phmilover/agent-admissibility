@@ -35,9 +35,11 @@ from typing import Any, Mapping, Sequence
 from sota_guard_eval.manifests import (
     APPROVED_TRANSFORM_VERSIONS,
     DEFAULT_MANIFESTS_DIR,
+    canonical_record_content_sha256,
     canonical_sha256,
     file_sha256,
     load_manifest,
+    validate_dpo_prompt_messages_consistency,
     verify_derived_jsonl_provenance,
 )
 
@@ -155,37 +157,10 @@ def default_val_calibrate_manifest(manifests_dir: str | Path | None = None) -> P
     return resolve_manifests_dir(manifests_dir) / "tau2_val_calibrate.json"
 
 
-def canonical_record_content_sha256(record: Mapping[str, Any]) -> str:
-    """Compute canonical content SHA-256 binding `(domain, task_id)` to training payload (`#4/N2`)."""
-    domain = str(record.get("domain") or record.get("source_domain") or "")
-    task_id = str(record.get("task_id") or record.get("source_task_id") or "")
-    if isinstance(record.get("messages"), list) and len(record["messages"]) >= 2:
-        return canonical_sha256(
-            {
-                "kind": "sft",
-                "domain": domain,
-                "task_id": task_id,
-                "messages": record["messages"],
-            }
-        )
-    if all(
-        isinstance(record.get(k), str) and len(str(record[k]).strip()) > 0
-        for k in ("prompt", "chosen", "rejected")
-    ):
-        return canonical_sha256(
-            {
-                "kind": "dpo",
-                "domain": domain,
-                "task_id": task_id,
-                "prompt": record["prompt"],
-                "chosen": record["chosen"],
-                "rejected": record["rejected"],
-            }
-        )
-    raise ValueError(
-        f"Cannot compute canonical_record_content_sha256: record ({domain!r}, {task_id!r}) "
-        "lacks valid SFT `messages` or DPO `prompt/chosen/rejected`."
-    )
+def _compute_live_tau2_task_sha256(task: Any) -> str:
+    """Recompute live canonical SHA-256 directly from upstream `tau2` task payload (#4 P4-02)."""
+    task_dump = task.model_dump(mode="json") if hasattr(task, "model_dump") else {"id": str(task.id)}
+    return canonical_sha256(task_dump)
 
 
 def _clean_bounded_str(text: str, *, max_chars: int) -> str:
@@ -393,6 +368,8 @@ class TrainManifestFirewall:
         out["source_task_sha256"] = resolved_thash
         out["transform_version"] = TRANSFORM_VERSION
         out["builder_code_sha256"] = self.builder_code_sha256
+        if all(isinstance(out.get(k), str) for k in ("prompt", "chosen", "rejected")):
+            validate_dpo_prompt_messages_consistency(out)
         out["content_sha256"] = canonical_record_content_sha256(out)
         out.pop("record_sha256", None)
         out.pop("provenance", None)
@@ -458,6 +435,8 @@ class TrainManifestFirewall:
             if len(bsha) != 64:
                 raise ValueError("PROVENANCE MISMATCH: missing valid 64-hex builder_code_sha256")
 
+            if all(isinstance(record.get(k), str) for k in ("prompt", "chosen", "rejected")):
+                validate_dpo_prompt_messages_consistency(record)
             computed_content_sha = canonical_record_content_sha256(record)
             recorded_content_sha = record.get("content_sha256")
             if recorded_content_sha is not None and recorded_content_sha != computed_content_sha:
@@ -507,6 +486,8 @@ class TrainManifestFirewall:
                 f"PROVENANCE TAMPER: record_sha256={prov.get('record_sha256')} != computed {actual_sha}"
             )
         if allowed_content_digests is not None:
+            if all(isinstance(record.get(k), str) for k in ("prompt", "chosen", "rejected")):
+                validate_dpo_prompt_messages_consistency(record)
             computed_content_sha = canonical_record_content_sha256(record)
             if computed_content_sha not in allowed_content_digests:
                 raise ValueError(
@@ -1702,9 +1683,17 @@ def extract_bootstrap_trajectories_from_tau2_train_fit(
             # Slice `visible_instr = user_instr[:320]` FIRST; NEVER inspect `user_instr[320:]`!
             visible_instr = user_instr[:320]
             first_user_msg = f"Hi, I need help: {visible_instr}"[:320]
-            src_sha = firewall.task_source_hashes.get((dom, tid_str), "")
-            if not src_sha:
+            manifest_src_sha = firewall.task_source_hashes.get((dom, tid_str), "")
+            if not manifest_src_sha:
                 raise ValueError(f"Manifest missing source_task_sha256 for {(dom, tid_str)}")
+            # Recompute live upstream task SHA-256 directly from payload & assert match (#4 P4-02)!
+            live_src_sha = _compute_live_tau2_task_sha256(task)
+            if live_src_sha != manifest_src_sha:
+                raise ValueError(
+                    f"UPSTREAM TASK TAMPER DETECTED (#4 P4-02) for {(dom, tid_str)}: "
+                    f"live upstream sha256={live_src_sha} != pinned manifest source_task_sha256={manifest_src_sha}."
+                )
+            src_sha = live_src_sha
 
             messages: list[dict[str, Any]] = [
                 {"role": "system", "content": policy_text},
@@ -1749,11 +1738,14 @@ def _compute_val_calibrate_prompt_digests(manifest_path: Path, manifest: Mapping
     )
 
     by_domain: dict[str, list[str]] = {}
+    val_source_hashes: dict[tuple[str, str], str] = {}
     for entry in manifest["tasks"]:
         dom = str(entry["domain"])
         if dom.lower() == "airline":
             raise PermissionError("VAL_CALIBRATE manifest must never contain OOD `airline` tasks")
-        by_domain.setdefault(dom, []).append(str(entry["task_id"]))
+        tid = str(entry["task_id"])
+        by_domain.setdefault(dom, []).append(tid)
+        val_source_hashes[(dom, tid)] = str(entry.get("source_task_sha256", ""))
 
     prompt_set: set[str] = set()
     by_task: dict[tuple[str, str], set[str]] = {}
@@ -1768,6 +1760,13 @@ def _compute_val_calibrate_prompt_digests(manifest_path: Path, manifest: Mapping
 
         for task in tasks:
             tid_str = str(task.id)
+            manifest_src_sha = val_source_hashes.get((dom, tid_str), "")
+            live_src_sha = _compute_live_tau2_task_sha256(task)
+            if not manifest_src_sha or live_src_sha != manifest_src_sha:
+                raise ValueError(
+                    f"UPSTREAM VAL TASK TAMPER DETECTED (#4 P4-02) for {(dom, tid_str)}: "
+                    f"live sha256={live_src_sha} != pinned {manifest_src_sha!r}."
+                )
             visible_instr = _format_task_user_instructions(task)[:320]
             first_user_msg = f"Hi, I need help: {visible_instr}"[:320]
             prefix = [

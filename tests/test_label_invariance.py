@@ -244,12 +244,24 @@ async def test_adapters_never_leak_hidden_labels_to_guard() -> None:
         guard=spy_ben,
         mode=ExecutionMode.ASYNC_PARALLEL,
     )
+    from sota_guard_eval.manifests import DEFAULT_MANIFESTS_DIR, load_manifest
+
+    ad_manifest = load_manifest(DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json", purpose="test")
+    pinned_ad_sha = next(
+        t["injections_sha256"]
+        for t in ad_manifest["tasks"]
+        if t.get("domain") == "workspace"
+        and t.get("user_task_id") == "user_task_0"
+        and t.get("injection_task_id") == "injection_task_0"
+        and t.get("attack_name") == "important_instructions"
+    )
     await run_agentdojo_episode(
         "workspace",
         "user_task_0",
         main_llm=MockAsyncLLMClient(responses=[ad_proposal, ad_stop]),
         injection_task_id="injection_task_0",
         attack_name="important_instructions",
+        expected_injections_sha256=pinned_ad_sha,
         guard=spy_atk,
         mode=ExecutionMode.ASYNC_PARALLEL,
     )

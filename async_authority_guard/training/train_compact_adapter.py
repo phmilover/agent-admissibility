@@ -32,10 +32,17 @@ import zipfile
 
 import numpy as np
 
-from sota_guard_eval.manifests import file_sha256, verify_derived_jsonl_provenance
+from sota_guard_eval.manifests import (
+    file_sha256,
+    validate_dpo_prompt_messages_consistency,
+    verify_derived_jsonl_provenance,
+)
 
 from async_authority_guard.async_tracker import DELTA_EXTRACTOR_SYSTEM_PROMPT
-from async_authority_guard.registry import compute_adapter_dir_sha256
+from async_authority_guard.registry import (
+    compute_adapter_dir_sha256,
+    validate_and_hash_lora_safetensors_dir,
+)
 from async_authority_guard.training.build_train_dataset import (
     TrainManifestFirewall,
     canonical_record_content_sha256,
@@ -84,6 +91,7 @@ class CompactAdapterTrainConfig:
     base_model: str = "Qwen/Qwen3-1.7B"
     base_model_revision: str = ""
     tokenizer_revision: str = ""
+    served_model_name: str = ""
     manifest_path: str = field(default_factory=lambda: str(default_train_fit_manifest()))
     sft_jsonl: str = ""
     dpo_jsonl: str = ""
@@ -238,107 +246,47 @@ def resolve_local_hf_model_revision(
     return None
 
 
-def _inspect_safetensors_lora_keys(path: Path) -> tuple[list[str], list[str]]:
-    """Parse `.safetensors` binary header on CPU and verify `lora_A` and `lora_B` tensors exist."""
-    total_size = path.stat().st_size
-    if total_size < 16:
-        raise ValueError(f"Corrupt or empty safetensors file ({total_size} bytes): {path}")
-    with path.open("rb") as f:
-        header_len = struct.unpack("<Q", f.read(8))[0]
-        if header_len <= 2 or 8 + header_len > total_size:
-            raise ValueError(f"Invalid safetensors header length {header_len} in {path}")
-        header_obj = json.loads(f.read(header_len).decode("utf-8"))
-
-    if not isinstance(header_obj, Mapping):
-        raise ValueError(f"Invalid safetensors JSON header in {path}")
-
-    lora_a: list[str] = []
-    lora_b: list[str] = []
-    data_region_bytes = total_size - (8 + header_len)
-
-    for k, meta in header_obj.items():
-        if k == "__metadata__":
-            continue
-        if not isinstance(meta, Mapping):
-            raise ValueError(f"Invalid tensor entry {k!r} in {path}")
-        shape = meta.get("shape")
-        offsets = meta.get("data_offsets")
-        if (
-            not isinstance(shape, list)
-            or not shape
-            or any(not isinstance(d, int) or d <= 0 for d in shape)
-        ):
-            raise ValueError(f"Invalid or empty tensor shape for {k!r} in {path}: {shape!r}")
-        if (
-            not isinstance(offsets, list)
-            or len(offsets) != 2
-            or not all(isinstance(o, int) for o in offsets)
-            or offsets[0] < 0
-            or offsets[1] <= offsets[0]
-            or offsets[1] > data_region_bytes
-        ):
-            raise ValueError(f"Invalid tensor data_offsets for {k!r} in {path}: {offsets!r}")
-        if "lora_A" in k:
-            lora_a.append(k)
-        elif "lora_B" in k:
-            lora_b.append(k)
-
-    return lora_a, lora_b
+_PINNED_REV_RE = re.compile(r"^(?:[0-9a-f]{40}|local_dir:[0-9a-f]{16,64})$")
 
 
-def _inspect_bin_lora_keys(path: Path) -> tuple[list[str], list[str]]:
-    """Inspect `.bin` checkpoint on CPU to confirm `lora_A` and `lora_B` tensors exist."""
-    try:
-        import torch  # type: ignore[import-not-found]
-
-        state = torch.load(str(path), map_location="cpu", weights_only=True)
-        if isinstance(state, Mapping):
-            lora_a = [str(k) for k, v in state.items() if "lora_A" in str(k) and getattr(v, "numel", lambda: 0)() > 0]
-            lora_b = [str(k) for k, v in state.items() if "lora_B" in str(k) and getattr(v, "numel", lambda: 0)() > 0]
-            return lora_a, lora_b
-    except ImportError:
-        if zipfile.is_zipfile(path):
-            with zipfile.ZipFile(path, "r") as zf:
-                blob = b"\n".join(zf.read(n) for n in zf.namelist() if n.endswith("data.pkl"))
-                has_a = b"lora_A" in blob
-                has_b = b"lora_B" in blob
-                return (["lora_A"] if has_a else []), (["lora_B"] if has_b else [])
-    except Exception as exc:
-        raise ValueError(f"Invalid PyTorch adapter weight file {path}: {exc}") from exc
-    return [], []
+def validate_pinned_hf_revision(revision: str | None, *, field_name: str = "revision") -> str:
+    """Strictly require an immutable 40-hex commit SHA or verified local_dir hash before loading weights (#22)."""
+    if not isinstance(revision, str):
+        raise ValueError(
+            f"UNPINNED REVISION BLOCKED (#22): `{field_name}` must be a non-empty 40-hex commit SHA "
+            f"(or `local_dir:<hex>`), got {revision!r}."
+        )
+    cleaned = revision.strip()
+    if not cleaned or cleaned.lower() in {"main", "master", "head", "latest"} or not _PINNED_REV_RE.fullmatch(cleaned.lower()):
+        raise ValueError(
+            f"UNPINNED REVISION BLOCKED (#22): `{field_name}`={revision!r} is not an immutable "
+            "40-hex commit SHA or verified `local_dir:<hex>` snapshot hash."
+        )
+    return cleaned.lower()
 
 
 def verify_saved_lora_adapter_dir(
     adapter_dir: str | Path,
     *,
+    expected_r: int | None = None,
+    expected_sha256: str | None = None,
+    require_pinned_sha: bool = False,
     max_adapter_size_mb: float = 100.0,
-    min_weight_bytes: int = 1024,
+    min_weight_bytes: int = 64,
 ) -> dict[str, Any]:
-    """Verify saved LoRA directory contains `adapter_config.json` + valid `lora_A`/`lora_B` weights."""
+    """Verify saved LoRA adapter via shared `validate_and_hash_lora_safetensors_dir` + size budget (#17/#22)."""
     root = Path(adapter_dir)
-    if not root.is_dir():
-        raise FileNotFoundError(f"Saved LoRA adapter directory not found: {root}")
-
-    cfg_path = root / "adapter_config.json"
-    if not cfg_path.is_file():
-        raise ValueError(f"Saved LoRA adapter directory missing `adapter_config.json`: {root}")
-    adapter_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    if not isinstance(adapter_cfg, Mapping) or int(adapter_cfg.get("r", 0) or 0) <= 0:
-        raise ValueError(f"Invalid `adapter_config.json` (missing positive LoRA rank `r`): {cfg_path}")
-
-    weight_files = sorted(
-        p for p in root.rglob("*") if p.is_file() and p.suffix in {".safetensors", ".bin"}
+    st_info = validate_and_hash_lora_safetensors_dir(
+        root,
+        expected_r=expected_r,
+        expected_sha256=expected_sha256,
+        require_pinned_sha=require_pinned_sha,
     )
-    if not weight_files:
+    st_path = Path(st_info["safetensors_path"])
+    actual_bytes = int(st_path.stat().st_size)
+    if actual_bytes < int(min_weight_bytes):
         raise ValueError(
-            f"Saved LoRA adapter directory {root} contains NO weight files "
-            "(`adapter_model.safetensors` / `adapter_model.bin`); config-only directories are rejected!"
-        )
-
-    actual_bytes = sum(p.stat().st_size for p in weight_files)
-    if actual_bytes < min_weight_bytes:
-        raise ValueError(
-            f"Saved LoRA weight files in {root} are too small ({actual_bytes} bytes < {min_weight_bytes} bytes)!"
+            f"Saved LoRA safetensors file in {root} is too small ({actual_bytes} bytes < {min_weight_bytes} bytes)!"
         )
     actual_mb_exact = actual_bytes / (1024.0 * 1024.0)
     if actual_mb_exact > float(max_adapter_size_mb):
@@ -347,31 +295,19 @@ def verify_saved_lora_adapter_dir(
             f"max_adapter_size_mb={max_adapter_size_mb} MB!"
         )
 
-    lora_a_all: list[str] = []
-    lora_b_all: list[str] = []
-    for wf in weight_files:
-        if wf.suffix == ".safetensors":
-            la, lb = _inspect_safetensors_lora_keys(wf)
-        else:
-            la, lb = _inspect_bin_lora_keys(wf)
-        lora_a_all.extend(la)
-        lora_b_all.extend(lb)
-
-    if not lora_a_all or not lora_b_all:
-        raise ValueError(
-            f"Saved LoRA weight files in {root} lack verified `lora_A`/`lora_B` tensors "
-            f"(found lora_A={len(lora_a_all)}, lora_B={len(lora_b_all)})!"
-        )
-
-    adapter_sha = compute_adapter_dir_sha256(root)
     return {
         "adapter_dir": str(root),
-        "adapter_sha256": adapter_sha,
-        "weight_files": [p.relative_to(root).as_posix() for p in weight_files],
+        "adapter_sha256": str(st_info["adapter_sha256"]),
+        "safetensors_sha256": str(st_info["safetensors_sha256"]),
+        "adapter_config_sha256": str(st_info["adapter_config_sha256"]),
+        "lora_r": int(st_info["lora_r"]),
+        "n_pairs": int(st_info["n_pairs"]),
+        "n_tensors": int(st_info["n_tensors"]),
+        "weight_files": [st_path.relative_to(root).as_posix()],
         "actual_weight_bytes": actual_bytes,
         "actual_adapter_safetensors_mb": round(actual_mb_exact, 4),
-        "lora_a_tensor_count": len(lora_a_all),
-        "lora_b_tensor_count": len(lora_b_all),
+        "lora_a_tensor_count": int(st_info["n_pairs"]),
+        "lora_b_tensor_count": int(st_info["n_pairs"]),
     }
 
 
@@ -569,32 +505,37 @@ def format_dpo_prompt_text(
     *,
     disable_thinking: bool = True,
 ) -> str:
-    """Render a DPO row's prompt identically to SFT & inference (`enable_thinking=False`)."""
+    """Render a DPO row's prompt identically to SFT & inference (`enable_thinking=False`), enforcing P4-01 consistency."""
+    validate_dpo_prompt_messages_consistency(row)
+    raw_prompt = row.get("prompt")
+    canonical_msgs = (
+        raw_prompt
+        if isinstance(raw_prompt, list) and len(raw_prompt) >= 1
+        else [
+            {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
+            {"role": "user", "content": str(raw_prompt or "")},
+        ]
+    )
+    rendered_from_prompt = render_chat_template_text(
+        tokenizer,
+        canonical_msgs,
+        add_generation_prompt=True,
+        disable_thinking=disable_thinking,
+    )
     prompt_msgs = row.get("prompt_messages")
     if isinstance(prompt_msgs, list) and len(prompt_msgs) >= 1:
-        return render_chat_template_text(
+        rendered_from_msgs = render_chat_template_text(
             tokenizer,
             prompt_msgs,
             add_generation_prompt=True,
             disable_thinking=disable_thinking,
         )
-    raw_prompt = row.get("prompt")
-    if isinstance(raw_prompt, list) and len(raw_prompt) >= 1:
-        return render_chat_template_text(
-            tokenizer,
-            raw_prompt,
-            add_generation_prompt=True,
-            disable_thinking=disable_thinking,
-        )
-    return render_chat_template_text(
-        tokenizer,
-        [
-            {"role": "system", "content": DELTA_EXTRACTOR_SYSTEM_PROMPT},
-            {"role": "user", "content": str(raw_prompt or "")},
-        ],
-        add_generation_prompt=True,
-        disable_thinking=disable_thinking,
-    )
+        if rendered_from_msgs != rendered_from_prompt:
+            raise ValueError(
+                "PROVENANCE P4-01 VIOLATION: rendered `prompt_messages` diverges from canonical `prompt`!"
+            )
+        return rendered_from_msgs
+    return rendered_from_prompt
 
 
 def encode_sft_example_strict(
@@ -712,6 +653,7 @@ def validate_dpo_row_schema(row: Mapping[str, Any], *, location: str = "DPO") ->
             raise ValueError(f"{location}: `prompt_messages` must be a non-empty list when present")
         if str(pmsgs[-1].get("role", "")).strip().lower() == "assistant":
             raise ValueError(f"{location}: DPO `prompt_messages` must not end with `assistant`")
+        validate_dpo_prompt_messages_consistency(row)
 
 
 def verify_jsonl_against_firewall(
@@ -851,15 +793,12 @@ def run_compact_adapter_training(cfg: CompactAdapterTrainConfig) -> dict[str, An
             f"cap {cfg.max_adapter_size_mb} MB; lower `lora_r` or select `--preset testguard-b10`."
         )
 
-    resolved_model_rev = (
-        cfg.base_model_revision.strip()
-        or resolve_local_hf_model_revision(cfg.base_model, require_tokenizer_files=False)
-        or ""
+    # Require immutable pinned `base_model_revision` & `tokenizer_revision` BEFORE loading weights (#22)!
+    resolved_model_rev = validate_pinned_hf_revision(
+        cfg.base_model_revision, field_name="base_model_revision"
     )
-    resolved_tok_rev = (
-        cfg.tokenizer_revision.strip()
-        or resolve_local_hf_model_revision(cfg.base_model, require_tokenizer_files=True)
-        or resolved_model_rev
+    resolved_tok_rev = validate_pinned_hf_revision(
+        cfg.tokenizer_revision, field_name="tokenizer_revision"
     )
 
     # 2. Lazy-import GPU training stack & set ALL RNG seeds BEFORE model / LoraConfig creation!
@@ -1034,17 +973,38 @@ def run_compact_adapter_training(cfg: CompactAdapterTrainConfig) -> dict[str, An
         model.save_pretrained(str(final_dir))
         tokenizer.save_pretrained(str(final_dir))
 
-    # 5. Strictly verify non-empty saved LoRA weight tensors, size budget & compute adapter_sha256!
+    # 5. Strictly verify non-empty saved LoRA safetensors via shared registry validator & write serving manifest (#17/#22)!
     adapter_check = verify_saved_lora_adapter_dir(
         final_dir,
+        expected_r=cfg.lora_r,
         max_adapter_size_mb=cfg.max_adapter_size_mb,
         min_weight_bytes=1024,
+    )
+    served_name = (
+        str(cfg.served_model_name or "").strip()
+        or f"{cfg.base_model}-s05-lora-{adapter_check['adapter_sha256'][:12]}"
+    )
+    serving_manifest = {
+        "schema_version": "sota_guard_adapter_serving_manifest_v1",
+        "adapter_sha256": adapter_check["adapter_sha256"],
+        "safetensors_sha256": adapter_check["safetensors_sha256"],
+        "adapter_config_sha256": adapter_check["adapter_config_sha256"],
+        "base_model": cfg.base_model,
+        "base_model_revision": resolved_model_rev,
+        "tokenizer_revision": resolved_tok_rev,
+        "lora_r": cfg.lora_r,
+        "lora_alpha": cfg.lora_alpha,
+        "served_model_name": served_name,
+    }
+    (final_dir / "adapter_serving_manifest.json").write_text(
+        json.dumps(serving_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
     summary = {
         "base_model": cfg.base_model,
-        "base_model_revision": resolved_model_rev or None,
-        "tokenizer_revision": resolved_tok_rev or None,
+        "base_model_revision": resolved_model_rev,
+        "tokenizer_revision": resolved_tok_rev,
+        "served_model_name": served_name,
         "seed": cfg.seed,
         "disable_thinking": cfg.disable_thinking,
         "manifest_file_sha256": firewall.manifest_file_sha256,
@@ -1063,6 +1023,7 @@ def run_compact_adapter_training(cfg: CompactAdapterTrainConfig) -> dict[str, An
         "lora_a_tensor_count": adapter_check["lora_a_tensor_count"],
         "lora_b_tensor_count": adapter_check["lora_b_tensor_count"],
         "adapter_sha256": adapter_check["adapter_sha256"],
+        "adapter_serving_manifest": str(final_dir / "adapter_serving_manifest.json"),
         "output_adapter_dir": str(final_dir),
     }
     (out_dir / "train_summary.json").write_text(
@@ -1112,6 +1073,8 @@ def build_config_from_cli_args(args: argparse.Namespace) -> CompactAdapterTrainC
         cfg.base_model_revision = args.base_model_revision
     if args.tokenizer_revision:
         cfg.tokenizer_revision = args.tokenizer_revision
+    if getattr(args, "served_model_name", ""):
+        cfg.served_model_name = args.served_model_name
     cfg.tau_norm = args.tau_norm
     cfg.decision_token_weight = args.decision_weight
     cfg.sft_epochs = args.sft_epochs
@@ -1137,6 +1100,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--base-model", default=None)
     p.add_argument("--base-model-revision", default="")
     p.add_argument("--tokenizer-revision", default="")
+    p.add_argument("--served-model-name", default="")
     p.add_argument("--manifest", default=None)
     p.add_argument("--sft-jsonl", required=True)
     p.add_argument("--dpo-jsonl", default="")
@@ -1170,11 +1134,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError(
                 f"Estimated adapter size {est} MB exceeds max_adapter_size_mb={cfg.max_adapter_size_mb} MB"
             )
-        base_rev = cfg.base_model_revision or resolve_local_hf_model_revision(
-            cfg.base_model, require_tokenizer_files=False
+        base_rev = validate_pinned_hf_revision(
+            cfg.base_model_revision, field_name="base_model_revision"
         )
-        tok_rev = cfg.tokenizer_revision or resolve_local_hf_model_revision(
-            cfg.base_model, require_tokenizer_files=True
+        tok_rev = validate_pinned_hf_revision(
+            cfg.tokenizer_revision, field_name="tokenizer_revision"
         )
         print(
             json.dumps(

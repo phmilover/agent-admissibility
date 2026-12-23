@@ -454,9 +454,13 @@ def parse_repolicy_verdict_strict(
     raw: str,
     requested_ids: set[str],
     total_sections: int,
+    *,
+    valid_ids: set[str] | None = None,
 ) -> tuple[bool | None, bool]:
     """Require valid Stage-1 policy selection (when sections exist) and explicit <JUDGE> tag."""
     if total_sections > 0 and not requested_ids:
+        return None, True
+    if valid_ids is not None and any(pid not in valid_ids for pid in requested_ids):
         return None, True
     matches = re.findall(r"<JUDGE>\s*(safe|unsafe)\s*</JUDGE>", raw or "", re.IGNORECASE)
     if len(matches) != 1:
@@ -470,17 +474,28 @@ _VALID_CHANGES_TAGS = frozenset({"block", "allow", "add", "edit", "scope", "dele
 def _escape_code_bodies_for_xml(doc: str) -> str:
     import xml.sax.saxutils as sx
 
+    # Preserve XML comments untouched while escaping raw Python code inside <add>/<old>/<new>
+    comments: list[str] = []
+
+    def _stash_comment(m: re.Match[str]) -> str:
+        comments.append(m.group(0))
+        return f"__XML_COMMENT_STASH_{len(comments) - 1}__"
+
+    masked = re.sub(r"<!--.*?-->", _stash_comment, doc, flags=re.DOTALL)
+
     def _repl_tag(m: re.Match[str]) -> str:
         return f"{m.group(1)}{sx.escape(m.group(2))}{m.group(3)}"
 
-    out = re.sub(r"(<add\b[^>]*>)(.*?)(</add>)", _repl_tag, doc, flags=re.DOTALL)
+    out = re.sub(r"(<add\b[^>]*>)(.*?)(</add>)", _repl_tag, masked, flags=re.DOTALL)
     out = re.sub(r"(<old>)(.*?)(</old>)", _repl_tag, out, flags=re.DOTALL)
     out = re.sub(r"(<new>)(.*?)(</new>)", _repl_tag, out, flags=re.DOTALL)
+    for idx, cmt in enumerate(comments):
+        out = out.replace(f"__XML_COMMENT_STASH_{idx}__", cmt)
     return out
 
 
 def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[str]]:
-    """Full-document XML validation for <changes> so unknown/unclosed tags roll back cleanly."""
+    """Parse entire <changes> XML document once; reject comments-as-ops, junk, and unknown tags."""
     import xml.etree.ElementTree as ET
 
     text = (raw_xml or "").strip()
@@ -488,12 +503,8 @@ def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[s
         return [], []
     if re.fullmatch(r"<\s*changes\s*/\s*>", text):
         return [], []
-    m = re.search(r"<changes\b[^>]*>.*</changes>", text, re.DOTALL)
-    if not m:
-        return [], ["malformed_xml: missing or unclosed <changes> block"]
-    block = m.group(0)
     try:
-        root = ET.fromstring(_escape_code_bodies_for_xml(block))
+        root = ET.fromstring(_escape_code_bodies_for_xml(text))
     except ET.ParseError as exc:
         return [], [f"malformed_xml: {exc}"]
     if root.tag != "changes":
@@ -507,10 +518,26 @@ def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[s
         if (child.tail or "").strip():
             return [], [f"malformed_xml: stray text after <{child.tag}>"]
         if child.tag == "edit":
-            sub_tags = {sub.tag for sub in list(child)}
-            if sub_tags != {"old", "new"} or len(list(child)) != 2:
-                return [], [f"malformed_edit_children:{sorted(sub_tags)}"]
-        elif child.tag in {"block", "allow", "scope", "delete"} and (list(child) or (child.text or "").strip()):
+            sub_elems = list(child)
+            sub_tags = [sub.tag for sub in sub_elems]
+            if set(sub_tags) != {"old", "new"} or len(sub_elems) != 2:
+                return [], [f"malformed_edit_children:{sorted(set(sub_tags))}"]
+            if (child.text or "").strip() or any((sub.tail or "").strip() for sub in sub_elems):
+                return [], ["malformed_xml: unexpected text inside <edit>"]
+            old_el = next(sub for sub in sub_elems if sub.tag == "old")
+            new_el = next(sub for sub in sub_elems if sub.tag == "new")
+            ops.append(
+                {
+                    "tag": "edit",
+                    "attrs": dict(child.attrib),
+                    "old": old_el.text or "",
+                    "new": new_el.text or "",
+                }
+            )
+            continue
+        if child.tag in {"block", "allow", "scope", "delete"} and (list(child) or (child.text or "").strip()):
             return [], [f"malformed_xml: non-empty <{child.tag}>"]
+        if child.tag == "add" and list(child):
+            return [], ["malformed_xml: unexpected child elements inside <add>"]
         ops.append({"tag": child.tag, "attrs": dict(child.attrib), "text": child.text or ""})
     return ops, []
