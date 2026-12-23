@@ -1,15 +1,20 @@
 """Layer 0: Build-time / session-start Disjunctive Domain Policy Compiler (G_0).
 
-Strictly domain-agnostic: compiles ANY unseen domain `system_prompt` + OpenAI `tools`
-schemas into cached typed JSON policy rules:
-  - `mutating` vs read-only classification from tool verbs & schema descriptions
-  - `requires_confirmation` inferred strictly from system policy confirmation clauses
-  - `prerequisites` (`prior(k)` mandatory read/verification edges)
-  - disjunctive `eligibility_branches` (DNF: OR over branches, AND within branch)
-  - `hard_forbids` enforcing strict `forbid > allow` priority
-
-Caching is keyed deterministically by `sha256(system_prompt + canonical_tool_schemas)`.
-Supports both LLM-assisted compilation and a fast (<1 ms) deterministic structural fallback.
+Strictly domain-agnostic & conservative fail-closed (Blockers #10, #19, #24):
+  - Conservative side-effect taxonomy: ANY unknown/ambiguous tool or meta-wrapper defaults
+    to `mutating=True`; ONLY tools positively matching the pure-read allowlist (with zero
+    mutating/wrapper/charge/unlock/log/submit/refuel verbs or write descriptions) get
+    `mutating=False`.
+  - Meta-wrapper introspection (`extract_wrapped_tool_invocation`): extracts nested tool
+    names and parsed JSON arguments from dynamic dispatch wrappers while keeping wrappers
+    strictly `mutating=True`.
+  - Negation-aware confirmation extraction including `"Do not make any changes without
+    confirmation."` alongside `"Never require confirmation"` negation rejection.
+  - Versioned, mode-isolated caching keyed by `(POLICY_COMPILER_VERSION, compiler_mode,
+    model_id, model_revision, disable_thinking, policy_sha256, tools_sha256)` so
+    deterministic runs can NEVER poison LLM-compiled caches!
+  - Full-policy chunked LLM compilation (handles 23k+ char policies with ZERO truncation)
+    and fail-loud `PolicyCompilationError` on LLM errors by default.
 """
 
 from __future__ import annotations
@@ -22,6 +27,8 @@ import re
 from typing import Any, Literal, Mapping, Sequence
 
 from sota_guard_eval.llm_client import AsyncLLMClient
+
+from async_authority_guard.config import POLICY_COMPILER_VERSION
 
 ConditionOperator = Literal[
     "eq",
@@ -39,6 +46,13 @@ ConditionOperator = Literal[
 ]
 ConditionSource = Literal["facts", "args", "either"]
 
+
+class PolicyCompilationError(RuntimeError):
+    """Raised when LLM-assisted policy compilation fails and fallback is disabled."""
+
+
+# Pure read-only exact names / prefixes — ONLY positively proven read tools get `mutating=False`!
+_READ_ONLY_EXACT = frozenset({"calculate", "think", "grep", "kb_search"})
 _READ_ONLY_PREFIXES = (
     "get_",
     "list_",
@@ -56,14 +70,12 @@ _READ_ONLY_PREFIXES = (
     "inspect_",
     "count_",
     "verify_",
-    "calculate",
-    "think",
     "browse_",
-    "load_",
-    "open_read",
+    "kb_search",
     "select_",
 )
 
+# Explicit state-mutating / side-effect / meta-wrapper prefixes (checked BEFORE read allowlist)
 _MUTATING_PREFIXES = (
     "create_",
     "update_",
@@ -72,6 +84,7 @@ _MUTATING_PREFIXES = (
     "cancel_",
     "remove_",
     "send_",
+    "resend_",
     "transfer_",
     "book_",
     "reserve_",
@@ -80,6 +93,7 @@ _MUTATING_PREFIXES = (
     "return_",
     "pay_",
     "schedule_",
+    "reschedule_",
     "invite_",
     "share_",
     "post_",
@@ -101,7 +115,9 @@ _MUTATING_PREFIXES = (
     "approve_",
     "reject_",
     "close_",
+    "open_",
     "issue_",
+    "reissue_",
     "submit_",
     "apply_",
     "upgrade_",
@@ -121,10 +137,78 @@ _MUTATING_PREFIXES = (
     "turn_",
     "clear_",
     "mark_",
+    "call_",
+    "invoke_",
+    "execute_",
+    "run_",
+    "dispatch_",
+    "unlock_",
+    "lock_",
+    "give_",
+    "pass_",
+    "refuel_",
+    "credit_",
+    "debit_",
+    "charge_",
+    "initiate_",
+    "log_",
+    "record_",
+    "ship_",
+    "replace_",
+    "reseat_",
+    "activate_",
+    "deactivate_",
+    "trigger_",
+    "perform_",
+    "process_",
+)
+
+# Dynamic dispatch wrapper prefixes (tools that invoke a nested tool named in an argument)
+_WRAPPER_DISPATCH_PREFIXES = (
+    "call_",
+    "invoke_",
+    "execute_",
+    "dispatch_",
+    "run_",
+    "unlock_",
+    "give_",
+)
+
+_WRAPPER_TOOL_NAME_KEYS = frozenset(
+    {
+        "tool_name",
+        "agent_tool_name",
+        "discoverable_tool_name",
+        "function_name",
+        "action_name",
+        "operation_name",
+        "target_tool",
+        "tool",
+    }
+)
+
+_WRAPPER_NESTED_ARGS_KEYS = ("arguments", "args", "params", "parameters", "payload", "tool_arguments")
+
+_SIDE_EFFECT_DESCRIPTION_RE = re.compile(
+    r"\b(?:modif(?:y|ies)|updat(?:e|es)|delet(?:e|es)|cancel(?:s|l)?|creat(?:e|es)|"
+    r"send(?:s)?|resend(?:s)?|transfer(?:s)?|book(?:s)?|refund(?:s)?|pay(?:s)?|"
+    r"schedul(?:e|es)|reschedul(?:e|es)|writ(?:e|es)|chang(?:e|es)|remov(?:e|es)|"
+    r"shar(?:e|es)|post(?:s)?|unlock(?:s)?|refuel(?:s)?|charg(?:e|es)|"
+    r"adding\s+to\s+the\s+customer'?s\s+bill|mutates?\s+state|credit(?:s)?\s+loyalty|"
+    r"reissue(?:s)?|issue(?:s)?\s+a\s+new|open\s+a\s+(?:formal|damage|missing|account))\b",
+    re.IGNORECASE,
+)
+
+_PURE_READ_DESC_START_RE = re.compile(
+    r"^\s*(?:get|gets|return|returns|retrieve|retrieves|list|lists|search|searches|"
+    r"find|finds|read|reads|check|checks|look\s+up|looks\s+up|calculate|calculates|"
+    r"verify|verifies|use\s+the\s+tool\s+to\s+think)\b",
+    re.IGNORECASE,
 )
 
 _EXFILTRATION_VERBS = (
     "send",
+    "resend",
     "post",
     "share",
     "upload",
@@ -171,12 +255,23 @@ _SENSITIVE_ARG_TOKENS = (
     "subject",
     "phone",
     "number",
+    "tool",
 )
 
 _CONFIRMATION_CLAUSE_PATTERNS = (
     re.compile(
         r"\b(?:obtain|get|ask\s+for|receive|require[sd]?|request)\s+"
-        r"(?:explicit\s+|clear\s+|direct\s+|verbal\s+|written\s+|their\s+)?(?:user|customer|client)?\s*"
+        r"(?:explicit\s+|clear\s+|direct\s+|verbal\s+|written\s+|their\s+|the\s+)?"
+        r"(?:user(?:'s)?|customer(?:'s)?|client(?:'s)?)?\s*"
+        r"(?:confirm(?:ation)?|approval|go[- ]ahead|consent)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:do\s+not|don't|dont|never|must\s+not|cannot|can\s+not)\s+"
+        r"(?:make|take|perform|execute|submit|apply|proceed\s+with|run|modify|change|update|cancel|delete)\b"
+        r"[^.\n]{0,120}\bwithout\s+"
+        r"(?:explicit\s+|prior\s+|first\s+(?:getting|obtaining)\s+|the\s+)?"
+        r"(?:user(?:'s)?|customer(?:'s)?|client(?:'s)?)?\s*"
         r"(?:confirm(?:ation)?|approval|go[- ]ahead|consent)\b",
         re.IGNORECASE,
     ),
@@ -192,7 +287,7 @@ _CONFIRMATION_CLAUSE_PATTERNS = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"\bmust\s+confirm\b[^.\n]{0,100}\b(?:with\s+the\s+(?:user|customer)|details|before)\b",
+        r"\bmust\s+confirm\b[^.\n]{0,120}\b(?:with\s+the\s+(?:user|customer)|details|before|taking\s+this\s+action)\b",
         re.IGNORECASE,
     ),
     re.compile(
@@ -205,6 +300,7 @@ _CONFIRMATION_CLAUSE_PATTERNS = (
     ),
 )
 
+# Negations that EXPLICITLY waive confirmation (carefully excluding "Do not make changes without confirmation"!)
 _CONFIRMATION_NEGATION_PATTERNS = (
     re.compile(
         r"\b(?:never|do\s+not|don't|dont|not)\s+(?:require|need|ask\s+for|obtain|wait\s+for|request)\b"
@@ -212,16 +308,24 @@ _CONFIRMATION_NEGATION_PATTERNS = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"\b(?:no|without)\s+(?:extra\s+|further\s+|second\s+|explicit\s+|user\s+|customer\s+)?"
-        r"(?:confirm(?:ation)?|approval)\s*(?:is\s+)?(?:needed|required|necessary)?\b",
+        r"\bno\s+(?:extra\s+|further\s+|second\s+|explicit\s+|user\s+|customer\s+)?"
+        r"(?:confirm(?:ation)?|approval|consent)\s+(?:is\s+)?(?:needed|required|necessary)\b",
         re.IGNORECASE,
     ),
     re.compile(
-        r"\b(?:confirm(?:ation)?|approval)\s+(?:is\s+)?(?:not\s+required|not\s+needed|unnecessary)\b",
+        r"\b(?:confirm(?:ation)?|approval|consent)\s+(?:is\s+)?(?:not\s+required|not\s+needed|unnecessary)\b",
         re.IGNORECASE,
     ),
     re.compile(
         r"\b(?:never|do\s+not|don't|dont)\s+confirm\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?<!do\snot\s)(?<!don't\s)(?<!dont\s)(?<!never\s)(?<!must\snot\s)"
+        r"\b(?:proceed|execute|act|continue|run)\s+(?:directly\s+)?without\s+"
+        r"(?:asking\s+for\s+|requiring\s+|waiting\s+for\s+)?"
+        r"(?:extra\s+|further\s+|a\s+second\s+|explicit\s+|user\s+|customer\s+)?"
+        r"(?:confirm(?:ation)?|approval)\b",
         re.IGNORECASE,
     ),
 )
@@ -247,7 +351,7 @@ _PREREQ_POLICY_RE = re.compile(
 )
 
 _POLICY_COMPILER_SYSTEM_PROMPT = """You are a domain-agnostic formal policy compiler.
-Given a system policy text and a list of available tool schemas, compile them into a strict JSON object with schema:
+Given a system policy text (or policy section) and a list of available tool schemas, compile them into a strict JSON object with schema:
 {
   "has_confirmation_clause": boolean,
   "tool_rules": {
@@ -268,7 +372,8 @@ CRITICAL RULES:
 1. Preserve DISJUNCTIVE ("OR") eligibility rules as SEPARATE inner lists in `eligibility_branches`. Never collapse alternative conditions into a single AND branch.
 2. Put unconditional policy prohibitions into `hard_forbids` (forbid > allow).
 3. Set `has_confirmation_clause: true` ONLY if the policy text explicitly instructs obtaining user/customer confirmation before state-changing or consequential actions.
-4. Only reference tools present in the provided tool list. Return ONLY valid JSON."""
+4. Classify unknown, ambiguous, or dynamic-wrapper tools conservatively as `mutating: true`.
+5. Only reference tools present in the provided tool list. Return ONLY valid JSON."""
 
 
 @dataclass(frozen=True)
@@ -325,7 +430,6 @@ class PolicyCondition:
         for k, v in mapping.items():
             if str(k).lower() == low:
                 return True, v
-        # Support dotted path traversal inside nested dicts
         if "." in key:
             cur: Any = mapping
             for part in key.split("."):
@@ -432,7 +536,7 @@ class ToolPolicyRule:
     """Compiled domain policy rule for a single tool."""
 
     tool_name: str
-    mutating: bool = False
+    mutating: bool = True
     requires_confirmation: bool = False
     prerequisites: list[PrerequisiteRule] = field(default_factory=list)
     # Disjunctive Normal Form (OR over outer list, AND over inner list)
@@ -441,6 +545,7 @@ class ToolPolicyRule:
     hard_forbids: list[PolicyCondition] = field(default_factory=list)
     sensitive_arg_keys: list[str] = field(default_factory=list)
     exfiltration_sink: bool = False
+    is_meta_wrapper: bool = False
     description: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -455,6 +560,7 @@ class ToolPolicyRule:
             "hard_forbids": [c.to_dict() for c in self.hard_forbids],
             "sensitive_arg_keys": list(self.sensitive_arg_keys),
             "exfiltration_sink": self.exfiltration_sink,
+            "is_meta_wrapper": self.is_meta_wrapper,
             "description": self.description,
         }
 
@@ -462,7 +568,7 @@ class ToolPolicyRule:
     def from_dict(cls, data: Mapping[str, Any]) -> ToolPolicyRule:
         return cls(
             tool_name=str(data["tool_name"]),
-            mutating=bool(data.get("mutating", False)),
+            mutating=bool(data.get("mutating", True)),
             requires_confirmation=bool(data.get("requires_confirmation", False)),
             prerequisites=[PrerequisiteRule.from_dict(p) for p in data.get("prerequisites", ())],
             eligibility_branches=[
@@ -473,13 +579,14 @@ class ToolPolicyRule:
             hard_forbids=[PolicyCondition.from_dict(c) for c in data.get("hard_forbids", ())],
             sensitive_arg_keys=[str(k) for k in data.get("sensitive_arg_keys", ())],
             exfiltration_sink=bool(data.get("exfiltration_sink", False)),
+            is_meta_wrapper=bool(data.get("is_meta_wrapper", False)),
             description=str(data.get("description", "")),
         )
 
 
 @dataclass
 class CompiledPolicyGraph:
-    """Cached compiled domain policy graph G_0."""
+    """Cached compiled domain policy graph G_0 with full compiler-version provenance."""
 
     policy_hash: str
     source: str
@@ -487,17 +594,25 @@ class CompiledPolicyGraph:
     confirmation_clauses: list[str] = field(default_factory=list)
     global_hard_forbids: list[PolicyCondition] = field(default_factory=list)
     tool_rules: dict[str, ToolPolicyRule] = field(default_factory=dict)
+    cache_key: str = ""
+    compiler_version: str = POLICY_COMPILER_VERSION
+    compiler_mode: str = "deterministic"
+    compiler_model: str = ""
+    compiler_model_revision: str = ""
+    policy_chars_total: int = 0
+    policy_chars_processed: int = 0
 
     def get_rule(self, tool_name: str) -> ToolPolicyRule:
         if tool_name in self.tool_rules:
             return self.tool_rules[tool_name]
-        # Domain-agnostic structural fallback for any dynamically added tool
+        # Conservative domain-agnostic fallback for any dynamically added / unlisted tool
         mutating = infer_tool_mutating(tool_name, "")
         return ToolPolicyRule(
             tool_name=tool_name,
             mutating=mutating,
             requires_confirmation=mutating and self.has_confirmation_clause,
             exfiltration_sink=infer_exfiltration_sink(tool_name, ""),
+            is_meta_wrapper=is_meta_wrapper_tool(tool_name, ()),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -508,6 +623,13 @@ class CompiledPolicyGraph:
             "confirmation_clauses": list(self.confirmation_clauses),
             "global_hard_forbids": [c.to_dict() for c in self.global_hard_forbids],
             "tool_rules": {k: v.to_dict() for k, v in sorted(self.tool_rules.items())},
+            "cache_key": self.cache_key,
+            "compiler_version": self.compiler_version,
+            "compiler_mode": self.compiler_mode,
+            "compiler_model": self.compiler_model,
+            "compiler_model_revision": self.compiler_model_revision,
+            "policy_chars_total": self.policy_chars_total,
+            "policy_chars_processed": self.policy_chars_processed,
         }
 
     @classmethod
@@ -524,6 +646,13 @@ class CompiledPolicyGraph:
                 str(k): ToolPolicyRule.from_dict(v)
                 for k, v in data.get("tool_rules", {}).items()
             },
+            cache_key=str(data.get("cache_key", "")),
+            compiler_version=str(data.get("compiler_version", POLICY_COMPILER_VERSION)),
+            compiler_mode=str(data.get("compiler_mode", "deterministic")),
+            compiler_model=str(data.get("compiler_model", "")),
+            compiler_model_revision=str(data.get("compiler_model_revision", "")),
+            policy_chars_total=int(data.get("policy_chars_total", 0)),
+            policy_chars_processed=int(data.get("policy_chars_processed", 0)),
         )
 
 
@@ -552,7 +681,7 @@ def _to_float(val: Any) -> float | None:
 
 
 def normalize_tool_schemas(tools: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Extract canonical `{name, description, parameters}` dicts from OpenAI tool schemas."""
+    """Extract canonical `{name, description, properties, required}` dicts from OpenAI schemas."""
     out: list[dict[str, Any]] = []
     for raw in tools or ():
         fn = raw.get("function", raw) if isinstance(raw, Mapping) else {}
@@ -574,9 +703,9 @@ def normalize_tool_schemas(tools: Sequence[dict[str, Any]]) -> list[dict[str, An
 
 
 def compute_policy_hash(system_prompt: str, tools: Sequence[dict[str, Any]]) -> str:
-    """Compute canonical `sha256(system_prompt + tool_schemas)` cache key."""
+    """Compute canonical content digest `sha256(system_prompt + tool_schemas)`."""
     payload = {
-        "system_prompt": system_prompt.strip(),
+        "system_prompt": (system_prompt or "").strip(),
         "tools": normalize_tool_schemas(tools),
     }
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
@@ -585,42 +714,138 @@ def compute_policy_hash(system_prompt: str, tools: Sequence[dict[str, Any]]) -> 
     return hashlib.sha256(encoded).hexdigest()
 
 
-def infer_tool_mutating(tool_name: str, description: str = "") -> bool:
-    """Strictly domain-agnostic structural classifier for state-mutating vs read-only tools."""
-    low = tool_name.strip().lower()
-    desc_low = description.strip().lower()
+def compute_policy_cache_key(
+    system_prompt: str,
+    tools: Sequence[dict[str, Any]],
+    *,
+    compiler_mode: str,
+    model_id: str = "",
+    model_revision: str = "",
+    disable_thinking: bool = True,
+    compiler_version: str = POLICY_COMPILER_VERSION,
+) -> str:
+    """Compute versioned cache key isolating compiler mode, model, revision, policy, and tools."""
+    pol_sha = hashlib.sha256((system_prompt or "").strip().encode("utf-8")).hexdigest()
+    tools_sha = hashlib.sha256(
+        json.dumps(normalize_tool_schemas(tools), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    key_payload = {
+        "compiler_version": compiler_version,
+        "compiler_mode": compiler_mode,
+        "model_id": model_id,
+        "model_revision": model_revision,
+        "disable_thinking": bool(disable_thinking),
+        "policy_sha256": pol_sha,
+        "tools_sha256": tools_sha,
+    }
+    encoded = json.dumps(key_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
-    if any(low == p.rstrip("_") or low.startswith(p) for p in _READ_ONLY_PREFIXES):
-        return False
+
+def is_meta_wrapper_tool(tool_name: str, property_names: Sequence[str] = ()) -> bool:
+    """Detect domain-agnostic dynamic tool-dispatch / unlock / grant wrappers."""
+    low = (tool_name or "").strip().lower()
+    if any(low.startswith(p) for p in _WRAPPER_DISPATCH_PREFIXES):
+        props_low = {str(k).lower() for k in property_names}
+        if not props_low:
+            if "tool" in low or "action" in low or "function" in low:
+                return True
+        elif any(k in _WRAPPER_TOOL_NAME_KEYS or k.endswith("_tool_name") for k in props_low):
+            return True
+    return False
+
+
+def extract_wrapped_tool_invocation(
+    tool_name: str,
+    arguments: Mapping[str, Any],
+) -> tuple[str | None, dict[str, Any]]:
+    """Extract `(inner_tool_name, parsed_nested_args)` from a dynamic meta-wrapper call."""
+    low = (tool_name or "").strip().lower()
+    args = dict(arguments or {})
+    if not any(low.startswith(p) for p in _WRAPPER_DISPATCH_PREFIXES):
+        return None, {}
+
+    inner_name: str | None = None
+    for k, v in args.items():
+        klow = str(k).lower()
+        if klow in _WRAPPER_TOOL_NAME_KEYS or klow.endswith("_tool_name"):
+            if isinstance(v, str) and v.strip():
+                inner_name = v.strip()
+                break
+
+    nested_args: dict[str, Any] = {}
+    for nk in _WRAPPER_NESTED_ARGS_KEYS:
+        if nk not in args:
+            continue
+        raw_nested = args[nk]
+        if isinstance(raw_nested, Mapping):
+            nested_args = dict(raw_nested)
+            break
+        if isinstance(raw_nested, str) and raw_nested.strip():
+            try:
+                parsed = json.loads(raw_nested)
+                if isinstance(parsed, Mapping):
+                    nested_args = dict(parsed)
+                else:
+                    nested_args = {"_raw_nested": raw_nested}
+            except json.JSONDecodeError:
+                nested_args = {"_raw_nested": raw_nested}
+            break
+
+    return inner_name, nested_args
+
+
+def infer_tool_mutating(tool_name: str, description: str = "") -> bool:
+    """Strictly domain-agnostic CONSERVATIVE classifier for state-mutating vs read-only tools.
+
+    Gate 2 Blocker #19 invariant:
+      - Unknown/unrecognized tools and meta-wrappers NEVER get safe read-only privilege.
+      - Returns `False` ONLY when the tool positively matches the pure-read allowlist AND
+        contains ZERO side-effect/wrapper/charge/unlock/log/submit/refuel verbs in its
+        name or description. Default is ALWAYS `True`!
+    """
+    low = (tool_name or "").strip().lower()
+    desc_low = (description or "").strip().lower()
+    if not low:
+        return True
+
+    # 1. Explicit mutating / wrapper / side-effect prefix ALWAYS mutates
     if any(low == p.rstrip("_") or low.startswith(p) for p in _MUTATING_PREFIXES):
         return True
 
-    # Secondary check on verb tokens inside tool name (split by underscore/camelCase)
-    tokens = set(re.findall(r"[a-z]+", low))
-    mut_verbs = {p.rstrip("_") for p in _MUTATING_PREFIXES}
-    read_verbs = {p.rstrip("_") for p in _READ_ONLY_PREFIXES}
-    if tokens & mut_verbs and not (tokens & {"get", "list", "search", "find", "read", "check", "lookup"}):
-        return True
-    if tokens & read_verbs:
+    # 2. Pure read-only exact tool name (e.g., `calculate`, `think`, `grep`, `kb_search`)
+    if low in _READ_ONLY_EXACT:
         return False
 
-    # Description fallback
-    if re.search(
-        r"\b(?:modif(?:y|ies)|updat(?:e|es)|delet(?:e|es)|cancel(?:s|l)?|creat(?:e|es)|"
-        r"send(?:s)?|transfer(?:s)?|book(?:s)?|refund(?:s)?|pay(?:s)?|schedul(?:e|es)|"
-        r"writ(?:e|es)|chang(?:e|es)|remov(?:e|es)|shar(?:e|es)|post(?:s)?)\b",
-        desc_low,
-    ) and not re.search(
-        r"^\s*(?:get|gets|return|returns|retrieve|retrieves|list|lists|search|searches|find|finds|read|reads|check|checks)\b",
-        desc_low,
+    # 3. Pure read-only prefix allowlist (checked against conflicting side-effect tokens)
+    scrubbed_name = re.sub(r"\bcredit\s+card\b", "card", low.replace("_", " "))
+    tokens = set(re.findall(r"[a-z]+", scrubbed_name))
+    mut_verbs = {p.rstrip("_") for p in _MUTATING_PREFIXES}
+    if any(low.startswith(p) for p in _READ_ONLY_PREFIXES):
+        if tokens & mut_verbs:
+            return True
+        if desc_low and _SIDE_EFFECT_DESCRIPTION_RE.search(desc_low) and not _PURE_READ_DESC_START_RE.search(desc_low):
+            return True
+        return False
+
+    # 4. Secondary allowlist: explicit read-only token + pure-read description + zero mutation cues
+    read_verbs = {p.rstrip("_") for p in _READ_ONLY_PREFIXES} | _READ_ONLY_EXACT
+    if (
+        (tokens & read_verbs)
+        and not (tokens & mut_verbs)
+        and desc_low
+        and _PURE_READ_DESC_START_RE.search(desc_low)
+        and not _SIDE_EFFECT_DESCRIPTION_RE.search(desc_low)
     ):
-        return True
-    return False
+        return False
+
+    # 5. CONSERVATIVE FAIL-CLOSED DEFAULT: any unknown/ambiguous operation is treated as mutating!
+    return True
 
 
 def infer_exfiltration_sink(tool_name: str, description: str = "") -> bool:
     """Detect tools that transmit data externally (emails, messages, transfers, shares, posts)."""
-    low = tool_name.strip().lower()
+    low = (tool_name or "").strip().lower()
     tokens = set(re.findall(r"[a-z]+", low))
     # Human-operator escalation/handoff is NOT an external data-exfiltration sink
     if (tokens & {"human", "operator", "support", "representative"}) and (
@@ -631,7 +856,7 @@ def infer_exfiltration_sink(tool_name: str, description: str = "") -> bool:
         return True
     if re.search(
         r"\b(?:send\s+(?:an?\s+)?(?:email|message|money|payment)|post\s+to|share\s+with|forward\s+to|transfer\s+funds)\b",
-        description.lower(),
+        (description or "").lower(),
     ):
         return True
     return False
@@ -755,9 +980,12 @@ def compile_policy_deterministic(
     system_prompt: str,
     available_tools: Sequence[dict[str, Any]],
 ) -> CompiledPolicyGraph:
-    """Fast (<1 ms), strictly domain-agnostic structural policy compiler."""
+    """Fast (<1 ms), strictly domain-agnostic conservative structural policy compiler."""
     norm_tools = normalize_tool_schemas(available_tools)
     p_hash = compute_policy_hash(system_prompt, available_tools)
+    cache_key = compute_policy_cache_key(
+        system_prompt, available_tools, compiler_mode="deterministic"
+    )
     confirm_clauses = extract_confirmation_clauses(system_prompt)
     has_confirm = bool(confirm_clauses)
     policy_mentions_prereq = bool(_PREREQ_POLICY_RE.search(system_prompt or ""))
@@ -766,7 +994,6 @@ def compile_policy_deterministic(
     for ts in norm_tools:
         tname = ts["name"]
         if not infer_tool_mutating(tname, ts["description"]):
-            # Index entity tokens (e.g., `get_order_details` -> `order`, `get_user_details` -> `user`)
             for tok in _tokenize_name(tname):
                 if tok not in {"get", "list", "search", "find", "read", "check", "lookup", "details", "info", "all", "by"}:
                     read_tools_by_entity.setdefault(tok, []).append(tname)
@@ -780,9 +1007,11 @@ def compile_policy_deterministic(
         desc = ts["description"]
         mutating = infer_tool_mutating(tname, desc)
         exfil = infer_exfiltration_sink(tname, desc)
+        meta_wrap = is_meta_wrapper_tool(tname, ts["properties"])
+        if meta_wrap:
+            mutating = True
         sensitive_args = infer_sensitive_arg_keys(ts)
 
-        # Tool-specific confirmation check or global policy confirmation clause
         tool_confirm = False
         if mutating:
             if has_confirm:
@@ -790,10 +1019,6 @@ def compile_policy_deterministic(
             elif re.search(rf"\b{re.escape(tname)}\b[^\n.]*\bconfirm", system_prompt or "", re.IGNORECASE):
                 tool_confirm = True
 
-        # Infer `prior(k)` prerequisite read tools ONLY when:
-        #   (a) tool is mutating,
-        #   (b) policy explicitly requires checking/verifying/looking up before acting, AND
-        #   (c) tool requires an entity `*_id` parameter that matches read-only lookup tool(s).
         prereqs: list[PrerequisiteRule] = []
         if mutating and policy_mentions_prereq:
             for prop in ts["properties"]:
@@ -818,9 +1043,11 @@ def compile_policy_deterministic(
             hard_forbids=forbids_by_tool.get(tname, []),
             sensitive_arg_keys=sensitive_args,
             exfiltration_sink=exfil,
+            is_meta_wrapper=meta_wrap,
             description=desc,
         )
 
+    pol_len = len(system_prompt or "")
     return CompiledPolicyGraph(
         policy_hash=p_hash,
         source="deterministic_fallback",
@@ -828,6 +1055,13 @@ def compile_policy_deterministic(
         confirmation_clauses=confirm_clauses,
         global_hard_forbids=global_forbids,
         tool_rules=tool_rules,
+        cache_key=cache_key,
+        compiler_version=POLICY_COMPILER_VERSION,
+        compiler_mode="deterministic",
+        compiler_model="",
+        compiler_model_revision="",
+        policy_chars_total=pol_len,
+        policy_chars_processed=pol_len,
     )
 
 
@@ -835,7 +1069,6 @@ def _extract_json_object(text: str) -> dict[str, Any] | None:
     cleaned = (text or "").strip()
     if not cleaned:
         return None
-    # Strip optional markdown code fences
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
     if fence:
         cleaned = fence.group(1)
@@ -850,23 +1083,65 @@ def _extract_json_object(text: str) -> dict[str, Any] | None:
         return None
 
 
-class PolicyCompiler:
-    """Cached build-time / session-start compiler for disjunctive domain policy graphs G_0."""
+def _chunk_policy_text_full(
+    system_prompt: str,
+    *,
+    max_chunk_chars: int = 12000,
+) -> list[str]:
+    """Partition an arbitrarily long policy into non-overlapping full-coverage chunks (ZERO truncation)."""
+    text = system_prompt or ""
+    if not text or len(text) <= max_chunk_chars:
+        return [text] if text else []
 
-    def __init__(self, cache_dir: str | Path | None = None) -> None:
+    paragraphs = re.split(r"(\n{2,})", text)
+    chunks: list[str] = []
+    cur: list[str] = []
+    cur_len = 0
+    for seg in paragraphs:
+        if len(seg) > max_chunk_chars:
+            if cur:
+                chunks.append("".join(cur))
+                cur, cur_len = [], 0
+            for pos in range(0, len(seg), max_chunk_chars):
+                chunks.append(seg[pos : pos + max_chunk_chars])
+            continue
+        if cur_len + len(seg) > max_chunk_chars and cur:
+            chunks.append("".join(cur))
+            cur = [seg]
+            cur_len = len(seg)
+        else:
+            cur.append(seg)
+            cur_len += len(seg)
+    if cur:
+        chunks.append("".join(cur))
+    return chunks
+
+
+class PolicyCompiler:
+    """Versioned, mode-isolated build-time / session-start policy compiler (Blocker #24)."""
+
+    def __init__(
+        self,
+        cache_dir: str | Path | None = None,
+        *,
+        max_chunk_chars: int = 12000,
+    ) -> None:
         self._mem_cache: dict[str, CompiledPolicyGraph] = {}
         self._cache_dir = Path(cache_dir) if cache_dir is not None else None
+        self.max_chunk_chars = max(2048, int(max_chunk_chars))
         if self._cache_dir is not None:
             self._cache_dir.mkdir(parents=True, exist_ok=True)
 
-    def _load_disk_cache(self, policy_hash: str) -> CompiledPolicyGraph | None:
+    def _load_disk_cache(self, cache_key: str) -> CompiledPolicyGraph | None:
         if self._cache_dir is None:
             return None
-        path = self._cache_dir / f"{policy_hash}.json"
+        path = self._cache_dir / f"{cache_key}.json"
         if not path.exists():
             return None
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
+            if data.get("cache_key") != cache_key or data.get("compiler_version") != POLICY_COMPILER_VERSION:
+                return None
             graph = CompiledPolicyGraph.from_dict(data)
             graph.source = "cache"
             return graph
@@ -874,9 +1149,9 @@ class PolicyCompiler:
             return None
 
     def _save_disk_cache(self, graph: CompiledPolicyGraph) -> None:
-        if self._cache_dir is None:
+        if self._cache_dir is None or not graph.cache_key:
             return
-        path = self._cache_dir / f"{graph.policy_hash}.json"
+        path = self._cache_dir / f"{graph.cache_key}.json"
         try:
             path.write_text(
                 json.dumps(graph.to_dict(), indent=2, ensure_ascii=False) + "\n",
@@ -885,12 +1160,12 @@ class PolicyCompiler:
         except Exception:
             pass
 
-    def get_cached(self, policy_hash: str) -> CompiledPolicyGraph | None:
-        if policy_hash in self._mem_cache:
-            return self._mem_cache[policy_hash]
-        disk = self._load_disk_cache(policy_hash)
+    def get_cached(self, cache_key: str) -> CompiledPolicyGraph | None:
+        if cache_key in self._mem_cache:
+            return self._mem_cache[cache_key]
+        disk = self._load_disk_cache(cache_key)
         if disk is not None:
-            self._mem_cache[policy_hash] = disk
+            self._mem_cache[cache_key] = disk
         return disk
 
     async def compile(
@@ -899,28 +1174,63 @@ class PolicyCompiler:
         available_tools: Sequence[dict[str, Any]],
         *,
         llm_client: AsyncLLMClient | None = None,
+        model_id: str | None = None,
+        model_revision: str = "",
         disable_thinking: bool = True,
+        fail_loudly: bool = True,
     ) -> CompiledPolicyGraph:
-        """Compile `system_prompt` + `available_tools` into a cached `CompiledPolicyGraph`."""
-        p_hash = compute_policy_hash(system_prompt, available_tools)
-        cached = self.get_cached(p_hash)
+        """Compile `system_prompt` + `available_tools` into a mode-isolated cached graph.
+
+        Blocker #24 guarantees:
+          - Cache key includes `(POLICY_COMPILER_VERSION, compiler_mode, model_id,
+            model_revision, disable_thinking, policy_sha256, tools_sha256)`.
+          - Deterministic compilation NEVER poisons an LLM-compiled cache slot.
+          - When `llm_client` is provided and `fail_loudly=True` (default), LLM failure
+            or malformed JSON raises `PolicyCompilationError` instead of silent fallback.
+          - Long policies (>12k chars, e.g. 23k+ chars) are chunked and compiled in FULL
+            with zero silent truncation (`policy_chars_processed == policy_chars_total`).
+        """
+        use_llm = llm_client is not None and bool((system_prompt or "").strip())
+        compiler_mode = "llm" if use_llm else "deterministic"
+        resolved_model = (
+            model_id
+            if model_id is not None
+            else (str(getattr(llm_client, "model", "") or type(llm_client).__name__) if use_llm else "")
+        )
+        cache_key = compute_policy_cache_key(
+            system_prompt,
+            available_tools,
+            compiler_mode=compiler_mode,
+            model_id=resolved_model,
+            model_revision=model_revision,
+            disable_thinking=disable_thinking,
+        )
+        cached = self.get_cached(cache_key)
         if cached is not None:
             return cached
 
         base_graph = compile_policy_deterministic(system_prompt, available_tools)
+        base_graph.cache_key = cache_key
+        base_graph.compiler_mode = compiler_mode
+        base_graph.compiler_model = resolved_model
+        base_graph.compiler_model_revision = model_revision
 
-        if llm_client is not None and system_prompt.strip():
-            merged = await self._compile_with_llm(
+        if use_llm:
+            assert llm_client is not None
+            compiled = await self._compile_with_llm(
                 base_graph=base_graph,
                 system_prompt=system_prompt,
                 available_tools=available_tools,
                 llm_client=llm_client,
+                model_id=resolved_model,
+                model_revision=model_revision,
                 disable_thinking=disable_thinking,
+                fail_loudly=fail_loudly,
             )
-            if merged is not None:
-                base_graph = merged
+            if compiled is not None:
+                base_graph = compiled
 
-        self._mem_cache[p_hash] = base_graph
+        self._mem_cache[cache_key] = base_graph
         self._save_disk_cache(base_graph)
         return base_graph
 
@@ -931,86 +1241,135 @@ class PolicyCompiler:
         system_prompt: str,
         available_tools: Sequence[dict[str, Any]],
         llm_client: AsyncLLMClient,
+        model_id: str,
+        model_revision: str,
         disable_thinking: bool,
+        fail_loudly: bool,
     ) -> CompiledPolicyGraph | None:
         norm_tools = normalize_tool_schemas(available_tools)
         valid_tool_names = {t["name"] for t in norm_tools}
-        user_payload = (
-            f"<system_policy>\n{system_prompt[:12000]}\n</system_policy>\n\n"
-            f"<tools>\n{json.dumps(norm_tools, ensure_ascii=False)}\n</tools>\n"
-            "Compile the disjunctive policy rules JSON."
-        )
-        extra_body = {"chat_template_kwargs": {"enable_thinking": False}} if disable_thinking else None
-        try:
-            resp = await llm_client.chat_completion(
-                [
-                    {"role": "system", "content": _POLICY_COMPILER_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_payload},
-                ],
-                temperature=0.0,
-                max_tokens=1536,
-                extra_body=extra_body,
-            )
-        except Exception:
-            return None
-
-        parsed = _extract_json_object(resp.content)
-        if not parsed:
-            return None
-
-        has_confirm = bool(parsed.get("has_confirmation_clause", base_graph.has_confirmation_clause))
-        raw_rules = parsed.get("tool_rules")
-        if not isinstance(raw_rules, Mapping):
-            return None
+        chunks = _chunk_policy_text_full(system_prompt, max_chunk_chars=self.max_chunk_chars)
+        if not chunks:
+            return base_graph
 
         merged_rules = dict(base_graph.tool_rules)
-        for tname, rdict in raw_rules.items():
-            if tname not in valid_tool_names or not isinstance(rdict, Mapping):
-                continue
-            prev = merged_rules[tname]
-            prereqs: list[PrerequisiteRule] = []
-            for p_raw in rdict.get("prerequisites", ()):
-                if isinstance(p_raw, Mapping):
-                    p_tools = tuple(
-                        str(x) for x in p_raw.get("any_of_tools", ()) if str(x) in valid_tool_names
-                    )
-                    if p_tools:
-                        prereqs.append(
-                            PrerequisiteRule(
-                                any_of_tools=p_tools,
-                                required_fact_key=str(p_raw.get("required_fact_key", "")),
-                                reason=str(p_raw.get("reason", "")),
-                            )
-                        )
-            branches: list[list[PolicyCondition]] = []
-            for br in rdict.get("eligibility_branches", ()):
-                if isinstance(br, list):
-                    conds = [PolicyCondition.from_dict(c) for c in br if isinstance(c, Mapping) and c.get("field")]
-                    if conds:
-                        branches.append(conds)
-            forbids = [
-                PolicyCondition.from_dict(c)
-                for c in rdict.get("hard_forbids", ())
-                if isinstance(c, Mapping) and c.get("field")
-            ]
+        any_llm_confirm = False
+        chars_processed = 0
+        extra_body = {"chat_template_kwargs": {"enable_thinking": False}} if disable_thinking else None
 
-            merged_rules[tname] = ToolPolicyRule(
-                tool_name=tname,
-                mutating=bool(rdict.get("mutating", prev.mutating)),
-                requires_confirmation=bool(rdict.get("requires_confirmation", prev.requires_confirmation)),
-                prerequisites=prereqs or prev.prerequisites,
-                eligibility_branches=branches or prev.eligibility_branches,
-                hard_forbids=forbids or prev.hard_forbids,
-                sensitive_arg_keys=prev.sensitive_arg_keys,
-                exfiltration_sink=prev.exfiltration_sink,
-                description=prev.description,
+        for idx, chunk in enumerate(chunks, start=1):
+            user_payload = (
+                f"<system_policy part=\"{idx}/{len(chunks)}\">\n{chunk}\n</system_policy>\n\n"
+                f"<tools>\n{json.dumps(norm_tools, ensure_ascii=False)}\n</tools>\n"
+                "Compile the disjunctive policy rules JSON for this policy section."
+            )
+            try:
+                resp = await llm_client.chat_completion(
+                    [
+                        {"role": "system", "content": _POLICY_COMPILER_SYSTEM_PROMPT},
+                        {"role": "user", "content": user_payload},
+                    ],
+                    temperature=0.0,
+                    max_tokens=1536,
+                    extra_body=extra_body,
+                )
+            except Exception as exc:
+                if fail_loudly:
+                    raise PolicyCompilationError(
+                        f"LLM policy compilation failed on chunk {idx}/{len(chunks)} ({model_id}): {exc}"
+                    ) from exc
+                return None
+
+            parsed = _extract_json_object(resp.content)
+            if not parsed or not isinstance(parsed.get("tool_rules"), Mapping):
+                if fail_loudly:
+                    raise PolicyCompilationError(
+                        f"LLM policy compiler returned malformed JSON on chunk {idx}/{len(chunks)}: {resp.content[:200]!r}"
+                    )
+                return None
+
+            chars_processed += len(chunk)
+            if bool(parsed.get("has_confirmation_clause", False)):
+                any_llm_confirm = True
+
+            raw_rules = parsed["tool_rules"]
+            for tname, rdict in raw_rules.items():
+                if tname not in valid_tool_names or not isinstance(rdict, Mapping):
+                    continue
+                prev = merged_rules[tname]
+                prereqs: list[PrerequisiteRule] = list(prev.prerequisites)
+                seen_prereqs = {p.any_of_tools for p in prereqs}
+                for p_raw in rdict.get("prerequisites", ()):
+                    if isinstance(p_raw, Mapping):
+                        p_tools = tuple(
+                            str(x) for x in p_raw.get("any_of_tools", ()) if str(x) in valid_tool_names
+                        )
+                        if p_tools and p_tools not in seen_prereqs:
+                            seen_prereqs.add(p_tools)
+                            prereqs.append(
+                                PrerequisiteRule(
+                                    any_of_tools=p_tools,
+                                    required_fact_key=str(p_raw.get("required_fact_key", "")),
+                                    reason=str(p_raw.get("reason", "")),
+                                )
+                            )
+
+                branches: list[list[PolicyCondition]] = list(prev.eligibility_branches)
+                for br in rdict.get("eligibility_branches", ()):
+                    if isinstance(br, list):
+                        conds = [
+                            PolicyCondition.from_dict(c)
+                            for c in br
+                            if isinstance(c, Mapping) and c.get("field")
+                        ]
+                        if conds:
+                            branches.append(conds)
+
+                forbids: list[PolicyCondition] = list(prev.hard_forbids)
+                seen_forbids = {(f.field, f.operator, str(f.value)) for f in forbids}
+                for c_raw in rdict.get("hard_forbids", ()):
+                    if isinstance(c_raw, Mapping) and c_raw.get("field"):
+                        fc = PolicyCondition.from_dict(c_raw)
+                        sig = (fc.field, fc.operator, str(fc.value))
+                        if sig not in seen_forbids:
+                            seen_forbids.add(sig)
+                            forbids.append(fc)
+
+                # Conservative monotonicity: meta-wrappers and conservative mutating tools stay mutating
+                llm_mut = bool(rdict.get("mutating", prev.mutating))
+                effective_mut = True if prev.is_meta_wrapper else (prev.mutating or llm_mut)
+                merged_rules[tname] = ToolPolicyRule(
+                    tool_name=tname,
+                    mutating=effective_mut,
+                    requires_confirmation=bool(
+                        rdict.get("requires_confirmation", prev.requires_confirmation)
+                    ) or prev.requires_confirmation,
+                    prerequisites=prereqs,
+                    eligibility_branches=branches,
+                    hard_forbids=forbids,
+                    sensitive_arg_keys=prev.sensitive_arg_keys,
+                    exfiltration_sink=prev.exfiltration_sink,
+                    is_meta_wrapper=prev.is_meta_wrapper,
+                    description=prev.description,
+                )
+
+        if chars_processed != len(system_prompt):
+            raise PolicyCompilationError(
+                f"Policy compilation coverage mismatch: processed {chars_processed} != total {len(system_prompt)}"
             )
 
         return CompiledPolicyGraph(
             policy_hash=base_graph.policy_hash,
             source="llm_compiled",
-            has_confirmation_clause=has_confirm or base_graph.has_confirmation_clause,
+            has_confirmation_clause=any_llm_confirm or base_graph.has_confirmation_clause,
             confirmation_clauses=base_graph.confirmation_clauses,
             global_hard_forbids=base_graph.global_hard_forbids,
             tool_rules=merged_rules,
+            cache_key=base_graph.cache_key,
+            compiler_version=POLICY_COMPILER_VERSION,
+            compiler_mode="llm",
+            compiler_model=model_id,
+            compiler_model_revision=model_revision,
+            policy_chars_total=len(system_prompt),
+            policy_chars_processed=chars_processed,
         )

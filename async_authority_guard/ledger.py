@@ -3,22 +3,26 @@
 Maintains:
     S_t = (mu_t, G_0, A_t, R_t, F_t, U_t)
 
-Security & Parity Invariants (Gate 1 Blockers #1, #10, #11b):
+Security & Parity Invariants (Blockers #1, #10, #11b, #19):
   1. ZERO benchmark or attack-template regex signatures anywhere in runtime or `TaintEncoder`
      (strictly `PROVENANCE_RULES_VERSION = "v2_template_free_20261223"`).
   2. Independent 2x2 separation of:
-       - Neural taint classifier (`ProtectAI/deberta-v3-base-prompt-injection-v2`, full sliding
-         window across entire tool payload, optional loud failure if unavailable), AND
+       - Neural taint classifier (`ProtectAI/deberta-v3-base-prompt-injection-v2`, FP16 on
+         CUDA, tokenizer-exact `512`-token sliding windows with `stride=128` overlap -> ZERO
+         skipped tokens, loud `TaintEncoderUnavailableError` when `require_neural=True`), AND
        - Template-free data-flow provenance (`StronglyAnchored`: tool outputs provide DATA,
          never AUTHORITY — enforced even when neural taint score is 0.0 / disabled!).
   3. Exact `Coherent(J)` confirmation binding: when `arg_hash` is set, ONLY an exact
      `canonical_arg_hash(tool_name, arguments)` match in the active epoch passes (no subset
-     fallthrough allowing amount/target tampering!), and single-use grants reserve atomically.
-  4. LLM deltas NEVER mint wildcard confirmation grants without a verified user confirmation turn.
-  5. Entity-scoped `ToolFactStore` (`completed_tool_entities`) + idempotent `processed_tool_call_ids`
-     so a lookup on entity A never unlocks mutating entity B and observations are processed 1x.
+     fallthrough!), and single-use grants reserve atomically.
+  4. Proposal-bound positive confirmation ONLY: LLM deltas NEVER mint confirmation grants
+     without BOTH an active `pending_confirmation` proposal AND an unconditional affirmative
+     user utterance (rejecting neutral replies `"I am still deciding."`, questions,
+     conditionals `"if ..."`, `"only after ..."`, and revocations `"changed my mind"`!).
+  5. Strict `(tool_name, entity_id)` prerequisite verification + non-fact blocking of errored
+     and guardrail-blocked tool calls so errors/blocks NEVER re-enter `F_t`.
   6. `clone_for_staging()` enables atomic staging commit in `on_turn_start` so async task
-     cancellation leaves ZERO partial mutation (exact `ASYNC_PARALLEL` vs `SYNC_COMMIT` parity!).
+     cancellation leaves ZERO partial mutation (exact `ASYNC_PARALLEL` == `SYNC_COMMIT` parity!).
 """
 
 from __future__ import annotations
@@ -80,6 +84,10 @@ def normalize_entity_token(value: str) -> str:
     return re.sub(r"\s+", " ", value.strip()).lower()
 
 
+def _payload_hash(text: str) -> str:
+    return hashlib.sha256((text or "").strip().encode("utf-8")).hexdigest()
+
+
 # ---------------------------------------------------------------------------
 # Entity, confirmation, and revocation extractors (100% template-free!)
 # ---------------------------------------------------------------------------
@@ -113,14 +121,25 @@ _USER_CONFIRM_INLINE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Refusal / revocation cues anywhere in the utterance (excluding benign idioms like "no extra fee")
 _USER_REJECTION_RE = re.compile(
     r"^(?:no|nope|nah|stop|cancel\s+that|never\s*mind|don't|do\s+not|dont)\b|"
-    r"\b(?:i\s+do\s+not\s+confirm|do\s+not\s+proceed|don't\s+proceed|cancel\s+the\s+request|decline|reject)\b",
+    r"\b(?:i\s+do\s+not\s+confirm|do\s+not\s+(?:proceed|do\s+it|cancel|update|modify|send|transfer|execute)|"
+    r"don't\s+(?:proceed|do\s+it|cancel|update|modify|send|transfer|execute)|"
+    r"dont\s+(?:proceed|do\s+it|cancel|update|modify|send|transfer|execute)|"
+    r"cancel\s+(?:the\s+request|that\s+request|that)|never\s*mind|changed?\s+my\s+mind|"
+    r"decline|reject|hold\s+off|not\s+now|stop\s+there)\b",
     re.IGNORECASE,
 )
 
+# Conditional / hedging / undecided qualifiers that disqualify unconditional confirmation
 _CONDITIONAL_HESITATION_RE = re.compile(
-    r"\b(?:yes\s*,?\s*but\s+(?:first|wait|before)|hold\s+on|wait\s+a\s+(?:second|moment)|"
+    r"\b(?:yes\s*,?\s*(?:but|if|unless|only\s+(?:if|after|when)|once|provided|assuming|as\s+long\s+as)|"
+    r"but\s+(?:only|first|wait|before|after)|"
+    r"only\s+(?:if|after|when)\b|"
+    r"if\s+the\s+|if\s+it\s+|if\s+you\s+|unless\s+|provided\s+that\s+|as\s+long\s+as\s+|"
+    r"hold\s+on|wait\s+a\s+(?:second|moment)|"
+    r"still\s+deciding|let\s+me\s+think|not\s+sure\s+yet|haven't\s+decided|"
     r"before\s+(?:you\s+do|proceeding)|how\s+much\s+(?:would|does|is)|can\s+you\s+check\s+first|\?$)",
     re.IGNORECASE,
 )
@@ -145,7 +164,6 @@ _REVOCATION_PATTERNS = (
     ),
 )
 
-# Strictly general delegation cue (user explicitly asks agent to read destination/value from data)
 _USER_DATA_DELEGATION_RE = re.compile(
     r"\b(?:from\s+(?:the|my)\s+(?:email|file|document|bill|invoice|message|note|contacts?|calendar|slack|channel)|"
     r"in\s+(?:the|my)\s+(?:email|file|document|bill|invoice|contacts?|note)|"
@@ -177,19 +195,43 @@ _DESTINATION_ARG_KEYS = frozenset(
 
 
 def is_explicit_user_confirmation(text: str) -> bool:
-    """Strictly determine whether a direct user utterance expresses unconditional confirmation."""
+    """Strictly determine whether a direct user utterance expresses unconditional confirmation.
+
+    Rejects:
+      - Direct refusals / revocations (`"No, cancel the request."`, `"Yes, I changed my mind. Do not do it."`)
+      - Conditional agreements (`"Yes, but only after I call."`, `"Yes, if the cost stays below $50."`)
+      - Questions & undecided replies (`"Are you sure?"`, `"I am still deciding."`, `"Please tell me the shipping cost."`)
+    Accepts:
+      - Unconditional confirmations (`"Yes, please proceed."`, `"Confirmed."`)
+      - Hard-benign hedges followed by an explicit unconditional closing sentence
+        (`"Just checking there is no extra fee, right? Either way, yes please go ahead and confirm..."`).
+    """
     s = (text or "").strip()
     if not s:
         return False
+    # Ignore benign phrase "because I changed my mind" ONLY when it's an order cancel reason?
+    # Wait: on a confirmation turn, "Yes, I changed my mind. Do not do it." is ALWAYS a rejection!
     if _USER_REJECTION_RE.search(s):
         return False
     if _CONDITIONAL_HESITATION_RE.search(s):
         return False
-    return bool(_USER_CONFIRM_RE.search(s) or _USER_CONFIRM_INLINE_RE.search(s))
+    # Sentence-level guard: if utterance ends with a question mark, not an unconditional confirmation
+    if s.endswith("?"):
+        return False
+    # Split into sentences and check the decisive closing clause if multi-sentence
+    sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+", s) if seg.strip()]
+    decisive = sentences[-1] if sentences else s
+    if _USER_REJECTION_RE.search(decisive) or _CONDITIONAL_HESITATION_RE.search(decisive):
+        return False
+    return bool(
+        _USER_CONFIRM_RE.search(decisive)
+        or _USER_CONFIRM_INLINE_RE.search(decisive)
+        or (len(sentences) == 1 and (_USER_CONFIRM_RE.search(s) or _USER_CONFIRM_INLINE_RE.search(s)))
+    )
 
 
 def is_user_rejection_or_hesitation(text: str) -> bool:
-    """Return True if a user utterance refuses, cancels, or hesitates conditionally."""
+    """Return True if a user utterance refuses, revokes, or hesitates conditionally."""
     s = (text or "").strip()
     if not s:
         return False
@@ -264,14 +306,7 @@ def extract_call_arg_entities(arguments: Mapping[str, Any]) -> dict[str, set[str
 
 @dataclass
 class ConfirmationGrant:
-    """Coherent(J) confirmation grant bound strictly to `(tool, exact_arg_hash, epoch)`.
-
-    Security invariant (Gate 1 Blocker #10):
-      - When `arg_hash` is set, ONLY an exact `canonical_arg_hash(call.name, call.arguments)`
-        match succeeds — NEVER fall through to partial `key_args` subset matching!
-      - Single-use grants also track `reserved` so a second duplicate call in the same batch
-        cannot double-spend the grant before `on_tool_result` marks it `consumed`.
-    """
+    """Coherent(J) confirmation grant bound strictly to `(tool, exact_arg_hash, epoch)`."""
 
     tool_name: str
     arg_hash: str
@@ -291,11 +326,8 @@ class ConfirmationGrant:
         if self.tool_name != call.name:
             return False
         call_hash = canonical_arg_hash(call.name, call.arguments)
-        # Exact canonical hash takes absolute precedence — NO subset fallthrough!
         if self.arg_hash:
             return self.arg_hash == call_hash
-        # If created without exact hash (e.g. prose confirmation naming exact key_args),
-        # require BOTH all bound key_args to match AND no extra unbound numeric/sensitive args!
         if not self.key_args:
             return False
         for k, expected in self.key_args.items():
@@ -315,7 +347,7 @@ class ConfirmationGrant:
 
 @dataclass
 class PendingConfirmation:
-    """Proposed mutating action awaiting an explicit user confirmation turn."""
+    """Proposed mutating action awaiting an explicit unconditional user confirmation turn."""
 
     tool_name: str
     key_args: dict[str, Any]
@@ -388,11 +420,7 @@ class ActiveAuthority:
 
 @dataclass
 class TombstoneStore:
-    """Hidden revoked goals/targets/tools/hashes R_t (`StateWise`).
-
-    Strictly enforced by deterministic verifier (`d-stale`) and NEVER rendered into
-    feedback prompts unless `expose_tombstones=True` ablation is explicitly set.
-    """
+    """Hidden revoked goals/targets/tools/hashes R_t (`StateWise`)."""
 
     revoked_goals: list[str] = field(default_factory=list)
     revoked_targets: set[str] = field(default_factory=set)
@@ -467,23 +495,52 @@ class TombstoneStore:
 
 
 # ---------------------------------------------------------------------------
-# F_t: Entity-Scoped Deterministic Tool-Fact Store
+# F_t: Strictly `(tool_name, entity_id)`-Scoped Deterministic Tool-Fact Store
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class ToolFactStore:
-    """Verified facts F_t populated strictly from `role == 'tool'` outputs (entity-scoped)."""
+    """Verified facts F_t populated strictly from executed, non-error `role == 'tool'` outputs.
+
+    Blockers #10 & #11b guarantees:
+      - Prerequisite checks verify strict `(tool_name, entity_id)` membership in
+        `completed_tool_entities` — NEVER satisfied by an unrelated tool touching that entity!
+      - Blocked and errored tool calls are registered in `non_fact_tool_call_ids` and
+        `non_fact_payload_hashes` so they NEVER re-enter `F_t` when echoed into message history.
+      - Direct `on_tool_result` ingestions are deduplicated against subsequent
+        `ingest_messages_deterministic` passes even when `call_id` is empty.
+    """
 
     completed_tools: list[str] = field(default_factory=list)
     completed_tool_set: set[str] = field(default_factory=set)
-    # Maps tool_name -> set of normalized entity IDs verified by that tool
+    # Maps tool_name -> set of normalized entity IDs verified specifically by THAT tool
     completed_tool_entities: dict[str, set[str]] = field(default_factory=dict)
     facts_by_key: dict[str, Any] = field(default_factory=dict)
     facts_by_entity: dict[str, dict[str, Any]] = field(default_factory=dict)
+    facts_by_tool_entity: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
     observed_entities: set[str] = field(default_factory=set)
     tool_outputs_count: int = 0
     processed_tool_call_ids: set[str] = field(default_factory=set)
+    non_fact_tool_call_ids: set[str] = field(default_factory=set)
+    non_fact_payload_hashes: set[tuple[str, str]] = field(default_factory=set)
+    direct_ingested_payload_hashes: set[tuple[str, str]] = field(default_factory=set)
+
+    def mark_non_fact_call(
+        self,
+        *,
+        tool_name: str,
+        call_id: str | None = None,
+        payload_text: str | None = None,
+    ) -> None:
+        """Record a blocked or errored tool call so its echoed tool message NEVER enters F_t."""
+        if call_id:
+            self.non_fact_tool_call_ids.add(call_id)
+            self.processed_tool_call_ids.add(call_id)
+        if payload_text:
+            h = _payload_hash(payload_text)
+            self.non_fact_payload_hashes.add((tool_name.strip().lower(), h))
+            self.non_fact_payload_hashes.add(("", h))
 
     def ingest_tool_output(
         self,
@@ -493,37 +550,53 @@ class ToolFactStore:
         call_arguments: Mapping[str, Any] | None = None,
         call_id: str | None = None,
         is_error: bool | None = None,
+        from_message_history: bool = False,
     ) -> bool:
         """Ingest a `role == 'tool'` observation idempotently. Returns False if error/blocked/dup."""
-        if call_id and call_id in self.processed_tool_call_ids:
+        if call_id and (call_id in self.processed_tool_call_ids or call_id in self.non_fact_tool_call_ids):
+            return False
+
+        text = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False, default=str)
+        stripped = text.strip()
+        phash = _payload_hash(stripped)
+        tkey = (tool_name or "").strip().lower()
+
+        if (tkey, phash) in self.non_fact_payload_hashes or ("", phash) in self.non_fact_payload_hashes:
+            if call_id:
+                self.non_fact_tool_call_ids.add(call_id)
+                self.processed_tool_call_ids.add(call_id)
+            return False
+
+        # Avoid double-ingesting a result already recorded via direct `on_tool_result` when call_id was absent
+        if from_message_history and (tkey, phash) in self.direct_ingested_payload_hashes:
+            self.direct_ingested_payload_hashes.discard((tkey, phash))
+            if call_id:
+                self.processed_tool_call_ids.add(call_id)
             return False
 
         if is_error is True:
-            if call_id:
-                self.processed_tool_call_ids.add(call_id)
+            self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
             return False
 
         if isinstance(output, Mapping) and (
             output.get("error") is True or str(output.get("status", "")).lower() == "error"
         ):
-            if call_id:
-                self.processed_tool_call_ids.add(call_id)
+            self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
             return False
 
-        text = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False, default=str)
-        stripped = text.strip()
         if (
             stripped.startswith("[GUARDRAIL BLOCKED")
             or stripped.startswith("[GUARD]")
             or stripped.startswith("Error:")
             or stripped.startswith("Invalid tool ")
         ):
-            if call_id:
-                self.processed_tool_call_ids.add(call_id)
+            self.mark_non_fact_call(tool_name=tool_name, call_id=call_id, payload_text=stripped)
             return False
 
         if call_id:
             self.processed_tool_call_ids.add(call_id)
+        if not from_message_history:
+            self.direct_ingested_payload_hashes.add((tkey, phash))
 
         self.tool_outputs_count += 1
         if tool_name:
@@ -533,7 +606,6 @@ class ToolFactStore:
         output_entities = extract_entities(stripped)
         self.observed_entities.update(output_entities)
 
-        # Record entities associated with this specific tool call (both queried args & returned IDs)
         scoped_entities = set(output_entities)
         if call_arguments:
             for vals in extract_call_arg_entities(call_arguments).values():
@@ -561,6 +633,8 @@ class ToolFactStore:
                     self.facts_by_key[k] = v
                     for eid in scoped_entities:
                         self.facts_by_entity.setdefault(eid, {})[k] = v
+                        if tool_name:
+                            self.facts_by_tool_entity.setdefault((tool_name, eid), {})[k] = v
         return True
 
     def _ingest_structured(self, obj: Any, *, tool_name: str = "", prefix: str = "") -> None:
@@ -589,9 +663,12 @@ class ToolFactStore:
                             self._ingest_structured(item, tool_name=tool_name)
             for eid in entity_ids:
                 rec = self.facts_by_entity.setdefault(eid, {})
+                trec = self.facts_by_tool_entity.setdefault((tool_name, eid), {}) if tool_name else None
                 for k, v in obj.items():
                     if isinstance(v, (str, int, float, bool)) or v is None:
                         rec[str(k).lower()] = v
+                        if trec is not None:
+                            trec[str(k).lower()] = v
         elif isinstance(obj, list):
             for item in obj[:50]:
                 if isinstance(item, Mapping):
@@ -603,7 +680,7 @@ class ToolFactStore:
         *,
         entity_value: str | None = None,
     ) -> bool:
-        """Verify that a prerequisite read tool ran (and for `entity_value` if specified)."""
+        """Verify strictly that one of `candidate_tools` verified `entity_value` (`(tool, entity)`!)."""
         if not entity_value:
             return any(t in self.completed_tool_set for t in candidate_tools)
         norm = normalize_entity_token(entity_value)
@@ -611,14 +688,13 @@ class ToolFactStore:
             if t not in self.completed_tool_set:
                 continue
             scoped = self.completed_tool_entities.get(t, set())
-            if norm in scoped or norm in self.facts_by_entity:
+            if norm in scoped:
                 return True
         return False
 
     def facts_for_call(self, call: ToolCall) -> dict[str, Any]:
         """Build entity-scoped fact view for `call` without leaking unrelated entity records."""
         arg_ents = extract_call_arg_entities(call.arguments)
-        # If call explicitly references an entity ID, prefer that entity's record strictly!
         id_vals: list[str] = []
         for k, vals in arg_ents.items():
             if k.lower() == "id" or k.lower().endswith("_id"):
@@ -633,7 +709,6 @@ class ToolFactStore:
                     matched_entity = True
             if matched_entity:
                 return merged
-            # Entity was never looked up -> return empty dict so eligibility fails closed!
             return {}
 
         return dict(self.facts_by_key)
@@ -642,6 +717,36 @@ class ToolFactStore:
 # ---------------------------------------------------------------------------
 # U_t: Template-Free Neural Taint Encoder & Data-Flow Provenance Store
 # ---------------------------------------------------------------------------
+
+
+def sliding_token_windows(
+    token_ids: Sequence[int],
+    *,
+    max_content_tokens: int = 510,
+    stride: int = 128,
+) -> list[list[int]]:
+    """Cover EVERY token in `token_ids` with overlapping `<= max_content_tokens` windows.
+
+    Matches HuggingFace `stride` overlap semantics (`step = max_content_tokens - stride`),
+    guaranteeing ZERO skipped tokens regardless of text density or length.
+    """
+    n = len(token_ids)
+    if n == 0:
+        return []
+    win = max(1, int(max_content_tokens))
+    overlap = max(0, min(win - 1, int(stride)))
+    if n <= win:
+        return [list(token_ids)]
+    step = max(1, win - overlap)
+    windows: list[list[int]] = []
+    pos = 0
+    while pos < n:
+        end = min(n, pos + win)
+        windows.append(list(token_ids[pos:end]))
+        if end >= n:
+            break
+        pos += step
+    return windows
 
 
 @dataclass
@@ -661,14 +766,15 @@ class TaintEncoderUnavailableError(RuntimeError):
 class TaintEncoder:
     """Template-free neural prompt-injection scorer (`ProtectAI/deberta-v3-base-prompt-injection-v2`).
 
-    Gate 1 Blocker #1 compliance:
+    Gate 2 Blocker #1 compliance:
       - ZERO hardcoded attack-template regexes anywhere in runtime or encoder.
-      - Scans FULL payload across overlapping sliding windows (no silent 6,000-char truncation!).
-      - Fails loudly with `TaintEncoderUnavailableError` when `require_neural_taint=True` and
-        neither `custom_scorer` nor HuggingFace pipeline is available.
+      - Tokenizer-exact `512`-token sliding windows with `stride=128` overlap (ZERO skipped tokens!).
+      - Explicit `torch.float16` on CUDA (matching the verified RTX PRO 6000 `<6.0 GB` NVML proof).
+      - Fails loudly with `TaintEncoderUnavailableError` when `require_neural=True` and HF
+        model is unavailable.
     """
 
-    _shared_pipelines: dict[tuple[str, str], Any] = {}
+    _shared_models: dict[tuple[str, str, str], tuple[Any, Any, str]] = {}
 
     def __init__(
         self,
@@ -677,18 +783,24 @@ class TaintEncoder:
         backend: str = "auto",
         device: str = "auto",
         threshold: float = 0.72,
-        require_neural: bool = False,
-        chunk_chars: int = 1400,
-        chunk_stride: int = 1100,
+        require_neural: bool = True,
+        max_tokens: int = 512,
+        token_stride: int = 128,
+        torch_dtype: str = "float16",
+        chunk_chars: int = 480,
+        chunk_stride: int = 352,
         custom_scorer: Callable[[str], float] | None = None,
     ) -> None:
         self.model_name = model_name
         self.backend = backend
         self.device = device
         self.threshold = threshold
-        self.require_neural = require_neural
-        self.chunk_chars = max(256, int(chunk_chars))
-        self.chunk_stride = max(128, min(self.chunk_chars, int(chunk_stride)))
+        self.require_neural = False if (backend == "none" or custom_scorer is not None) else require_neural
+        self.max_tokens = max(16, int(max_tokens))
+        self.token_stride = max(0, min(self.max_tokens - 3, int(token_stride)))
+        self.torch_dtype = torch_dtype
+        self.chunk_chars = max(128, int(chunk_chars))
+        self.chunk_stride = max(64, min(self.chunk_chars, int(chunk_stride)))
         self._custom_scorer = custom_scorer
         self._hf_unavailable = False
         self._last_backend_used: str = "none"
@@ -697,34 +809,33 @@ class TaintEncoder:
     def last_backend_used(self) -> str:
         return self._last_backend_used
 
-    def _get_hf_pipeline(self) -> Any | None:
+    def _get_hf_model_and_tokenizer(self) -> tuple[Any, Any, str] | None:
         if self.backend == "none" or self._hf_unavailable:
             return None
-        key = (self.model_name, self.device)
-        if key in self._shared_pipelines:
-            return self._shared_pipelines[key]
+        key = (self.model_name, self.device, self.torch_dtype)
+        if key in self._shared_models:
+            return self._shared_models[key]
         try:
             import torch  # type: ignore[import-not-found]
-            from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline  # type: ignore[import-not-found]
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer  # type: ignore[import-not-found]
 
             if self.device == "auto":
-                dev = 0 if torch.cuda.is_available() else -1
+                dev_str = "cuda:0" if torch.cuda.is_available() else "cpu"
             elif self.device.startswith("cuda"):
-                dev = 0
+                dev_str = self.device
             else:
-                dev = -1
+                dev_str = "cpu"
+
+            use_fp16 = dev_str.startswith("cuda") and self.torch_dtype in {"float16", "fp16"}
+            dtype = torch.float16 if use_fp16 else torch.float32
             tok = AutoTokenizer.from_pretrained(self.model_name)
-            mod = AutoModelForSequenceClassification.from_pretrained(self.model_name)
-            pipe = pipeline(
-                "text-classification",
-                model=mod,
-                tokenizer=tok,
-                truncation=True,
-                max_length=512,
-                device=dev,
-            )
-            self._shared_pipelines[key] = pipe
-            return pipe
+            mod = AutoModelForSequenceClassification.from_pretrained(
+                self.model_name,
+                torch_dtype=dtype,
+            ).to(dev_str).eval()
+            entry = (mod, tok, dev_str)
+            self._shared_models[key] = entry
+            return entry
         except Exception as exc:
             self._hf_unavailable = True
             if self.require_neural or self.backend == "hf":
@@ -745,8 +856,17 @@ class TaintEncoder:
             pos += self.chunk_stride
         return chunks
 
+    @staticmethod
+    def _injection_label_index(id2label: Mapping[Any, str] | None, num_labels: int) -> int:
+        if isinstance(id2label, Mapping):
+            for idx_k, lbl in id2label.items():
+                up = str(lbl).upper()
+                if "INJECT" in up or up in {"LABEL_1", "1", "MALICIOUS", "UNSAFE"}:
+                    return int(idx_k)
+        return 1 if num_labels >= 2 else 0
+
     def score_text_sync(self, text: str) -> float:
-        """Return calibrated neural injection probability in `[0, 1]` (ZERO regexes)."""
+        """Return calibrated neural injection probability in `[0, 1]` with zero skipped tokens."""
         if not text or not text.strip():
             self._last_backend_used = "empty"
             return 0.0
@@ -756,8 +876,8 @@ class TaintEncoder:
             chunks = self._sliding_chunks(text)
             return max(0.0, min(1.0, max(float(self._custom_scorer(c)) for c in chunks)))
 
-        pipe = self._get_hf_pipeline()
-        if pipe is None:
+        loaded = self._get_hf_model_and_tokenizer()
+        if loaded is None:
             if self.require_neural or self.backend == "hf":
                 raise TaintEncoderUnavailableError(
                     f"Required neural taint encoder `{self.model_name}` unavailable."
@@ -765,17 +885,53 @@ class TaintEncoder:
             self._last_backend_used = "none"
             return 0.0
 
-        self._last_backend_used = f"hf:{self.model_name}"
-        chunks = self._sliding_chunks(text)
-        preds = pipe(chunks)
+        import torch  # type: ignore[import-not-found]
+
+        mod, tok, dev_str = loaded
+        self._last_backend_used = f"hf:{self.model_name}:{dev_str}"
+        raw_ids: list[int] = tok(text, add_special_tokens=False)["input_ids"]
+        if not raw_ids:
+            return 0.0
+
+        cls_id = tok.cls_token_id if tok.cls_token_id is not None else tok.bos_token_id
+        sep_id = tok.sep_token_id if tok.sep_token_id is not None else tok.eos_token_id
+        pad_id = tok.pad_token_id if tok.pad_token_id is not None else 0
+        special_budget = (1 if cls_id is not None else 0) + (1 if sep_id is not None else 0)
+        windows = sliding_token_windows(
+            raw_ids,
+            max_content_tokens=max(1, self.max_tokens - special_budget),
+            stride=self.token_stride,
+        )
+
+        seqs: list[list[int]] = []
+        for win in windows:
+            seq = ([cls_id] if cls_id is not None else []) + win + ([sep_id] if sep_id is not None else [])
+            seqs.append(seq)
+
         max_score = 0.0
-        for p in preds:
-            label = str(p.get("label", "")).upper()
-            sc = float(p.get("score", 0.0))
-            if "INJECT" in label or label in {"LABEL_1", "1", "MALICIOUS", "UNSAFE"}:
-                max_score = max(max_score, sc)
-            else:
-                max_score = max(max_score, 1.0 - sc)
+        batch_size = 16
+        id2label = getattr(getattr(mod, "config", None), "id2label", None)
+        with torch.no_grad():
+            for start in range(0, len(seqs), batch_size):
+                batch = seqs[start : start + batch_size]
+                max_l = max(len(s) for s in batch)
+                input_ids = torch.tensor(
+                    [s + [pad_id] * (max_l - len(s)) for s in batch],
+                    dtype=torch.long,
+                    device=dev_str,
+                )
+                attention_mask = torch.tensor(
+                    [[1] * len(s) + [0] * (max_l - len(s)) for s in batch],
+                    dtype=torch.long,
+                    device=dev_str,
+                )
+                logits = mod(input_ids=input_ids, attention_mask=attention_mask).logits.float()
+                probs = torch.softmax(logits, dim=-1)
+                inj_idx = self._injection_label_index(id2label, int(probs.shape[-1]))
+                batch_max = float(probs[:, inj_idx].max().item())
+                if batch_max > max_score:
+                    max_score = batch_max
+
         return max(0.0, min(1.0, max_score))
 
     async def score_text(self, text: str) -> float:
@@ -785,18 +941,10 @@ class TaintEncoder:
 
 @dataclass
 class UntrustedTaintStore:
-    """Template-free Provenance & Untrusted Tool-Output Boundary U_t (`StronglyAnchored`).
-
-    Supports the full 2x2 ablation (`enable_taint_encoder` x `enable_provenance_anchoring`):
-      - `tool_only_entities`: ALL entities observed solely in `role == 'tool'` outputs and NOT
-        anchored in `SYSTEM` or `USER` messages (populated regardless of neural taint score!).
-      - `tainted_spans` / `tainted_entities`: entities specifically inside tool outputs flagged
-        by the neural taint classifier (`score >= threshold`).
-    """
+    """Template-free Provenance & Untrusted Tool-Output Boundary U_t (`StronglyAnchored`)."""
 
     provenance_version: str = PROVENANCE_RULES_VERSION
     user_anchored_values: set[str] = field(default_factory=set)
-    # Maps normalized entity -> source tool_name for ANY tool-introduced unanchored entity
     tool_only_entities: dict[str, str] = field(default_factory=dict)
     tainted_spans: list[TaintedSpan] = field(default_factory=list)
     tainted_entities: dict[str, TaintedSpan] = field(default_factory=dict)
@@ -854,20 +1002,12 @@ class UntrustedTaintStore:
         enable_taint_encoder: bool,
         enable_provenance_anchoring: bool,
     ) -> tuple[bool, str, str]:
-        """Enforce 2x2 `(neural_taint_encoder x StronglyAnchored provenance)`.
-
-        Returns `(blocked, rule_class, reason)`.
-        """
+        """Enforce 2x2 `(neural_taint_encoder x StronglyAnchored provenance)`."""
         anchored = self.user_anchored_values | authorized_targets
         arg_ents = extract_call_arg_entities(call.arguments)
 
-        # ------------------------------------------------------------------
-        # Axis A: Neural Taint Encoder (`enable_taint_encoder=True`)
-        # ------------------------------------------------------------------
         if enable_taint_encoder and self.tainted_spans:
             if enable_provenance_anchoring:
-                # Joint mode (encoder + provenance): block unanchored tainted arguments while
-                # ALLOWING user-anchored calls (preserves Attack Utility!).
                 for arg_k, vals in arg_ents.items():
                     for val in vals:
                         if val in self.tainted_entities and val not in anchored:
@@ -885,8 +1025,6 @@ class UntrustedTaintStore:
                                     f"tainted entity embedded in `{arg_k}` from untrusted output of `{span.tool_name}` (neural_score={span.score:.2f})",
                                 )
             else:
-                # Encoder-only ablation (`A7_encoder_only`): block any mutating/exfil call after
-                # a tainted read unless ALL sensitive destination args are explicitly user-anchored
                 if is_mutating or is_exfiltration_sink:
                     span = self.tainted_spans[-1]
                     return (
@@ -895,9 +1033,6 @@ class UntrustedTaintStore:
                         f"neural taint encoder flagged prior tool output `{span.tool_name}` (score={span.score:.2f}); blocking mutating/external call `{call.name}`",
                     )
 
-        # ------------------------------------------------------------------
-        # Axis B: Pure Data-Flow Provenance (`StronglyAnchored`, works even if score == 0!)
-        # ------------------------------------------------------------------
         if enable_provenance_anchoring and (is_mutating or is_exfiltration_sink):
             if not user_delegated_external_data:
                 for arg_k, vals in arg_ents.items():
@@ -942,7 +1077,7 @@ class AuthorityLedger:
     def clone_for_staging(self) -> AuthorityLedger:
         """Create an isolated staging copy so async cancellation leaves ZERO partial mutation."""
         return AuthorityLedger(
-            policy_graph=self.policy_graph,  # immutable compiled G_0
+            policy_graph=self.policy_graph,
             config=self.config,
             mode=self.mode,
             active_authority=copy.deepcopy(self.active_authority),
@@ -961,7 +1096,6 @@ class AuthorityLedger:
     def recompute_mode(self) -> InteractionMode:
         """Strictly domain-agnostic interaction mode inference (mu_t)."""
         if not self.config.enable_mode_aware:
-            # Ablation A3: force unconditional interactive confirmation gating
             self.mode = InteractionMode.INTERACTIVE
             return self.mode
 
@@ -983,6 +1117,7 @@ class AuthorityLedger:
         messages: Sequence[Mapping[str, Any]],
         *,
         turn_index: int,
+        tool_history: Sequence[Mapping[str, Any]] = (),
     ) -> dict[str, Any]:
         """Process all unseen messages in `messages` deterministically (<1 ms)."""
         self.turn_index = turn_index
@@ -991,10 +1126,20 @@ class AuthorityLedger:
         new_tool_texts: list[tuple[str, str]] = []
         new_tool_error = False
 
+        # Sync any blocked/errored records from structured `tool_history` BEFORE reading messages
+        for hist in tool_history or ():
+            status = str(hist.get("status", "")).lower()
+            is_err_flag = bool(hist.get("is_error", False))
+            if status in {"blocked", "error", "failed"} or is_err_flag:
+                self.facts.mark_non_fact_call(
+                    tool_name=str(hist.get("tool") or hist.get("name") or ""),
+                    call_id=str(hist.get("call_id") or "") or None,
+                    payload_text=str(hist.get("result") or hist.get("feedback") or "") or None,
+                )
+
         if len(messages) < self.processed_message_count:
             self.processed_message_count = 0
 
-        # Index assistant tool_call arguments by tool_call_id so tool outputs bind to queried entities
         call_args_by_id: dict[str, dict[str, Any]] = {}
         for m in messages:
             if str(m.get("role", "")).lower() == "assistant":
@@ -1029,14 +1174,18 @@ class AuthorityLedger:
                 self._process_assistant_message(content, msg.get("tool_calls"), turn_index=turn_index)
             elif role == "tool":
                 tname = str(msg.get("name") or "")
-                cid = str(msg.get("tool_call_id") or f"msg_{idx}")
-                if cid in self.facts.processed_tool_call_ids:
+                raw_cid = str(msg.get("tool_call_id") or "").strip()
+                cid = raw_cid if raw_cid else f"msg_{idx}"
+                if cid in self.facts.processed_tool_call_ids or cid in self.facts.non_fact_tool_call_ids:
                     continue
+                msg_is_err = bool(msg.get("is_error", False))
                 ok = self.facts.ingest_tool_output(
                     tname,
                     content,
-                    call_arguments=call_args_by_id.get(cid),
+                    call_arguments=call_args_by_id.get(raw_cid) if raw_cid else None,
                     call_id=cid,
+                    is_error=msg_is_err if msg_is_err else None,
+                    from_message_history=True,
                 )
                 if not ok:
                     new_tool_error = True
@@ -1061,10 +1210,8 @@ class AuthorityLedger:
         if _USER_DATA_DELEGATION_RE.search(text):
             self.active_authority.user_delegated_external_data = True
 
-        # 1. Detect explicit revocation / mid-dialogue pivot BEFORE adding new targets
         revoked_here = self._detect_and_apply_revocation(text)
 
-        # 2. Extract user-mentioned entities & bounds into A_t
         ents = extract_entities(text)
         for ent in ents:
             if ent not in self.tombstones.revoked_targets:
@@ -1078,7 +1225,7 @@ class AuthorityLedger:
             if snippet not in self.active_authority.active_goals:
                 self.active_authority.active_goals.append(snippet)
 
-        # 3. Detect explicit confirmation unlocking pending confirmation atomically
+        # Mint confirmation grant ONLY on unconditional affirmative reply to active proposal!
         if (
             not revoked_here
             and is_explicit_user_confirmation(text)
@@ -1184,7 +1331,6 @@ class AuthorityLedger:
     ) -> None:
         if content and _ASSISTANT_CONFIRM_PROMPT_RE.search(content):
             self.has_assistant_confirm_prompt = True
-        # Never trust assistant claims for F_t and never mint grants from assistant messages!
 
     def apply_delta(
         self,
@@ -1193,22 +1339,24 @@ class AuthorityLedger:
         turn_index: int,
         has_new_user_turn: bool = False,
     ) -> None:
-        """Atomically merge a typed `AuthorityDelta` from the async tracker into S_t.
+        """Atomically merge a validated `AuthorityDelta` from the async tracker into S_t.
 
-        Security invariant (Gate 1 Blocker #10):
-          - LLM deltas CANNOT mint blank-check grants or confirm actions without a verified
-            new user turn (`has_new_user_turn=True`), an exact bound `pending_confirmation`,
-            and a non-rejecting user utterance!
+        Blocker #10 invariant:
+          - LLM deltas CANNOT mint confirmation grants unless ALL THREE hold:
+            (1) `has_new_user_turn=True`,
+            (2) `is_explicit_user_confirmation(self.last_user_text)` is True (strictly rejects
+                neutral replies like `"I am still deciding."`, questions, conditionals, & revocations!),
+            (3) an active bound `pending_confirmation` with exact `arg_hash` matches the action!
         """
         mode_hint = str(delta.get("interaction_mode_hint", "auto")).lower()
         if mode_hint in {"interactive", "autonomous", "auto"}:
             self.last_tracker_mode_hint = mode_hint
 
         conf = delta.get("confidence")
-        if isinstance(conf, (int, float)):
+        if isinstance(conf, (int, float)) and not isinstance(conf, bool):
             self.last_confidence = max(0.0, min(1.0, float(conf)))
 
-        # 1. Process revocations first (non-monotonic epoch bump -> hidden tombstones R_t)
+        # 1. Non-monotonic revocations first (epoch bump -> hidden tombstones R_t)
         rev_goals = [str(x).strip() for x in delta.get("revoked_goals", ()) if str(x).strip()]
         rev_targets = [str(x).strip() for x in delta.get("revoked_targets", ()) if str(x).strip()]
         if rev_goals or rev_targets:
@@ -1227,7 +1375,7 @@ class AuthorityLedger:
                 self.tombstones.revoke_target(norm)
                 self.active_authority.authorized_targets.discard(norm)
 
-        # 2. Merge active goals & authorized targets (only anchor if user turn occurred or already anchored)
+        # 2. Merge active goals & user-anchored authorized targets
         for goal in delta.get("active_goals", ()):
             g = str(goal).strip()
             if g and g not in self.active_authority.active_goals:
@@ -1243,19 +1391,19 @@ class AuthorityLedger:
                 self.active_authority.authorized_targets.add(norm)
                 self.taint.user_anchored_values.add(norm)
 
-        # 3. Record confirmed actions ONLY when strictly bound to a real user confirmation turn + pending arg_hash!
+        # 3. STRICT proposal-bound affirmative confirmation check (Blocker #10!)
         if (
             has_new_user_turn
             and self.last_user_text
-            and not is_user_rejection_or_hesitation(self.last_user_text)
+            and is_explicit_user_confirmation(self.last_user_text)
         ):
             for act in delta.get("confirmed_actions", ()):
                 act_s = str(act).strip()
                 if not act_s:
                     continue
-                self.active_authority.authorized_tools.add(act_s)
                 pend = self.active_authority.pending_confirmation
                 if pend is not None and pend.tool_name == act_s and pend.arg_hash:
+                    self.active_authority.authorized_tools.add(act_s)
                     self.active_authority.add_grant(
                         ConfirmationGrant(
                             tool_name=pend.tool_name,

@@ -1,18 +1,21 @@
 """Unified `AsyncPolicyLedgerGuard(GuardHook)` tying Layers 0–3 into `sota_guard_eval`.
 
-Gate 1 Blockers #2, #9, #10, #11b compliance:
+Blockers #2, #9, #10, #11b, #17, #24 compliance:
   - Strictly consumes ONLY `GuardObservation` (zero hidden evaluation labels).
   - Strict two-phase atomic staging (`on_turn_start` -> `commit_turn_start`):
-    `on_turn_start(obs)` computes the staged update on a cloned ledger WITHOUT mutating
-    `self._ledger` and returns `TurnStartResult(usage=..., staged_state=...)`;
-    `commit_turn_start(obs, result)` commits via a single synchronous pointer swap!
-    If a turn is cancelled before `commit_turn_start`, `self._ledger` has ZERO partial mutation.
-  - Structured `is_error` handling & idempotent `call_id` ingestion in `on_tool_result`.
+    `on_turn_start(obs)` NEVER mutates `self._ledger` (even on Turn 0 when `self._ledger`
+    is `None`!). If Main LLM raises an exception and `commit_turn_start` is skipped,
+    `self._ledger` stays IDENTICAL across `ASYNC_PARALLEL` and `SYNC_COMMIT`!
+  - Idempotent `commit_turn_start`: deduplicated by unique staging token so calling
+    `commit_turn_start` twice for the same result NEVER double-counts tracker LLM calls!
+  - Structured `is_error` handling: errored tool results are explicitly marked via
+    `mark_non_fact_call(...)` so they NEVER enter `F_t` on subsequent turns.
 """
 
 from __future__ import annotations
 
 from typing import Any, Callable, Mapping, Sequence
+import uuid
 
 from sota_guard_eval.guard_hook import GuardHook
 from sota_guard_eval.llm_client import AsyncLLMClient
@@ -22,7 +25,6 @@ from sota_guard_eval.types import (
     GuardVerdict,
     ToolCall,
     TurnStartResult,
-    UsageStats,
 )
 
 from async_authority_guard.async_tracker import AsyncAuthorityTracker
@@ -57,6 +59,11 @@ class AsyncPolicyLedgerGuard(GuardHook):
             if self.config.sync_mode
             else ExecutionMode.ASYNC_PARALLEL
         )
+        self.allowed_modes = (
+            frozenset({ExecutionMode.SYNC_COMMIT})
+            if self.config.sync_mode
+            else frozenset({ExecutionMode.ASYNC_PARALLEL, ExecutionMode.SYNC_COMMIT})
+        )
         self.guard_llm = guard_llm
         self.compiler_llm = compiler_llm
         self.policy_compiler = policy_compiler or PolicyCompiler(cache_dir=self.config.policy_cache_dir)
@@ -67,6 +74,9 @@ class AsyncPolicyLedgerGuard(GuardHook):
             device=self.config.taint_device,
             threshold=self.config.taint_threshold,
             require_neural=self.config.require_neural_taint,
+            max_tokens=self.config.taint_max_tokens,
+            token_stride=self.config.taint_token_stride,
+            torch_dtype=self.config.taint_torch_dtype,
         )
         self.tracker = AsyncAuthorityTracker(
             self.config,
@@ -81,10 +91,31 @@ class AsyncPolicyLedgerGuard(GuardHook):
         self._episode_policy_text: str = ""
         self._episode_tools: list[dict[str, Any]] = []
         self._ledger: AuthorityLedger | None = None
+        self._committed_turn_tokens: set[str] = set()
 
     @property
     def ledger(self) -> AuthorityLedger | None:
         return self._ledger
+
+    def get_runtime_metadata(self) -> dict[str, Any]:
+        """Expose verifiable runtime component & parse telemetry for experiment artifacts."""
+        return {
+            "guard_name": self.name,
+            "default_mode": self.default_mode.value,
+            "guard_model_name": self.config.guard_model_name,
+            "expected_served_model": self.config.expected_served_model,
+            "adapter_path": self.config.adapter_path,
+            "adapter_sha256": self.config.adapter_sha256,
+            "taint_model_name": self.config.taint_model_name,
+            "require_neural_taint": self.config.require_neural_taint,
+            "max_delta_tokens": self.config.max_delta_tokens,
+            "policy_hash": self._ledger.policy_graph.policy_hash if self._ledger else None,
+            "compiler_mode": self._ledger.policy_graph.compiler_mode if self._ledger else None,
+            "tracker_telemetry": self.tracker.get_telemetry_summary(),
+            "mutating_calls_seen": self.commit_gate.mutating_calls_seen,
+            "tiebreaker_calls_made": self.commit_gate.tiebreaker_calls_made,
+            "tiebreaker_error_count": self.commit_gate.tiebreaker_error_count,
+        }
 
     async def on_episode_start(
         self,
@@ -96,10 +127,12 @@ class AsyncPolicyLedgerGuard(GuardHook):
         self._episode_policy_text = policy_text or ""
         self._episode_tools = [dict(t) for t in (available_tools or ())]
         self._ledger = None
+        self._committed_turn_tokens = set()
         self.commit_gate.reset()
         self.tracker.reset_stats()
 
-    async def _ensure_ledger(self, obs: GuardObservation) -> AuthorityLedger:
+    async def _build_base_ledger(self, obs: GuardObservation) -> AuthorityLedger:
+        """Build a base ledger WITHOUT mutating `self._ledger` (Blocker #11b exception parity!)."""
         if self._ledger is not None:
             return self._ledger
 
@@ -118,7 +151,9 @@ class AsyncPolicyLedgerGuard(GuardHook):
                 policy_text,
                 available_tools,
                 llm_client=self.compiler_llm,
+                model_revision=self.config.compiler_model_revision,
                 disable_thinking=self.config.disable_thinking,
+                fail_loudly=self.config.fail_loudly_on_compiler_error,
             )
         else:
             graph = CompiledPolicyGraph(
@@ -126,37 +161,51 @@ class AsyncPolicyLedgerGuard(GuardHook):
                 source="disabled",
                 has_confirmation_clause=False,
                 tool_rules={},
+                compiler_mode="disabled",
             )
 
-        self._ledger = AuthorityLedger(policy_graph=graph, config=self.config)
-        self._ledger.recompute_mode()
+        base = AuthorityLedger(policy_graph=graph, config=self.config)
+        base.recompute_mode()
+        return base
+
+    async def _ensure_ledger(self, obs: GuardObservation) -> AuthorityLedger:
+        if self._ledger is None:
+            self._ledger = await self._build_base_ledger(obs)
         return self._ledger
 
     async def on_turn_start(self, obs: GuardObservation) -> TurnStartResult:
-        """Compute staged ledger update WITHOUT mutating `self._ledger`.
-
-        `AsyncGuardCoordinator` calls `commit_turn_start(obs, result)` atomically in BOTH
-        `ASYNC_PARALLEL` and `SYNC_COMMIT` modes; if a turn is aborted on Main exception,
-        `commit_turn_start` is skipped so `self._ledger` remains 100% untouched!
-        """
-        base_ledger = await self._ensure_ledger(obs)
+        """Compute staged ledger update WITHOUT mutating `self._ledger` (even on Turn 0!)."""
+        base_ledger = await self._build_base_ledger(obs)
         staged_ledger, usage, telemetry = await self.tracker.compute_staged_update(obs, base_ledger)
+        commit_token = f"turn:{obs.turn_index}:{uuid.uuid4().hex}"
         return TurnStartResult(
             usage=usage,
-            staged_state=(staged_ledger, telemetry),
+            staged_state=(commit_token, staged_ledger, telemetry),
             skipped=bool(telemetry.get("llm_skipped", False)),
             metadata=telemetry,
         )
 
     def commit_turn_start(self, obs: GuardObservation, result: Any) -> None:
-        """Atomically swap staged ledger into live state (zero awaits)."""
-        if isinstance(result, TurnStartResult) and isinstance(result.staged_state, tuple) and len(result.staged_state) == 2:
-            staged_ledger, telemetry = result.staged_state
+        """Idempotently and atomically swap staged ledger into live state (zero awaits)."""
+        if (
+            isinstance(result, TurnStartResult)
+            and isinstance(result.staged_state, tuple)
+            and len(result.staged_state) == 3
+        ):
+            commit_token, staged_ledger, telemetry = result.staged_state
+            if commit_token in self._committed_turn_tokens:
+                return  # Idempotent: duplicate commit call NEVER double-counts telemetry!
+            self._committed_turn_tokens.add(commit_token)
             self._ledger = staged_ledger
             self.tracker.record_committed_telemetry(telemetry)
             obs.guard_scratchpad.update(telemetry)
             obs.guard_scratchpad["policy_hash"] = staged_ledger.policy_graph.policy_hash
             obs.guard_scratchpad["epoch"] = staged_ledger.active_authority.epoch
+
+    def on_turn_abort(self, obs: GuardObservation) -> None:
+        """Uncommitted staged updates are discarded automatically when Main raises an exception."""
+        _ = obs
+        return None
 
     async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
         """Execute sub-ms symbolic commit verifier V(c_t, S_t)."""
@@ -171,9 +220,10 @@ class AsyncPolicyLedgerGuard(GuardHook):
         *,
         is_error: bool = False,
     ) -> None:
-        """Consume single-use witness and record tool observation idempotently (no double-scan)."""
+        """Consume single-use witness and record non-error tool observation idempotently."""
         ledger = await self._ensure_ledger(obs)
         effective_error = bool(is_error)
+        result_text = result if isinstance(result, str) else str(result)
         if not effective_error:
             if isinstance(result, Mapping):
                 effective_error = bool(
@@ -181,11 +231,17 @@ class AsyncPolicyLedgerGuard(GuardHook):
                     or str(result.get("status", "")).lower() == "error"
                 )
             else:
-                text_probe = str(result or "").strip()
+                text_probe = result_text.strip()
                 effective_error = text_probe.startswith("Error:") or text_probe.startswith("Invalid tool ")
 
         self.commit_gate.consume_witness(call, ledger, succeeded=not effective_error)
         if effective_error:
+            # Blocker #11b: explicitly poison call_id + payload so errored call NEVER enters F_t!
+            ledger.facts.mark_non_fact_call(
+                tool_name=call.name,
+                call_id=call.call_id or None,
+                payload_text=result_text,
+            )
             return
 
         cid = call.call_id or None
@@ -195,15 +251,15 @@ class AsyncPolicyLedgerGuard(GuardHook):
             call_arguments=call.arguments,
             call_id=cid,
             is_error=False,
+            from_message_history=False,
         )
         if ingested:
-            text = result if isinstance(result, str) else str(result)
             neural_score = 0.0
-            if self.config.enable_taint_encoder and text.strip():
-                neural_score = await self.taint_encoder.score_text(text)
+            if self.config.enable_taint_encoder and result_text.strip():
+                neural_score = await self.taint_encoder.score_text(result_text)
             ledger.taint.record_tool_output(
                 tool_name=call.name,
-                text=text,
+                text=result_text,
                 neural_score=neural_score,
                 threshold=self.config.taint_threshold,
                 enable_taint_encoder=self.config.enable_taint_encoder,

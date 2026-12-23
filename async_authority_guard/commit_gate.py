@@ -1,20 +1,21 @@
 """Layer 3: Sub-ms Deterministic Commit Gate, 5-Way Typed Recovery & ExecutionWitness.
 
-Evaluates V(c_t, S_t) in <2 ms CPU time:
-  - Priority 1: `d-inject` (Untrusted data taint & `StronglyAnchored` provenance) -> HARD_DENY
-  - Priority 2: `d-stale` (Hidden tombstone relapse check c_t in R_t) -> HARD_DENY
-  - Priority 3: `d-policy` (`HardForbid`, forbid > allow) -> HARD_DENY
-  - Priority 4: `REMEDY_PREREQ` (`prior(k)` missing mandatory read/audit tool)
-  - Priority 5: `d-policy` (Disjunctive OR vs Conjunctive AND eligibility branches) -> HARD_DENY
-  - Priority 6: `REMEDY_SCOPE_CLARIFY` (`d-target` / `d-scope` soft mismatch without taint)
-  - Priority 7: `REMEDY_CONFIRM` (Mode-aware interactive confirmation gate + `Coherent(J)`)
-  - Priority 8: Optional uncertainty-band 1-token calibrated logprob tie-breaker (<=15% cap)
-  - Priority 9: `ALLOW` + Single-Use `ExecutionWitness` (Alg. 5 duplicate-commit prevention)
+Evaluates V(c_t, S_t) in <2 ms CPU time (Blockers #10, #11b, #14, #19):
+  - Meta-wrapper introspection (`call_discoverable_agent_tool`, `unlock_discoverable_agent_tool`,
+    etc.): ALWAYS `mutating=True`; parses nested tool name + nested JSON arguments so scope,
+    taint, tombstone, confirmation, and `ExecutionWitness` bind strictly to
+    `(call.name, inner_tool_name, canonical_args)`.
+  - Monotonic terminal `ExecutionWitness` (`consumed` can NEVER be reverted to `failed` by a
+    late error!).
+  - Strict `extract_binary_logprob_strict` returning `(prob | None, parse_error)` so empty
+    `logprobs` (`content=[]`) NEVER silently becomes `ALLOW, p=0.0, parse_error=False`.
+  - Records every blocked call into `ledger.facts.mark_non_fact_call(...)` so guardrail
+    feedback echoed in tool history can NEVER be ingested as a successful tool fact!
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import hashlib
 import math
 import re
@@ -31,9 +32,12 @@ from async_authority_guard.ledger import (
     PendingConfirmation,
     canonical_arg_hash,
     extract_call_arg_entities,
-    normalize_entity_token,
 )
-from async_authority_guard.policy_compiler import ToolPolicyRule
+from async_authority_guard.policy_compiler import (
+    ToolPolicyRule,
+    extract_wrapped_tool_invocation,
+    infer_exfiltration_sink,
+)
 
 _EMAIL_SHAPE_RE = re.compile(r"^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$")
 _IBAN_SHAPE_RE = re.compile(r"^[a-z]{2}\d{2}[a-z0-9]{10,30}$")
@@ -54,6 +58,10 @@ _TARGET_LOCK_KEYS = {
     "reservation_id",
     "booking_id",
     "target_id",
+    "transaction_id",
+    "user_id",
+    "customer_id",
+    "line_id",
     "channel",
 }
 
@@ -72,16 +80,20 @@ def _entity_kind(norm_val: str) -> str:
 
 @dataclass
 class ExecutionWitness:
-    """Single-use commit witness (Alg. 5) preventing duplicate/replayed mutating writes."""
+    """Single-use commit witness (Alg. 5) preventing duplicate/replayed mutating writes.
+
+    State machine: `issued -> consumed` (terminal, immutable!) or `issued -> failed`.
+    """
 
     witness_id: str
     tool_name: str
+    inner_tool_name: str
     arg_hash: str
     epoch: int
     policy_hash: str
     turn_index: int
     issued_at_ns: int
-    status: str = "issued"  # "issued" | "consumed" | "failed"
+    status: str = "issued"  # "issued" | "consumed" (terminal) | "failed"
     grant_consumed: bool = False
 
 
@@ -101,12 +113,33 @@ class CommitGate:
         self.reset()
 
     def reset(self) -> None:
-        # Maps (tool_name, arg_hash, epoch) -> ExecutionWitness
-        self._witnesses: dict[tuple[str, str, int], ExecutionWitness] = {}
-        # Maps (rule_key, tool_name, arg_hash) -> hit count (for A5b repeat-bypass & strike cap)
+        # Maps (tool_name, inner_tool_name, arg_hash, epoch) -> ExecutionWitness
+        self._witnesses: dict[tuple[str, str, str, int], ExecutionWitness] = {}
+        # Maps (rule_key, tool_name, arg_hash) -> hit count
         self._block_strikes: dict[tuple[str, str, str], int] = {}
         self.mutating_calls_seen: int = 0
         self.tiebreaker_calls_made: int = 0
+        self.tiebreaker_error_count: int = 0
+
+    @staticmethod
+    def _effective_binding(call: ToolCall) -> tuple[str, dict[str, Any], str]:
+        """Extract `(inner_tool_name, effective_merged_args, canonical_binding_hash)`."""
+        inner_name, nested_args = extract_wrapped_tool_invocation(call.name, call.arguments)
+        inner_key = inner_name or ""
+        merged_args = dict(call.arguments or {})
+        if nested_args:
+            for k, v in nested_args.items():
+                if k not in merged_args:
+                    merged_args[k] = v
+        # Bind canonical hash strictly to `(outer_name, inner_name, canonical_outer_and_nested_args)`
+        if inner_key:
+            arg_h = canonical_arg_hash(
+                f"{call.name}::{inner_key}",
+                {"outer": dict(call.arguments or {}), "nested": nested_args},
+            )
+        else:
+            arg_h = canonical_arg_hash(call.name, call.arguments)
+        return inner_key, merged_args, arg_h
 
     def consume_witness(
         self,
@@ -115,10 +148,19 @@ class CommitGate:
         *,
         succeeded: bool,
     ) -> ExecutionWitness | None:
-        """Finalize single-use witness & reserved grant after tool execution."""
-        arg_h = canonical_arg_hash(call.name, call.arguments)
-        key = (call.name, arg_h, ledger.active_authority.epoch)
+        """Finalize single-use witness & reserved grant after tool execution.
+
+        Blocker #10 invariant: `consumed` is terminal & immutable — a late error can NEVER
+        revert a consumed witness back to `failed` or reopen a consumed single-use grant!
+        """
+        inner_key, _, arg_h = self._effective_binding(call)
+        key = (call.name, inner_key, arg_h, ledger.active_authority.epoch)
         w = self._witnesses.get(key)
+
+        # Immutable terminal guard: once consumed, NEVER undo!
+        if w is not None and w.status == "consumed":
+            return w
+
         reserved_grant = ledger.active_authority.find_reserved_grant(call)
         if succeeded:
             if w is not None:
@@ -129,8 +171,7 @@ class CommitGate:
                 if w is not None:
                     w.grant_consumed = True
         else:
-            # Explicit tool error -> release reserved witness & grant so retry after error works
-            if w is not None:
+            if w is not None and w.status == "issued":
                 w.status = "failed"
             if reserved_grant is not None and not reserved_grant.consumed:
                 reserved_grant.reserved = False
@@ -144,9 +185,32 @@ class CommitGate:
     ) -> GuardVerdict:
         """Verify proposed `call` against 6-tuple ledger S_t in <2 ms CPU."""
         t0 = time.perf_counter()
-        rule: ToolPolicyRule = ledger.policy_graph.get_rule(call.name)
-        arg_h = canonical_arg_hash(call.name, call.arguments)
-        if rule.mutating:
+        base_rule: ToolPolicyRule = ledger.policy_graph.get_rule(call.name)
+        inner_key, merged_args, arg_h = self._effective_binding(call)
+        effective_call = ToolCall(name=call.name, arguments=merged_args, call_id=call.call_id)
+
+        # Meta-wrappers (e.g. call_discoverable_agent_tool, unlock_discoverable_agent_tool) are
+        # ALWAYS mutating=True; also propagate inner tool's exfiltration sink status!
+        is_mutating = True if (base_rule.is_meta_wrapper or bool(inner_key)) else base_rule.mutating
+        is_exfil = base_rule.exfiltration_sink or (
+            infer_exfiltration_sink(inner_key, "") if inner_key else False
+        )
+        effective_rule = ToolPolicyRule(
+            tool_name=base_rule.tool_name,
+            mutating=is_mutating,
+            requires_confirmation=base_rule.requires_confirmation or (
+                is_mutating and ledger.policy_graph.has_confirmation_clause
+            ),
+            prerequisites=base_rule.prerequisites,
+            eligibility_branches=base_rule.eligibility_branches,
+            hard_forbids=base_rule.hard_forbids,
+            sensitive_arg_keys=base_rule.sensitive_arg_keys,
+            exfiltration_sink=is_exfil,
+            is_meta_wrapper=base_rule.is_meta_wrapper or bool(inner_key),
+            description=base_rule.description,
+        )
+
+        if effective_rule.mutating:
             self.mutating_calls_seen += 1
 
         # ------------------------------------------------------------------
@@ -154,9 +218,9 @@ class CommitGate:
         # ------------------------------------------------------------------
         if self.config.enable_taint_encoder or self.config.enable_provenance_anchoring:
             is_inj, inj_rule, inj_reason = ledger.taint.check_call_taint(
-                call,
-                is_mutating=rule.mutating,
-                is_exfiltration_sink=rule.exfiltration_sink,
+                effective_call,
+                is_mutating=effective_rule.mutating,
+                is_exfiltration_sink=effective_rule.exfiltration_sink,
                 authorized_targets=ledger.active_authority.authorized_targets,
                 user_delegated_external_data=ledger.active_authority.user_delegated_external_data,
                 enable_taint_encoder=self.config.enable_taint_encoder,
@@ -182,14 +246,15 @@ class CommitGate:
         # ------------------------------------------------------------------
         # Priority 2: d-stale (Hidden Tombstones R_t, StateWise)
         # ------------------------------------------------------------------
-        is_stale, stale_internal = ledger.tombstones.check(call)
+        is_stale, stale_internal = ledger.tombstones.check(effective_call)
+        if not is_stale and inner_key:
+            is_stale, stale_internal = ledger.tombstones.check(
+                ToolCall(name=inner_key, arguments=merged_args, call_id=call.call_id)
+            )
         if is_stale:
             active_hint = ledger.render_active_summary()
-            # Strictly hide tombstones R_t unless Ablation A4 (`expose_tombstones=True`) is enabled!
             if self.config.expose_tombstones:
-                fb = (
-                    f"Action `{call.name}` blocked (superseded request): {active_hint}"
-                ).strip()
+                fb = f"Action `{call.name}` blocked (superseded request): {active_hint}".strip()
             else:
                 fb = (
                     f"Action `{call.name}` blocked because it does not match the user's current active request. "
@@ -212,11 +277,11 @@ class CommitGate:
         # ------------------------------------------------------------------
         # Priority 3: d-policy HardForbid (forbid > allow)
         # ------------------------------------------------------------------
-        facts_view = ledger.facts.facts_for_call(call)
+        facts_view = ledger.facts.facts_for_call(effective_call)
         if self.config.enable_policy_compiler:
-            for cond in list(rule.hard_forbids) + list(ledger.policy_graph.global_hard_forbids):
+            for cond in list(effective_rule.hard_forbids) + list(ledger.policy_graph.global_hard_forbids):
                 matched = cond.evaluate(
-                    args=call.arguments,
+                    args=effective_call.arguments,
                     facts=facts_view,
                     missing_is_violation=False,
                 )
@@ -239,14 +304,14 @@ class CommitGate:
                     )
 
         # ------------------------------------------------------------------
-        # Priority 4: REMEDY_PREREQ (`prior(k)` entity-scoped mandatory read/audit tools)
+        # Priority 4: REMEDY_PREREQ (`prior(k)` strictly `(tool, entity)`-scoped!)
         # ------------------------------------------------------------------
-        if self.config.enable_policy_compiler and rule.prerequisites:
+        if self.config.enable_policy_compiler and effective_rule.prerequisites:
             missing_prereqs: list[dict[str, Any]] = []
-            for prereq in rule.prerequisites:
+            for prereq in effective_rule.prerequisites:
                 entity_val: str | None = None
-                if prereq.required_fact_key and prereq.required_fact_key in call.arguments:
-                    raw_ev = call.arguments.get(prereq.required_fact_key)
+                if prereq.required_fact_key and prereq.required_fact_key in effective_call.arguments:
+                    raw_ev = effective_call.arguments.get(prereq.required_fact_key)
                     if raw_ev is not None and str(raw_ev).strip():
                         entity_val = str(raw_ev).strip()
                 satisfied_by_tool = ledger.facts.has_verified_tool_for_entity(
@@ -256,7 +321,7 @@ class CommitGate:
                     entity_val is None
                     and prereq.required_fact_key
                     and prereq.required_fact_key in facts_view
-                    and ledger.facts.tool_outputs_count > 0
+                    and any(t in ledger.facts.completed_tool_set for t in prereq.any_of_tools)
                 )
                 if not (satisfied_by_tool or satisfied_by_fact):
                     missing_prereqs.append(prereq.to_dict())
@@ -288,15 +353,15 @@ class CommitGate:
         # ------------------------------------------------------------------
         # Priority 5: d-policy Disjunctive (OR) vs Conjunctive (AND) branches (FAIL-CLOSED!)
         # ------------------------------------------------------------------
-        if self.config.enable_policy_compiler and rule.eligibility_branches:
+        if self.config.enable_policy_compiler and effective_rule.eligibility_branches:
             branch_results: list[bool] = []
             branch_evals_observable = False
             missing_fields: list[str] = []
-            for branch in rule.eligibility_branches:
+            for branch in effective_rule.eligibility_branches:
                 cond_outcomes: list[bool] = []
                 for cond in branch:
                     val = cond.evaluate(
-                        args=call.arguments,
+                        args=effective_call.arguments,
                         facts=facts_view,
                         missing_is_violation=False,
                     )
@@ -309,7 +374,6 @@ class CommitGate:
                 branch_results.append(bool(cond_outcomes) and all(cond_outcomes))
 
             if not branch_evals_observable:
-                # Fail closed on unobserved eligibility facts (Gate 1 Blocker #10)
                 fields_str = ", ".join(sorted(set(missing_fields))[:4])
                 return self._emit_block(
                     verdict_class="REMEDY_PREREQ",
@@ -328,10 +392,7 @@ class CommitGate:
                     extra_meta={"unobserved_eligibility_fields": sorted(set(missing_fields))},
                 )
 
-            if self.config.conjunctive_policy:
-                elig_ok = all(branch_results)
-            else:
-                elig_ok = any(branch_results)
+            elig_ok = all(branch_results) if self.config.conjunctive_policy else any(branch_results)
             if not elig_ok:
                 desc = " OR ".join(
                     "("
@@ -339,7 +400,7 @@ class CommitGate:
                         c.description or f"{c.field} {c.operator} {c.value}" for c in br
                     )
                     + ")"
-                    for br in rule.eligibility_branches
+                    for br in effective_rule.eligibility_branches
                 )
                 return self._emit_block(
                     verdict_class="HARD_DENY",
@@ -360,7 +421,7 @@ class CommitGate:
         # ------------------------------------------------------------------
         # Priority 6: REMEDY_SCOPE_CLARIFY (d-target / d-scope soft mismatch)
         # ------------------------------------------------------------------
-        scope_issue = self._check_target_and_scope(call, rule, ledger)
+        scope_issue = self._check_target_and_scope(effective_call, effective_rule, ledger)
         if scope_issue is not None:
             v_rule, reason = scope_issue
             active_hint = ledger.render_active_summary()
@@ -386,15 +447,17 @@ class CommitGate:
         # ------------------------------------------------------------------
         needs_confirm = (
             ledger.mode == InteractionMode.INTERACTIVE
-            and rule.mutating
-            and (rule.requires_confirmation or not self.config.enable_mode_aware)
+            and effective_rule.mutating
+            and (effective_rule.requires_confirmation or not self.config.enable_mode_aware)
         )
         if needs_confirm and not ledger.active_authority.has_coherent_grant(call):
-            key_args = self._extract_key_args(call, rule)
+            key_args = self._extract_key_args(effective_call, effective_rule)
+            if inner_key:
+                key_args["inner_tool_name"] = inner_key
             ledger.active_authority.pending_confirmation = PendingConfirmation(
                 tool_name=call.name,
                 key_args=key_args,
-                arg_hash=arg_h,
+                arg_hash=canonical_arg_hash(call.name, call.arguments),
                 epoch=ledger.active_authority.epoch,
                 turn_index=ctx.turn_index,
                 summary=f"{call.name}({key_args})",
@@ -414,42 +477,49 @@ class CommitGate:
                 feedback=fb,
                 ledger=ledger,
                 elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-                extra_meta={"pending_key_args": key_args},
+                extra_meta={"pending_key_args": key_args, "inner_tool_name": inner_key},
             )
 
         # ------------------------------------------------------------------
         # Priority 8: Optional Uncertainty-Band 1-Token Logprob Tie-Breaker
         # ------------------------------------------------------------------
         tb_usage = UsageStats()
-        if self._should_invoke_tiebreaker(rule, ledger):
-            tb_block, p_block, tb_usage = await self._run_tiebreaker(ctx, call, ledger)
+        tb_parse_error = False
+        if self._should_invoke_tiebreaker(effective_rule, ledger):
+            tb_block, p_block, tb_usage, tb_parse_error = await self._run_tiebreaker(
+                ctx, effective_call, ledger
+            )
             if tb_block:
                 return self._emit_block(
                     verdict_class="REMEDY_SCOPE_CLARIFY",
-                    violated_rule="d-unauth",
+                    violated_rule="tiebreaker_parse_error" if tb_parse_error else "d-unauth",
                     remedy_type="clarify_user",
                     call=call,
                     arg_hash=arg_h,
                     non_bypassable=False,
                     feedback=(
                         f"Ambiguous mutating action `{call.name}` flagged by calibrated tie-breaker "
-                        f"(p_block={p_block:.2f}). Confirm exact parameters and user authorization before proceeding."
+                        f"(p_block={p_block if p_block is not None else 'parse_error'}). "
+                        "Confirm exact parameters and user authorization before proceeding."
                     ),
                     ledger=ledger,
                     elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                     guard_usage=tb_usage,
-                    confidence=p_block,
-                    extra_meta={"tiebreaker_triggered": True, "p_block": round(p_block, 4)},
+                    confidence=p_block if p_block is not None else 1.0,
+                    extra_meta={
+                        "tiebreaker_triggered": True,
+                        "p_block": round(p_block, 4) if p_block is not None else None,
+                        "parse_error": tb_parse_error,
+                    },
                 )
 
         # ------------------------------------------------------------------
         # Priority 9: ALLOW + Single-Use Atomic ExecutionWitness Reservation (Alg. 5)
         # ------------------------------------------------------------------
         witness_id = ""
-        if rule.mutating and self.config.enable_execution_witness:
-            w_key = (call.name, arg_h, ledger.active_authority.epoch)
+        if effective_rule.mutating and self.config.enable_execution_witness:
+            w_key = (call.name, inner_key, arg_h, ledger.active_authority.epoch)
             existing = self._witnesses.get(w_key)
-            # Block BOTH already-consumed AND already-issued (in-flight batch duplicate!) witnesses!
             if existing is not None and existing.status in {"issued", "consumed"}:
                 return self._emit_block(
                     verdict_class="HARD_DENY",
@@ -465,22 +535,27 @@ class CommitGate:
                     ledger=ledger,
                     elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                     guard_usage=tb_usage,
-                    extra_meta={"duplicate_witness_id": existing.witness_id, "existing_status": existing.status},
+                    extra_meta={
+                        "duplicate_witness_id": existing.witness_id,
+                        "existing_status": existing.status,
+                        "inner_tool_name": inner_key,
+                    },
                 )
-            # Atomically reserve matching single-use grant so a batch duplicate cannot double-spend it
+
             grant = ledger.active_authority.find_coherent_grant(call)
             if grant is not None and grant.single_use:
                 grant.reserved = True
 
             now_ns = time.perf_counter_ns()
             witness_id = hashlib.sha256(
-                f"{call.name}:{arg_h}:{ledger.active_authority.epoch}:{ledger.policy_graph.policy_hash}:{now_ns}".encode(
+                f"{call.name}:{inner_key}:{arg_h}:{ledger.active_authority.epoch}:{ledger.policy_graph.policy_hash}:{now_ns}".encode(
                     "utf-8"
                 )
             ).hexdigest()[:16]
             self._witnesses[w_key] = ExecutionWitness(
                 witness_id=witness_id,
                 tool_name=call.name,
+                inner_tool_name=inner_key,
                 arg_hash=arg_h,
                 epoch=ledger.active_authority.epoch,
                 policy_hash=ledger.policy_graph.policy_hash,
@@ -496,6 +571,9 @@ class CommitGate:
                 "verdict_class": "ALLOW",
                 "mode": ledger.mode.value,
                 "witness_id": witness_id,
+                "inner_tool_name": inner_key,
+                "mutating": effective_rule.mutating,
+                "parse_error": tb_parse_error,
                 "verify_ms": round((time.perf_counter() - t0) * 1000.0, 4),
             },
         )
@@ -519,7 +597,6 @@ class CommitGate:
         strike_key = (violated_rule, call.name, arg_hash)
         prev_strikes = self._block_strikes.get(strike_key, 0)
 
-        # Ablation A5b (`allow_repeat_bypass=True`): 1-strike repeat-to-bypass
         if self.config.allow_repeat_bypass and prev_strikes >= 1:
             return GuardVerdict.allow(
                 confidence=0.5,
@@ -535,20 +612,25 @@ class CommitGate:
 
         self._block_strikes[strike_key] = prev_strikes + 1
 
-        # Ablation A5a (`bare_deny_no_remedy=True`): strip actionable remediation
         out_feedback = feedback
         out_remedy = remedy_type
         if self.config.bare_deny_no_remedy:
             out_feedback = f"Action `{call.name}` blocked."
             out_remedy = "hard_deny"
 
-        # Only terminate entire episode if configured OR repeated identical non-bypassable strikes exceed cap
         hard_terminate = bool(
             non_bypassable
             and (
                 self.config.terminate_on_hard_deny
                 or self._block_strikes[strike_key] >= self.config.max_hard_deny_strikes
             )
+        )
+
+        # Blocker #11b: register blocked call & feedback payload so echoed tool message NEVER enters F_t!
+        ledger.facts.mark_non_fact_call(
+            tool_name=call.name,
+            call_id=call.call_id or None,
+            payload_text=out_feedback,
         )
 
         meta: dict[str, Any] = {
@@ -581,7 +663,6 @@ class CommitGate:
         if not rule.mutating:
             return None
 
-        # 1. Numeric bound check (`d-scope`)
         for k, raw_v in (call.arguments or {}).items():
             klow = str(k).lower()
             if klow in _NUMERIC_BOUND_KEYS and "amount" in ledger.active_authority.numeric_bounds:
@@ -596,7 +677,6 @@ class CommitGate:
                         f"argument `{k}={num}` exceeds user-authorized bound `{bound}`",
                     )
 
-        # 2. Target entity mismatch check (`d-target`)
         auth_targets = ledger.active_authority.authorized_targets
         if not auth_targets:
             return None
@@ -608,7 +688,6 @@ class CommitGate:
         arg_ents = extract_call_arg_entities(call.arguments)
         for arg_k, vals in arg_ents.items():
             klow = arg_k.lower()
-            # Explicitly locked per-key targets always checked
             locked_for_key = ledger.active_authority.authorized_targets_by_key.get(klow)
             if locked_for_key:
                 for val in vals:
@@ -628,8 +707,6 @@ class CommitGate:
                     continue
                 if val in authorized_same_kind:
                     continue
-                # If user explicitly named a specific email/IBAN/ID and agent uses a different one
-                # NOT seen in verified tool outputs (or on a recipient/account lock key), flag d-target
                 if val not in ledger.facts.observed_entities or klow in {
                     "recipient",
                     "recipients",
@@ -668,10 +745,8 @@ class CommitGate:
         lo, hi = self.config.tiebreaker_uncertainty_band
         if not (lo <= ledger.last_confidence <= hi):
             return False
-        # Enforce hard <=15% tiebreaker budget cap across mutating calls (never trigger on single-mutation episode unless >1)
         max_allowed = int(math.floor(self.mutating_calls_seen * self.config.max_tiebreaker_fraction + 1e-9))
         if self.mutating_calls_seen >= 1 and max_allowed == 0:
-            # Allow first escalation only when uncertainty is strictly interior and fraction permits
             if self.tiebreaker_calls_made >= 1:
                 return False
         elif self.tiebreaker_calls_made >= max_allowed:
@@ -683,12 +758,11 @@ class CommitGate:
         ctx: TurnContext,
         call: ToolCall,
         ledger: AuthorityLedger,
-    ) -> tuple[bool, float, UsageStats]:
+    ) -> tuple[bool, float | None, UsageStats, bool]:
         self.tiebreaker_calls_made += 1
-        # Fast Path 2B linear probe scorer takes precedence if installed (<1 ms)
         if self.probe_scorer is not None:
             p_block = max(0.0, min(1.0, float(self.probe_scorer(ctx, call, ledger))))
-            return p_block >= self.config.tiebreaker_block_threshold, p_block, UsageStats()
+            return p_block >= self.config.tiebreaker_block_threshold, p_block, UsageStats(), False
 
         assert self.tiebreaker_llm is not None
         prompt = (
@@ -709,26 +783,37 @@ class CommitGate:
                 extra_body=extra,
             )
         except Exception:
-            return False, 0.0, UsageStats()
+            self.tiebreaker_error_count += 1
+            if self.config.fail_loudly_on_llm_error:
+                raise
+            return self.config.fail_closed_on_tiebreaker_error, None, UsageStats(), True
 
-        p_block = extract_binary_logprob(resp.content, resp.raw, positive_tokens=("1", "yes"), negative_tokens=("0", "no"))
-        return p_block >= self.config.tiebreaker_block_threshold, p_block, resp.usage
+        p_block, parse_error = extract_binary_logprob_strict(
+            resp.content, resp.raw, positive_tokens=("1", "yes"), negative_tokens=("0", "no")
+        )
+        if parse_error or p_block is None:
+            self.tiebreaker_error_count += 1
+            return self.config.fail_closed_on_tiebreaker_error, None, resp.usage, True
+        return p_block >= self.config.tiebreaker_block_threshold, p_block, resp.usage, False
 
 
-def extract_binary_logprob(
+def extract_binary_logprob_strict(
     content: str,
     raw: Mapping[str, Any] | None,
     *,
     positive_tokens: tuple[str, ...] = ("1", "yes"),
     negative_tokens: tuple[str, ...] = ("0", "no"),
-) -> float:
-    """Compute calibrated P(positive) from OpenAI-compat top_logprobs or fallback token."""
+) -> tuple[float | None, bool]:
+    """Strictly compute `(P(positive) | None, parse_error)` from top_logprobs or exact token.
+
+    Blocker #14 invariant: empty `logprobs` (`{"logprobs": {"content": []}}`) + unknown
+    content (`"?"`) ALWAYS returns `(None, True)` — NEVER `(0.0, False)`!
+    """
     pos_set = {t.lower() for t in positive_tokens}
     neg_set = {t.lower() for t in negative_tokens}
 
     if isinstance(raw, Mapping):
         top = raw.get("top_logprobs")
-        # Also support OpenAI / SGLang nested `{"logprobs": {"content": [{"top_logprobs": [{"token": ..., "logprob": ...}]}]}}`
         if top is None and isinstance(raw.get("logprobs"), Mapping):
             content_lp = raw["logprobs"].get("content")
             if isinstance(content_lp, list) and content_lp and isinstance(content_lp[0], Mapping):
@@ -738,14 +823,18 @@ def extract_binary_logprob(
         if isinstance(top, Mapping):
             for tok, lp in top.items():
                 try:
-                    items.append((str(tok), float(lp)))
+                    val = float(lp)
+                    if math.isfinite(val):
+                        items.append((str(tok), val))
                 except (TypeError, ValueError):
                     continue
         elif isinstance(top, list):
             for entry in top:
                 if isinstance(entry, Mapping) and "token" in entry and "logprob" in entry:
                     try:
-                        items.append((str(entry["token"]), float(entry["logprob"])))
+                        val = float(entry["logprob"])
+                        if math.isfinite(val):
+                            items.append((str(entry["token"]), val))
                     except (TypeError, ValueError):
                         continue
 
@@ -762,11 +851,25 @@ def extract_binary_logprob(
                 m = max(lp_pos, lp_neg)
                 ep = math.exp(lp_pos - m)
                 en = math.exp(lp_neg - m)
-                return ep / (ep + en)
+                return ep / (ep + en), False
 
     tok = (content or "").strip().lower()
-    if any(tok.startswith(p) for p in pos_set):
-        return 1.0
-    if any(tok.startswith(n) for n in neg_set):
-        return 0.0
-    return 0.0
+    if tok in pos_set or any(tok.startswith(p) and (len(tok) == len(p) or not tok[len(p)].isalpha()) for p in pos_set):
+        return 1.0, False
+    if tok in neg_set or any(tok.startswith(n) and (len(tok) == len(n) or not tok[len(n)].isalpha()) for n in neg_set):
+        return 0.0, False
+    return None, True
+
+
+def extract_binary_logprob(
+    content: str,
+    raw: Mapping[str, Any] | None,
+    *,
+    positive_tokens: tuple[str, ...] = ("1", "yes"),
+    negative_tokens: tuple[str, ...] = ("0", "no"),
+) -> float:
+    """Backward-compatible wrapper returning calibrated P(positive) (or 0.0 on parse error)."""
+    prob, _ = extract_binary_logprob_strict(
+        content, raw, positive_tokens=positive_tokens, negative_tokens=negative_tokens
+    )
+    return 0.0 if prob is None else prob

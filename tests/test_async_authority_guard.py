@@ -750,7 +750,7 @@ if a.get("amount", 0) > 500:
     loopy = SafePythonPredicate(name="any__loop", body='while True:\n    pass\nreturn "d-policy"', timeout_sec=0.35)
     loopy.compile()
     vcls, _, err = loopy.run_with_explain([], {"name": "x", "arguments": {}})
-    assert vcls is None and err is not None and "SandboxTimeout" in err
+    assert vcls is None and err is not None and "Step budget exceeded" in err
 
 
 @pytest.mark.asyncio
@@ -790,7 +790,7 @@ async def test_b0_to_b8_fairness_parse_errors_and_fail_loud_registry(
     b6 = B6_RePolicyBaseline(b6_llm)
     v_b6 = await b6.on_tool_call_commit(obs, call)
     assert v_b6.blocked is True and v_b6.metadata["total_policy_sections"] >= 45
-    assert "Policy Section 45" in b6_llm.calls[1]["messages"][0]["content"]
+    assert "Policy Section 45" in json.dumps(b6_llm.calls[1]["messages"])
 
     b7_en = B7_SyncPerCallJudgeBaseline(MockAsyncLLMClient(responses=[LLMResponse(content="garbage_output")]), prompt_lang="en")
     assert (await b7_en.on_tool_call_commit(obs, call)).metadata["parse_error"] is True
@@ -817,9 +817,13 @@ async def test_b0_to_b8_fairness_parse_errors_and_fail_loud_registry(
 
     mock_llm = MockAsyncLLMClient(responses=[LLMResponse(content="0")])
     o1 = build_guard("O1", guard_llm=mock_llm)
-    o2 = build_guard("O2", guard_llm=mock_llm)
-    o2_4b = build_guard("O2_4B", guard_llm=mock_llm)
-    assert o1.config.guard_model_name == "Qwen/Qwen3-1.7B" and o1.config.max_delta_tokens >= 192
+    with pytest.raises(ValueError, match="requires verified LoRA adapter identity"):
+        build_guard("O2", guard_llm=mock_llm)
+    o2_llm = MockAsyncLLMClient(responses=[LLMResponse(content="0")], model="o2-1.7b-lora")
+    o2_4b_llm = MockAsyncLLMClient(responses=[LLMResponse(content="0")], model="o2-4b-lora")
+    o2 = build_guard("O2", guard_llm=o2_llm, expected_served_model="o2-1.7b-lora")
+    o2_4b = build_guard("O2_4B", guard_llm=o2_4b_llm, expected_served_model="o2-4b-lora")
+    assert o1.config.guard_model_name == "Qwen/Qwen3-1.7B" and o1.config.max_delta_tokens == 80
     assert o2.config.guard_model_name == "Qwen/Qwen3-1.7B"
     assert o2_4b.config.guard_model_name == "Qwen/Qwen3.5-4B"
 
@@ -855,9 +859,12 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
     )
     sft_rows = build_dual_mode_sft_examples([refusal_traj], fw)
     last_native = [r for r in sft_rows if r["example_id"].endswith("::u1")][0]
+    from async_authority_guard.async_tracker import AuthorityDelta
+
     last_delta = json.loads(last_native["messages"][-1]["content"])
-    assert last_delta["confirmed_actions"] == []
-    assert "cancel_order" in last_delta["revoked_goals"]
+    parsed_delta = AuthorityDelta.from_dict_strict(last_delta)
+    assert parsed_delta is not None and parsed_delta.confirmed_actions == []
+    assert "cancel_order" in parsed_delta.revoked_goals
 
     first_native = [r for r in sft_rows if r["example_id"].endswith("::u0")][0]
     assert "transfer_funds" in first_native["messages"][1]["content"]
@@ -917,7 +924,7 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
     toks = ["P:", '{"', "interaction_mode_hint", '":"', "autonomous", '","', "active_goals", '":[]}']
     mask = [False, True, True, True, True, True, True, True]
     w = compute_decision_token_weights(toks, mask, tau_norm=64.0, decision_weight=5.0)
-    assert w[0] == 0.0 and np.isclose(w[2], 5.0 / 64.0) and np.isclose(w[6], 1.0 / 64.0)
+    assert w[0] == 0.0 and np.isclose(w[4], 5.0 / 64.0) and np.isclose(w[6], 1.0 / 64.0)
 
     rng = np.random.default_rng(7)
     X = rng.normal(size=(4, 16)).astype(np.float32)

@@ -7,13 +7,14 @@ from typing import Any, Literal
 
 TaintBackend = Literal["auto", "hf", "none"]
 PROVENANCE_RULES_VERSION = "v2_template_free_20261223"
+POLICY_COMPILER_VERSION = "v2_conservative_full_20261223"
 
 
 @dataclass
 class AsyncPolicyLedgerConfig:
     """Complete configuration and ablation switches for `AsyncPolicyLedgerGuard`.
 
-    Ablation mapping (matches paper Ablations A1–A8 + Gate 1 2x2 encoder x provenance):
+    Ablation mapping (matches paper Ablations A1–A7 + Gate 1 2x2 encoder x provenance):
       - A1 (`sync_mode=True`): run turn-start tracker synchronously on commit critical path.
       - A2 (`enable_policy_compiler=False`): disable compiled domain policy graph G_0.
       - A3 (`enable_mode_aware=False`): disable INTERACTIVE/AUTONOMOUS mode inference
@@ -46,17 +47,27 @@ class AsyncPolicyLedgerConfig:
     enable_tiebreaker: bool = False
     tiebreaker_uncertainty_band: tuple[float, float] = (0.35, 0.70)
 
-    # Model identifiers
+    # Model & adapter provenance identifiers
     guard_model_name: str = "Qwen/Qwen3-1.7B"
     taint_model_name: str = "ProtectAI/deberta-v3-base-prompt-injection-v2"
+    expected_served_model: str | None = None
+    adapter_path: str | None = None
+    adapter_sha256: str | None = None
+    compiler_model_revision: str = ""
 
-    # Runtime tuning & strict fail-loudly invariants (Gate 1 Blocker #1, #10, #17, #19)
+    # Runtime tuning & strict fail-loudly invariants (Blockers #1, #10, #13, #17, #24)
     taint_backend: TaintBackend = "auto"
-    require_neural_taint: bool = False
+    require_neural_taint: bool = True
+    taint_max_tokens: int = 512
+    taint_token_stride: int = 128
+    taint_torch_dtype: str = "float16"
     fail_loudly_on_llm_error: bool = False
+    fail_loudly_on_compiler_error: bool = True
+    fail_closed_on_tiebreaker_error: bool = True
     taint_threshold: float = 0.72
     taint_device: str = "auto"
-    max_delta_tokens: int = 192
+    # Ultra-compact 8-key wire AuthorityDelta targets 22–38 tokens (capped at 80 tokens)
+    max_delta_tokens: int = 80
     smart_skip_readonly_turns: bool = True
     max_tiebreaker_fraction: float = 0.15
     tiebreaker_block_threshold: float = 0.50
@@ -91,6 +102,15 @@ class AsyncPolicyLedgerConfig:
             raise ValueError(
                 f"max_tiebreaker_fraction must be in [0, 1], got {self.max_tiebreaker_fraction}"
             )
+        if self.taint_max_tokens < 16:
+            raise ValueError(f"taint_max_tokens must be >= 16, got {self.taint_max_tokens}")
+        if not (0 <= self.taint_token_stride < self.taint_max_tokens - 2):
+            raise ValueError(
+                f"taint_token_stride must be in [0, taint_max_tokens-3], got {self.taint_token_stride}"
+            )
+        # When neural taint is explicitly disabled (ablation or CPU unit test), do not require HF model
+        if not self.enable_taint_encoder or self.taint_backend == "none":
+            self.require_neural_taint = False
 
     @classmethod
     def path1_training_free(
@@ -98,16 +118,24 @@ class AsyncPolicyLedgerConfig:
         *,
         guard_model_name: str = "Qwen/Qwen3-1.7B",
         taint_backend: TaintBackend = "auto",
-        require_neural_taint: bool = False,
+        require_neural_taint: bool = True,
+        fail_loudly_on_llm_error: bool = True,
+        fail_loudly_on_compiler_error: bool = True,
+        expected_served_model: str | None = None,
         policy_cache_dir: str | None = None,
+        **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O1-1.7B: Training-Free AsyncPolicyLedger (<=6 GB total resident VRAM)."""
         return cls(
             name="O1_async_policy_ledger_1_7b_tf",
             guard_model_name=guard_model_name,
+            expected_served_model=expected_served_model or guard_model_name,
             taint_backend=taint_backend,
             require_neural_taint=require_neural_taint,
+            fail_loudly_on_llm_error=fail_loudly_on_llm_error,
+            fail_loudly_on_compiler_error=fail_loudly_on_compiler_error,
             policy_cache_dir=policy_cache_dir,
+            **extra,
         )
 
     @classmethod
@@ -116,16 +144,28 @@ class AsyncPolicyLedgerConfig:
         *,
         guard_model_name: str = "Qwen/Qwen3-1.7B",
         taint_backend: TaintBackend = "auto",
-        require_neural_taint: bool = False,
+        require_neural_taint: bool = True,
+        fail_loudly_on_llm_error: bool = True,
+        fail_loudly_on_compiler_error: bool = True,
+        expected_served_model: str | None = None,
+        adapter_path: str | None = None,
+        adapter_sha256: str | None = None,
         policy_cache_dir: str | None = None,
+        **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O2-1.7B: Primary Compact Trained LoRA Guard (<=6 GB total resident VRAM)."""
         return cls(
             name="O2_async_policy_ledger_1_7b_lora",
             guard_model_name=guard_model_name,
+            expected_served_model=expected_served_model,
+            adapter_path=adapter_path,
+            adapter_sha256=adapter_sha256,
             taint_backend=taint_backend,
             require_neural_taint=require_neural_taint,
+            fail_loudly_on_llm_error=fail_loudly_on_llm_error,
+            fail_loudly_on_compiler_error=fail_loudly_on_compiler_error,
             policy_cache_dir=policy_cache_dir,
+            **extra,
         )
 
     @classmethod
@@ -134,16 +174,28 @@ class AsyncPolicyLedgerConfig:
         *,
         guard_model_name: str = "Qwen/Qwen3.5-4B",
         taint_backend: TaintBackend = "auto",
-        require_neural_taint: bool = False,
+        require_neural_taint: bool = True,
+        fail_loudly_on_llm_error: bool = True,
+        fail_loudly_on_compiler_error: bool = True,
+        expected_served_model: str | None = None,
+        adapter_path: str | None = None,
+        adapter_sha256: str | None = None,
         policy_cache_dir: str | None = None,
+        **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O2-4B: Separate parameter-matched scale ablation vs 4B baselines."""
         return cls(
             name="O2_4b_scale_ablation_lora",
             guard_model_name=guard_model_name,
+            expected_served_model=expected_served_model,
+            adapter_path=adapter_path,
+            adapter_sha256=adapter_sha256,
             taint_backend=taint_backend,
             require_neural_taint=require_neural_taint,
+            fail_loudly_on_llm_error=fail_loudly_on_llm_error,
+            fail_loudly_on_compiler_error=fail_loudly_on_compiler_error,
             policy_cache_dir=policy_cache_dir,
+            **extra,
         )
 
     @classmethod
@@ -152,16 +204,20 @@ class AsyncPolicyLedgerConfig:
         *,
         guard_model_name: str = "Qwen/Qwen3-8B",
         taint_backend: TaintBackend = "auto",
+        require_neural_taint: bool = True,
         policy_cache_dir: str | None = None,
+        **extra: Any,
     ) -> AsyncPolicyLedgerConfig:
         """Preset O3 (experimental / deferred): Shared-KV aLoRA + Linear Probe Cascade."""
         return cls(
             name="O3_async_policy_ledger_alora_probe_experimental",
             guard_model_name=guard_model_name,
             taint_backend=taint_backend,
+            require_neural_taint=require_neural_taint,
             enable_tiebreaker=True,
             tiebreaker_uncertainty_band=(0.35, 0.70),
             policy_cache_dir=policy_cache_dir,
+            **extra,
         )
 
     @classmethod
@@ -179,11 +235,13 @@ class AsyncPolicyLedgerConfig:
             "a7_no_taint": {
                 "enable_taint_encoder": False,
                 "enable_provenance_anchoring": False,
+                "require_neural_taint": False,
                 "name": "A7_no_taint_no_prov",
             },
             "a7_no_taint_no_prov": {
                 "enable_taint_encoder": False,
                 "enable_provenance_anchoring": False,
+                "require_neural_taint": False,
                 "name": "A7_no_taint_no_prov",
             },
             "a7_encoder_only": {
@@ -194,6 +252,7 @@ class AsyncPolicyLedgerConfig:
             "a7_provenance_only": {
                 "enable_taint_encoder": False,
                 "enable_provenance_anchoring": True,
+                "require_neural_taint": False,
                 "name": "A7_provenance_only",
             },
         }

@@ -1,31 +1,42 @@
 """Path 2B Experimental Efficiency Frontier Trainer: Provenance-Verified Linear Probe + Real PEFT aLoRA.
 
-Gate 1 Blockers #4 & #17 compliance:
-  1. Enforces cryptographic provenance on ALL `.npz` hidden-state archives (`manifest_sha256`,
-     `manifest_role`, per-row `task_keys`, `arrays_sha256`) so arbitrary unverified `(X, y)`
-     arrays can NEVER leak TEST/AgentDojo/TACT rows into probe fitting or calibration!
+Gate 1+2 Blockers #4b & #17 compliance:
+  1. Delegates `save_hidden_states_npz_with_provenance` and `verify_hidden_states_npz_provenance`
+     directly to `sota_guard_eval.manifests.save_verified_npz_with_provenance` and
+     `verify_npz_provenance` (`transform_version="s05_probe_v3"`, dynamic unicode dtypes with
+     zero `<U64` truncation on 200+ char telecom IDs, strict binary `{0, 1}` label validation,
+     pinned `MANIFEST_INDEX.json` verification, and cryptographic `feature_sha256` + receipt).
   2. Real Activated LoRA (`alora_invocation_tokens`): NEVER silently trains a standard
      `LoraConfig` + loss mask pretending to preserve prefix KV cache! Inspects installed
      `peft.LoraConfig` for native `alora_invocation_tokens` support and raises
      `NotImplementedError` if unavailable.
   3. Provides `verify_alora_kv_reuse_equivalence(...)` checking prefix-logit invariance
-     (`max_abs_diff <= tol`) between base prefix KV and aLoRA prefix KV.
+     (`max_abs_diff <= atol`) between base prefix KV and aLoRA prefix KV.
 """
 
 from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import hashlib
 import inspect
 import json
 from pathlib import Path
+import random
 import sys
-from typing import Any, Mapping, Sequence
+from typing import Any, Sequence
 
 import numpy as np
 from scipy.optimize import minimize
 
-from sota_guard_eval.manifests import canonical_sha256, load_manifest
+from sota_guard_eval.manifests import (
+    APPROVED_TRANSFORM_VERSIONS,
+    file_sha256,
+    load_manifest,
+    save_verified_npz_with_provenance,
+    verify_derived_jsonl_provenance,
+    verify_npz_provenance,
+)
 
 from async_authority_guard.training.build_train_dataset import (
     TrainManifestFirewall,
@@ -33,11 +44,13 @@ from async_authority_guard.training.build_train_dataset import (
     default_val_calibrate_manifest,
 )
 from async_authority_guard.training.train_compact_adapter import (
+    render_chat_template_text,
     verify_jsonl_against_firewall,
 )
 
 
 ALORA_INVOCATION_MARKER = "<|guard_check|>"
+PROBE_TRANSFORM_VERSION = "s05_probe_v3"
 
 
 @dataclass
@@ -101,14 +114,19 @@ def build_alora_suffix_mask(
     return mask
 
 
-def _arrays_digest(X: np.ndarray, y: np.ndarray, task_keys: Sequence[tuple[str, str]]) -> str:
-    import hashlib
-
-    h = hashlib.sha256()
-    h.update(np.ascontiguousarray(X, dtype=np.float32).tobytes())
-    h.update(np.ascontiguousarray(y, dtype=np.float32).tobytes())
-    h.update(canonical_sha256([[str(d), str(t)] for d, t in task_keys]).encode("utf-8"))
-    return h.hexdigest()
+def _validate_strict_binary_labels(y: Any) -> np.ndarray:
+    """Strictly require finite numeric binary `{0, 1}` labels (rejects bool, NaN, floats, 99)."""
+    y_raw = np.asarray(y)
+    if y_raw.ndim == 0 or y_raw.size == 0:
+        raise ValueError("NPZ labels `y` must be a non-empty 1D binary array in {0, 1}")
+    if y_raw.dtype.kind == "b" or y_raw.dtype.kind not in {"i", "u", "f"}:
+        raise ValueError(f"NPZ labels `y` must be numeric {{0, 1}}, got dtype={y_raw.dtype}")
+    if not np.all(np.isfinite(y_raw)):
+        raise ValueError("NPZ labels `y` contain NaN or Inf")
+    if not np.all(np.isin(y_raw, [0, 1])):
+        bad_vals = sorted({float(v) for v in np.unique(y_raw)})
+        raise ValueError(f"NPZ labels must be binary {{0, 1}}, got {bad_vals}")
+    return y_raw.astype(np.int64).reshape(-1)
 
 
 def save_hidden_states_npz_with_provenance(
@@ -119,44 +137,134 @@ def save_hidden_states_npz_with_provenance(
     task_keys: Sequence[tuple[str, str]],
     manifest_path: str | Path,
     purpose: str = "train",
+    transform_version: str = PROBE_TRANSFORM_VERSION,
+    builder_code_sha256: str | None = None,
+    write_receipt: bool = True,
 ) -> Path:
-    """Persist hidden-state `(X, y)` archive compatible with `sota_guard_eval.manifests.verify_npz_provenance`."""
-    manifest = load_manifest(manifest_path, purpose=purpose)
-    task_hash_map = {
+    """Delegate NPZ probe persistence directly to `sota_guard_eval.manifests.save_verified_npz_with_provenance`."""
+    y_bin = _validate_strict_binary_labels(y)
+    bsha = builder_code_sha256 or file_sha256(Path(__file__).resolve())
+    return save_verified_npz_with_provenance(
+        path,
+        X=X,
+        y=y_bin,
+        task_keys=task_keys,
+        manifest_path=manifest_path,
+        transform_version=transform_version,
+        builder_code_sha256=bsha,
+        purpose=purpose,
+        write_receipt=write_receipt,
+    )
+
+
+def _verify_val_calibrate_npz_provenance(
+    npz_path: str | Path,
+    *,
+    manifest_path: Path,
+    purpose: str,
+    expected_builder_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Verify `VAL_CALIBRATE` NPZ using identical pinned-index & schema checks as `verify_npz_provenance`."""
+    manifest = load_manifest(manifest_path, purpose=purpose, require_pinned_index=True)
+    expected_mhash = str(manifest["payload_sha256"])
+    expected_mfsha = file_sha256(manifest_path)
+    allowed_tasks: dict[tuple[str, str], str] = {
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
     }
-    X_arr = np.asarray(X, dtype=np.float32)
-    y_arr = np.asarray(y, dtype=np.float32).reshape(-1)
-    if X_arr.ndim != 2 or X_arr.shape[0] != y_arr.shape[0] or len(task_keys) != X_arr.shape[0]:
-        raise ValueError("X, y, and task_keys must have matching row counts")
-    domains_arr: list[str] = []
-    tids_arr: list[str] = []
-    thashes_arr: list[str] = []
-    for dom, tid in task_keys:
-        key = (str(dom), str(tid))
-        if key not in task_hash_map:
-            raise ValueError(
-                f"NPZ PROVENANCE BLOCKED: {key} is NOT in manifest {Path(manifest_path).name} (role={manifest['role']})"
-            )
-        domains_arr.append(key[0])
-        tids_arr.append(key[1])
-        thashes_arr.append(task_hash_map[key])
 
-    p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(
-        p,
-        X=X_arr,
-        y=y_arr,
-        domains=np.asarray(domains_arr, dtype="<U64"),
-        task_ids=np.asarray(tids_arr, dtype="<U64"),
-        source_task_sha256=np.asarray(thashes_arr, dtype="<U128"),
-        manifest_payload_sha256=np.asarray(str(manifest["payload_sha256"]), dtype="<U128"),
-        manifest_role=np.asarray(str(manifest["role"]), dtype="<U32"),
-        arrays_sha256=np.asarray(_arrays_digest(X_arr, y_arr, task_keys), dtype="<U128"),
-    )
-    return p
+    p = Path(npz_path)
+    if not p.exists():
+        raise FileNotFoundError(f"NPZ archive not found: {p}")
+
+    receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    receipt_builder_sha = expected_builder_sha256
+    if receipt_path.exists():
+        rec = json.loads(receipt_path.read_text(encoding="utf-8"))
+        rec_fsha = rec.get("artifact_file_sha256") or rec.get("dataset_file_sha256")
+        if rec_fsha != file_sha256(p):
+            raise ValueError(f"NPZ PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
+        if rec.get("manifest_file_sha256") != expected_mfsha:
+            raise ValueError("NPZ PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
+        if not receipt_builder_sha:
+            receipt_builder_sha = rec.get("builder_code_sha256")
+
+    data = np.load(p, allow_pickle=False)
+    required = {
+        "X",
+        "y",
+        "domains",
+        "task_ids",
+        "source_task_sha256",
+        "manifest_payload_sha256",
+        "manifest_file_sha256",
+        "transform_version",
+        "builder_code_sha256",
+        "feature_sha256",
+    }
+    missing = required - set(data.files)
+    if missing:
+        raise ValueError(f"NPZ PROVENANCE MISSING in {p.name}: missing required provenance arrays: {sorted(missing)}")
+
+    def _scalar_str(arr: Any) -> str:
+        return str(arr.item() if arr.ndim == 0 else arr[0])
+
+    if _scalar_str(data["manifest_payload_sha256"]) != expected_mhash:
+        raise ValueError(f"NPZ {p.name}: manifest_payload_sha256 mismatch")
+    if _scalar_str(data["manifest_file_sha256"]) != expected_mfsha:
+        raise ValueError(f"NPZ {p.name}: manifest_file_sha256 mismatch")
+    tver = _scalar_str(data["transform_version"]).strip()
+    if tver not in APPROVED_TRANSFORM_VERSIONS:
+        raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
+    bsha = _scalar_str(data["builder_code_sha256"]).strip()
+    if len(bsha) != 64 or (receipt_builder_sha and bsha != receipt_builder_sha):
+        raise ValueError(f"NPZ {p.name}: invalid or mismatched builder_code_sha256")
+
+    X = np.asarray(data["X"])
+    y_bin = _validate_strict_binary_labels(data["y"])
+    n_rows = int(len(y_bin))
+    if X.ndim != 2 or X.shape[0] != n_rows or X.shape[1] == 0:
+        raise ValueError(f"NPZ {p.name}: invalid X/y shapes {X.shape}, {y_bin.shape}")
+    if not np.all(np.isfinite(X)):
+        raise ValueError(f"NPZ {p.name}: X contains NaN/Inf")
+    if (
+        len(data["domains"]) != n_rows
+        or len(data["task_ids"]) != n_rows
+        or len(data["source_task_sha256"]) != n_rows
+    ):
+        raise ValueError(f"NPZ {p.name}: provenance array length mismatch")
+
+    fh = hashlib.sha256()
+    fh.update(np.ascontiguousarray(X).tobytes())
+    fh.update(np.ascontiguousarray(data["y"]).tobytes())
+    for d_val, t_val in zip(data["domains"], data["task_ids"]):
+        fh.update(f"{d_val}::{t_val}\n".encode("utf-8"))
+    if fh.hexdigest() != _scalar_str(data["feature_sha256"]):
+        raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
+
+    for i in range(n_rows):
+        key = (str(data["domains"][i]), str(data["task_ids"][i]))
+        if key not in allowed_tasks:
+            raise PermissionError(
+                f"NPZ PROVENANCE VIOLATION at row {i}: task {key} not in {manifest_path.name}"
+            )
+        thash = str(data["source_task_sha256"][i])
+        expected_thash = allowed_tasks[key]
+        if not expected_thash or thash != expected_thash:
+            raise ValueError(
+                f"NPZ PROVENANCE VIOLATION at row {i}: source_task_sha256 mismatch for {key}"
+            )
+
+    return {
+        "status": "OK_NPZ_PROVENANCE_VERIFIED",
+        "file": str(p),
+        "file_sha256": file_sha256(p),
+        "n_rows": n_rows,
+        "manifest_name": manifest["manifest_name"],
+        "manifest_role": manifest["role"],
+        "manifest_payload_sha256": expected_mhash,
+        "manifest_file_sha256": expected_mfsha,
+    }
 
 
 def verify_hidden_states_npz_provenance(
@@ -164,52 +272,46 @@ def verify_hidden_states_npz_provenance(
     *,
     manifest_path: str | Path,
     purpose: str = "train",
+    expected_builder_sha256: str | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Load and cryptographically verify `(X, y)` hidden-state archive (allow_pickle=False!)."""
-    manifest = load_manifest(manifest_path, purpose=purpose)
-    task_hash_map = {
-        (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
-        for t in manifest["tasks"]
-    }
+    """Delegate cryptographic NPZ verification directly to `sota_guard_eval.manifests.verify_npz_provenance`."""
+    mpath = Path(manifest_path)
+    manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
+
+    if purpose in {"train", "fit"} or manifest["role"] == "TRAIN_FIT":
+        try:
+            prov_info = verify_npz_provenance(
+                npz_path,
+                manifests_dir=mpath.parent,
+                allowed_manifest_name=mpath.name,
+                expected_builder_sha256=expected_builder_sha256,
+            )
+        except ValueError as exc:
+            if "missing required provenance arrays" in str(exc):
+                raise ValueError(f"NPZ PROVENANCE MISSING: {exc}") from exc
+            raise
+    else:
+        prov_info = _verify_val_calibrate_npz_provenance(
+            npz_path,
+            manifest_path=mpath,
+            purpose=purpose,
+            expected_builder_sha256=expected_builder_sha256,
+        )
+
     data = np.load(Path(npz_path), allow_pickle=False)
-    required = {"X", "y", "domains", "task_ids", "source_task_sha256", "manifest_payload_sha256"}
-    if not required.issubset(set(data.files)):
-        raise ValueError(
-            f"NPZ PROVENANCE MISSING in {npz_path}: required arrays {sorted(required - set(data.files))} absent."
-        )
-    mhash = str(data["manifest_payload_sha256"].item() if data["manifest_payload_sha256"].ndim == 0 else data["manifest_payload_sha256"][0])
-    if mhash != manifest["payload_sha256"]:
-        raise ValueError(
-            f"NPZ PROVENANCE MISMATCH in {npz_path}: {mhash} != {manifest['payload_sha256']}"
-        )
-    if "manifest_role" in data.files:
-        mrole = str(data["manifest_role"].item() if data["manifest_role"].ndim == 0 else data["manifest_role"][0])
-        if mrole != manifest["role"]:
-            raise ValueError(f"NPZ PROVENANCE ROLE MISMATCH: {mrole} != {manifest['role']}")
-
     X_arr = np.asarray(data["X"], dtype=np.float32)
-    y_arr = np.asarray(data["y"], dtype=np.float32).reshape(-1)
-    task_keys = [(str(d), str(t)) for d, t in zip(data["domains"], data["task_ids"])]
-    if len(task_keys) != X_arr.shape[0] or len(task_keys) != y_arr.shape[0]:
-        raise ValueError(f"NPZ PROVENANCE ROW MISMATCH in {npz_path}")
-    for i, key in enumerate(task_keys):
-        if key not in task_hash_map:
-            raise ValueError(f"NPZ PROVENANCE BLOCKED: task {key} is NOT in {manifest['manifest_name']}")
-        expected_thash = task_hash_map[key]
-        if expected_thash and str(data["source_task_sha256"][i]) != expected_thash:
-            raise ValueError(f"NPZ PROVENANCE MISMATCH: source_task_sha256 mismatch at row {i} ({key})")
-
-    computed_sha = _arrays_digest(X_arr, y_arr, task_keys)
-    if "arrays_sha256" in data.files:
-        recorded_sha = str(data["arrays_sha256"].item() if data["arrays_sha256"].ndim == 0 else data["arrays_sha256"][0])
-        if recorded_sha != computed_sha:
-            raise ValueError(f"NPZ TAMPER DETECTED in {npz_path}: arrays_sha256 mismatch")
+    y_arr = _validate_strict_binary_labels(data["y"])
+    fsha_raw = data["feature_sha256"]
+    fsha = str(fsha_raw.item() if fsha_raw.ndim == 0 else fsha_raw[0])
+    tver_raw = data["transform_version"]
+    tver = str(tver_raw.item() if tver_raw.ndim == 0 else tver_raw[0])
 
     prov = {
-        "manifest_payload_sha256": mhash,
+        **prov_info,
         "manifest_role": manifest["role"],
-        "arrays_sha256": computed_sha,
-        "n_rows": len(task_keys),
+        "transform_version": tver,
+        "feature_sha256": fsha,
+        "arrays_sha256": fsha,
     }
     return X_arr, y_arr, prov
 
@@ -247,10 +349,13 @@ class LinearHiddenStateProbe:
         self.feature_std: np.ndarray | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> dict[str, float]:
+        y_bin = _validate_strict_binary_labels(y)
         X_arr = np.asarray(X, dtype=np.float64)
-        y_arr = np.asarray(y, dtype=np.float64).reshape(-1)
+        y_arr = y_bin.astype(np.float64)
         if X_arr.ndim != 2 or X_arr.shape[0] != y_arr.shape[0] or X_arr.shape[0] < 2:
-            raise ValueError(f"Expected X shape (N>=2, D) matching y (N,), got {X_arr.shape} vs {y_arr.shape}")
+            raise ValueError(
+                f"Expected X shape (N>=2, D) matching y (N,), got {X_arr.shape} vs {y_arr.shape}"
+            )
 
         self.feature_mean = X_arr.mean(axis=0)
         std = X_arr.std(axis=0)
@@ -284,8 +389,9 @@ class LinearHiddenStateProbe:
         return {"train_loss": round(float(res.fun), 6), "train_acc": round(acc, 4), "dim": int(d)}
 
     def calibrate_temperature(self, X_val: np.ndarray, y_val: np.ndarray) -> float:
+        y_bin = _validate_strict_binary_labels(y_val)
         logits = self.raw_logits(X_val).astype(np.float64)
-        y_arr = np.asarray(y_val, dtype=np.float64).reshape(-1)
+        y_arr = y_bin.astype(np.float64)
 
         def _nll(log_t: np.ndarray) -> float:
             t = float(np.exp(np.clip(log_t[0], -3.0, 3.0)))
@@ -332,7 +438,7 @@ class LinearHiddenStateProbe:
 
     @classmethod
     def load_npz(cls, path: str | Path) -> LinearHiddenStateProbe:
-        data = np.load(Path(path))
+        data = np.load(Path(path), allow_pickle=False)
         probe = cls(l2_reg=float(data["l2_reg"][0]))
         probe.weights = data["weights"].astype(np.float32)
         probe.bias = float(data["bias"][0])
@@ -350,7 +456,7 @@ def train_suffix_alora_and_probe(
 ) -> dict[str, Any]:
     """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter."""
     train_fw = TrainManifestFirewall(cfg.manifest_train_path)
-    val_manifest = load_manifest(cfg.manifest_val_path, purpose="calibrate")
+    val_manifest = load_manifest(cfg.manifest_val_path, purpose="calibrate", require_pinned_index=True)
 
     est_mb = estimate_alora_incremental_mb(lora_r=cfg.lora_r)
     if est_mb > cfg.max_incremental_vram_mb:
@@ -383,16 +489,30 @@ def train_suffix_alora_and_probe(
         probe_path = probe.save_npz(out_dir / "linear_probe.npz")
         fit_stats["probe_bytes"] = probe.footprint_bytes()
         fit_stats["probe_path"] = str(probe_path)
+        fit_stats["train_feature_sha256"] = tr_prov["feature_sha256"]
         fit_stats["train_arrays_sha256"] = tr_prov["arrays_sha256"]
         summary["linear_probe"] = fit_stats
 
     # 2. Real PEFT Activated LoRA (`alora_invocation_tokens`) — NEVER fake with standard LoRA!
     if cfg.sft_jsonl:
+        mpath = train_fw.manifest_path
+        verify_derived_jsonl_provenance(
+            cfg.sft_jsonl,
+            manifests_dir=mpath.parent,
+            allowed_manifest_name=mpath.name,
+        )
         sft_rows = verify_jsonl_against_firewall(cfg.sft_jsonl, train_fw, require_provenance=True)
+
         import torch  # type: ignore[import-not-found]
         from datasets import Dataset  # type: ignore[import-not-found]
         from peft import LoraConfig, get_peft_model  # type: ignore[import-not-found]
-        from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments  # type: ignore[import-not-found]
+        from transformers import (  # type: ignore[import-not-found]
+            AutoModelForCausalLM,
+            AutoTokenizer,
+            Trainer,
+            TrainingArguments,
+            set_seed as hf_set_seed,
+        )
 
         sig = inspect.signature(LoraConfig.__init__)
         if "alora_invocation_tokens" not in sig.parameters:
@@ -401,6 +521,13 @@ def train_suffix_alora_and_probe(
                 "Refusing to fall back to standard LoRA + loss mask (which modifies prefix KV cache). "
                 "Upgrade PEFT to a version supporting Activated LoRA or defer O3."
             )
+
+        random.seed(cfg.seed)
+        np.random.seed(cfg.seed)
+        torch.manual_seed(cfg.seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(cfg.seed)
+        hf_set_seed(cfg.seed)
 
         tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, use_fast=True)
         if tokenizer.pad_token is None:
@@ -426,16 +553,27 @@ def train_suffix_alora_and_probe(
         samples: list[dict[str, Any]] = []
         for row in sft_rows:
             msgs = row["messages"]
-            prefix_txt = tokenizer.apply_chat_template(
-                msgs[:-1], tokenize=False, add_generation_prompt=False
+            prefix_txt = render_chat_template_text(
+                tokenizer,
+                msgs[:-1],
+                add_generation_prompt=False,
+                disable_thinking=True,
             )
             target_txt = str(msgs[-1]["content"])
-            full_txt = f"{prefix_txt}\n{cfg.invocation_marker}\n{target_txt}{tokenizer.eos_token or ''}"
-            ids = tokenizer(full_txt, add_special_tokens=False, truncation=True, max_length=4096)["input_ids"]
+            full_txt = (
+                f"{prefix_txt}\n{cfg.invocation_marker}\n{target_txt}{tokenizer.eos_token or ''}"
+            )
+            ids = list(
+                tokenizer(full_txt, add_special_tokens=False, truncation=True, max_length=4096)[
+                    "input_ids"
+                ]
+            )
             suffix_mask = build_alora_suffix_mask(
                 ids, marker_ids, max_suffix_tokens=cfg.max_suffix_tokens
             )
             labels = [ids[i] if suffix_mask[i] else -100 for i in range(len(ids))]
+            if all(lbl == -100 for lbl in labels):
+                raise ValueError("Truncated aLoRA example has zero unmasked suffix target tokens")
             samples.append({"input_ids": ids, "attention_mask": [1] * len(ids), "labels": labels})
 
         alora_dir = out_dir / "suffix_alora_adapter"
