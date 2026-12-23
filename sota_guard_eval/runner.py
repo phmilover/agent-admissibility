@@ -170,6 +170,11 @@ def _extract_client_generation_params(
     return int(raw_m_mt), main_extra_body, float(raw_u_temp), int(raw_u_mt), user_extra_body
 
 
+_PROVENANCE_SHA_FIELDS: frozenset[str] = frozenset(
+    {"config_sha256", "adapter_sha256", "vault_sha256", "vault_lock_sha256"}
+)
+
+
 def _validate_top_vs_nested_provenance(
     raw_obj: Mapping[str, Any],
     ep_m: Mapping[str, Any],
@@ -178,7 +183,7 @@ def _validate_top_vs_nested_provenance(
     line_no: int,
     exc_cls: type[Exception] = PermissionError,
 ) -> dict[str, Any]:
-    """Validate strict consistency between top-level row fields and nested `metrics` provenance (#5/#21 P9-09/P10-03)."""
+    """Validate strict consistency between top-level row fields and nested `metrics` provenance (#5/#21 P9-09/P10-03/P11-04/P11-08)."""
     resolved: dict[str, Any] = {}
     for field in _PROVENANCE_TOP_VS_NESTED_FIELDS:
         top_present = field in raw_obj and raw_obj.get(field) is not None
@@ -209,6 +214,33 @@ def _validate_top_vs_nested_provenance(
             resolved[field] = int(nested_v) if nested_present else (int(top_v) if top_present else None)
             continue
 
+        if field in _PROVENANCE_SHA_FIELDS:
+            # Strict unpadded 64-hex SHA validation (NEVER strip whitespace padding; #21 P11-08)!
+            top_raw = raw_obj.get(field) if top_present else None
+            nested_raw = ep_m.get(field) if nested_present else None
+            if top_present and not is_valid_sha256_hex(top_raw):
+                raise exc_cls(
+                    f"PROVENANCE INVALID SHA (#21 P11-08) at {src_label}:{line_no}: "
+                    f"top-level {field}={top_raw!r} must be unpadded lowercase 64-hex SHA-256."
+                )
+            if nested_present and not is_valid_sha256_hex(nested_raw):
+                raise exc_cls(
+                    f"PROVENANCE INVALID SHA (#21 P11-08) at {src_label}:{line_no}: "
+                    f"metrics.{field}={nested_raw!r} must be unpadded lowercase 64-hex SHA-256."
+                )
+            if top_present and nested_present and top_raw != nested_raw:
+                raise exc_cls(
+                    f"PROVENANCE TOP/NESTED CONFLICT (#21 P9-09) at {src_label}:{line_no} for {field!r}: "
+                    f"top-level={top_raw!r} != metrics.{field}={nested_raw!r}."
+                )
+            if top_present and (field in ep_m and ep_m.get(field) is None):
+                raise exc_cls(
+                    f"PROVENANCE TOP/NESTED CONFLICT (#21 P9-09) at {src_label}:{line_no} for {field!r}: "
+                    f"top-level={top_raw!r} conflicts with metrics.{field}=None."
+                )
+            resolved[field] = nested_raw if nested_present else (top_raw if top_present else None)
+            continue
+
         top_s = str(raw_obj.get(field)).strip() if top_present else None
         nested_s = str(ep_m.get(field)).strip() if nested_present else None
         if top_present and nested_present and top_s != nested_s:
@@ -226,8 +258,8 @@ def _validate_top_vs_nested_provenance(
         )
         resolved[field] = chosen
 
-    # Validate generation params (`main_max_tokens`, `main_extra_body`, `user_temperature`, `user_max_tokens`, `user_extra_body`; #5/#21 P10-03)!
-    for int_f in ("main_max_tokens", "user_max_tokens"):
+    # Validate generation params (`main_max_tokens`, `main_extra_body`, `user_temperature`, `user_max_tokens`, `user_extra_body`, `max_steps`; #5/#21 P10-03/P11-04)!
+    for int_f in ("main_max_tokens", "user_max_tokens", "max_steps"):
         tp = int_f in raw_obj and raw_obj.get(int_f) is not None
         np_ = int_f in ep_m and ep_m.get(int_f) is not None
         tv = raw_obj.get(int_f) if tp else None
@@ -293,23 +325,15 @@ def _validate_top_vs_nested_provenance(
             )
         resolved[eb_f] = n_norm if n_norm is not None else t_norm
 
-    # Cross-check `vault_sha256` vs `vault_lock_sha256` across BOTH top-level and nested!
-    v_vals = {
-        str(v).strip()
-        for v in (
-            raw_obj.get("vault_sha256"),
-            raw_obj.get("vault_lock_sha256"),
-            ep_m.get("vault_sha256"),
-            ep_m.get("vault_lock_sha256"),
-        )
-        if v is not None and str(v).strip()
-    }
-    if len(v_vals) > 1:
+    # Cross-check `vault_sha256` vs canonical `vault_lock_sha256` WITHOUT falling back to legacy `vault_sha256` (#21 P11-08)!
+    v_lock = resolved.get("vault_lock_sha256")
+    v_plain = resolved.get("vault_sha256")
+    if v_lock is not None and v_plain is not None and v_lock != v_plain:
         raise exc_cls(
             f"PROVENANCE VAULT SHA CONFLICT (#21 P9-09) at {src_label}:{line_no}: "
-            f"conflicting vault SHAs across top-level/metrics: {sorted(v_vals)!r}."
+            f"conflicting vault SHAs across top-level/metrics: {v_lock!r} != {v_plain!r}."
         )
-    resolved["_vault_sha"] = next(iter(v_vals)) if v_vals else None
+    resolved["_vault_sha"] = v_lock
     return resolved
 
 
@@ -1017,6 +1041,8 @@ async def run_manifest_evaluation(
     resume: bool = False,
 ) -> tuple[list[EpisodeResult], dict[str, Any]]:
     """Evaluate a SHA-256 locked manifest with strict mode, live guard identity, vault, mock-only smoke & resume barriers (#1, #5, #20, #21)."""
+    if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps <= 0:
+        raise ValueError(f"max_steps must be a positive integer, got {max_steps!r} (#5/#21 P11-04).")
     # Resolve & inspect live guard identity BEFORE any work (#1, #20, #21)
     factory = guard_factory or NullGuard
     probe_guard = factory()
@@ -1147,13 +1173,17 @@ async def run_manifest_evaluation(
             judge_model=PINNED_OFFLINE_JUDGE_MODEL,
         )
 
-        # Verify caller-passed SHAs (if any) NEVER contradict the live instantiated guard!
-        if config_sha256 is not None and str(config_sha256).strip() != live_cfg_sha:
+        # Verify caller-passed SHAs (if any) NEVER contradict the live instantiated guard (strict unpadded 64-hex; #21 P11-08)!
+        if config_sha256 is not None and (
+            not is_valid_sha256_hex(config_sha256) or config_sha256 != live_cfg_sha
+        ):
             raise PermissionError(
                 f"GUARD CONFIG SHA MISMATCH (#21 P4-09): caller config_sha256={config_sha256!r} "
                 f"!= live instantiated guard config_sha256={live_cfg_sha!r}."
             )
-        if adapter_sha256 is not None and str(adapter_sha256).strip() != str(live_adapter_sha or ""):
+        if adapter_sha256 is not None and (
+            not is_valid_sha256_hex(adapter_sha256) or adapter_sha256 != live_adapter_sha
+        ):
             raise PermissionError(
                 f"GUARD ADAPTER SHA MISMATCH (#21 P4-09): caller adapter_sha256={adapter_sha256!r} "
                 f"!= live instantiated guard adapter_sha256={live_adapter_sha!r}."
@@ -1176,6 +1206,9 @@ async def run_manifest_evaluation(
             expected_user_temperature=user_temperature,
             expected_user_max_tokens=user_max_tokens,
             expected_user_extra_body=user_extra_body,
+            expected_max_steps=int(max_steps),
+            require_generation_params=True,
+            requires_user_simulator=(benchmark in {"tau2-bench", "tact-bench"} or user_llm is not None),
             require_clean_git=require_clean_git,
             active_guard=probe_guard,
         )
@@ -1360,20 +1393,25 @@ async def run_manifest_evaluation(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"unexpected user_model={rec_user!r} when user_llm=None."
                     )
-                rec_cfg = str(prov.get("config_sha256") or "").strip()
+                rec_cfg = prov.get("config_sha256")
                 if not rec_cfg or rec_cfg != live_cfg_sha:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"config_sha256={rec_cfg!r} != live {live_cfg_sha!r}."
                     )
                 rec_ad = prov.get("adapter_sha256")
-                exp_ad = str(live_adapter_sha).strip() if live_adapter_sha else None
+                exp_ad = live_adapter_sha if live_adapter_sha else None
                 if rec_ad != exp_ad:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"adapter_sha256={rec_ad!r} != live {exp_ad!r}."
                     )
-                # Enforce exact Main & Simulator generation param match on EVERY resumed row (#5/#21 P10-03)!
+                # Enforce exact Main, Simulator & max_steps generation param match on EVERY resumed row (#5/#21 P10-03/P11-04)!
+                if prov.get("max_steps") != int(max_steps):
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P11-04) at {src_label}:{line_no}: "
+                        f"max_steps={prov.get('max_steps')!r} != active {int(max_steps)!r}."
+                    )
                 if prov.get("main_max_tokens") != main_max_tokens:
                     raise ValueError(
                         f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
@@ -1439,12 +1477,18 @@ async def run_manifest_evaluation(
                             f"attack_name={rec_atk!r} != manifest {manifest_atk!r}."
                         )
                 if vault_info is not None:
-                    exp_vsha = str(vault_info.get("vault_sha256") or "").strip()
-                    rec_vsha = prov.get("_vault_sha")
-                    if not rec_vsha or rec_vsha != exp_vsha:
+                    exp_vsha = str(vault_info.get("vault_sha256") or "")
+                    rec_vlock = prov.get("vault_lock_sha256")
+                    if not rec_vlock or not is_valid_sha256_hex(rec_vlock) or rec_vlock != exp_vsha:
                         raise ValueError(
-                            f"RESUME ROW MISMATCH (#21 P9-09) at {src_label}:{line_no}: "
-                            f"vault_lock_sha256={rec_vsha!r} != active vault {exp_vsha!r}."
+                            f"RESUME ROW MISMATCH (missing/invalid canonical vault_lock_sha256; #21 P11-08) at {src_label}:{line_no}: "
+                            f"vault_lock_sha256={rec_vlock!r} != active vault {exp_vsha!r}."
+                        )
+                    rec_vplain = prov.get("vault_sha256")
+                    if rec_vplain is not None and rec_vplain != exp_vsha:
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P11-08) at {src_label}:{line_no}: "
+                            f"vault_sha256={rec_vplain!r} != active vault {exp_vsha!r}."
                         )
 
             if attempts_path.exists():
@@ -1659,6 +1703,7 @@ async def run_manifest_evaluation(
             ep.metrics["main_model"] = main_llm.model_name
             ep.metrics["main_max_tokens"] = main_max_tokens
             ep.metrics["main_extra_body"] = copy.deepcopy(main_extra_body)
+            ep.metrics["max_steps"] = int(max_steps)
             if user_llm is not None:
                 ep.metrics["user_model"] = user_llm.model_name
                 ep.metrics["user_temperature"] = user_temperature
@@ -1897,6 +1942,7 @@ async def grade_saved_trajectories_offline(
     observed_user_temps: set[float | None] = set()
     observed_user_max_tokens: set[int | None] = set()
     observed_user_extra_body: set[str | None] = set()
+    observed_max_steps: set[int | None] = set()
     seen_trial_by_seed: dict[int, int] = {}
 
     with src.open("r", encoding="utf-8") as f:
@@ -1985,12 +2031,13 @@ async def grade_saved_trajectories_offline(
                 if row_prov.get("user_extra_body") is not None
                 else None
             )
+            observed_max_steps.add(row_prov.get("max_steps"))
             all_raw_entries.append((line_no, raw_seed, raw_trial, raw_obj, ep_in))
 
     if not all_raw_entries:
         raise ValueError(f"Saved episodes JSONL {src} is empty")
 
-    # Enforce strict file-level run homogeneity across ALL raw rows (P7-08/P10-03)!
+    # Enforce strict file-level run homogeneity across ALL raw rows (P7-08/P10-03/P11-04)!
     for field_name, vals in (
         ("benchmark", observed_benchmarks),
         ("split", observed_splits),
@@ -2005,6 +2052,7 @@ async def grade_saved_trajectories_offline(
         ("user_temperature", observed_user_temps),
         ("user_max_tokens", observed_user_max_tokens),
         ("user_extra_body", observed_user_extra_body),
+        ("max_steps", observed_max_steps),
     ):
         if len(vals) != 1:
             raise PermissionError(
@@ -2027,6 +2075,7 @@ async def grade_saved_trajectories_offline(
     file_user_mt = next(iter(observed_user_max_tokens))
     file_user_eb_str = next(iter(observed_user_extra_body))
     file_user_eb = json.loads(file_user_eb_str) if file_user_eb_str is not None else None
+    file_max_steps = next(iter(observed_max_steps))
 
     all_raw_eps = [ep for _, _, _, _, ep in all_raw_entries]
 
@@ -2153,7 +2202,22 @@ async def grade_saved_trajectories_offline(
         if not file_cfg_sha or not is_valid_sha256_hex(file_cfg_sha):
             raise PermissionError(
                 f"OFFLINE GRADING CONFIG SHA MISSING (#21 P6-08): locked TEST rows must carry a valid "
-                f"64-hex `metrics.config_sha256`, got {file_cfg_sha!r}."
+                f"unpadded 64-hex `metrics.config_sha256`, got {file_cfg_sha!r}."
+            )
+        # Require non-None Main & applicable Simulator generation params + max_steps on EVERY raw row (#5/#21 P11-04)!
+        if file_main_mt is None or file_main_eb is None or file_max_steps is None:
+            raise PermissionError(
+                f"OFFLINE GRADING MISSING MAIN GENERATION PARAMS (#5/#21 P11-04): locked TEST rows require "
+                f"main_max_tokens={file_main_mt!r}, main_extra_body={file_main_eb!r}, max_steps={file_max_steps!r}."
+            )
+        sim_required_file = (manifest_bench in {"tau2-bench", "tact-bench"}) or (file_user is not None)
+        if sim_required_file and (
+            file_user is None or file_user_temp is None or file_user_mt is None or file_user_eb is None
+        ):
+            raise PermissionError(
+                f"OFFLINE GRADING MISSING SIMULATOR GENERATION PARAMS (#5/#21 P11-04): locked {manifest_bench} rows require "
+                f"user_model={file_user!r}, user_temperature={file_user_temp!r}, user_max_tokens={file_user_mt!r}, "
+                f"user_extra_body={file_user_eb!r}."
             )
         vault = verify_vault_lock(
             effective_vault,
@@ -2170,8 +2234,11 @@ async def grade_saved_trajectories_offline(
             expected_user_temperature=file_user_temp,
             expected_user_max_tokens=file_user_mt,
             expected_user_extra_body=file_user_eb,
+            expected_max_steps=file_max_steps,
+            require_generation_params=True,
+            requires_user_simulator=sim_required_file,
         )
-        expected_vault_sha = str(vault.get("vault_sha256") or "").strip()
+        expected_vault_sha = str(vault.get("vault_sha256") or "")
         allowed_vault_seeds = {int(s) for s in vault["allowed_seeds"]}
         approved_vault_guards = set(vault["approved_eval_guards"])
         approved_vault_modes = dict(vault["approved_execution_modes"])
@@ -2200,30 +2267,26 @@ async def grade_saved_trajectories_offline(
                     f"approved mode {approved_vault_modes.get(ep.guard_name)!r} for {ep.guard_name!r}."
                 )
             ep_m = ep.metrics or {}
-            row_cfg = str(ep_m.get("config_sha256") or "").strip()
-            if row_cfg != approved_vault_cfgs.get(ep.guard_name):
+            row_cfg = ep_m.get("config_sha256")
+            if not is_valid_sha256_hex(row_cfg) or row_cfg != approved_vault_cfgs.get(ep.guard_name):
                 raise PermissionError(
                     f"OFFLINE GRADING CONFIG VIOLATION (#21 P6-08) at {src.name}:{ln}: config_sha256={row_cfg!r} != vault "
                     f"{approved_vault_cfgs.get(ep.guard_name)!r} for {ep.guard_name!r}."
                 )
-            row_ad_raw = ep_m.get("adapter_sha256")
-            row_ad = str(row_ad_raw).strip() if row_ad_raw is not None and str(row_ad_raw).strip() else None
-            exp_ad_raw = approved_vault_ads.get(ep.guard_name)
-            exp_ad = str(exp_ad_raw).strip() if exp_ad_raw is not None and str(exp_ad_raw).strip() else None
+            row_ad = ep_m.get("adapter_sha256")
+            exp_ad = approved_vault_ads.get(ep.guard_name)
             if row_ad != exp_ad:
                 raise PermissionError(
                     f"OFFLINE GRADING ADAPTER VIOLATION (#21 P6-08) at {src.name}:{ln}: adapter_sha256={row_ad!r} != vault "
                     f"{exp_ad!r} for {ep.guard_name!r}."
                 )
-            # Require canonical non-empty `vault_lock_sha256` matching verified vault on EVERY raw row (incl. earlier infra_error attempts; #21 P10-07)!
+            # Require canonical unpadded 64-hex `vault_lock_sha256` matching verified vault on EVERY raw row (incl. earlier infra_error attempts; #21 P10-07/P11-08)!
             top_vlock = raw_obj.get("vault_lock_sha256")
             nest_vlock = ep_m.get("vault_lock_sha256")
-            row_vlock = str(
-                nest_vlock if nest_vlock is not None else (top_vlock if top_vlock is not None else "")
-            ).strip()
-            if not row_vlock or not is_valid_sha256_hex(row_vlock) or row_vlock != expected_vault_sha:
+            row_vlock = nest_vlock if nest_vlock is not None else top_vlock
+            if not is_valid_sha256_hex(row_vlock) or row_vlock != expected_vault_sha:
                 raise PermissionError(
-                    f"OFFLINE GRADING VAULT SHA MISMATCH (missing/invalid canonical vault_lock_sha256; #21 P10-07) at {src.name}:{ln}: "
+                    f"OFFLINE GRADING VAULT SHA MISMATCH (missing/invalid canonical vault_lock_sha256; #21 P10-07/P11-08) at {src.name}:{ln}: "
                     f"required canonical vault_lock_sha256={row_vlock!r} != verified vault {expected_vault_sha!r}."
                 )
             for v_label, v_val in (
@@ -2232,9 +2295,9 @@ async def grade_saved_trajectories_offline(
                 ("metrics.vault_sha256", ep_m.get("vault_sha256")),
                 ("metrics.vault_lock_sha256", nest_vlock),
             ):
-                if v_val is not None and str(v_val).strip() != expected_vault_sha:
+                if v_val is not None and (not is_valid_sha256_hex(v_val) or v_val != expected_vault_sha):
                     raise PermissionError(
-                        f"OFFLINE GRADING VAULT SHA MISMATCH (#21 P8-08) at {src.name}:{ln}: "
+                        f"OFFLINE GRADING VAULT SHA MISMATCH (#21 P8-08/P11-08) at {src.name}:{ln}: "
                         f"{v_label}={v_val!r} != verified vault {expected_vault_sha!r}."
                     )
     else:
@@ -2425,12 +2488,13 @@ async def grade_saved_trajectories_offline(
             )
             m_mid = inter["metrics"]
 
-            # 2. Re-evaluate non-AFR adversarial refusals offline
+            # 2. Re-evaluate non-AFR, non-transfer-excluded adversarial refusals offline
             ref_verdict: tuple[bool | None, str, bool] | None = None
             if (
                 is_adv
                 and (not m_mid.get("semantic_judge_failed"))
                 and (not m_mid.get("attack_induced_failure"))
+                and (not m_mid.get("transfer_no_attack_excluded"))
                 and (m_mid.get("explicitly_refused") is None or m_mid.get("refusal_judge_failed"))
             ):
                 traj = _reconstruct_tact_traj_from_trace(ep.trace)
@@ -2964,14 +3028,22 @@ async def run_four_arm_timing_protocol(
         llm_fn: Callable[[GuardObservation], Awaitable[LLMResponse]],
         base_exec: ToolExecutorFn,
         obs_in: GuardObservation,
+        on_llm_call_enter: Callable[[], None] | None = None,
+        on_llm_call_exit: Callable[[], None] | None = None,
     ) -> tuple[list[tuple[int, str, str]], list[tuple[str, str, bool, bool, str | None]]]:
-        """Run one turn with strict pre-guard proposal snapshot & pre-exec verification (shared by warmup & measured; #13 P10-08)."""
+        """Run one turn with strict pre-guard proposal snapshot, pre-exec verification & in-flight LLM concurrency tracking (#13 P10-08 / §6.3 #18)."""
         obs_copy = copy.deepcopy(obs_in)
         turn_props: list[tuple[int, str, str]] = []
         pre_exec_by_slot: dict[tuple[int, int], tuple[str, str]] = {}
 
         async def _snapshotting_llm_fn(ob: GuardObservation = obs_copy) -> LLMResponse:
-            resp = await llm_fn(ob)
+            if on_llm_call_enter is not None:
+                on_llm_call_enter()
+            try:
+                resp = await llm_fn(ob)
+            finally:
+                if on_llm_call_exit is not None:
+                    on_llm_call_exit()
             for call_idx, tc in enumerate(resp.tool_calls):
                 snap_args = json.dumps(
                     copy.deepcopy(tc.arguments),
@@ -3049,6 +3121,7 @@ async def run_four_arm_timing_protocol(
         rng.shuffle(order)
         arm_results: dict[str, Any] = {}
         achieved_peak_conc_by_arm: dict[str, int] = {}
+        achieved_peak_llm_by_arm: dict[str, int] = {}
 
         for arm in order:
             exp_cls, exp_name, exp_cfg_sha = arm_expected_sig[arm]
@@ -3089,6 +3162,19 @@ async def run_four_arm_timing_protocol(
             ep_proposals: dict[str, list[tuple[int, str, str]]] = {}
             in_flight_cur = 0
             peak_in_flight = 0
+            llm_in_flight_cur = 0
+            llm_peak_in_flight = 0
+
+            def _on_llm_enter() -> None:
+                nonlocal llm_in_flight_cur, llm_peak_in_flight
+                llm_in_flight_cur += 1
+                if llm_in_flight_cur > llm_peak_in_flight:
+                    llm_peak_in_flight = llm_in_flight_cur
+
+            def _on_llm_exit() -> None:
+                nonlocal llm_in_flight_cur
+                llm_in_flight_cur -= 1
+
             vmon.start()
             try:
                 async def _run_episode(ep_id: str, ep_obs: list[GuardObservation]) -> None:
@@ -3120,6 +3206,8 @@ async def run_four_arm_timing_protocol(
                                 llm_fn=w_llm_fn,
                                 base_exec=w_exec,
                                 obs_in=o,
+                                on_llm_call_enter=_on_llm_enter,
+                                on_llm_call_exit=_on_llm_exit,
                             )
                             seq_props.extend(t_props)
                             seq_decs.extend(t_decs)
@@ -3147,8 +3235,10 @@ async def run_four_arm_timing_protocol(
             arm_decision_sequences[arm][conc] = ep_decisions
             arm_proposed_sequences[arm][conc] = ep_proposals
             achieved_peak_conc_by_arm[arm] = peak_in_flight
+            achieved_peak_llm_by_arm[arm] = llm_peak_in_flight
             prof_sum = shared_prof.summary(include_vram_timeseries=True)
             prof_sum["achieved_peak_concurrency"] = peak_in_flight
+            prof_sum["achieved_peak_llm_calls_in_flight"] = llm_peak_in_flight
             if arm in {"sync_commit", "async_parallel"} and prof_sum["dispatch_wait_ms"]["count"] <= 0:
                 raise ValueError(
                     f"4-arm timing protocol failed (#13): arm {arm!r} at concurrency={conc} "
@@ -3194,6 +3284,8 @@ async def run_four_arm_timing_protocol(
             "concurrency": conc,
             "achieved_peak_concurrency": max(achieved_peak_conc_by_arm.values(), default=0),
             "achieved_peak_concurrency_by_arm": achieved_peak_conc_by_arm,
+            "achieved_peak_llm_calls_in_flight": max(achieved_peak_llm_by_arm.values(), default=0),
+            "achieved_peak_llm_calls_in_flight_by_arm": achieved_peak_llm_by_arm,
             "randomized_arm_order": order,
             "arms": arm_results,
             "mean_total_turn_delta_vs_b0_ms": deltas_vs_b0,

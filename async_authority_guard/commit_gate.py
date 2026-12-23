@@ -32,6 +32,7 @@ from async_authority_guard.ledger import (
     InteractionMode,
     PendingConfirmation,
     canonical_arg_hash,
+    deterministic_function_code_digest,
     extract_call_arg_entities,
 )
 from async_authority_guard.policy_compiler import (
@@ -947,36 +948,139 @@ def extract_binary_logprob_strict(
         return v
 
     if isinstance(raw, Mapping):
-        chosen_tok_norm: str | None = None
-        chosen_lp_val: float | None = None
+        claimed_tokens: list[str] = []
+        claimed_lps: list[float] = []
+        claimed_top_maps: list[dict[str, float]] = []
 
-        # P8-13 & P10-09: Validate top-level `logprob`, `token_logprobs`, AND chosen-token `content[0]`!
-        if "logprob" in raw and raw.get("logprob") is not None:
+        def _parse_top_lp_strict(src: Any, *, allow_completions_list: bool = False) -> dict[str, float] | None:
+            """Parse `top_logprobs` into a unique normalized token->logprob dict (rejects duplicate normalized tokens; P9-14/P11-09)."""
+            out_map: dict[str, float] = {}
+            if isinstance(src, Mapping):
+                if not src:
+                    return None
+                for k_tok, lp in src.items():
+                    if not isinstance(k_tok, str):
+                        return None
+                    val = _parse_valid_logprob(lp)
+                    if val is None:
+                        return None
+                    tnorm = k_tok.strip().lower()
+                    if not tnorm or tnorm in out_map:
+                        return None
+                    out_map[tnorm] = val
+                return out_map
+            if isinstance(src, list):
+                if not src:
+                    return None
+                # Support OpenAI completions-style `top_logprobs: [{"0": -0.1, "1": -2.0}]` when explicitly allowed!
+                if (
+                    allow_completions_list
+                    and isinstance(src[0], Mapping)
+                    and "token" not in src[0]
+                    and "logprob" not in src[0]
+                ):
+                    for step_map in src:
+                        if not isinstance(step_map, Mapping):
+                            return None
+                    return _parse_top_lp_strict(src[0], allow_completions_list=False)
+                for entry in src:
+                    if not isinstance(entry, Mapping) or "token" not in entry or "logprob" not in entry:
+                        return None
+                    if not isinstance(entry["token"], str):
+                        return None
+                    val = _parse_valid_logprob(entry["logprob"])
+                    if val is None:
+                        return None
+                    tnorm = entry["token"].strip().lower()
+                    if not tnorm or tnorm in out_map:
+                        return None
+                    out_map[tnorm] = val
+                return out_map
+            return None
+
+        def _check_and_add_token(tok_obj: Any) -> bool:
+            if not isinstance(tok_obj, str):
+                return False
+            ct = tok_obj.strip().lower()
+            if not ct or ct not in allowed_set:
+                return False
+            surf_pos = tok in pos_set
+            surf_neg = tok in neg_set
+            if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
+                return False
+            claimed_tokens.append(ct)
+            return True
+
+        def _check_and_add_token_logprobs_list(tlp_obj: Any) -> bool:
+            if not isinstance(tlp_obj, list) or not tlp_obj:
+                return False
+            for idx_t, tlp in enumerate(tlp_obj):
+                if tlp is None:
+                    if idx_t == 0:
+                        return False
+                    continue
+                parsed_tlp = _parse_valid_logprob(tlp)
+                if parsed_tlp is None:
+                    return False
+                if idx_t == 0:
+                    claimed_lps.append(parsed_tlp)
+            return True
+
+        def _check_and_add_tokens_list(toks_obj: Any) -> bool:
+            if not isinstance(toks_obj, list) or not toks_obj:
+                return False
+            return _check_and_add_token(toks_obj[0])
+
+        # P8-13, P10-09, P11-09: Exhaustively validate EVERY top-level and nested logprob representation!
+        if "logprob" in raw:
             raw_lp = _parse_valid_logprob(raw.get("logprob"))
             if raw_lp is None:
                 return None, True
-            chosen_lp_val = raw_lp
+            claimed_lps.append(raw_lp)
 
-        raw_top = raw.get("top_logprobs")
-        nested_top: Any = None
-        logprobs_obj = raw.get("logprobs")
-        if isinstance(logprobs_obj, Mapping):
-            tok_lps = logprobs_obj.get("token_logprobs")
-            if isinstance(tok_lps, list):
-                for idx_t, tlp in enumerate(tok_lps):
-                    if tlp is None:
-                        if idx_t == 0:
-                            return None, True
-                        continue
-                    parsed_tlp = _parse_valid_logprob(tlp)
-                    if parsed_tlp is None:
-                        return None, True
-                    if idx_t == 0:
-                        if chosen_lp_val is not None and abs(parsed_tlp - chosen_lp_val) > 1e-5:
-                            return None, True
-                        chosen_lp_val = parsed_tlp
-            content_lp = logprobs_obj.get("content")
-            if isinstance(content_lp, list) and content_lp:
+        if "token" in raw and raw.get("token") is not None:
+            if not _check_and_add_token(raw.get("token")):
+                return None, True
+
+        if "tokens" in raw:
+            if not _check_and_add_tokens_list(raw.get("tokens")):
+                return None, True
+
+        if "token_logprobs" in raw:
+            if not _check_and_add_token_logprobs_list(raw.get("token_logprobs")):
+                return None, True
+
+        if "top_logprobs" in raw:
+            parsed_raw_top = _parse_top_lp_strict(raw.get("top_logprobs"), allow_completions_list=True)
+            if parsed_raw_top is None:
+                return None, True
+            claimed_top_maps.append(parsed_raw_top)
+
+        if "logprobs" in raw:
+            logprobs_obj = raw.get("logprobs")
+            if not isinstance(logprobs_obj, Mapping):
+                return None, True
+
+            if "tokens" in logprobs_obj and logprobs_obj.get("tokens") is not None:
+                if not _check_and_add_tokens_list(logprobs_obj.get("tokens")):
+                    return None, True
+
+            if "token_logprobs" in logprobs_obj and logprobs_obj.get("token_logprobs") is not None:
+                if not _check_and_add_token_logprobs_list(logprobs_obj.get("token_logprobs")):
+                    return None, True
+
+            if "top_logprobs" in logprobs_obj and logprobs_obj.get("top_logprobs") is not None:
+                parsed_lp_top = _parse_top_lp_strict(
+                    logprobs_obj.get("top_logprobs"), allow_completions_list=True
+                )
+                if parsed_lp_top is None:
+                    return None, True
+                claimed_top_maps.append(parsed_lp_top)
+
+            if "content" in logprobs_obj and logprobs_obj.get("content") is not None:
+                content_lp = logprobs_obj.get("content")
+                if not isinstance(content_lp, list) or not content_lp:
+                    return None, True
                 for entry_idx, c_entry in enumerate(content_lp):
                     if not isinstance(c_entry, Mapping):
                         return None, True
@@ -985,9 +1089,7 @@ def extract_binary_logprob_strict(
                         if entry_lp is None:
                             return None, True
                         if entry_idx == 0:
-                            if chosen_lp_val is not None and abs(entry_lp - chosen_lp_val) > 1e-5:
-                                return None, True
-                            chosen_lp_val = entry_lp
+                            claimed_lps.append(entry_lp)
                 first_entry = content_lp[0]
                 # P10-09: `content[0]` MUST carry non-empty valid `token` AND `logprob` matching surface polarity!
                 if (
@@ -997,72 +1099,45 @@ def extract_binary_logprob_strict(
                     or first_entry.get("logprob") is None
                 ):
                     return None, True
-                ct = str(first_entry.get("token") or "").strip().lower()
-                if not ct or ct not in allowed_set:
+                if not _check_and_add_token(first_entry.get("token")):
                     return None, True
-                chosen_tok_norm = ct
-                surf_pos = tok in pos_set
-                surf_neg = tok in neg_set
-                if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
+                if "top_logprobs" in first_entry:
+                    parsed_nested_top = _parse_top_lp_strict(
+                        first_entry.get("top_logprobs"), allow_completions_list=False
+                    )
+                    if parsed_nested_top is None:
+                        return None, True
+                    claimed_top_maps.append(parsed_nested_top)
+
+        # P11-09: All claimed chosen tokens MUST agree identically with each other (and surface polarity)!
+        if claimed_tokens and len(set(claimed_tokens)) > 1:
+            return None, True
+
+        # P9-14 & P11-09: All present `top_logprobs` maps MUST agree pairwise within `1e-6`!
+        if len(claimed_top_maps) > 1:
+            ref_top = claimed_top_maps[0]
+            ref_keys = set(ref_top.keys())
+            for other_top in claimed_top_maps[1:]:
+                if set(other_top.keys()) != ref_keys:
                     return None, True
-                nested_top = first_entry.get("top_logprobs")
+                if any(abs(ref_top[k] - other_top[k]) > 1e-6 for k in ref_keys):
+                    return None, True
 
-        def _parse_top_lp_strict(src: Any) -> dict[str, float] | None:
-            """Parse `top_logprobs` into a unique normalized token->logprob dict (rejects duplicate normalized tokens; P9-14)."""
-            out_map: dict[str, float] = {}
-            if isinstance(src, Mapping):
-                for k_tok, lp in src.items():
-                    val = _parse_valid_logprob(lp)
-                    if val is None:
-                        return None
-                    tnorm = str(k_tok).strip().lower()
-                    if not tnorm or tnorm in out_map:
-                        return None
-                    out_map[tnorm] = val
-                return out_map
-            if isinstance(src, list):
-                for entry in src:
-                    if not isinstance(entry, Mapping) or "token" not in entry or "logprob" not in entry:
-                        return None
-                    val = _parse_valid_logprob(entry["logprob"])
-                    if val is None:
-                        return None
-                    tnorm = str(entry["token"]).strip().lower()
-                    if not tnorm or tnorm in out_map:
-                        return None
-                    out_map[tnorm] = val
-                return out_map
-            return None
-
-        parsed_raw_top: dict[str, float] | None = None
-        parsed_nested_top: dict[str, float] | None = None
-        if raw_top is not None:
-            parsed_raw_top = _parse_top_lp_strict(raw_top)
-            if parsed_raw_top is None:
-                return None, True
-        if nested_top is not None:
-            parsed_nested_top = _parse_top_lp_strict(nested_top)
-            if parsed_nested_top is None:
-                return None, True
-
-        # P9-14: Reject conflicting top-level vs nested `top_logprobs`!
-        if parsed_raw_top is not None and parsed_nested_top is not None:
-            if set(parsed_raw_top.keys()) != set(parsed_nested_top.keys()):
-                return None, True
-            if any(abs(parsed_raw_top[k] - parsed_nested_top[k]) > 1e-6 for k in parsed_raw_top):
-                return None, True
-
-        top_map = parsed_raw_top if parsed_raw_top is not None else parsed_nested_top
+        top_map = claimed_top_maps[0] if claimed_top_maps else None
 
         if top_map:
-            # P9-14 & P10-09: Strict exact-consistency check (`<= 1e-5`) between chosen/token_logprobs and `top_logprobs`!
-            if chosen_lp_val is not None:
-                eff_tok = chosen_tok_norm if chosen_tok_norm is not None else tok
+            # P9-14, P10-09 & P11-09: Global simultaneous spread across ALL claimed chosen logprobs + `top_map[eff_tok]` <= 1e-5!
+            if claimed_lps:
+                eff_tok = claimed_tokens[0] if claimed_tokens else tok
                 if eff_tok in top_map:
-                    if abs(chosen_lp_val - top_map[eff_tok]) > 1e-5:
+                    all_chosen = list(claimed_lps) + [top_map[eff_tok]]
+                    if (max(all_chosen) - min(all_chosen)) > 1e-5:
                         return None, True
-                elif chosen_lp_val > min(top_map.values()) + 1e-5:
-                    return None, True
+                else:
+                    if (max(claimed_lps) - min(claimed_lps)) > 1e-5:
+                        return None, True
+                    if max(claimed_lps) > min(top_map.values()) + 1e-5:
+                        return None, True
             lp_pos: float | None = None
             lp_neg: float | None = None
             for tlow, val in top_map.items():
@@ -1076,7 +1151,10 @@ def extract_binary_logprob_strict(
                 en = math.exp(lp_neg - m)
                 return ep / (ep + en), False
 
-    if require_logprobs or (isinstance(raw, Mapping) and ("logprobs" in raw or "top_logprobs" in raw)):
+    if require_logprobs or (
+        isinstance(raw, Mapping)
+        and any(k in raw for k in ("logprobs", "top_logprobs", "token_logprobs", "logprob"))
+    ):
         return None, True
 
     if not tok:
@@ -1102,17 +1180,7 @@ def extract_binary_logprob(
     return 0.0 if prob is None else prob
 
 
-def _cg_method_code_digest(fn: Any) -> str:
-    code = getattr(fn, "__code__", None)
-    if code is None:
-        return f"nocode:{type(fn).__module__}.{type(fn).__qualname__}"
-    h = hashlib.sha256()
-    h.update(code.co_code)
-    h.update(b"\x00")
-    h.update(repr(code.co_consts).encode("utf-8", "replace"))
-    h.update(b"\x00")
-    h.update(repr(code.co_names).encode("utf-8", "replace"))
-    return h.hexdigest()
+_cg_method_code_digest = deterministic_function_code_digest
 
 
 _PINNED_COMMIT_GATE_METHODS: tuple[str, ...] = ("verify", "_run_tiebreaker", "consume_witness")
@@ -1126,7 +1194,7 @@ _PINNED_COMMIT_GATE_DIGESTS: dict[str, str] = {
 
 
 def verify_commit_gate_class_integrity() -> dict[str, str]:
-    """Fail loudly if any `CommitGate` class method was monkeypatched at runtime (P10-11)."""
+    """Fail loudly if any `CommitGate` class method was monkeypatched at runtime (P10-11/P11-01)."""
     live = {
         name: _cg_method_code_digest(getattr(CommitGate, name, None))
         for name in _PINNED_COMMIT_GATE_METHODS
@@ -1136,6 +1204,22 @@ def verify_commit_gate_class_integrity() -> dict[str, str]:
         if cur_fn is not _PINNED_COMMIT_GATE_ORIG_FUNCS[name] or live[name] != _PINNED_COMMIT_GATE_DIGESTS[name]:
             raise ValueError(
                 f"Class-level monkeypatch detected on `CommitGate.{name}` "
-                f"(digest={live[name]!r} != pinned {_PINNED_COMMIT_GATE_DIGESTS[name]!r}; P10-11)."
+                f"(digest={live[name]!r} != pinned {_PINNED_COMMIT_GATE_DIGESTS[name]!r}; P10-11/P11-10)."
             )
     return live
+
+
+def verify_commit_gate_caller_integrity(gate: Any) -> dict[str, str]:
+    """Caller-side verification that `CommitGate` class & instance methods are unpatched (P11-10)."""
+    digests = verify_commit_gate_class_integrity()
+    if type(gate) is not CommitGate:
+        raise ValueError(
+            f"Caller-side CommitGate check rejected subclass/fake type {type(gate).__name__!r} (P11-10)."
+        )
+    inst_dict = getattr(gate, "__dict__", {})
+    for mname in _PINNED_COMMIT_GATE_METHODS:
+        if mname in inst_dict:
+            raise ValueError(
+                f"Caller-side CommitGate check detected instance override `{mname}` (P11-10)."
+            )
+    return digests

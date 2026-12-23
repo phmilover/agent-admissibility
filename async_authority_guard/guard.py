@@ -295,6 +295,11 @@ class AsyncPolicyLedgerGuard(GuardHook):
 
     async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
         """Execute sub-ms symbolic commit verifier V(c_t, S_t)."""
+        from async_authority_guard.commit_gate import verify_commit_gate_caller_integrity
+        from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES
+
+        if self.config.confirmatory_mode or self.name in _PRIMARY_CONFIRMATORY_NAMES:
+            verify_commit_gate_caller_integrity(self.commit_gate)
         ledger = await self._ensure_ledger(obs)
         return await self.commit_gate.verify(obs, call, ledger)
 
@@ -333,7 +338,15 @@ class AsyncPolicyLedgerGuard(GuardHook):
         if ingested:
             neural_score = 0.0
             if self.config.enable_taint_encoder and result_text.strip():
-                neural_score = await self.taint_encoder.score_text(result_text)
+                from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES
+                from async_authority_guard.ledger import call_verified_taint_score_text
+
+                req_neural = bool(
+                    self.config.confirmatory_mode or self.name in _PRIMARY_CONFIRMATORY_NAMES
+                )
+                neural_score = await call_verified_taint_score_text(
+                    self.taint_encoder, result_text, require_neural=req_neural
+                )
             ledger.taint.record_tool_output(
                 tool_name=call.name,
                 text=result_text,

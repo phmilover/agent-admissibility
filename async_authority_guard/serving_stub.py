@@ -19,7 +19,7 @@ import signal
 import subprocess
 import sys
 import time
-from typing import Iterator
+from typing import Iterator, Sequence
 
 
 class _SingleValueAction(argparse.Action):
@@ -58,8 +58,60 @@ _RESERVED_LAUNCH_FLAGS: frozenset[str] = frozenset(
 )
 
 
-def _main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="async_authority_guard.serving_stub")
+def validate_serving_stub_cli_tokens(argv: Sequence[str] | None = None) -> tuple[argparse.Namespace, list[str]]:
+    """Shared strict CLI flag parser/validator used by BOTH launcher `_main` AND `_verify_live_serving_manifest` (P11-07)."""
+    tok_list = list(argv) if argv is not None else list(sys.argv[1:])
+    if "--" in tok_list:
+        raise ValueError("End-of-options separator `--` in serving args is forbidden (P10-06/P11-07).")
+
+    # Enforce strict single-occurrence & no-alias-mixing BEFORE argparse sees tokens (P11-07)!
+    single_flags = (
+        "--base-model",
+        "--base-model-revision",
+        "--host",
+        "--port",
+        "--lora-paths",
+        "--expected-adapter-sha256",
+    )
+    forbidden_alias_flags = frozenset(
+        {
+            "-p",
+            "--model-path",
+            "--model",
+            "--revision",
+            "--lora-modules",
+            "--loaded-adapter-sha256",
+            "--expected-adapter-map",
+        }
+    )
+    seen_counts: dict[str, int] = {f: 0 for f in single_flags}
+    idx = 0
+    while idx < len(tok_list):
+        tok = tok_list[idx]
+        flag_name = tok.split("=", 1)[0]
+        if flag_name in forbidden_alias_flags:
+            raise ValueError(
+                f"Conflicting/aliased reserved serving flag {flag_name!r} is forbidden in serving_stub argv (P10-06/P11-07)."
+            )
+        if flag_name in seen_counts:
+            seen_counts[flag_name] += 1
+            if seen_counts[flag_name] > 1:
+                raise ValueError(
+                    f"Duplicate serving CLI flag {flag_name!r} is forbidden (P10-06/P11-07)."
+                )
+            # If value is separate token (`--flag val`), ensure there is no extra bare token for `--lora-paths`
+            if "=" not in tok:
+                if idx + 1 >= len(tok_list) or tok_list[idx + 1].startswith("-"):
+                    raise ValueError(f"Missing value for serving CLI flag {flag_name!r} (P11-07).")
+                idx += 2
+                continue
+        idx += 1
+
+    class _RaisingParser(argparse.ArgumentParser):
+        def error(self, message: str) -> None:  # type: ignore[override]
+            raise ValueError(f"serving_stub CLI validation error: {message}")
+
+    p = _RaisingParser(prog="async_authority_guard.serving_stub", add_help=False)
     p.add_argument("--base-model", required=True, action=_SingleValueAction)
     p.add_argument("--base-model-revision", required=True, action=_SingleValueAction)
     p.add_argument("--host", default="127.0.0.1", action=_SingleValueAction)
@@ -68,20 +120,31 @@ def _main(argv: list[str] | None = None) -> int:
     p.add_argument("--expected-adapter-sha256", required=True, action=_SingleValueAction)
     p.add_argument("--stdin-bundle", action="store_true")
     p.add_argument("--launch-sglang", action="store_true")
-    args, extra_sglang_args = p.parse_known_args(argv)
+    args, extra_sglang_args = p.parse_known_args(tok_list)
     if extra_sglang_args and not args.launch_sglang:
-        raise SystemExit(f"Unrecognized arguments: {extra_sglang_args}")
+        raise ValueError(f"Unrecognized arguments: {extra_sglang_args}")
     for tok in extra_sglang_args:
         if tok == "--":
-            raise SystemExit("End-of-options separator `--` in extra serving args is forbidden (P10-06).")
+            raise ValueError("End-of-options separator `--` in extra serving args is forbidden (P10-06/P11-07).")
+        if not tok.startswith("-") and "=" in tok:
+            raise ValueError(
+                f"Unexpected positional key=value argument {tok!r} in extra serving args is forbidden (P11-07)."
+            )
         flag_name = tok.split("=", 1)[0]
         if flag_name in _RESERVED_LAUNCH_FLAGS:
-            raise SystemExit(
-                f"Conflicting/duplicate reserved serving flag {flag_name!r} in extra args is forbidden (P10-06)."
+            raise ValueError(
+                f"Conflicting/duplicate reserved serving flag {flag_name!r} in extra args is forbidden (P10-06/P11-07)."
             )
-
     if "=" not in args.lora_paths:
-        raise SystemExit("Invalid --lora-paths format; expected <served_name>=<adapter_dir>")
+        raise ValueError("Invalid --lora-paths format; expected <served_name>=<adapter_dir>")
+    return args, extra_sglang_args
+
+
+def _main(argv: list[str] | None = None) -> int:
+    try:
+        args, extra_sglang_args = validate_serving_stub_cli_tokens(argv)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     _, adir_str = args.lora_paths.split("=", 1)
 
     from async_authority_guard.registry import (

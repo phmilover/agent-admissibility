@@ -229,11 +229,11 @@ SENSITIVE_PINNED_PURPOSES = frozenset(
 
 
 def is_valid_sha256_hex(val: Any) -> bool:
-    return isinstance(val, str) and bool(_SHA256_HEX_RE.fullmatch(val.strip()))
+    return isinstance(val, str) and bool(_SHA256_HEX_RE.fullmatch(val))
 
 
 def is_valid_git_sha40(val: Any) -> bool:
-    return isinstance(val, str) and bool(_GIT_SHA40_RE.fullmatch(val.strip()))
+    return isinstance(val, str) and bool(_GIT_SHA40_RE.fullmatch(val))
 
 
 def guard_requires_adapter_sha256(guard_name: str | None) -> bool:
@@ -1090,6 +1090,7 @@ def create_vault_lock(
     pinned_user_temperature: float = 0.0,
     pinned_user_max_tokens: int = 1024,
     pinned_user_extra_body: Mapping[str, Any] | None = None,
+    pinned_max_steps: int = 30,
     require_clean_git: bool = True,
     extra_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -1127,6 +1128,10 @@ def create_vault_lock(
         raise ValueError(
             f"VAULT LOCK INVALID (#21 P10-03): pinned_user_max_tokens must be int > 0, got {pinned_user_max_tokens!r}."
         )
+    if isinstance(pinned_max_steps, bool) or not isinstance(pinned_max_steps, int) or pinned_max_steps <= 0:
+        raise ValueError(
+            f"VAULT LOCK INVALID (#21 P11-04): pinned_max_steps must be int > 0, got {pinned_max_steps!r}."
+        )
     canon_main_eb = _normalize_pinned_extra_body(
         pinned_main_extra_body, source="create_vault_lock.pinned_main_extra_body"
     )
@@ -1148,9 +1153,9 @@ def create_vault_lock(
         raise PermissionError(
             f"VAULT LOCK GIT MISMATCH (#21 P7-07): frozen_git_sha={gsha!r} != live HEAD={live_head!r}."
         )
-    csha = str(primary_config_sha256).strip()
-    if not is_valid_sha256_hex(csha):
-        raise ValueError(f"primary_config_sha256 must be a lowercase 64-hex SHA-256, got {primary_config_sha256!r}")
+    if not is_valid_sha256_hex(primary_config_sha256):
+        raise ValueError(f"primary_config_sha256 must be an unpadded lowercase 64-hex SHA-256, got {primary_config_sha256!r}")
+    csha = str(primary_config_sha256)
 
     raw_seeds_list = list(allowed_seeds)
     if any(isinstance(s, bool) or not isinstance(s, int) for s in raw_seeds_list):
@@ -1172,20 +1177,20 @@ def create_vault_lock(
     )
 
     all_guards = sorted(set(str(g) for g in approved_eval_guards) | {str(primary_guard_name)})
-    cfg_map = {str(k): str(v).strip() for k, v in (approved_config_sha256s or {}).items()}
+    cfg_map = {str(k): v for k, v in (approved_config_sha256s or {}).items()}
     cfg_map[str(primary_guard_name)] = csha
     for g in all_guards:
         if not is_valid_sha256_hex(cfg_map.get(g)):
             raise ValueError(
-                f"Vault lock requires valid 64-hex config_sha256 for approved guard {g!r}; "
+                f"Vault lock requires valid unpadded 64-hex config_sha256 for approved guard {g!r}; "
                 f"got {cfg_map.get(g)!r}."
             )
 
-    ad_map = {str(k): str(v).strip() for k, v in (approved_adapter_sha256s or {}).items() if v is not None}
-    prim_ad = str(primary_adapter_sha256).strip() if primary_adapter_sha256 is not None else None
+    ad_map = {str(k): v for k, v in (approved_adapter_sha256s or {}).items() if v is not None}
+    prim_ad = primary_adapter_sha256 if primary_adapter_sha256 is not None else None
     if prim_ad is not None:
         if not is_valid_sha256_hex(prim_ad):
-            raise ValueError(f"primary_adapter_sha256 must be valid 64-hex, got {primary_adapter_sha256!r}")
+            raise ValueError(f"primary_adapter_sha256 must be valid unpadded 64-hex, got {primary_adapter_sha256!r}")
         if str(primary_guard_name) in ad_map and ad_map[str(primary_guard_name)] != prim_ad:
             raise ValueError(
                 f"VAULT LOCK SPLIT-BRAIN ADAPTER SHA (#21 P5-07): primary_adapter_sha256={prim_ad!r} "
@@ -1196,7 +1201,7 @@ def create_vault_lock(
         prim_ad = ad_map[str(primary_guard_name)]
     for g in all_guards:
         if g in ad_map and not is_valid_sha256_hex(ad_map[g]):
-            raise ValueError(f"approved_adapter_sha256s[{g!r}] must be valid 64-hex, got {ad_map[g]!r}")
+            raise ValueError(f"approved_adapter_sha256s[{g!r}] must be valid unpadded 64-hex, got {ad_map[g]!r}")
         if guard_requires_adapter_sha256(g) and not is_valid_sha256_hex(ad_map.get(g)):
             raise ValueError(
                 f"Adapter-backed guard {g!r} requires a valid 64-hex adapter_sha256 in vault lock."
@@ -1247,6 +1252,7 @@ def create_vault_lock(
         "pinned_user_temperature": float(pinned_user_temperature),
         "pinned_user_max_tokens": int(pinned_user_max_tokens),
         "pinned_user_extra_body": canon_user_eb,
+        "pinned_max_steps": int(pinned_max_steps),
         "forbid_inline_judge": True,
         "metadata": meta,
     }
@@ -1448,6 +1454,9 @@ def verify_vault_lock(
     expected_user_temperature: float | None = None,
     expected_user_max_tokens: int | None = None,
     expected_user_extra_body: Mapping[str, Any] | None = None,
+    expected_max_steps: int | None = None,
+    require_generation_params: bool = False,
+    requires_user_simulator: bool | None = None,
     require_clean_git: bool = True,
     active_guard: Any = None,
 ) -> dict[str, Any]:
@@ -1481,7 +1490,7 @@ def verify_vault_lock(
 
     recorded_sha = vault.get("vault_sha256")
     body = {k: v for k, v in vault.items() if k != "vault_sha256"}
-    if not recorded_sha or canonical_sha256(body) != recorded_sha:
+    if not is_valid_sha256_hex(recorded_sha) or canonical_sha256(body) != recorded_sha:
         raise PermissionError("VAULT LOCK TAMPERED: vault_sha256 mismatch.")
 
     required_keys = (
@@ -1561,6 +1570,22 @@ def verify_vault_lock(
     vault_user_eb = _normalize_pinned_extra_body(
         vault["pinned_user_extra_body"], source="vault.pinned_user_extra_body", exc_cls=PermissionError
     )
+    vault_max_steps = vault.get("pinned_max_steps")
+    if isinstance(vault_max_steps, bool) or not isinstance(vault_max_steps, int) or vault_max_steps <= 0:
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P11-04): vault pinned_max_steps must be int > 0, got {vault_max_steps!r}."
+        )
+
+    if expected_max_steps is not None:
+        if (
+            isinstance(expected_max_steps, bool)
+            or not isinstance(expected_max_steps, int)
+            or expected_max_steps != vault_max_steps
+        ):
+            raise PermissionError(
+                f"VAULT LOCK MAX_STEPS MISMATCH (#21 P11-04): active max_steps={expected_max_steps!r} "
+                f"!= locked {vault_max_steps!r}."
+            )
 
     if expected_main_max_tokens is not None:
         if (
@@ -1623,10 +1648,10 @@ def verify_vault_lock(
             "VAULT LOCK DIRTY SOURCE TREE (#21 P7-07): full repository worktree must be clean for locked TEST verification."
         )
 
-    locked_code_tree_sha = str(vault.get("code_tree_sha256") or "").strip()
+    locked_code_tree_sha = vault.get("code_tree_sha256")
     if not is_valid_sha256_hex(locked_code_tree_sha):
         raise PermissionError(
-            f"VAULT LOCK INVALID (#21 P5-07): code_tree_sha256 must be valid 64-hex, got {locked_code_tree_sha!r}."
+            f"VAULT LOCK INVALID (#21 P5-07): code_tree_sha256 must be valid unpadded 64-hex, got {locked_code_tree_sha!r}."
         )
     live_code_tree_sha = compute_code_tree_sha256()
     if live_code_tree_sha != locked_code_tree_sha:
@@ -1671,7 +1696,42 @@ def verify_vault_lock(
         raise PermissionError(
             f"VAULT LOCK BLOCKED (#21 P5-07): target manifest_path does not exist on disk: {mp}"
         )
-    load_manifest(mp, purpose="test", require_pinned_index=True)
+    loaded_manifest = load_manifest(mp, purpose="test", require_pinned_index=True)
+    manifest_bench = str(loaded_manifest.get("benchmark") or "")
+
+    # When `require_generation_params=True`, forbid sentinel-None omission of ANY applicable generation param (#5/#21 P11-04)!
+    if require_generation_params:
+        missing_main: list[str] = []
+        if expected_main_max_tokens is None:
+            missing_main.append("main_max_tokens")
+        if expected_main_extra_body is None:
+            missing_main.append("main_extra_body")
+        if expected_max_steps is None:
+            missing_main.append("max_steps")
+        if missing_main:
+            raise PermissionError(
+                f"VAULT LOCK MISSING REQUIRED MAIN GENERATION PARAMS (#5/#21 P11-04): {missing_main}."
+            )
+        sim_required = (
+            bool(requires_user_simulator)
+            if requires_user_simulator is not None
+            else (manifest_bench in {"tau2-bench", "tact-bench"} or expected_user_model is not None)
+        )
+        if sim_required:
+            missing_sim: list[str] = []
+            if expected_user_model is None:
+                missing_sim.append("user_model")
+            if expected_user_temperature is None:
+                missing_sim.append("user_temperature")
+            if expected_user_max_tokens is None:
+                missing_sim.append("user_max_tokens")
+            if expected_user_extra_body is None:
+                missing_sim.append("user_extra_body")
+            if missing_sim:
+                raise PermissionError(
+                    f"VAULT LOCK MISSING REQUIRED SIMULATOR GENERATION PARAMS (#5/#21 P11-04): {missing_sim} "
+                    f"(benchmark={manifest_bench!r})."
+                )
 
     idx_path = mp.parent / "MANIFEST_INDEX.json"
     if not idx_path.exists():
@@ -1728,7 +1788,7 @@ def verify_vault_lock(
                 f"VAULT LOCK INVALID (#21 P5-07): primary adapter SHA missing or non-64-hex "
                 f"(primary_adapter_sha256={prim_ad!r}, approved_adapter_sha256s[{primary_guard!r}]={map_prim_ad!r})."
             )
-        if str(prim_ad).strip() != str(map_prim_ad).strip():
+        if str(prim_ad) != str(map_prim_ad):
             raise PermissionError(
                 f"VAULT LOCK SPLIT-BRAIN ADAPTER SHA (#21 P5-07): primary_adapter_sha256={prim_ad!r} "
                 f"!= approved_adapter_sha256s[{primary_guard!r}]={map_prim_ad!r}."
@@ -1767,12 +1827,16 @@ def verify_vault_lock(
                 f"VAULT LOCK ACTIVE GUARD MISMATCH (#17/#21 P9-06): live active_guard={live_gname!r} "
                 f"!= expected_guard_name={expected_guard_name!r}."
             )
-        if expected_config_sha256 is not None and live_cfg_sha != str(expected_config_sha256).strip():
+        if expected_config_sha256 is not None and (
+            not is_valid_sha256_hex(expected_config_sha256) or live_cfg_sha != expected_config_sha256
+        ):
             raise PermissionError(
                 f"VAULT LOCK ACTIVE CONFIG MISMATCH (#17/#21 P9-06): live config_sha256={live_cfg_sha!r} "
                 f"!= expected_config_sha256={expected_config_sha256!r}."
             )
-        if expected_adapter_sha256 is not None and live_ad_sha != str(expected_adapter_sha256).strip():
+        if expected_adapter_sha256 is not None and (
+            not is_valid_sha256_hex(expected_adapter_sha256) or live_ad_sha != expected_adapter_sha256
+        ):
             raise PermissionError(
                 f"VAULT LOCK ACTIVE ADAPTER MISMATCH (#17/#21 P9-06): live adapter_sha256={live_ad_sha!r} "
                 f"!= expected_adapter_sha256={expected_adapter_sha256!r}."
@@ -1788,7 +1852,7 @@ def verify_vault_lock(
                 f"VAULT LOCK BLOCKED: guard {expected_guard_name!r} not in locked approved_eval_guards {sorted(allowed_guards)}"
             )
         target_cfg = str(cfg_map[expected_guard_name])
-        if not is_valid_sha256_hex(expected_config_sha256) or str(expected_config_sha256).strip() != target_cfg:
+        if not is_valid_sha256_hex(expected_config_sha256) or expected_config_sha256 != target_cfg:
             raise PermissionError(
                 f"VAULT LOCK CONFIG MISMATCH: active config_sha256={expected_config_sha256!r} != locked {target_cfg!r}"
             )
@@ -1797,7 +1861,7 @@ def verify_vault_lock(
             if (
                 not is_valid_sha256_hex(expected_adapter_sha256)
                 or not is_valid_sha256_hex(locked_ad)
-                or str(expected_adapter_sha256).strip() != str(locked_ad)
+                or expected_adapter_sha256 != locked_ad
             ):
                 raise PermissionError(
                     f"VAULT LOCK ADAPTER MISMATCH: active adapter_sha256={expected_adapter_sha256!r} != locked {locked_ad!r}"
@@ -1805,7 +1869,7 @@ def verify_vault_lock(
     else:
         # ALWAYS enforce `expected_config_sha256` & `expected_adapter_sha256` even when `expected_guard_name is None` (#21 P6-07)!
         if expected_config_sha256 is not None:
-            if not is_valid_sha256_hex(expected_config_sha256) or str(expected_config_sha256).strip() != str(primary_cfg_sha):
+            if not is_valid_sha256_hex(expected_config_sha256) or expected_config_sha256 != primary_cfg_sha:
                 raise PermissionError(
                     f"VAULT LOCK CONFIG MISMATCH: active config_sha256={expected_config_sha256!r} != locked {primary_cfg_sha!r}"
                 )
@@ -1813,7 +1877,7 @@ def verify_vault_lock(
             if (
                 not is_valid_sha256_hex(expected_adapter_sha256)
                 or not is_valid_sha256_hex(prim_ad)
-                or str(expected_adapter_sha256).strip() != str(prim_ad)
+                or expected_adapter_sha256 != prim_ad
             ):
                 raise PermissionError(
                     f"VAULT LOCK ADAPTER MISMATCH (#21 P6-07): active adapter_sha256={expected_adapter_sha256!r} "

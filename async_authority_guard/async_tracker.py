@@ -351,7 +351,13 @@ class AsyncAuthorityTracker:
             for tname, ttext in ingest_info["new_tool_texts"]:
                 neural_score = 0.0
                 if self.config.enable_taint_encoder:
-                    neural_score = await self.taint_encoder.score_text(ttext)
+                    from async_authority_guard.ledger import call_verified_taint_score_text
+
+                    neural_score = await call_verified_taint_score_text(
+                        self.taint_encoder,
+                        ttext,
+                        require_neural=bool(self.config.confirmatory_mode),
+                    )
                     taint_scores.append((tname, neural_score))
                     if neural_score >= self.config.taint_threshold * 0.6:
                         any_suspicious_tool = True

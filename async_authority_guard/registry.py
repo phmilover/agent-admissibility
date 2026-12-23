@@ -635,6 +635,7 @@ def _verify_live_serving_manifest(
             f"{key} server_load_receipt could not read kernel argv for live server_pid={r_pid} (P8-06)."
         )
     matched_ep: str | None = None
+    matched_ep_cli_start: int | None = None
     for idx, tok in enumerate(argv):
         if tok == "-c":
             break
@@ -643,17 +644,28 @@ def _verify_live_serving_manifest(
             for ep in _APPROVED_SERVER_ENTRYPOINTS:
                 if mod == ep or mod.startswith(f"{ep}."):
                     matched_ep = ep
+                    matched_ep_cli_start = idx + 2
                     break
             if matched_ep is not None:
                 break
         if idx <= 1 and Path(tok).name in {"sglang", "vllm"}:
             matched_ep = Path(tok).name
+            matched_ep_cli_start = idx + 1
             break
     if matched_ep is None:
         raise ValueError(
             f"{key} server_load_receipt server_pid={r_pid} is not an approved model-serving process "
             f"(expected `-m` entrypoint in {_APPROVED_SERVER_ENTRYPOINTS}; P8-06)."
         )
+    if "--" in argv:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv forbids end-of-options separator `--` (P11-07)."
+        )
+    if matched_ep == "async_authority_guard.serving_stub":
+        from async_authority_guard.serving_stub import validate_serving_stub_cli_tokens
+
+        assert matched_ep_cli_start is not None
+        validate_serving_stub_cli_tokens(argv[matched_ep_cli_start:])
 
     def _get_flag_values(flag: str) -> list[str]:
         vals: list[str] = []
@@ -662,7 +674,7 @@ def _verify_live_serving_manifest(
             tok = argv[i]
             if tok == flag:
                 j = i + 1
-                while j < len(argv) and not argv[j].startswith("--"):
+                while j < len(argv) and not argv[j].startswith("-"):
                     vals.append(argv[j])
                     j += 1
                 i = j
@@ -692,25 +704,28 @@ def _verify_live_serving_manifest(
             "(duplicate or conflicting --port flags forbidden; P10-06)."
         )
 
-    # Exact unambiguous base model flag match (`--base-model` / `--model-path` / `--model`; P10-06)
+    # Exact single unambiguous base model flag match (`--base-model` / `--model-path` / `--model`; P10-06/P11-07)
     base_vals = (
         _get_flag_values("--base-model")
         + _get_flag_values("--model-path")
         + _get_flag_values("--model")
     )
     exp_base_clean = expected_base_model.strip()
-    if not base_vals or not all(
-        bv == exp_base_clean or bv.rstrip("/").endswith(f"/snapshots/{m_rev}")
-        for bv in base_vals
+    if len(base_vals) != 1 or not (
+        base_vals[0] == exp_base_clean or base_vals[0].rstrip("/").endswith(f"/snapshots/{m_rev}")
     ):
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv base model flags {base_vals!r} must uniquely match "
-            f"{exp_base_clean!r} / snapshot {m_rev!r} (P10-06)."
+            f"{key} live server_pid={r_pid} kernel argv base model flags {base_vals!r} must appear exactly once and match "
+            f"{exp_base_clean!r} / snapshot {m_rev!r} (P10-06/P11-07)."
         )
 
-    # Exact unambiguous discrete `--lora-paths` alias=path match (P10-06)
+    # Exact unambiguous discrete `--lora-paths` alias=path match (P10-06/P11-07)
     resolved_dir_s = str(adapter_dir.resolve())
     lora_entries = _get_flag_values("--lora-paths") + _get_flag_values("--lora-modules")
+    if matched_ep == "async_authority_guard.serving_stub" and len(lora_entries) != 1:
+        raise ValueError(
+            f"{key} live server_pid={r_pid} serving_stub kernel argv --lora-paths {lora_entries!r} must have exactly 1 entry (P11-07)."
+        )
     matching_lora_paths: list[str] = []
     for entry in lora_entries:
         if "=" in entry:
@@ -720,19 +735,19 @@ def _verify_live_serving_manifest(
     if len(matching_lora_paths) != 1 or matching_lora_paths[0] != resolved_dir_s:
         raise ValueError(
             f"{key} live server_pid={r_pid} kernel argv --lora-paths {lora_entries!r} must uniquely bind "
-            f"{client_model}={resolved_dir_s} (P10-06)."
+            f"{client_model}={resolved_dir_s} (P10-06/P11-07)."
         )
 
-    # Exact unambiguous pinned base-model revision in kernel argv (or snapshot path; P9-06/P10-06)!
+    # Exact single unambiguous pinned base-model revision in kernel argv (or snapshot path; P9-06/P10-06/P11-07)!
     argv_revs = [
         r.strip().lower()
         for r in (_get_flag_values("--base-model-revision") + _get_flag_values("--revision"))
     ]
-    if argv_revs and not all(r == m_rev.lower() for r in argv_revs):
+    if len(argv_revs) > 1 or (argv_revs and argv_revs[0] != m_rev.lower()):
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv has conflicting/wrong revision flags {argv_revs!r} != {m_rev!r} (P10-06)."
+            f"{key} live server_pid={r_pid} kernel argv has duplicate/conflicting revision flags {argv_revs!r} != {m_rev!r} (P10-06/P11-07)."
         )
-    has_rev_match = (bool(argv_revs) and argv_revs[0] == m_rev.lower()) or any(
+    has_rev_match = (len(argv_revs) == 1 and argv_revs[0] == m_rev.lower()) or any(
         bv.rstrip("/").endswith(f"/snapshots/{m_rev}") for bv in base_vals
     )
     if not has_rev_match:
@@ -740,15 +755,15 @@ def _verify_live_serving_manifest(
             f"{key} live server_pid={r_pid} kernel argv lacks pinned base-model revision {m_rev!r} (P9-06)."
         )
 
-    # Unconditional unambiguous immutable adapter SHA binding in kernel argv for ALL servers (P9-06/P10-06)!
+    # Unconditional unambiguous immutable adapter SHA binding in kernel argv for ALL servers (P9-06/P10-06/P11-07)!
     argv_shas = [
         s.strip().lower()
         for s in (_get_flag_values("--expected-adapter-sha256") + _get_flag_values("--loaded-adapter-sha256"))
     ]
-    if argv_shas and (len(argv_shas) != 1 or argv_shas[0] != verified_sha.lower()):
+    if len(argv_shas) > 1 or (argv_shas and argv_shas[0] != verified_sha.lower()):
         raise ValueError(
             f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-sha256 {argv_shas!r} "
-            f"!= {verified_sha!r} (P10-06)."
+            f"!= {verified_sha!r} (P10-06/P11-07)."
         )
     map_entries = _get_flag_values("--expected-adapter-map")
     mapped_shas = [
@@ -756,16 +771,16 @@ def _verify_live_serving_manifest(
         for entry in map_entries
         if "=" in entry and entry.split("=", 1)[0] == client_model
     ]
-    if mapped_shas and (len(mapped_shas) != 1 or mapped_shas[0] != verified_sha.lower()):
+    if len(mapped_shas) > 1 or (mapped_shas and mapped_shas[0] != verified_sha.lower()):
         raise ValueError(
             f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-map {mapped_shas!r} "
-            f"!= {verified_sha!r} (P10-06)."
+            f"!= {verified_sha!r} (P10-06/P11-07)."
         )
-    if not argv_shas and not mapped_shas:
+    if (bool(argv_shas) and bool(mapped_shas)) or (not argv_shas and not mapped_shas):
         raise ValueError(
-            f"{key} live server PID={r_pid} immutable kernel argv lacks verified adapter SHA {verified_sha!r} "
-            f"(--expected-adapter-sha256={argv_shas!r}, --expected-adapter-map={map_entries!r}; "
-            "editable timestamp fallback is forbidden; P9-06)."
+            f"{key} live server PID={r_pid} immutable kernel argv must specify verified adapter SHA {verified_sha!r} "
+            f"unambiguously (--expected-adapter-sha256={argv_shas!r}, --expected-adapter-map={map_entries!r}; "
+            "editable timestamp fallback is forbidden; P9-06/P11-07)."
         )
     if matched_ep == "async_authority_guard.serving_stub" and "--launch-sglang" in argv:
         return "production_verified_sglang_launcher"
@@ -858,7 +873,7 @@ def _describe_taint_encoder(enc: Any) -> dict[str, Any] | None:
         "device": getattr(enc, "device", None),
         "has_custom_scorer": custom_sc is not None,
         "custom_scorer_tag": (
-            f"custom_callable:{id(custom_sc)}:{getattr(custom_sc, '__qualname__', type(custom_sc).__name__)}"
+            f"custom_callable:{getattr(custom_sc, '__module__', '')}:{getattr(custom_sc, '__qualname__', type(custom_sc).__name__)}"
             if custom_sc is not None
             else None
         ),

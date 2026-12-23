@@ -185,6 +185,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         weights_vram_mb=args.weights_vram_mb,
         b0_baseline_vram_mb=args.b0_baseline_vram_mb,
     )
+    if args.max_steps is None or isinstance(args.max_steps, bool) or int(args.max_steps) <= 0:
+        raise ValueError(f"CLI --max-steps must be a positive integer, got {args.max_steps!r} (#5/#21 P11-04).")
     mode = None if args.mode == "auto" else ExecutionMode(args.mode)
     seeds = [int(s) for s in args.seeds] if args.seeds else None
     _, summary = asyncio.run(
