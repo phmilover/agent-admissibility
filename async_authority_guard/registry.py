@@ -235,8 +235,32 @@ def validate_and_hash_lora_safetensors_dir(
             f"Adapter directory {root} must contain non-empty adapter_model.safetensors weights "
             "(legacy/unverified .bin-only adapters are rejected)."
         )
+    return validate_and_hash_lora_safetensors_bytes(
+        cfg_path.read_bytes(),
+        st_path.read_bytes(),
+        root=root,
+        cfg_path=cfg_path,
+        st_path=st_path,
+        expected_r=expected_r,
+        expected_sha256=expected_sha256,
+        expected_base_model=expected_base_model,
+        require_pinned_sha=require_pinned_sha,
+    )
 
-    cfg_bytes = cfg_path.read_bytes()
+
+def validate_and_hash_lora_safetensors_bytes(
+    cfg_bytes: bytes,
+    st_bytes: bytes,
+    *,
+    root: Path = Path("<memory>"),
+    cfg_path: Path = Path("<memory>/adapter_config.json"),
+    st_path: Path = Path("<memory>/adapter_model.safetensors"),
+    expected_r: int | None = None,
+    expected_sha256: str | None = None,
+    expected_base_model: str | None = None,
+    require_pinned_sha: bool = False,
+) -> dict[str, Any]:
+    """Validate raw PEFT LoRA adapter_config.json + adapter_model.safetensors bytes in memory."""
     try:
         cfg_obj = json.loads(cfg_bytes.decode("utf-8"))
     except Exception as exc:
@@ -271,7 +295,6 @@ def validate_and_hash_lora_safetensors_dir(
     eff_base = (expected_base_model or cfg_base or "").strip()
     module_shapes = _KNOWN_MODEL_MODULE_SHAPES.get(eff_base)
 
-    st_bytes = st_path.read_bytes()
     if len(st_bytes) < 16:
         raise ValueError(f"Adapter safetensors file {st_path} is truncated ({len(st_bytes)} bytes)")
     hdr_len = struct.unpack("<Q", st_bytes[:8])[0]
