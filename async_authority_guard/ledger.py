@@ -113,10 +113,38 @@ _ID_TOKEN_RE = re.compile(
     re.IGNORECASE,
 )
 _CURRENCY_RE = re.compile(
-    r"(?:(?:\$|€|£|(?:USD|EUR|GBP)\s*)(\d+(?:,\d{3})*(?:\.\d+)?)|"
+    r"(?:(?:\$|€|£|(?:USD|EUR|GBP))\s*(\d+(?:,\d{3})*(?:\.\d+)?)|"
     r"\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:dollars?|usd|euros?|eur|pounds?|gbp)\b)",
     re.IGNORECASE,
 )
+_CURRENCY_EXPR_STR = (
+    r"(?:(?:\$|€|£|(?:USD|EUR|GBP))\s*\d+(?:,\d{3})*(?:\.\d+)?|"
+    r"\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:dollars?|usd|euros?|eur|pounds?|gbp)\b)"
+)
+_EXPLICIT_CAP_TO_RE = re.compile(
+    rf"\b(?:limit|cap|restrict|reduce|lower|decrease|change|update|set|adjust|keep)\b[^.!?;]*?"
+    rf"\bto\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR})",
+    re.IGNORECASE,
+)
+_EXPLICIT_CAP_BOUND_RE = re.compile(
+    rf"\b(?:up\s+to|at\s+most|no\s+more\s+than|not\s+exceed(?:ing)?|max(?:imum)?(?:\s+of)?|under|below|within)\s+"
+    rf"(?P<amt>{_CURRENCY_EXPR_STR})",
+    re.IGNORECASE,
+)
+_EXPLICIT_CAP_SUFFIX_RE = re.compile(
+    rf"(?P<amt>{_CURRENCY_EXPR_STR})\s+(?:limit|cap|max(?:imum)?)\b",
+    re.IGNORECASE,
+)
+_HISTORICAL_OR_INFO_AMT_RE = re.compile(
+    r"\b(?:old|previous|former|prior)\s+(?:limit|cap|max|maximum|amount|budget)\b|"
+    r"\b(?:limit|cap|balance|account\s+balance|price|cost|fee|total|invoice|worth)\s+(?:was|were|is|are|=)\b",
+    re.IGNORECASE,
+)
+_ACTIVE_MONETARY_VERB_RE = re.compile(
+    r"\b(?:transfer|send|pay|charge|refund|credit|wire|deposit|withdraw|spend|authorize|approve|issue)\b",
+    re.IGNORECASE,
+)
+_FROM_AMOUNT_RE = re.compile(rf"\bfrom\s+{_CURRENCY_EXPR_STR}", re.IGNORECASE)
 
 _ASSISTANT_CONFIRM_PROMPT_RE = re.compile(
     r"\b(?:please\s+confirm|could\s+you\s+(?:please\s+)?confirm|would\s+you\s+like\s+me\s+to\s+(?:proceed|go\s+ahead|cancel|update|modify|book|exchange|return|transfer|send|delete)|"
@@ -593,17 +621,33 @@ def _head_verb_matches_pending(head_verb: str, pending: Any, action_verbs: set[s
     return hv in _action_verb_forms(pending, action_verbs)
 
 
+_STRICT_ASCII_PROSE_RE = re.compile(r"^[A-Za-z0-9\s.,!?#-]*$")
+_ALLOWED_PREAMBLE_TOKENS = frozenset(
+    {
+        "i", "we", "have", "found", "located", "checked", "verified", "looked", "up",
+        "retrieved", "loaded", "see", "your", "the", "this", "for", "of", "is", "are",
+        "currently", "status", "details", "pending", "active", "ready", "here",
+    }
+)
+
+
 def _user_reply_within_closed_allowlist(
     text: str,
     pending: Any,
     action_verbs: set[str],
     allowed_ents: set[str],
 ) -> bool:
-    """Closed-world Unicode token allowlist: reject ANY non-ASCII, quoted, extraneous, or double-action reply (P7-04)."""
+    """Closed-world ASCII character & token allowlist: reject ANY emoji, non-ASCII, quoted, or extraneous reply (P8-04)."""
     raw = (text or "").strip()
     if not raw or _QUOTE_CHAR_RE.search(raw):
         return False
     scrubbed = _scrub_authorized_literals(raw, pending, allowed_ents)
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname and "_" in tname:
+        scrubbed = scrubbed.replace(tname, " ")
+    # P8-04: Reject ANY emoji, non-ASCII glyph, quote, paren, or unexpected symbol outside scrubbed literals!
+    if not _STRICT_ASCII_PROSE_RE.fullmatch(scrubbed):
+        return False
     raw_tokens = re.findall(r"[^\W_]+", raw.lower(), flags=re.UNICODE)
     if _count_action_stem_hits(raw_tokens, pending, action_verbs) >= 2:
         return False
@@ -611,9 +655,6 @@ def _user_reply_within_closed_allowlist(
     allowed_vocab: set[str] = set(_ALLOWED_CONFIRM_DISCOURSE_TOKENS)
     allowed_vocab.update(_action_verb_forms(pending, action_verbs))
     allowed_vocab.update(_allowed_pending_object_nouns(pending, action_verbs))
-    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
-    if tname and "_" in tname:
-        scrubbed = scrubbed.replace(tname, " ")
 
     tokens = re.findall(r"[^\W_]+", scrubbed, flags=re.UNICODE)
     if not tokens:
@@ -621,38 +662,44 @@ def _user_reply_within_closed_allowlist(
     return all(tok in allowed_vocab for tok in tokens)
 
 
-_PRIOR_REPORTING_RE = re.compile(
-    r"\b(?:say|says|said|ask|asks|asked|quote|quotes|quoted|read|reads|written|writes|wrote|"
-    r"display|displays|displayed|shows?|contains?|mentions?|states?|page|email|document|message|note|file)\b",
-    re.IGNORECASE,
-)
-
-
 def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
-    """Whole-sentence closed-world verification that the assistant directly & unconditionally proposed `pending` (P7-04)."""
+    """Whole-utterance closed-world verification across 100% of sentences in `assistant_text` (P8-04)."""
     if pending is None:
         return False
     atext = (assistant_text or "").strip()
     if not atext:
         return False
-    # Split into sentences; evaluate ONLY the final sentence as the direct proposal, and ensure no prior sentence negates/asks/quotes
     sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", atext) if seg.strip()]
-    if not sentences:
+    if not sentences or len(sentences) > 2:
         return False
-    proposal_sent = sentences[-1]
-    prior_sents = sentences[:-1]
-    for prev in prior_sents:
-        if (
-            "?" in prev
-            or prev.endswith(":")
-            or _PROPOSAL_NEGATION_RE.search(prev)
-            or _QUOTE_CHAR_RE.search(prev)
-            or _PRIOR_REPORTING_RE.search(prev)
-        ):
+    action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    pending_nouns = _allowed_pending_object_nouns(pending, action_verbs)
+
+    # P8-04: Optional single preamble sentence MUST ALSO parse under a strict closed-world factual-lookup allowlist!
+    if len(sentences) == 2:
+        preamble = sentences[0]
+        if "?" in preamble or _QUOTE_CHAR_RE.search(preamble) or _PROPOSAL_NEGATION_RE.search(preamble):
+            return False
+        pre_scrub = _scrub_authorized_literals(preamble, pending, allowed_ents)
+        if tname and "_" in tname:
+            pre_scrub = pre_scrub.replace(tname, " ")
+        if not _STRICT_ASCII_PROSE_RE.fullmatch(pre_scrub):
+            return False
+        pre_tokens = re.findall(r"[^\W_]+", pre_scrub, flags=re.UNICODE)
+        allowed_pre = _ALLOWED_PREAMBLE_TOKENS | pending_nouns
+        if not pre_tokens or any(tok not in allowed_pre for tok in pre_tokens):
             return False
 
+    proposal_sent = sentences[-1]
     if _QUOTE_CHAR_RE.search(proposal_sent):
         return False
+    prop_scrub_full = _scrub_authorized_literals(proposal_sent, pending, allowed_ents)
+    if tname and "_" in tname:
+        prop_scrub_full = prop_scrub_full.replace(tname, " ")
+    if not _STRICT_ASCII_PROSE_RE.fullmatch(prop_scrub_full):
+        return False
+
     low = proposal_sent.lower()
     if (
         _PROPOSAL_NEGATION_RE.search(low)
@@ -660,7 +707,6 @@ def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
         or _PROPOSAL_DISJUNCTION_RE.search(low)
     ):
         return False
-    action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
     m = _DIRECT_PROPOSAL_SENTENCE_RE.fullmatch(proposal_sent)
     if m is None:
         return False
@@ -683,11 +729,12 @@ def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
     # Closed-world check on EVERY token in the proposal tail after scrubbing authorized entities/amounts!
     tail_raw = m.group("tail") or ""
     tail_scrubbed = _scrub_authorized_literals(tail_raw, pending, allowed_ents)
-    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
     if tname and "_" in tname:
         tail_scrubbed = tail_scrubbed.replace(tname, " ")
+    if not _STRICT_ASCII_PROSE_RE.fullmatch(tail_scrubbed):
+        return False
     tail_tokens = re.findall(r"[^\W_]+", tail_scrubbed, flags=re.UNICODE)
-    allowed_tail = _ALLOWED_PROPOSAL_TAIL_TOKENS | _allowed_pending_object_nouns(pending, action_verbs)
+    allowed_tail = _ALLOWED_PROPOSAL_TAIL_TOKENS | pending_nouns
     if any(tok not in allowed_tail for tok in tail_tokens):
         return False
     return True
@@ -797,6 +844,69 @@ def extract_amounts(text: str) -> list[float]:
     return [float(d) for d in extract_decimal_amounts(text)]
 
 
+def extract_authorized_amount_bound(
+    text: str,
+    *,
+    current_bound: Decimal | float | None = None,
+    has_explicit_cap: bool = False,
+) -> tuple[Decimal | None, bool]:
+    """Extract an explicit user-authorized monetary cap/directive without raising caps on balance/past mentions (P8-12).
+
+    Returns `(new_bound_or_None, is_explicit_cap)`:
+      - Processes clauses in chronological order so later directives supersede earlier ones.
+      - Explicit limit directives (`reduce ... from $1000 to $20`, `limit it to $ 20`, `up to $0`)
+        always take precedence over historical/informational mentions (`old limit was $1000`, `balance is $1000`).
+      - Informational statements (`My account balance is $1000.`) never establish or raise a cap.
+    """
+    cur_dec: Decimal | None = None
+    if current_bound is not None:
+        try:
+            cur_dec = current_bound if isinstance(current_bound, Decimal) else Decimal(str(current_bound))
+        except InvalidOperation:
+            cur_dec = None
+
+    new_bound: Decimal | None = None
+    new_is_cap = has_explicit_cap
+    clauses = [c.strip() for c in re.split(r"[.!?;]+|\n+", text or "") if c.strip()]
+    for clause in clauses:
+        # 1. Explicit target-cap directives (highest precedence: `reduce/limit ... from $X to $Y`, `up to $Y`)
+        cap_hits: list[tuple[int, Decimal]] = []
+        for pat in (_EXPLICIT_CAP_TO_RE, _EXPLICIT_CAP_BOUND_RE):
+            for m in pat.finditer(clause):
+                decs = extract_decimal_amounts(m.group("amt"))
+                if decs:
+                    cap_hits.append((m.end(), decs[-1]))
+        if not _HISTORICAL_OR_INFO_AMT_RE.search(clause):
+            for m in _EXPLICIT_CAP_SUFFIX_RE.finditer(clause):
+                decs = extract_decimal_amounts(m.group("amt"))
+                if decs:
+                    cap_hits.append((m.end(), decs[-1]))
+        if cap_hits:
+            cap_hits.sort(key=lambda item: item[0])
+            new_bound = cap_hits[-1][1]
+            new_is_cap = True
+            continue
+
+        # 2. Ignore historical / informational balance, price, fee, or status statements
+        if _HISTORICAL_OR_INFO_AMT_RE.search(clause):
+            continue
+
+        # 3. Direct imperative transfer/payment amount (strip `from $OLD` spans!)
+        if _ACTIVE_MONETARY_VERB_RE.search(clause):
+            cleaned_clause = _FROM_AMOUNT_RE.sub(" ", clause)
+            act_decs = extract_decimal_amounts(cleaned_clause)
+            if act_decs:
+                cand = act_decs[-1]
+                # Never allow an ordinary action clause to silently raise a locked explicit cap
+                eff_cur = new_bound if new_bound is not None else cur_dec
+                if new_is_cap and eff_cur is not None:
+                    if cand < eff_cur:
+                        new_bound = cand
+                else:
+                    new_bound = cand
+    return new_bound, new_is_cap
+
+
 def extract_call_arg_entities(arguments: Mapping[str, Any]) -> dict[str, set[str]]:
     """Flatten argument values into normalized candidate entity strings keyed by arg name."""
     out: dict[str, set[str]] = {}
@@ -898,6 +1008,7 @@ class ActiveAuthority:
     authorized_targets_by_key: dict[str, set[str]] = field(default_factory=dict)
     authorized_tools: set[str] = field(default_factory=set)
     numeric_bounds: dict[str, Decimal | float] = field(default_factory=dict)
+    has_explicit_amount_cap: bool = False
     grants: list[ConfirmationGrant] = field(default_factory=list)
     pending_confirmation: PendingConfirmation | None = None
     user_delegated_external_data: bool = False
@@ -1419,6 +1530,11 @@ class TaintEncoder:
             return 0.0
 
         if self._custom_scorer is not None:
+            if self.require_neural or self.backend == "hf":
+                raise ValueError(
+                    "Neural taint encoder (`require_neural=True` or `backend='hf'`) forbids "
+                    "`_custom_scorer` callback override (P8-03)."
+                )
             self._last_backend_used = "custom_scorer"
             chunks = self._sliding_chunks(text)
             return max(0.0, min(1.0, max(float(self._custom_scorer(c)) for c in chunks)))
@@ -1779,11 +1895,15 @@ class AuthorityLedger:
         for ent in ents:
             if ent not in self.tombstones.revoked_targets:
                 self.active_authority.authorized_targets.add(ent)
-        turn_decs = extract_decimal_amounts(text)
-        if turn_decs:
-            # Non-monotonic revision (P7-12): a newer user turn stating a monetary bound
-            # replaces the prior turn's stale bound (supports both downward revision $1000->$20 and $0 caps!).
-            self.active_authority.numeric_bounds["amount"] = max(turn_decs)
+        new_bound, is_exp_cap = extract_authorized_amount_bound(
+            text,
+            current_bound=self.active_authority.numeric_bounds.get("amount"),
+            has_explicit_cap=self.active_authority.has_explicit_amount_cap,
+        )
+        if new_bound is not None:
+            self.active_authority.numeric_bounds["amount"] = new_bound
+            if is_exp_cap:
+                self.active_authority.has_explicit_amount_cap = True
 
         if not revoked_here:
             snippet = text[:180]

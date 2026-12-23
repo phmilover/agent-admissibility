@@ -34,6 +34,7 @@ from sota_guard_eval.manifests import (
     load_manifest,
     save_verified_npz_with_provenance,
     verify_derived_jsonl_provenance,
+    verify_derived_jsonl_provenance_and_load,
     verify_npz_provenance,
     verify_npz_provenance_and_load,
 )
@@ -438,7 +439,7 @@ def train_suffix_alora_and_probe(
         "estimated_incremental_vram_mb": est_mb,
     }
 
-    # Verify BOTH train_hidden_npz AND val_hidden_npz BEFORE any probe.fit() call (#4 P7-02)!
+    # Verify BOTH train_hidden_npz AND val_hidden_npz AND cross-archive compatibility BEFORE probe.fit() (#4 P8-02)!
     verified_train: tuple[np.ndarray, np.ndarray, dict[str, Any]] | None = None
     verified_val: tuple[np.ndarray, np.ndarray, dict[str, Any]] | None = None
     if train_hidden_npz is not None:
@@ -455,6 +456,25 @@ def train_suffix_alora_and_probe(
             purpose="calibrate",
             expected_extraction_receipt_sha256=expected_val_receipt_sha256,
         )
+    if verified_train is not None and verified_val is not None:
+        _, _, tr_prov_chk = verified_train
+        _, _, va_prov_chk = verified_val
+        tr_rec = tr_prov_chk.get("extraction_receipt") or {}
+        va_rec = va_prov_chk.get("extraction_receipt") or {}
+        for compat_field in (
+            "extractor_model_id",
+            "extractor_model_revision",
+            "layer_index",
+            "feature_dim",
+            "x_dtype",
+        ):
+            tr_val = tr_rec.get(compat_field, tr_prov_chk.get(compat_field))
+            va_val = va_rec.get(compat_field, va_prov_chk.get(compat_field))
+            if tr_val is None or va_val is None or tr_val != va_val:
+                raise ValueError(
+                    f"NPZ PROVENANCE P8-02 FIT/VAL MISMATCH: {compat_field!r} differs between "
+                    f"train_hidden_npz ({tr_val!r}) and val_hidden_npz ({va_val!r}); refusing probe.fit()."
+                )
 
     if verified_train is not None:
         X_tr, y_tr, tr_prov = verified_train
@@ -473,11 +493,13 @@ def train_suffix_alora_and_probe(
 
     if cfg.sft_jsonl:
         mpath = train_fw.manifest_path
-        verify_derived_jsonl_provenance(
+        # Single-open zero-TOCTOU read & verify BEFORE any torch import (#4/#22 P8-01)!
+        sft_rows_loaded, sft_prov = verify_derived_jsonl_provenance_and_load(
             cfg.sft_jsonl,
             manifests_dir=mpath.parent,
             allowed_manifest_name=mpath.name,
             expected_recipe="o2_dual_mode_sft",
+            require_sidecar=True,
         )
         sft_rows = verify_jsonl_against_firewall(
             cfg.sft_jsonl,
@@ -486,6 +508,8 @@ def train_suffix_alora_and_probe(
             verify_canonical_content=True,
             expected_kind="sft",
             expected_recipe="o2_dual_mode_sft",
+            _preloaded_rows=sft_rows_loaded,
+            _preloaded_file_sha256=sft_prov["file_sha256"],
         )
 
         import torch  # type: ignore[import-not-found]

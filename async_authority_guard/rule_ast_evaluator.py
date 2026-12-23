@@ -325,6 +325,17 @@ def _measure_env_size(roots: Sequence[Any]) -> tuple[int, int]:
             seen_containers.add(cid)
             total_elems += len(cur)
             stack.extend(cur)
+        else:
+            # P8-11: Traverse `__self__` / `__wrapped__` on stored bound methods so `([0]*3000).count` cannot hide collections!
+            cid = id(cur)
+            if cid not in seen_containers:
+                seen_containers.add(cid)
+                owner = getattr(cur, "__self__", None)
+                if owner is not None:
+                    stack.append(owner)
+                wrapped = getattr(cur, "__wrapped__", None)
+                if wrapped is not None:
+                    stack.append(wrapped)
     return total_elems, total_chars
 
 
@@ -923,7 +934,17 @@ class RuleAstEvaluator:
             self._active_envs.append(scope)
             try:
                 if idx == len(generators):
-                    results.append((self._eval_expr(key_expr, scope), self._eval_expr(val_expr, scope)))
+                    mark_kv = len(self._active_temporaries)
+                    try:
+                        k_val = self._eval_expr(key_expr, scope)
+                        self._active_temporaries.append(k_val)
+                        self._check_temp_budget(scope)
+                        v_val = self._eval_expr(val_expr, scope)
+                        self._active_temporaries.append(v_val)
+                        self._check_temp_budget(scope)
+                        results.append((k_val, v_val))
+                    finally:
+                        del self._active_temporaries[mark_kv:]
                     if len(results) > MAX_COLLECTION_SIZE:
                         raise RuleEvaluationError("DictComp exceeded size bound")
                     self._check_temp_budget(scope)

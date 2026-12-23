@@ -90,15 +90,16 @@ def _make_valid_lora_dir(
     (root / "adapter_config.json").write_text(json.dumps(cfg), encoding="utf-8")
 
     in_dim, out_dim = (2560, 8192) if "3.5-4B" in base_model else (2048, 2048)
+    layer_idx = 3 if "3.5-4B" in base_model else 0
     a_bytes = (b"\x00\x3c") * (r * in_dim)
     b_bytes = (b"\x00\x3c") * (out_dim * r)
     header = {
-        "base_model.model.layers.0.self_attn.q_proj.lora_A.weight": {
+        f"base_model.model.layers.{layer_idx}.self_attn.q_proj.lora_A.weight": {
             "dtype": "F16",
             "shape": [r, in_dim],
             "data_offsets": [0, len(a_bytes)],
         },
-        "base_model.model.layers.0.self_attn.q_proj.lora_B.weight": {
+        f"base_model.model.layers.{layer_idx}.self_attn.q_proj.lora_B.weight": {
             "dtype": "F16",
             "shape": [out_dim, r],
             "data_offsets": [len(a_bytes), len(a_bytes) + len(b_bytes)],

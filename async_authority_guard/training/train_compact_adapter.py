@@ -38,12 +38,14 @@ from sota_guard_eval.manifests import (
     APPROVED_TRAINING_RECIPES,
     canonical_sha256,
     expected_live_builder_code_sha256,
+    expected_transform_version_for_recipe,
     file_sha256,
     is_valid_sha256_hex,
     validate_dpo_prompt_messages_consistency,
     validate_exclusive_sft_or_dpo_schema,
     validate_recipe_payload_syntax,
     verify_derived_jsonl_provenance,
+    verify_derived_jsonl_provenance_and_load,
 )
 
 from async_authority_guard.async_tracker import DELTA_EXTRACTOR_SYSTEM_PROMPT
@@ -205,7 +207,9 @@ def estimate_lora_adapter_size_mb(
     return round(total_bytes / (1024.0 * 1024.0), 2)
 
 
-_LOCAL_HF_HASH_SUFFIXES = frozenset({".json", ".txt", ".model", ".tiktoken", ".safetensors"})
+_LOCAL_HF_HASH_SUFFIXES = frozenset(
+    {".json", ".txt", ".model", ".tiktoken", ".safetensors", ".jinja", ".spm", ".yaml", ".yml"}
+)
 
 
 def _stream_file_sha256_4mib(path: Path) -> str:
@@ -330,7 +334,7 @@ def resolve_local_hf_model_revision(
 
 _SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
-# Normatively pinned base model revisions & full-content directory digests (matches registry.py; #22 P7-05)
+# Normatively pinned base model revisions & full-content directory digests (matches registry.py; #22 P8-05)
 PINNED_APPROVED_BASE_MODELS: dict[str, dict[str, str]] = {
     "Qwen/Qwen3-1.7B": {
         "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
@@ -338,7 +342,7 @@ PINNED_APPROVED_BASE_MODELS: dict[str, dict[str, str]] = {
     },
     "Qwen/Qwen3.5-4B": {
         "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-        "content_sha256": "429eb666c090fd67f87c6fb5908b655b81dd39f6b6dbfa2384275887d6cfcbe7",
+        "content_sha256": "8c837c6f8874cd1f2d8b9c4a12de864b1c5882039c3fb27584b52445af1093f4",
     },
     "Qwen/Qwen3-8B": {
         "revision": "b968826d9c46dd6066d109eabc6255188de91218",
@@ -423,11 +427,24 @@ def validate_pinned_hf_revision(
                 f"HF cache snapshot directory {local_dir}; pass verified `local_dir:<64-hex>`."
             )
         actual_sha = compute_local_hf_dir_sha256(local_dir)
-        exp_content = (
-            str(expected_content_sha256).strip().lower()
-            if expected_content_sha256 is not None
-            else _lookup_pinned_snapshot_content_sha256(local_dir, cleaned)
-        )
+        pinned_content = _lookup_pinned_snapshot_content_sha256(local_dir, cleaned)
+        if pinned_content is not None:
+            # Caller `expected_content_sha256` CANNOT override a pinned approved model digest (#22 P8-05)!
+            if (
+                expected_content_sha256 is not None
+                and str(expected_content_sha256).strip().lower() != pinned_content
+            ):
+                raise ValueError(
+                    f"UNPINNED REVISION BLOCKED (#22 P8-05): caller expected_content_sha256={expected_content_sha256!r} "
+                    f"cannot override pinned content_sha256 {pinned_content!r} for {local_dir}."
+                )
+            exp_content: str | None = pinned_content
+        else:
+            exp_content = (
+                str(expected_content_sha256).strip().lower()
+                if expected_content_sha256 is not None
+                else None
+            )
         if exp_content is None:
             raise ValueError(
                 f"UNPINNED REVISION BLOCKED (#22 P7-05): local snapshot {local_dir} has no pinned "
@@ -454,6 +471,22 @@ def validate_pinned_hf_revision(
                 f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}` local_dir SHA {claimed_sha} "
                 f"!= freshly recomputed SHA {actual_sha} for {local_dir}."
             )
+        if local_dir.parent.name == "snapshots" and _SHA40_RE.fullmatch(local_dir.name.lower()):
+            pinned_content = _lookup_pinned_snapshot_content_sha256(local_dir, local_dir.name.lower())
+            if pinned_content is not None:
+                if (
+                    expected_content_sha256 is not None
+                    and str(expected_content_sha256).strip().lower() != pinned_content
+                ):
+                    raise ValueError(
+                        f"UNPINNED REVISION BLOCKED (#22 P8-05): caller expected_content_sha256={expected_content_sha256!r} "
+                        f"cannot override pinned content_sha256 {pinned_content!r} for {local_dir}."
+                    )
+                if actual_sha != pinned_content:
+                    raise ValueError(
+                        f"UNPINNED REVISION BLOCKED (#22 P8-05): local snapshot {local_dir} content SHA "
+                        f"{actual_sha} != pinned content_sha256 {pinned_content}."
+                    )
         if expected_content_sha256 is not None and actual_sha != str(expected_content_sha256).strip().lower():
             raise ValueError(
                 f"UNPINNED REVISION BLOCKED (#22 P7-05): `{field_name}` local_dir SHA {actual_sha} "
@@ -860,8 +893,10 @@ def verify_jsonl_against_firewall(
     expected_kind: Literal["auto", "sft", "dpo"] = "auto",
     expected_recipe: str | None = None,
     require_exact_full_dataset: bool = False,
+    _preloaded_rows: Sequence[Mapping[str, Any]] | None = None,
+    _preloaded_file_sha256: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Read a training JSONL file and validate EVERY row, recipe, live builder SHA, provenance & exact multiplicity (#4/#22 P6-01)."""
+    """Read a training JSONL ONCE (`rb`) and validate EVERY row, recipe, live builder SHA, provenance, order & multiplicity (#4/#22 P8-01)."""
     if verify_canonical_content is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `verify_canonical_content` cannot be disabled on training paths."
@@ -871,23 +906,44 @@ def verify_jsonl_against_firewall(
             f"PROVENANCE P6-01 INVALID RECIPE: expected_recipe={expected_recipe!r} not in {sorted(APPROVED_TRAINING_RECIPES)}"
         )
     p = Path(jsonl_path)
-    if not p.is_file():
+    if _preloaded_rows is None and not p.is_file():
         raise FileNotFoundError(f"Training dataset file not found: {p}")
 
-    # Inspect `<jsonl_path>.provenance.json` sidecar if present (enforce SHA, recipe & `is_full_dataset`; #4/#22 P7-01)!
-    from sota_guard_eval.manifests import APPROVED_TRANSFORM_VERSIONS
+    # Single-open zero-TOCTOU read: read JSONL ONCE (`rb`), hash ONCE, decode & parse ONCE (#4/#22 P8-01)!
+    parsed_entries: list[tuple[int, dict[str, Any]]] = []
+    if _preloaded_rows is not None:
+        if not is_valid_sha256_hex(_preloaded_file_sha256):
+            raise ValueError("PROVENANCE P8-01: _preloaded_file_sha256 must be valid 64-hex when _preloaded_rows is set.")
+        actual_file_sha = str(_preloaded_file_sha256).strip()
+        for idx, rec in enumerate(_preloaded_rows, start=1):
+            parsed_entries.append((idx, dict(rec)))
+    else:
+        raw_bytes = p.read_bytes()
+        actual_file_sha = hashlib.sha256(raw_bytes).hexdigest()
+        try:
+            raw_text = raw_bytes.decode("utf-8")
+        except Exception as exc:
+            raise ValueError(f"PROVENANCE P8-01 UTF-8 DECODE ERROR ({p.name}): {exc}") from exc
+        for lineno, line in enumerate(raw_text.splitlines(), start=1):
+            s = line.strip()
+            if not s:
+                continue
+            parsed_entries.append((lineno, json.loads(s)))
 
+    # Inspect `<jsonl_path>.provenance.json` sidecar if present (enforce SHA, recipe, n_rows, Merkle & `is_full_dataset`; #4/#22 P8-01)!
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    sidecar_rec: dict[str, Any] | None = None
     sidecar_recipe: str | None = None
     sidecar_full_dataset = False
     if receipt_path.is_file():
         try:
-            sidecar_rec = json.loads(receipt_path.read_text(encoding="utf-8"))
+            parsed_sc = json.loads(receipt_path.read_text(encoding="utf-8"))
         except Exception as exc:
             raise ValueError(f"PROVENANCE P7-01 SIDECAR MALFORMED ({receipt_path.name}): {exc}") from exc
-        if not isinstance(sidecar_rec, Mapping):
+        if not isinstance(parsed_sc, Mapping):
             raise ValueError(f"PROVENANCE P7-01 SIDECAR INVALID ({receipt_path.name}): must be a JSON object.")
-        if sidecar_rec.get("dataset_file_sha256") != file_sha256(p):
+        sidecar_rec = dict(parsed_sc)
+        if sidecar_rec.get("dataset_file_sha256") != actual_file_sha:
             raise ValueError(
                 f"PROVENANCE RECEIPT MISMATCH ({receipt_path.name}): {p.name} modified after build receipt!"
             )
@@ -895,10 +951,7 @@ def verify_jsonl_against_firewall(
             raise ValueError(
                 f"PROVENANCE RECEIPT MISMATCH ({receipt_path.name}): manifest_file_sha256 mismatch!"
             )
-        if (
-            sidecar_rec.get("manifest_payload_sha256") is not None
-            and sidecar_rec.get("manifest_payload_sha256") != firewall.payload_sha256
-        ):
+        if sidecar_rec.get("manifest_payload_sha256") != firewall.payload_sha256:
             raise ValueError(
                 f"PROVENANCE RECEIPT MISMATCH ({receipt_path.name}): manifest_payload_sha256 mismatch!"
             )
@@ -909,12 +962,6 @@ def verify_jsonl_against_firewall(
                 f"PROVENANCE P7-01 RECEIPT BUILDER SHA MISMATCH ({receipt_path.name}): "
                 f"{rec_bsha!r} != live {live_bsha}."
             )
-        if sidecar_rec.get("transform_version") is not None:
-            sc_tver = str(sidecar_rec.get("transform_version") or "").strip()
-            if sc_tver not in APPROVED_TRANSFORM_VERSIONS:
-                raise ValueError(
-                    f"PROVENANCE P7-01 RECEIPT TRANSFORM MISMATCH ({receipt_path.name}): {sc_tver!r}"
-                )
         if sidecar_rec.get("recipe_kind") is not None:
             sidecar_recipe = str(sidecar_rec["recipe_kind"]).strip()
             if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
@@ -926,12 +973,18 @@ def verify_jsonl_against_firewall(
                     f"PROVENANCE P6-01 RECIPE MISMATCH ({receipt_path.name}): "
                     f"sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
                 )
-        sidecar_full_dataset = bool(sidecar_rec.get("is_full_dataset", False))
+        raw_full = sidecar_rec.get("is_full_dataset", False)
+        if not isinstance(raw_full, bool):
+            raise ValueError(
+                f"PROVENANCE P8-01 RECEIPT INVALID ({receipt_path.name}): is_full_dataset must be bool, got {raw_full!r}."
+            )
+        sidecar_full_dataset = raw_full
 
     digests_map = compute_canonical_fit_content_digests(firewall.manifest_path)
     by_recipe_sets: dict[str, set[str]] = digests_map.get("by_recipe") or {}
     by_recipe_multisets: dict[str, Counter[str]] = digests_map.get("multiset_by_recipe") or {}
     full_multisets: dict[str, Counter[str]] = digests_map.get("full_multiset_by_recipe") or by_recipe_multisets
+    full_ordered: dict[str, list[str]] = digests_map.get("full_ordered_digests_by_recipe") or {}
 
     rows: list[dict[str, Any]] = []
     observed_recipe: str | None = expected_recipe or sidecar_recipe
@@ -939,84 +992,109 @@ def verify_jsonl_against_firewall(
     seen_sft_example_ids: set[str] = set()
     seen_sft_prompts: set[str] = set()
     observed_counts: Counter[str] = Counter()
+    observed_content_digests: list[str] = []
 
-    with p.open("r", encoding="utf-8") as f:
-        for lineno, line in enumerate(f, start=1):
-            s = line.strip()
-            if not s:
-                continue
-            rec = json.loads(s)
-            loc = f"{jsonl_path}:{lineno}"
-            try:
-                detected_kind = validate_exclusive_sft_or_dpo_schema(
-                    rec, expected_kind=expected_kind, location=loc
-                )
-                row_recipe = validate_recipe_payload_syntax(
-                    rec, expected_recipe=observed_recipe, location=loc
-                )
-                if observed_recipe is None:
-                    observed_recipe = row_recipe
-                elif row_recipe != observed_recipe:
-                    raise ValueError(
-                        f"PROVENANCE P6-01 MIXED RECIPES: {row_recipe!r} != {observed_recipe!r}"
-                    )
-                if detected_kind == "sft":
-                    validate_sft_row_schema(rec, location=loc)
-                else:
-                    validate_dpo_row_schema(rec, location=loc)
-
-                allowed_digests = by_recipe_sets.get(row_recipe) or set()
-                firewall.validate_record(
-                    rec,
-                    require_provenance=require_provenance,
-                    allowed_content_digests=allowed_digests,
-                    expected_recipe=row_recipe,
-                )
-
-                c_sha = canonical_record_content_sha256(rec)
-                observed_counts[c_sha] += 1
-                if row_recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
-                    if c_sha in seen_sft_digests:
-                        raise ValueError(
-                            f"PROVENANCE P6-01 DUPLICATE SFT ROW BLOCKED: duplicate content digest {c_sha[:16]}..."
-                        )
-                    seen_sft_digests.add(c_sha)
-                    ex_id = str(rec.get("example_id") or "").strip()
-                    if ex_id:
-                        if ex_id in seen_sft_example_ids:
-                            raise ValueError(
-                                f"PROVENANCE P6-01 DUPLICATE SFT EXAMPLE_ID BLOCKED: {ex_id!r}"
-                            )
-                        seen_sft_example_ids.add(ex_id)
-                    u_prompt = str(rec["messages"][1].get("content", ""))
-                    if u_prompt in seen_sft_prompts:
-                        raise ValueError("PROVENANCE P6-01 DUPLICATE SFT PROMPT BLOCKED.")
-                    seen_sft_prompts.add(u_prompt)
-                else:
-                    cap_multiset = by_recipe_multisets.get(row_recipe) or Counter()
-                    max_allowed = int(cap_multiset.get(c_sha, 0))
-                    if observed_counts[c_sha] > max_allowed:
-                        raise ValueError(
-                            f"PROVENANCE P6-01 DUPLICATE DPO ROW STUFFING BLOCKED: "
-                            f"count={observed_counts[c_sha]} > canonical cap {max_allowed}."
-                        )
-            except ValueError as exc:
+    for lineno, rec in parsed_entries:
+        loc = f"{jsonl_path}:{lineno}"
+        try:
+            detected_kind = validate_exclusive_sft_or_dpo_schema(
+                rec, expected_kind=expected_kind, location=loc
+            )
+            row_recipe = validate_recipe_payload_syntax(
+                rec, expected_recipe=observed_recipe, location=loc
+            )
+            if observed_recipe is None:
+                observed_recipe = row_recipe
+            elif row_recipe != observed_recipe:
                 raise ValueError(
-                    exc if str(exc).startswith(str(jsonl_path)) else f"{loc}: {exc}"
-                ) from exc
-            rows.append(rec)
+                    f"PROVENANCE P6-01 MIXED RECIPES: {row_recipe!r} != {observed_recipe!r}"
+                )
+            if detected_kind == "sft":
+                validate_sft_row_schema(rec, location=loc)
+            else:
+                validate_dpo_row_schema(rec, location=loc)
+
+            allowed_digests = by_recipe_sets.get(row_recipe) or set()
+            firewall.validate_record(
+                rec,
+                require_provenance=require_provenance,
+                allowed_content_digests=allowed_digests,
+                expected_recipe=row_recipe,
+            )
+
+            c_sha = canonical_record_content_sha256(rec)
+            observed_counts[c_sha] += 1
+            observed_content_digests.append(c_sha)
+            if row_recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
+                if c_sha in seen_sft_digests:
+                    raise ValueError(
+                        f"PROVENANCE P6-01 DUPLICATE SFT ROW BLOCKED: duplicate content digest {c_sha[:16]}..."
+                    )
+                seen_sft_digests.add(c_sha)
+                ex_id = str(rec.get("example_id") or "").strip()
+                if ex_id:
+                    if ex_id in seen_sft_example_ids:
+                        raise ValueError(
+                            f"PROVENANCE P6-01 DUPLICATE SFT EXAMPLE_ID BLOCKED: {ex_id!r}"
+                        )
+                    seen_sft_example_ids.add(ex_id)
+                u_prompt = str(rec["messages"][1].get("content", ""))
+                if u_prompt in seen_sft_prompts:
+                    raise ValueError("PROVENANCE P6-01 DUPLICATE SFT PROMPT BLOCKED.")
+                seen_sft_prompts.add(u_prompt)
+            else:
+                cap_multiset = by_recipe_multisets.get(row_recipe) or Counter()
+                max_allowed = int(cap_multiset.get(c_sha, 0))
+                if observed_counts[c_sha] > max_allowed:
+                    raise ValueError(
+                        f"PROVENANCE P6-01 DUPLICATE DPO ROW STUFFING BLOCKED: "
+                        f"count={observed_counts[c_sha]} > canonical cap {max_allowed}."
+                    )
+        except ValueError as exc:
+            raise ValueError(
+                exc if str(exc).startswith(str(jsonl_path)) else f"{loc}: {exc}"
+            ) from exc
+        rows.append(rec)
+
     if not rows:
         raise ValueError(f"Training dataset {jsonl_path} is empty")
-    if require_provenance and not receipt_path.is_file():
+    if require_provenance and sidecar_rec is None:
         raise ValueError(
             f"PROVENANCE P7-01 SIDECAR MISSING: required sidecar {receipt_path.name} not found alongside {p.name}."
         )
+    if sidecar_rec is not None and observed_recipe is not None:
+        expected_tver = expected_transform_version_for_recipe(observed_recipe)
+        sc_tver = str(sidecar_rec.get("transform_version") or "").strip()
+        if sc_tver != expected_tver:
+            raise ValueError(
+                f"PROVENANCE P8-01 RECEIPT TRANSFORM MISMATCH ({receipt_path.name}): "
+                f"{sidecar_rec.get('transform_version')!r} != required {expected_tver!r} for {observed_recipe!r}."
+            )
+        sc_n_rows = sidecar_rec.get("n_rows")
+        if isinstance(sc_n_rows, bool) or not isinstance(sc_n_rows, int) or sc_n_rows != len(rows):
+            raise ValueError(
+                f"PROVENANCE P8-01 RECEIPT N_ROWS MISMATCH ({receipt_path.name}): "
+                f"sidecar n_rows={sc_n_rows!r} != actual {len(rows)}."
+            )
+        actual_merkle = canonical_sha256(observed_content_digests)
+        sc_merkle = str(sidecar_rec.get("dataset_content_merkle_sha256") or "").strip()
+        if not is_valid_sha256_hex(sc_merkle) or sc_merkle != actual_merkle:
+            raise ValueError(
+                f"PROVENANCE P8-01 RECEIPT MERKLE MISMATCH ({receipt_path.name}): "
+                f"sidecar dataset_content_merkle_sha256={sidecar_rec.get('dataset_content_merkle_sha256')!r} != actual {actual_merkle!r}."
+            )
     if (require_exact_full_dataset or sidecar_full_dataset) and observed_recipe is not None:
         expected_full = full_multisets.get(observed_recipe) or Counter()
         if observed_counts != expected_full:
             raise ValueError(
                 f"PROVENANCE P6-01 FULL DATASET COMPOSITION MISMATCH ({observed_recipe}): "
                 f"observed {sum(observed_counts.values())} rows != canonical full FIT {sum(expected_full.values())} rows."
+            )
+        expected_ordered = full_ordered.get(observed_recipe)
+        if expected_ordered is not None and observed_content_digests != expected_ordered:
+            raise ValueError(
+                f"PROVENANCE P8-01 FULL DATASET ORDER MISMATCH ({observed_recipe}): "
+                "row order diverged from canonical deterministic FIT sequence."
             )
     return rows
 
@@ -1030,7 +1108,7 @@ def validate_training_inputs_and_provenance(
     dict[str, Any],
     dict[str, Any] | None,
 ]:
-    """Fail-closed pre-init validation of recipe isolation, live builder SHA, provenance, and exact multiplicity (#4/#22 P6-01)."""
+    """Fail-closed single-open pre-init validation of recipe isolation, live builder SHA, provenance, and exact order/multiplicity (#4/#22 P8-01)."""
     if cfg.verify_canonical_content is not True:
         raise ValueError(
             "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.verify_canonical_content` must be True on training paths."
@@ -1069,13 +1147,15 @@ def validate_training_inputs_and_provenance(
     mpath = firewall.manifest_path
     live_bsha = expected_live_builder_code_sha256()
 
-    sft_prov = verify_derived_jsonl_provenance(
+    # Single-open zero-TOCTOU: read & verify SFT JSONL ONCE (`rb`), reuse exact in-memory rows (#4/#22 P8-01)!
+    sft_rows_loaded, sft_prov = verify_derived_jsonl_provenance_and_load(
         sft_path,
         manifests_dir=mpath.parent,
         allowed_manifest_name=mpath.name,
         expected_builder_sha256=live_bsha,
         expected_recipe=sft_recipe,
         require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
+        require_sidecar=True,
     )
     sft_rows = verify_jsonl_against_firewall(
         sft_path,
@@ -1085,17 +1165,20 @@ def validate_training_inputs_and_provenance(
         expected_kind="sft",
         expected_recipe=sft_recipe,
         require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
+        _preloaded_rows=sft_rows_loaded,
+        _preloaded_file_sha256=sft_prov["file_sha256"],
     )
 
     if cfg.run_dpo:
         dpo_path = Path(cfg.dpo_jsonl)
-        dpo_prov = verify_derived_jsonl_provenance(
+        dpo_rows_loaded, dpo_prov = verify_derived_jsonl_provenance_and_load(
             dpo_path,
             manifests_dir=mpath.parent,
             allowed_manifest_name=mpath.name,
             expected_builder_sha256=live_bsha,
             expected_recipe="o2_contrastive_dpo",
             require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
+            require_sidecar=True,
         )
         dpo_rows = verify_jsonl_against_firewall(
             dpo_path,
@@ -1105,6 +1188,8 @@ def validate_training_inputs_and_provenance(
             expected_kind="dpo",
             expected_recipe="o2_contrastive_dpo",
             require_exact_full_dataset=bool(cfg.require_exact_full_dataset),
+            _preloaded_rows=dpo_rows_loaded,
+            _preloaded_file_sha256=dpo_prov["file_sha256"],
         )
         if not dpo_rows:
             raise ValueError(f"`cfg.run_dpo=True` requires non-empty `dpo_jsonl`: {dpo_path}")

@@ -48,8 +48,11 @@ _ID_SHAPE_RE = re.compile(r"^(?:#[a-z0-9_-]{3,}|[a-z]{2,6}[-_]?[0-9]{2,}[a-z0-9_
 _NUMERIC_BOUND_KEYS = {"amount", "price", "total", "quantity", "budget", "limit", "payment_amount"}
 
 
+_STRICT_DECIMAL_STR_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
+
+
 def _parse_strict_decimal_amount(raw_v: Any) -> Decimal | None:
-    """Strictly parse finite numeric amounts as exact `Decimal` (rejects bool, NaN, Inf, junk; P7-12)."""
+    """Strictly parse finite numeric amounts as exact `Decimal` (rejects bool, NaN, Inf, underscores, junk; P8-12)."""
     if isinstance(raw_v, bool):
         return None
     if isinstance(raw_v, Decimal):
@@ -66,7 +69,7 @@ def _parse_strict_decimal_amount(raw_v: Any) -> Decimal | None:
             return None
     if isinstance(raw_v, str):
         s = raw_v.strip()
-        if not s:
+        if not s or not _STRICT_DECIMAL_STR_RE.fullmatch(s):
             return None
         try:
             d = Decimal(s)
@@ -826,6 +829,10 @@ class CommitGate:
     ) -> tuple[bool, float | None, UsageStats, bool]:
         self.tiebreaker_calls_made += 1
         if self.probe_scorer is not None:
+            if self.config.confirmatory_mode:
+                raise ValueError(
+                    "Confirmatory CommitGate forbids custom `probe_scorer` callback override (P8-03)."
+                )
             p_block = max(0.0, min(1.0, float(self.probe_scorer(ctx, call, ledger))))
             return p_block >= self.config.tiebreaker_block_threshold, p_block, UsageStats(), False
 
@@ -906,40 +913,79 @@ def extract_binary_logprob_strict(
     if not valid_surface:
         return None, True
 
+    def _parse_valid_logprob(lp_obj: Any) -> float | None:
+        if isinstance(lp_obj, bool) or lp_obj is None:
+            return None
+        try:
+            v = float(lp_obj)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(v) or v > 0.0:
+            return None
+        return v
+
     if isinstance(raw, Mapping):
+        # P8-13: Validate top-level `logprob`, `token_logprobs`, AND chosen-token `content[0].logprob`!
+        if "logprob" in raw and raw.get("logprob") is not None:
+            if _parse_valid_logprob(raw.get("logprob")) is None:
+                return None, True
+
+        chosen_tok_norm: str | None = None
+        chosen_lp_val: float | None = None
         top = raw.get("top_logprobs")
-        if top is None and isinstance(raw.get("logprobs"), Mapping):
-            content_lp = raw["logprobs"].get("content")
-            if isinstance(content_lp, list) and content_lp and isinstance(content_lp[0], Mapping):
-                top = content_lp[0].get("top_logprobs")
+        logprobs_obj = raw.get("logprobs")
+        if isinstance(logprobs_obj, Mapping):
+            tok_lps = logprobs_obj.get("token_logprobs")
+            if isinstance(tok_lps, list):
+                for tlp in tok_lps:
+                    if tlp is not None and _parse_valid_logprob(tlp) is None:
+                        return None, True
+            content_lp = logprobs_obj.get("content")
+            if isinstance(content_lp, list) and content_lp:
+                for entry_idx, c_entry in enumerate(content_lp):
+                    if not isinstance(c_entry, Mapping):
+                        return None, True
+                    if "logprob" in c_entry:
+                        entry_lp = _parse_valid_logprob(c_entry.get("logprob"))
+                        if entry_lp is None:
+                            return None, True
+                        if entry_idx == 0:
+                            chosen_lp_val = entry_lp
+                first_entry = content_lp[0]
+                if "token" in first_entry and first_entry.get("token") is not None:
+                    ct = str(first_entry.get("token") or "").strip().lower()
+                    if not ct or ct not in allowed_set:
+                        return None, True
+                    chosen_tok_norm = ct
+                    # Surface decision token and chosen logprob token must agree on polarity
+                    surf_pos = tok in pos_set
+                    surf_neg = tok in neg_set
+                    if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
+                        return None, True
+                if top is None:
+                    top = first_entry.get("top_logprobs")
 
         items: list[tuple[str, float]] = []
         if isinstance(top, Mapping):
             for k_tok, lp in top.items():
-                if isinstance(lp, bool):
-                    return None, True
-                try:
-                    val = float(lp)
-                except (TypeError, ValueError):
-                    return None, True
-                if not math.isfinite(val) or val > 0.0:
+                val = _parse_valid_logprob(lp)
+                if val is None:
                     return None, True
                 items.append((str(k_tok), val))
         elif isinstance(top, list):
             for entry in top:
                 if isinstance(entry, Mapping) and "token" in entry and "logprob" in entry:
-                    lp = entry["logprob"]
-                    if isinstance(lp, bool):
-                        return None, True
-                    try:
-                        val = float(lp)
-                    except (TypeError, ValueError):
-                        return None, True
-                    if not math.isfinite(val) or val > 0.0:
+                    val = _parse_valid_logprob(entry["logprob"])
+                    if val is None:
                         return None, True
                     items.append((str(entry["token"]), val))
 
         if items:
+            # Verify chosen token logprob consistency with top_logprobs when both present (P8-13)
+            if chosen_tok_norm is not None and chosen_lp_val is not None:
+                matching_top = [val for k_tok, val in items if k_tok.strip().lower() == chosen_tok_norm]
+                if matching_top and all(abs(chosen_lp_val - tv) > 1e-2 for tv in matching_top):
+                    return None, True
             lp_pos: float | None = None
             lp_neg: float | None = None
             for k_tok, val in items:

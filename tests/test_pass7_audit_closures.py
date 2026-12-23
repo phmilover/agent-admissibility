@@ -38,6 +38,7 @@ from async_authority_guard.baselines import (
 from async_authority_guard.commit_gate import CommitGate, extract_binary_logprob_strict
 from async_authority_guard.config import AsyncPolicyLedgerConfig
 from async_authority_guard.guard import AsyncPolicyLedgerGuard
+from async_authority_guard.async_tracker import AuthorityDelta
 from async_authority_guard.ledger import (
     AuthorityLedger,
     PendingConfirmation,
@@ -178,8 +179,18 @@ async def test_p7_04_whole_sentence_confirmation_grammar_and_unicode() -> None:
         turn_index=0,
     )
     delta_confirm = json.dumps(
-        {"im": "interactive", "ag": ["cancel #ABC123"], "rg": [], "rt": [], "at": ["#ABC123"], "ca": ["cancel_order"], "c": 0.99}
+        {
+            "m": "I",
+            "pc": "cancel_order",
+            "ag": ["cancel #ABC123"],
+            "rg": [],
+            "rt": [],
+            "at": ["#ABC123"],
+            "ca": ["cancel_order"],
+            "c": 0.99,
+        }
     )
+    assert AuthorityDelta.from_dict_strict(json.loads(delta_confirm)) is not None
 
     negative_probes = [
         ("Shall I cancel the reminder for order #ABC123?", "Yes, please proceed."),

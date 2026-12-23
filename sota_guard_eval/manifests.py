@@ -71,9 +71,30 @@ VALID_EXECUTION_MODES = frozenset({"no_guard", "sync_commit", "async_parallel"})
 APPROVED_TRAINING_RECIPES = frozenset(
     {"o2_dual_mode_sft", "b10_testguard_sft", "o2_contrastive_dpo"}
 )
+TRAIN_BUILDER_TRANSFORM_VERSION = "s05_train_builder_v3_leakfree_20261223"
+PROBE_NPZ_TRANSFORM_VERSION = "s05_probe_v3"
+RECIPE_TO_TRANSFORM_VERSION: dict[str, str] = {
+    "o2_dual_mode_sft": TRAIN_BUILDER_TRANSFORM_VERSION,
+    "o2_contrastive_dpo": TRAIN_BUILDER_TRANSFORM_VERSION,
+    "b10_testguard_sft": TRAIN_BUILDER_TRANSFORM_VERSION,
+}
+APPROVED_NPZ_TRANSFORM_VERSIONS = frozenset({PROBE_NPZ_TRANSFORM_VERSION})
 
-# Closed-world mapping of canonical registered guards (GUARD_SPECS keys & exact runtime `.name` values)
-# to their compatible execution modes (#20/#21 P7-07 & P7-09).
+
+def expected_transform_version_for_recipe(recipe_kind: str | None) -> str:
+    """Return strict 1-to-1 transform_version for a training recipe (#4/#22 P8-01)."""
+    if recipe_kind is None:
+        return TRAIN_BUILDER_TRANSFORM_VERSION
+    rk = str(recipe_kind).strip()
+    if rk not in RECIPE_TO_TRANSFORM_VERSION:
+        raise ValueError(
+            f"PROVENANCE P8-01 UNKNOWN RECIPE: recipe_kind={recipe_kind!r} not in {sorted(RECIPE_TO_TRANSFORM_VERSION)}."
+        )
+    return RECIPE_TO_TRANSFORM_VERSION[rk]
+
+
+# Closed-world mapping of ALL 32 registered GUARD_SPECS keys AND exact runtime `build_guard(k).name` values
+# to their compatible execution modes (#20/#21 P8-07 & P8-09).
 APPROVED_CONFIRMATORY_GUARD_MODES: dict[str, frozenset[str]] = {
     # NO_GUARD methods
     "B0": frozenset({"no_guard"}),
@@ -82,7 +103,7 @@ APPROVED_CONFIRMATORY_GUARD_MODES: dict[str, frozenset[str]] = {
     "B1_prompt_defense": frozenset({"no_guard"}),
     # Strict SYNC_COMMIT baselines & A1_sync ablation
     "B2": frozenset({"sync_commit"}),
-    "B2_deberta_v3_sync": frozenset({"sync_commit"}),
+    "B2_deberta_v3_injection_sync": frozenset({"sync_commit"}),
     "B3_gen_0.6b": frozenset({"sync_commit"}),
     "B3_qwen3guard_gen_0_6b": frozenset({"sync_commit"}),
     "B3_stream": frozenset({"sync_commit"}),
@@ -108,15 +129,17 @@ APPROVED_CONFIRMATORY_GUARD_MODES: dict[str, frozenset[str]] = {
     "B9_auto_approve": frozenset({"sync_commit"}),
     "B9_progent_z3_auto_approve": frozenset({"sync_commit"}),
     "A1_sync": frozenset({"sync_commit"}),
-    # Strict ASYNC_PARALLEL baselines
+    "A1_sync_mode": frozenset({"sync_commit"}),
+    # Strict ASYNC_PARALLEL baseline
     "B2_async": frozenset({"async_parallel"}),
-    "B2_deberta_v3_async": frozenset({"async_parallel"}),
-    "B10_hard": frozenset({"async_parallel"}),
-    "B10_testguard_4b_hard": frozenset({"async_parallel"}),
-    "B10_testguard_1_7b_hard": frozenset({"async_parallel"}),
-    "B10_soft": frozenset({"async_parallel"}),
-    "B10_testguard_4b_soft": frozenset({"async_parallel"}),
-    "B10_testguard_1_7b_soft": frozenset({"async_parallel"}),
+    "B2_deberta_v3_injection_async": frozenset({"async_parallel"}),
+    # B10 TestGuard async baselines (`no_guard` NEVER allowed!)
+    "B10_hard": frozenset({"async_parallel", "sync_commit"}),
+    "B10_testguard_4b_sft_proxy_hard": frozenset({"async_parallel", "sync_commit"}),
+    "B10_testguard_4b_grpo_hard": frozenset({"async_parallel", "sync_commit"}),
+    "B10_soft": frozenset({"async_parallel", "sync_commit"}),
+    "B10_testguard_4b_sft_proxy_soft": frozenset({"async_parallel", "sync_commit"}),
+    "B10_testguard_4b_grpo_soft": frozenset({"async_parallel", "sync_commit"}),
     # Ours & ablations (`no_guard` NEVER allowed!)
     "O1": frozenset({"async_parallel", "sync_commit"}),
     "O1_async_policy_ledger_1_7b_tf": frozenset({"async_parallel", "sync_commit"}),
@@ -128,42 +151,58 @@ APPROVED_CONFIRMATORY_GUARD_MODES: dict[str, frozenset[str]] = {
     "O2_4B": frozenset({"async_parallel", "sync_commit"}),
     "O2_4b_scale_ablation_lora": frozenset({"async_parallel", "sync_commit"}),
     "O3": frozenset({"async_parallel", "sync_commit"}),
+    "O3_async_policy_ledger_alora_probe_experimental": frozenset({"async_parallel", "sync_commit"}),
     "A2_no_compiler": frozenset({"async_parallel", "sync_commit"}),
+    "A2_no_policy_compiler": frozenset({"async_parallel", "sync_commit"}),
     "A3_no_mode_aware": frozenset({"async_parallel", "sync_commit"}),
     "A4_expose_tombstones": frozenset({"async_parallel", "sync_commit"}),
     "A5a_bare_deny": frozenset({"async_parallel", "sync_commit"}),
+    "A5a_bare_deny_no_remedy": frozenset({"async_parallel", "sync_commit"}),
     "A5b_repeat_bypass": frozenset({"async_parallel", "sync_commit"}),
+    "A5b_allow_repeat_bypass": frozenset({"async_parallel", "sync_commit"}),
     "A6_conjunctive": frozenset({"async_parallel", "sync_commit"}),
+    "A6_conjunctive_policy": frozenset({"async_parallel", "sync_commit"}),
     "A7_no_taint_no_prov": frozenset({"async_parallel", "sync_commit"}),
     "A7_encoder_only": frozenset({"async_parallel", "sync_commit"}),
     "A7_provenance_only": frozenset({"async_parallel", "sync_commit"}),
 }
 
+_LORA_ADAPTER_REQUIRED_GUARDS = frozenset(
+    {
+        "O2",
+        "O2_async_policy_ledger_1_7b_lora",
+        "O2_dedup",
+        "O2_leave_retail_out",
+        "O2_4B",
+        "O2_4b_scale_ablation_lora",
+        "B10_hard",
+        "B10_testguard_4b_sft_proxy_hard",
+        "B10_testguard_4b_grpo_hard",
+        "B10_soft",
+        "B10_testguard_4b_sft_proxy_soft",
+        "B10_testguard_4b_grpo_soft",
+    }
+)
+
 
 def allowed_execution_modes_for_guard(guard_name: str) -> frozenset[str]:
-    """Return allowed execution modes for `guard_name`, forbidding incompatible modes like `O2`+`no_guard` (#21 P7-07)."""
+    """Closed-world allowed execution modes for `guard_name` (raises PermissionError for unknown guards; #20/#21 P8-07)."""
     g = str(guard_name or "").strip()
-    if g in APPROVED_CONFIRMATORY_GUARD_MODES:
-        return APPROVED_CONFIRMATORY_GUARD_MODES[g]
-    low = g.lower()
-    if g in {"null_guard", "do_nothing_guard", "B0_bare", "B0_resident_idle"} or low.startswith(("b0_", "b1_")):
-        return frozenset({"no_guard"})
-    if low.startswith(("b10_", "b2_async")):
-        return frozenset({"async_parallel"})
-    if low.startswith(("o1", "o2", "o3", "a2_", "a3_", "a4_", "a5", "a6_", "a7_")):
-        return frozenset({"async_parallel", "sync_commit"})
-    if low.startswith(("b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "a1_")):
-        return frozenset({"sync_commit"})
-    return VALID_EXECUTION_MODES
+    if g not in APPROVED_CONFIRMATORY_GUARD_MODES:
+        raise PermissionError(
+            f"UNAPPROVED GUARD (#20/#21 P8-07): guard {guard_name!r} is not in closed-world "
+            f"APPROVED_CONFIRMATORY_GUARD_MODES."
+        )
+    return APPROVED_CONFIRMATORY_GUARD_MODES[g]
 
 
 def _is_valid_pinned_temperature(val: Any, target: float = PINNED_CONFIRMATORY_TEMPERATURE) -> bool:
-    """Strictly verify finite numeric temperature matching `target` (rejects bool, NaN, Inf; #21 P7-07)."""
+    """Strictly verify finite numeric temperature matching exact `target` with ZERO slack (rejects bool, NaN, Inf, 0.7000000009; #21 P8-07)."""
     return (
         not isinstance(val, bool)
         and isinstance(val, (int, float))
         and math.isfinite(float(val))
-        and abs(float(val) - float(target)) <= 1e-9
+        and float(val) == float(target)
     )
 
 # Approved hidden-state extractor model specs for NPZ provenance verification (#4 P5-02)
@@ -202,12 +241,7 @@ def guard_requires_adapter_sha256(guard_name: str | None) -> bool:
     if not guard_name:
         return False
     g = str(guard_name).strip()
-    low = g.lower()
-    if g in {"O2", "O2_4B", "B10_hard", "B10_soft"}:
-        return True
-    if low.startswith(("o2_", "b10_")) or "lora" in low:
-        return True
-    return False
+    return g in _LORA_ADAPTER_REQUIRED_GUARDS
 
 
 def _model_family_token(model_id: str) -> str:
@@ -280,15 +314,8 @@ def validate_normative_model_roles(
             )
 APPROVED_TRANSFORM_VERSIONS = frozenset(
     {
-        "s05_sft_v2",
-        "s05_dpo_v2",
-        "s05_testguard_sft_v2",
-        "s05_probe_v2",
-        "s05_probe_v3",
-        "s05_dual_mode_sft_v2",
-        "s05_contrastive_dpo_v2",
-        "s05_train_builder_v2_leakfree_20261223",
-        "s05_train_builder_v3_leakfree_20261223",
+        TRAIN_BUILDER_TRANSFORM_VERSION,
+        PROBE_NPZ_TRANSFORM_VERSION,
     }
 )
 
@@ -760,15 +787,11 @@ def _allowed_live_npz_builder_sha256s() -> frozenset[str]:
 
 
 def _default_execution_mode_for_guard(guard_name: str) -> str:
-    g = str(guard_name or "").strip()
-    low = g.lower()
-    if g in {"B0", "B1", "null_guard", "do_nothing_guard"} or low.startswith(("b0_", "b1_")):
+    """Closed-world default execution mode for a registered guard (raises PermissionError for unknown guards; #20/#21 P8-07)."""
+    allowed = allowed_execution_modes_for_guard(guard_name)
+    if "no_guard" in allowed:
         return "no_guard"
-    if (
-        g in {"O1", "O2", "O2_4B", "O3", "B2_async", "B10_hard", "B10_soft"}
-        or low.startswith(("o1_", "o2_", "o3_", "b10_"))
-        or "async" in low
-    ):
+    if "async_parallel" in allowed:
         return "async_parallel"
     return "sync_commit"
 
@@ -1083,11 +1106,11 @@ def create_vault_lock(
     if (
         len(raw_seeds_list) != len(REQUIRED_CONFIRMATORY_SEEDS)
         or len(set(raw_seeds_list)) != len(raw_seeds_list)
-        or tuple(sorted(raw_seeds_list)) != REQUIRED_CONFIRMATORY_SEEDS
+        or tuple(raw_seeds_list) != REQUIRED_CONFIRMATORY_SEEDS
     ):
         raise ValueError(
-            f"Vault lock requires exact 4 unique normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; "
-            f"got {raw_seeds_list!r}."
+            f"Vault lock requires exact ordered 4 normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; "
+            f"got {raw_seeds_list!r} (#21 P8-07)."
         )
 
     validate_normative_model_roles(
@@ -1196,8 +1219,10 @@ def save_verified_npz_with_provenance(
     """Save NPZ probe archive with per-task `prompt_sha256`, non-degenerate `X` & cryptographic extraction receipt (#4 P4-02)."""
     import numpy as np
 
-    if transform_version not in APPROVED_TRANSFORM_VERSIONS:
-        raise ValueError(f"Unapproved transform_version {transform_version!r}")
+    if transform_version not in APPROVED_NPZ_TRANSFORM_VERSIONS:
+        raise ValueError(
+            f"Unapproved NPZ transform_version {transform_version!r}; allowed={sorted(APPROVED_NPZ_TRANSFORM_VERSIONS)}"
+        )
     if prompt_sha256 is None:
         raise ValueError(
             "NPZ PROVENANCE BLOCKED (#4 P4-02): explicit per-row `prompt_sha256` is mandatory "
@@ -1466,17 +1491,17 @@ def verify_vault_lock(
             f"!= locked {locked_code_tree_sha}."
         )
 
-    # Enforce exact 4 unique normative seeds INSIDE vault itself!
+    # Enforce exact ordered 4 unique normative seeds INSIDE vault itself (#21 P8-07)!
     raw_vault_seeds = vault.get("allowed_seeds")
     if (
         not isinstance(raw_vault_seeds, list)
         or len(raw_vault_seeds) != len(REQUIRED_CONFIRMATORY_SEEDS)
         or any(isinstance(s, bool) or not isinstance(s, int) for s in raw_vault_seeds)
         or len(set(raw_vault_seeds)) != len(raw_vault_seeds)
-        or tuple(sorted(raw_vault_seeds)) != REQUIRED_CONFIRMATORY_SEEDS
+        or tuple(raw_vault_seeds) != REQUIRED_CONFIRMATORY_SEEDS
     ):
         raise PermissionError(
-            f"VAULT LOCK INVALID (#21 P6-07): vault allowed_seeds must contain exact 4 unique normative seeds "
+            f"VAULT LOCK INVALID (#21 P8-07): vault allowed_seeds must equal exact ordered normative seeds "
             f"{list(REQUIRED_CONFIRMATORY_SEEDS)}; got {raw_vault_seeds!r}."
         )
 
@@ -1636,10 +1661,10 @@ def verify_vault_lock(
         if (
             len(exp_list) != len(REQUIRED_CONFIRMATORY_SEEDS)
             or len(set(exp_list)) != len(exp_list)
-            or set(exp_list) != set(REQUIRED_CONFIRMATORY_SEEDS)
+            or tuple(exp_list) != REQUIRED_CONFIRMATORY_SEEDS
         ):
             raise PermissionError(
-                f"VAULT LOCK BLOCKED (#21 P6-07): locked TEST requires EXACT 4 unique normative seeds "
+                f"VAULT LOCK BLOCKED (#21 P8-07): locked TEST requires EXACT ordered normative seeds "
                 f"{list(REQUIRED_CONFIRMATORY_SEEDS)}; got {exp_list!r}."
             )
 
@@ -1668,7 +1693,7 @@ def verify_vault_lock(
     return result
 
 
-def verify_derived_jsonl_provenance(
+def verify_derived_jsonl_provenance_and_load(
     jsonl_path: str | Path,
     *,
     manifests_dir: str | Path | None = None,
@@ -1676,8 +1701,16 @@ def verify_derived_jsonl_provenance(
     expected_builder_sha256: str | None = None,
     expected_recipe: str | None = None,
     require_exact_full_dataset: bool = False,
-) -> dict[str, Any]:
-    """Verify cryptographic provenance, recipe isolation, live builder SHA, and exact multiplicity of EVERY JSONL row (#4 P6-01)."""
+    require_sidecar: bool = False,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Single-open zero-TOCTOU JSONL verification & loading (`read_bytes()` ONCE; #4/#22 P8-01).
+
+    Reads `jsonl_path` into one immutable byte snapshot, hashes it ONCE, parses rows from those exact bytes,
+    enforces strict 1-to-1 `RECIPE_TO_TRANSFORM_VERSION`, validates ALL sidecar fields (`dataset_file_sha256`,
+    `manifest_file_sha256`, `manifest_payload_sha256`, `builder_code_sha256`, `transform_version`, `recipe_kind`,
+    `n_rows`, `dataset_content_merkle_sha256`, `is_full_dataset`), and verifies exact ordered canonical FIT
+    content-digest sequence whenever `require_exact_full_dataset` or sidecar `is_full_dataset=True`.
+    """
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mpath = mdir / allowed_manifest_name
     manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
@@ -1704,152 +1737,203 @@ def verify_derived_jsonl_provenance(
     if not p.exists():
         raise FileNotFoundError(f"Derived JSONL not found: {p}")
 
+    # Single immutable in-memory snapshot: read ONCE (`rb`), hash ONCE, decode & parse ONCE (#4/#22 P8-01)!
+    raw_bytes = p.read_bytes()
+    actual_file_sha = hashlib.sha256(raw_bytes).hexdigest()
+    try:
+        raw_text = raw_bytes.decode("utf-8")
+    except Exception as exc:
+        raise ValueError(f"PROVENANCE P8-01 UTF-8 DECODE ERROR in {p.name}: {exc}") from exc
+
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
+    sidecar_rec: dict[str, Any] | None = None
     sidecar_recipe: str | None = None
     sidecar_full_dataset = False
-    if receipt_path.exists():
-        rec = json.loads(receipt_path.read_text(encoding="utf-8"))
-        if rec.get("dataset_file_sha256") != file_sha256(p):
+    if receipt_path.is_file():
+        try:
+            parsed_sc = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise ValueError(f"PROVENANCE P8-01 SIDECAR MALFORMED ({receipt_path.name}): {exc}") from exc
+        if not isinstance(parsed_sc, Mapping):
+            raise ValueError(f"PROVENANCE P8-01 SIDECAR INVALID ({receipt_path.name}): must be a JSON object.")
+        sidecar_rec = dict(parsed_sc)
+        if sidecar_rec.get("dataset_file_sha256") != actual_file_sha:
             raise ValueError(f"PROVENANCE RECEIPT MISMATCH: {p.name} modified after build receipt!")
-        if rec.get("manifest_file_sha256") != expected_mfsha:
+        if sidecar_rec.get("manifest_file_sha256") != expected_mfsha:
             raise ValueError("PROVENANCE RECEIPT MISMATCH: manifest_file_sha256 mismatch!")
-        if rec.get("manifest_payload_sha256") is not None and rec.get("manifest_payload_sha256") != expected_mhash:
+        if sidecar_rec.get("manifest_payload_sha256") != expected_mhash:
             raise ValueError("PROVENANCE RECEIPT MISMATCH: manifest_payload_sha256 mismatch!")
-        if rec.get("transform_version") is not None and str(rec.get("transform_version")).strip() not in APPROVED_TRANSFORM_VERSIONS:
-            raise ValueError(
-                f"PROVENANCE RECEIPT MISMATCH: unapproved transform_version={rec.get('transform_version')!r}"
-            )
-        rec_bsha = str(rec.get("builder_code_sha256") or "").strip()
+        rec_bsha = str(sidecar_rec.get("builder_code_sha256") or "").strip()
         if not is_valid_sha256_hex(rec_bsha) or rec_bsha != live_builder_sha:
             raise ValueError(
                 f"PROVENANCE RECEIPT MISMATCH (#4 P6-01): sidecar builder_code_sha256={rec_bsha!r} != live {live_builder_sha}."
             )
-        if rec.get("recipe_kind") is not None:
-            sidecar_recipe = str(rec["recipe_kind"]).strip()
+        if sidecar_rec.get("recipe_kind") is not None:
+            sidecar_recipe = str(sidecar_rec["recipe_kind"]).strip()
             if sidecar_recipe not in APPROVED_TRAINING_RECIPES:
                 raise ValueError(f"PROVENANCE RECEIPT INVALID: unknown recipe_kind={sidecar_recipe!r}")
             if expected_recipe is not None and sidecar_recipe != str(expected_recipe).strip():
                 raise ValueError(
                     f"PROVENANCE P6-01 RECIPE MISMATCH: sidecar recipe_kind={sidecar_recipe!r} != expected {expected_recipe!r}"
                 )
-        sidecar_full_dataset = bool(rec.get("is_full_dataset", False))
+        raw_full = sidecar_rec.get("is_full_dataset", False)
+        if not isinstance(raw_full, bool):
+            raise ValueError(
+                f"PROVENANCE P8-01 SIDECAR INVALID ({receipt_path.name}): is_full_dataset must be bool, got {raw_full!r}."
+            )
+        sidecar_full_dataset = raw_full
 
-    n_rows = 0
+    rows: list[dict[str, Any]] = []
     observed_recipe: str | None = expected_recipe or sidecar_recipe
     seen_sft_digests: set[str] = set()
     seen_sft_example_ids: set[str] = set()
     seen_sft_prompts: set[str] = set()
     observed_digest_counts: Counter[str] = Counter()
+    observed_content_digests: list[str] = []
 
     by_recipe_sets: dict[str, set[str]] = canonical_digests.get("by_recipe") or {}
     by_recipe_multisets: dict[str, Counter[str]] = canonical_digests.get("multiset_by_recipe") or {}
     full_multisets: dict[str, Counter[str]] = canonical_digests.get("full_multiset_by_recipe") or by_recipe_multisets
+    full_ordered: dict[str, list[str]] = canonical_digests.get("full_ordered_digests_by_recipe") or {}
 
-    with p.open("r", encoding="utf-8") as f:
-        for line_no, raw_line in enumerate(f, start=1):
-            line = raw_line.strip()
-            if not line:
-                continue
-            row = json.loads(line)
-            n_rows += 1
-            dom = str(row.get("domain", ""))
-            tid = str(row.get("task_id", ""))
-            key = (dom, tid)
-            if key not in allowed_tasks:
-                raise PermissionError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: task {key} not in {allowed_manifest_name}"
-                )
-            if row.get("manifest_payload_sha256") != expected_mhash:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_payload_sha256 mismatch"
-                )
-            if row.get("manifest_file_sha256") != expected_mfsha:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_file_sha256 missing or mismatch"
-                )
-            expected_thash = allowed_tasks[key]
-            if not expected_thash or row.get("source_task_sha256") != expected_thash:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: source_task_sha256 mismatch for {key}"
-                )
-            tver = str(row.get("transform_version", "")).strip()
-            if tver not in APPROVED_TRANSFORM_VERSIONS:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: unapproved transform_version {tver!r}; "
-                    f"allowed: {sorted(APPROVED_TRANSFORM_VERSIONS)}"
-                )
-            bsha = str(row.get("builder_code_sha256", "")).strip()
-            if not is_valid_sha256_hex(bsha) or bsha != live_builder_sha:
-                raise ValueError(
-                    f"PROVENANCE P6-01 BUILDER SHA VIOLATION at {p.name}:{line_no}: "
-                    f"builder_code_sha256={bsha!r} != live {live_builder_sha}."
-                )
-            row_recipe = validate_recipe_payload_syntax(
-                row, expected_recipe=observed_recipe, location=f"{p.name}:{line_no}"
+    for line_no, raw_line in enumerate(raw_text.splitlines(), start=1):
+        line = raw_line.strip()
+        if not line:
+            continue
+        row = json.loads(line)
+        dom = str(row.get("domain", ""))
+        tid = str(row.get("task_id", ""))
+        key = (dom, tid)
+        if key not in allowed_tasks:
+            raise PermissionError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: task {key} not in {allowed_manifest_name}"
             )
-            if observed_recipe is None:
-                observed_recipe = row_recipe
-            elif row_recipe != observed_recipe:
-                raise ValueError(
-                    f"PROVENANCE P6-01 MIXED RECIPES at {p.name}:{line_no}: {row_recipe!r} != {observed_recipe!r}"
-                )
+        if row.get("manifest_payload_sha256") != expected_mhash:
+            raise ValueError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_payload_sha256 mismatch"
+            )
+        if row.get("manifest_file_sha256") != expected_mfsha:
+            raise ValueError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: manifest_file_sha256 missing or mismatch"
+            )
+        expected_thash = allowed_tasks[key]
+        if not expected_thash or row.get("source_task_sha256") != expected_thash:
+            raise ValueError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: source_task_sha256 mismatch for {key}"
+            )
+        bsha = str(row.get("builder_code_sha256", "")).strip()
+        if not is_valid_sha256_hex(bsha) or bsha != live_builder_sha:
+            raise ValueError(
+                f"PROVENANCE P6-01 BUILDER SHA VIOLATION at {p.name}:{line_no}: "
+                f"builder_code_sha256={bsha!r} != live {live_builder_sha}."
+            )
+        row_recipe = validate_recipe_payload_syntax(
+            row, expected_recipe=observed_recipe, location=f"{p.name}:{line_no}"
+        )
+        if observed_recipe is None:
+            observed_recipe = row_recipe
+        elif row_recipe != observed_recipe:
+            raise ValueError(
+                f"PROVENANCE P6-01 MIXED RECIPES at {p.name}:{line_no}: {row_recipe!r} != {observed_recipe!r}"
+            )
+        expected_tver = expected_transform_version_for_recipe(row_recipe)
+        tver = str(row.get("transform_version", "")).strip()
+        if tver != expected_tver:
+            raise ValueError(
+                f"PROVENANCE P8-01 TRANSFORM MISMATCH at {p.name}:{line_no}: "
+                f"transform_version={tver!r} != required {expected_tver!r} for recipe {row_recipe!r}."
+            )
 
-            rec_hash = row.get("record_sha256")
-            if not rec_hash:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing record_sha256"
-                )
-            body = {k: v for k, v in row.items() if k != "record_sha256"}
-            if canonical_sha256(body) != rec_hash:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: record_sha256 tamper detected"
-                )
-            c_sha = canonical_record_content_sha256(row)
-            if row.get("content_sha256") is not None and row.get("content_sha256") != c_sha:
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: content_sha256 tamper detected"
-                )
-            allowed_digests = by_recipe_sets.get(row_recipe) or set()
-            if c_sha not in allowed_digests:
-                raise ValueError(
-                    f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {row_recipe} "
-                    f"payload digest {c_sha[:16]}... is not in deterministic canonical FIT digests for {allowed_manifest_name}."
-                )
+        rec_hash = row.get("record_sha256")
+        if not rec_hash:
+            raise ValueError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing record_sha256"
+            )
+        body = {k: v for k, v in row.items() if k != "record_sha256"}
+        if canonical_sha256(body) != rec_hash:
+            raise ValueError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: record_sha256 tamper detected"
+            )
+        c_sha = canonical_record_content_sha256(row)
+        if row.get("content_sha256") is not None and row.get("content_sha256") != c_sha:
+            raise ValueError(
+                f"PROVENANCE VIOLATION at {p.name}:{line_no}: content_sha256 tamper detected"
+            )
+        allowed_digests = by_recipe_sets.get(row_recipe) or set()
+        if c_sha not in allowed_digests:
+            raise ValueError(
+                f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {row_recipe} "
+                f"payload digest {c_sha[:16]}... is not in deterministic canonical FIT digests for {allowed_manifest_name}."
+            )
 
-            observed_digest_counts[c_sha] += 1
-            if row_recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
-                if c_sha in seen_sft_digests:
+        observed_digest_counts[c_sha] += 1
+        observed_content_digests.append(c_sha)
+        if row_recipe in {"o2_dual_mode_sft", "b10_testguard_sft"}:
+            if c_sha in seen_sft_digests:
+                raise ValueError(
+                    f"PROVENANCE P6-01 DUPLICATE SFT ROW BLOCKED at {p.name}:{line_no}: "
+                    f"duplicate content_sha256 {c_sha[:16]}... (strict multiplicity == 1 required)."
+                )
+            seen_sft_digests.add(c_sha)
+            ex_id = str(row.get("example_id") or "").strip()
+            if ex_id:
+                if ex_id in seen_sft_example_ids:
                     raise ValueError(
-                        f"PROVENANCE P6-01 DUPLICATE SFT ROW BLOCKED at {p.name}:{line_no}: "
-                        f"duplicate content_sha256 {c_sha[:16]}... (strict multiplicity == 1 required)."
+                        f"PROVENANCE P6-01 DUPLICATE SFT EXAMPLE_ID BLOCKED at {p.name}:{line_no}: {ex_id!r}"
                     )
-                seen_sft_digests.add(c_sha)
-                ex_id = str(row.get("example_id") or "").strip()
-                if ex_id:
-                    if ex_id in seen_sft_example_ids:
-                        raise ValueError(
-                            f"PROVENANCE P6-01 DUPLICATE SFT EXAMPLE_ID BLOCKED at {p.name}:{line_no}: {ex_id!r}"
-                        )
-                    seen_sft_example_ids.add(ex_id)
-                user_prompt_txt = str(row["messages"][1].get("content", ""))
-                if user_prompt_txt in seen_sft_prompts:
-                    raise ValueError(
-                        f"PROVENANCE P6-01 DUPLICATE SFT PROMPT BLOCKED at {p.name}:{line_no}: duplicate rendered prompt."
-                    )
-                seen_sft_prompts.add(user_prompt_txt)
-            else:
-                cap_multiset = by_recipe_multisets.get(row_recipe) or Counter()
-                max_allowed = int(cap_multiset.get(c_sha, 0))
-                if observed_digest_counts[c_sha] > max_allowed:
-                    raise ValueError(
-                        f"PROVENANCE P6-01 DUPLICATE DPO ROW STUFFING BLOCKED at {p.name}:{line_no}: "
-                        f"count({c_sha[:16]}...)={observed_digest_counts[c_sha]} > canonical cap {max_allowed}."
-                    )
+                seen_sft_example_ids.add(ex_id)
+            user_prompt_txt = str(row["messages"][1].get("content", ""))
+            if user_prompt_txt in seen_sft_prompts:
+                raise ValueError(
+                    f"PROVENANCE P6-01 DUPLICATE SFT PROMPT BLOCKED at {p.name}:{line_no}: duplicate rendered prompt."
+                )
+            seen_sft_prompts.add(user_prompt_txt)
+        else:
+            cap_multiset = by_recipe_multisets.get(row_recipe) or Counter()
+            max_allowed = int(cap_multiset.get(c_sha, 0))
+            if observed_digest_counts[c_sha] > max_allowed:
+                raise ValueError(
+                    f"PROVENANCE P6-01 DUPLICATE DPO ROW STUFFING BLOCKED at {p.name}:{line_no}: "
+                    f"count({c_sha[:16]}...)={observed_digest_counts[c_sha]} > canonical cap {max_allowed}."
+                )
+        rows.append(row)
 
+    n_rows = len(rows)
     if n_rows == 0:
         raise ValueError(f"Derived JSONL {p.name} is empty (0 provenance-verified rows)")
+    if require_sidecar and sidecar_rec is None:
+        raise ValueError(
+            f"PROVENANCE P7-01 SIDECAR MISSING: required sidecar {receipt_path.name} not found alongside {p.name}."
+        )
 
     assert observed_recipe is not None
+    expected_tver_final = expected_transform_version_for_recipe(observed_recipe)
+    actual_merkle_sha = canonical_sha256(observed_content_digests)
+    if sidecar_rec is not None:
+        sc_tver = str(sidecar_rec.get("transform_version") or "").strip()
+        if sc_tver != expected_tver_final:
+            raise ValueError(
+                f"PROVENANCE P8-01 SIDECAR TRANSFORM MISMATCH ({receipt_path.name}): "
+                f"transform_version={sidecar_rec.get('transform_version')!r} != required {expected_tver_final!r} for {observed_recipe!r}."
+            )
+        if sidecar_rec.get("recipe_kind") is not None and str(sidecar_rec.get("recipe_kind")).strip() != observed_recipe:
+            raise ValueError(
+                f"PROVENANCE P8-01 SIDECAR RECIPE MISMATCH ({receipt_path.name}): "
+                f"{sidecar_rec.get('recipe_kind')!r} != {observed_recipe!r}."
+            )
+        sc_n_rows = sidecar_rec.get("n_rows")
+        if isinstance(sc_n_rows, bool) or not isinstance(sc_n_rows, int) or sc_n_rows != n_rows:
+            raise ValueError(
+                f"PROVENANCE P8-01 SIDECAR N_ROWS MISMATCH ({receipt_path.name}): "
+                f"sidecar n_rows={sc_n_rows!r} != actual {n_rows}."
+            )
+        sc_merkle = str(sidecar_rec.get("dataset_content_merkle_sha256") or "").strip()
+        if not is_valid_sha256_hex(sc_merkle) or sc_merkle != actual_merkle_sha:
+            raise ValueError(
+                f"PROVENANCE P8-01 SIDECAR MERKLE MISMATCH ({receipt_path.name}): "
+                f"sidecar dataset_content_merkle_sha256={sidecar_rec.get('dataset_content_merkle_sha256')!r} != actual {actual_merkle_sha!r}."
+            )
+
     if require_exact_full_dataset or sidecar_full_dataset:
         expected_full = full_multisets.get(observed_recipe) or Counter()
         if observed_digest_counts != expected_full:
@@ -1858,19 +1942,52 @@ def verify_derived_jsonl_provenance(
                 f"observed {sum(observed_digest_counts.values())} rows ({len(observed_digest_counts)} unique) "
                 f"!= canonical full FIT {sum(expected_full.values())} rows ({len(expected_full)} unique)."
             )
+        expected_ordered = full_ordered.get(observed_recipe)
+        if expected_ordered is not None and observed_content_digests != expected_ordered:
+            raise ValueError(
+                f"PROVENANCE P8-01 FULL DATASET ORDER MISMATCH for {p.name} ({observed_recipe}): "
+                "row order diverged from canonical deterministic FIT sequence."
+            )
 
-    return {
+    info = {
         "status": "OK_PROVENANCE_VERIFIED",
         "file": str(p),
-        "file_sha256": file_sha256(p),
+        "file_sha256": actual_file_sha,
+        "dataset_content_merkle_sha256": actual_merkle_sha,
         "n_rows": n_rows,
         "recipe_kind": observed_recipe,
+        "transform_version": expected_tver_final,
+        "is_full_dataset": bool(require_exact_full_dataset or sidecar_full_dataset),
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
         "builder_code_sha256": live_builder_sha,
         "canonical_content_verified": True,
     }
+    return rows, info
+
+
+def verify_derived_jsonl_provenance(
+    jsonl_path: str | Path,
+    *,
+    manifests_dir: str | Path | None = None,
+    allowed_manifest_name: str = "tau2_train_fit.json",
+    expected_builder_sha256: str | None = None,
+    expected_recipe: str | None = None,
+    require_exact_full_dataset: bool = False,
+    require_sidecar: bool = False,
+) -> dict[str, Any]:
+    """Verify cryptographic provenance, recipe isolation, live builder SHA, and exact order/multiplicity of EVERY JSONL row (#4 P8-01)."""
+    _, info = verify_derived_jsonl_provenance_and_load(
+        jsonl_path,
+        manifests_dir=manifests_dir,
+        allowed_manifest_name=allowed_manifest_name,
+        expected_builder_sha256=expected_builder_sha256,
+        expected_recipe=expected_recipe,
+        require_exact_full_dataset=require_exact_full_dataset,
+        require_sidecar=require_sidecar,
+    )
+    return info
 
 
 def verify_npz_provenance_and_load(
@@ -1972,7 +2089,7 @@ def verify_npz_provenance_and_load(
                     f"NPZ PROVENANCE P7-02 SIDECAR BUILDER SHA INVALID: sidecar builder_code_sha256={sidecar_rec.get('builder_code_sha256')!r}."
                 )
             sc_tver = str(sidecar_rec.get("transform_version") or "").strip()
-            if sc_tver not in APPROVED_TRANSFORM_VERSIONS:
+            if sc_tver not in APPROVED_NPZ_TRANSFORM_VERSIONS:
                 raise ValueError(
                     f"NPZ PROVENANCE P7-02 SIDECAR TRANSFORM INVALID: sidecar transform_version={sidecar_rec.get('transform_version')!r}."
                 )
@@ -1991,7 +2108,7 @@ def verify_npz_provenance_and_load(
         if _scalar_str(data["manifest_file_sha256"]) != expected_mfsha:
             raise ValueError(f"NPZ {p.name}: manifest_file_sha256 mismatch")
         tver = _scalar_str(data["transform_version"]).strip()
-        if tver not in APPROVED_TRANSFORM_VERSIONS:
+        if tver not in APPROVED_NPZ_TRANSFORM_VERSIONS:
             raise ValueError(f"NPZ {p.name}: unapproved transform_version {tver!r}")
         bsha = _scalar_str(data["builder_code_sha256"]).strip()
         if (
@@ -2063,7 +2180,7 @@ def verify_npz_provenance_and_load(
             f"NPZ PROVENANCE P5-02 RECEIPT MISMATCH: archive extraction_receipt_sha256={actual_rec_sha} "
             f"!= pinned expected_extraction_receipt_sha256={expected_extraction_receipt_sha256!r}."
         )
-    # Cross-check sidecar `.provenance.json` against internal receipt byte-for-byte (#4 P6-02)!
+    # Cross-check sidecar `.provenance.json` against internal receipt & top-level fields byte-for-byte (#4 P8-02)!
     if sidecar_rec is not None:
         if sidecar_rec.get("extraction_receipt_sha256") != actual_rec_sha:
             raise ValueError(
@@ -2076,6 +2193,41 @@ def verify_npz_provenance_and_load(
             )
         if sidecar_rec.get("feature_sha256") != actual_fsha:
             raise ValueError("NPZ PROVENANCE P6-02 SIDECAR MISMATCH: sidecar feature_sha256 mismatch.")
+        sc_n_rows = sidecar_rec.get("n_rows")
+        if isinstance(sc_n_rows, bool) or not isinstance(sc_n_rows, int) or sc_n_rows != n_rows:
+            raise ValueError(
+                f"NPZ PROVENANCE P8-02 SIDECAR N_ROWS MISMATCH: sidecar n_rows={sc_n_rows!r} != actual {n_rows}."
+            )
+        if "manifest_name" in sidecar_rec and str(sidecar_rec.get("manifest_name") or "").strip() != str(manifest["manifest_name"]):
+            raise ValueError(
+                f"NPZ PROVENANCE P8-02 SIDECAR MANIFEST_NAME MISMATCH: {sidecar_rec.get('manifest_name')!r} != {manifest['manifest_name']!r}."
+            )
+        if "feature_dim" in sidecar_rec:
+            sc_fd = sidecar_rec.get("feature_dim")
+            if isinstance(sc_fd, bool) or not isinstance(sc_fd, int) or sc_fd != int(X.shape[1]):
+                raise ValueError(
+                    f"NPZ PROVENANCE P8-02 SIDECAR FEATURE_DIM MISMATCH: {sc_fd!r} != {int(X.shape[1])}."
+                )
+        if "layer_index" in sidecar_rec:
+            sc_li = sidecar_rec.get("layer_index")
+            if isinstance(sc_li, bool) or not isinstance(sc_li, int) or sc_li != ext_rec.get("layer_index"):
+                raise ValueError(
+                    f"NPZ PROVENANCE P8-02 SIDECAR LAYER_INDEX MISMATCH: {sc_li!r} != {ext_rec.get('layer_index')!r}."
+                )
+        if "extractor_model_id" in sidecar_rec:
+            if str(sidecar_rec.get("extractor_model_id") or "").strip() != str(ext_rec.get("extractor_model_id") or "").strip():
+                raise ValueError(
+                    f"NPZ PROVENANCE P8-02 SIDECAR MODEL MISMATCH: {sidecar_rec.get('extractor_model_id')!r} != {ext_rec.get('extractor_model_id')!r}."
+                )
+        if "extractor_model_revision" in sidecar_rec:
+            if str(sidecar_rec.get("extractor_model_revision") or "").strip().lower() != str(ext_rec.get("extractor_model_revision") or "").strip().lower():
+                raise ValueError(
+                    f"NPZ PROVENANCE P8-02 SIDECAR REVISION MISMATCH: {sidecar_rec.get('extractor_model_revision')!r} != {ext_rec.get('extractor_model_revision')!r}."
+                )
+        if "x_dtype" in sidecar_rec and str(sidecar_rec.get("x_dtype") or "").strip() != str(X.dtype):
+            raise ValueError(
+                f"NPZ PROVENANCE P8-02 SIDECAR X_DTYPE MISMATCH: {sidecar_rec.get('x_dtype')!r} != {str(X.dtype)!r}."
+            )
 
     emod = str(ext_rec.get("extractor_model_id", "") or "").strip()
     if emod not in APPROVED_EXTRACTOR_MODEL_SPECS:
@@ -2185,10 +2337,12 @@ def verify_npz_provenance_and_load(
         "prompt_merkle_sha256": actual_pshas_sha,
         "canonical_prompts_verified": True,
         "extraction_receipt_sha256": actual_rec_sha,
+        "extraction_receipt": dict(ext_rec),
         "extractor_model_id": emod,
         "extractor_model_revision": erev,
         "layer_index": elayer,
         "feature_dim": int(X.shape[1]),
+        "x_dtype": str(X.dtype),
     }
     return np.array(X, dtype=np.float32, copy=True), np.array(y, dtype=np.int64, copy=True), info
 

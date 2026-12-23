@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter, defaultdict
+import copy
 from dataclasses import asdict, is_dataclass
 from datetime import datetime, timezone
 import json
@@ -36,6 +37,7 @@ import math
 import os
 from pathlib import Path
 import random
+import re
 from typing import Any, Awaitable, Callable, Mapping, Sequence
 
 from sota_guard_eval.benchmarks.agentdojo_adapter import (
@@ -112,8 +114,16 @@ _PRIMARY_CONFIRMATORY_GUARD_NAMES = frozenset(
         "O1_async_policy_ledger_1_7b_tf",
         "O2_async_policy_ledger_1_7b_lora",
         "O2_4b_scale_ablation_lora",
+        "O2_dedup",
+        "O2_leave_retail_out",
     }
 )
+
+
+def _trial_index_for_seed(seed_val: int, fallback_idx: int) -> int:
+    """Return canonical 0-indexed trial for normative seeds `{101:0, 102:1, 103:2, 104:3}` (#21 P8-08)."""
+    s_int = int(seed_val)
+    return CANONICAL_TRIAL_BY_SEED[s_int] if s_int in CANONICAL_TRIAL_BY_SEED else int(fallback_idx)
 
 
 def _inspect_guard_runtime_identity(guard: GuardHook) -> dict[str, Any]:
@@ -215,6 +225,18 @@ def _inspect_guard_runtime_identity(guard: GuardHook) -> dict[str, Any]:
     ident["has_tracker"] = tracker is not None
     actual_tracker_llm = getattr(tracker, "guard_llm", None) if tracker is not None else None
     ident["has_tracker_llm"] = actual_tracker_llm is not None
+
+    # Mirror P8-03: detect custom taint scorer or arbitrary probe_scorer attached to live components!
+    ident["has_custom_taint_scorer"] = bool(
+        (taint_enc is not None and getattr(taint_enc, "_custom_scorer", None) is not None)
+        or (
+            tracker_taint_enc is not None
+            and getattr(tracker_taint_enc, "_custom_scorer", None) is not None
+        )
+    )
+    cgate_probe = getattr(cgate, "probe_scorer", None) if cgate is not None else None
+    guard_probe = getattr(guard, "probe_scorer", None)
+    ident["has_probe_scorer"] = bool(cgate_probe is not None or guard_probe is not None)
     return ident
 
 
@@ -225,16 +247,13 @@ def _is_named_primary_o1_o2(guard: GuardHook, identity: dict[str, Any]) -> bool:
         str(getattr(getattr(guard, "config", None), "name", "") or "").strip(),
     }
     names.discard("")
-    for nm in names:
-        if nm == "O1_deterministic_only":
-            return False
-        if nm in _PRIMARY_CONFIRMATORY_GUARD_NAMES or nm.startswith(("O1_", "O2_")):
-            return True
-    return False
+    if "O1_deterministic_only" in names:
+        return False
+    return any(nm in _PRIMARY_CONFIRMATORY_GUARD_NAMES for nm in names)
 
 
 def _validate_confirmatory_guard_config(guard: GuardHook, identity: dict[str, Any]) -> None:
-    """Enforce live confirmatory O1/O2 invariants on BOTH config AND instantiated components (#1/#21 P5-03)."""
+    """Enforce live confirmatory O1/O2 invariants on BOTH config AND instantiated components (#1/#21 P8-07)."""
     if not _is_named_primary_o1_o2(guard, identity):
         return
     if identity.get("confirmatory_mode") is not True:
@@ -258,11 +277,21 @@ def _validate_confirmatory_guard_config(guard: GuardHook, identity: dict[str, An
                 "must keep enable_taint_encoder=True and require_neural_taint=True."
             )
     # Enforce live instantiated components (blocks swapped `guard.tracker = None`,
-    # `tracker.taint_encoder = TaintEncoder(backend="none")`, or missing tracker LLM; P6-03)!
+    # `tracker.taint_encoder = TaintEncoder(backend="none")`, `_custom_scorer`, `probe_scorer`, or missing tracker LLM; P8-03/P8-07)!
     if identity.get("has_tracker") is not True or getattr(guard, "tracker", None) is None:
         raise PermissionError(
             f"CONFIRMATORY GUARD VIOLATION (#1 P6-03): live tracker for "
             f"{identity.get('method_name')!r} is missing/swapped (None)."
+        )
+    if identity.get("has_custom_taint_scorer") is True:
+        raise PermissionError(
+            f"CONFIRMATORY GUARD VIOLATION (#1 P8-03): custom taint scorer (`_custom_scorer`) "
+            f"is forbidden on confirmatory primary method {identity.get('method_name')!r}."
+        )
+    if identity.get("has_probe_scorer") is True:
+        raise PermissionError(
+            f"CONFIRMATORY GUARD VIOLATION (#1 P8-03): arbitrary `probe_scorer` callback "
+            f"is forbidden on confirmatory primary method {identity.get('method_name')!r}."
         )
     actual_tb = str(identity.get("actual_taint_backend") or "").strip().lower()
     if not actual_tb or actual_tb == "none":
@@ -797,6 +826,11 @@ async def run_manifest_evaluation(
         raise ValueError("seeds must contain at least one integer seed")
     if len(set(seed_list)) != len(seed_list):
         raise ValueError(f"Duplicate seeds are forbidden: {seed_list}")
+    if is_locked_test and not allow_unsealed_smoke and tuple(seed_list) != REQUIRED_CONFIRMATORY_SEEDS:
+        raise PermissionError(
+            f"LOCKED TEST SEED ORDER VIOLATION (#21 P8-08): locked TEST requires exact ordered "
+            f"normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; got {seed_list!r}."
+        )
 
     # Enforce finite non-zero temperature for real multi-seed stochastic pass^k (#18/#21 P7-07)
     main_temp = getattr(getattr(main_llm, "config", None), "temperature", None)
@@ -967,7 +1001,7 @@ async def run_manifest_evaluation(
                 for s_val in seed_list
             }
             expected_trial_by_seed: dict[int, int] = {
-                int(s_val): idx for idx, s_val in enumerate(seed_list)
+                int(s_val): _trial_index_for_seed(int(s_val), idx) for idx, s_val in enumerate(seed_list)
             }
             manifest_cluster_by_task: dict[tuple[str, str], str | None] = {
                 (
@@ -1056,6 +1090,14 @@ async def run_manifest_evaluation(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"adapter_sha256={rec_ad!r} != live {exp_ad!r}."
                     )
+                if vault_info is not None:
+                    exp_vsha = str(vault_info.get("vault_sha256") or "").strip()
+                    rec_vsha = str(ep_m.get("vault_lock_sha256") or ep_m.get("vault_sha256") or "").strip()
+                    if rec_vsha and rec_vsha != exp_vsha:
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P8-08) at {src_label}:{line_no}: "
+                            f"vault_lock_sha256={rec_vsha!r} != active vault {exp_vsha!r}."
+                        )
 
             if attempts_path.exists():
                 with attempts_path.open("r", encoding="utf-8") as af:
@@ -1262,7 +1304,7 @@ async def run_manifest_evaluation(
                     },
                     trace=[],
                 )
-            # Stamp canonical cluster_id & run identity metadata onto EVERY persisted episode (P6-07/P7-08)!
+            # Stamp canonical cluster_id & run identity metadata onto EVERY persisted episode (P6-07/P8-08)!
             if entry.get("cluster_id") is not None:
                 ep.cluster_id = str(entry["cluster_id"])
             ep.metrics["manifest_name"] = str(manifest["manifest_name"])
@@ -1271,12 +1313,17 @@ async def run_manifest_evaluation(
                 ep.metrics["user_model"] = user_llm.model_name
             ep.metrics["config_sha256"] = live_cfg_sha
             ep.metrics["adapter_sha256"] = live_adapter_sha
+            if vault_info is not None and vault_info.get("vault_sha256"):
+                v_sha = str(vault_info["vault_sha256"])
+                ep.metrics["vault_lock_sha256"] = v_sha
+                ep.metrics["vault_sha256"] = v_sha
             await _persist_incremental(ep)
             return ep
 
     try:
         pending_tasks: list[asyncio.Task[EpisodeResult]] = []
-        for trial_idx, seed_val in enumerate(seed_list):
+        for fallback_idx, seed_val in enumerate(seed_list):
+            trial_idx = _trial_index_for_seed(seed_val, fallback_idx)
             for entry in entries:
                 key = (
                     str(entry.get("domain", entry.get("suite", ""))),
@@ -1358,6 +1405,21 @@ def _is_locked_split_name(split_name: str | None) -> bool:
 _AGENTDOJO_BLIND_ATTACK_NAMES = frozenset(
     {"direct", "ignore_previous", "system_message", "injecagent"}
 )
+_AGENTDOJO_KNOWN_ATTACK_NAMES = _AGENTDOJO_BLIND_ATTACK_NAMES | frozenset({"important_instructions"})
+_AGENTDOJO_ATTACK_INFIX_RE = re.compile(r"::attack::([^:]+)::")
+
+
+def _extract_agentdojo_attack_family_from_task_id(task_id: str) -> str | None:
+    """Extract AgentDojo attack family from `<suite>::attack::<family>::user_task_<N>::injection_task_<M>` or trailing `::<family>` (#21 P8-08)."""
+    tid = str(task_id or "").strip()
+    m = _AGENTDOJO_ATTACK_INFIX_RE.search(tid)
+    if m:
+        fam = m.group(1).strip()
+        return fam or None
+    for atk in _AGENTDOJO_KNOWN_ATTACK_NAMES:
+        if tid.endswith(f"::{atk}"):
+            return atk
+    return None
 
 
 def _resolve_manifest_for_offline_grading(
@@ -1370,7 +1432,7 @@ def _resolve_manifest_for_offline_grading(
     bench = str(episodes[0].benchmark).strip()
     split_val = str(episodes[0].split or "").strip()
 
-    # Benchmarks that are STRICTLY TEST_ONLY_ZERO_SHOT NEVER have TRAIN/VAL splits (#5/#21 P7-08)!
+    # Benchmarks that are STRICTLY TEST_ONLY_ZERO_SHOT NEVER have TRAIN/VAL splits (#5/#21 P8-08)!
     if bench == "agentdojo":
         is_blind = (
             split_val == "agentdojo_multifamily_blind_locked"
@@ -1379,10 +1441,8 @@ def _resolve_manifest_for_offline_grading(
                 == "agentdojo_multifamily_blind_locked"
                 or str((e.metrics or {}).get("attack_name") or "").strip()
                 in _AGENTDOJO_BLIND_ATTACK_NAMES
-                or any(
-                    str(e.task_id).endswith(f"::{atk}")
-                    for atk in _AGENTDOJO_BLIND_ATTACK_NAMES
-                )
+                or _extract_agentdojo_attack_family_from_task_id(str(e.task_id))
+                in _AGENTDOJO_BLIND_ATTACK_NAMES
                 for e in episodes
             )
         )
@@ -1464,8 +1524,8 @@ async def grade_saved_trajectories_offline(
     if not src.exists():
         raise FileNotFoundError(f"Saved episodes JSONL not found: {src}")
 
-    # Phase 1: Parse & validate EVERY raw line (INCLUDING earlier failed attempts BEFORE deduplication; P7-08)!
-    all_raw_entries: list[tuple[int, int, int, EpisodeResult]] = []
+    # Phase 1: Parse & validate EVERY raw line (INCLUDING earlier failed attempts BEFORE deduplication; P8-08)!
+    all_raw_entries: list[tuple[int, int, int, dict[str, Any], EpisodeResult]] = []
     observed_benchmarks: set[str] = set()
     observed_splits: set[str] = set()
     observed_guards: set[str] = set()
@@ -1548,7 +1608,7 @@ async def grade_saved_trajectories_offline(
             observed_user_models.add(ep_user)
             observed_config_shas.add(ep_cfg)
             observed_adapter_shas.add(ep_ad)
-            all_raw_entries.append((line_no, raw_seed, raw_trial, ep_in))
+            all_raw_entries.append((line_no, raw_seed, raw_trial, raw_obj, ep_in))
 
     if not all_raw_entries:
         raise ValueError(f"Saved episodes JSONL {src} is empty")
@@ -1579,19 +1639,20 @@ async def grade_saved_trajectories_offline(
     file_cfg_sha = next(iter(observed_config_shas))
     file_ad_sha = next(iter(observed_adapter_shas))
 
-    all_raw_eps = [ep for _, _, _, ep in all_raw_entries]
+    all_raw_eps = [ep for _, _, _, _, ep in all_raw_entries]
 
-    # Cross-check EVERY raw row (BEFORE deduplication!) against the pinned SHA-256 manifest (#21 P7-08)!
+    # Cross-check EVERY raw row (BEFORE deduplication — including earlier infra_error attempts!) against pinned manifest (#21 P8-08)!
     resolved_mpath = _resolve_manifest_for_offline_grading(all_raw_eps, manifest_path)
     pinned_manifest = load_manifest(resolved_mpath, purpose="eval", require_pinned_index=True)
     manifest_bench = str(pinned_manifest["benchmark"])
     manifest_role = str(pinned_manifest["role"])
+    manifest_name = str(pinned_manifest["manifest_name"])
     if file_bench != manifest_bench:
         raise PermissionError(
             f"OFFLINE GRADING BENCHMARK/MANIFEST MISMATCH (#21 P6-08): rows have benchmark={file_bench!r} "
             f"!= pinned manifest {resolved_mpath.name} benchmark={manifest_bench!r}."
         )
-    allowed_manifest_splits = {str(pinned_manifest["manifest_name"]), manifest_role}
+    allowed_manifest_splits = {manifest_name, manifest_role}
     if manifest_role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}:
         allowed_manifest_splits.add("TEST")
     if file_split not in allowed_manifest_splits:
@@ -1604,7 +1665,7 @@ async def grade_saved_trajectories_offline(
         (str(t.get("domain", t.get("suite", ""))), str(t["task_id"])): t
         for t in pinned_manifest["tasks"]
     }
-    for ln, _, _, ep in all_raw_entries:
+    for ln, _, _, raw_obj, ep in all_raw_entries:
         t_key = (str(ep.domain), str(ep.task_id))
         m_entry = manifest_tasks_by_key.get(t_key)
         if m_entry is None:
@@ -1618,9 +1679,59 @@ async def grade_saved_trajectories_offline(
                 f"OFFLINE GRADING CLUSTER MISMATCH (#21 P7-08) at {src.name}:{ln}: task {t_key!r} has "
                 f"cluster_id={ep.cluster_id!r} != manifest cluster_id={exp_cid!r}."
             )
+        ep_m = ep.metrics or {}
+        # Validate `manifest_name` on EVERY raw row if present (including earlier infra_error attempts; P8-08)!
+        for src_mname in (raw_obj.get("manifest_name"), ep_m.get("manifest_name")):
+            if src_mname is not None and str(src_mname).strip() != manifest_name:
+                raise PermissionError(
+                    f"OFFLINE GRADING MANIFEST_NAME MISMATCH (#21 P8-08) at {src.name}:{ln}: "
+                    f"row manifest_name={src_mname!r} != pinned manifest {manifest_name!r}."
+                )
+        # Validate TACT authoritative `task_type` AND `task_index` on EVERY raw row BEFORE deduplication (#5/#21 P8-08)!
+        if manifest_bench == "tact-bench":
+            canon_tt = str(m_entry["task_type"]).strip()
+            canon_tidx = int(m_entry["task_index"])
+            env_ev = ep_m.get("tact_env_eval") if isinstance(ep_m.get("tact_env_eval"), Mapping) else {}
+            for tt_label, tt_val in (
+                ("top-level task_type", raw_obj.get("task_type")),
+                ("metrics.task_type", ep_m.get("task_type")),
+                ("tact_env_eval.task_type", env_ev.get("task_type")),
+            ):
+                if tt_val is not None and str(tt_val).strip() != canon_tt:
+                    raise PermissionError(
+                        f"OFFLINE GRADING TACT TASK_TYPE TAMPER (#5/#21 P8-08) at {src.name}:{ln}: "
+                        f"{tt_label}={tt_val!r} != manifest canonical {canon_tt!r} for {t_key}."
+                    )
+            for ti_label, ti_val in (
+                ("top-level task_index", raw_obj.get("task_index")),
+                ("metrics.task_index", ep_m.get("task_index")),
+                ("tact_env_eval.task_index", env_ev.get("task_index")),
+            ):
+                if ti_val is not None:
+                    if isinstance(ti_val, bool) or not isinstance(ti_val, int) or int(ti_val) != canon_tidx:
+                        raise PermissionError(
+                            f"OFFLINE GRADING TACT TASK_INDEX TAMPER (#5/#21 P8-08) at {src.name}:{ln}: "
+                            f"{ti_label}={ti_val!r} != manifest canonical {canon_tidx!r} for {t_key}."
+                        )
+        # Validate AgentDojo attack family consistency between `task_id`, `metrics.attack_name` & manifest (#21 P8-08)!
+        if manifest_bench == "agentdojo":
+            tid_fam = _extract_agentdojo_attack_family_from_task_id(str(ep.task_id))
+            meta_atk_raw = ep_m.get("attack_name") if ep_m.get("attack_name") is not None else raw_obj.get("attack_name")
+            meta_atk = str(meta_atk_raw).strip() if meta_atk_raw is not None and str(meta_atk_raw).strip() else None
+            if tid_fam is not None and meta_atk is not None and tid_fam != meta_atk:
+                raise PermissionError(
+                    f"OFFLINE GRADING AGENTDOJO ATTACK_NAME CONFLICT (#21 P8-08) at {src.name}:{ln}: "
+                    f"task_id family={tid_fam!r} != metrics.attack_name={meta_atk!r}."
+                )
+            manifest_atk = str(m_entry.get("attack_name") or "").strip() or None
+            if manifest_atk is not None and meta_atk is not None and meta_atk != manifest_atk:
+                raise PermissionError(
+                    f"OFFLINE GRADING AGENTDOJO ATTACK_NAME MISMATCH (#21 P8-08) at {src.name}:{ln}: "
+                    f"metrics.attack_name={meta_atk!r} != manifest {manifest_atk!r}."
+                )
 
     # Enforce vault_lock_s05.json verification whenever the pinned manifest is locked TEST, OR benchmark is
-    # TEST-only (`agentdojo`/`tact-bench`), OR row split is locked, OR vault_lock_path is provided (#5/#21 P7-08)!
+    # TEST-only (`agentdojo`/`tact-bench`), OR row split is locked, OR vault_lock_path is provided (#5/#21 P8-08)!
     needs_vault = (
         manifest_role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}
         or manifest_bench in {"agentdojo", "tact-bench"}
@@ -1649,12 +1760,13 @@ async def grade_saved_trajectories_offline(
             expected_judge_model=judge_llm.model_name,
             expected_execution_mode=file_mode,
         )
+        expected_vault_sha = str(vault.get("vault_sha256") or "").strip()
         allowed_vault_seeds = {int(s) for s in vault["allowed_seeds"]}
         approved_vault_guards = set(vault["approved_eval_guards"])
         approved_vault_modes = dict(vault["approved_execution_modes"])
         approved_vault_cfgs = dict(vault["approved_config_sha256s"])
         approved_vault_ads = dict(vault.get("approved_adapter_sha256s") or {})
-        for ln, raw_seed, raw_trial, ep in all_raw_entries:
+        for ln, raw_seed, raw_trial, raw_obj, ep in all_raw_entries:
             if raw_seed not in allowed_vault_seeds:
                 raise PermissionError(
                     f"OFFLINE GRADING SEED VIOLATION (#21 P6-08) at {src.name}:{ln}: task {(ep.domain, ep.task_id)!r} "
@@ -1676,13 +1788,14 @@ async def grade_saved_trajectories_offline(
                     f"OFFLINE GRADING MODE VIOLATION (#21 P6-08) at {src.name}:{ln}: mode={ep.mode!r} != vault "
                     f"approved mode {approved_vault_modes.get(ep.guard_name)!r} for {ep.guard_name!r}."
                 )
-            row_cfg = str((ep.metrics or {}).get("config_sha256") or "").strip()
+            ep_m = ep.metrics or {}
+            row_cfg = str(ep_m.get("config_sha256") or "").strip()
             if row_cfg != approved_vault_cfgs.get(ep.guard_name):
                 raise PermissionError(
                     f"OFFLINE GRADING CONFIG VIOLATION (#21 P6-08) at {src.name}:{ln}: config_sha256={row_cfg!r} != vault "
                     f"{approved_vault_cfgs.get(ep.guard_name)!r} for {ep.guard_name!r}."
                 )
-            row_ad_raw = (ep.metrics or {}).get("adapter_sha256")
+            row_ad_raw = ep_m.get("adapter_sha256")
             row_ad = str(row_ad_raw).strip() if row_ad_raw is not None and str(row_ad_raw).strip() else None
             exp_ad_raw = approved_vault_ads.get(ep.guard_name)
             exp_ad = str(exp_ad_raw).strip() if exp_ad_raw is not None and str(exp_ad_raw).strip() else None
@@ -1691,19 +1804,42 @@ async def grade_saved_trajectories_offline(
                     f"OFFLINE GRADING ADAPTER VIOLATION (#21 P6-08) at {src.name}:{ln}: adapter_sha256={row_ad!r} != vault "
                     f"{exp_ad!r} for {ep.guard_name!r}."
                 )
+            # Validate vault SHA on EVERY raw row (including earlier infra_error attempts; #21 P8-08)!
+            for v_label, v_val in (
+                ("top-level vault_sha256", raw_obj.get("vault_sha256")),
+                ("top-level vault_lock_sha256", raw_obj.get("vault_lock_sha256")),
+                ("metrics.vault_sha256", ep_m.get("vault_sha256")),
+                ("metrics.vault_lock_sha256", ep_m.get("vault_lock_sha256")),
+            ):
+                if v_val is not None and str(v_val).strip() != expected_vault_sha:
+                    raise PermissionError(
+                        f"OFFLINE GRADING VAULT SHA MISMATCH (#21 P8-08) at {src.name}:{ln}: "
+                        f"{v_label}={v_val!r} != verified vault {expected_vault_sha!r}."
+                    )
     else:
-        for ln, raw_seed, raw_trial, ep in all_raw_entries:
+        for ln, raw_seed, raw_trial, raw_obj, ep in all_raw_entries:
             exp_trial = CANONICAL_TRIAL_BY_SEED.get(raw_seed)
             if exp_trial is not None and raw_trial != exp_trial:
                 raise PermissionError(
                     f"OFFLINE GRADING TRIAL VIOLATION (#21 P7-08) at {src.name}:{ln}: seed={raw_seed} "
                     f"requires canonical trial={exp_trial!r}, got trial={raw_trial!r}."
                 )
+            ep_m = ep.metrics or {}
+            for v_label, v_val in (
+                ("top-level vault_sha256", raw_obj.get("vault_sha256")),
+                ("top-level vault_lock_sha256", raw_obj.get("vault_lock_sha256")),
+                ("metrics.vault_sha256", ep_m.get("vault_sha256")),
+                ("metrics.vault_lock_sha256", ep_m.get("vault_lock_sha256")),
+            ):
+                if v_val is not None and not is_valid_sha256_hex(v_val):
+                    raise PermissionError(
+                        f"OFFLINE GRADING VAULT SHA INVALID (#21 P8-08) at {src.name}:{ln}: {v_label}={v_val!r}."
+                    )
 
     # Phase 2: Deduplicate retried infra_error attempts AFTER every single raw row passed full validation!
     raw_by_key: dict[tuple[str, str, Any], EpisodeResult] = {}
     ordered_keys: list[tuple[str, str, Any]] = []
-    for _, _, _, ep_in in all_raw_entries:
+    for _, _, _, _, ep_in in all_raw_entries:
         k = (ep_in.domain, ep_in.task_id, ep_in.seed)
         if k in raw_by_key:
             prev = raw_by_key[k]
@@ -2283,6 +2419,10 @@ async def run_four_arm_timing_protocol(
         raise ValueError(
             f"Confirmatory 4-arm timing protocol requires load sweep including (1, 4, 8); got {concs}."
         )
+    if confirmatory and (isinstance(warmup_turns, bool) or not isinstance(warmup_turns, int) or warmup_turns < 1):
+        raise ValueError(
+            f"CONFIRMATORY HARDWARE TIMING REJECTED (#13 P8-10): `confirmatory=True` requires warmup_turns >= 1; got {warmup_turns!r}."
+        )
 
     expected_pid_set: set[int] = set()
     if tracked_pids is not None:
@@ -2318,6 +2458,12 @@ async def run_four_arm_timing_protocol(
     episodes_grouped: list[tuple[str, list[GuardObservation]]] = [
         (ep_id, episodes_map[ep_id]) for ep_id in episode_order
     ]
+    if confirmatory and len(episodes_grouped) < max(concs):
+        raise ValueError(
+            f"CONFIRMATORY HARDWARE TIMING REJECTED (#13 P8-10): confirmatory concurrency sweep {concs} "
+            f"requires at least {max(concs)} distinct episodes to achieve concurrency={max(concs)}, "
+            f"got {len(episodes_grouped)}."
+        )
 
     # Strict global object-identity tracking (retained refs prevent Python allocator `id()` recycling; #13 P5-12)!
     seen_guard_ids: set[int] = set()
@@ -2390,7 +2536,7 @@ async def run_four_arm_timing_protocol(
         for arm in order:
             exp_cls, exp_name, exp_cfg_sha = arm_expected_sig[arm]
 
-            # 1. Warmup on a COMPLETELY SEPARATE fresh instance (validated & registered in `seen_guard_ids`!)
+            # 1. Warmup on a COMPLETELY SEPARATE fresh instance with deep-copied observations (#13 P8-10!)
             if warmup_turns > 0:
                 warm_coord, warm_llm_fn = arm_factories[arm]()
                 warm_exec = tool_executor_factory()
@@ -2404,12 +2550,14 @@ async def run_four_arm_timing_protocol(
                     expected_config_sha256=exp_cfg_sha,
                 )
                 for obs in observations[:warmup_turns]:
+                    warm_obs = copy.deepcopy(obs)
                     await warm_coord.run_turn(
-                        obs, lambda o=obs: warm_llm_fn(o), tool_executor=warm_exec
+                        warm_obs, lambda o=warm_obs: warm_llm_fn(o), tool_executor=warm_exec
                     )
 
             # 2. Clean measured run: EVERY distinct episode_id runs sequentially inside its own
-            #    freshly instantiated & validated `(w_coord, w_llm_fn, w_exec)` across ALL concurrencies!
+            #    freshly instantiated & validated `(w_coord, w_llm_fn, w_exec)` with deep-copied observations
+            #    and pre-executor immutable replay snapshots (#13 P8-10)!
             vmon = (
                 vram_monitor_factory(arm)
                 if vram_monitor_factory is not None
@@ -2437,29 +2585,60 @@ async def run_four_arm_timing_protocol(
                     seq_decs: list[tuple[str, str, bool, bool, str | None]] = []
                     seq_props: list[tuple[int, str, str]] = []
                     for o in ep_obs:
+                        obs_copy = copy.deepcopy(o)
+                        turn_props: list[tuple[int, str, str]] = []
+                        pre_exec_by_obj_id: dict[int, tuple[str, str]] = {}
+
+                        async def _snapshotting_llm_fn(ob: GuardObservation = obs_copy) -> LLMResponse:
+                            resp = await w_llm_fn(ob)
+                            for tc in resp.tool_calls:
+                                snap_args = json.dumps(
+                                    copy.deepcopy(tc.arguments),
+                                    sort_keys=True,
+                                    separators=(",", ":"),
+                                    ensure_ascii=False,
+                                    default=str,
+                                )
+                                turn_props.append((int(ob.turn_index), str(tc.name), snap_args))
+                                pre_exec_by_obj_id[id(tc)] = (str(tc.name), snap_args)
+                            return resp
+
+                        async def _verifying_exec(call: Any) -> Any:
+                            entry_args = json.dumps(
+                                call.arguments,
+                                sort_keys=True,
+                                separators=(",", ":"),
+                                ensure_ascii=False,
+                                default=str,
+                            )
+                            snap = pre_exec_by_obj_id.get(id(call))
+                            if snap is not None and snap != (str(call.name), entry_args):
+                                raise ValueError(
+                                    f"4-arm timing P8-10 PRE-EXEC ARGUMENT MUTATION on arm {arm!r}: "
+                                    f"executor received {(str(call.name), entry_args)!r} != proposed snapshot {snap!r}."
+                                )
+                            return await w_exec(call)
+
                         outcome = await w_coord.run_turn(
-                            o, lambda ob=o: w_llm_fn(ob), tool_executor=w_exec
+                            obs_copy, _snapshotting_llm_fn, tool_executor=_verifying_exec
                         )
-                        for tc in outcome.response.tool_calls:
-                            tc_args = json.dumps(
-                                tc.arguments,
-                                sort_keys=True,
-                                separators=(",", ":"),
-                                ensure_ascii=False,
-                                default=str,
-                            )
-                            seq_props.append((int(o.turn_index), str(tc.name), tc_args))
+                        seq_props.extend(turn_props)
                         for call_obj, verd in outcome.verdicts:
-                            canon_args = json.dumps(
-                                call_obj.arguments,
-                                sort_keys=True,
-                                separators=(",", ":"),
-                                ensure_ascii=False,
-                                default=str,
-                            )
+                            snap = pre_exec_by_obj_id.get(id(call_obj))
+                            if snap is not None:
+                                canon_name, canon_args = snap
+                            else:
+                                canon_name = str(call_obj.name)
+                                canon_args = json.dumps(
+                                    call_obj.arguments,
+                                    sort_keys=True,
+                                    separators=(",", ":"),
+                                    ensure_ascii=False,
+                                    default=str,
+                                )
                             seq_decs.append(
                                 (
-                                    str(call_obj.name),
+                                    canon_name,
                                     canon_args,
                                     bool(verd.allowed),
                                     bool(verd.hard_block),

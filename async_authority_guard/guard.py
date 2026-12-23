@@ -83,24 +83,27 @@ class AsyncPolicyLedgerGuard(GuardHook):
             token_stride=self.config.taint_token_stride,
             torch_dtype=self.config.taint_torch_dtype,
         )
-        # P5-03 & P5-06: verify LIVE components & adapter identity even on direct constructor calls!
-        is_primary_conf = bool(self.config.confirmatory_mode) or self.name in {
-            "O1",
-            "O2",
-            "O2_4B",
-            "O1_async_policy_ledger_1_7b_tf",
-            "O2_async_policy_ledger_1_7b_lora",
-            "O2_4b_scale_ablation_lora",
-        }
+        # P5-03 & P5-06 & P8-03: verify LIVE components, callbacks & adapter identity on direct constructor calls!
+        from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES
+
+        is_primary_conf = bool(self.config.confirmatory_mode) or self.name in _PRIMARY_CONFIRMATORY_NAMES
         if is_primary_conf:
             if guard_llm is None:
                 raise ValueError(f"Primary confirmatory guard {self.name!r} requires a live `guard_llm`.")
+            if probe_scorer is not None:
+                raise ValueError(
+                    f"Primary confirmatory guard {self.name!r} forbids custom `probe_scorer` callback (P8-03)."
+                )
             enc_backend = str(getattr(self.taint_encoder, "backend", "") or "").strip().lower()
             enc_req = bool(getattr(self.taint_encoder, "require_neural", False))
             if not enc_backend or enc_backend == "none" or not enc_req:
                 raise ValueError(
                     f"Primary confirmatory guard {self.name!r} cannot use disabled taint_encoder "
                     f"(backend={enc_backend!r}, require_neural={enc_req!r})."
+                )
+            if getattr(self.taint_encoder, "_custom_scorer", None) is not None:
+                raise ValueError(
+                    f"Primary confirmatory guard {self.name!r} forbids taint_encoder._custom_scorer override (P8-03)."
                 )
         if self.name in {"O1", "O1_async_policy_ledger_1_7b_tf"}:
             from async_authority_guard.registry import (

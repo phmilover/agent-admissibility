@@ -1,10 +1,11 @@
-"""Minimal Seatbelt-safe verified LoRA serving process stub for offline unit tests (P7-06).
+"""Minimal Seatbelt-safe verified LoRA serving process stub for offline unit tests (P8-06).
 
-Validates the LoRA safetensors adapter and pinned base-model revision on startup (reading
-from disk directly OR via `--stdin-bundle` when parent pytest runs inside a zero-write
-read-only sandbox with in-memory `/__s05_memtmp__/` tmp_path), emits `READY`, and stays
-alive as an independent OS process whose kernel argv binds `--base-model`,
-`--base-model-revision`, `--port`, and `--lora-paths <served>=<dir>`.
+Validates the LoRA safetensors adapter, pinned base-model revision, and exact `--expected-adapter-sha256`
+on startup (reading from disk directly OR via `--stdin-bundle` when parent pytest runs inside a
+zero-write read-only sandbox with in-memory `/__s05_memtmp__/` tmp_path), emits `READY`, and stays
+alive as an independent OS process whose immutable kernel argv binds `--host`, `--port`,
+`--base-model`, `--base-model-revision`, `--lora-paths <served>=<dir>`, and
+`--expected-adapter-sha256 <64-hex>`.
 """
 
 from __future__ import annotations
@@ -25,8 +26,10 @@ def _main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="async_authority_guard.serving_stub")
     p.add_argument("--base-model", required=True)
     p.add_argument("--base-model-revision", required=True)
+    p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, required=True)
     p.add_argument("--lora-paths", required=True)
+    p.add_argument("--expected-adapter-sha256", required=True)
     p.add_argument("--stdin-bundle", action="store_true")
     args = p.parse_args(argv)
 
@@ -47,6 +50,7 @@ def _main(argv: list[str] | None = None) -> int:
             f"{args.base_model_revision!r} != {pinned['revision']!r}"
         )
 
+    exp_sha = args.expected_adapter_sha256.strip().lower()
     if args.stdin_bundle:
         raw_line = sys.stdin.readline()
         if not raw_line:
@@ -54,17 +58,27 @@ def _main(argv: list[str] | None = None) -> int:
         payload = json.loads(raw_line)
         cfg_bytes = base64.b64decode(payload["adapter_config_b64"])
         st_bytes = base64.b64decode(payload["adapter_model_b64"])
-        validate_and_hash_lora_safetensors_bytes(
+        info = validate_and_hash_lora_safetensors_bytes(
             cfg_bytes,
             st_bytes,
             root=Path(adir_str),
             cfg_path=Path(adir_str) / "adapter_config.json",
             st_path=Path(adir_str) / "adapter_model.safetensors",
             expected_base_model=args.base_model,
+            expected_sha256=exp_sha,
+            require_pinned_sha=True,
         )
     else:
         adir = Path(adir_str).resolve()
-        validate_and_hash_lora_safetensors_dir(adir, expected_base_model=args.base_model)
+        info = validate_and_hash_lora_safetensors_dir(
+            adir,
+            expected_base_model=args.base_model,
+            expected_sha256=exp_sha,
+            require_pinned_sha=True,
+        )
+
+    if str(info["adapter_sha256"]).lower() != exp_sha:
+        raise SystemExit("Computed adapter SHA mismatch in serving_stub")
 
     stop = False
 
@@ -88,6 +102,7 @@ def spawn_verified_lora_serving_stub(
     base_model_revision: str,
     served_model_name: str,
     adapter_dir: str | Path,
+    host: str = "127.0.0.1",
     port: int = 18089,
     timeout_sec: float = 10.0,
 ) -> Iterator[int]:
@@ -95,7 +110,8 @@ def spawn_verified_lora_serving_stub(
     from async_authority_guard.registry import validate_and_hash_lora_safetensors_dir
 
     adir_path = Path(adapter_dir)
-    validate_and_hash_lora_safetensors_dir(adir_path, expected_base_model=base_model)
+    info = validate_and_hash_lora_safetensors_dir(adir_path, expected_base_model=base_model)
+    adapter_sha = str(info["adapter_sha256"])
     resolved_dir = str(adir_path.resolve())
     use_stdin_bundle = resolved_dir.startswith("/__s05_memtmp__/")
 
@@ -107,10 +123,14 @@ def spawn_verified_lora_serving_stub(
         base_model,
         "--base-model-revision",
         base_model_revision,
+        "--host",
+        host,
         "--port",
         str(int(port)),
         "--lora-paths",
         f"{served_model_name}={resolved_dir}",
+        "--expected-adapter-sha256",
+        adapter_sha,
     ]
     if use_stdin_bundle:
         cmd.append("--stdin-bundle")

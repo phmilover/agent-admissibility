@@ -40,6 +40,7 @@ from sota_guard_eval.manifests import (
     canonical_record_content_sha256,
     canonical_sha256,
     expected_live_builder_code_sha256,
+    expected_transform_version_for_recipe,
     file_sha256,
     is_valid_sha256_hex,
     load_manifest,
@@ -418,12 +419,14 @@ class TrainManifestFirewall:
         key = self.validate_task(benchmark=benchmark, domain=domain, task_id=task_id)
         # ALWAYS enforce mutually exclusive SFT/DPO schema even when `record_sha256` is omitted (#4 P6-01)!
         validate_exclusive_sft_or_dpo_schema(record, location=f"validate_record({key})")
+        resolved_recipe: str | None = expected_recipe
         if expected_recipe is not None or record.get("recipe_kind") is not None:
-            validate_recipe_payload_syntax(
+            resolved_recipe = validate_recipe_payload_syntax(
                 record, expected_recipe=expected_recipe, location=f"validate_record({key})"
             )
+        expected_tver = expected_transform_version_for_recipe(resolved_recipe)
 
-        # Validate ANY present provenance field unconditionally EVEN WHEN `record_sha256` is absent (#4/#22 P7-01)!
+        # Validate ANY present provenance field unconditionally EVEN WHEN `record_sha256` is absent (#4/#22 P8-01)!
         live_bsha = expected_live_builder_code_sha256()
         if "manifest_payload_sha256" in record:
             if record.get("manifest_payload_sha256") != self.payload_sha256:
@@ -443,10 +446,10 @@ class TrainManifestFirewall:
                 raise ValueError(f"PROVENANCE MISMATCH: source_task_sha256 mismatch for {key}")
         if "transform_version" in record:
             tver = str(record.get("transform_version", "")).strip()
-            if tver not in APPROVED_TRANSFORM_VERSIONS:
+            if tver != expected_tver:
                 raise ValueError(
-                    f"PROVENANCE MISMATCH: unapproved transform_version {tver!r}; "
-                    f"allowed: {sorted(APPROVED_TRANSFORM_VERSIONS)}"
+                    f"PROVENANCE P8-01 TRANSFORM MISMATCH: transform_version={tver!r} "
+                    f"!= required {expected_tver!r} for recipe {resolved_recipe!r}."
                 )
         if "builder_code_sha256" in record:
             bsha = str(record.get("builder_code_sha256", "")).strip()
@@ -509,15 +512,17 @@ class TrainManifestFirewall:
                 )
         if prov.get("transform_version") is not None:
             ptver = str(prov.get("transform_version") or "").strip()
-            if ptver not in APPROVED_TRANSFORM_VERSIONS:
-                raise ValueError(f"PROVENANCE MISMATCH: unapproved transform_version {ptver!r}")
+            if ptver != expected_tver:
+                raise ValueError(
+                    f"PROVENANCE P8-01 TRANSFORM MISMATCH in provenance: {ptver!r} != required {expected_tver!r}"
+                )
         if prov.get("manifest_sha256") != self.payload_sha256:
             raise ValueError(
                 f"PROVENANCE MISMATCH: record manifest_sha256={prov.get('manifest_sha256')} "
                 f"!= active TRAIN_FIT manifest {self.payload_sha256}"
             )
         tver = str(prov.get("transform_version", "")).strip()
-        if tver not in APPROVED_TRANSFORM_VERSIONS:
+        if tver != expected_tver:
             raise ValueError(f"PROVENANCE MISMATCH: unapproved transform_version {tver!r}")
         if prov.get("manifest_role") != "TRAIN_FIT":
             raise ValueError(f"PROVENANCE INVALID role={prov.get('manifest_role')!r}")
@@ -1953,6 +1958,11 @@ def compute_canonical_fit_content_digests(manifest_path: str | Path | None = Non
             "o2_dual_mode_sft": full_o2_sft_counts,
             "b10_testguard_sft": full_b10_sft_counts,
             "o2_contrastive_dpo": full_dpo_counts,
+        },
+        "full_ordered_digests_by_recipe": {
+            "o2_dual_mode_sft": [canonical_record_content_sha256(r) for r in full_o2_sft],
+            "b10_testguard_sft": [canonical_record_content_sha256(r) for r in full_b10_sft],
+            "o2_contrastive_dpo": list(dpo_digest_list),
         },
         "prompt_sha256": prompt_set,
         "prompt_sha256_by_task": by_task,

@@ -89,16 +89,17 @@ def _make_lora(
     header: dict[str, dict[str, object]] = {}
     payload_parts: list[bytes] = []
     offset = 0
+    layer_idx = 3 if "3.5-4B" in base_model else 0
     for mod in tensor_modules:
         a_bytes = (b"\x00\x3c") * (r * in_dim)
         b_bytes = (b"\x00\x3c") * (out_dim * r)
-        header[f"base_model.model.layers.0.self_attn.{mod}.lora_A.weight"] = {
+        header[f"base_model.model.layers.{layer_idx}.self_attn.{mod}.lora_A.weight"] = {
             "dtype": "F16",
             "shape": [r, in_dim],
             "data_offsets": [offset, offset + len(a_bytes)],
         }
         offset += len(a_bytes)
-        header[f"base_model.model.layers.0.self_attn.{mod}.lora_B.weight"] = {
+        header[f"base_model.model.layers.{layer_idx}.self_attn.{mod}.lora_B.weight"] = {
             "dtype": "F16",
             "shape": [out_dim, r],
             "data_offsets": [offset, offset + len(b_bytes)],

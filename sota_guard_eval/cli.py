@@ -277,6 +277,10 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     else:
         chosen_metrics = ("reward", "utility", "attack_succeeded")
 
+    if args.confirmatory and not args.vault_lock:
+        raise PermissionError(
+            "CLI `compare --confirmatory` strictly requires `--vault-lock <vault_lock_s05.json>` (#18/#25/#21 P8-09)."
+        )
     report = compute_paired_comparison_report(
         base_rows,
         cand_rows,
@@ -409,7 +413,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--allow-incomplete-pairs", action="store_true")
     p_cmp.add_argument("--confirmatory", action="store_true")
     p_cmp.add_argument("--manifest", default=None, help="Locked manifest path (mandatory with --confirmatory)")
-    p_cmp.add_argument("--vault-lock", default=None, help="Optional vault_lock_s05.json to cross-verify both arms")
+    p_cmp.add_argument("--vault-lock", default=None, help="Verified vault_lock_s05.json (mandatory with --confirmatory)")
     p_cmp.add_argument("--output-json", default=None)
     p_cmp.set_defaults(func=_cmd_compare)
     return p
