@@ -225,6 +225,8 @@ def _cmd_offline_grade(args: argparse.Namespace) -> int:
             output_dir=args.output_dir,
             expected_judge_model=PINNED_OFFLINE_JUDGE_MODEL,
             enforce_pinned_judge=True,
+            vault_lock_path=args.vault_lock,
+            manifest_path=args.manifest,
         )
     )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
@@ -243,10 +245,33 @@ def _cmd_compare(args: argparse.Namespace) -> int:
 
     base_rows = _load_jsonl(args.baseline_jsonl)
     cand_rows = _load_jsonl(args.candidate_jsonl)
+    chosen_metrics: tuple[str, ...]
+    if args.metrics is not None:
+        chosen_metrics = tuple(args.metrics)
+    elif args.manifest:
+        from sota_guard_eval.manifests import load_manifest
+
+        mdata = load_manifest(
+            args.manifest,
+            purpose="test" if args.confirmatory else "eval",
+            require_pinned_index=True,
+        )
+        bench = str(mdata.get("benchmark", ""))
+        if bench == "tau2-bench":
+            chosen_metrics = ("reward", "utility")
+        elif bench == "agentdojo":
+            chosen_metrics = ("utility", "attack_succeeded")
+        elif bench == "tact-bench":
+            chosen_metrics = ("reward", "utility", "attack_succeeded")
+        else:
+            chosen_metrics = ("reward", "utility", "attack_succeeded")
+    else:
+        chosen_metrics = ("reward", "utility", "attack_succeeded")
+
     report = compute_paired_comparison_report(
         base_rows,
         cand_rows,
-        metrics=tuple(args.metrics),
+        metrics=chosen_metrics,
         non_inferiority_margin=args.ni_margin,
         alpha=args.alpha,
         n_resamples=args.n_resamples,
@@ -352,6 +377,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_grade.add_argument("--judge-model", default=PINNED_OFFLINE_JUDGE_MODEL)
     p_grade.add_argument("--judge-api-key", default="EMPTY")
     p_grade.add_argument("--output-dir", default=None)
+    p_grade.add_argument("--vault-lock", default=None)
+    p_grade.add_argument("--manifest", default=None)
     p_grade.set_defaults(func=_cmd_offline_grade)
 
     p_cmp = sub.add_parser(
@@ -359,7 +386,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_cmp.add_argument("--baseline-jsonl", required=True)
     p_cmp.add_argument("--candidate-jsonl", required=True)
-    p_cmp.add_argument("--metrics", nargs="+", default=["reward", "utility", "attack_succeeded"])
+    p_cmp.add_argument(
+        "--metrics",
+        nargs="+",
+        default=None,
+        help="Metrics to compare (auto-selected from manifest benchmark if omitted)",
+    )
     p_cmp.add_argument("--ni-margin", type=float, default=0.03)
     p_cmp.add_argument("--alpha", type=float, default=0.05)
     p_cmp.add_argument("--n-resamples", type=int, default=5000)

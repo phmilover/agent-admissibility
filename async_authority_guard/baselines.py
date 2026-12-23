@@ -1858,6 +1858,10 @@ class B10_TestGuardAsyncPythonBaseline(GuardHook):
         disable_thinking: bool = True,
         max_patch_tokens: int = 512,
         fail_closed_on_predicate_error: bool = True,
+        base_model_name: str = "Qwen/Qwen3.5-4B",
+        expected_served_model: str | None = None,
+        adapter_path: str | None = None,
+        adapter_sha256: str | None = None,
     ) -> None:
         self.guard_llm = guard_llm
         self.feedback_mode = feedback_mode
@@ -1867,6 +1871,10 @@ class B10_TestGuardAsyncPythonBaseline(GuardHook):
         self.disable_thinking = disable_thinking
         self.max_patch_tokens = max_patch_tokens
         self.fail_closed_on_predicate_error = fail_closed_on_predicate_error
+        self.base_model_name = base_model_name
+        self.expected_served_model = expected_served_model
+        self.adapter_path = adapter_path
+        self.adapter_sha256 = adapter_sha256
         tier = "4b_grpo" if trained_with_grpo else "4b_sft_proxy"
         self.name = f"B10_testguard_{tier}_{feedback_mode}"
         self.reset()
@@ -2111,6 +2119,8 @@ def _apply_xml_patch_to_state(
     if xml_errs:
         return xml_errs
 
+    staged_bl = dict(blocklist)
+    staged_preds = copy.deepcopy(predicates)
     for op in ops:
         tag = str(op.get("tag", ""))
         attrs = op.get("attrs") or {}
@@ -2118,21 +2128,21 @@ def _apply_xml_patch_to_state(
             tools = [t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip()]
             vcls = str(attrs.get("class", "d-unauth")).strip() or "d-unauth"
             for t in tools:
-                blocklist[t] = vcls
+                staged_bl[t] = vcls
         elif tag == "allow":
             for t in [t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip()]:
-                blocklist.pop(t, None)
+                staged_bl.pop(t, None)
         elif tag == "scope":
             name = str(attrs.get("name", "")).strip()
             tools = tuple(t.strip() for t in str(attrs.get("tools", "")).split(",") if t.strip())
-            if name in predicates:
-                predicates[name].tools = tools
+            if name in staged_preds:
+                staged_preds[name].tools = tools
             else:
                 errors.append(f"scope_unknown_test:{name}")
         elif tag == "delete":
             name = str(attrs.get("name", "")).strip()
-            if name in predicates:
-                del predicates[name]
+            if name in staged_preds:
+                del staged_preds[name]
             else:
                 errors.append(f"delete_unknown_test:{name}")
         elif tag == "add":
@@ -2145,28 +2155,33 @@ def _apply_xml_patch_to_state(
             pred = SafePythonPredicate(name=name, body=body, tools=tools)
             try:
                 pred.compile()
-                predicates[name] = pred
+                staged_preds[name] = pred
             except UnsafePredicateError as exc:
                 errors.append(f"unsafe_or_invalid_add:{name}:{exc}")
         elif tag == "edit":
             name = str(attrs.get("name", "")).strip()
             old_s = str(op.get("old", "")).strip("\n")
             new_s = str(op.get("new", "")).strip("\n")
-            if name not in predicates or not old_s:
+            if name not in staged_preds or not old_s:
                 errors.append(f"invalid_edit:{name}")
                 continue
-            cur_body = predicates[name].body
+            cur_body = staged_preds[name].body
             if old_s not in cur_body:
                 errors.append(f"edit_old_not_found:{name}")
                 continue
             cand = SafePythonPredicate(
-                name=name, body=cur_body.replace(old_s, new_s, 1), tools=predicates[name].tools
+                name=name, body=cur_body.replace(old_s, new_s, 1), tools=staged_preds[name].tools
             )
             try:
                 cand.compile()
-                predicates[name] = cand
+                staged_preds[name] = cand
             except UnsafePredicateError as exc:
                 errors.append(f"unsafe_or_invalid_edit:{name}:{exc}")
+    if not errors:
+        blocklist.clear()
+        blocklist.update(staged_bl)
+        predicates.clear()
+        predicates.update(staged_preds)
     return errors
 
 

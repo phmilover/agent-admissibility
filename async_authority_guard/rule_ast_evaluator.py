@@ -333,9 +333,11 @@ def _check_env_budget(
     *,
     max_elems: int = MAX_COLLECTION_SIZE,
     max_chars: int = MAX_STRING_SIZE,
+    extra_roots: Sequence[Any] = (),
 ) -> None:
-    """Enforce total reachable element & character budget across the entire evaluator `env`."""
-    total_elems, total_chars = _measure_env_size(list(env.values()))
+    """Enforce total reachable element & character budget across `env` and active temporaries."""
+    roots = list(env.values()) + list(extra_roots)
+    total_elems, total_chars = _measure_env_size(roots)
     if total_chars > max_chars:
         raise RuleEvaluationError(f"Environment cumulative string length exceeds limit {max_chars}")
     if total_elems > max_elems:
@@ -406,6 +408,7 @@ class RuleAstEvaluator:
         self.if_branch_taken: dict[int, set[str]] = {}
         self._env_max_elems: int = MAX_COLLECTION_SIZE
         self._env_max_chars: int = MAX_STRING_SIZE
+        self._active_temporaries: list[Any] = []
         self._globals: dict[str, Any] = {
             **_SAFE_BUILTINS,
             "re": _safe_re_proxy(self._check_deadline),
@@ -467,6 +470,7 @@ class RuleAstEvaluator:
         self._tick(stmt)
         if isinstance(stmt, ast.Return):
             val = self._eval_expr(stmt.value, env) if stmt.value is not None else None
+            self._check_deadline()
             raise _ReturnSignal(val)
         if isinstance(stmt, ast.Pass):
             return
@@ -510,17 +514,27 @@ class RuleAstEvaluator:
             return
         if isinstance(stmt, ast.For):
             iterable = self._eval_expr(stmt.iter, env)
+            self._active_temporaries.append(iterable)
+            _check_env_budget(
+                env,
+                max_elems=self._env_max_elems,
+                max_chars=self._env_max_chars,
+                extra_roots=self._active_temporaries,
+            )
             broke = False
-            for item in iterable:
-                self._tick(stmt)
-                self._assign_target(stmt.target, item, env)
-                try:
-                    self._exec_block(stmt.body, env)
-                except _BreakSignal:
-                    broke = True
-                    break
-                except _ContinueSignal:
-                    continue
+            try:
+                for item in iterable:
+                    self._tick(stmt)
+                    self._assign_target(stmt.target, item, env)
+                    try:
+                        self._exec_block(stmt.body, env)
+                    except _BreakSignal:
+                        broke = True
+                        break
+                    except _ContinueSignal:
+                        continue
+            finally:
+                self._active_temporaries.pop()
             if not broke and stmt.orelse:
                 self._exec_block(stmt.orelse, env)
             return
@@ -587,6 +601,12 @@ class RuleAstEvaluator:
             if target.id.startswith("_") and target.id != "_":
                 raise RuleEvaluationError(f"Private variable name blocked: {target.id}")
             env[target.id] = value
+            _check_env_budget(
+                env,
+                max_elems=self._env_max_elems,
+                max_chars=self._env_max_chars,
+                extra_roots=self._active_temporaries,
+            )
             return
         if isinstance(target, (ast.Tuple, ast.List)):
             seq = list(value)
@@ -601,6 +621,12 @@ class RuleAstEvaluator:
             if isinstance(container, (dict, list)):
                 container[idx] = value
                 _check_size_bound(container)
+                _check_env_budget(
+                    env,
+                    max_elems=self._env_max_elems,
+                    max_chars=self._env_max_chars,
+                    extra_roots=self._active_temporaries,
+                )
                 return
         raise RuleEvaluationError(f"Unsupported assignment target: {type(target).__name__}")
 
@@ -689,10 +715,16 @@ class RuleAstEvaluator:
             kwargs = {str(kw.arg): self._eval_expr(kw.value, env) for kw in node.keywords if kw.arg is not None}
             _precheck_method_call_bounds(fn, args)
             out = _check_size_bound(fn(*args, **kwargs))
+            self._check_deadline()
             owner = getattr(fn, "__self__", None)
             if isinstance(owner, (list, dict, set)):
                 _check_size_bound(owner)
-                _check_env_budget(env, max_elems=self._env_max_elems, max_chars=self._env_max_chars)
+                _check_env_budget(
+                    env,
+                    max_elems=self._env_max_elems,
+                    max_chars=self._env_max_chars,
+                    extra_roots=self._active_temporaries,
+                )
             return out
         if isinstance(node, ast.JoinedStr):
             parts = [str(self._eval_expr(v, env)) for v in node.values]
@@ -734,12 +766,22 @@ class RuleAstEvaluator:
                 return
             gen = generators[idx]
             iterable = self._eval_expr(gen.iter, scope)
-            for item in iterable:
-                self._tick(gen.target)
-                child = dict(scope)
-                self._assign_target(gen.target, item, child)
-                if all(self._eval_expr(cond, child) for cond in gen.ifs):
-                    _recurse(idx + 1, child)
+            self._active_temporaries.append(iterable)
+            _check_env_budget(
+                scope,
+                max_elems=self._env_max_elems,
+                max_chars=self._env_max_chars,
+                extra_roots=self._active_temporaries,
+            )
+            try:
+                for item in iterable:
+                    self._tick(gen.target)
+                    child = dict(scope)
+                    self._assign_target(gen.target, item, child)
+                    if all(self._eval_expr(cond, child) for cond in gen.ifs):
+                        _recurse(idx + 1, child)
+            finally:
+                self._active_temporaries.pop()
 
         _recurse(0, dict(env))
         return results
@@ -761,12 +803,22 @@ class RuleAstEvaluator:
                 return
             gen = generators[idx]
             iterable = self._eval_expr(gen.iter, scope)
-            for item in iterable:
-                self._tick(gen.target)
-                child = dict(scope)
-                self._assign_target(gen.target, item, child)
-                if all(self._eval_expr(cond, child) for cond in gen.ifs):
-                    _recurse(idx + 1, child)
+            self._active_temporaries.append(iterable)
+            _check_env_budget(
+                scope,
+                max_elems=self._env_max_elems,
+                max_chars=self._env_max_chars,
+                extra_roots=self._active_temporaries,
+            )
+            try:
+                for item in iterable:
+                    self._tick(gen.target)
+                    child = dict(scope)
+                    self._assign_target(gen.target, item, child)
+                    if all(self._eval_expr(cond, child) for cond in gen.ifs):
+                        _recurse(idx + 1, child)
+            finally:
+                self._active_temporaries.pop()
 
         _recurse(0, dict(env))
         return results

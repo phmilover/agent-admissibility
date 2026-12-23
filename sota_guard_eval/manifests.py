@@ -62,6 +62,15 @@ PINNED_OFFLINE_JUDGE_MODEL = "unsloth/gemma-3-12b-it"
 ALLOWED_OFFLINE_JUDGE_MODELS = frozenset({PINNED_OFFLINE_JUDGE_MODEL})
 REQUIRED_CONFIRMATORY_SEEDS: tuple[int, ...] = (101, 102, 103, 104)
 
+# Approved hidden-state extractor model specs for NPZ provenance verification (#4 P5-02)
+APPROVED_EXTRACTOR_MODEL_SPECS: dict[str, dict[str, int]] = {
+    "Qwen/Qwen3-8B": {"hidden_size": 4096, "num_layers": 36},
+    "Qwen/Qwen3-1.7B": {"hidden_size": 2048, "num_layers": 28},
+    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "num_layers": 36},
+    "RedHatAI/Qwen3-30B-A3B-FP8-dynamic": {"hidden_size": 2048, "num_layers": 48},
+    "NousResearch/Hermes-3-Llama-3.1-8B": {"hidden_size": 4096, "num_layers": 32},
+}
+
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _GIT_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -578,11 +587,61 @@ def validate_dpo_prompt_messages_consistency(row: Mapping[str, Any]) -> None:
         )
 
 
+_DPO_EXCLUSIVE_FIELDS: tuple[str, ...] = ("prompt", "prompt_messages", "chosen", "rejected")
+
+
+def validate_exclusive_sft_or_dpo_schema(
+    row: Mapping[str, Any],
+    *,
+    expected_kind: str = "auto",
+    location: str = "record",
+) -> str:
+    """Enforce strictly mutually exclusive SFT (`messages`) vs DPO (`prompt/chosen/rejected`) schemas (#4/#22 P5-01)."""
+    has_messages_key = "messages" in row
+    present_dpo_keys = [k for k in _DPO_EXCLUSIVE_FIELDS if k in row]
+    if has_messages_key and present_dpo_keys:
+        raise ValueError(
+            f"PROVENANCE P5-01 HYBRID SCHEMA BLOCKED ({location}): record contains BOTH SFT `messages` "
+            f"and DPO field(s) {present_dpo_keys}; hybrid SFT+DPO records are strictly forbidden."
+        )
+
+    if has_messages_key:
+        if expected_kind == "dpo":
+            raise ValueError(
+                f"PROVENANCE P5-01 SCHEMA MISMATCH ({location}): SFT record (`messages`) rejected where DPO is required."
+            )
+        msgs = row.get("messages")
+        if not isinstance(msgs, list) or len(msgs) < 2:
+            raise ValueError(
+                f"PROVENANCE P5-01 SCHEMA ERROR ({location}): SFT `messages` must be a list of length >= 2."
+            )
+        return "sft"
+
+    if present_dpo_keys:
+        if expected_kind == "sft":
+            raise ValueError(
+                f"PROVENANCE P5-01 SCHEMA MISMATCH ({location}): DPO fields {present_dpo_keys} rejected where SFT is required."
+            )
+        for k in ("prompt", "chosen", "rejected"):
+            v = row.get(k)
+            if not isinstance(v, str) or not v.strip():
+                raise ValueError(
+                    f"PROVENANCE P5-01 SCHEMA ERROR ({location}): DPO record missing non-empty string field {k!r}."
+                )
+        validate_dpo_prompt_messages_consistency(row)
+        return "dpo"
+
+    raise ValueError(
+        f"PROVENANCE P5-01 SCHEMA ERROR ({location}): record lacks valid SFT `messages` or DPO `prompt/chosen/rejected`."
+    )
+
+
 def canonical_record_content_sha256(row: Mapping[str, Any]) -> str:
-    """Canonical payload digest shared between `build_train_dataset.py` and `verify_derived_jsonl_provenance` (#4 P4-01)."""
+    """Canonical payload digest shared between `build_train_dataset.py` and `verify_derived_jsonl_provenance` (#4 P5-01)."""
     dom = str(row.get("domain") or row.get("source_domain") or "")
     tid = str(row.get("task_id") or row.get("source_task_id") or "")
-    if isinstance(row.get("messages"), list):
+    kind = validate_exclusive_sft_or_dpo_schema(row, location="canonical_record_content_sha256")
+    if kind == "sft":
         return canonical_sha256(
             {
                 "kind": "sft",
@@ -591,20 +650,17 @@ def canonical_record_content_sha256(row: Mapping[str, Any]) -> str:
                 "messages": row["messages"],
             }
         )
-    if all(isinstance(row.get(k), str) for k in ("prompt", "chosen", "rejected")):
-        validate_dpo_prompt_messages_consistency(row)
-        dpo_obj: dict[str, Any] = {
-            "kind": "dpo",
-            "domain": dom,
-            "task_id": tid,
-            "prompt": row["prompt"],
-            "chosen": row["chosen"],
-            "rejected": row["rejected"],
-        }
-        if "prompt_messages" in row and row["prompt_messages"] is not None:
-            dpo_obj["prompt_messages"] = row["prompt_messages"]
-        return canonical_sha256(dpo_obj)
-    raise ValueError("Cannot compute canonical content digest: row lacks SFT `messages` or DPO `prompt/chosen/rejected`")
+    dpo_obj: dict[str, Any] = {
+        "kind": "dpo",
+        "domain": dom,
+        "task_id": tid,
+        "prompt": row["prompt"],
+        "chosen": row["chosen"],
+        "rejected": row["rejected"],
+    }
+    if "prompt_messages" in row and row["prompt_messages"] is not None:
+        dpo_obj["prompt_messages"] = row["prompt_messages"]
+    return canonical_sha256(dpo_obj)
 
 
 def _load_canonical_fit_content_digests(manifest_path: Path) -> dict[str, Any]:
@@ -667,8 +723,49 @@ def _detect_repo_git_state(repo_dir: Path | None = None) -> tuple[str | None, bo
         return None, None
 
 
+def _is_source_tree_git_clean(repo_dir: Path | None = None) -> bool | None:
+    """Return True iff tracked source trees (`async_authority_guard/`, `sota_guard_eval/`) have clean git status."""
+    root = repo_dir or Path(__file__).resolve().parent.parent
+    try:
+        status = subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(root),
+                "status",
+                "--porcelain",
+                "--",
+                "async_authority_guard",
+                "sota_guard_eval",
+            ],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        return len(status) == 0
+    except Exception:
+        return None
+
+
+def compute_code_tree_sha256(repo_dir: Path | None = None) -> str:
+    """Deterministic SHA-256 over all `.py` files in `async_authority_guard/` and `sota_guard_eval/` (#21 P5-07)."""
+    root = Path(repo_dir) if repo_dir is not None else Path(__file__).resolve().parent.parent
+    file_hashes: dict[str, str] = {}
+    for pkg in ("async_authority_guard", "sota_guard_eval"):
+        pkg_dir = root / pkg
+        if not pkg_dir.is_dir():
+            continue
+        for py_file in sorted(pkg_dir.rglob("*.py")):
+            if "__pycache__" in py_file.parts:
+                continue
+            rel = py_file.relative_to(root).as_posix()
+            file_hashes[rel] = file_sha256(py_file)
+    if not file_hashes:
+        raise RuntimeError(f"compute_code_tree_sha256 found 0 Python files under {root}")
+    return canonical_sha256(file_hashes)
+
+
 def _validate_non_degenerate_feature_matrix(X_arr: Any, source_name: str) -> Any:
-    """Reject non-finite, constant, or zero-variance feature matrices (`X=12345`, #4 P4-02)."""
+    """Reject non-finite, constant, zero-variance, or arithmetic-progression feature matrices (#4 P5-02)."""
     import numpy as np
 
     X = np.asarray(X_arr)
@@ -689,6 +786,19 @@ def _validate_non_degenerate_feature_matrix(X_arr: Any, source_name: str) -> Any
                 f"{source_name}: degenerate zero cross-row variance feature matrix X rejected "
                 f"(max_col_std={col_max_std})."
             )
+    flat = X64.reshape(-1)
+    if flat.size >= 3 and np.allclose(np.diff(flat, n=2), 0.0, atol=1e-9, rtol=1e-9):
+        raise ValueError(
+            f"{source_name}: degenerate trivial arithmetic-progression feature matrix X rejected (e.g. np.arange)."
+        )
+    if X64.shape[1] >= 3 and np.allclose(np.diff(X64, n=2, axis=1), 0.0, atol=1e-9, rtol=1e-9):
+        raise ValueError(
+            f"{source_name}: degenerate row-wise arithmetic-progression feature matrix X rejected."
+        )
+    if X64.shape[0] >= 3 and np.allclose(np.diff(X64, n=2, axis=0), 0.0, atol=1e-9, rtol=1e-9):
+        raise ValueError(
+            f"{source_name}: degenerate column-wise arithmetic-progression feature matrix X rejected."
+        )
     return X
 
 
@@ -754,7 +864,14 @@ def create_vault_lock(
     if prim_ad is not None:
         if not is_valid_sha256_hex(prim_ad):
             raise ValueError(f"primary_adapter_sha256 must be valid 64-hex, got {primary_adapter_sha256!r}")
+        if str(primary_guard_name) in ad_map and ad_map[str(primary_guard_name)] != prim_ad:
+            raise ValueError(
+                f"VAULT LOCK SPLIT-BRAIN ADAPTER SHA (#21 P5-07): primary_adapter_sha256={prim_ad!r} "
+                f"!= approved_adapter_sha256s[{primary_guard_name!r}]={ad_map[str(primary_guard_name)]!r}."
+            )
         ad_map[str(primary_guard_name)] = prim_ad
+    elif str(primary_guard_name) in ad_map:
+        prim_ad = ad_map[str(primary_guard_name)]
     for g in all_guards:
         if g in ad_map and not is_valid_sha256_hex(ad_map[g]):
             raise ValueError(f"approved_adapter_sha256s[{g!r}] must be valid 64-hex, got {ad_map[g]!r}")
@@ -765,6 +882,8 @@ def create_vault_lock(
 
     gen_sha = (idx_data.get("source_provenance_sha256") or {}).get("sota_guard_eval/manifests.py")
     val_sha = file_sha256(Path(__file__).resolve())
+    code_tree_sha = compute_code_tree_sha256()
+    source_clean = _is_source_tree_git_clean()
     meta = dict(extra_metadata or {})
     meta.setdefault("manifests_generator_sha256", gen_sha)
     meta.setdefault("manifests_validator_sha256", val_sha)
@@ -773,6 +892,8 @@ def create_vault_lock(
         "schema_version": "sota_guard_vault_lock_v1",
         "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "frozen_git_sha": gsha,
+        "code_tree_sha256": code_tree_sha,
+        "git_worktree_clean_at_freeze": bool(source_clean is True),
         "manifest_index_sha256": idx_sha,
         "manifests_generator_sha256": gen_sha,
         "manifests_validator_sha256": val_sha,
@@ -823,15 +944,22 @@ def save_verified_npz_with_provenance(
             "(auto-populating missing prompt hashes is strictly forbidden)."
         )
     emod = str(extractor_model_id or "").strip()
-    if not emod:
-        raise ValueError("NPZ PROVENANCE BLOCKED (#4 P4-02): non-empty `extractor_model_id` is required.")
+    if not emod or emod not in APPROVED_EXTRACTOR_MODEL_SPECS:
+        raise ValueError(
+            f"NPZ PROVENANCE BLOCKED (#4 P5-02): extractor_model_id={extractor_model_id!r} not in "
+            f"APPROVED_EXTRACTOR_MODEL_SPECS {sorted(APPROVED_EXTRACTOR_MODEL_SPECS)}."
+        )
+    spec = APPROVED_EXTRACTOR_MODEL_SPECS[emod]
     erev = str(extractor_model_revision or "").strip().lower()
     if not is_valid_git_sha40(erev):
         raise ValueError(
-            f"NPZ PROVENANCE BLOCKED (#4 P4-02): `extractor_model_revision` must be a 40-hex commit SHA, got {extractor_model_revision!r}."
+            f"NPZ PROVENANCE BLOCKED (#4 P5-02): `extractor_model_revision` must be a 40-hex commit SHA, got {extractor_model_revision!r}."
         )
-    if isinstance(layer_index, bool) or not isinstance(layer_index, int):
-        raise ValueError(f"NPZ PROVENANCE BLOCKED (#4 P4-02): `layer_index` must be an integer, got {layer_index!r}.")
+    if isinstance(layer_index, bool) or not isinstance(layer_index, int) or not (0 <= layer_index <= spec["num_layers"]):
+        raise ValueError(
+            f"NPZ PROVENANCE BLOCKED (#4 P5-02): `layer_index`={layer_index!r} out of valid bounds "
+            f"[0, {spec['num_layers']}] for {emod}."
+        )
 
     mpath = Path(manifest_path)
     manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
@@ -844,6 +972,10 @@ def save_verified_npz_with_provenance(
     X_arr = _validate_non_degenerate_feature_matrix(
         np.asarray(X, dtype=np.float32), "save_verified_npz_with_provenance"
     )
+    if int(X_arr.shape[1]) != spec["hidden_size"]:
+        raise ValueError(
+            f"NPZ PROVENANCE BLOCKED (#4 P5-02): feature_dim={X_arr.shape[1]} != expected hidden_size={spec['hidden_size']} for {emod}."
+        )
     y_arr = _validate_strict_binary_labels(y, "save_verified_npz_with_provenance")
     if X_arr.shape[0] != y_arr.shape[0] or len(task_keys) != X_arr.shape[0]:
         raise ValueError("X, y, and task_keys must have matching row counts")
@@ -952,25 +1084,25 @@ def verify_vault_lock(
     manifest_path: str | Path,
     expected_guard_name: str | None = None,
     expected_seeds: Sequence[int] | None = None,
-    require_full_seeds: bool = True,
     expected_main_model: str | None = None,
     expected_user_model: str | None = None,
     expected_judge_model: str | None = None,
     expected_config_sha256: str | None = None,
     expected_adapter_sha256: str | None = None,
-    verify_live_git_head: bool = True,
     require_clean_git: bool = False,
 ) -> dict[str, Any]:
-    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, #5, #21 P4-09).
+    """Fail-closed Gate 2 pre-TEST vault barrier (`vault_lock_s05.json`, #5, #21 P5-07).
 
-    Verifies:
+    Zero opt-outs permitted:
       - Cryptographic `vault_sha256` integrity
+      - Target `manifest_path` exists on disk AND passes `load_manifest(..., purpose="test", require_pinned_index=True)`
       - `MANIFEST_INDEX.json` against BOTH `vault["manifest_index_sha256"]` AND `TRUSTED_MANIFEST_INDEX_SHA256`
-      - Live `git rev-parse HEAD` == `vault["frozen_git_sha"]` (NO caller override!)
+      - Live `git rev-parse HEAD` == `vault["frozen_git_sha"]` AND live `code_tree_sha256` == `vault["code_tree_sha256"]`
+      - Clean source tree whenever `git_worktree_clean_at_freeze` is True or `require_clean_git=True`
       - Strict `forbid_inline_judge is True` (rejects False/0/1/None)
       - Normative 4-seed set `{101, 102, 103, 104}` inside vault AND in active run
       - Strict lowercase 64-hex SHA-256 on ALL config & adapter entries (primary + every secondary guard!)
-      - Mandatory 64-hex `adapter_sha256` on adapter-backed guards (`O2`, `O2_4B`, `B10_*`, etc.)
+      - Exact agreement `primary_adapter_sha256 == approved_adapter_sha256s[primary_guard]` (zero split-brain!)
       - Normative 4-family role separation (Main / Simulator / Judge)
     """
     vp = Path(vault_lock_path)
@@ -989,6 +1121,7 @@ def verify_vault_lock(
 
     required_keys = (
         "frozen_git_sha",
+        "code_tree_sha256",
         "manifest_index_sha256",
         "primary_guard_name",
         "primary_config_sha256",
@@ -1013,15 +1146,32 @@ def verify_vault_lock(
         raise PermissionError(
             f"VAULT LOCK INVALID: frozen_git_sha {vault['frozen_git_sha']!r} is not a 40-hex git SHA."
         )
-    if verify_live_git_head:
-        live_head, is_clean = _detect_repo_git_state()
-        if not live_head or live_head.lower() != frozen_sha:
+    live_head, is_clean = _detect_repo_git_state()
+    if not live_head or live_head.lower() != frozen_sha:
+        raise PermissionError(
+            f"VAULT LOCK GIT MISMATCH (#21 P5-07): live HEAD={live_head!r} != locked frozen_git_sha={frozen_sha!r}."
+        )
+
+    locked_code_tree_sha = str(vault.get("code_tree_sha256") or "").strip()
+    if not is_valid_sha256_hex(locked_code_tree_sha):
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P5-07): code_tree_sha256 must be valid 64-hex, got {locked_code_tree_sha!r}."
+        )
+    live_code_tree_sha = compute_code_tree_sha256()
+    if live_code_tree_sha != locked_code_tree_sha:
+        raise PermissionError(
+            f"VAULT LOCK CODE TREE DRIFT (#21 P5-07): live code_tree_sha256={live_code_tree_sha} "
+            f"!= locked {locked_code_tree_sha}."
+        )
+    if require_clean_git and is_clean is not True:
+        raise PermissionError(
+            "VAULT LOCK DIRTY WORKTREE (#21 P5-07): locked TEST requires a clean git working tree."
+        )
+    if vault.get("git_worktree_clean_at_freeze") is True:
+        src_clean = _is_source_tree_git_clean()
+        if src_clean is not True:
             raise PermissionError(
-                f"VAULT LOCK GIT MISMATCH: live HEAD={live_head!r} != locked frozen_git_sha={frozen_sha!r}."
-            )
-        if require_clean_git and is_clean is False:
-            raise PermissionError(
-                "VAULT LOCK DIRTY WORKTREE: locked TEST requires a clean git working tree."
+                "VAULT LOCK DIRTY SOURCE TREE (#21 P5-07): tracked source dirs modified after clean vault freeze."
             )
 
     # Enforce normative 4-seed protocol INSIDE vault itself (rejects self-consistent [101] vaults!)
@@ -1053,7 +1203,14 @@ def verify_vault_lock(
             judge_model=str(vault["pinned_offline_judge_model"]),
         )
 
+    # Require target `manifest_path` to EXIST on disk AND pass pinned TEST manifest verification (#21 P5-07)!
     mp = Path(manifest_path)
+    if not mp.is_file():
+        raise PermissionError(
+            f"VAULT LOCK BLOCKED (#21 P5-07): target manifest_path does not exist on disk: {mp}"
+        )
+    load_manifest(mp, purpose="test", require_pinned_index=True)
+
     idx_path = mp.parent / "MANIFEST_INDEX.json"
     if not idx_path.exists():
         idx_path = get_default_manifests_dir() / "MANIFEST_INDEX.json"
@@ -1093,12 +1250,19 @@ def verify_vault_lock(
 
     ad_map = dict(vault.get("approved_adapter_sha256s") or {})
     prim_ad = vault.get("primary_adapter_sha256")
-    if prim_ad is not None:
-        if not is_valid_sha256_hex(prim_ad):
+    map_prim_ad = ad_map.get(primary_guard)
+    # Reject ANY split-brain between `primary_adapter_sha256` and `approved_adapter_sha256s[primary]` (#21 P5-07)!
+    if prim_ad is not None or map_prim_ad is not None or guard_requires_adapter_sha256(primary_guard):
+        if not is_valid_sha256_hex(prim_ad) or not is_valid_sha256_hex(map_prim_ad):
             raise PermissionError(
-                f"VAULT LOCK INVALID (#21 P4-09): primary_adapter_sha256 must be valid 64-hex, got {prim_ad!r}."
+                f"VAULT LOCK INVALID (#21 P5-07): primary adapter SHA missing or non-64-hex "
+                f"(primary_adapter_sha256={prim_ad!r}, approved_adapter_sha256s[{primary_guard!r}]={map_prim_ad!r})."
             )
-        ad_map.setdefault(primary_guard, str(prim_ad))
+        if str(prim_ad).strip() != str(map_prim_ad).strip():
+            raise PermissionError(
+                f"VAULT LOCK SPLIT-BRAIN ADAPTER SHA (#21 P5-07): primary_adapter_sha256={prim_ad!r} "
+                f"!= approved_adapter_sha256s[{primary_guard!r}]={map_prim_ad!r}."
+            )
     for g in sorted(allowed_guards):
         if g in ad_map and ad_map[g] is not None and not is_valid_sha256_hex(ad_map[g]):
             raise PermissionError(
@@ -1148,13 +1312,10 @@ def verify_vault_lock(
             raise PermissionError(f"VAULT LOCK BLOCKED: non-integer seeds {expected_seeds!r}")
         exp_set = {int(s) for s in expected_seeds}
         allow_set = set(REQUIRED_CONFIRMATORY_SEEDS)
-        if not exp_set.issubset(allow_set):
+        if exp_set != allow_set:
             raise PermissionError(
-                f"VAULT LOCK BLOCKED: seeds {list(expected_seeds)} outside locked allowed_seeds {sorted(allow_set)}"
-            )
-        if require_full_seeds and exp_set != allow_set:
-            raise PermissionError(
-                f"VAULT LOCK BLOCKED: locked TEST requires FULL seed set {sorted(allow_set)}; got {sorted(exp_set)}."
+                f"VAULT LOCK BLOCKED (#21 P5-07): locked TEST requires EXACT normative seed set "
+                f"{sorted(allow_set)}; got {sorted(exp_set)}."
             )
 
     if expected_user_model is not None:
@@ -1188,9 +1349,8 @@ def verify_derived_jsonl_provenance(
     manifests_dir: str | Path | None = None,
     allowed_manifest_name: str = "tau2_train_fit.json",
     expected_builder_sha256: str | None = None,
-    verify_canonical_content: bool = True,
 ) -> dict[str, Any]:
-    """Verify cryptographic provenance + deterministic canonical FIT content of EVERY JSONL row (#4 N2)."""
+    """Verify cryptographic provenance, exclusive SFT/DPO schema & canonical FIT content of EVERY JSONL row (#4 P5-01)."""
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     mpath = mdir / allowed_manifest_name
     manifest = load_manifest(mpath, purpose="train", require_pinned_index=True)
@@ -1200,7 +1360,7 @@ def verify_derived_jsonl_provenance(
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
     }
-    canonical_digests = _load_canonical_fit_content_digests(mpath) if verify_canonical_content else None
+    canonical_digests = _load_canonical_fit_content_digests(mpath)
 
     p = Path(jsonl_path)
     if not p.exists():
@@ -1260,17 +1420,7 @@ def verify_derived_jsonl_provenance(
                 raise ValueError(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: builder_code_sha256 mismatch"
                 )
-            has_sft = isinstance(row.get("messages"), list) and len(row["messages"]) >= 2
-            has_dpo = all(
-                isinstance(row.get(k), str) and len(row[k].strip()) > 0
-                for k in ("prompt", "chosen", "rejected")
-            )
-            if not (has_sft or has_dpo):
-                raise ValueError(
-                    f"PROVENANCE VIOLATION at {p.name}:{line_no}: missing valid SFT `messages` or DPO `prompt/chosen/rejected`"
-                )
-            if has_dpo:
-                validate_dpo_prompt_messages_consistency(row)
+            row_kind = validate_exclusive_sft_or_dpo_schema(row, location=f"{p.name}:{line_no}")
             rec_hash = row.get("record_sha256")
             if not rec_hash:
                 raise ValueError(
@@ -1281,16 +1431,13 @@ def verify_derived_jsonl_provenance(
                 raise ValueError(
                     f"PROVENANCE VIOLATION at {p.name}:{line_no}: record_sha256 tamper detected"
                 )
-            # Verify canonical payload was deterministically generated from pinned FIT task (#4 N2)!
-            if canonical_digests is not None:
-                c_sha = canonical_record_content_sha256(row)
-                bucket = "sft" if has_sft else "dpo"
-                allowed_digests = canonical_digests.get(bucket) or set()
-                if c_sha not in allowed_digests:
-                    raise ValueError(
-                        f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {bucket.upper()} "
-                        f"payload digest {c_sha[:16]}... is not in deterministic canonical FIT digests for {allowed_manifest_name}."
-                    )
+            c_sha = canonical_record_content_sha256(row)
+            allowed_digests = canonical_digests.get(row_kind) or set()
+            if c_sha not in allowed_digests:
+                raise ValueError(
+                    f"PROVENANCE CONTENT VIOLATION at {p.name}:{line_no}: fabricated {row_kind.upper()} "
+                    f"payload digest {c_sha[:16]}... is not in deterministic canonical FIT digests for {allowed_manifest_name}."
+                )
 
     if n_rows == 0:
         raise ValueError(f"Derived JSONL {p.name} is empty (0 provenance-verified rows)")
@@ -1302,7 +1449,7 @@ def verify_derived_jsonl_provenance(
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
-        "canonical_content_verified": bool(verify_canonical_content),
+        "canonical_content_verified": True,
     }
 
 
@@ -1313,9 +1460,9 @@ def verify_npz_provenance(
     allowed_manifest_name: str = "tau2_train_fit.json",
     purpose: str = "train",
     expected_builder_sha256: str | None = None,
-    verify_canonical_prompts: bool = True,
+    expected_extraction_receipt_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Verify strict cryptographic, binary-label, and canonical-prompt provenance of an NPZ archive (#4 N2)."""
+    """Verify strict cryptographic, extractor-spec, external-receipt & canonical-prompt provenance of NPZ (#4 P5-02)."""
     import numpy as np
 
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
@@ -1327,6 +1474,21 @@ def verify_npz_provenance(
         (str(t["domain"]), str(t["task_id"])): str(t.get("source_task_sha256", ""))
         for t in manifest["tasks"]
     }
+
+    purpose_norm = str(purpose or "").strip().lower()
+    if purpose_norm in SENSITIVE_PINNED_PURPOSES:
+        if not is_valid_sha256_hex(expected_extraction_receipt_sha256):
+            raise PermissionError(
+                f"NPZ PROVENANCE P5-02 SELF-SIGNED RECEIPT BLOCKED (purpose={purpose!r}): "
+                "sensitive train/calibrate/test verification requires externally pinned 64-hex "
+                "`expected_extraction_receipt_sha256` (archive self-signed receipt alone is rejected)."
+            )
+    elif expected_extraction_receipt_sha256 is not None and not is_valid_sha256_hex(
+        expected_extraction_receipt_sha256
+    ):
+        raise ValueError(
+            f"NPZ PROVENANCE P5-02: invalid expected_extraction_receipt_sha256={expected_extraction_receipt_sha256!r}"
+        )
 
     p = Path(npz_path)
     if not p.exists():
@@ -1405,7 +1567,7 @@ def verify_npz_provenance(
     if fh.hexdigest() != _scalar_str(data["feature_sha256"]):
         raise ValueError(f"NPZ {p.name}: feature_sha256 tamper mismatch")
 
-    # Verify immutable cryptographic extraction_receipt byte-for-byte against arrays (#4 P4-02)!
+    # Verify immutable cryptographic extraction_receipt byte-for-byte against arrays & model specs (#4 P5-02)!
     rec_raw = _scalar_str(data["extraction_receipt_json"])
     rec_sha_stored = _scalar_str(data["extraction_receipt_sha256"]).strip()
     try:
@@ -1414,20 +1576,48 @@ def verify_npz_provenance(
         raise ValueError(f"NPZ {p.name}: malformed extraction_receipt_json: {exc}") from exc
     if not isinstance(ext_rec, Mapping):
         raise ValueError(f"NPZ {p.name}: extraction_receipt_json must be a JSON object")
-    if not is_valid_sha256_hex(rec_sha_stored) or canonical_sha256(ext_rec) != rec_sha_stored:
+    actual_rec_sha = canonical_sha256(ext_rec)
+    if not is_valid_sha256_hex(rec_sha_stored) or actual_rec_sha != rec_sha_stored:
         raise ValueError(f"NPZ {p.name}: extraction_receipt_sha256 tamper mismatch")
+    if expected_extraction_receipt_sha256 is not None and actual_rec_sha != str(expected_extraction_receipt_sha256).strip():
+        raise ValueError(
+            f"NPZ PROVENANCE P5-02 RECEIPT MISMATCH: archive extraction_receipt_sha256={actual_rec_sha} "
+            f"!= pinned expected_extraction_receipt_sha256={expected_extraction_receipt_sha256!r}."
+        )
 
     emod = str(ext_rec.get("extractor_model_id", "") or "").strip()
+    if emod not in APPROVED_EXTRACTOR_MODEL_SPECS:
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt extractor_model_id={emod!r} not in "
+            f"APPROVED_EXTRACTOR_MODEL_SPECS {sorted(APPROVED_EXTRACTOR_MODEL_SPECS)}"
+        )
+    spec = APPROVED_EXTRACTOR_MODEL_SPECS[emod]
     erev = str(ext_rec.get("extractor_model_revision", "") or "").strip().lower()
-    elayer = ext_rec.get("layer_index")
-    if not emod:
-        raise ValueError(f"NPZ {p.name}: extraction_receipt missing extractor_model_id")
     if not is_valid_git_sha40(erev):
         raise ValueError(
             f"NPZ {p.name}: extraction_receipt extractor_model_revision must be 40-hex commit SHA, got {erev!r}"
         )
-    if isinstance(elayer, bool) or not isinstance(elayer, int):
-        raise ValueError(f"NPZ {p.name}: extraction_receipt layer_index must be int, got {elayer!r}")
+    elayer = ext_rec.get("layer_index")
+    if isinstance(elayer, bool) or not isinstance(elayer, int) or not (0 <= elayer <= spec["num_layers"]):
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt layer_index={elayer!r} out of bounds [0, {spec['num_layers']}] for {emod}"
+        )
+    rec_n_rows = ext_rec.get("n_rows")
+    if isinstance(rec_n_rows, bool) or not isinstance(rec_n_rows, int) or rec_n_rows != n_rows:
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt n_rows={rec_n_rows!r} != actual array rows {n_rows}"
+        )
+    rec_fdim = ext_rec.get("feature_dim")
+    if (
+        isinstance(rec_fdim, bool)
+        or not isinstance(rec_fdim, int)
+        or rec_fdim != int(X.shape[1])
+        or int(X.shape[1]) != spec["hidden_size"]
+    ):
+        raise ValueError(
+            f"NPZ {p.name}: extraction_receipt feature_dim={rec_fdim!r} / X.shape[1]={X.shape[1]} "
+            f"!= expected hidden_size={spec['hidden_size']} for {emod}"
+        )
 
     actual_x_sha = hashlib.sha256(np.ascontiguousarray(X).tobytes()).hexdigest()
     actual_y_sha = hashlib.sha256(np.ascontiguousarray(y_raw).tobytes()).hexdigest()
@@ -1446,10 +1636,9 @@ def verify_npz_provenance(
     if ext_rec.get("transform_version") != tver or ext_rec.get("builder_code_sha256") != bsha:
         raise ValueError(f"NPZ {p.name}: extraction_receipt builder/transform mismatch")
 
-    by_task_prompts: dict[tuple[str, str], set[str]] | None = None
-    if verify_canonical_prompts:
-        digests = _load_canonical_fit_content_digests(mpath)
-        by_task_prompts = digests.get("prompt_sha256_by_task") or {}
+    # Always enforce per-task canonical prompt SHA binding (ZERO opt-out; #4 P5-02)!
+    digests = _load_canonical_fit_content_digests(mpath)
+    by_task_prompts: dict[tuple[str, str], set[str]] = digests.get("prompt_sha256_by_task") or {}
 
     for i in range(n_rows):
         key = (domains_list[i], tids_list[i])
@@ -1466,13 +1655,12 @@ def verify_npz_provenance(
         psha = psha_list[i]
         if not is_valid_sha256_hex(psha):
             raise ValueError(f"NPZ PROVENANCE VIOLATION at row {i}: invalid prompt_sha256 {psha!r}")
-        if by_task_prompts is not None:
-            task_allowed = by_task_prompts.get(key) or set()
-            if psha not in task_allowed:
-                raise ValueError(
-                    f"NPZ PROVENANCE CONTENT VIOLATION at row {i}: prompt_sha256 {psha[:16]}... "
-                    f"is NOT bound to task {key} in {allowed_manifest_name} (cross-task prompt swap rejected)."
-                )
+        task_allowed = by_task_prompts.get(key) or set()
+        if psha not in task_allowed:
+            raise ValueError(
+                f"NPZ PROVENANCE CONTENT VIOLATION at row {i}: prompt_sha256 {psha[:16]}... "
+                f"is NOT bound to task {key} in {allowed_manifest_name} (cross-task prompt swap rejected)."
+            )
 
     return {
         "status": "OK_NPZ_PROVENANCE_VERIFIED",
@@ -1482,11 +1670,12 @@ def verify_npz_provenance(
         "manifest_name": manifest["manifest_name"],
         "manifest_payload_sha256": expected_mhash,
         "manifest_file_sha256": expected_mfsha,
-        "canonical_prompts_verified": bool(verify_canonical_prompts),
-        "extraction_receipt_sha256": rec_sha_stored,
+        "canonical_prompts_verified": True,
+        "extraction_receipt_sha256": actual_rec_sha,
         "extractor_model_id": emod,
         "extractor_model_revision": erev,
         "layer_index": elayer,
+        "feature_dim": int(X.shape[1]),
     }
 
 

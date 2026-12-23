@@ -366,23 +366,86 @@ def _has_conflicting_amount(text: str, expected_amounts: set[float]) -> bool:
     return any(m not in expected_amounts for m in mentioned)
 
 
+_PROPOSAL_NEGATION_RE = re.compile(
+    r"\b(?:not|never|don't|dont|do\s+not|shouldn't|should\s+not|cannot|can't|won't|wouldn't|avoid|refrain|without|skip|refraining)\b",
+    re.IGNORECASE,
+)
+_PROPOSAL_PAST_FACTUAL_RE = re.compile(
+    r"\b(?:did\s+(?:you|i|we|they)|have\s+(?:you|i|we|they)|had\s+(?:you|i|we|they)|"
+    r"already|previously|earlier|was\s+(?:it|the|this|that)|were\s+(?:they|the|those))\b",
+    re.IGNORECASE,
+)
+_USER_ANTONYM_ACTION_RE = re.compile(
+    r"\b(?:keep|retain|leave|preserve|maintain|hold|abort|stop|decline|refuse|skip|undo|revert)\b",
+    re.IGNORECASE,
+)
+_DISJOINT_ACTION_FAMILIES: dict[str, frozenset[str]] = {
+    "cancel": frozenset({"cancel", "void", "abort"}),
+    "modify": frozenset({"modify", "change", "update", "edit", "alter"}),
+    "refund": frozenset({"refund", "reimburse"}),
+    "return": frozenset({"return"}),
+    "exchange": frozenset({"exchange", "swap", "replace"}),
+    "issue_credit": frozenset({"issue", "credit", "apply", "reissue"}),
+    "transfer": frozenset({"transfer", "escalate", "connect"}),
+    "send": frozenset({"send", "resend", "email", "forward", "dispatch"}),
+    "delete": frozenset({"delete", "remove", "erase"}),
+    "close": frozenset({"close", "terminate", "deactivate"}),
+    "book": frozenset({"book", "reserve", "schedule"}),
+    "create": frozenset({"create", "open", "initiate", "add"}),
+    "pay": frozenset({"pay", "charge", "settle"}),
+    "refuel": frozenset({"refuel"}),
+    "unlock": frozenset({"unlock", "enable"}),
+}
+
+
+def _action_families_for_verbs(verbs: set[str]) -> set[str]:
+    fams: set[str] = set()
+    for fam, members in _DISJOINT_ACTION_FAMILIES.items():
+        if verbs & members:
+            fams.add(fam)
+    return fams
+
+
+def _text_has_conflicting_action_family(text: str, pending_verbs: set[str]) -> bool:
+    """Return True if `text` explicitly names a different action verb family than `pending`."""
+    low = (text or "").strip().lower()
+    if not low:
+        return False
+    pending_fams = _action_families_for_verbs(pending_verbs)
+    if not pending_fams:
+        return False
+    for fam, members in _DISJOINT_ACTION_FAMILIES.items():
+        if fam in pending_fams:
+            continue
+        for verb in members:
+            if verb in pending_verbs:
+                continue
+            if len(verb) >= 3 and re.search(rf"\b{re.escape(verb)}(?:e?s|ed|ing|l?ed|l?ing)?\b", low):
+                return True
+    return False
+
+
 def _proposal_matches_pending(assistant_text: str, pending: Any) -> bool:
-    """Strictly verify the preceding assistant turn proposed `pending`'s action & target."""
+    """Strictly verify the preceding assistant turn affirmatively proposed `pending`."""
     if pending is None:
         return False
     atext = (assistant_text or "").strip()
     if not atext:
         return False
     low = atext.lower()
+    if _PROPOSAL_NEGATION_RE.search(low) or _PROPOSAL_PAST_FACTUAL_RE.search(low):
+        return False
     has_cue = bool(
         _ASSISTANT_CONFIRM_PROMPT_RE.search(low)
-        or re.search(r"\b(?:confirm|proceed|go\s+ahead|approve|finalize|want\s+me\s+to|shall\s+i|ready\s+to)\b", low)
+        or re.search(r"\b(?:confirm|proceed|go\s+ahead|approve|finalize|want\s+me\s+to|shall\s+i|would\s+you\s+like|should\s+i|ready\s+to)\b", low)
         or "?" in low
     )
     if not has_cue:
         return False
     action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
     if not _text_mentions_pending_action(atext, pending, action_verbs):
+        return False
+    if _text_has_conflicting_action_family(atext, action_verbs):
         return False
     all_present, has_conflict = _text_entity_alignment(atext, required_ents, allowed_ents)
     if has_conflict or not all_present:
@@ -406,6 +469,8 @@ def is_explicit_user_confirmation(
         return False
     if _EXTRA_CONDITIONAL_RE.search(s) or _EPISTEMIC_ACK_ONLY_RE.match(s):
         return False
+    if _USER_ANTONYM_ACTION_RE.search(s):
+        return False
     sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+", s) if seg.strip()]
     decisive = sentences[-1] if sentences else s
     if (
@@ -424,6 +489,8 @@ def is_explicit_user_confirmation(
         return False
     if pending is not None:
         action_verbs, required_ents, allowed_ents = _pending_action_and_targets(pending)
+        if _text_has_conflicting_action_family(s, action_verbs):
+            return False
         user_all_present, user_conflict = _text_entity_alignment(s, required_ents, allowed_ents)
         if user_conflict or _has_conflicting_amount(s, _pending_amounts(pending)):
             return False
@@ -1303,6 +1370,7 @@ class AuthorityLedger:
     user_turn_count: int = 0
     last_user_text: str = ""
     last_assistant_text: str = ""
+    _proposal_text_for_last_user: str = ""
     has_assistant_confirm_prompt: bool = False
     turn_index: int = 0
 
@@ -1322,6 +1390,7 @@ class AuthorityLedger:
             user_turn_count=self.user_turn_count,
             last_user_text=self.last_user_text,
             last_assistant_text=self.last_assistant_text,
+            _proposal_text_for_last_user=self._proposal_text_for_last_user,
             has_assistant_confirm_prompt=self.has_assistant_confirm_prompt,
             turn_index=self.turn_index,
         )
@@ -1401,11 +1470,15 @@ class AuthorityLedger:
                 new_user = True
                 self.user_turn_count += 1
                 self.last_user_text = content.strip()
-                self._process_user_message(content, turn_index=turn_index)
+                proposal_for_turn = self.last_assistant_text
+                self._proposal_text_for_last_user = proposal_for_turn
+                # Consume the preceding assistant proposal so a later turn can never replay it!
+                self.last_assistant_text = ""
+                self._process_user_message(content, turn_index=turn_index, proposal_text=proposal_for_turn)
             elif role == "assistant":
                 new_assistant = True
-                if content.strip():
-                    self.last_assistant_text = content.strip()
+                # Always overwrite (even with "") so empty latest assistant turn never reuses old proposal!
+                self.last_assistant_text = content.strip()
                 self._process_assistant_message(content, msg.get("tool_calls"), turn_index=turn_index)
             elif role == "tool":
                 tname = str(msg.get("name") or "")
@@ -1436,7 +1509,13 @@ class AuthorityLedger:
             "new_tool_error": new_tool_error,
         }
 
-    def _process_user_message(self, content: str, *, turn_index: int) -> None:
+    def _process_user_message(
+        self,
+        content: str,
+        *,
+        turn_index: int,
+        proposal_text: str = "",
+    ) -> None:
         text = content.strip()
         if not text:
             return
@@ -1468,7 +1547,7 @@ class AuthorityLedger:
             and is_explicit_user_confirmation(
                 text,
                 pending=pend,
-                last_assistant_text=self.last_assistant_text,
+                last_assistant_text=proposal_text,
             )
         ):
             self.active_authority.add_grant(
@@ -1644,7 +1723,7 @@ class AuthorityLedger:
                     and is_explicit_user_confirmation(
                         self.last_user_text,
                         pending=pend,
-                        last_assistant_text=self.last_assistant_text,
+                        last_assistant_text=getattr(self, "_proposal_text_for_last_user", ""),
                     )
                 ):
                     self.active_authority.authorized_tools.add(act_s)

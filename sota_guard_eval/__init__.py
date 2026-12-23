@@ -21,6 +21,7 @@ from sota_guard_eval.llm_client import (
 from sota_guard_eval.manifests import (
     ALLOWED_MAIN_MODELS,
     ALLOWED_OFFLINE_JUDGE_MODELS,
+    APPROVED_EXTRACTOR_MODEL_SPECS,
     APPROVED_TRANSFORM_VERSIONS,
     DEFAULT_MANIFESTS_DIR,
     PINNED_UPSTREAM,
@@ -33,11 +34,13 @@ from sota_guard_eval.manifests import (
     build_all_manifests,
     canonical_record_content_sha256,
     canonical_sha256,
+    compute_code_tree_sha256,
     create_vault_lock,
     get_default_manifests_dir,
     load_manifest,
     save_verified_npz_with_provenance,
     validate_dpo_prompt_messages_consistency,
+    validate_exclusive_sft_or_dpo_schema,
     validate_normative_model_roles,
     verify_derived_jsonl_provenance,
     verify_derived_npz_provenance,
@@ -71,6 +74,7 @@ from sota_guard_eval.runner import (
     run_four_arm_timing_protocol,
     run_full_abc_audit_async,
     run_manifest_evaluation,
+    summarize_episodes,
 )
 from sota_guard_eval.types import (
     EpisodeResult,
@@ -89,6 +93,7 @@ from sota_guard_eval.types import (
 
 __all__ = [
     "ALLOWED_MAIN_MODELS",
+    "APPROVED_EXTRACTOR_MODEL_SPECS",
     "APPROVED_TRANSFORM_VERSIONS",
     "AsyncGuardCoordinator",
     "AsyncLLMClient",
@@ -134,6 +139,7 @@ __all__ = [
     "canonical_record_content_sha256",
     "canonical_sha256",
     "clustered_paired_bootstrap_ci",
+    "compute_code_tree_sha256",
     "compute_paired_comparison_report",
     "compute_pass_power_k",
     "create_vault_lock",
@@ -150,6 +156,8 @@ __all__ = [
     "run_full_abc_audit_async",
     "run_manifest_evaluation",
     "save_verified_npz_with_provenance",
+    "summarize_episodes",
+    "validate_exclusive_sft_or_dpo_schema",
     "validate_guard_mode",
     "verify_derived_jsonl_provenance",
     "verify_manifest_integrity",

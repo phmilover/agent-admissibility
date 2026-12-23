@@ -232,8 +232,9 @@ def verify_hidden_states_npz_provenance(
     manifest_path: str | Path,
     purpose: str = "train",
     expected_builder_sha256: str | None = None,
+    expected_extraction_receipt_sha256: str | None = None,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Verify NPZ provenance via `verify_npz_provenance` (per-task prompt binding, non-degenerate `X` & extraction receipt)."""
+    """Verify NPZ provenance via `verify_npz_provenance` (external receipt, extractor spec & per-task prompt binding; #4 P5-02)."""
     mpath = Path(manifest_path)
     manifest = load_manifest(mpath, purpose=purpose, require_pinned_index=True)
 
@@ -270,7 +271,7 @@ def verify_hidden_states_npz_provenance(
         allowed_manifest_name=mpath.name,
         purpose=purpose,
         expected_builder_sha256=expected_builder_sha256,
-        verify_canonical_prompts=True,
+        expected_extraction_receipt_sha256=expected_extraction_receipt_sha256,
     )
 
     X_arr = np.asarray(raw_data["X"], dtype=np.float32)
@@ -428,6 +429,8 @@ def train_suffix_alora_and_probe(
     *,
     train_hidden_npz: str | Path | None = None,
     val_hidden_npz: str | Path | None = None,
+    expected_train_receipt_sha256: str | None = None,
+    expected_val_receipt_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Train provenance-verified Linear Probe and real PEFT `alora_invocation_tokens` adapter."""
     train_fw = TrainManifestFirewall(cfg.manifest_train_path)
@@ -450,13 +453,19 @@ def train_suffix_alora_and_probe(
 
     if train_hidden_npz is not None:
         X_tr, y_tr, tr_prov = verify_hidden_states_npz_provenance(
-            train_hidden_npz, manifest_path=cfg.manifest_train_path, purpose="train"
+            train_hidden_npz,
+            manifest_path=cfg.manifest_train_path,
+            purpose="train",
+            expected_extraction_receipt_sha256=expected_train_receipt_sha256,
         )
         probe = LinearHiddenStateProbe(l2_reg=cfg.probe_l2_reg)
         fit_stats = probe.fit(X_tr, y_tr)
         if val_hidden_npz is not None:
             X_va, y_va, _ = verify_hidden_states_npz_provenance(
-                val_hidden_npz, manifest_path=cfg.manifest_val_path, purpose="calibrate"
+                val_hidden_npz,
+                manifest_path=cfg.manifest_val_path,
+                purpose="calibrate",
+                expected_extraction_receipt_sha256=expected_val_receipt_sha256,
             )
             temp = probe.calibrate_temperature(X_va, y_va)
             fit_stats["calibrated_temperature"] = round(temp, 4)
@@ -509,13 +518,16 @@ def train_suffix_alora_and_probe(
         hf_set_seed(cfg.seed)
 
         resolved_mrev = validate_pinned_hf_revision(
-            cfg.base_model_revision, field_name="base_model_revision"
+            cfg.base_model, cfg.base_model_revision, field_name="base_model_revision"
         )
         resolved_trev = validate_pinned_hf_revision(
-            cfg.tokenizer_revision, field_name="tokenizer_revision"
+            cfg.base_model, cfg.tokenizer_revision, field_name="tokenizer_revision"
         )
+        is_local_dir = Path(cfg.base_model).is_dir()
         tok_kw: dict[str, Any] = {"use_fast": True}
-        if not resolved_trev.startswith("local_dir:"):
+        if is_local_dir:
+            tok_kw["local_files_only"] = True
+        else:
             tok_kw["revision"] = resolved_trev
         tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, **tok_kw)
         if tokenizer.pad_token is None:
@@ -526,7 +538,9 @@ def train_suffix_alora_and_probe(
             "torch_dtype": torch.bfloat16 if torch.cuda.is_available() else torch.float32,
             "device_map": "auto" if torch.cuda.is_available() else None,
         }
-        if not resolved_mrev.startswith("local_dir:"):
+        if is_local_dir:
+            mod_kw["local_files_only"] = True
+        else:
             mod_kw["revision"] = resolved_mrev
         base_model = AutoModelForCausalLM.from_pretrained(cfg.base_model, **mod_kw)
         alora_cfg = LoraConfig(

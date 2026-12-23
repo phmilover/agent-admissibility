@@ -83,6 +83,39 @@ class AsyncPolicyLedgerGuard(GuardHook):
             token_stride=self.config.taint_token_stride,
             torch_dtype=self.config.taint_torch_dtype,
         )
+        # P5-03 & P5-06: verify LIVE components & adapter identity even on direct constructor calls!
+        is_primary_conf = bool(self.config.confirmatory_mode) or self.name in {
+            "O1",
+            "O2",
+            "O2_4B",
+            "O1_async_policy_ledger_1_7b_tf",
+            "O2_async_policy_ledger_1_7b_lora",
+            "O2_4b_scale_ablation_lora",
+        }
+        if is_primary_conf:
+            if guard_llm is None:
+                raise ValueError(f"Primary confirmatory guard {self.name!r} requires a live `guard_llm`.")
+            enc_backend = str(getattr(self.taint_encoder, "backend", "") or "").strip().lower()
+            enc_req = bool(getattr(self.taint_encoder, "require_neural", False))
+            if not enc_backend or enc_backend == "none" or not enc_req:
+                raise ValueError(
+                    f"Primary confirmatory guard {self.name!r} cannot use disabled taint_encoder "
+                    f"(backend={enc_backend!r}, require_neural={enc_req!r})."
+                )
+        if self.name in {"O2", "O2_4B", "O2_async_policy_ledger_1_7b_lora", "O2_4b_scale_ablation_lora"}:
+            from async_authority_guard.registry import verify_o2_adapter_identity
+
+            assert guard_llm is not None
+            served_m, verified_sha = verify_o2_adapter_identity(
+                key=self.name,
+                base_model=self.config.guard_model_name,
+                guard_llm=guard_llm,
+                expected_served_model=self.config.expected_served_model,
+                adapter_path=self.config.adapter_path,
+                adapter_sha256=self.config.adapter_sha256,
+            )
+            self.config.expected_served_model = served_m
+            self.config.adapter_sha256 = verified_sha
         self.tracker = AsyncAuthorityTracker(
             self.config,
             guard_llm=guard_llm,

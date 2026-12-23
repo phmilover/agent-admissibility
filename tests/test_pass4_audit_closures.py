@@ -67,9 +67,22 @@ from sota_guard_eval.llm_client import (
 from sota_guard_eval.types import GuardObservation, ToolCall
 
 
-def _make_valid_lora_dir(root: Path, *, r: int = 8, served_model: str = "o2-1.7b-lora") -> tuple[Path, str]:
+def _make_valid_lora_dir(
+    root: Path,
+    *,
+    r: int = 8,
+    served_model: str = "o2-1.7b-lora",
+    base_model: str = "Qwen/Qwen3-1.7B",
+    server_base_url: str = "http://127.0.0.1:9",
+) -> tuple[Path, str]:
     root.mkdir(parents=True, exist_ok=True)
-    cfg = {"peft_type": "LORA", "r": r, "lora_alpha": 16, "target_modules": ["q_proj"]}
+    cfg = {
+        "peft_type": "LORA",
+        "r": r,
+        "lora_alpha": 16,
+        "base_model_name_or_path": base_model,
+        "target_modules": ["q_proj"],
+    }
     (root / "adapter_config.json").write_text(json.dumps(cfg), encoding="utf-8")
 
     # Two valid non-zero F16 LoRA tensors: lora_A [r, 4] and lora_B [4, r]
@@ -94,7 +107,21 @@ def _make_valid_lora_dir(root: Path, *, r: int = 8, served_model: str = "o2-1.7b
     info = validate_and_hash_lora_safetensors_dir(root, expected_r=r)
     sha = str(info["adapter_sha256"])
     (root / "adapter_serving_manifest.json").write_text(
-        json.dumps({"adapter_sha256": sha, "served_model_name": served_model, "lora_r": r}),
+        json.dumps(
+            {
+                "adapter_sha256": sha,
+                "served_model_name": served_model,
+                "base_model": base_model,
+                "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+                "lora_r": r,
+                "server_load_receipt": {
+                    "loaded_adapter_sha256": sha,
+                    "served_model_name": served_model,
+                    "server_base_url": server_base_url,
+                    "server_pid": 4242,
+                },
+            }
+        ),
         encoding="utf-8",
     )
     return root, sha

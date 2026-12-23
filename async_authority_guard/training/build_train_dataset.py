@@ -40,6 +40,7 @@ from sota_guard_eval.manifests import (
     file_sha256,
     load_manifest,
     validate_dpo_prompt_messages_consistency,
+    validate_exclusive_sft_or_dpo_schema,
     verify_derived_jsonl_provenance,
 )
 
@@ -368,8 +369,7 @@ class TrainManifestFirewall:
         out["source_task_sha256"] = resolved_thash
         out["transform_version"] = TRANSFORM_VERSION
         out["builder_code_sha256"] = self.builder_code_sha256
-        if all(isinstance(out.get(k), str) for k in ("prompt", "chosen", "rejected")):
-            validate_dpo_prompt_messages_consistency(out)
+        validate_exclusive_sft_or_dpo_schema(out, location=f"attach_provenance({key})")
         out["content_sha256"] = canonical_record_content_sha256(out)
         out.pop("record_sha256", None)
         out.pop("provenance", None)
@@ -435,8 +435,7 @@ class TrainManifestFirewall:
             if len(bsha) != 64:
                 raise ValueError("PROVENANCE MISMATCH: missing valid 64-hex builder_code_sha256")
 
-            if all(isinstance(record.get(k), str) for k in ("prompt", "chosen", "rejected")):
-                validate_dpo_prompt_messages_consistency(record)
+            validate_exclusive_sft_or_dpo_schema(record, location=f"validate_record({key})")
             computed_content_sha = canonical_record_content_sha256(record)
             recorded_content_sha = record.get("content_sha256")
             if recorded_content_sha is not None and recorded_content_sha != computed_content_sha:
@@ -486,8 +485,7 @@ class TrainManifestFirewall:
                 f"PROVENANCE TAMPER: record_sha256={prov.get('record_sha256')} != computed {actual_sha}"
             )
         if allowed_content_digests is not None:
-            if all(isinstance(record.get(k), str) for k in ("prompt", "chosen", "rejected")):
-                validate_dpo_prompt_messages_consistency(record)
+            validate_exclusive_sft_or_dpo_schema(record, location=f"validate_record({key})")
             computed_content_sha = canonical_record_content_sha256(record)
             if computed_content_sha not in allowed_content_digests:
                 raise ValueError(

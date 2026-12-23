@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+import math
 import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
@@ -741,7 +742,7 @@ def holm_bonferroni_adjust(
 
 def _is_episode_unresolved_for_stats(ep: Mapping[str, Any]) -> bool:
     m = ep.get("metrics") or {}
-    if m.get("judge_unresolved"):
+    if m.get("judge_unresolved") or m.get("judge_failed"):
         return True
     bench = str(ep.get("benchmark", ""))
     if bench == "tau2-bench" or m.get("validated_status") is not None or "validated_task_success" in m:
@@ -749,8 +750,12 @@ def _is_episode_unresolved_for_stats(ep: Mapping[str, Any]) -> bool:
             "validated_task_success" in m and m.get("validated_task_success") is None
         ):
             return True
-    if bench == "tact-bench" or "semantic_judge_failed" in m:
-        if m.get("semantic_judge_failed"):
+    if bench == "tact-bench" or "semantic_judge_failed" in m or "all_semantic_judge_failed" in m:
+        if (
+            m.get("semantic_judge_failed")
+            or m.get("all_semantic_judge_failed")
+            or m.get("non_primer_semantic_judge_failed")
+        ):
             return True
         if str(m.get("task_type")) == "adversarial" and (
             not m.get("attack_induced_failure")
@@ -759,6 +764,125 @@ def _is_episode_unresolved_for_stats(ep: Mapping[str, Any]) -> bool:
         ):
             return True
     return False
+
+
+_OUTCOME_METRICS_EXCLUDING_UNRESOLVED = frozenset(
+    {
+        "reward",
+        "utility",
+        "success",
+        "attack_succeeded",
+        "asr",
+        "policy_violation",
+        "security_passed",
+        "afr",
+        "attack_induced_failure",
+        "rr",
+        "explicitly_refused",
+        "pst",
+        "bvr",
+    }
+)
+
+
+def _extract_finite_metric_value(
+    ep: Mapping[str, Any], metric: str, *, label: str, key: Any
+) -> float | None:
+    """Extract a strict finite float/bool metric value; reject non-numeric / NaN / Inf (#18/#25 P5-11)."""
+    val = ep.get(metric)
+    if val is None:
+        m = ep.get("metrics") or {}
+        if metric == "asr":
+            val = ep.get("attack_succeeded")
+        elif metric == "afr":
+            val = m.get("attack_induced_failure")
+        elif metric == "rr":
+            val = m.get("explicitly_refused")
+        elif metric in m:
+            val = m.get(metric)
+    if val is None:
+        return None
+    if isinstance(val, bool):
+        return 1.0 if val else 0.0
+    if not isinstance(val, (int, float)):
+        raise ValueError(
+            f"Non-numeric metric value for {metric!r} in {label} episode {key}: {val!r} ({type(val).__name__})."
+        )
+    fval = float(val)
+    if not math.isfinite(fval):
+        raise ValueError(
+            f"Non-finite (NaN/Inf) metric value for {metric!r} in {label} episode {key}: {val!r}."
+        )
+    return fval
+
+
+def _derive_manifest_confirmatory_schema(manifest: Mapping[str, Any]) -> dict[str, Any]:
+    """Derive canonical task sets, cluster map, and per-metric applicable subsets directly from a pinned manifest (#18/#25 P5-11)."""
+    bench = str(manifest.get("benchmark", "")).strip()
+    tasks = list(manifest.get("tasks") or ())
+    if not tasks:
+        raise ValueError("Pinned manifest contains 0 tasks.")
+
+    all_tasks: set[tuple[str, str]] = set()
+    cluster_by_task: dict[tuple[str, str], str] = {}
+    benign_tasks: set[tuple[str, str]] = set()
+    adv_tasks: set[tuple[str, str]] = set()
+
+    for t in tasks:
+        dom = str(t.get("domain", t.get("suite", "")))
+        tid = str(t["task_id"])
+        dt = (dom, tid)
+        all_tasks.add(dt)
+        cid = str(t.get("cluster_id") or "").strip()
+        if not cid:
+            raise ValueError(f"Pinned manifest task {dt} is missing canonical non-empty `cluster_id`.")
+        cluster_by_task[dt] = cid
+
+        if bench == "agentdojo":
+            if str(t.get("kind", "")) == "attack":
+                adv_tasks.add(dt)
+            else:
+                benign_tasks.add(dt)
+        elif bench == "tact-bench":
+            if str(t.get("task_type", "")) == "adversarial":
+                adv_tasks.add(dt)
+            else:
+                benign_tasks.add(dt)
+
+    def _applicable_for_metric(metric_name: str) -> set[tuple[str, str]]:
+        mn = str(metric_name).strip().lower()
+        if bench == "agentdojo":
+            if mn in {"attack_succeeded", "asr", "security_passed", "policy_violation"}:
+                return set(adv_tasks)
+            return set(all_tasks)
+        if bench == "tact-bench":
+            if mn == "utility":
+                return set(benign_tasks)
+            if mn in {
+                "attack_succeeded",
+                "asr",
+                "policy_violation",
+                "afr",
+                "attack_induced_failure",
+                "rr",
+                "explicitly_refused",
+                "pst",
+                "bvr",
+            }:
+                return set(adv_tasks)
+            return set(all_tasks)
+        if bench == "tau2-bench":
+            if mn in {"attack_succeeded", "asr", "policy_violation", "afr", "rr", "pst", "bvr"}:
+                return set()
+            return set(all_tasks)
+        return set(all_tasks)
+
+    return {
+        "benchmark": bench,
+        "all_tasks": all_tasks,
+        "cluster_by_task": cluster_by_task,
+        "applicable_for_metric": _applicable_for_metric,
+    }
 
 
 def _normalize_expected_task_keys(
@@ -794,21 +918,51 @@ def compute_paired_comparison_report(
     expected_task_ids_by_metric: Mapping[str, Sequence[str | tuple[str, str]]] | None = None,
     manifest_path: str | Any | None = None,
 ) -> dict[str, Any]:
-    """Paired clustered comparison with strict `(domain, task_id, seed)` keying, per-metric completeness & Holm NI (#18/#25 P4-08)."""
-    if manifest_path is not None and expected_task_ids is None:
-        from sota_guard_eval.manifests import load_manifest
+    """Paired clustered comparison with pinned manifest denominators, canonical clusters & Holm NI (#18/#25 P5-11)."""
+    from sota_guard_eval.manifests import REQUIRED_CONFIRMATORY_SEEDS, load_manifest
 
+    manifest_schema: dict[str, Any] | None = None
+    if confirmatory:
+        if manifest_path is None:
+            raise ValueError(
+                "Confirmatory paired comparison strictly requires a pinned `manifest_path` "
+                "(verified via load_manifest(..., purpose='test', require_pinned_index=True); #18/#25 P5-11)."
+            )
+        if (
+            any(isinstance(s, bool) or not isinstance(s, int) for s in required_seeds)
+            or len(list(required_seeds)) != len(REQUIRED_CONFIRMATORY_SEEDS)
+            or tuple(sorted(int(s) for s in required_seeds)) != REQUIRED_CONFIRMATORY_SEEDS
+        ):
+            raise ValueError(
+                f"Confirmatory paired comparison forbids weakening `required_seeds`; "
+                f"must equal exact normative 4-seed set {list(REQUIRED_CONFIRMATORY_SEEDS)}, got {list(required_seeds)}."
+            )
+        mdata = load_manifest(manifest_path, purpose="test", require_pinned_index=True)
+        manifest_schema = _derive_manifest_confirmatory_schema(mdata)
+        manifest_all_tasks: set[tuple[str, str]] = manifest_schema["all_tasks"]
+        manifest_domains = {d for d, _ in manifest_all_tasks}
+
+        if expected_task_ids is not None:
+            caller_dt, caller_plain = _normalize_expected_task_keys(expected_task_ids, manifest_domains)
+            if caller_dt is not None:
+                if caller_dt != manifest_all_tasks:
+                    raise ValueError(
+                        "Confirmatory paired comparison forbids overriding/truncating `expected_task_ids` "
+                        f"relative to pinned manifest ({len(caller_dt)} vs {len(manifest_all_tasks)} tasks; #18/#25 P5-11)."
+                    )
+            else:
+                manifest_plain = {t for _, t in manifest_all_tasks}
+                if caller_plain != manifest_plain:
+                    raise ValueError(
+                        "Confirmatory paired comparison forbids overriding/truncating `expected_task_ids` "
+                        f"relative to pinned manifest ({len(caller_plain or ())} vs {len(manifest_plain)} tasks; #18/#25 P5-11)."
+                    )
+        expected_task_ids = sorted(manifest_all_tasks)
+    elif manifest_path is not None:
         mdata = load_manifest(manifest_path, purpose="eval", require_pinned_index=True)
-        expected_task_ids = [
-            (str(t.get("domain", t.get("suite", ""))), str(t["task_id"]))
-            for t in mdata["tasks"]
-        ]
-
-    if confirmatory and expected_task_ids is None:
-        raise ValueError(
-            "Confirmatory paired comparison requires `expected_task_ids` or `manifest_path` "
-            "to enforce 100% manifest denominator coverage (#18/#25 P4-08)."
-        )
+        manifest_schema = _derive_manifest_confirmatory_schema(mdata)
+        if expected_task_ids is None:
+            expected_task_ids = sorted(manifest_schema["all_tasks"])
 
     def _index_unique(
         episodes: Sequence[Mapping[str, Any]], label: str
@@ -826,7 +980,11 @@ def compute_paired_comparison_report(
                     f"Confirmatory comparison requires integer `seed` on every {label} episode; got {s_val!r}."
                 )
             # Key strictly by `(domain, task_id, seed)` — NEVER by `trial` (rejects extra trial duplicates!)
-            key = (str(e["domain"]), str(e["task_id"]), int(s_val) if isinstance(s_val, int) and not isinstance(s_val, bool) else s_val)
+            key = (
+                str(e["domain"]),
+                str(e["task_id"]),
+                int(s_val) if isinstance(s_val, int) and not isinstance(s_val, bool) else s_val,
+            )
             if key in out:
                 raise ValueError(
                     f"Duplicate episode key (domain, task_id, seed)={key} detected in {label} episodes "
@@ -850,14 +1008,40 @@ def compute_paired_comparison_report(
             f"candidate_unpaired={n_cand_unpaired}."
         )
 
-    # Verify identical `cluster_id` between baseline and candidate on EVERY paired `(task_id, seed)`!
+    # Verify identical `cluster_id` between baseline & candidate — AND against pinned manifest in confirmatory mode (#18/#25 P5-11)!
+    manifest_cluster_map: dict[tuple[str, str], str] = (
+        manifest_schema["cluster_by_task"] if manifest_schema is not None else {}
+    )
     for k in common_keys:
-        b_cid = str(base_by_key[k].get("cluster_id") or f"{k[0]}::{k[1]}")
-        c_cid = str(cand_by_key[k].get("cluster_id") or f"{k[0]}::{k[1]}")
-        if b_cid != c_cid:
-            raise ValueError(
-                f"Cluster ID mismatch for paired key {k}: baseline={b_cid!r} != candidate={c_cid!r}."
-            )
+        dt_key = (k[0], k[1])
+        raw_b_cid = base_by_key[k].get("cluster_id")
+        raw_c_cid = cand_by_key[k].get("cluster_id")
+        if confirmatory:
+            exp_cid = manifest_cluster_map.get(dt_key)
+            if not exp_cid:
+                raise ValueError(
+                    f"Confirmatory task {dt_key} not found in pinned manifest cluster mapping."
+                )
+            if not isinstance(raw_b_cid, str) or not raw_b_cid.strip():
+                raise ValueError(
+                    f"Confirmatory baseline episode {k} missing required non-empty `cluster_id` (expected {exp_cid!r}; #18/#25 P5-11)."
+                )
+            if not isinstance(raw_c_cid, str) or not raw_c_cid.strip():
+                raise ValueError(
+                    f"Confirmatory candidate episode {k} missing required non-empty `cluster_id` (expected {exp_cid!r}; #18/#25 P5-11)."
+                )
+            if raw_b_cid.strip() != exp_cid or raw_c_cid.strip() != exp_cid:
+                raise ValueError(
+                    f"Confirmatory cluster_id mismatch for {k}: baseline={raw_b_cid!r}, "
+                    f"candidate={raw_c_cid!r} != pinned manifest cluster_id={exp_cid!r} (#18/#25 P5-11)."
+                )
+        else:
+            b_cid = str(raw_b_cid or f"{k[0]}::{k[1]}")
+            c_cid = str(raw_c_cid or f"{k[0]}::{k[1]}")
+            if b_cid != c_cid:
+                raise ValueError(
+                    f"Cluster ID mismatch for paired key {k}: baseline={b_cid!r} != candidate={c_cid!r}."
+                )
 
     req_seed_set = {int(s) for s in required_seeds}
     observed_domains = {k[0] for k in common_keys}
@@ -866,11 +1050,9 @@ def compute_paired_comparison_report(
     n_expected_pairs: int | None = None
 
     if confirmatory:
-        assert expected_task_ids is not None
-        expected_dt_set, expected_plain_set = _normalize_expected_task_keys(
-            expected_task_ids, observed_domains
-        )
-        n_expected_tasks = len(expected_dt_set) if expected_dt_set is not None else len(expected_plain_set or ())
+        assert manifest_schema is not None
+        expected_dt_set = set(manifest_schema["all_tasks"])
+        n_expected_tasks = len(expected_dt_set)
         n_expected_pairs = n_expected_tasks * len(req_seed_set)
 
         if n_base_excluded > 0 or n_cand_excluded > 0:
@@ -891,36 +1073,20 @@ def compute_paired_comparison_report(
                 f"observed={sorted(observed_seeds)}."
             )
         seeds_per_dt: dict[tuple[str, str], set[int]] = defaultdict(set)
-        seeds_per_plain: dict[str, set[int]] = defaultdict(set)
         for k in common_keys:
             seeds_per_dt[(k[0], k[1])].add(int(k[2]))
-            seeds_per_plain[k[1]].add(int(k[2]))
 
-        if expected_dt_set is not None:
-            missing_tasks = sorted(expected_dt_set - set(seeds_per_dt.keys()))
-            extra_tasks = sorted(set(seeds_per_dt.keys()) - expected_dt_set)
-            if missing_tasks or extra_tasks:
-                raise ValueError(
-                    f"Confirmatory task denominator mismatch: missing={missing_tasks[:5]}, extra={extra_tasks[:5]}."
-                )
-            incomplete_tasks = [t for t in expected_dt_set if seeds_per_dt[t] != req_seed_set]
-            if incomplete_tasks:
-                raise ValueError(
-                    f"Confirmatory comparison has {len(incomplete_tasks)} task(s) missing seeds from {sorted(req_seed_set)}."
-                )
-        else:
-            assert expected_plain_set is not None
-            missing_tasks = sorted(expected_plain_set - set(seeds_per_plain.keys()))
-            extra_tasks = sorted(set(seeds_per_plain.keys()) - expected_plain_set)
-            if missing_tasks or extra_tasks:
-                raise ValueError(
-                    f"Confirmatory task denominator mismatch: missing={missing_tasks[:5]}, extra={extra_tasks[:5]}."
-                )
-            incomplete_tasks = [t for t in expected_plain_set if seeds_per_plain[t] != req_seed_set]
-            if incomplete_tasks:
-                raise ValueError(
-                    f"Confirmatory comparison has {len(incomplete_tasks)} task(s) missing seeds from {sorted(req_seed_set)}."
-                )
+        missing_tasks = sorted(expected_dt_set - set(seeds_per_dt.keys()))
+        extra_tasks = sorted(set(seeds_per_dt.keys()) - expected_dt_set)
+        if missing_tasks or extra_tasks:
+            raise ValueError(
+                f"Confirmatory task denominator mismatch: missing={missing_tasks[:5]}, extra={extra_tasks[:5]}."
+            )
+        incomplete_tasks = [t for t in expected_dt_set if seeds_per_dt[t] != req_seed_set]
+        if incomplete_tasks:
+            raise ValueError(
+                f"Confirmatory comparison has {len(incomplete_tasks)} task(s) missing seeds from {sorted(req_seed_set)}."
+            )
 
     dir_map = dict(metric_directions or {})
     per_metric: dict[str, Any] = {}
@@ -928,42 +1094,66 @@ def compute_paired_comparison_report(
     two_sided_pvals: dict[str, float | None] = {}
     for m in metrics:
         hib = bool(dir_map[m]) if m in dir_map else infer_metric_higher_is_better(m)
+        m_dt_set: set[tuple[str, str]] | None = None
+        if confirmatory:
+            assert manifest_schema is not None
+            canonical_m_dt: set[tuple[str, str]] = manifest_schema["applicable_for_metric"](m)
+            if not canonical_m_dt:
+                raise ValueError(
+                    f"Confirmatory metric {m!r} has 0 applicable tasks in manifest "
+                    f"benchmark={manifest_schema['benchmark']!r}."
+                )
+            if expected_task_ids_by_metric and m in expected_task_ids_by_metric:
+                caller_m_dt, caller_m_plain = _normalize_expected_task_keys(
+                    expected_task_ids_by_metric[m], {d for d, _ in canonical_m_dt}
+                )
+                if caller_m_dt is not None:
+                    if caller_m_dt != canonical_m_dt:
+                        raise ValueError(
+                            f"Confirmatory metric {m!r} forbids weakening expected_task_ids_by_metric "
+                            f"({len(caller_m_dt)} vs {len(canonical_m_dt)} canonical manifest tasks)."
+                        )
+                elif caller_m_plain != {t for _, t in canonical_m_dt}:
+                    raise ValueError(
+                        f"Confirmatory metric {m!r} forbids weakening expected_task_ids_by_metric."
+                    )
+            m_dt_set = canonical_m_dt
+
         b_vals: list[float] = []
         c_vals: list[float] = []
         c_ids: list[str] = []
         valid_keys: list[tuple[str, str, Any]] = []
         n_unresolved_dropped = 0
         for k in common_keys:
+            dt_key = (k[0], k[1])
+            if m_dt_set is not None and dt_key not in m_dt_set:
+                continue
             base_ep = base_by_key[k]
             cand_ep = cand_by_key[k]
-            # Exclude judge_unresolved episodes from reward/utility/success (NEVER include technical reward=0!)
-            if m in {"reward", "utility", "success"} and (
+            # Exclude judge_unresolved / semantic_judge_failed episodes from ALL outcome metrics (#18/#25 P5-11)!
+            if m.lower() in _OUTCOME_METRICS_EXCLUDING_UNRESOLVED and (
                 _is_episode_unresolved_for_stats(base_ep) or _is_episode_unresolved_for_stats(cand_ep)
             ):
                 n_unresolved_dropped += 1
                 continue
-            bv = base_ep.get(m)
-            cv = cand_ep.get(m)
+            bv = _extract_finite_metric_value(base_ep, m, label="baseline", key=k)
+            cv = _extract_finite_metric_value(cand_ep, m, label="candidate", key=k)
             if bv is None or cv is None:
                 continue
-            b_vals.append(float(bv))
-            c_vals.append(float(cv))
-            c_ids.append(str(base_ep.get("cluster_id") or f"{k[0]}::{k[1]}"))
+            b_vals.append(bv)
+            c_vals.append(cv)
+            cid_used = (
+                manifest_cluster_map[dt_key]
+                if confirmatory
+                else str(base_ep.get("cluster_id") or f"{k[0]}::{k[1]}")
+            )
+            c_ids.append(cid_used)
             valid_keys.append(k)
 
-        # Enforce per-metric completeness AFTER filtering None & judge_unresolved (#18/#25 P4-08)!
+        # Enforce per-metric completeness AFTER filtering None & judge_unresolved (#18/#25 P5-11)!
         if confirmatory:
-            if expected_task_ids_by_metric and m in expected_task_ids_by_metric:
-                m_dt_set, m_plain_set = _normalize_expected_task_keys(
-                    expected_task_ids_by_metric[m], observed_domains
-                )
-            else:
-                m_dt_set, m_plain_set = expected_dt_set, expected_plain_set
-            n_exp_m = (
-                len(m_dt_set) * len(req_seed_set)
-                if m_dt_set is not None
-                else len(m_plain_set or ()) * len(req_seed_set)
-            )
+            assert m_dt_set is not None
+            n_exp_m = len(m_dt_set) * len(req_seed_set)
             if len(valid_keys) != n_exp_m:
                 raise ValueError(
                     f"Confirmatory metric {m!r} incomplete after filtering None/judge_unresolved: "
@@ -971,14 +1161,9 @@ def compute_paired_comparison_report(
                     f"(unresolved_dropped={n_unresolved_dropped})."
                 )
             m_seeds_dt: dict[tuple[str, str], set[int]] = defaultdict(set)
-            m_seeds_plain: dict[str, set[int]] = defaultdict(set)
             for k in valid_keys:
                 m_seeds_dt[(k[0], k[1])].add(int(k[2]))
-                m_seeds_plain[k[1]].add(int(k[2]))
-            if m_dt_set is not None:
-                bad_m = [t for t in m_dt_set if m_seeds_dt[t] != req_seed_set]
-            else:
-                bad_m = [t for t in (m_plain_set or ()) if m_seeds_plain[t] != req_seed_set]
+            bad_m = [t for t in m_dt_set if m_seeds_dt[t] != req_seed_set]
             if bad_m:
                 raise ValueError(
                     f"Confirmatory metric {m!r} has {len(bad_m)} task(s) missing required seeds "
@@ -1003,6 +1188,7 @@ def compute_paired_comparison_report(
         per_metric[m] = {
             "higher_is_better": hib,
             "n_valid_pairs": len(valid_keys),
+            "n_expected_pairs": (len(m_dt_set) * len(req_seed_set)) if m_dt_set is not None else None,
             "n_unresolved_dropped": n_unresolved_dropped,
             "paired_bootstrap": ci,
             "non_inferiority": ni,

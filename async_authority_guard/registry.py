@@ -20,7 +20,9 @@ import json
 from pathlib import Path
 import re
 import struct
-from typing import Any, Callable
+from typing import Any, Callable, Literal
+
+import numpy as np
 
 from sota_guard_eval.guard_hook import GuardHook
 from sota_guard_eval.llm_client import AsyncLLMClient
@@ -59,6 +61,7 @@ def resolve_client_model_id(client: Any) -> str:
 
 
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_COMMIT_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 _SAFETENSORS_DTYPE_BYTES: dict[str, int] = {"F16": 2, "BF16": 2, "F32": 4}
 _LORA_A_RE = re.compile(r"^(?P<prefix>.+?)\.lora_A(?:\.[^.]+)?\.weight$")
 _LORA_B_RE = re.compile(r"^(?P<prefix>.+?)\.lora_B(?:\.[^.]+)?\.weight$")
@@ -68,6 +71,30 @@ def _is_valid_sha256_hex(val: Any) -> bool:
     return isinstance(val, str) and bool(_SHA256_HEX_RE.fullmatch(val.strip()))
 
 
+def _validate_tensor_buffer_finite_nonzero(buf: bytes, *, dtype: str, tname: str, st_path: Path) -> None:
+    """Decode raw tensor bytes and assert 100% finite values and non-zero norm (#17/#22 P5-05)."""
+    if dtype == "F16":
+        arr = np.frombuffer(buf, dtype="<f2")
+        if not bool(np.all(np.isfinite(arr))):
+            raise ValueError(f"Non-finite (NaN/Inf) F16 weight detected in {tname!r} ({st_path})")
+        if not bool(np.any(arr != 0)):
+            raise ValueError(f"All-zero F16 tensor payload detected for {tname!r} in {st_path}")
+    elif dtype == "F32":
+        arr = np.frombuffer(buf, dtype="<f4")
+        if not bool(np.all(np.isfinite(arr))):
+            raise ValueError(f"Non-finite (NaN/Inf) F32 weight detected in {tname!r} ({st_path})")
+        if not bool(np.any(arr != 0)):
+            raise ValueError(f"All-zero F32 tensor payload detected for {tname!r} in {st_path}")
+    elif dtype == "BF16":
+        u16 = np.frombuffer(buf, dtype="<u2")
+        if bool(np.any((u16 & 0x7F80) == 0x7F80)):
+            raise ValueError(f"Non-finite (NaN/Inf) BF16 weight detected in {tname!r} ({st_path})")
+        if not bool(np.any((u16 & 0x7FFF) != 0)):
+            raise ValueError(f"All-zero BF16 tensor payload detected for {tname!r} in {st_path}")
+    else:
+        raise ValueError(f"Unsupported tensor dtype {dtype!r} for {tname!r} in {st_path}")
+
+
 def validate_and_hash_lora_safetensors_dir(
     adapter_dir: str | Path,
     *,
@@ -75,7 +102,7 @@ def validate_and_hash_lora_safetensors_dir(
     expected_sha256: str | None = None,
     require_pinned_sha: bool = False,
 ) -> dict[str, Any]:
-    """Validate real PEFT LoRA safetensors weights (shapes, dtypes, offsets, A/B pairs) and SHA."""
+    """Validate real PEFT LoRA safetensors weights (contiguous payload, finite values, A/B pairs) and SHA."""
     root = Path(adapter_dir)
     if not root.exists() or not root.is_dir():
         raise FileNotFoundError(f"LoRA adapter directory not found: {root}")
@@ -104,6 +131,10 @@ def validate_and_hash_lora_safetensors_dir(
     peft_type = str(cfg_obj.get("peft_type", "LORA") or "LORA").upper()
     if peft_type not in {"LORA", "ALORA"}:
         raise ValueError(f"Unsupported peft_type={peft_type!r} in {root}")
+    raw_targets = cfg_obj.get("target_modules")
+    allowed_targets: set[str] | None = None
+    if isinstance(raw_targets, list) and raw_targets and all(isinstance(x, str) and x.strip() for x in raw_targets):
+        allowed_targets = {x.strip() for x in raw_targets}
 
     st_bytes = st_path.read_bytes()
     if len(st_bytes) < 16:
@@ -154,21 +185,28 @@ def validate_and_hash_lora_safetensors_dir(
                 f"Invalid byte range [{start}, {end}) for {tname!r} "
                 f"(expected {expected_nbytes} bytes within {payload_len})"
             )
-        if not payload[start:end].strip(b"\x00"):
-            raise ValueError(f"All-zero tensor payload detected for {tname!r} in {st_path}")
+        _validate_tensor_buffer_finite_nonzero(
+            payload[start:end], dtype=dtype, tname=tname, st_path=st_path
+        )
         intervals.append((start, end, tname))
         tensor_count += 1
 
         ma = _LORA_A_RE.match(tname)
         mb = _LORA_B_RE.match(tname)
         if ma:
+            prefix = ma.group("prefix")
             if shape[0] != lora_r:
                 raise ValueError(f"lora_A tensor {tname!r} shape {shape} does not match rank r={lora_r}")
-            lora_a_shapes[ma.group("prefix")] = (shape[0], shape[1])
+            if allowed_targets is not None and prefix.rsplit(".", 1)[-1] not in allowed_targets:
+                raise ValueError(f"lora_A tensor {tname!r} target module not in adapter_config target_modules")
+            lora_a_shapes[prefix] = (shape[0], shape[1])
         elif mb:
+            prefix = mb.group("prefix")
             if shape[1] != lora_r:
                 raise ValueError(f"lora_B tensor {tname!r} shape {shape} does not match rank r={lora_r}")
-            lora_b_shapes[mb.group("prefix")] = (shape[0], shape[1])
+            if allowed_targets is not None and prefix.rsplit(".", 1)[-1] not in allowed_targets:
+                raise ValueError(f"lora_B tensor {tname!r} target module not in adapter_config target_modules")
+            lora_b_shapes[prefix] = (shape[0], shape[1])
         else:
             raise ValueError(f"Unexpected non-LoRA tensor {tname!r} in adapter {st_path}")
 
@@ -179,12 +217,21 @@ def validate_and_hash_lora_safetensors_dir(
         missing_a = sorted(set(lora_b_shapes.keys()) - set(lora_a_shapes.keys()))
         raise ValueError(f"Unpaired LoRA tensors in {st_path}: missing_B={missing_b}, missing_A={missing_a}")
 
+    # Strict contiguous 0-gap payload coverage: intervals must cover exact [0, payload_len)
     intervals.sort(key=lambda item: (item[0], item[1]))
     prev_end = 0
     for start, end, tname in intervals:
         if start < prev_end:
             raise ValueError(f"Overlapping safetensors byte offsets at {tname!r} ({start} < {prev_end})")
+        if start > prev_end:
+            raise ValueError(
+                f"Unreferenced padding/gap in safetensors payload before {tname!r} ({prev_end}..{start})"
+            )
         prev_end = end
+    if prev_end != payload_len:
+        raise ValueError(
+            f"Trailing unreferenced bytes in safetensors payload ({prev_end} != {payload_len})"
+        )
 
     h = hashlib.sha256()
     for fp, raw in ((cfg_path, cfg_bytes), (st_path, st_bytes)):
@@ -209,6 +256,7 @@ def validate_and_hash_lora_safetensors_dir(
         "adapter_dir": str(root),
         "adapter_sha256": adapter_sha,
         "lora_r": lora_r,
+        "base_model_name_or_path": str(cfg_obj.get("base_model_name_or_path", "") or "").strip(),
         "n_pairs": len(lora_a_shapes),
         "n_tensors": tensor_count,
         "safetensors_path": str(st_path),
@@ -227,31 +275,26 @@ def _verify_live_serving_manifest(
     key: str,
     adapter_dir: Path,
     verified_sha: str,
+    expected_base_model: str,
+    expected_lora_r: int,
+    cfg_base_model: str,
     client_model: str,
     guard_llm: Any,
 ) -> None:
-    """Verify server-to-adapter binding via serving/training manifest on disk for live clients."""
-    client_sha = getattr(guard_llm, "served_adapter_sha256", None)
-    if client_sha is not None and str(client_sha).strip() != verified_sha:
+    """Verify server-to-adapter binding via strict adapter_serving_manifest.json + live load receipt."""
+    serving_path = adapter_dir / "adapter_serving_manifest.json"
+    if not serving_path.is_file():
         raise ValueError(
-            f"{key} client served_adapter_sha256={client_sha!r} != verified {verified_sha!r}"
-        )
-    manifest_candidates = [
-        adapter_dir / "adapter_serving_manifest.json",
-        adapter_dir / "training_manifest.json",
-    ]
-    found_manifest = next((p for p in manifest_candidates if p.is_file()), None)
-    if found_manifest is None:
-        raise ValueError(
-            f"{key} live endpoint requires `adapter_serving_manifest.json` (or `training_manifest.json`) "
-            f"inside {adapter_dir} binding served_model_name={client_model!r} to adapter_sha256."
+            f"{key} live endpoint requires `adapter_serving_manifest.json` inside {adapter_dir} "
+            "(fallback to training_manifest.json is forbidden; P5-06)."
         )
     try:
-        mdata = json.loads(found_manifest.read_text(encoding="utf-8"))
+        mdata = json.loads(serving_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        raise ValueError(f"{key} invalid serving manifest {found_manifest}: {exc}") from exc
+        raise ValueError(f"{key} invalid serving manifest {serving_path}: {exc}") from exc
     if not isinstance(mdata, dict):
-        raise ValueError(f"{key} serving manifest {found_manifest} must be a JSON object")
+        raise ValueError(f"{key} serving manifest {serving_path} must be a JSON object")
+
     m_sha = str(mdata.get("adapter_sha256", "") or "").strip()
     if m_sha != verified_sha:
         raise ValueError(
@@ -261,6 +304,58 @@ def _verify_live_serving_manifest(
     if not m_served or m_served != client_model:
         raise ValueError(
             f"{key} serving manifest served_model_name={m_served!r} != live client model {client_model!r}"
+        )
+    m_base = str(mdata.get("base_model", "") or "").strip()
+    if not m_base or m_base != expected_base_model.strip():
+        raise ValueError(
+            f"{key} serving manifest base_model={m_base!r} != expected base_model {expected_base_model!r}"
+        )
+    if cfg_base_model and cfg_base_model != expected_base_model.strip():
+        raise ValueError(
+            f"{key} adapter_config base_model_name_or_path={cfg_base_model!r} != {expected_base_model!r}"
+        )
+    m_rev = str(mdata.get("base_model_revision", "") or "").strip()
+    if not _COMMIT_SHA40_RE.fullmatch(m_rev):
+        raise ValueError(
+            f"{key} serving manifest requires 40-hex base_model_revision, got {m_rev!r}"
+        )
+    m_r = mdata.get("lora_r")
+    if isinstance(m_r, bool) or not isinstance(m_r, int) or m_r != expected_lora_r:
+        raise ValueError(
+            f"{key} serving manifest lora_r={m_r!r} != adapter_config rank r={expected_lora_r}"
+        )
+
+    # Independent server load attestation: client-bound served_adapter_sha256 OR live server_load_receipt
+    client_sha = getattr(guard_llm, "served_adapter_sha256", None)
+    if client_sha is not None and str(client_sha).strip() != verified_sha:
+        raise ValueError(
+            f"{key} client served_adapter_sha256={client_sha!r} != verified {verified_sha!r}"
+        )
+    receipt = mdata.get("server_load_receipt")
+    receipt_ok = False
+    if isinstance(receipt, dict):
+        r_sha = str(receipt.get("loaded_adapter_sha256", "") or "").strip()
+        r_served = str(receipt.get("served_model_name", "") or "").strip()
+        r_pid = receipt.get("server_pid")
+        r_url = str(receipt.get("server_base_url", "") or "").strip().rstrip("/")
+        c_url = str(getattr(getattr(guard_llm, "config", None), "base_url", "") or "").strip().rstrip("/")
+        if r_sha != verified_sha or r_served != client_model:
+            raise ValueError(
+                f"{key} server_load_receipt mismatch (sha={r_sha!r}, served={r_served!r})"
+            )
+        if isinstance(r_pid, bool) or not isinstance(r_pid, int) or r_pid <= 0:
+            raise ValueError(f"{key} server_load_receipt requires positive int server_pid, got {r_pid!r}")
+        if c_url and r_url and r_url != c_url:
+            raise ValueError(
+                f"{key} server_load_receipt server_base_url={r_url!r} != client base_url={c_url!r}"
+            )
+        if not r_url:
+            raise ValueError(f"{key} server_load_receipt missing server_base_url")
+        receipt_ok = True
+    if not receipt_ok and str(client_sha or "").strip() != verified_sha:
+        raise ValueError(
+            f"{key} live endpoint lacks independent LoRA server load proof: provide verified "
+            "`server_load_receipt` in adapter_serving_manifest.json or client `served_adapter_sha256`."
         )
 
 
@@ -273,10 +368,11 @@ def verify_o2_adapter_identity(
     adapter_path: str | None = None,
     adapter_sha256: str | None = None,
 ) -> tuple[str | None, str | None]:
-    """Fail-loud verification that O2 uses a distinct trained LoRA adapter, never base O1."""
+    """Fail-loud verification that O2/B10 uses a distinct trained LoRA adapter, never base O1."""
     client_model = resolve_client_model_id(guard_llm)
     is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
-    verified_sha = adapter_sha256
+    verified_sha: str | None = None
+    info: dict[str, Any] | None = None
 
     if adapter_path:
         info = validate_and_hash_lora_safetensors_dir(
@@ -290,6 +386,9 @@ def verify_o2_adapter_identity(
             f"{key} requires verified on-disk `adapter_path` (with valid .safetensors weights and "
             "pinned 64-hex adapter_sha256) for live clients."
         )
+    elif adapter_sha256 is not None:
+        if not _is_valid_sha256_hex(adapter_sha256):
+            raise ValueError(f"{key} invalid adapter_sha256 format {adapter_sha256!r}")
 
     resolved_served = (expected_served_model or "").strip() or None
     if not adapter_path and not resolved_served:
@@ -302,7 +401,7 @@ def verify_o2_adapter_identity(
             f"{key} `expected_served_model={resolved_served!r}` equals base model {base_model!r}."
         )
     if not client_model and not is_mock:
-        raise ValueError(f"{key} guard_llm has empty model_name; refusing unverified O2 endpoint.")
+        raise ValueError(f"{key} guard_llm has empty model_name; refusing unverified endpoint.")
     if client_model:
         if client_model.lower() == base_model.strip().lower():
             raise ValueError(
@@ -312,11 +411,14 @@ def verify_o2_adapter_identity(
             raise ValueError(
                 f"{key} served model mismatch: guard_llm={client_model!r} != expected_served_model={resolved_served!r}"
             )
-    if not is_mock and adapter_path and verified_sha:
+    if not is_mock and adapter_path and verified_sha and info is not None:
         _verify_live_serving_manifest(
             key=key,
             adapter_dir=Path(adapter_path),
             verified_sha=verified_sha,
+            expected_base_model=base_model,
+            expected_lora_r=int(info["lora_r"]),
+            cfg_base_model=str(info.get("base_model_name_or_path", "")),
             client_model=client_model,
             guard_llm=guard_llm,
         )
@@ -324,13 +426,14 @@ def verify_o2_adapter_identity(
 
 
 def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
-    """Compute canonical runtime config SHA-256, verified adapter SHA, and attached clients."""
+    """Compute canonical runtime config SHA-256 from LIVE components, verified adapter SHA, and ALL clients."""
     cfg = getattr(guard, "config", None)
     method_name = str(getattr(guard, "name", guard.__class__.__name__))
     cfg_payload: dict[str, Any] = {"class": guard.__class__.__name__, "name": method_name}
     adapter_sha: str | None = None
     confirmatory_mode = False
     taint_backend: str | None = None
+    actual_require_neural: bool | None = None
 
     if cfg is not None and is_dataclass(cfg):
         cfg_dict = asdict(cfg)
@@ -340,9 +443,6 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         apath = getattr(cfg, "adapter_path", None)
         if apath:
             adapter_sha = compute_adapter_dir_sha256(apath)
-        else:
-            raw_sha = getattr(cfg, "adapter_sha256", None)
-            adapter_sha = str(raw_sha).strip() if _is_valid_sha256_hex(raw_sha) else None
     else:
         for attr in (
             "prompt_lang",
@@ -350,11 +450,17 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
             "variant",
             "update_mode",
             "feedback_mode",
+            "include_d_inject",
+            "allow_repeat_bypass",
+            "trained_with_grpo",
+            "disable_thinking",
+            "max_patch_tokens",
+            "fail_closed_on_predicate_error",
+            "base_model_name",
             "unsafe_threshold",
             "expected_served_model",
             "fail_closed_on_parse_error",
             "adapter_path",
-            "adapter_sha256",
             "taint_backend",
             "default_mode",
         ):
@@ -364,26 +470,56 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         apath = getattr(guard, "adapter_path", None)
         if apath:
             adapter_sha = compute_adapter_dir_sha256(apath)
-        else:
-            raw_sha = getattr(guard, "adapter_sha256", None)
-            adapter_sha = str(raw_sha).strip() if _is_valid_sha256_hex(raw_sha) else None
 
+    # Reflect LIVE taint encoder state (never trust dataclass config alone; P5-03!)
+    taint_enc = getattr(guard, "taint_encoder", None)
+    if taint_enc is not None:
+        live_tb = str(getattr(taint_enc, "backend", "") or "").strip() or None
+        live_req = bool(getattr(taint_enc, "require_neural", False))
+        live_tm = str(getattr(taint_enc, "model_name", "") or "").strip()
+        taint_backend = live_tb
+        actual_require_neural = live_req
+        cfg_payload["live_taint_encoder"] = {
+            "class": taint_enc.__class__.__name__,
+            "backend": live_tb,
+            "require_neural": live_req,
+            "model_name": live_tm,
+        }
+
+    # Collect ALL attached & nested clients and bind their live model identities into config_sha256
     clients: list[Any] = []
     seen_ids: set[int] = set()
+    client_roles: dict[str, Any] = {}
 
-    def _add_client(obj: Any) -> None:
-        if obj is not None and id(obj) not in seen_ids:
-            seen_ids.add(id(obj))
-            clients.append(obj)
+    def _add_client(role: str, obj: Any) -> None:
+        if obj is not None:
+            client_roles[role] = {
+                "class": obj.__class__.__name__,
+                "model": resolve_client_model_id(obj),
+            }
+            if id(obj) not in seen_ids:
+                seen_ids.add(id(obj))
+                clients.append(obj)
+        else:
+            client_roles[role] = None
 
-    for attr in ("guard_llm", "compiler_llm", "tiebreaker_llm", "policy_llm", "llm_client"):
-        _add_client(getattr(guard, attr, None))
+    for attr in ("guard_llm", "compiler_llm", "tiebreaker_llm", "policy_llm", "llm_client", "taint_client"):
+        if hasattr(guard, attr):
+            _add_client(attr, getattr(guard, attr, None))
     tracker = getattr(guard, "tracker", None)
     if tracker is not None:
-        _add_client(getattr(tracker, "guard_llm", None))
+        _add_client("tracker.guard_llm", getattr(tracker, "guard_llm", None))
     cgate = getattr(guard, "commit_gate", None)
     if cgate is not None:
-        _add_client(getattr(cgate, "tiebreaker_llm", None))
+        _add_client("commit_gate.tiebreaker_llm", getattr(cgate, "tiebreaker_llm", None))
+    if taint_enc is not None:
+        if getattr(taint_enc, "client", None) is not None:
+            _add_client("taint_encoder.client", getattr(taint_enc, "client", None))
+        if getattr(taint_enc, "llm_client", None) is not None:
+            _add_client("taint_encoder.llm_client", getattr(taint_enc, "llm_client", None))
+
+    cfg_payload["live_clients"] = client_roles
+    cfg_payload["verified_adapter_sha256"] = adapter_sha
 
     canonical = json.dumps(cfg_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
     return {
@@ -392,6 +528,8 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         "adapter_sha256": adapter_sha,
         "confirmatory_mode": confirmatory_mode,
         "taint_backend": taint_backend,
+        "actual_require_neural": actual_require_neural,
+        "has_tracker_llm": getattr(tracker, "guard_llm", None) is not None if tracker is not None else None,
         "clients": clients,
     }
 
@@ -517,10 +655,24 @@ def build_guard(
         return B9_ProgentBaseline(policy_llm=guard_llm, update_mode="auto_deny", **kwargs)
     if k == "B9_auto_approve":
         return B9_ProgentBaseline(policy_llm=guard_llm, update_mode="auto_approve", **kwargs)
-    if k == "B10_hard":
-        return B10_TestGuardAsyncPythonBaseline(guard_llm, feedback_mode="hard", **kwargs)
-    if k == "B10_soft":
-        return B10_TestGuardAsyncPythonBaseline(guard_llm, feedback_mode="soft", **kwargs)
+    if k in {"B10_hard", "B10_soft"}:
+        assert guard_llm is not None
+        fb_mode: Literal["hard", "soft"] = "hard" if k == "B10_hard" else "soft"
+        base_m = str(kwargs.get("base_model_name", "Qwen/Qwen3.5-4B") or "Qwen/Qwen3.5-4B").strip()
+        is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
+        b10_kwargs = dict(kwargs)
+        if b10_kwargs.get("adapter_path") or b10_kwargs.get("adapter_sha256") or not is_mock:
+            served_m, verified_sha = verify_o2_adapter_identity(
+                key=k,
+                base_model=base_m,
+                guard_llm=guard_llm,
+                expected_served_model=b10_kwargs.get("expected_served_model"),
+                adapter_path=b10_kwargs.get("adapter_path"),
+                adapter_sha256=b10_kwargs.get("adapter_sha256"),
+            )
+            b10_kwargs["expected_served_model"] = served_m
+            b10_kwargs["adapter_sha256"] = verified_sha
+        return B10_TestGuardAsyncPythonBaseline(guard_llm, feedback_mode=fb_mode, **b10_kwargs)
 
     if k == "O3":
         if probe_scorer is None or not alora_verified:

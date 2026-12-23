@@ -827,12 +827,27 @@ def extract_binary_logprob_strict(
     """
     pos_set = {t.lower() for t in positive_tokens}
     neg_set = {t.lower() for t in negative_tokens}
+    allowed_set = pos_set | neg_set
 
     tok = (content or "").strip().lower()
-    if tok:
-        tokens_found = set(re.findall(r"[a-z0-9]+", tok))
-        if bool(tokens_found & pos_set) and bool(tokens_found & neg_set):
-            return None, True
+    if not tok:
+        return None, True
+    tokens_found = set(re.findall(r"[a-z0-9]+", tok))
+    if bool(tokens_found & pos_set) and bool(tokens_found & neg_set):
+        return None, True
+    # P5-13: Require the surface decision token itself to belong to the valid binary token set!
+    valid_surface = (
+        tok in allowed_set
+        or (
+            not require_logprobs
+            and any(
+                tok.startswith(t) and (len(tok) == len(t) or not tok[len(t)].isalnum())
+                for t in allowed_set
+            )
+        )
+    )
+    if not valid_surface:
+        return None, True
 
     if isinstance(raw, Mapping):
         top = raw.get("top_logprobs")

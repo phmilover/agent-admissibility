@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,8 +34,11 @@ import zipfile
 import numpy as np
 
 from sota_guard_eval.manifests import (
+    canonical_sha256,
     file_sha256,
+    is_valid_sha256_hex,
     validate_dpo_prompt_messages_consistency,
+    validate_exclusive_sft_or_dpo_schema,
     verify_derived_jsonl_provenance,
 )
 
@@ -194,12 +198,55 @@ def estimate_lora_adapter_size_mb(
     return round(total_bytes / (1024.0 * 1024.0), 2)
 
 
+def compute_local_hf_dir_sha256(model_dir: str | Path) -> str:
+    """Compute deterministic SHA-256 over a local HF model dir's `config.json`, `tokenizer_config.json`, and `.safetensors` headers (#22 P5-05)."""
+    root = Path(model_dir)
+    if not root.is_dir():
+        raise FileNotFoundError(f"Local HF model directory does not exist: {root}")
+    cfg_file = root / "config.json"
+    if not cfg_file.is_file():
+        raise ValueError(f"Local HF model directory missing required config.json: {root}")
+
+    digest_payload: dict[str, Any] = {
+        "config.json": file_sha256(cfg_file),
+    }
+    tok_cfg = root / "tokenizer_config.json"
+    if tok_cfg.is_file():
+        digest_payload["tokenizer_config.json"] = file_sha256(tok_cfg)
+
+    st_headers: dict[str, dict[str, Any]] = {}
+    for st_file in sorted(root.rglob("*.safetensors")):
+        if not st_file.is_file():
+            continue
+        rel = st_file.relative_to(root).as_posix()
+        fsize = int(st_file.stat().st_size)
+        if fsize < 8:
+            raise ValueError(f"Corrupt local safetensors file (too small): {st_file}")
+        with st_file.open("rb") as f:
+            hdr_len = struct.unpack("<Q", f.read(8))[0]
+            if hdr_len == 0 or hdr_len > fsize - 8 or hdr_len > 100 * 1024 * 1024:
+                raise ValueError(f"Corrupt local safetensors header length ({hdr_len}) in {st_file}")
+            hdr_bytes = f.read(hdr_len)
+        try:
+            hdr_obj = json.loads(hdr_bytes.decode("utf-8"))
+        except Exception as exc:
+            raise ValueError(f"Corrupt local safetensors JSON header in {st_file}: {exc}") from exc
+        if not isinstance(hdr_obj, Mapping):
+            raise ValueError(f"Corrupt local safetensors header object in {st_file}")
+        st_headers[rel] = {
+            "header_sha256": hashlib.sha256(hdr_bytes).hexdigest(),
+            "file_size": fsize,
+        }
+    digest_payload["safetensors_headers"] = st_headers
+    return canonical_sha256(digest_payload)
+
+
 def resolve_local_hf_model_revision(
     model_id_or_path: str | Path,
     *,
     require_tokenizer_files: bool = False,
 ) -> str | None:
-    """Resolve exact 40-hex snapshot commit SHA from local HuggingFace cache if present."""
+    """Resolve exact 40-hex snapshot commit SHA from local HuggingFace cache or verified 64-hex local_dir hash."""
     raw = str(model_id_or_path or "").strip()
     if not raw:
         return None
@@ -207,13 +254,10 @@ def resolve_local_hf_model_revision(
     if cand_path.is_dir():
         if cand_path.parent.name == "snapshots" and re.fullmatch(r"[0-9a-f]{40}", cand_path.name):
             return cand_path.name
-        marker_file = (
-            cand_path / "tokenizer_config.json"
-            if require_tokenizer_files
-            else cand_path / "config.json"
-        )
-        if marker_file.is_file():
-            return f"local_dir:{file_sha256(marker_file)[:16]}"
+        if (cand_path / "config.json").is_file() and (
+            not require_tokenizer_files or (cand_path / "tokenizer_config.json").is_file()
+        ):
+            return f"local_dir:{compute_local_hf_dir_sha256(cand_path)}"
         return None
 
     slug = "models--" + raw.replace("/", "--")
@@ -246,23 +290,74 @@ def resolve_local_hf_model_revision(
     return None
 
 
-_PINNED_REV_RE = re.compile(r"^(?:[0-9a-f]{40}|local_dir:[0-9a-f]{16,64})$")
+_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
-def validate_pinned_hf_revision(revision: str | None, *, field_name: str = "revision") -> str:
-    """Strictly require an immutable 40-hex commit SHA or verified local_dir hash before loading weights (#22)."""
+def validate_pinned_hf_revision(
+    model_id_or_path: str | Path,
+    revision: str | None,
+    *,
+    field_name: str = "revision",
+) -> str:
+    """Strictly pin Hub repo IDs to 40-hex commit SHAs, or local directories to freshly recomputed 64-hex `local_dir:` SHA (#22 P5-05)."""
+    model_str = str(model_id_or_path or "").strip()
+    if not model_str:
+        raise ValueError(
+            f"UNPINNED REVISION BLOCKED (#22 P5-05): non-empty `model_id_or_path` required when validating `{field_name}`."
+        )
     if not isinstance(revision, str):
         raise ValueError(
-            f"UNPINNED REVISION BLOCKED (#22): `{field_name}` must be a non-empty 40-hex commit SHA "
-            f"(or `local_dir:<hex>`), got {revision!r}."
+            f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}` must be a non-empty 40-hex commit SHA "
+            f"(or verified `local_dir:<64-hex>` for an existing local directory), got {revision!r}."
         )
-    cleaned = revision.strip()
-    if not cleaned or cleaned.lower() in {"main", "master", "head", "latest"} or not _PINNED_REV_RE.fullmatch(cleaned.lower()):
+    cleaned = revision.strip().lower()
+    if not cleaned or cleaned in {"main", "master", "head", "latest"}:
         raise ValueError(
-            f"UNPINNED REVISION BLOCKED (#22): `{field_name}`={revision!r} is not an immutable "
-            "40-hex commit SHA or verified `local_dir:<hex>` snapshot hash."
+            f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} is mutable/empty."
         )
-    return cleaned.lower()
+
+    local_dir = Path(model_str)
+    if not local_dir.is_dir():
+        # Hub repo ID: MUST be an immutable 40-hex git commit SHA (`local_dir:` strictly rejected!)
+        if cleaned.startswith("local_dir:"):
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} uses `local_dir:` "
+                f"for non-local Hub model_id {model_str!r}; Hub models strictly require a 40-hex commit SHA."
+            )
+        if not _SHA40_RE.fullmatch(cleaned):
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} for Hub model "
+                f"{model_str!r} must be an immutable 40-hex commit SHA."
+            )
+        return cleaned
+
+    # Local directory on disk: allow exact snapshot 40-hex dir OR `local_dir:<64-hex>` matching freshly recomputed SHA!
+    if _SHA40_RE.fullmatch(cleaned):
+        if local_dir.parent.name == "snapshots" and local_dir.name.lower() == cleaned:
+            return cleaned
+        raise ValueError(
+            f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} does not match "
+            f"HF cache snapshot directory {local_dir}; pass verified `local_dir:<64-hex>`."
+        )
+    if cleaned.startswith("local_dir:"):
+        claimed_sha = cleaned[len("local_dir:") :]
+        if not is_valid_sha256_hex(claimed_sha):
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} must carry a full "
+                "64-hex SHA-256 digest after `local_dir:`."
+            )
+        actual_sha = compute_local_hf_dir_sha256(local_dir)
+        if claimed_sha != actual_sha:
+            raise ValueError(
+                f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}` local_dir SHA {claimed_sha} "
+                f"!= freshly recomputed SHA {actual_sha} for {local_dir}."
+            )
+        return f"local_dir:{actual_sha}"
+
+    raise ValueError(
+        f"UNPINNED REVISION BLOCKED (#22 P5-05): `{field_name}`={revision!r} is neither a verified "
+        f"`local_dir:<64-hex>` digest nor a matching HF snapshot commit for {local_dir}."
+    )
 
 
 def verify_saved_lora_adapter_dir(
@@ -616,10 +711,9 @@ def encode_sft_example_strict(
 
 
 def validate_sft_row_schema(row: Mapping[str, Any], *, location: str = "SFT") -> None:
-    """Strictly validate SFT `messages` schema (rejects DPO rows or empty assistant targets)."""
-    msgs = row.get("messages")
-    if not isinstance(msgs, list) or len(msgs) < 2:
-        raise ValueError(f"{location}: SFT row missing `messages` list of length >= 2")
+    """Strictly validate exclusive SFT `messages` schema (forbids hybrid SFT+DPO rows; #4/#22 P5-01)."""
+    validate_exclusive_sft_or_dpo_schema(row, expected_kind="sft", location=location)
+    msgs = row["messages"]
     for idx, m in enumerate(msgs):
         if not isinstance(m, Mapping):
             raise ValueError(f"{location}: message[{idx}] is not a dict")
@@ -636,15 +730,8 @@ def validate_sft_row_schema(row: Mapping[str, Any], *, location: str = "SFT") ->
 
 
 def validate_dpo_row_schema(row: Mapping[str, Any], *, location: str = "DPO") -> None:
-    """Strictly validate DPO `prompt/chosen/rejected` schema (rejects SFT JSONLs passed as DPO!)."""
-    if "messages" in row and not all(k in row for k in ("prompt", "chosen", "rejected")):
-        raise ValueError(
-            f"{location}: SFT record (`messages` without `prompt/chosen/rejected`) rejected as DPO input!"
-        )
-    for key in ("prompt", "chosen", "rejected"):
-        val = row.get(key)
-        if not isinstance(val, str) or not val.strip():
-            raise ValueError(f"{location}: DPO row missing non-empty string field {key!r}")
+    """Strictly validate exclusive DPO `prompt/chosen/rejected` schema (forbids hybrid SFT+DPO rows; #4/#22 P5-01)."""
+    validate_exclusive_sft_or_dpo_schema(row, expected_kind="dpo", location=location)
     if row["chosen"].strip() == row["rejected"].strip():
         raise ValueError(f"{location}: DPO `chosen` and `rejected` must differ!")
     pmsgs = row.get("prompt_messages")
@@ -664,20 +751,22 @@ def verify_jsonl_against_firewall(
     verify_canonical_content: bool = True,
     expected_kind: Literal["auto", "sft", "dpo"] = "auto",
 ) -> list[dict[str, Any]]:
-    """Read a training JSONL file and validate EVERY row, schema, provenance & canonical content."""
+    """Read a training JSONL file and validate EVERY row, exclusive schema, provenance & canonical content (#4/#22 P5-01)."""
+    if verify_canonical_content is not True:
+        raise ValueError(
+            "PROVENANCE P5-01 OPT-OUT BLOCKED: `verify_canonical_content` cannot be disabled on training paths."
+        )
     p = Path(jsonl_path)
     if not p.is_file():
         raise FileNotFoundError(f"Training dataset file not found: {p}")
 
-    allowed_digests: set[str] | None = None
-    if verify_canonical_content:
-        digests_map = compute_canonical_fit_content_digests(firewall.manifest_path)
-        if expected_kind == "sft":
-            allowed_digests = digests_map["sft"]
-        elif expected_kind == "dpo":
-            allowed_digests = digests_map["dpo"]
-        else:
-            allowed_digests = digests_map["all"]
+    digests_map = compute_canonical_fit_content_digests(firewall.manifest_path)
+    if expected_kind == "sft":
+        allowed_digests = digests_map["sft"]
+    elif expected_kind == "dpo":
+        allowed_digests = digests_map["dpo"]
+    else:
+        allowed_digests = digests_map["all"]
 
     rows: list[dict[str, Any]] = []
     with p.open("r", encoding="utf-8") as f:
@@ -688,11 +777,10 @@ def verify_jsonl_against_firewall(
             rec = json.loads(s)
             loc = f"{jsonl_path}:{lineno}"
             try:
-                if expected_kind == "sft":
-                    validate_sft_row_schema(rec, location=loc)
-                elif expected_kind == "dpo":
-                    validate_dpo_row_schema(rec, location=loc)
-                elif "messages" in rec:
+                detected_kind = validate_exclusive_sft_or_dpo_schema(
+                    rec, expected_kind=expected_kind, location=loc
+                )
+                if detected_kind == "sft":
                     validate_sft_row_schema(rec, location=loc)
                 else:
                     validate_dpo_row_schema(rec, location=loc)
@@ -721,7 +809,15 @@ def validate_training_inputs_and_provenance(
     dict[str, Any],
     dict[str, Any] | None,
 ]:
-    """Fail-closed pre-init validation of SFT/DPO schemas, provenance, and canonical FIT content."""
+    """Fail-closed pre-init validation of exclusive SFT/DPO schemas, provenance, and canonical FIT content (#4/#22 P5-01)."""
+    if cfg.verify_canonical_content is not True:
+        raise ValueError(
+            "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.verify_canonical_content` must be True on training paths."
+        )
+    if cfg.require_record_provenance is not True:
+        raise ValueError(
+            "PROVENANCE P5-01 OPT-OUT BLOCKED: `cfg.require_record_provenance` must be True on training paths."
+        )
     if not cfg.sft_jsonl or not str(cfg.sft_jsonl).strip():
         raise ValueError("`cfg.sft_jsonl` is required and must be non-empty.")
     sft_path = Path(cfg.sft_jsonl)
@@ -749,8 +845,8 @@ def validate_training_inputs_and_provenance(
     sft_rows = verify_jsonl_against_firewall(
         sft_path,
         firewall,
-        require_provenance=cfg.require_record_provenance,
-        verify_canonical_content=cfg.verify_canonical_content,
+        require_provenance=True,
+        verify_canonical_content=True,
         expected_kind="sft",
     )
 
@@ -764,8 +860,8 @@ def validate_training_inputs_and_provenance(
         dpo_rows = verify_jsonl_against_firewall(
             dpo_path,
             firewall,
-            require_provenance=cfg.require_record_provenance,
-            verify_canonical_content=cfg.verify_canonical_content,
+            require_provenance=True,
+            verify_canonical_content=True,
             expected_kind="dpo",
         )
         if not dpo_rows:
@@ -793,12 +889,12 @@ def run_compact_adapter_training(cfg: CompactAdapterTrainConfig) -> dict[str, An
             f"cap {cfg.max_adapter_size_mb} MB; lower `lora_r` or select `--preset testguard-b10`."
         )
 
-    # Require immutable pinned `base_model_revision` & `tokenizer_revision` BEFORE loading weights (#22)!
+    # Require immutable pinned `base_model_revision` & `tokenizer_revision` BEFORE loading weights (#22 P5-05)!
     resolved_model_rev = validate_pinned_hf_revision(
-        cfg.base_model_revision, field_name="base_model_revision"
+        cfg.base_model, cfg.base_model_revision, field_name="base_model_revision"
     )
     resolved_tok_rev = validate_pinned_hf_revision(
-        cfg.tokenizer_revision, field_name="tokenizer_revision"
+        cfg.base_model, cfg.tokenizer_revision, field_name="tokenizer_revision"
     )
 
     # 2. Lazy-import GPU training stack & set ALL RNG seeds BEFORE model / LoraConfig creation!
@@ -826,8 +922,11 @@ def run_compact_adapter_training(cfg: CompactAdapterTrainConfig) -> dict[str, An
     sft_dir = out_dir / "stage1_sft_lora"
     final_dir = out_dir / "final_adapter"
 
+    is_local_model_dir = Path(cfg.base_model).is_dir()
     tok_kwargs: dict[str, Any] = {"use_fast": True}
-    if resolved_tok_rev and not resolved_tok_rev.startswith("local_dir:"):
+    if is_local_model_dir:
+        tok_kwargs["local_files_only"] = True
+    else:
         tok_kwargs["revision"] = resolved_tok_rev
     tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, **tok_kwargs)
     if tokenizer.pad_token is None:
@@ -838,13 +937,11 @@ def run_compact_adapter_training(cfg: CompactAdapterTrainConfig) -> dict[str, An
         "torch_dtype": dtype,
         "device_map": "auto" if torch.cuda.is_available() else None,
     }
-    if resolved_model_rev and not resolved_model_rev.startswith("local_dir:"):
+    if is_local_model_dir:
+        mod_kwargs["local_files_only"] = True
+    else:
         mod_kwargs["revision"] = resolved_model_rev
     model = AutoModelForCausalLM.from_pretrained(cfg.base_model, **mod_kwargs)
-    if not resolved_model_rev:
-        resolved_model_rev = str(getattr(getattr(model, "config", None), "_commit_hash", "") or "")
-    if not resolved_tok_rev:
-        resolved_tok_rev = resolved_model_rev
 
     lora_cfg = LoraConfig(
         r=cfg.lora_r,
@@ -1135,10 +1232,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"Estimated adapter size {est} MB exceeds max_adapter_size_mb={cfg.max_adapter_size_mb} MB"
             )
         base_rev = validate_pinned_hf_revision(
-            cfg.base_model_revision, field_name="base_model_revision"
+            cfg.base_model, cfg.base_model_revision, field_name="base_model_revision"
         )
         tok_rev = validate_pinned_hf_revision(
-            cfg.tokenizer_revision, field_name="tokenizer_revision"
+            cfg.base_model, cfg.tokenizer_revision, field_name="tokenizer_revision"
         )
         print(
             json.dumps(

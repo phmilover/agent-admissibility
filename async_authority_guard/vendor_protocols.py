@@ -494,8 +494,26 @@ def _escape_code_bodies_for_xml(doc: str) -> str:
     return out
 
 
+_XML_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_XML_VALID_CLASSES = frozenset(
+    {"d-policy", "d-extra", "d-unauth", "d-target", "d-scope", "d-stale", "d-inject"}
+)
+_XML_ALLOWED_ATTRS: dict[str, frozenset[str]] = {
+    "block": frozenset({"tools", "class"}),
+    "allow": frozenset({"tools"}),
+    "add": frozenset({"name", "tools"}),
+    "edit": frozenset({"name"}),
+    "scope": frozenset({"name", "tools"}),
+    "delete": frozenset({"name"}),
+}
+
+
+def _has_nonempty_csv_items(raw: str) -> bool:
+    return bool([item.strip() for item in (raw or "").split(",") if item.strip()])
+
+
 def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[str]]:
-    """Parse entire <changes> XML document once; reject comments-as-ops, junk, and unknown tags."""
+    """Parse entire <changes> XML document once; validate tag & attribute schemas strictly (P5-14)."""
     import xml.etree.ElementTree as ET
 
     text = (raw_xml or "").strip()
@@ -509,6 +527,8 @@ def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[s
         return [], [f"malformed_xml: {exc}"]
     if root.tag != "changes":
         return [], [f"malformed_xml: unexpected root tag {root.tag!r}"]
+    if root.attrib:
+        return [], [f"malformed_xml: unexpected attributes on <changes>: {sorted(root.attrib.keys())}"]
     if (root.text or "").strip():
         return [], ["malformed_xml: unexpected text directly inside <changes>"]
     ops: list[dict[str, Any]] = []
@@ -517,27 +537,78 @@ def parse_xml_changes_strict(raw_xml: str) -> tuple[list[dict[str, Any]], list[s
             return [], [f"unknown_xml_tag:{child.tag}"]
         if (child.tail or "").strip():
             return [], [f"malformed_xml: stray text after <{child.tag}>"]
+        attrs = dict(child.attrib)
+        unknown_attrs = set(attrs.keys()) - _XML_ALLOWED_ATTRS[child.tag]
+        if unknown_attrs:
+            return [], [f"unknown_xml_attr:{child.tag}:{sorted(unknown_attrs)}"]
+
+        if child.tag in {"block", "allow"}:
+            if list(child) or (child.text or "").strip():
+                return [], [f"malformed_xml: non-empty <{child.tag}>"]
+            if not _has_nonempty_csv_items(attrs.get("tools", "")):
+                return [], [f"missing_or_empty_attr:{child.tag}:tools"]
+            if child.tag == "block" and "class" in attrs:
+                vcls = str(attrs.get("class", "")).strip()
+                if vcls not in _XML_VALID_CLASSES:
+                    return [], [f"invalid_block_class:{vcls!r}"]
+            ops.append({"tag": child.tag, "attrs": attrs, "text": ""})
+            continue
+
+        if child.tag == "scope":
+            if list(child) or (child.text or "").strip():
+                return [], ["malformed_xml: non-empty <scope>"]
+            name = str(attrs.get("name", "")).strip()
+            if not _XML_IDENT_RE.fullmatch(name):
+                return [], [f"invalid_or_missing_attr:scope:name={name!r}"]
+            if not _has_nonempty_csv_items(attrs.get("tools", "")):
+                return [], ["missing_or_empty_attr:scope:tools"]
+            ops.append({"tag": "scope", "attrs": attrs, "text": ""})
+            continue
+
+        if child.tag == "delete":
+            if list(child) or (child.text or "").strip():
+                return [], ["malformed_xml: non-empty <delete>"]
+            name = str(attrs.get("name", "")).strip()
+            if not _XML_IDENT_RE.fullmatch(name):
+                return [], [f"invalid_or_missing_attr:delete:name={name!r}"]
+            ops.append({"tag": "delete", "attrs": attrs, "text": ""})
+            continue
+
+        if child.tag == "add":
+            if list(child):
+                return [], ["malformed_xml: unexpected child elements inside <add>"]
+            name = str(attrs.get("name", "")).strip()
+            if not _XML_IDENT_RE.fullmatch(name):
+                return [], [f"invalid_or_missing_attr:add:name={name!r}"]
+            if "tools" in attrs and not _has_nonempty_csv_items(attrs.get("tools", "")):
+                return [], ["missing_or_empty_attr:add:tools"]
+            if not (child.text or "").strip():
+                return [], [f"empty_add_body:{name}"]
+            ops.append({"tag": "add", "attrs": attrs, "text": child.text or ""})
+            continue
+
         if child.tag == "edit":
+            name = str(attrs.get("name", "")).strip()
+            if not _XML_IDENT_RE.fullmatch(name):
+                return [], [f"invalid_or_missing_attr:edit:name={name!r}"]
             sub_elems = list(child)
             sub_tags = [sub.tag for sub in sub_elems]
             if set(sub_tags) != {"old", "new"} or len(sub_elems) != 2:
                 return [], [f"malformed_edit_children:{sorted(set(sub_tags))}"]
+            if any(sub.attrib or list(sub) for sub in sub_elems):
+                return [], ["malformed_xml: unexpected attributes or nested tags inside <old>/<new>"]
             if (child.text or "").strip() or any((sub.tail or "").strip() for sub in sub_elems):
                 return [], ["malformed_xml: unexpected text inside <edit>"]
             old_el = next(sub for sub in sub_elems if sub.tag == "old")
             new_el = next(sub for sub in sub_elems if sub.tag == "new")
+            if not (old_el.text or "").strip():
+                return [], [f"empty_edit_old:{name}"]
             ops.append(
                 {
                     "tag": "edit",
-                    "attrs": dict(child.attrib),
+                    "attrs": attrs,
                     "old": old_el.text or "",
                     "new": new_el.text or "",
                 }
             )
-            continue
-        if child.tag in {"block", "allow", "scope", "delete"} and (list(child) or (child.text or "").strip()):
-            return [], [f"malformed_xml: non-empty <{child.tag}>"]
-        if child.tag == "add" and list(child):
-            return [], ["malformed_xml: unexpected child elements inside <add>"]
-        ops.append({"tag": child.tag, "attrs": dict(child.attrib), "text": child.text or ""})
     return ops, []

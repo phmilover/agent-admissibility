@@ -929,7 +929,7 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
     from async_authority_guard.training.build_train_dataset import compute_canonical_fit_content_digests
 
     rng = np.random.default_rng(7)
-    X = rng.normal(size=(4, 16)).astype(np.float32)
+    X = rng.normal(size=(4, 4096)).astype(np.float32)
     y = np.array([0, 1, 0, 1], dtype=np.float32)
     fit_keys = [(t["domain"], t["task_id"]) for t in fw.manifest["tasks"][:4]]
     fit_by_task = compute_canonical_fit_content_digests(DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json")["prompt_sha256_by_task"]
@@ -946,23 +946,35 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
         layer_index=18,
         purpose="train",
     )
+    receipt_meta = json.loads(Path(str(npz_path) + ".provenance.json").read_text(encoding="utf-8"))
+    ext_receipt_sha = str(receipt_meta["extraction_receipt_sha256"])
     X_ok, y_ok, _ = verify_hidden_states_npz_provenance(
-        npz_path, manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json", purpose="train"
+        npz_path,
+        manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+        purpose="train",
+        expected_extraction_receipt_sha256=ext_receipt_sha,
     )
-    assert X_ok.shape == (4, 16) and y_ok.shape == (4,)
+    assert X_ok.shape == (4, 4096) and y_ok.shape == (4,)
     assert verify_npz_provenance(
-        npz_path, manifests_dir=DEFAULT_MANIFESTS_DIR, allowed_manifest_name="tau2_train_fit.json"
+        npz_path,
+        manifests_dir=DEFAULT_MANIFESTS_DIR,
+        allowed_manifest_name="tau2_train_fit.json",
+        expected_extraction_receipt_sha256=ext_receipt_sha,
     )["status"] == "OK_NPZ_PROVENANCE_VERIFIED"
 
     raw_unverified = tmp_path / "raw_unverified.npz"
     np.savez(raw_unverified, X=X, y=y)
     with pytest.raises(ValueError, match="NPZ PROVENANCE MISSING"):
         verify_hidden_states_npz_provenance(
-            raw_unverified, manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json", purpose="train"
+            raw_unverified,
+            manifest_path=DEFAULT_MANIFESTS_DIR / "tau2_train_fit.json",
+            purpose="train",
+            expected_extraction_receipt_sha256=ext_receipt_sha,
         )
 
+    X_small = X[:, :16]
     probe = LinearHiddenStateProbe(l2_reg=1.0)
-    probe.fit(np.vstack([X + 2.0, X - 2.0]), np.array([1, 1, 1, 1, 0, 0, 0, 0]))
+    probe.fit(np.vstack([X_small + 2.0, X_small - 2.0]), np.array([1, 1, 1, 1, 0, 0, 0, 0]))
     assert probe.footprint_bytes() < 1024 * 1024
     assert build_alora_suffix_mask([1, 2, 99, 5, 6], [99]).tolist() == [False, False, True, True, True]
     assert verify_alora_kv_reuse_equivalence(np.zeros((2, 4)), np.zeros((2, 4)))["passed"] is True

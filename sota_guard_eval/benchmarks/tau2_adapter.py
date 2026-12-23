@@ -331,8 +331,8 @@ Respond ONLY with a valid JSON object (no markdown):
 
 
 def _norm_assertion_text(s: str) -> str:
-    """Case-sensitive verbatim normalization (outer whitespace strip only; #6)."""
-    return str(s or "").strip()
+    """Strict verbatim raw string identity (NO .strip(), NO case folding; #6 P5-09)."""
+    return s if isinstance(s, str) else ""
 
 
 def serialize_tau2_history(tau2_history: Sequence[Any]) -> list[dict[str, Any]]:
@@ -502,7 +502,7 @@ async def evaluate_nl_assertions_local(
                     "checks": [],
                 }
             raw_out_text = item.get("expectedOutcome")
-            if not isinstance(raw_out_text, str) or not raw_out_text.strip():
+            if not isinstance(raw_out_text, str) or len(raw_out_text) == 0:
                 return {
                     "status": "unresolved",
                     "reward": None,
