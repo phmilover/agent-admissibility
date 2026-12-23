@@ -112,6 +112,11 @@ class AsyncPolicyLedgerGuard(GuardHook):
                 raise ValueError(
                     f"Primary confirmatory guard {self.name!r} requires exact unpatched TaintEncoder instance (P9-03)."
                 )
+            from async_authority_guard.commit_gate import verify_commit_gate_class_integrity
+            from async_authority_guard.ledger import verify_taint_encoder_class_integrity
+
+            verify_taint_encoder_class_integrity()
+            verify_commit_gate_class_integrity()
         if self.name in {"O1", "O1_async_policy_ledger_1_7b_tf"}:
             from async_authority_guard.registry import (
                 is_unit_test_mock_client,

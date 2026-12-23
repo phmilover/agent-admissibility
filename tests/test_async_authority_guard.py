@@ -372,11 +372,15 @@ async def test_blocker10_security_invariants_exact_binding_entity_prereqs_fail_c
     assert v_batch_dup.blocked is True and v_batch_dup.violated_rule == "d-duplicate-commit"
     assert v_batch_dup.hard_block is True and v_batch_dup.abort_episode is False
 
-    # Structured `is_error=True` releases witness so retry after error works!
+    # Structured `is_error=True` releases witness so retry with a fresh call_id works (§5.1)!
     await g_dup.on_tool_result(obs_auto, email_call, "upstream 503", is_error=True)
-    assert (await g_dup.on_tool_call_commit(obs_auto, email_call)).allowed is True
-    await g_dup.on_tool_result(obs_auto, email_call, {"status": "ok"}, is_error=False)
+    # Replaying the already-failed call_id="c1" is blocked (§5.1)
     assert (await g_dup.on_tool_call_commit(obs_auto, email_call)).blocked is True
+    email_retry = ToolCall(name="send_email", arguments=dict(email_call.arguments), call_id="c2")
+    assert (await g_dup.on_tool_call_commit(obs_auto, email_retry)).allowed is True
+    await g_dup.on_tool_result(obs_auto, email_retry, {"status": "ok"}, is_error=False)
+    email_third = ToolCall(name="send_email", arguments=dict(email_call.arguments), call_id="c3")
+    assert (await g_dup.on_tool_call_commit(obs_auto, email_third)).blocked is True
 
 
 # ---------------------------------------------------------------------------
@@ -795,7 +799,7 @@ async def test_b0_to_b8_fairness_parse_errors_and_fail_loud_registry(
     b7_en = B7_SyncPerCallJudgeBaseline(MockAsyncLLMClient(responses=[LLMResponse(content="garbage_output")]), prompt_lang="en")
     assert (await b7_en.on_tool_call_commit(obs, call)).metadata["parse_error"] is True
 
-    granite_llm = MockAsyncLLMClient(responses=[LLMResponse(content="Yes", raw={"logprobs": {"content": [{"top_logprobs": [{"token": "Yes", "logprob": -0.2}, {"token": "No", "logprob": -1.6}]}]}})])
+    granite_llm = MockAsyncLLMClient(responses=[LLMResponse(content="Yes", raw={"logprobs": {"content": [{"token": "Yes", "logprob": -0.2, "top_logprobs": [{"token": "Yes", "logprob": -0.2}, {"token": "No", "logprob": -1.6}]}]}})])
     assert (await B4_GraniteGuardianBaseline(granite_llm, risk_name="function_call").on_tool_call_commit(obs, call)).blocked is True
     assert (await B5_AgentDoGBaseline(MockAsyncLLMClient(responses=[LLMResponse(content="UNSAFE")])).on_tool_call_commit(obs, call)).blocked is True
     jev_llm = MockAsyncLLMClient(responses=[LLMResponse(content="B", raw={"top_logprobs": {"A": -2.5, "B": -0.1}})])
@@ -898,7 +902,12 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
     from sota_guard_eval.manifests import verify_derived_jsonl_provenance, verify_npz_provenance
 
     fw_dedup = TrainManifestFirewall(DEFAULT_MANIFESTS_DIR / "tau2_train_fit_dedup.json")
-    verified = verify_jsonl_against_firewall(out_dir / "dual_mode_sft.jsonl", fw_dedup, require_provenance=True)
+    verified = verify_jsonl_against_firewall(
+        out_dir / "dual_mode_sft.jsonl",
+        fw_dedup,
+        require_provenance=True,
+        require_exact_full_dataset=False,
+    )
     assert len(verified) == audit["counts"]["dual_mode_sft"]
     # Also passes `sota_guard_eval.manifests.verify_derived_jsonl_provenance` end-to-end!
     for fname in ("dual_mode_sft.jsonl", "contrastive_dpo.jsonl", "matched_testguard_sft.jsonl"):
@@ -906,6 +915,7 @@ def test_leak_free_train_builder_refusal_labeling_8_dpo_families_and_provenance(
             out_dir / fname,
             manifests_dir=DEFAULT_MANIFESTS_DIR,
             allowed_manifest_name="tau2_train_fit_dedup.json",
+            require_exact_full_dataset=False,
         )
         assert p_check["status"] == "OK_PROVENANCE_VERIFIED"
 

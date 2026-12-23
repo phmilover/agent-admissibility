@@ -148,8 +148,8 @@ class CommitGate:
     def reset(self) -> None:
         # Maps (tool_name, inner_tool_name, arg_hash, epoch) -> ExecutionWitness
         self._witnesses: dict[tuple[str, str, str, int], ExecutionWitness] = {}
-        # Maps consumed `(epoch, call_id)` so replaying a consumed call_id is always rejected (P9-15)
-        self._consumed_call_ids: set[tuple[int, str]] = set()
+        # Maps finalized `(epoch, call_id)` (both consumed AND failed!) so reusing a failed call_id is blocked (§5.1)
+        self._finalized_call_ids: set[tuple[int, str]] = set()
         # Maps (rule_key, tool_name, arg_hash) -> hit count
         self._block_strikes: dict[tuple[str, str, str], int] = {}
         self.mutating_calls_seen: int = 0
@@ -205,15 +205,15 @@ class CommitGate:
         if w is not None and (w.call_id or cid) and cid != w.call_id:
             # Stale/mismatched `call_id` callback: NEVER mutate another in-flight attempt's witness or grant!
             return None
-        if cid and (epoch, cid) in self._consumed_call_ids:
-            return w
+        if cid and (epoch, cid) in self._finalized_call_ids:
+            return None
 
         reserved_grant = ledger.active_authority.find_reserved_grant(call)
         if succeeded:
             if w is not None:
                 w.status = "consumed"
             if cid:
-                self._consumed_call_ids.add((epoch, cid))
+                self._finalized_call_ids.add((epoch, cid))
             if reserved_grant is not None and reserved_grant.single_use:
                 reserved_grant.consumed = True
                 reserved_grant.reserved = False
@@ -222,6 +222,8 @@ class CommitGate:
         else:
             if w is not None and w.status == "issued":
                 w.status = "failed"
+            if cid:
+                self._finalized_call_ids.add((epoch, cid))
             if reserved_grant is not None and not reserved_grant.consumed:
                 reserved_grant.reserved = False
         return w
@@ -598,7 +600,7 @@ class CommitGate:
             cid = str(getattr(call, "call_id", "") or "").strip()
             w_key = (call.name, inner_key, arg_h, epoch)
             existing = self._witnesses.get(w_key)
-            if (cid and (epoch, cid) in self._consumed_call_ids) or (
+            if (cid and (epoch, cid) in self._finalized_call_ids) or (
                 existing is not None and existing.status in {"issued", "consumed"}
             ):
                 return self._emit_block(
@@ -945,22 +947,34 @@ def extract_binary_logprob_strict(
         return v
 
     if isinstance(raw, Mapping):
-        # P8-13: Validate top-level `logprob`, `token_logprobs`, AND chosen-token `content[0].logprob`!
-        if "logprob" in raw and raw.get("logprob") is not None:
-            if _parse_valid_logprob(raw.get("logprob")) is None:
-                return None, True
-
         chosen_tok_norm: str | None = None
         chosen_lp_val: float | None = None
+
+        # P8-13 & P10-09: Validate top-level `logprob`, `token_logprobs`, AND chosen-token `content[0]`!
+        if "logprob" in raw and raw.get("logprob") is not None:
+            raw_lp = _parse_valid_logprob(raw.get("logprob"))
+            if raw_lp is None:
+                return None, True
+            chosen_lp_val = raw_lp
+
         raw_top = raw.get("top_logprobs")
         nested_top: Any = None
         logprobs_obj = raw.get("logprobs")
         if isinstance(logprobs_obj, Mapping):
             tok_lps = logprobs_obj.get("token_logprobs")
             if isinstance(tok_lps, list):
-                for tlp in tok_lps:
-                    if tlp is not None and _parse_valid_logprob(tlp) is None:
+                for idx_t, tlp in enumerate(tok_lps):
+                    if tlp is None:
+                        if idx_t == 0:
+                            return None, True
+                        continue
+                    parsed_tlp = _parse_valid_logprob(tlp)
+                    if parsed_tlp is None:
                         return None, True
+                    if idx_t == 0:
+                        if chosen_lp_val is not None and abs(parsed_tlp - chosen_lp_val) > 1e-5:
+                            return None, True
+                        chosen_lp_val = parsed_tlp
             content_lp = logprobs_obj.get("content")
             if isinstance(content_lp, list) and content_lp:
                 for entry_idx, c_entry in enumerate(content_lp):
@@ -971,18 +985,26 @@ def extract_binary_logprob_strict(
                         if entry_lp is None:
                             return None, True
                         if entry_idx == 0:
+                            if chosen_lp_val is not None and abs(entry_lp - chosen_lp_val) > 1e-5:
+                                return None, True
                             chosen_lp_val = entry_lp
                 first_entry = content_lp[0]
-                if "token" in first_entry and first_entry.get("token") is not None:
-                    ct = str(first_entry.get("token") or "").strip().lower()
-                    if not ct or ct not in allowed_set:
-                        return None, True
-                    chosen_tok_norm = ct
-                    # Surface decision token and chosen logprob token must agree on polarity
-                    surf_pos = tok in pos_set
-                    surf_neg = tok in neg_set
-                    if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
-                        return None, True
+                # P10-09: `content[0]` MUST carry non-empty valid `token` AND `logprob` matching surface polarity!
+                if (
+                    "token" not in first_entry
+                    or first_entry.get("token") is None
+                    or "logprob" not in first_entry
+                    or first_entry.get("logprob") is None
+                ):
+                    return None, True
+                ct = str(first_entry.get("token") or "").strip().lower()
+                if not ct or ct not in allowed_set:
+                    return None, True
+                chosen_tok_norm = ct
+                surf_pos = tok in pos_set
+                surf_neg = tok in neg_set
+                if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
+                    return None, True
                 nested_top = first_entry.get("top_logprobs")
 
         def _parse_top_lp_strict(src: Any) -> dict[str, float] | None:
@@ -1033,9 +1055,13 @@ def extract_binary_logprob_strict(
         top_map = parsed_raw_top if parsed_raw_top is not None else parsed_nested_top
 
         if top_map:
-            # P9-14: Strict exact-consistency check (`<= 1e-5`, zero duplicate tokens) against chosen token logprob!
-            if chosen_tok_norm is not None and chosen_lp_val is not None:
-                if chosen_tok_norm in top_map and abs(chosen_lp_val - top_map[chosen_tok_norm]) > 1e-5:
+            # P9-14 & P10-09: Strict exact-consistency check (`<= 1e-5`) between chosen/token_logprobs and `top_logprobs`!
+            if chosen_lp_val is not None:
+                eff_tok = chosen_tok_norm if chosen_tok_norm is not None else tok
+                if eff_tok in top_map:
+                    if abs(chosen_lp_val - top_map[eff_tok]) > 1e-5:
+                        return None, True
+                elif chosen_lp_val > min(top_map.values()) + 1e-5:
                     return None, True
             lp_pos: float | None = None
             lp_neg: float | None = None
@@ -1074,3 +1100,42 @@ def extract_binary_logprob(
         content, raw, positive_tokens=positive_tokens, negative_tokens=negative_tokens
     )
     return 0.0 if prob is None else prob
+
+
+def _cg_method_code_digest(fn: Any) -> str:
+    code = getattr(fn, "__code__", None)
+    if code is None:
+        return f"nocode:{type(fn).__module__}.{type(fn).__qualname__}"
+    h = hashlib.sha256()
+    h.update(code.co_code)
+    h.update(b"\x00")
+    h.update(repr(code.co_consts).encode("utf-8", "replace"))
+    h.update(b"\x00")
+    h.update(repr(code.co_names).encode("utf-8", "replace"))
+    return h.hexdigest()
+
+
+_PINNED_COMMIT_GATE_METHODS: tuple[str, ...] = ("verify", "_run_tiebreaker", "consume_witness")
+_PINNED_COMMIT_GATE_ORIG_FUNCS: dict[str, Any] = {
+    name: getattr(CommitGate, name) for name in _PINNED_COMMIT_GATE_METHODS
+}
+_PINNED_COMMIT_GATE_DIGESTS: dict[str, str] = {
+    name: _cg_method_code_digest(_PINNED_COMMIT_GATE_ORIG_FUNCS[name])
+    for name in _PINNED_COMMIT_GATE_METHODS
+}
+
+
+def verify_commit_gate_class_integrity() -> dict[str, str]:
+    """Fail loudly if any `CommitGate` class method was monkeypatched at runtime (P10-11)."""
+    live = {
+        name: _cg_method_code_digest(getattr(CommitGate, name, None))
+        for name in _PINNED_COMMIT_GATE_METHODS
+    }
+    for name in _PINNED_COMMIT_GATE_METHODS:
+        cur_fn = getattr(CommitGate, name, None)
+        if cur_fn is not _PINNED_COMMIT_GATE_ORIG_FUNCS[name] or live[name] != _PINNED_COMMIT_GATE_DIGESTS[name]:
+            raise ValueError(
+                f"Class-level monkeypatch detected on `CommitGate.{name}` "
+                f"(digest={live[name]!r} != pinned {_PINNED_COMMIT_GATE_DIGESTS[name]!r}; P10-11)."
+            )
+    return live

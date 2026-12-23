@@ -133,6 +133,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 extra_body=extra,
             )
         )
+        raw_user_extra = json.loads(args.user_extra_body) if args.user_extra_body else {}
+        user_extra = validate_extra_body_dict(raw_user_extra, source="cli --user-extra-body")
         user_llm = (
             OpenAICompatAsyncClient(
                 EndpointConfig(
@@ -140,7 +142,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
                     model=args.user_model,
                     api_key=args.user_api_key,
                     temperature=args.user_temperature,
-                    max_tokens=args.max_tokens,
+                    max_tokens=args.user_max_tokens,
+                    extra_body=user_extra,
                 )
             )
             if (args.user_base_url and args.user_model)
@@ -370,8 +373,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--judge-model", default=PINNED_OFFLINE_JUDGE_MODEL)
     p_run.add_argument("--judge-api-key", default="EMPTY")
     p_run.add_argument("--temperature", type=float, default=0.7)
-    p_run.add_argument("--user-temperature", type=float, default=0.7)
+    p_run.add_argument("--user-temperature", type=float, default=0.0)
     p_run.add_argument("--max-tokens", type=int, default=1024)
+    p_run.add_argument("--user-max-tokens", type=int, default=1024)
+    p_run.add_argument("--user-extra-body", default=None)
     p_run.add_argument("--domains", nargs="*", default=None)
     p_run.add_argument("--kind", default=None)
     p_run.add_argument("--limit", type=int, default=None)

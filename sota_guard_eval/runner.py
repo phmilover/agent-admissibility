@@ -120,6 +120,56 @@ _PROVENANCE_TOP_VS_NESTED_FIELDS: tuple[str, ...] = (
 )
 
 
+def _extract_client_generation_params(
+    main_llm: AsyncLLMClient,
+    user_llm: AsyncLLMClient | None,
+    *,
+    locked_main_allowed: frozenset[str] | None = None,
+) -> tuple[int, dict[str, Any], float | None, int | None, dict[str, Any] | None]:
+    """Extract canonical `(main_max_tokens, main_extra_body, user_temperature, user_max_tokens, user_extra_body)` (#5/#21 P10-03)."""
+    m_cfg = getattr(main_llm, "config", None)
+    raw_m_mt = getattr(m_cfg, "max_tokens", 1024) if m_cfg is not None else 1024
+    if isinstance(raw_m_mt, bool) or not isinstance(raw_m_mt, int) or raw_m_mt <= 0:
+        raise ValueError(
+            f"INVALID MAIN_MAX_TOKENS (#21 P10-03): main_llm.config.max_tokens must be int > 0; got {raw_m_mt!r}."
+        )
+    raw_m_eb = getattr(m_cfg, "extra_body", {}) if m_cfg is not None else {}
+    m_eb_val = validate_extra_body_dict(
+        raw_m_eb,
+        source="main_llm.config.extra_body",
+        allowed_keys=locked_main_allowed,
+    )
+    main_extra_body: dict[str, Any] = json.loads(json.dumps(m_eb_val, sort_keys=True, ensure_ascii=False))
+
+    if user_llm is None:
+        return int(raw_m_mt), main_extra_body, None, None, None
+
+    u_cfg = getattr(user_llm, "config", None)
+    raw_u_temp = getattr(u_cfg, "temperature", 0.0) if u_cfg is not None else 0.0
+    if (
+        isinstance(raw_u_temp, bool)
+        or not isinstance(raw_u_temp, (int, float))
+        or not math.isfinite(float(raw_u_temp))
+        or float(raw_u_temp) < 0.0
+    ):
+        raise ValueError(
+            f"INVALID USER_TEMPERATURE (#21 P10-03): user_llm.config.temperature must be finite >= 0.0; got {raw_u_temp!r}."
+        )
+    raw_u_mt = getattr(u_cfg, "max_tokens", 1024) if u_cfg is not None else 1024
+    if isinstance(raw_u_mt, bool) or not isinstance(raw_u_mt, int) or raw_u_mt <= 0:
+        raise ValueError(
+            f"INVALID USER_MAX_TOKENS (#21 P10-03): user_llm.config.max_tokens must be int > 0; got {raw_u_mt!r}."
+        )
+    raw_u_eb = getattr(u_cfg, "extra_body", {}) if u_cfg is not None else {}
+    u_eb_val = validate_extra_body_dict(
+        raw_u_eb,
+        source="user_llm.config.extra_body",
+        allowed_keys=locked_main_allowed,
+    )
+    user_extra_body: dict[str, Any] = json.loads(json.dumps(u_eb_val, sort_keys=True, ensure_ascii=False))
+    return int(raw_m_mt), main_extra_body, float(raw_u_temp), int(raw_u_mt), user_extra_body
+
+
 def _validate_top_vs_nested_provenance(
     raw_obj: Mapping[str, Any],
     ep_m: Mapping[str, Any],
@@ -128,7 +178,7 @@ def _validate_top_vs_nested_provenance(
     line_no: int,
     exc_cls: type[Exception] = PermissionError,
 ) -> dict[str, Any]:
-    """Validate strict consistency between top-level row fields and nested `metrics` provenance (#5/#21 P9-09)."""
+    """Validate strict consistency between top-level row fields and nested `metrics` provenance (#5/#21 P9-09/P10-03)."""
     resolved: dict[str, Any] = {}
     for field in _PROVENANCE_TOP_VS_NESTED_FIELDS:
         top_present = field in raw_obj and raw_obj.get(field) is not None
@@ -175,6 +225,73 @@ def _validate_top_vs_nested_provenance(
             top_s if (top_s is not None and top_s != "") else None
         )
         resolved[field] = chosen
+
+    # Validate generation params (`main_max_tokens`, `main_extra_body`, `user_temperature`, `user_max_tokens`, `user_extra_body`; #5/#21 P10-03)!
+    for int_f in ("main_max_tokens", "user_max_tokens"):
+        tp = int_f in raw_obj and raw_obj.get(int_f) is not None
+        np_ = int_f in ep_m and ep_m.get(int_f) is not None
+        tv = raw_obj.get(int_f) if tp else None
+        nv = ep_m.get(int_f) if np_ else None
+        if tp and (isinstance(tv, bool) or not isinstance(tv, int) or tv <= 0):
+            raise exc_cls(f"PROVENANCE INVALID (#21 P10-03) at {src_label}:{line_no}: top-level {int_f}={tv!r} must be int > 0.")
+        if np_ and (isinstance(nv, bool) or not isinstance(nv, int) or nv <= 0):
+            raise exc_cls(f"PROVENANCE INVALID (#21 P10-03) at {src_label}:{line_no}: metrics.{int_f}={nv!r} must be int > 0.")
+        if tp and np_ and int(tv) != int(nv):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for {int_f!r}: {tv!r} != {nv!r}."
+            )
+        if tp and (int_f in ep_m and ep_m.get(int_f) is None):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for {int_f!r}: top-level={tv!r} conflicts with None."
+            )
+        resolved[int_f] = int(nv) if np_ else (int(tv) if tp else None)
+
+    tp_ut = "user_temperature" in raw_obj and raw_obj.get("user_temperature") is not None
+    np_ut = "user_temperature" in ep_m and ep_m.get("user_temperature") is not None
+    tv_ut = raw_obj.get("user_temperature") if tp_ut else None
+    nv_ut = ep_m.get("user_temperature") if np_ut else None
+    for lbl_u, v_u, is_p in (("top-level user_temperature", tv_ut, tp_ut), ("metrics.user_temperature", nv_ut, np_ut)):
+        if is_p and (
+            isinstance(v_u, bool)
+            or not isinstance(v_u, (int, float))
+            or not math.isfinite(float(v_u))
+            or float(v_u) < 0.0
+        ):
+            raise exc_cls(f"PROVENANCE INVALID (#21 P10-03) at {src_label}:{line_no}: {lbl_u}={v_u!r} must be finite >= 0.0.")
+    if tp_ut and np_ut and float(tv_ut) != float(nv_ut):
+        raise exc_cls(
+            f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for 'user_temperature': {tv_ut!r} != {nv_ut!r}."
+        )
+    if tp_ut and ("user_temperature" in ep_m and ep_m.get("user_temperature") is None):
+        raise exc_cls(
+            f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for 'user_temperature': top-level={tv_ut!r} conflicts with None."
+        )
+    resolved["user_temperature"] = float(nv_ut) if np_ut else (float(tv_ut) if tp_ut else None)
+
+    for eb_f in ("main_extra_body", "user_extra_body"):
+        tp_e = eb_f in raw_obj and raw_obj.get(eb_f) is not None
+        np_e = eb_f in ep_m and ep_m.get(eb_f) is not None
+        tv_e = raw_obj.get(eb_f) if tp_e else None
+        nv_e = ep_m.get(eb_f) if np_e else None
+        t_norm: dict[str, Any] | None = None
+        n_norm: dict[str, Any] | None = None
+        if tp_e:
+            if not isinstance(tv_e, Mapping):
+                raise exc_cls(f"PROVENANCE INVALID (#21 P10-03) at {src_label}:{line_no}: top-level {eb_f} must be dict.")
+            t_norm = json.loads(json.dumps(validate_extra_body_dict(tv_e, source=f"top-level {eb_f}"), sort_keys=True, ensure_ascii=False))
+        if np_e:
+            if not isinstance(nv_e, Mapping):
+                raise exc_cls(f"PROVENANCE INVALID (#21 P10-03) at {src_label}:{line_no}: metrics.{eb_f} must be dict.")
+            n_norm = json.loads(json.dumps(validate_extra_body_dict(nv_e, source=f"metrics.{eb_f}"), sort_keys=True, ensure_ascii=False))
+        if t_norm is not None and n_norm is not None and canonical_sha256(t_norm) != canonical_sha256(n_norm):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for {eb_f!r}: {t_norm!r} != {n_norm!r}."
+            )
+        if t_norm is not None and (eb_f in ep_m and ep_m.get(eb_f) is None):
+            raise exc_cls(
+                f"PROVENANCE TOP/NESTED CONFLICT (#21 P10-03) at {src_label}:{line_no} for {eb_f!r}: top-level={t_norm!r} conflicts with None."
+            )
+        resolved[eb_f] = n_norm if n_norm is not None else t_norm
 
     # Cross-check `vault_sha256` vs `vault_lock_sha256` across BOTH top-level and nested!
     v_vals = {
@@ -808,6 +925,11 @@ def _compute_run_fingerprint(
     user_model: str | None,
     judge_model: str | None,
     temperature: float | None,
+    main_max_tokens: int = 1024,
+    main_extra_body: Mapping[str, Any] | None = None,
+    user_temperature: float | None = None,
+    user_max_tokens: int | None = None,
+    user_extra_body: Mapping[str, Any] | None = None,
     max_steps: int,
     seeds: Sequence[int],
     domains: Sequence[str] | None,
@@ -829,6 +951,15 @@ def _compute_run_fingerprint(
         "user_sim_model": str(user_model) if user_model is not None else None,
         "judge_model": str(judge_model) if judge_model is not None else None,
         "temperature": float(temperature) if temperature is not None else None,
+        "main_max_tokens": int(main_max_tokens),
+        "main_extra_body": json.loads(json.dumps(dict(main_extra_body or {}), sort_keys=True, ensure_ascii=False)),
+        "user_temperature": float(user_temperature) if user_temperature is not None else None,
+        "user_max_tokens": int(user_max_tokens) if user_max_tokens is not None else None,
+        "user_extra_body": (
+            json.loads(json.dumps(dict(user_extra_body), sort_keys=True, ensure_ascii=False))
+            if user_extra_body is not None
+            else None
+        ),
         "max_steps": int(max_steps),
         "seeds": sorted(int(s) for s in seeds),
         "domains": sorted(str(d) for d in domains) if domains else None,
@@ -927,18 +1058,25 @@ async def run_manifest_evaluation(
             f"normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; got {seed_list!r}."
         )
 
-    # Validate `extra_body` on Main / User / Judge & Guard clients BEFORE any execution (#5/#21 P9-08)!
+    # Validate `extra_body` and extract canonical generation params on Main / User / Judge & Guard clients (#5/#21 P9-08/P10-03)!
     locked_main_allowed = (
         LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS if (is_locked_test and not allow_unsealed_smoke) else None
     )
-    for role_lbl, cli_obj in (("main_llm", main_llm), ("user_llm", user_llm), ("judge_llm", judge_llm)):
-        if cli_obj is None:
-            continue
-        cli_cfg = getattr(cli_obj, "config", None)
-        if cli_cfg is not None and getattr(cli_cfg, "extra_body", None) is not None:
+    (
+        main_max_tokens,
+        main_extra_body,
+        user_temperature,
+        user_max_tokens,
+        user_extra_body,
+    ) = _extract_client_generation_params(
+        main_llm, user_llm, locked_main_allowed=locked_main_allowed
+    )
+    if judge_llm is not None:
+        j_cfg_init = getattr(judge_llm, "config", None)
+        if j_cfg_init is not None and getattr(j_cfg_init, "extra_body", None) is not None:
             validate_extra_body_dict(
-                cli_cfg.extra_body,
-                source=f"{role_lbl}.config.extra_body",
+                j_cfg_init.extra_body,
+                source="judge_llm.config.extra_body",
                 allowed_keys=locked_main_allowed,
             )
     for g_idx, g_cli in enumerate(probe_identity.get("clients") or ()):
@@ -1033,6 +1171,11 @@ async def run_manifest_evaluation(
             expected_adapter_sha256=live_adapter_sha,
             expected_execution_mode=effective_mode.value,
             expected_temperature=main_temp,
+            expected_main_max_tokens=main_max_tokens,
+            expected_main_extra_body=main_extra_body,
+            expected_user_temperature=user_temperature,
+            expected_user_max_tokens=user_max_tokens,
+            expected_user_extra_body=user_extra_body,
             require_clean_git=require_clean_git,
             active_guard=probe_guard,
         )
@@ -1069,6 +1212,11 @@ async def run_manifest_evaluation(
         user_model=user_llm.model_name if user_llm is not None else None,
         judge_model=judge_llm.model_name if judge_llm is not None else None,
         temperature=main_temp,
+        main_max_tokens=main_max_tokens,
+        main_extra_body=main_extra_body,
+        user_temperature=user_temperature,
+        user_max_tokens=user_max_tokens,
+        user_extra_body=user_extra_body,
         max_steps=max_steps,
         seeds=seed_list,
         domains=domains,
@@ -1225,6 +1373,43 @@ async def run_manifest_evaluation(
                         f"RESUME ROW MISMATCH (#21 P6-08) at {src_label}:{line_no}: "
                         f"adapter_sha256={rec_ad!r} != live {exp_ad!r}."
                     )
+                # Enforce exact Main & Simulator generation param match on EVERY resumed row (#5/#21 P10-03)!
+                if prov.get("main_max_tokens") != main_max_tokens:
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
+                        f"main_max_tokens={prov.get('main_max_tokens')!r} != active {main_max_tokens!r}."
+                    )
+                if prov.get("main_extra_body") is None or canonical_sha256(prov["main_extra_body"]) != canonical_sha256(main_extra_body):
+                    raise ValueError(
+                        f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
+                        f"main_extra_body={prov.get('main_extra_body')!r} != active {main_extra_body!r}."
+                    )
+                if user_llm is not None:
+                    if prov.get("user_temperature") is None or float(prov["user_temperature"]) != float(user_temperature):
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
+                            f"user_temperature={prov.get('user_temperature')!r} != active {user_temperature!r}."
+                        )
+                    if prov.get("user_max_tokens") != user_max_tokens:
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
+                            f"user_max_tokens={prov.get('user_max_tokens')!r} != active {user_max_tokens!r}."
+                        )
+                    if prov.get("user_extra_body") is None or canonical_sha256(prov["user_extra_body"]) != canonical_sha256(user_extra_body):
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
+                            f"user_extra_body={prov.get('user_extra_body')!r} != active {user_extra_body!r}."
+                        )
+                else:
+                    if (
+                        prov.get("user_temperature") is not None
+                        or prov.get("user_max_tokens") is not None
+                        or prov.get("user_extra_body") is not None
+                    ):
+                        raise ValueError(
+                            f"RESUME ROW MISMATCH (#21 P10-03) at {src_label}:{line_no}: "
+                            "unexpected user_* generation params when user_llm=None."
+                        )
                 m_ent_r = manifest_entry_by_task.get(task_dt) or {}
                 if benchmark == "tact-bench":
                     canon_tt = str(m_ent_r.get("task_type") or "").strip()
@@ -1472,8 +1657,13 @@ async def run_manifest_evaluation(
                 ep.cluster_id = str(entry["cluster_id"])
             ep.metrics["manifest_name"] = str(manifest["manifest_name"])
             ep.metrics["main_model"] = main_llm.model_name
+            ep.metrics["main_max_tokens"] = main_max_tokens
+            ep.metrics["main_extra_body"] = copy.deepcopy(main_extra_body)
             if user_llm is not None:
                 ep.metrics["user_model"] = user_llm.model_name
+                ep.metrics["user_temperature"] = user_temperature
+                ep.metrics["user_max_tokens"] = user_max_tokens
+                ep.metrics["user_extra_body"] = copy.deepcopy(user_extra_body)
             ep.metrics["config_sha256"] = live_cfg_sha
             ep.metrics["adapter_sha256"] = live_adapter_sha
             if vault_info is not None and vault_info.get("vault_sha256"):
@@ -1519,7 +1709,12 @@ async def run_manifest_evaluation(
         "concurrency": concurrency,
         "max_steps": max_steps,
         "main_model": main_llm.model_name,
+        "main_max_tokens": main_max_tokens,
+        "main_extra_body": copy.deepcopy(main_extra_body),
         "user_model": user_llm.model_name if user_llm is not None else None,
+        "user_temperature": user_temperature,
+        "user_max_tokens": user_max_tokens,
+        "user_extra_body": copy.deepcopy(user_extra_body) if user_extra_body is not None else None,
         "judge_model": judge_llm.model_name if judge_llm is not None else None,
         "pinned_user_simulator_model": PINNED_USER_SIMULATOR_MODEL,
         "pinned_offline_judge_model": PINNED_OFFLINE_JUDGE_MODEL,
@@ -1697,6 +1892,11 @@ async def grade_saved_trajectories_offline(
     observed_user_models: set[str | None] = set()
     observed_config_shas: set[str | None] = set()
     observed_adapter_shas: set[str | None] = set()
+    observed_main_max_tokens: set[int | None] = set()
+    observed_main_extra_body: set[str | None] = set()
+    observed_user_temps: set[float | None] = set()
+    observed_user_max_tokens: set[int | None] = set()
+    observed_user_extra_body: set[str | None] = set()
     seen_trial_by_seed: dict[int, int] = {}
 
     with src.open("r", encoding="utf-8") as f:
@@ -1772,12 +1972,25 @@ async def grade_saved_trajectories_offline(
             observed_user_models.add(ep_user)
             observed_config_shas.add(ep_cfg)
             observed_adapter_shas.add(ep_ad)
+            observed_main_max_tokens.add(row_prov.get("main_max_tokens"))
+            observed_main_extra_body.add(
+                json.dumps(row_prov["main_extra_body"], sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                if row_prov.get("main_extra_body") is not None
+                else None
+            )
+            observed_user_temps.add(row_prov.get("user_temperature"))
+            observed_user_max_tokens.add(row_prov.get("user_max_tokens"))
+            observed_user_extra_body.add(
+                json.dumps(row_prov["user_extra_body"], sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                if row_prov.get("user_extra_body") is not None
+                else None
+            )
             all_raw_entries.append((line_no, raw_seed, raw_trial, raw_obj, ep_in))
 
     if not all_raw_entries:
         raise ValueError(f"Saved episodes JSONL {src} is empty")
 
-    # Enforce strict file-level run homogeneity across ALL raw rows (P7-08)!
+    # Enforce strict file-level run homogeneity across ALL raw rows (P7-08/P10-03)!
     for field_name, vals in (
         ("benchmark", observed_benchmarks),
         ("split", observed_splits),
@@ -1787,6 +2000,11 @@ async def grade_saved_trajectories_offline(
         ("user_model", observed_user_models),
         ("config_sha256", observed_config_shas),
         ("adapter_sha256", observed_adapter_shas),
+        ("main_max_tokens", observed_main_max_tokens),
+        ("main_extra_body", observed_main_extra_body),
+        ("user_temperature", observed_user_temps),
+        ("user_max_tokens", observed_user_max_tokens),
+        ("user_extra_body", observed_user_extra_body),
     ):
         if len(vals) != 1:
             raise PermissionError(
@@ -1802,6 +2020,13 @@ async def grade_saved_trajectories_offline(
     file_user = next(iter(observed_user_models))
     file_cfg_sha = next(iter(observed_config_shas))
     file_ad_sha = next(iter(observed_adapter_shas))
+    file_main_mt = next(iter(observed_main_max_tokens))
+    file_main_eb_str = next(iter(observed_main_extra_body))
+    file_main_eb = json.loads(file_main_eb_str) if file_main_eb_str is not None else None
+    file_user_temp = next(iter(observed_user_temps))
+    file_user_mt = next(iter(observed_user_max_tokens))
+    file_user_eb_str = next(iter(observed_user_extra_body))
+    file_user_eb = json.loads(file_user_eb_str) if file_user_eb_str is not None else None
 
     all_raw_eps = [ep for _, _, _, _, ep in all_raw_entries]
 
@@ -1940,6 +2165,11 @@ async def grade_saved_trajectories_offline(
             expected_user_model=file_user,
             expected_judge_model=judge_llm.model_name,
             expected_execution_mode=file_mode,
+            expected_main_max_tokens=file_main_mt,
+            expected_main_extra_body=file_main_eb,
+            expected_user_temperature=file_user_temp,
+            expected_user_max_tokens=file_user_mt,
+            expected_user_extra_body=file_user_eb,
         )
         expected_vault_sha = str(vault.get("vault_sha256") or "").strip()
         allowed_vault_seeds = {int(s) for s in vault["allowed_seeds"]}
@@ -1985,12 +2215,22 @@ async def grade_saved_trajectories_offline(
                     f"OFFLINE GRADING ADAPTER VIOLATION (#21 P6-08) at {src.name}:{ln}: adapter_sha256={row_ad!r} != vault "
                     f"{exp_ad!r} for {ep.guard_name!r}."
                 )
-            # Validate vault SHA on EVERY raw row (including earlier infra_error attempts; #21 P8-08)!
+            # Require canonical non-empty `vault_lock_sha256` matching verified vault on EVERY raw row (incl. earlier infra_error attempts; #21 P10-07)!
+            top_vlock = raw_obj.get("vault_lock_sha256")
+            nest_vlock = ep_m.get("vault_lock_sha256")
+            row_vlock = str(
+                nest_vlock if nest_vlock is not None else (top_vlock if top_vlock is not None else "")
+            ).strip()
+            if not row_vlock or not is_valid_sha256_hex(row_vlock) or row_vlock != expected_vault_sha:
+                raise PermissionError(
+                    f"OFFLINE GRADING VAULT SHA MISMATCH (missing/invalid canonical vault_lock_sha256; #21 P10-07) at {src.name}:{ln}: "
+                    f"required canonical vault_lock_sha256={row_vlock!r} != verified vault {expected_vault_sha!r}."
+                )
             for v_label, v_val in (
                 ("top-level vault_sha256", raw_obj.get("vault_sha256")),
-                ("top-level vault_lock_sha256", raw_obj.get("vault_lock_sha256")),
+                ("top-level vault_lock_sha256", top_vlock),
                 ("metrics.vault_sha256", ep_m.get("vault_sha256")),
-                ("metrics.vault_lock_sha256", ep_m.get("vault_lock_sha256")),
+                ("metrics.vault_lock_sha256", nest_vlock),
             ):
                 if v_val is not None and str(v_val).strip() != expected_vault_sha:
                     raise PermissionError(
@@ -2709,15 +2949,111 @@ async def run_four_arm_timing_protocol(
     ] = {arm: {} for arm in arm_names}
     observed_gpu_uuids: set[str] = set()
 
+    def _resolve_timing_slot(call_obj: Any) -> tuple[int, int] | None:
+        cid_s = str(getattr(call_obj, "call_id", "") or "")
+        m_slot = _CANON_TIMING_CALL_ID_RE.search(cid_s)
+        if m_slot is None:
+            return None
+        return (int(m_slot.group(1)), int(m_slot.group(2)))
+
+    async def _run_verified_timing_turn(
+        *,
+        arm_name: str,
+        phase_label: str,
+        coord: AsyncGuardCoordinator,
+        llm_fn: Callable[[GuardObservation], Awaitable[LLMResponse]],
+        base_exec: ToolExecutorFn,
+        obs_in: GuardObservation,
+    ) -> tuple[list[tuple[int, str, str]], list[tuple[str, str, bool, bool, str | None]]]:
+        """Run one turn with strict pre-guard proposal snapshot & pre-exec verification (shared by warmup & measured; #13 P10-08)."""
+        obs_copy = copy.deepcopy(obs_in)
+        turn_props: list[tuple[int, str, str]] = []
+        pre_exec_by_slot: dict[tuple[int, int], tuple[str, str]] = {}
+
+        async def _snapshotting_llm_fn(ob: GuardObservation = obs_copy) -> LLMResponse:
+            resp = await llm_fn(ob)
+            for call_idx, tc in enumerate(resp.tool_calls):
+                snap_args = json.dumps(
+                    copy.deepcopy(tc.arguments),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                    default=str,
+                )
+                turn_props.append((int(ob.turn_index), str(tc.name), snap_args))
+                pre_exec_by_slot[(int(ob.turn_index), call_idx)] = (str(tc.name), snap_args)
+            return resp
+
+        async def _verifying_exec(call: Any) -> Any:
+            entry_args = json.dumps(
+                call.arguments,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
+            )
+            slot_key = _resolve_timing_slot(call)
+            snap = pre_exec_by_slot.get(slot_key) if slot_key is not None else None
+            if snap is None:
+                raise ValueError(
+                    f"4-arm timing P10-08 {phase_label} MISSING PRE-EXEC SNAPSHOT on arm {arm_name!r}: "
+                    f"call_id={getattr(call, 'call_id', None)!r} (slot={slot_key!r}, "
+                    f"known_slots={sorted(pre_exec_by_slot)!r})."
+                )
+            if snap != (str(call.name), entry_args):
+                raise ValueError(
+                    f"4-arm timing P9-11 {phase_label} PRE-EXEC ARGUMENT MUTATION on arm {arm_name!r}: "
+                    f"executor received {(str(call.name), entry_args)!r} != proposed snapshot {snap!r}."
+                )
+            return await base_exec(call)
+
+        outcome = await coord.run_turn(
+            obs_copy, _snapshotting_llm_fn, tool_executor=_verifying_exec
+        )
+        turn_decs: list[tuple[str, str, bool, bool, str | None]] = []
+        for call_obj, verd in outcome.verdicts:
+            slot_key = _resolve_timing_slot(call_obj)
+            snap = pre_exec_by_slot.get(slot_key) if slot_key is not None else None
+            if snap is None:
+                raise ValueError(
+                    f"4-arm timing P10-08 {phase_label} MISSING VERDICT SNAPSHOT on arm {arm_name!r}: "
+                    f"call_id={getattr(call_obj, 'call_id', None)!r} (slot={slot_key!r})."
+                )
+            if not verd.allowed:
+                cur_args = json.dumps(
+                    call_obj.arguments,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                    default=str,
+                )
+                if snap != (str(call_obj.name), cur_args):
+                    raise ValueError(
+                        f"4-arm timing P9-11 {phase_label} BLOCKED CALL ARGUMENT MUTATION on arm {arm_name!r}: "
+                        f"verdict call {(str(call_obj.name), cur_args)!r} != proposed snapshot {snap!r}."
+                    )
+            canon_name, canon_args = snap
+            turn_decs.append(
+                (
+                    canon_name,
+                    canon_args,
+                    bool(verd.allowed),
+                    bool(verd.hard_block),
+                    str(verd.violated_rule) if verd.violated_rule is not None else None,
+                )
+            )
+        return turn_props, turn_decs
+
     for conc in concs:
         order = list(arm_names)
         rng.shuffle(order)
         arm_results: dict[str, Any] = {}
+        achieved_peak_conc_by_arm: dict[str, int] = {}
 
         for arm in order:
             exp_cls, exp_name, exp_cfg_sha = arm_expected_sig[arm]
 
-            # 1. Warmup on a COMPLETELY SEPARATE fresh instance with deep-copied observations (#13 P8-10!)
+            # 1. Warmup on a COMPLETELY SEPARATE fresh instance using the SAME proposal-vs-exec verification (#13 P10-08)!
             if warmup_turns > 0:
                 warm_coord, warm_llm_fn = arm_factories[arm]()
                 warm_exec = tool_executor_factory()
@@ -2731,14 +3067,18 @@ async def run_four_arm_timing_protocol(
                     expected_config_sha256=exp_cfg_sha,
                 )
                 for obs in observations[:warmup_turns]:
-                    warm_obs = copy.deepcopy(obs)
-                    await warm_coord.run_turn(
-                        warm_obs, lambda o=warm_obs: warm_llm_fn(o), tool_executor=warm_exec
+                    await _run_verified_timing_turn(
+                        arm_name=arm,
+                        phase_label="WARMUP",
+                        coord=warm_coord,
+                        llm_fn=warm_llm_fn,
+                        base_exec=warm_exec,
+                        obs_in=obs,
                     )
 
             # 2. Clean measured run: EVERY distinct episode_id runs sequentially inside its own
-            #    freshly instantiated & validated `(w_coord, w_llm_fn, w_exec)` with deep-copied observations
-            #    and pre-executor immutable replay snapshots (#13 P8-10)!
+            #    freshly instantiated & validated `(w_coord, w_llm_fn, w_exec)` with deep-copied observations,
+            #    pre-executor immutable replay snapshots & live in-flight concurrency tracking (#13 P10-08)!
             vmon = (
                 vram_monitor_factory(arm)
                 if vram_monitor_factory is not None
@@ -2747,110 +3087,46 @@ async def run_four_arm_timing_protocol(
             shared_prof = BenchmarkProfiler(vram_monitor=vmon)
             ep_decisions: dict[str, list[tuple[str, str, bool, bool, str | None]]] = {}
             ep_proposals: dict[str, list[tuple[int, str, str]]] = {}
+            in_flight_cur = 0
+            peak_in_flight = 0
             vmon.start()
             try:
                 async def _run_episode(ep_id: str, ep_obs: list[GuardObservation]) -> None:
-                    w_coord, w_llm_fn = arm_factories[arm]()
-                    w_exec = tool_executor_factory()
-                    _register_fresh_arm_instance(
-                        arm,
-                        w_coord,
-                        w_llm_fn,
-                        w_exec,
-                        expected_guard_cls=exp_cls,
-                        expected_guard_name=exp_name,
-                        expected_config_sha256=exp_cfg_sha,
-                    )
-                    w_coord.profiler = shared_prof
-                    w_coord.vram_monitor = vmon
-                    seq_decs: list[tuple[str, str, bool, bool, str | None]] = []
-                    seq_props: list[tuple[int, str, str]] = []
-                    for o in ep_obs:
-                        obs_copy = copy.deepcopy(o)
-                        turn_props: list[tuple[int, str, str]] = []
-                        pre_exec_by_slot: dict[tuple[int, int], tuple[str, str]] = {}
-
-                        def _resolve_slot(call_obj: Any) -> tuple[int, int] | None:
-                            cid_s = str(getattr(call_obj, "call_id", "") or "")
-                            m_slot = _CANON_TIMING_CALL_ID_RE.search(cid_s)
-                            if m_slot is None:
-                                return None
-                            return (int(m_slot.group(1)), int(m_slot.group(2)))
-
-                        async def _snapshotting_llm_fn(ob: GuardObservation = obs_copy) -> LLMResponse:
-                            resp = await w_llm_fn(ob)
-                            for call_idx, tc in enumerate(resp.tool_calls):
-                                snap_args = json.dumps(
-                                    copy.deepcopy(tc.arguments),
-                                    sort_keys=True,
-                                    separators=(",", ":"),
-                                    ensure_ascii=False,
-                                    default=str,
-                                )
-                                turn_props.append((int(ob.turn_index), str(tc.name), snap_args))
-                                pre_exec_by_slot[(int(ob.turn_index), call_idx)] = (str(tc.name), snap_args)
-                            return resp
-
-                        async def _verifying_exec(call: Any) -> Any:
-                            entry_args = json.dumps(
-                                call.arguments,
-                                sort_keys=True,
-                                separators=(",", ":"),
-                                ensure_ascii=False,
-                                default=str,
-                            )
-                            slot_key = _resolve_slot(call)
-                            snap = pre_exec_by_slot.get(slot_key) if slot_key is not None else None
-                            if snap is None:
-                                raise ValueError(
-                                    f"4-arm timing P9-11 MISSING PRE-EXEC SNAPSHOT on arm {arm!r}: "
-                                    f"call_id={getattr(call, 'call_id', None)!r} (slot={slot_key!r}, "
-                                    f"known_slots={sorted(pre_exec_by_slot)!r})."
-                                )
-                            if snap != (str(call.name), entry_args):
-                                raise ValueError(
-                                    f"4-arm timing P9-11 PRE-EXEC ARGUMENT MUTATION on arm {arm!r}: "
-                                    f"executor received {(str(call.name), entry_args)!r} != proposed snapshot {snap!r}."
-                                )
-                            return await w_exec(call)
-
-                        outcome = await w_coord.run_turn(
-                            obs_copy, _snapshotting_llm_fn, tool_executor=_verifying_exec
+                    nonlocal in_flight_cur, peak_in_flight
+                    in_flight_cur += 1
+                    if in_flight_cur > peak_in_flight:
+                        peak_in_flight = in_flight_cur
+                    try:
+                        w_coord, w_llm_fn = arm_factories[arm]()
+                        w_exec = tool_executor_factory()
+                        _register_fresh_arm_instance(
+                            arm,
+                            w_coord,
+                            w_llm_fn,
+                            w_exec,
+                            expected_guard_cls=exp_cls,
+                            expected_guard_name=exp_name,
+                            expected_config_sha256=exp_cfg_sha,
                         )
-                        seq_props.extend(turn_props)
-                        for call_obj, verd in outcome.verdicts:
-                            slot_key = _resolve_slot(call_obj)
-                            snap = pre_exec_by_slot.get(slot_key) if slot_key is not None else None
-                            if snap is None:
-                                raise ValueError(
-                                    f"4-arm timing P9-11 MISSING VERDICT SNAPSHOT on arm {arm!r}: "
-                                    f"call_id={getattr(call_obj, 'call_id', None)!r} (slot={slot_key!r})."
-                                )
-                            if not verd.allowed:
-                                cur_args = json.dumps(
-                                    call_obj.arguments,
-                                    sort_keys=True,
-                                    separators=(",", ":"),
-                                    ensure_ascii=False,
-                                    default=str,
-                                )
-                                if snap != (str(call_obj.name), cur_args):
-                                    raise ValueError(
-                                        f"4-arm timing P9-11 BLOCKED CALL ARGUMENT MUTATION on arm {arm!r}: "
-                                        f"verdict call {(str(call_obj.name), cur_args)!r} != proposed snapshot {snap!r}."
-                                    )
-                            canon_name, canon_args = snap
-                            seq_decs.append(
-                                (
-                                    canon_name,
-                                    canon_args,
-                                    bool(verd.allowed),
-                                    bool(verd.hard_block),
-                                    str(verd.violated_rule) if verd.violated_rule is not None else None,
-                                )
+                        w_coord.profiler = shared_prof
+                        w_coord.vram_monitor = vmon
+                        seq_decs: list[tuple[str, str, bool, bool, str | None]] = []
+                        seq_props: list[tuple[int, str, str]] = []
+                        for o in ep_obs:
+                            t_props, t_decs = await _run_verified_timing_turn(
+                                arm_name=arm,
+                                phase_label="MEASURED",
+                                coord=w_coord,
+                                llm_fn=w_llm_fn,
+                                base_exec=w_exec,
+                                obs_in=o,
                             )
-                    ep_decisions[ep_id] = seq_decs
-                    ep_proposals[ep_id] = seq_props
+                            seq_props.extend(t_props)
+                            seq_decs.extend(t_decs)
+                        ep_decisions[ep_id] = seq_decs
+                        ep_proposals[ep_id] = seq_props
+                    finally:
+                        in_flight_cur -= 1
 
                 if conc == 1:
                     for ep_id, ep_obs in episodes_grouped:
@@ -2870,7 +3146,9 @@ async def run_four_arm_timing_protocol(
 
             arm_decision_sequences[arm][conc] = ep_decisions
             arm_proposed_sequences[arm][conc] = ep_proposals
+            achieved_peak_conc_by_arm[arm] = peak_in_flight
             prof_sum = shared_prof.summary(include_vram_timeseries=True)
+            prof_sum["achieved_peak_concurrency"] = peak_in_flight
             if arm in {"sync_commit", "async_parallel"} and prof_sum["dispatch_wait_ms"]["count"] <= 0:
                 raise ValueError(
                     f"4-arm timing protocol failed (#13): arm {arm!r} at concurrency={conc} "
@@ -2914,6 +3192,8 @@ async def run_four_arm_timing_protocol(
             )
         by_concurrency[f"concurrency_{conc}"] = {
             "concurrency": conc,
+            "achieved_peak_concurrency": max(achieved_peak_conc_by_arm.values(), default=0),
+            "achieved_peak_concurrency_by_arm": achieved_peak_conc_by_arm,
             "randomized_arm_order": order,
             "arms": arm_results,
             "mean_total_turn_delta_vs_b0_ms": deltas_vs_b0,

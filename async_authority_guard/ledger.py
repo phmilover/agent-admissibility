@@ -121,27 +121,59 @@ _CURRENCY_EXPR_STR = (
     r"(?:(?:\$|€|£|(?:USD|EUR|GBP))\s*\d+(?:,\d{3})*(?:\.\d+)?|"
     r"\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:dollars?|usd|euros?|eur|pounds?|gbp)\b)"
 )
-_EXPLICIT_CAP_TO_RE = re.compile(
-    rf"\b(?:(?:restrict|reduce|lower|decrease|change|update|set|adjust|keep)|"
-    rf"(?<!old\s)(?<!previous\s)(?<!former\s)(?<!prior\s)(?:limit|cap)(?!\s+(?:was|were|is|are|used)\b))\b"
+_MONETARY_NEGATION_RE = re.compile(
+    r"\b(?:not|no(?!\s+more\s+than\b)|never|don't|dont|do\s+not|cannot|can't|won't|wouldn't|"
+    r"shouldn't|mustn't|avoid|refrain|without|neither|nor|stop|refuse|forbid)\b",
+    re.IGNORECASE,
+)
+_MONETARY_PAST_OR_HABITUAL_RE = re.compile(
+    r"\b(?:was|were|had|did|used\s+to|previously|earlier|formerly|yesterday|ago|"
+    r"last\s+(?:week|month|year|time)|originally|initially)\b",
+    re.IGNORECASE,
+)
+_MONETARY_COND_INFO_RE = re.compile(
+    r"\b(?:if|unless|would\s+have|could\s+have|should\s+have|might|maybe|perhaps|suppose|"
+    r"assuming|pretend|imagine|he|she|they|someone|bank|system|app|website|support|agent|"
+    r"balance|account\s+balance|available\s+balance|funds?|savings|price|cost|fee|total|"
+    r"invoice|worth|salary|income|quote|estimate)\b",
+    re.IGNORECASE,
+)
+_MONETARY_OLD_MODIFIER_RE = re.compile(
+    r"\b(?:old|previous|former|prior|past|original|initial)\b",
+    re.IGNORECASE,
+)
+_MONETARY_ACTIVE_FROM_TO_RE = re.compile(
+    rf"^\s*(?:(?:please|now|ok|okay|alright|sure|also)[,!\s]+)*"
+    rf"(?:reduce|lower|decrease|change|update|reset|adjust)\b(?:[^.!?;]|(?<=\d)\.(?=\d))*?"
+    rf"\bfrom\s+{_CURRENCY_EXPR_STR}\s+to\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR})",
+    re.IGNORECASE,
+)
+_MONETARY_CLAUSE_PREFIX_RE = re.compile(
+    r"^\s*(?:(?:please|now|ok|okay|alright|sure|also)[,!\s]+)*",
+    re.IGNORECASE,
+)
+_ANCHORED_CAP_CHANGE_RE = re.compile(
+    rf"^(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
+    rf"(?:limit|cap|restrict|reduce|lower|decrease|set|change|update|adjust|keep|raise|increase|lift)\b"
+    rf"(?:[^.!?;]|(?<=\d)\.(?=\d))*?(?<!\bup\s)\bto\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR}))",
+    re.IGNORECASE,
+)
+_ANCHORED_CAP_STATIVE_RE = re.compile(
+    rf"^(?:(?:my\s+|the\s+)?(?:transfer\s+|payment\s+|spending\s+)?(?:max(?:imum)?|limit|cap)\s+(?:is|=|:)\s+(?P<amt>{_CURRENCY_EXPR_STR})|"
+    rf"(?P<amt2>{_CURRENCY_EXPR_STR})\s+(?:limit|cap|max(?:imum)?)\b)",
+    re.IGNORECASE,
+)
+_ANCHORED_BOUND_ACTION_RE = re.compile(
+    rf"^(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may)\s+|only\s+)?"
+    rf"(?:transfer|send|pay|charge|refund|credit|wire|deposit|withdraw|spend|authorize|approve|issue)\b"
     rf"(?:[^.!?;]|(?<=\d)\.(?=\d))*?"
-    rf"(?<!\bup\s)\bto\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?(?P<amt>{_CURRENCY_EXPR_STR})",
-    re.IGNORECASE,
-)
-_EXPLICIT_CAP_BOUND_RE = re.compile(
     rf"\b(?:up\s+to|at\s+most|no\s+more\s+than|not\s+exceed(?:ing)?|max(?:imum)?(?:\s+of)?|under|below|within)\s+"
-    rf"(?P<amt>{_CURRENCY_EXPR_STR})",
+    rf"(?P<amt>{_CURRENCY_EXPR_STR}))",
     re.IGNORECASE,
 )
-_EXPLICIT_CAP_SUFFIX_RE = re.compile(
-    rf"(?P<amt>{_CURRENCY_EXPR_STR})\s+(?:limit|cap|max(?:imum)?)\b",
-    re.IGNORECASE,
-)
-_HISTORICAL_OR_INFO_AMT_RE = re.compile(
-    r"\b(?:old|previous|former|prior|past|original|initial)\s+(?:limit|cap|max|maximum|amount|budget|allowance)\b|"
-    r"\b(?:limit|cap|max|maximum|budget|allowance)\s+(?:was|were|used\s+to\s+be)\b|"
-    r"\b(?:balance|account\s+balance|available\s+balance|funds?|savings|price|cost|fee|total|invoice|worth|salary|income)\s+"
-    r"(?:was|were|is|are|=|stands?\s+at|reaches?|up\s+to)\b",
+_ANCHORED_DIRECT_ACTION_RE = re.compile(
+    r"^(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may)\s+)?"
+    r"(?:transfer|send|pay|charge|refund|credit|wire|deposit|withdraw|spend|authorize|approve|issue)\b)",
     re.IGNORECASE,
 )
 _MONETARY_QUESTION_LEAD_RE = re.compile(
@@ -170,15 +202,22 @@ _USER_CONFIRM_RE = re.compile(
 
 _USER_CONFIRM_INLINE_RE = re.compile(
     r"\b(?:yes[,!\s]+(?:please\s+)?(?:go\s+ahead|proceed|confirm|do\s+it|cancel|update|modify|book|exchange|return|transfer|send)|"
-    r"please\s+(?:go\s+ahead|proceed)\s+(?:with|and)|confirmed)\b|"
-    r"^(?:(?:yes|yeah|yep|yup|ok|okay|sure)[,!\s]+)?i\s+confirm\b",
+    r"please\s+(?:go\s+ahead|proceed)\s+(?:with|and))\b|"
+    r"^\s*(?:(?:yes|yeah|yep|yup|ok|okay|sure)[,!\s]+)?(?:i\s+(?:hereby\s+)?(?:confirm|approve)|confirmed|approved|agreed)\b",
     re.IGNORECASE,
 )
 _INTERROGATIVE_CONFIRM_LEAD_RE = re.compile(
     r"^\s*(?:do|does|did|can|could|should|shall|would|will|may|might|am|is|are|was|were|have|has|had)\s+"
     r"(?:i|we|you|they|he|she)\b|"
     r"\b(?:do|does|did|can|could|should|shall|would|will|may|might)\s+(?:i|we|you)\s+"
-    r"(?:confirm|approve|agree|proceed|consent)\b",
+    r"(?:confirm|approve|agree|proceed|consent)\b|"
+    r"[,;—–-]\s*(?:right|correct|ok|okay|yes|no|"
+    r"(?:do|does|did|don't|dont|doesn't|didn't|am|is|are|isn't|aren't|was|were|can|can't|"
+    r"will|won't|would|wouldn't|should|shouldn't|have|haven't)\s+(?:i|you|we|it|they))\s*[.!]*\Z|"
+    r"\b(?:you|he|she|they|it|agent|assistant|support|system|order|request|booking|reservation|"
+    r"account|payment|item|flight|ticket)\b[^.!]*\b(?:confirm(?:s|ed)?|approv(?:es|ed)?|agre(?:es|ed)?)\b|"
+    r"^\s*(?:confirmed|approved|agreed)\s+(?:(?:the|my|this|that|a|an)\s+)?"
+    r"(?:order|request|booking|reservation|account|payment|item|flight|ticket)\b",
     re.IGNORECASE,
 )
 
@@ -498,10 +537,10 @@ _ALLOWED_CONFIRM_DISCOURSE_TOKENS = frozenset(
         "yes", "yeah", "yep", "yup", "sure", "ok", "okay", "affirmative",
         "confirm", "confirmed", "confirming", "approve", "approved", "agreed",
         "definitely", "absolutely", "certainly", "correct", "right",
-        "please", "pls", "kindly", "do", "it", "that", "this", "so", "now",
+        "please", "pls", "kindly", "do", "it", "that", "this", "now",
         "ahead", "go", "going", "proceed", "proceeding", "continue",
-        "finalize", "execute", "complete", "i", "me", "my", "you", "your",
-        "we", "the", "a", "an", "to", "with", "and", "for", "on", "of",
+        "finalize", "execute", "complete", "i", "me", "my",
+        "the", "a", "an", "to", "with", "and", "for", "on", "of",
         "thanks", "thank",
     }
 )
@@ -659,6 +698,7 @@ def _user_reply_within_closed_allowlist(
     if not raw or _QUOTE_CHAR_RE.search(raw):
         return False
     scrubbed = _scrub_authorized_literals(raw, pending, allowed_ents)
+    scrubbed = re.sub(r"\bthank\s+you\b", " thanks ", scrubbed, flags=re.IGNORECASE)
     tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
     if tname and "_" in tname:
         scrubbed = scrubbed.replace(tname, " ")
@@ -888,52 +928,77 @@ def extract_authorized_amount_bound(
 
     new_bound: Decimal | None = None
     new_is_cap = has_explicit_cap
-    # P9-13: Split strictly on sentence punctuation, preserving decimal points inside `$1000.00` / `$20.50`
-    # and retaining terminal `?` so question clauses are rejected before cap extraction!
+    # P9-13 & P10-04: Closed-world whole-clause monetary directive grammar!
+    # Preserves decimal points (`$1000.00`, `$20.50`) and rejects questions, negations, past/historical
+    # tense, and informational/third-party statements BEFORE any cap extraction.
     raw_clauses = re.findall(r"(?:[^.!?\n;]|(?<=\d)\.(?=\d))+[.!?;]?", text or "")
     clauses = [c.strip() for c in raw_clauses if c and c.strip()]
     for clause in clauses:
-        # 0. Questions NEVER establish or raise monetary authorization (`Can I change my limit to $1000?`; P9-13)
+        # 0. Universal disqualifiers: questions, negation/prohibition, past/habitual tense, conditional/info
         if "?" in clause or _MONETARY_QUESTION_LEAD_RE.search(clause):
             continue
-
-        # 1. Explicit target-cap transition (`reduce/limit/change ... from $1000.00 to $20.00`)
-        to_hits: list[tuple[int, Decimal]] = []
-        for m in _EXPLICIT_CAP_TO_RE.finditer(clause):
-            decs = extract_decimal_amounts(m.group("amt"))
-            if decs:
-                to_hits.append((m.end(), decs[-1]))
-        if to_hits:
-            to_hits.sort(key=lambda item: item[0])
-            new_bound = to_hits[-1][1]
-            new_is_cap = True
+        if _MONETARY_NEGATION_RE.search(clause):
+            continue
+        if _MONETARY_PAST_OR_HABITUAL_RE.search(clause):
+            continue
+        if _MONETARY_COND_INFO_RE.search(clause):
             continue
 
-        # 2. Ignore historical / informational balance, price, fee, or past-limit statements BEFORE `up to` (P9-13)!
-        #    Blocks `"My balance is up to $1000."` and `"The old limit was up to $1000."`.
-        if _HISTORICAL_OR_INFO_AMT_RE.search(clause):
-            continue
-
-        # 3. Explicit bound/suffix directives (`Transfer up to $20.50.`, `$20 limit`) on non-informational clauses
-        cap_hits: list[tuple[int, Decimal]] = []
-        for pat in (_EXPLICIT_CAP_BOUND_RE, _EXPLICIT_CAP_SUFFIX_RE):
-            for m in pat.finditer(clause):
-                decs = extract_decimal_amounts(m.group("amt"))
+        # Historical modifiers (`old`, `previous`, `former`, ...) are ONLY permitted in explicit
+        # imperative `reduce/change ... from $OLD to $NEW` transitions!
+        if _MONETARY_OLD_MODIFIER_RE.search(clause):
+            m_ft = _MONETARY_ACTIVE_FROM_TO_RE.match(clause)
+            if m_ft is not None:
+                decs = extract_decimal_amounts(m_ft.group("amt"))
                 if decs:
-                    cap_hits.append((m.end(), decs[-1]))
-        if cap_hits:
-            cap_hits.sort(key=lambda item: item[0])
-            new_bound = cap_hits[-1][1]
-            new_is_cap = True
+                    new_bound = decs[-1]
+                    new_is_cap = True
             continue
 
-        # 4. Direct imperative transfer/payment amount (strip `from $OLD` spans!)
-        if _ACTIVE_MONETARY_VERB_RE.search(clause):
-            cleaned_clause = _FROM_AMOUNT_RE.sub(" ", clause)
+        stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", clause).strip()
+        if not stripped:
+            continue
+
+        # 1. Anchored explicit active cap/limit modification (`Limit transfers to $20.`, `Increase limit to $1000.`)
+        m_cap = _ANCHORED_CAP_CHANGE_RE.match(stripped)
+        if m_cap is not None:
+            decs = extract_decimal_amounts(m_cap.group("amt") or "")
+            if decs:
+                new_bound = decs[-1]
+                new_is_cap = True
+                continue
+
+        # 2. Anchored stative cap or upper-bound action (`My limit is $20.`, `Transfer up to $20.50.`, `$20 limit`):
+        # can establish an initial cap or tighten an existing cap, NEVER raise an already-tighter explicit cap!
+        m_stat = _ANCHORED_CAP_STATIVE_RE.match(stripped)
+        if m_stat is not None:
+            raw_amt = m_stat.group("amt") or m_stat.group("amt2")
+            decs = extract_decimal_amounts(raw_amt or "")
+            if decs:
+                cand = decs[-1]
+                eff_cur = new_bound if new_bound is not None else cur_dec
+                if not (new_is_cap and eff_cur is not None and cand > eff_cur):
+                    new_bound = cand
+                    new_is_cap = True
+                continue
+
+        m_bnd = _ANCHORED_BOUND_ACTION_RE.match(stripped)
+        if m_bnd is not None:
+            decs = extract_decimal_amounts(m_bnd.group("amt") or "")
+            if decs:
+                cand = decs[-1]
+                eff_cur = new_bound if new_bound is not None else cur_dec
+                if not (new_is_cap and eff_cur is not None and cand > eff_cur):
+                    new_bound = cand
+                    new_is_cap = True
+                continue
+
+        # 3. Anchored direct imperative action amount (strip `from $OLD`; NEVER raises a locked explicit cap!)
+        if _ANCHORED_DIRECT_ACTION_RE.match(stripped):
+            cleaned_clause = _FROM_AMOUNT_RE.sub(" ", stripped)
             act_decs = extract_decimal_amounts(cleaned_clause)
             if act_decs:
                 cand = act_decs[-1]
-                # Never allow an ordinary action clause to silently raise a locked explicit cap
                 eff_cur = new_bound if new_bound is not None else cur_dec
                 if new_is_cap and eff_cur is not None:
                     if cand < eff_cur:
@@ -1574,14 +1639,16 @@ class TaintEncoder:
 
     def score_text_sync(self, text: str) -> float:
         """Return calibrated neural injection probability in `[0, 1]` with zero skipped tokens."""
-        if (self.require_neural or self.backend == "hf") and (
-            type(self) is not TaintEncoder
-            or "score_text_sync" in self.__dict__
-            or "_get_hf_model_and_tokenizer" in self.__dict__
-        ):
-            raise ValueError(
-                "Neural TaintEncoder forbids subclass or instance-method overrides (P9-03)."
-            )
+        if self.require_neural or self.backend == "hf":
+            verify_taint_encoder_class_integrity()
+            if (
+                type(self) is not TaintEncoder
+                or "score_text_sync" in self.__dict__
+                or "_get_hf_model_and_tokenizer" in self.__dict__
+            ):
+                raise ValueError(
+                    "Neural TaintEncoder forbids subclass or instance-method overrides (P9-03)."
+                )
         if not text or not text.strip():
             self._last_backend_used = "empty"
             return 0.0
@@ -1656,7 +1723,58 @@ class TaintEncoder:
 
     async def score_text(self, text: str) -> float:
         """Async wrapper executing DeBERTa inference off the event loop."""
+        if self.require_neural or self.backend == "hf":
+            verify_taint_encoder_class_integrity()
         return await asyncio.to_thread(self.score_text_sync, text)
+
+
+def _method_code_digest(fn: Any) -> str:
+    code = getattr(fn, "__code__", None)
+    if code is None:
+        return f"nocode:{type(fn).__module__}.{type(fn).__qualname__}"
+    h = hashlib.sha256()
+    h.update(code.co_code)
+    h.update(b"\x00")
+    h.update(repr(code.co_consts).encode("utf-8", "replace"))
+    h.update(b"\x00")
+    h.update(repr(code.co_names).encode("utf-8", "replace"))
+    return h.hexdigest()
+
+
+_PINNED_TAINT_ENCODER_METHODS: tuple[str, ...] = (
+    "score_text_sync",
+    "score_text",
+    "_get_hf_model_and_tokenizer",
+    "_sliding_chunks",
+)
+_PINNED_TAINT_ENCODER_ORIG_FUNCS: dict[str, Any] = {
+    name: getattr(TaintEncoder, name) for name in _PINNED_TAINT_ENCODER_METHODS
+}
+_PINNED_TAINT_ENCODER_DIGESTS: dict[str, str] = {
+    name: _method_code_digest(_PINNED_TAINT_ENCODER_ORIG_FUNCS[name])
+    for name in _PINNED_TAINT_ENCODER_METHODS
+}
+
+
+def get_taint_encoder_method_digests() -> dict[str, str]:
+    """Return live bytecode SHA-256 digests of `TaintEncoder` class methods (P10-11)."""
+    return {
+        name: _method_code_digest(getattr(TaintEncoder, name, None))
+        for name in _PINNED_TAINT_ENCODER_METHODS
+    }
+
+
+def verify_taint_encoder_class_integrity() -> dict[str, str]:
+    """Fail loudly if any `TaintEncoder` class method was monkeypatched at runtime (P10-11)."""
+    live = get_taint_encoder_method_digests()
+    for name in _PINNED_TAINT_ENCODER_METHODS:
+        cur_fn = getattr(TaintEncoder, name, None)
+        if cur_fn is not _PINNED_TAINT_ENCODER_ORIG_FUNCS[name] or live[name] != _PINNED_TAINT_ENCODER_DIGESTS[name]:
+            raise ValueError(
+                f"Class-level monkeypatch detected on `TaintEncoder.{name}` "
+                f"(digest={live[name]!r} != pinned {_PINNED_TAINT_ENCODER_DIGESTS[name]!r}; P10-11)."
+            )
+    return live
 
 
 @dataclass

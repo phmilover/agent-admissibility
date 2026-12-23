@@ -46,8 +46,13 @@ from async_authority_guard.baselines import (
     B9_ProgentBaseline,
 )
 from async_authority_guard.config import AsyncPolicyLedgerConfig, _PRIMARY_CONFIRMATORY_NAMES
+from async_authority_guard.commit_gate import verify_commit_gate_class_integrity
 from async_authority_guard.guard import AsyncPolicyLedgerGuard
-from async_authority_guard.ledger import TaintEncoder
+from async_authority_guard.ledger import (
+    TaintEncoder,
+    get_taint_encoder_method_digests,
+    verify_taint_encoder_class_integrity,
+)
 
 
 def is_unit_test_mock_client(client: Any) -> bool:
@@ -675,56 +680,59 @@ def _verify_live_serving_manifest(
         raise ValueError(f"{key} server_base_url {c_url!r} must include http(s) scheme, host, and TCP port (P8-06).")
 
     argv_hosts = [h.strip().lower() for h in _get_flag_values("--host")]
-    if not argv_hosts or url_host not in argv_hosts:
+    if len(argv_hosts) != 1 or argv_hosts[0] != url_host:
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv --host {argv_hosts!r} does not match URL host {url_host!r} (P8-06)."
+            f"{key} live server_pid={r_pid} kernel argv --host {argv_hosts!r} must uniquely match URL host {url_host!r} (P10-06)."
         )
     port_s = str(url_port)
-    argv_ports = _get_flag_values("--port")
-    if port_s not in argv_ports:
+    argv_ports = _get_flag_values("--port") + _get_flag_values("-p")
+    if len(argv_ports) != 1 or argv_ports[0] != port_s:
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv --port {argv_ports!r} does not match URL port {port_s!r} (P8-06)."
+            f"{key} live server_pid={r_pid} kernel argv --port {argv_ports!r} must uniquely match URL port {port_s!r} "
+            "(duplicate or conflicting --port flags forbidden; P10-06)."
         )
 
-    # Exact base model flag match (`--base-model` / `--model-path` / `--model`)
+    # Exact unambiguous base model flag match (`--base-model` / `--model-path` / `--model`; P10-06)
     base_vals = (
         _get_flag_values("--base-model")
         + _get_flag_values("--model-path")
         + _get_flag_values("--model")
     )
     exp_base_clean = expected_base_model.strip()
-    has_base_match = any(
+    if not base_vals or not all(
         bv == exp_base_clean or bv.rstrip("/").endswith(f"/snapshots/{m_rev}")
         for bv in base_vals
-    )
-    if not has_base_match:
+    ):
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv base model flags {base_vals!r} do not match "
-            f"{exp_base_clean!r} / snapshot {m_rev!r} (P8-06)."
+            f"{key} live server_pid={r_pid} kernel argv base model flags {base_vals!r} must uniquely match "
+            f"{exp_base_clean!r} / snapshot {m_rev!r} (P10-06)."
         )
 
-    # Exact discrete `--lora-paths` alias=path token match (NEVER substring: "test-O" != "test-O2"!)
+    # Exact unambiguous discrete `--lora-paths` alias=path match (P10-06)
     resolved_dir_s = str(adapter_dir.resolve())
     lora_entries = _get_flag_values("--lora-paths") + _get_flag_values("--lora-modules")
-    exact_lora_match = False
+    matching_lora_paths: list[str] = []
     for entry in lora_entries:
         if "=" in entry:
             l_alias, l_path = entry.split("=", 1)
-            if l_alias == client_model and l_path == resolved_dir_s:
-                exact_lora_match = True
-                break
-    if not exact_lora_match:
+            if l_alias == client_model:
+                matching_lora_paths.append(l_path)
+    if len(matching_lora_paths) != 1 or matching_lora_paths[0] != resolved_dir_s:
         raise ValueError(
-            f"{key} live server_pid={r_pid} kernel argv --lora-paths {lora_entries!r} does not contain exact "
-            f"{client_model}={resolved_dir_s} (P8-06)."
+            f"{key} live server_pid={r_pid} kernel argv --lora-paths {lora_entries!r} must uniquely bind "
+            f"{client_model}={resolved_dir_s} (P10-06)."
         )
 
-    # Exact pinned base-model revision in kernel argv (or snapshot path; P9-06)!
+    # Exact unambiguous pinned base-model revision in kernel argv (or snapshot path; P9-06/P10-06)!
     argv_revs = [
         r.strip().lower()
         for r in (_get_flag_values("--base-model-revision") + _get_flag_values("--revision"))
     ]
-    has_rev_match = (m_rev.lower() in argv_revs) or any(
+    if argv_revs and not all(r == m_rev.lower() for r in argv_revs):
+        raise ValueError(
+            f"{key} live server_pid={r_pid} kernel argv has conflicting/wrong revision flags {argv_revs!r} != {m_rev!r} (P10-06)."
+        )
+    has_rev_match = (bool(argv_revs) and argv_revs[0] == m_rev.lower()) or any(
         bv.rstrip("/").endswith(f"/snapshots/{m_rev}") for bv in base_vals
     )
     if not has_rev_match:
@@ -732,19 +740,28 @@ def _verify_live_serving_manifest(
             f"{key} live server_pid={r_pid} kernel argv lacks pinned base-model revision {m_rev!r} (P9-06)."
         )
 
-    # Unconditional immutable adapter SHA binding in kernel argv for ALL servers (ZERO editable timestamp fallback; P9-06)!
+    # Unconditional unambiguous immutable adapter SHA binding in kernel argv for ALL servers (P9-06/P10-06)!
     argv_shas = [
         s.strip().lower()
         for s in (_get_flag_values("--expected-adapter-sha256") + _get_flag_values("--loaded-adapter-sha256"))
     ]
+    if argv_shas and (len(argv_shas) != 1 or argv_shas[0] != verified_sha.lower()):
+        raise ValueError(
+            f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-sha256 {argv_shas!r} "
+            f"!= {verified_sha!r} (P10-06)."
+        )
     map_entries = _get_flag_values("--expected-adapter-map")
-    mapped_sha_ok = any(
-        ("=" in entry)
-        and entry.split("=", 1)[0] == client_model
-        and entry.split("=", 1)[1].strip().lower() == verified_sha.lower()
+    mapped_shas = [
+        entry.split("=", 1)[1].strip().lower()
         for entry in map_entries
-    )
-    if verified_sha.lower() not in argv_shas and not mapped_sha_ok:
+        if "=" in entry and entry.split("=", 1)[0] == client_model
+    ]
+    if mapped_shas and (len(mapped_shas) != 1 or mapped_shas[0] != verified_sha.lower()):
+        raise ValueError(
+            f"{key} live server PID={r_pid} kernel argv has duplicate/mismatched --expected-adapter-map {mapped_shas!r} "
+            f"!= {verified_sha!r} (P10-06)."
+        )
+    if not argv_shas and not mapped_shas:
         raise ValueError(
             f"{key} live server PID={r_pid} immutable kernel argv lacks verified adapter SHA {verified_sha!r} "
             f"(--expected-adapter-sha256={argv_shas!r}, --expected-adapter-map={map_entries!r}; "
@@ -830,6 +847,7 @@ def _describe_taint_encoder(enc: Any) -> dict[str, Any] | None:
     return {
         "class": f"{enc.__class__.__module__}.{enc.__class__.__qualname__}",
         "is_exact_taint_encoder": type(enc) is TaintEncoder,
+        "method_code_digests": get_taint_encoder_method_digests(),
         "backend": str(getattr(enc, "backend", "") or "").strip() or None,
         "require_neural": bool(getattr(enc, "require_neural", False)),
         "model_name": str(getattr(enc, "model_name", "") or "").strip(),
@@ -1027,6 +1045,7 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
                     f"Confirmatory/neural {method_name} {enc_lbl} forbids `_custom_scorer` override (P8-03)."
                 )
             if needs_strict_enc:
+                verify_taint_encoder_class_integrity()
                 if type(enc_obj) is not TaintEncoder:
                     raise ValueError(
                         f"Confirmatory/neural {method_name} {enc_lbl} requires exact `TaintEncoder` class "
@@ -1043,6 +1062,9 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
     if confirmatory_mode and isinstance(guard, AsyncPolicyLedgerGuard):
         from async_authority_guard.async_tracker import AsyncAuthorityTracker
         from async_authority_guard.commit_gate import CommitGate
+
+        verify_taint_encoder_class_integrity()
+        verify_commit_gate_class_integrity()
 
         if type(guard) is not AsyncPolicyLedgerGuard:
             raise ValueError(f"Confirmatory {method_name} forbids AsyncPolicyLedgerGuard subclass {type(guard)!r} (P9-03).")

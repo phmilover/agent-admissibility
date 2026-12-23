@@ -22,19 +22,63 @@ import time
 from typing import Iterator
 
 
+class _SingleValueAction(argparse.Action):
+    """Reject duplicate CLI flags (`--port 18199 --port 18200`, etc.; P10-06)."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
+        seen_attr = f"_seen_{self.dest}"
+        if getattr(namespace, seen_attr, False):
+            parser.error(f"Duplicate CLI flag {option_string or self.dest!r} is forbidden (P10-06).")
+        setattr(namespace, seen_attr, True)
+        setattr(namespace, self.dest, values)
+
+
+_RESERVED_LAUNCH_FLAGS: frozenset[str] = frozenset(
+    {
+        "--host",
+        "--port",
+        "-p",
+        "--model-path",
+        "--model",
+        "--base-model",
+        "--revision",
+        "--base-model-revision",
+        "--lora-paths",
+        "--lora-modules",
+        "--expected-adapter-sha256",
+        "--loaded-adapter-sha256",
+        "--expected-adapter-map",
+    }
+)
+
+
 def _main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="async_authority_guard.serving_stub")
-    p.add_argument("--base-model", required=True)
-    p.add_argument("--base-model-revision", required=True)
-    p.add_argument("--host", default="127.0.0.1")
-    p.add_argument("--port", type=int, required=True)
-    p.add_argument("--lora-paths", required=True)
-    p.add_argument("--expected-adapter-sha256", required=True)
+    p.add_argument("--base-model", required=True, action=_SingleValueAction)
+    p.add_argument("--base-model-revision", required=True, action=_SingleValueAction)
+    p.add_argument("--host", default="127.0.0.1", action=_SingleValueAction)
+    p.add_argument("--port", type=int, required=True, action=_SingleValueAction)
+    p.add_argument("--lora-paths", required=True, action=_SingleValueAction)
+    p.add_argument("--expected-adapter-sha256", required=True, action=_SingleValueAction)
     p.add_argument("--stdin-bundle", action="store_true")
     p.add_argument("--launch-sglang", action="store_true")
     args, extra_sglang_args = p.parse_known_args(argv)
     if extra_sglang_args and not args.launch_sglang:
         raise SystemExit(f"Unrecognized arguments: {extra_sglang_args}")
+    for tok in extra_sglang_args:
+        if tok == "--":
+            raise SystemExit("End-of-options separator `--` in extra serving args is forbidden (P10-06).")
+        flag_name = tok.split("=", 1)[0]
+        if flag_name in _RESERVED_LAUNCH_FLAGS:
+            raise SystemExit(
+                f"Conflicting/duplicate reserved serving flag {flag_name!r} in extra args is forbidden (P10-06)."
+            )
 
     if "=" not in args.lora_paths:
         raise SystemExit("Invalid --lora-paths format; expected <served_name>=<adapter_dir>")

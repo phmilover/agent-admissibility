@@ -89,7 +89,7 @@ DECISION_KEY_STRINGS: tuple[str, ...] = (
 
 SUPPORTED_COMPACT_MODELS: dict[str, dict[str, int]] = {
     "Qwen/Qwen3-1.7B": {"hidden_size": 2048, "intermediate_size": 6144, "num_layers": 28},
-    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "intermediate_size": 9728, "num_layers": 32},
+    "Qwen/Qwen3.5-4B": {"hidden_size": 2560, "intermediate_size": 9216, "num_layers": 32},
     "Qwen/Qwen3-4B": {"hidden_size": 2560, "intermediate_size": 9728, "num_layers": 36},
 }
 
@@ -190,7 +190,7 @@ def estimate_lora_adapter_size_mb(
 ) -> float:
     """Analytical LoRA adapter safetensors footprint in MB (BF16 = 2 bytes/param)."""
     spec = SUPPORTED_COMPACT_MODELS.get(
-        base_model, {"hidden_size": 2560, "intermediate_size": 9728, "num_layers": 36}
+        base_model, {"hidden_size": 2560, "intermediate_size": 9216, "num_layers": 32}
     )
     h = spec["hidden_size"]
     m = spec["intermediate_size"]
@@ -892,7 +892,7 @@ def verify_jsonl_against_firewall(
     verify_canonical_content: bool = True,
     expected_kind: Literal["auto", "sft", "dpo"] = "auto",
     expected_recipe: str | None = None,
-    require_exact_full_dataset: bool = False,
+    require_exact_full_dataset: bool = True,
     _preloaded_rows: Sequence[Mapping[str, Any]] | None = None,
     _preloaded_file_sha256: str | None = None,
 ) -> list[dict[str, Any]]:

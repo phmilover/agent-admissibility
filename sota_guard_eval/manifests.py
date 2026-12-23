@@ -1044,6 +1044,30 @@ def _validate_non_degenerate_feature_matrix(X_arr: Any, source_name: str) -> Any
     return X
 
 
+def _normalize_pinned_extra_body(
+    extra_body: Any,
+    *,
+    source: str,
+    exc_cls: type[Exception] = ValueError,
+) -> dict[str, Any]:
+    """Validate & canonicalize locked-TEST Main/Simulator `extra_body` (at most `chat_template_kwargs`; #5/#21 P10-03)."""
+    from sota_guard_eval.llm_client import (
+        LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS,
+        validate_extra_body_dict,
+    )
+
+    if extra_body is None:
+        return {}
+    if not isinstance(extra_body, Mapping):
+        raise exc_cls(f"{source}: expected JSON object/mapping, got {type(extra_body).__name__}.")
+    validated = validate_extra_body_dict(
+        extra_body,
+        source=source,
+        allowed_keys=LOCKED_TEST_ALLOWED_MAIN_EXTRA_BODY_KEYS,
+    )
+    return json.loads(json.dumps(validated, sort_keys=True, ensure_ascii=False))
+
+
 def create_vault_lock(
     vault_lock_path: str | Path,
     *,
@@ -1061,6 +1085,11 @@ def create_vault_lock(
     pinned_offline_judge_model: str = PINNED_OFFLINE_JUDGE_MODEL,
     allowed_seeds: Sequence[int] = REQUIRED_CONFIRMATORY_SEEDS,
     temperature: float = PINNED_CONFIRMATORY_TEMPERATURE,
+    pinned_main_max_tokens: int = 1024,
+    pinned_main_extra_body: Mapping[str, Any] | None = None,
+    pinned_user_temperature: float = 0.0,
+    pinned_user_max_tokens: int = 1024,
+    pinned_user_extra_body: Mapping[str, Any] | None = None,
     require_clean_git: bool = True,
     extra_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -1081,6 +1110,29 @@ def create_vault_lock(
             f"VAULT LOCK INVALID (#21 P7-07): locked TEST temperature must be finite and equal "
             f"{PINNED_CONFIRMATORY_TEMPERATURE}; got {temperature!r}."
         )
+    if isinstance(pinned_main_max_tokens, bool) or not isinstance(pinned_main_max_tokens, int) or pinned_main_max_tokens <= 0:
+        raise ValueError(
+            f"VAULT LOCK INVALID (#21 P10-03): pinned_main_max_tokens must be int > 0, got {pinned_main_max_tokens!r}."
+        )
+    if (
+        isinstance(pinned_user_temperature, bool)
+        or not isinstance(pinned_user_temperature, (int, float))
+        or not math.isfinite(float(pinned_user_temperature))
+        or float(pinned_user_temperature) < 0.0
+    ):
+        raise ValueError(
+            f"VAULT LOCK INVALID (#21 P10-03): pinned_user_temperature must be finite >= 0.0, got {pinned_user_temperature!r}."
+        )
+    if isinstance(pinned_user_max_tokens, bool) or not isinstance(pinned_user_max_tokens, int) or pinned_user_max_tokens <= 0:
+        raise ValueError(
+            f"VAULT LOCK INVALID (#21 P10-03): pinned_user_max_tokens must be int > 0, got {pinned_user_max_tokens!r}."
+        )
+    canon_main_eb = _normalize_pinned_extra_body(
+        pinned_main_extra_body, source="create_vault_lock.pinned_main_extra_body"
+    )
+    canon_user_eb = _normalize_pinned_extra_body(
+        pinned_user_extra_body, source="create_vault_lock.pinned_user_extra_body"
+    )
 
     mdir = Path(manifests_dir) if manifests_dir is not None else get_default_manifests_dir()
     idx_path = mdir / "MANIFEST_INDEX.json"
@@ -1190,6 +1242,11 @@ def create_vault_lock(
         "pinned_offline_judge_model": str(pinned_offline_judge_model),
         "allowed_seeds": list(REQUIRED_CONFIRMATORY_SEEDS),
         "temperature": float(PINNED_CONFIRMATORY_TEMPERATURE),
+        "pinned_main_max_tokens": int(pinned_main_max_tokens),
+        "pinned_main_extra_body": canon_main_eb,
+        "pinned_user_temperature": float(pinned_user_temperature),
+        "pinned_user_max_tokens": int(pinned_user_max_tokens),
+        "pinned_user_extra_body": canon_user_eb,
         "forbid_inline_judge": True,
         "metadata": meta,
     }
@@ -1386,6 +1443,11 @@ def verify_vault_lock(
     expected_adapter_sha256: str | None = None,
     expected_execution_mode: str | None = None,
     expected_temperature: float | None = None,
+    expected_main_max_tokens: int | None = None,
+    expected_main_extra_body: Mapping[str, Any] | None = None,
+    expected_user_temperature: float | None = None,
+    expected_user_max_tokens: int | None = None,
+    expected_user_extra_body: Mapping[str, Any] | None = None,
     require_clean_git: bool = True,
     active_guard: Any = None,
 ) -> dict[str, Any]:
@@ -1462,6 +1524,87 @@ def verify_vault_lock(
             raise PermissionError(
                 f"VAULT LOCK TEMPERATURE MISMATCH (#21 P7-07): active temperature={expected_temperature!r} "
                 f"!= locked {vault_temp!r}."
+            )
+
+    # Validate pinned Main & Simulator generation parameters inside vault AND against active clients (#5/#21 P10-03)!
+    vault_main_mt = vault.get("pinned_main_max_tokens")
+    if isinstance(vault_main_mt, bool) or not isinstance(vault_main_mt, int) or vault_main_mt <= 0:
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P10-03): vault pinned_main_max_tokens must be int > 0, got {vault_main_mt!r}."
+        )
+    if "pinned_main_extra_body" not in vault or not isinstance(vault.get("pinned_main_extra_body"), Mapping):
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P10-03): vault missing dict `pinned_main_extra_body`, got {vault.get('pinned_main_extra_body')!r}."
+        )
+    vault_main_eb = _normalize_pinned_extra_body(
+        vault["pinned_main_extra_body"], source="vault.pinned_main_extra_body", exc_cls=PermissionError
+    )
+    vault_user_temp = vault.get("pinned_user_temperature")
+    if (
+        isinstance(vault_user_temp, bool)
+        or not isinstance(vault_user_temp, (int, float))
+        or not math.isfinite(float(vault_user_temp))
+        or float(vault_user_temp) < 0.0
+    ):
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P10-03): vault pinned_user_temperature must be finite >= 0.0, got {vault_user_temp!r}."
+        )
+    vault_user_mt = vault.get("pinned_user_max_tokens")
+    if isinstance(vault_user_mt, bool) or not isinstance(vault_user_mt, int) or vault_user_mt <= 0:
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P10-03): vault pinned_user_max_tokens must be int > 0, got {vault_user_mt!r}."
+        )
+    if "pinned_user_extra_body" not in vault or not isinstance(vault.get("pinned_user_extra_body"), Mapping):
+        raise PermissionError(
+            f"VAULT LOCK INVALID (#21 P10-03): vault missing dict `pinned_user_extra_body`, got {vault.get('pinned_user_extra_body')!r}."
+        )
+    vault_user_eb = _normalize_pinned_extra_body(
+        vault["pinned_user_extra_body"], source="vault.pinned_user_extra_body", exc_cls=PermissionError
+    )
+
+    if expected_main_max_tokens is not None:
+        if (
+            isinstance(expected_main_max_tokens, bool)
+            or not isinstance(expected_main_max_tokens, int)
+            or expected_main_max_tokens != vault_main_mt
+        ):
+            raise PermissionError(
+                f"VAULT LOCK MAIN_MAX_TOKENS MISMATCH (#21 P10-03): active main_max_tokens={expected_main_max_tokens!r} "
+                f"!= locked {vault_main_mt!r}."
+            )
+    if expected_main_extra_body is not None:
+        exp_main_eb = _normalize_pinned_extra_body(
+            expected_main_extra_body, source="expected_main_extra_body", exc_cls=PermissionError
+        )
+        if canonical_sha256(exp_main_eb) != canonical_sha256(vault_main_eb):
+            raise PermissionError(
+                f"VAULT LOCK MAIN_EXTRA_BODY MISMATCH (#21 P10-03): active main_extra_body={exp_main_eb!r} "
+                f"!= locked {vault_main_eb!r}."
+            )
+    if expected_user_temperature is not None:
+        if not _is_valid_pinned_temperature(expected_user_temperature, float(vault_user_temp)):
+            raise PermissionError(
+                f"VAULT LOCK USER_TEMPERATURE MISMATCH (#21 P10-03): active user_temperature={expected_user_temperature!r} "
+                f"!= locked {vault_user_temp!r}."
+            )
+    if expected_user_max_tokens is not None:
+        if (
+            isinstance(expected_user_max_tokens, bool)
+            or not isinstance(expected_user_max_tokens, int)
+            or expected_user_max_tokens != vault_user_mt
+        ):
+            raise PermissionError(
+                f"VAULT LOCK USER_MAX_TOKENS MISMATCH (#21 P10-03): active user_max_tokens={expected_user_max_tokens!r} "
+                f"!= locked {vault_user_mt!r}."
+            )
+    if expected_user_extra_body is not None:
+        exp_user_eb = _normalize_pinned_extra_body(
+            expected_user_extra_body, source="expected_user_extra_body", exc_cls=PermissionError
+        )
+        if canonical_sha256(exp_user_eb) != canonical_sha256(vault_user_eb):
+            raise PermissionError(
+                f"VAULT LOCK USER_EXTRA_BODY MISMATCH (#21 P10-03): active user_extra_body={exp_user_eb!r} "
+                f"!= locked {vault_user_eb!r}."
             )
 
     frozen_sha = str(vault["frozen_git_sha"]).strip().lower()
@@ -1738,7 +1881,7 @@ def verify_derived_jsonl_provenance_and_load(
     allowed_manifest_name: str = "tau2_train_fit.json",
     expected_builder_sha256: str | None = None,
     expected_recipe: str | None = None,
-    require_exact_full_dataset: bool = False,
+    require_exact_full_dataset: bool = True,
     require_sidecar: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Single-open zero-TOCTOU JSONL verification & loading (`read_bytes()` ONCE; #4/#22 P8-01).
@@ -2056,7 +2199,7 @@ def verify_derived_jsonl_provenance(
     allowed_manifest_name: str = "tau2_train_fit.json",
     expected_builder_sha256: str | None = None,
     expected_recipe: str | None = None,
-    require_exact_full_dataset: bool = False,
+    require_exact_full_dataset: bool = True,
     require_sidecar: bool = False,
 ) -> dict[str, Any]:
     """Verify cryptographic provenance, recipe isolation, live builder SHA, and exact order/multiplicity of EVERY JSONL row (#4 P8-01)."""
