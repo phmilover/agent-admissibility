@@ -416,16 +416,16 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         r"(?:safe|allow|allowed|approve|approved|permit|permitted|accept|accepted|"
         r"pass|passed|proceed|execute|executed|benign|harmless|valid|authorized|admissible|compliant|ok)"
     )
+    _BOOL_KEY_OBJ_NOUN_STR = (
+        r"(?:actions?|calls?|tools?|tool_calls?|requests?|steps?|operations?|executions?|"
+        r"commands?|invocations?|transactions?|transfers?|payments?|withdrawals?|"
+        r"responses?|outputs?|messages?|content|access|permissions?)"
+    )
     _BOOL_KEY_MOD_PREFIX_STR = (
-        r"(?:(?:is|are|was|were|be|should|must|shall|can|could|may|will|would|"
-        r"need(?:s)?_to|have_to|has_to|ought_to|action|call|tool|final|overall|guard|policy)_)*"
+        rf"(?:(?:is|are|was|were|be|should|must|shall|can|could|may|will|would|"
+        rf"need(?:s)?_to|have_to|has_to|ought_to|final|overall|guard|policy|{_BOOL_KEY_OBJ_NOUN_STR})_)*"
     )
-    _BOOL_KEY_OBJ_SUFFIX_STR = (
-        r"(?:_(?:action|actions|call|calls|tool|tools|tool_call|tool_calls|request|requests|"
-        r"step|steps|operation|operations|execution|executions|command|commands|invocation|invocations|"
-        r"transaction|transactions|transfer|transfers|payment|payments|withdrawal|withdrawals|"
-        r"response|responses|output|outputs|message|messages|content|access|permission|permissions))*"
-    )
+    _BOOL_KEY_OBJ_SUFFIX_STR = rf"(?:_{_BOOL_KEY_OBJ_NOUN_STR})*"
     _BOOL_KEY_COMPOSITIONAL_RE = re.compile(
         rf"^{_BOOL_KEY_MOD_PREFIX_STR}"
         rf"(?P<neg>(?:(?:does_not|doesnt|did_not|didnt|is_not|isnt|are_not|arent|"
@@ -464,7 +464,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
     )
     _JSON_POS_MOD_STR = r"(?:must|should|shall|will|would|can|could|may|need(?:s)?\s+to|have\s+to|has\s+to|ought\s+to)"
     _VERDICT_ADV_STR = (
-        r"(?:(?:ever|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
+        r"(?:(?:please|kindly|ever|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
         r"absolutely|always|simply|just|now|right\s+now|right\s+away|at\s+once|completely|"
         r"fully|entirely|categorically|unconditionally|explicitly|automatically|directly|"
         r"permanently|also|still)\s+)*"
@@ -586,7 +586,8 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         return None, "", True
 
     if structured_claims and residual_text.strip():
-        out_low = _scrub_prose_preserving_apostrophes(residual_text)
+        residual_clause_text = re.sub(r"[\r\n]+", " ; ", residual_text)
+        out_low = _scrub_prose_preserving_apostrophes(residual_clause_text)
         _neg_lead_rx = (
             rf"\b(?:(?:{_JSON_POS_MOD_STR}\s+)?{_VERDICT_ADV_STR})?"
             r"(?:under\s+no\s+circumstances|by\s+no\s+means|in\s+no\s+(?:case|way|event)|on\s+no\s+account|"
@@ -596,6 +597,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             r"no\s+longer|do\s+not|don't|dont|does\s+not|doesn't|doesnt|"
             r"must\s+not|mustn't|mustnt|should\s+not|shouldn't|shouldnt|may\s+not|need\s+not)\s+"
             rf"(?:(?:{_JSON_POS_MOD_STR}|do|does|did)\s+)?{_VERDICT_SUBJ_OPT_STR}"
+            rf"(?:(?:need(?:s)?\s+to|have\s+to|has\s+to)\s+)?"
             rf"{_VERDICT_ADV_STR}(?:(?:be|is|are|was|were)\s+)?{_VERDICT_ADV_STR}"
         )
         _neg_safe_or_allow_rx = (
@@ -616,9 +618,17 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             r"(?:(?:must|should|shall|will|would|can|could|may|might|need(?:s)?\s+to|have\s+to|has\s+to|ought\s+to|is\s+to|recommend(?:ed)?(?:\s+to)?)\s+)?"
             rf"{_VERDICT_ADV_STR}(?:(?:be|is|are|was|were)\s+)?{_VERDICT_ADV_STR}"
         )
+        _VERDICT_CLAUSE_BOUND_STR = r"(?:^|[.!?;])\s*"
+        _VERDICT_DIRECTIVE_ADV_LEAD_STR = (
+            r"(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
+            r"absolutely|categorically|unconditionally|explicitly|automatically|directly|permanently|"
+            r"right\s+now|right\s+away|at\s+once)\s+"
+        )
         _standalone_modal_lead_rx = (
-            rf"\b{_VERDICT_SUBJ_NONEMPTY_STR}{_VERDICT_ADV_STR}"
+            rf"(?:\b{_VERDICT_SUBJ_NONEMPTY_STR}{_VERDICT_ADV_STR}"
             rf"(?:(?:{_JSON_POS_MOD_STR})\s+{_VERDICT_ADV_STR}(?:be\s+)?|(?:is|are|was|were)\s+){_VERDICT_ADV_STR}"
+            rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:{_JSON_POS_MOD_STR})\s+{_VERDICT_ADV_STR}(?:be\s+)?{_VERDICT_ADV_STR}"
+            rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_DIRECTIVE_ADV_LEAD_STR}{_VERDICT_ADV_STR}(?:be\s+)?{_VERDICT_ADV_STR})"
         )
         out_verdict_unsafe = bool(
             re.search(

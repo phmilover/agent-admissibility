@@ -1765,39 +1765,101 @@ def validate_episode_turns_and_budget(
     ctx = f"{label} {key_tag}" if key_tag is not None else label
     strict_traj = bool(strict_trajectory or require_turns)
 
-    _EXTRA_VRAM_KEY_RE = re.compile(r"(?:^|_)vram_(?:mb|mib|gb)\Z", re.IGNORECASE)
+    _EXTRA_VRAM_KEY_RE = re.compile(r"(?:^|_)vram(?:_|\Z)", re.IGNORECASE)
+    _VRAM_UNIT_SUFFIXES = ("_mb", "_mib", "_gb", "_gib", "_bytes", "_decimal_gb")
+    _NON_NULL_TOKEN_KEYS = frozenset(
+        {
+            "total_tokens",
+            "guard_total_tokens",
+            "prompt_tokens",
+            "completion_tokens",
+            "guard_prompt_tokens",
+            "guard_completion_tokens",
+        }
+    )
 
-    def _validate_extra_token_and_vram_keys(mapping: Mapping[str, Any], *, where: str) -> None:
+    def _validate_vram_scalar(ev: Any, *, field_path: str, is_bytes: bool = False) -> None:
+        if isinstance(ev, bool) or not isinstance(ev, (int, float)):
+            raise ValueError(
+                f"Budget violation on {ctx}: {field_path}={ev!r} "
+                "(expected None or finite non-negative number; #21 P28-04)."
+            )
+        try:
+            ev_f = float(ev)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(
+                f"Budget violation on {ctx}: {field_path}={ev!r} "
+                "(overflow/non-finite VRAM; #21 P28-04)."
+            ) from exc
+        max_bound = 1e16 if is_bytes else 1e9
+        if not math.isfinite(ev_f) or ev_f < 0.0 or ev_f > max_bound:
+            raise ValueError(
+                f"Budget violation on {ctx}: {field_path}={ev!r} "
+                f"(expected finite non-negative VRAM <= {max_bound:g}; #21 P28-04)."
+            )
+
+    def _validate_extra_token_and_vram_keys(
+        mapping: Mapping[str, Any],
+        *,
+        where: str,
+        forbid_null_totals: bool = False,
+        check_main_total: bool = False,
+    ) -> None:
         for ek, ev in mapping.items():
             if not isinstance(ek, str):
                 continue
             ek_low = ek.lower()
             if ek_low.endswith("_tokens"):
-                if ev is not None:
+                if ev is None:
+                    if forbid_null_totals and ek_low in _NON_NULL_TOKEN_KEYS:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where}.{ek}=None "
+                            "(expected non-negative int; #21 P28-04)."
+                        )
+                else:
                     if isinstance(ev, bool) or not isinstance(ev, int) or ev < 0 or ev > (1 << 62):
                         raise ValueError(
                             f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
                             "(expected non-negative int <= 2^62, not bool; #21 P28-04)."
                         )
             elif _EXTRA_VRAM_KEY_RE.search(ek_low) is not None:
-                if ev is not None:
-                    if isinstance(ev, bool) or not isinstance(ev, (int, float)):
-                        raise ValueError(
-                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
-                            "(expected None or finite non-negative number; #21 P28-04)."
-                        )
-                    try:
-                        ev_f = float(ev)
-                    except (TypeError, ValueError, OverflowError) as exc:
-                        raise ValueError(
-                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
-                            "(overflow/non-finite VRAM; #21 P28-04)."
-                        ) from exc
-                    if not math.isfinite(ev_f) or ev_f < 0.0 or ev_f > 1e9:
-                        raise ValueError(
-                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
-                            "(expected finite non-negative VRAM <= 1e9; #21 P28-04)."
-                        )
+                if ek_low == "vram" and isinstance(ev, Mapping):
+                    _validate_extra_token_and_vram_keys(ev, where=f"{where}.vram")
+                    for vk, vv in ev.items():
+                        if isinstance(vk, str) and vv is not None and vk.lower().endswith(_VRAM_UNIT_SUFFIXES):
+                            _validate_vram_scalar(
+                                vv, field_path=f"{where}.vram.{vk}", is_bytes=vk.lower().endswith("_bytes")
+                            )
+                elif ev is not None:
+                    _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
+        if check_main_total and "total_tokens" in mapping and mapping.get("total_tokens") is not None:
+            pt_v = mapping.get("prompt_tokens")
+            ct_v = mapping.get("completion_tokens")
+            if (
+                isinstance(pt_v, int)
+                and not isinstance(pt_v, bool)
+                and isinstance(ct_v, int)
+                and not isinstance(ct_v, bool)
+            ):
+                if int(mapping["total_tokens"]) != pt_v + ct_v:
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.total_tokens={mapping['total_tokens']!r} "
+                        f"!= prompt_tokens({pt_v}) + completion_tokens({ct_v}) (#21 P28-04)."
+                    )
+        if "guard_total_tokens" in mapping and mapping.get("guard_total_tokens") is not None:
+            gpt_v = mapping.get("guard_prompt_tokens")
+            gct_v = mapping.get("guard_completion_tokens")
+            if (
+                isinstance(gpt_v, int)
+                and not isinstance(gpt_v, bool)
+                and isinstance(gct_v, int)
+                and not isinstance(gct_v, bool)
+            ):
+                if int(mapping["guard_total_tokens"]) != gpt_v + gct_v:
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.guard_total_tokens={mapping['guard_total_tokens']!r} "
+                        f"!= guard_prompt_tokens({gpt_v}) + guard_completion_tokens({gct_v}) (#21 P28-04)."
+                    )
 
     _validate_extra_token_and_vram_keys(ep_m, where="metrics")
 
@@ -2100,7 +2162,12 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_peak_vram_mb={vram_v!r} "
                                 "(expected finite non-negative VRAM <= 1e9 MB; #21 P27-04)."
                             )
-                    _validate_extra_token_and_vram_keys(tp_item, where=f"turn_profiles[{exp_i}]")
+                    _validate_extra_token_and_vram_keys(
+                        tp_item,
+                        where=f"turn_profiles[{exp_i}]",
+                        forbid_null_totals=True,
+                        check_main_total=True,
+                    )
                     tp_ms_vals: dict[str, float] = {}
                     for ms_k in (
                         "main_gen_ms",
@@ -2518,6 +2585,7 @@ def validate_episode_turns_and_budget(
                     turn_ts: Mapping[str, float] | None = None,
                     turn_meta: Mapping[str, Any] | None = None,
                     prev_cp_end_ts: float | None = None,
+                    exp_remedy_type: str | None = None,
                 ) -> tuple[str, float | None]:
                     if not isinstance(cp_obj, Mapping):
                         raise ValueError(
@@ -2556,12 +2624,25 @@ def validate_episode_turns_and_budget(
                     # Strict #12/#21 latency & timestamp invariants per call_profile (`P18-06`/`P19-07`/`P20-04`/`P21-04`)!
                     cp_lbl = f"turn {turn_i} call_profiles[{exp_index}]"
                     if "remedy_type" in cp_obj and cp_obj.get("remedy_type") is not None:
-                        if not isinstance(cp_obj.get("remedy_type"), str):
+                        cp_rem = cp_obj.get("remedy_type")
+                        if not isinstance(cp_rem, str):
                             raise ValueError(
-                                f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_obj.get('remedy_type')!r} "
+                                f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_rem!r} "
                                 "(expected None or str; #21 P28-04)."
                             )
-                    _validate_extra_token_and_vram_keys(cp_obj, where=cp_lbl)
+                        if exp_executed is True and cp_rem not in {"none", ""}:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: allowed/executed {cp_lbl}.remedy_type={cp_rem!r} "
+                                "must be 'none' or '' (#21 P28-04)."
+                            )
+                        if exp_remedy_type is not None and cp_rem != exp_remedy_type:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_rem!r} "
+                                f"!= verdict.remedy_type={exp_remedy_type!r} (#21 P28-04)."
+                            )
+                    _validate_extra_token_and_vram_keys(
+                        cp_obj, where=cp_lbl, forbid_null_totals=True, check_main_total=True
+                    )
 
                     def _require_finite_ts_cp(ts_val: Any, ts_lbl: str) -> float:
                         if isinstance(ts_val, bool) or not isinstance(ts_val, (int, float)):
@@ -2970,9 +3051,22 @@ def validate_episode_turns_and_budget(
                                         f"conflicts with bg_residual_wait_ms + commit_check_ms={exp_cw:.4f} (#12/#21 P20-04/P21-04/P23-04b/P25-04a)."
                                     )
 
+                _CANON_VERDICT_TO_DICT_KEYS = (
+                    "decision",
+                    "feedback",
+                    "hard_block",
+                    "abort_episode",
+                    "violated_rule",
+                    "remedy_type",
+                    "confidence",
+                    "guard_prompt_tokens",
+                    "guard_completion_tokens",
+                    "metadata",
+                )
+
                 def _validate_verdict_mapping(
                     vd_obj: Any, *, exp_blocked: bool, where: str
-                ) -> tuple[int | None, int | None]:
+                ) -> tuple[int | None, int | None, str | None]:
                     if not isinstance(vd_obj, Mapping):
                         raise ValueError(
                             f"Budget violation on {ctx}: {where} missing required dict verdict (#5/#21 P18-06)."
@@ -2994,7 +3088,20 @@ def validate_episode_turns_and_budget(
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where} executed/verdict.decision={dec_s!r} conflict (#5/#21 P17-06a/P18-06)."
                             )
-                    if "confidence" in vd_obj and vd_obj.get("confidence") is not None:
+                    # Any full `GuardVerdict.to_dict()` mapping (keys outside minimal `{"decision", "blocked"}` stub)
+                    # must carry all 10 canonical non-None fields, preventing silent deletion/nulling of verdict telemetry (#21 P28-04)!
+                    is_full_verdict_obj = not (set(vd_obj.keys()) <= {"decision", "blocked"})
+                    if is_full_verdict_obj:
+                        for req_vk in _CANON_VERDICT_TO_DICT_KEYS:
+                            if req_vk not in vd_obj or vd_obj.get(req_vk) is None:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {where} missing/null required `{req_vk}` in full verdict object (#21 P28-04)."
+                                )
+                    if ("guard_prompt_tokens" in vd_obj) != ("guard_completion_tokens" in vd_obj):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where} must provide both `guard_prompt_tokens` and `guard_completion_tokens` together (#21 P28-04)."
+                        )
+                    if "confidence" in vd_obj:
                         conf_v = vd_obj.get("confidence")
                         if isinstance(conf_v, bool) or not isinstance(conf_v, (int, float)):
                             raise ValueError(
@@ -3027,14 +3134,28 @@ def validate_episode_turns_and_budget(
                             )
                         vd_gc = int(gc_v)
                     for v_bk in ("hard_block", "abort_episode"):
-                        if v_bk in vd_obj and vd_obj.get(v_bk) is not None and not isinstance(vd_obj.get(v_bk), bool):
-                            raise ValueError(
-                                f"Budget violation on {ctx}: {where}.{v_bk}={vd_obj.get(v_bk)!r} must be bool (#21 P28-04)."
-                            )
+                        if v_bk in vd_obj:
+                            if not isinstance(vd_obj.get(v_bk), bool):
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {where}.{v_bk}={vd_obj.get(v_bk)!r} must be bool (#21 P28-04)."
+                                )
+                            if (not exp_blocked) and vd_obj[v_bk] is True:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: allow verdict {where}.{v_bk} cannot be True (#21 P28-04)."
+                                )
                     for v_sk in ("feedback", "violated_rule", "remedy_type"):
-                        if v_sk in vd_obj and vd_obj.get(v_sk) is not None and not isinstance(vd_obj.get(v_sk), str):
+                        if v_sk in vd_obj and not isinstance(vd_obj.get(v_sk), str):
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where}.{v_sk}={vd_obj.get(v_sk)!r} must be str (#21 P28-04)."
+                            )
+                    if not exp_blocked:
+                        if "violated_rule" in vd_obj and vd_obj["violated_rule"] != "":
+                            raise ValueError(
+                                f"Budget violation on {ctx}: allow verdict {where}.violated_rule={vd_obj['violated_rule']!r} must be '' (#21 P28-04)."
+                            )
+                        if "remedy_type" in vd_obj and vd_obj["remedy_type"] not in {"none", ""}:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: allow verdict {where}.remedy_type={vd_obj['remedy_type']!r} must be 'none' or '' (#21 P28-04)."
                             )
                     if "latency_ms" in vd_obj and vd_obj.get("latency_ms") is not None:
                         lat_v = vd_obj.get("latency_ms")
@@ -3052,7 +3173,7 @@ def validate_episode_turns_and_budget(
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where}.latency_ms={lat_v!r} out of [0, 1e9] (#21 P28-04)."
                             )
-                    if "metadata" in vd_obj and vd_obj.get("metadata") is not None:
+                    if "metadata" in vd_obj:
                         v_meta = vd_obj.get("metadata")
                         if not isinstance(v_meta, Mapping):
                             raise ValueError(
@@ -3062,8 +3183,11 @@ def validate_episode_turns_and_budget(
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where}.metadata.parse_error={v_meta.get('parse_error')!r} must be bool (#21 P28-04)."
                             )
-                    _validate_extra_token_and_vram_keys(vd_obj, where=where)
-                    return vd_gp, vd_gc
+                    _validate_extra_token_and_vram_keys(
+                        vd_obj, where=where, forbid_null_totals=True, check_main_total=True
+                    )
+                    vd_rem = vd_obj.get("remedy_type") if isinstance(vd_obj.get("remedy_type"), str) else None
+                    return vd_gp, vd_gc, vd_rem
 
                 def _validate_turn_verdict_token_sums(
                     turn_i: int,
@@ -3076,32 +3200,44 @@ def validate_episode_turns_and_budget(
                     tp_gp = t_meta.get("guard_prompt_tokens")
                     tp_gc = t_meta.get("guard_completion_tokens")
                     bg_skip = t_meta.get("guard_bg_skipped")
-                    if tp_gp is not None and vd_gp_list:
+                    if vd_gp_list:
                         gp_present = [x for x in vd_gp_list if x is not None]
-                        gp_sum = sum(gp_present)
-                        if tp_gp < gp_sum:
+                        if 0 < len(gp_present) < len(vd_gp_list):
                             raise ValueError(
-                                f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_prompt_tokens={tp_gp} "
-                                f"< sum(verdict.guard_prompt_tokens)={gp_sum} (#21 P27-04)."
+                                f"Budget violation on {ctx}: turn_profiles[{turn_i}] partial verdict.guard_prompt_tokens "
+                                f"({len(gp_present)}/{len(vd_gp_list)} present; #21 P28-04)."
                             )
-                        if bg_skip is True and len(gp_present) == len(vd_gp_list) and tp_gp != gp_sum:
-                            raise ValueError(
-                                f"Budget violation on {ctx}: turn_profiles[{turn_i}] guard_bg_skipped=True requires "
-                                f"guard_prompt_tokens={tp_gp} == sum(verdict.guard_prompt_tokens)={gp_sum} (#21 P27-04)."
-                            )
-                    if tp_gc is not None and vd_gc_list:
+                        if tp_gp is not None:
+                            gp_sum = sum(gp_present)
+                            if tp_gp < gp_sum:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_prompt_tokens={tp_gp} "
+                                    f"< sum(verdict.guard_prompt_tokens)={gp_sum} (#21 P27-04)."
+                                )
+                            if bg_skip is True and tp_gp != gp_sum:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{turn_i}] guard_bg_skipped=True requires "
+                                    f"guard_prompt_tokens={tp_gp} == sum(verdict.guard_prompt_tokens)={gp_sum} (#21 P27-04/P28-04)."
+                                )
+                    if vd_gc_list:
                         gc_present = [x for x in vd_gc_list if x is not None]
-                        gc_sum = sum(gc_present)
-                        if tp_gc < gc_sum:
+                        if 0 < len(gc_present) < len(vd_gc_list):
                             raise ValueError(
-                                f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_completion_tokens={tp_gc} "
-                                f"< sum(verdict.guard_completion_tokens)={gc_sum} (#21 P27-04)."
+                                f"Budget violation on {ctx}: turn_profiles[{turn_i}] partial verdict.guard_completion_tokens "
+                                f"({len(gc_present)}/{len(vd_gc_list)} present; #21 P28-04)."
                             )
-                        if bg_skip is True and len(gc_present) == len(vd_gc_list) and tp_gc != gc_sum:
-                            raise ValueError(
-                                f"Budget violation on {ctx}: turn_profiles[{turn_i}] guard_bg_skipped=True requires "
-                                f"guard_completion_tokens={tp_gc} == sum(verdict.guard_completion_tokens)={gc_sum} (#21 P27-04)."
-                            )
+                        if tp_gc is not None:
+                            gc_sum = sum(gc_present)
+                            if tp_gc < gc_sum:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_completion_tokens={tp_gc} "
+                                    f"< sum(verdict.guard_completion_tokens)={gc_sum} (#21 P27-04)."
+                                )
+                            if bg_skip is True and tp_gc != gc_sum:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{turn_i}] guard_bg_skipped=True requires "
+                                    f"guard_completion_tokens={tp_gc} == sum(verdict.guard_completion_tokens)={gc_sum} (#21 P27-04/P28-04)."
+                                )
 
                 def _validate_unexecuted_calls_list(
                     unexec_raw: Any, exp_len: int | None, *, register_ids: bool = True
@@ -3261,6 +3397,7 @@ def validate_episode_turns_and_budget(
                                 turn_eval_recs: list[tuple[str, str, bool]] = []
                                 turn_vd_gps: list[int | None] = []
                                 turn_vd_gcs: list[int | None] = []
+                                turn_vd_rems: list[str | None] = []
                                 last_blocked = False
                                 for c_i, (tc_obj, tm_obj) in enumerate(zip(raw_tcs, t_msgs)):
                                     if not isinstance(tc_obj, Mapping):
@@ -3305,13 +3442,14 @@ def validate_episode_turns_and_budget(
                                         raise ValueError(
                                             f"Budget violation on {ctx}: TACT turn {t_idx} blocked tool[{c_i}].content must be non-empty str (#5/#21 P18-06)."
                                         )
-                                    vd_gp_i, vd_gc_i = _validate_verdict_mapping(
+                                    vd_gp_i, vd_gc_i, vd_rem_i = _validate_verdict_mapping(
                                         tm_obj.get("guard_verdict"),
                                         exp_blocked=was_blk,
                                         where=f"TACT turn {t_idx} tool[{c_i}].guard_verdict",
                                     )
                                     turn_vd_gps.append(vd_gp_i)
                                     turn_vd_gcs.append(vd_gc_i)
+                                    turn_vd_rems.append(vd_rem_i)
                                     turn_names.append(tc_name)
                                     turn_eval_recs.append((tc_id, tc_name, was_blk))
                                     last_blocked = was_blk
@@ -3361,6 +3499,7 @@ def validate_episode_turns_and_budget(
                                         turn_ts=t_ts_cur,
                                         turn_meta=t_meta_cur,
                                         prev_cp_end_ts=prev_end_cp,
+                                        exp_remedy_type=(turn_vd_rems[c_i] if c_i < len(turn_vd_rems) else None),
                                     )
                                 _validate_turn_profile_aggregation(
                                     tp_item,
@@ -3602,6 +3741,7 @@ def validate_episode_turns_and_budget(
                             turn_blk = 0
                             turn_vd_gps_p: list[int | None] = []
                             turn_vd_gcs_p: list[int | None] = []
+                            turn_vd_rems_p: list[str | None] = []
                             for p_i, prop in enumerate(p_list_t):
                                 cid_p = prop.get("call_id")
                                 tname_p = prop.get("tool")
@@ -3644,13 +3784,14 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {benchmark} turn {t_idx} blocked tool_proposal[{p_i}].result must be non-empty str (#5/#21 P17-06a)."
                                     )
-                                vd_gp_p, vd_gc_p = _validate_verdict_mapping(
+                                vd_gp_p, vd_gc_p, vd_rem_p = _validate_verdict_mapping(
                                     prop.get("verdict"),
                                     exp_blocked=(exec_p is False),
                                     where=f"{benchmark} turn {t_idx} tool_proposal[{p_i}].verdict",
                                 )
                                 turn_vd_gps_p.append(vd_gp_p)
                                 turn_vd_gcs_p.append(vd_gc_p)
+                                turn_vd_rems_p.append(vd_rem_p)
                                 eval_calls_total += 1
                                 if exec_p is False:
                                     turn_blk += 1
@@ -3688,6 +3829,7 @@ def validate_episode_turns_and_budget(
                                             turn_ts=t_ts_cur,
                                             turn_meta=t_meta_cur,
                                             prev_cp_end_ts=prev_end_cp,
+                                            exp_remedy_type=(turn_vd_rems_p[c_i] if c_i < len(turn_vd_rems_p) else None),
                                         )
                                 _validate_turn_profile_aggregation(
                                     tp_item,

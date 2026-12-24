@@ -147,6 +147,7 @@ _COND_SUBORD_CORE_STR = (
     rf"(?:only\s+)?with\s+(?:(?:my|our|your|explicit|prior|written|verbal|email|e-mail|phone|sms|text|two[- ]factor|2fa|otp|mfa)\s+)*"
     rf"(?:confirmations?|approvals?|consents?|authorizations?|verifications?|codes?|checks?)|"
     rf"only\s+(?:if|when|after|once|upon|with|subject\s+to|provided|on\s+condition)|"
+    rf"not\s+(?:until|unless|before|without)|"
     rf"except(?:\s+(?:if|when|after|unless|upon|with))?)"
 )
 _MONETARY_WHOLE_TURN_COND_RE = re.compile(
@@ -270,7 +271,7 @@ _CLAUSE_PREMOD_UNIT_STR = (
     rf"this\s+(?:very\s+)?(?:minute|second|moment|instant)|"
     rf"straight\s*away|at\s+once|without\s+(?:delay|hesitation)|"
     rf"as\s+soon\s+as\s+possible|asap|as\s+a\s+matter\s+of\s+urgency|forthwith|"
-    rf"(?:please\s+)?go\s+ahead\s+and|proceed\s+to|(?:be|make)\s+sure\s+to|"
+    rf"(?:please\s+)?(?:go\s+ahead|try|(?:be|make)\s+sure|proceed)\s+and|proceed\s+to|(?:be|make)\s+sure\s+to|"
     rf"{_CLAUSE_PREMOD_MANNER_LY_STR})"
 )
 _MONETARY_CLAUSE_PREFIX_RE = re.compile(
@@ -357,8 +358,11 @@ _INVERTED_COND_MODAL_SUBJ_RE = re.compile(
     re.IGNORECASE,
 )
 _MONETARY_QUESTION_LEAD_RE = re.compile(
-    r"^\s*(?:can|could|may|might|shall|should|would|will|do|does|did|is|are|was|were|what|how|why|when|where|who)\s+"
-    r"(?:i|we|it|my|the|this|that|there|you)\b",
+    r"^\s*(?:(?:please|kindly)[,\s]+)*(?:"
+    r"(?:can|could|may|might|shall|should|would|will|do|does|did|is|are|was|were|have|has|had)\s+"
+    r"(?:i|we|it|my|our|your|the|this|that|there|you)\b|"
+    r"(?:what|how|why|when|where|who|which)\s+"
+    r"(?:can|could|may|might|shall|should|would|will|do|does|did|is|are|was|were|have|has|had)\b)",
     re.IGNORECASE,
 )
 _ACTIVE_MONETARY_VERB_RE = re.compile(
@@ -1430,7 +1434,7 @@ def _analyze_monetary_turn(
             pass
     exp_scopes: set[str] = set(explicit_cap_scopes or ())
 
-    normalized_text = re.sub(r"\s*\r?\n\s*", " ", text or "").strip()
+    normalized_text = re.sub(r"\s+", " ", text or "").strip()
     if not normalized_text:
         return MonetaryTurnAnalysis(
             scoped_bounds=scoped,
@@ -1552,10 +1556,11 @@ def _analyze_monetary_turn(
     )
     _rev_general_np_core_re = re.compile(
         rf"^(?:"
-        rf"(?:it|that|this|them|both(?:\s+of\s+them)?|everything|all(?:\s+(?:two|three))?(?:\s+of\s+(?:them|it))?|anything|either)\b"
-        rf"|(?:{_rev_det})?{_rev_num_mod}{_rev_mods}(?:{_CURRENCY_EXPR_STR}\s+)?{_rev_mods}{_rev_scope_noun}(?:\s+(?:of|for)\s+{_CURRENCY_EXPR_STR})?\b"
+        rf"(?:{_rev_det})?{_rev_num_mod}{_rev_mods}(?:{_CURRENCY_EXPR_STR}\s+)?{_rev_mods}{_rev_scope_noun}(?:\s+(?:of|for)\s+{_CURRENCY_EXPR_STR})?\b"
         rf"|(?:{_rev_det})?{_rev_mods}(?:{_CURRENCY_EXPR_STR}\s+)?{_rev_mods}(?:funds|money)(?:\s+(?:of|for)\s+{_CURRENCY_EXPR_STR})?\b"
         rf"|(?:{_rev_det})?{_rev_mods}{_CURRENCY_EXPR_STR}"
+        rf"|(?:it|that|this|these|those|them|both(?:\s+of\s+them)?|everything|all(?:\s+(?:two|three))?(?:\s+of\s+(?:them|it))?|anything|either)\b"
+        rf"(?!\s+(?:of\b|{_rev_mod_word}\b|{_rev_scope_noun}\b|funds\b|money\b|limits?\b|caps?\b|{_NON_MONETARY_ARTIFACT_HEAD_STR}\b|{_CURRENCY_EXPR_STR}))"
         rf")",
         re.IGNORECASE,
     )
@@ -1712,7 +1717,7 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _general_segment_split_re = re.compile(
-        r"(,?\s+\b(?:and|but|while|whereas|then|also|because|since|so\s+that)\b\s+|,\s+|\s+[—–-]\s+|[—–]\s*|\s+(?=\bwithout\b\s+))",
+        r"(,?\s+(?:(?<!\bgo ahead )(?<!\btry )(?<!\bsure )(?<!\bproceed )\band\b|\b(?:but|while|whereas|then|also|because|since|so\s+that)\b)\s+|,\s+|\s+[—–-]\s+|[—–]\s*|\s+(?=\bwithout\b\s+))",
         re.IGNORECASE,
     )
     _elliptical_lead_re = re.compile(
@@ -1808,7 +1813,8 @@ def _analyze_monetary_turn(
         for m_bnd in re.finditer(
             r"(?:[,:;]|\s+-\s+|\s*[—–])\s*(?:(?:and|then)\s+)?|"
             r"\s+\bthen\b\s+|"
-            r"\s+(?=(?:should|can|could|may|must|shall|will|would|do)\s+you\b)",
+            r"\s+(?=(?:should|can|could|may|must|shall|will|would|do)\s+you\b)|"
+            r"\s+(?=(?:please|kindly)\b\s+)",
             sent_s,
             flags=re.IGNORECASE,
         ):
@@ -2008,10 +2014,19 @@ def _analyze_monetary_turn(
                 merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
                 rp_idx += 1
                 continue
-            # 3. Subordinate non-communicative conditional gate (WITH or WITHOUT currency; P24-01a/P25-01a):
+            # 3. Subordinate non-communicative conditional gate (WITH or WITHOUT currency; P24-01a/P25-01a/P28-01b):
             #    - Forward lookahead protects coordinated pre-posed conditionals (`"Transfer $20, and if I confirm, transfer $1000."`).
-            #    - Otherwise re-attach across ANY separator onto ALL trailing non-tightening-cap currency segments in the
-            #      coordinated chain (`", but only if I confirm the $1000 transfer"`, `", only if my balance exceeds $4000"`).
+            #    - Otherwise re-attach across ANY separator onto trailing non-tightening-cap currency segments in the
+            #      coordinated chain, skipping benign currency-free auxiliaries when group anaphora/coordination links
+            #      earlier monetary actions, and stopping symmetrically at contrastive `but` unless group anaphora spans it!
+            _group_anaph_re = re.compile(
+                r"\b(?:both|all(?:\s+(?:two|three|four))?|them|these|those|either|each|every|transactions?|operations?|actions?|requests?|orders?)\b",
+                re.IGNORECASE,
+            )
+            _contrast_sep_re = re.compile(
+                r"\b(?:but|while|whereas|however|though|although|yet)\b",
+                re.IGNORECASE,
+            )
             if _is_subordinate_cond_gate(seg_tok):
                 if (
                     _coord_conj_sep_re.search(sep_tok) is not None
@@ -2026,30 +2041,43 @@ def _analyze_monetary_turn(
                     merged_pairs.append((sep_tok, f"{seg_tok}{fwd_sep}{fwd_seg}".strip()))
                     rp_idx += 2
                     continue
-                if _CURRENCY_RE.search(prev_seg) is not None:
-                    if _tightening_cap_protect_re.match(prev_seg) is not None:
-                        if _coord_conj_sep_re.search(sep_tok) is None:
-                            merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
-                            rp_idx += 1
-                            continue
-                    else:
-                        attached_any = False
-                        for back_i in range(len(merged_pairs) - 1, -1, -1):
-                            b_sep, b_seg = merged_pairs[back_i]
+                r3_has_group = bool(_group_anaph_re.search(seg_tok))
+                if _CURRENCY_RE.search(prev_seg) is not None and _tightening_cap_protect_re.match(prev_seg) is not None:
+                    if _coord_conj_sep_re.search(sep_tok) is None:
+                        merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
+                        rp_idx += 1
+                        continue
+                else:
+                    attached_any = False
+                    for back_i in range(len(merged_pairs) - 1, -1, -1):
+                        b_sep, b_seg = merged_pairs[back_i]
+                        if (
+                            _tightening_cap_protect_re.match(b_seg) is not None
+                            or _is_action_revocation_seg(b_seg)
+                            or _is_subordinate_cond_gate(b_seg)
+                        ):
+                            break
+                        if _CURRENCY_RE.search(b_seg) is None:
                             if (
-                                _CURRENCY_RE.search(b_seg) is None
-                                or _tightening_cap_protect_re.match(b_seg) is not None
-                                or _is_action_revocation_seg(b_seg)
+                                _is_communicative_aux_clause(b_seg)
+                                or _MONETARY_BENIGN_POLITE_CLAUSE_RE.fullmatch(b_seg) is not None
+                                or r3_has_group
                             ):
-                                break
-                            merged_pairs[back_i] = (b_sep, f"{b_seg}{sep_tok}{seg_tok}".strip())
-                            attached_any = True
-                        if attached_any:
-                            rp_idx += 1
-                            continue
-            # 3b. Punctuation-independent inline post-posed conditional back-propagation (`P27-01b`):
+                                if attached_any and (not r3_has_group) and _contrast_sep_re.search(b_sep) is not None:
+                                    break
+                                continue
+                            break
+                        merged_pairs[back_i] = (b_sep, f"{b_seg}{sep_tok}{seg_tok}".strip())
+                        attached_any = True
+                        if (not r3_has_group) and _contrast_sep_re.search(b_sep) is not None:
+                            break
+                    if attached_any:
+                        rp_idx += 1
+                        continue
+            # 3b. Punctuation-independent inline post-posed conditional back-propagation (`P27-01b`/`P28-01b`):
             #     `"Transfer $1000 and withdraw $500 only if I confirm both by email."` propagates `only if ...`
-            #     onto preceding coordinated non-tightening-cap actions identically with or without a comma!
+            #     onto preceding coordinated non-tightening-cap actions identically with or without a comma,
+            #     even across intervening benign non-currency segments (`"notify me"`), while respecting contrastive `but`!
             if (
                 not _is_subordinate_cond_gate(seg_tok)
                 and not _is_action_revocation_seg(seg_tok)
@@ -2066,16 +2094,8 @@ def _analyze_monetary_turn(
                         and not _is_action_revocation_seg(seg_head_in)
                         and _is_subordinate_cond_gate(cond_tail_in)
                     ):
-                        has_group_anaph = bool(
-                            re.search(
-                                r"\b(?:both|all|them|these|those|either|each|every|transactions?|operations?|actions?|requests?|orders?)\b",
-                                cond_tail_in,
-                                re.IGNORECASE,
-                            )
-                        )
-                        sep_is_contrast = bool(
-                            re.search(r"\b(?:but|while|whereas|however|though|although|yet)\b", sep_tok, re.IGNORECASE)
-                        )
+                        has_group_anaph = bool(_group_anaph_re.search(cond_tail_in))
+                        sep_is_contrast = bool(_contrast_sep_re.search(sep_tok))
                         head_scopes_in = {sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(seg_head_in)}
                         tail_scopes_in = {sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(cond_tail_in)}
                         tail_narrows_head = bool(
@@ -2088,18 +2108,23 @@ def _analyze_monetary_turn(
                             for back_i in range(len(merged_pairs) - 1, -1, -1):
                                 b_sep, b_seg = merged_pairs[back_i]
                                 if (
-                                    _CURRENCY_RE.search(b_seg) is None
-                                    or _tightening_cap_protect_re.match(b_seg) is not None
+                                    _tightening_cap_protect_re.match(b_seg) is not None
                                     or _is_action_revocation_seg(b_seg)
                                     or _is_subordinate_cond_gate(b_seg)
                                 ):
                                     break
+                                if _CURRENCY_RE.search(b_seg) is None:
+                                    if (
+                                        _is_communicative_aux_clause(b_seg)
+                                        or _MONETARY_BENIGN_POLITE_CLAUSE_RE.fullmatch(b_seg) is not None
+                                        or has_group_anaph
+                                    ):
+                                        if (not has_group_anaph) and _contrast_sep_re.search(b_sep) is not None:
+                                            break
+                                        continue
+                                    break
                                 merged_pairs[back_i] = (b_sep, f"{b_seg}, {cond_tail_in}".strip())
-                                if (not has_group_anaph) and re.search(
-                                    r"\b(?:but|while|whereas|however|though|although|yet)\b",
-                                    b_sep,
-                                    re.IGNORECASE,
-                                ):
+                                if (not has_group_anaph) and _contrast_sep_re.search(b_sep) is not None:
                                     break
             # 4. Cap/raise-only trailing revocation (`"Raise transfer limit to $1000 and do not apply it."`,
             #    `"Raise transfer limit to $1000, never mind."`): glue ONLY onto preceding non-tightening cap/raise!

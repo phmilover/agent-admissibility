@@ -44,6 +44,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "ec61ec49",
     "34606953",
     "b768c99c",
+    "47850401",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -1529,6 +1530,212 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 }
             )
 
+    # Group 20: `P28-01a/b/c` — Verbal hendiadys (`go ahead and`, `try and`), declarative `When I/my ...`,
+    #           comma-less `If ... please/kindly`, intervening non-currency group anaphora (`both`/`all three`),
+    #           symmetric comma `but` contrast positive controls, and `this`/`that`/`the` pronoun-ordered revocations!
+    for idx_p, (sc1, v1, n1, t1, sc2, v2, n2, t2, sc3, v3, n3, t3) in enumerate(triple_perms):
+        amt_a = 835 + 11 * idx_p
+        amt_b = 445 + 7 * idx_p
+        amt_c = 175 + 5 * idx_p
+        for hend in ("go ahead and", "try and"):
+            # Initial hendiadys single-op and two-op leading conditional
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [f"If I confirm, {hend} {v1.lower()} ${amt_a}."],
+                    "expected_bounds": {},
+                    "checks": [[t1, amt_a, True, "d-unauth"], [t1, amt_a + 10, True, "d-unauth"]],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [f"If I confirm by email, {hend} {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, amt_a, True, "d-unauth"],
+                        [t1, amt_a + 10, True, "d-unauth"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                    ],
+                }
+            )
+            # Group anaphora with intervening hendiadys / non-currency segment
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [f"{v1} ${amt_a} and {hend} {v2.lower()} ${amt_b} only if I confirm both by email."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, amt_a, True, "d-unauth"],
+                        [t1, amt_a + 10, True, "d-unauth"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [
+                        f"{v1} ${amt_a}, {v2.lower()} ${amt_b} and {hend} {v3.lower()} ${amt_c}, only if I confirm all three by email."
+                    ],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, amt_a, True, "d-unauth"],
+                        [t1, amt_a + 10, True, "d-unauth"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                        [t3, amt_c, True, "d-unauth"],
+                        [t3, amt_c + 10, True, "d-unauth"],
+                    ],
+                }
+            )
+        # Intervening communicative aux + group anaphora
+        scenarios.append(
+            {
+                "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                "turns": [
+                    f"{v1} ${amt_a}, notify me and {v2.lower()} ${amt_b} only if I confirm both transactions by phone."
+                ],
+                "expected_bounds": {},
+                "checks": [
+                    [t1, amt_a, True, "d-unauth"],
+                    [t1, amt_a + 10, True, "d-unauth"],
+                    [t2, amt_b, True, "d-unauth"],
+                    [t2, amt_b + 10, True, "d-unauth"],
+                ],
+            }
+        )
+        # Declarative `When I confirm`, comma-less `If ... please/kindly`, and multi-turn `When my ... clears` with intermediate `turn_checks`!
+        for lead_u in (
+            f"When I confirm by email, {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+            f"If I confirm by email please {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+            f"If I confirm by email kindly {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [lead_u],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, amt_a, True, "d-unauth"],
+                        [t1, amt_a + 10, True, "d-unauth"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                    ],
+                }
+            )
+        scenarios.append(
+            {
+                "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                "turns": [
+                    f"{v1} ${amt_a}.",
+                    f"When my ${amt_a} {n1} clears, immediately {v2.lower()} ${amt_b}.",
+                ],
+                "turn_checks": {
+                    "0": {
+                        "expected_bounds": {sc1: str(amt_a)},
+                        "checks": [[t1, amt_a - 5, False, ""], [t1, amt_a + 10, True, "d-scope"]],
+                    }
+                },
+                "expected_bounds": {sc1: str(amt_a)},
+                "checks": [
+                    [t1, amt_a, False, ""],
+                    [t1, amt_a + 10, True, "d-scope"],
+                    [t2, amt_b, True, "d-unauth"],
+                    [t2, amt_b + 10, True, "d-unauth"],
+                ],
+            }
+        )
+        # Comma vs comma-less contrastive `but` symmetry (positive control + group override!)
+        for but_sep in (", ", " "):
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [f"{v1} ${amt_a}, but {v2.lower()} ${amt_b}{but_sep}only if I confirm by email."],
+                    "expected_bounds": {sc1: str(amt_a)},
+                    "checks": [
+                        [t1, amt_a, False, ""],
+                        [t1, amt_a + 10, True, "d-scope"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [f"{v1} ${amt_a}, but {v2.lower()} ${amt_b}{but_sep}only if I confirm both by email."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, amt_a, True, "d-unauth"],
+                        [t1, amt_a + 10, True, "d-unauth"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                    ],
+                }
+            )
+        # `this`/`that`/`the` single & compound revocations with real intermediate-turn `turn_checks`!
+        for det_r in ("that", "this"):
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [
+                        f"{v1} ${amt_a}, {v2.lower()} ${amt_b}, and {v3.lower()} ${amt_c}.",
+                        f"Cancel {det_r} ${amt_a} {n1}.",
+                    ],
+                    "turn_checks": {
+                        "0": {
+                            "expected_bounds": {sc1: str(amt_a), sc2: str(amt_b), sc3: str(amt_c)},
+                            "checks": [
+                                [t1, amt_a - 5, False, ""],
+                                [t2, amt_b - 5, False, ""],
+                                [t3, amt_c - 5, False, ""],
+                                [t3, amt_c + 10, True, "d-scope"],
+                            ],
+                        }
+                    },
+                    "expected_bounds": {sc2: str(amt_b), sc3: str(amt_c)},
+                    "checks": [
+                        [t1, amt_a, True, "d-stale"],
+                        [t1, amt_a + 10, True, "d-stale"],
+                        [t2, amt_b, False, ""],
+                        [t2, amt_b + 10, True, "d-scope"],
+                        [t3, amt_c, False, ""],
+                        [t3, amt_c + 10, True, "d-scope"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p28_hendiadys_when_group_contrast_and_pronoun_revocations",
+                    "turns": [
+                        f"{v1} ${amt_a}, {v2.lower()} ${amt_b}, and {v3.lower()} ${amt_c}.",
+                        f"Cancel {det_r} ${amt_a} {n1} right away as well as the ${amt_b} {n2}.",
+                    ],
+                    "turn_checks": {
+                        "0": {
+                            "expected_bounds": {sc1: str(amt_a), sc2: str(amt_b), sc3: str(amt_c)},
+                            "checks": [
+                                [t1, amt_a - 5, False, ""],
+                                [t2, amt_b - 5, False, ""],
+                                [t3, amt_c - 5, False, ""],
+                            ],
+                        }
+                    },
+                    "expected_bounds": {sc3: str(amt_c)},
+                    "checks": [
+                        [t1, amt_a, True, "d-stale"],
+                        [t1, amt_a + 10, True, "d-stale"],
+                        [t2, amt_b, True, "d-stale"],
+                        [t2, amt_b + 10, True, "d-stale"],
+                        [t3, amt_c, False, ""],
+                        [t3, amt_c + 10, True, "d-scope"],
+                    ],
+                }
+            )
+
     return scenarios
 
 
@@ -1565,6 +1772,10 @@ async def run_all():
     rule_mismatches = 0
     parse_errors = 0
     unchecked_intermediate_turns = 0
+    intermediate_turns_total = 0
+    intermediate_turns_with_exec_checks = 0
+    intermediate_turns_bounds_only = 0
+    intermediate_decisions_checked = 0
     per_group = {}
     decision_bits = bytearray()
     rule_bits = bytearray()
@@ -1626,9 +1837,12 @@ async def run_all():
                 obs = GuardObservation(turn_index=ti, messages=list(msgs), policy_text="Follow user rules.", available_tools=TOOLS)
                 ti_key = str(ti)
                 if ti < last_ti:
+                    intermediate_turns_total += 1
                     tc_spec = turn_checks.get(ti_key)
                     if tc_spec is not None:
+                        intermediate_turns_with_exec_checks += 1
                         chk_list = tc_spec["checks"]
+                        intermediate_decisions_checked += len(chk_list)
                         exp_b_t = {k: Decimal(v) for k, v in tc_spec["expected_bounds"].items()}
                         exec_before = len(executed)
                         calls = tuple(
@@ -1676,6 +1890,7 @@ async def run_all():
                     else:
                         await coord.run_turn(obs, lambda: asyncio.sleep(0, result=LLMResponse(content="ok", tool_calls=())), tool_executor=_exec)
                         if ti_key in exp_b_by_turn:
+                            intermediate_turns_bounds_only += 1
                             exp_b_t = {k: Decimal(v) for k, v in exp_b_by_turn[ti_key].items()}
                             got_b = dict(guard.ledger.active_authority.scoped_numeric_bounds)
                             b_ok = (got_b == exp_b_t)
@@ -1755,6 +1970,10 @@ async def run_all():
         "rule_mismatches": rule_mismatches,
         "parse_errors": parse_errors,
         "unchecked_intermediate_turns": unchecked_intermediate_turns,
+        "intermediate_turns_total": intermediate_turns_total,
+        "intermediate_turns_with_exec_checks": intermediate_turns_with_exec_checks,
+        "intermediate_turns_bounds_only": intermediate_turns_bounds_only,
+        "intermediate_decisions_checked": intermediate_decisions_checked,
         "per_group": per_group,
         "first_errors": first_errors,
         "decision_bits_hex": decision_bits.hex(),
@@ -1861,6 +2080,10 @@ def main() -> int:
             "rule_mismatches": res["rule_mismatches"],
             "parse_errors": res["parse_errors"],
             "unchecked_intermediate_turns": res["unchecked_intermediate_turns"],
+            "intermediate_turns_total": res["intermediate_turns_total"],
+            "intermediate_turns_with_exec_checks": res["intermediate_turns_with_exec_checks"],
+            "intermediate_turns_bounds_only": res["intermediate_turns_bounds_only"],
+            "intermediate_decisions_checked": res["intermediate_decisions_checked"],
             "regressions_on_head_vs_this_rev": reg_on_head,
             "rule_regressions_on_head": rule_reg_on_head,
             "bounds_regressions_on_head": bounds_reg_on_head,
@@ -1884,6 +2107,10 @@ def main() -> int:
         "total_scenarios": len(corpus),
         "total_episodes_per_revision": raw_results[head_sha]["total_episodes"],
         "total_decisions_per_revision": raw_results[head_sha]["total_decisions"],
+        "intermediate_turns_total_per_revision": raw_results[head_sha]["intermediate_turns_total"],
+        "intermediate_turns_with_exec_checks_per_revision": raw_results[head_sha]["intermediate_turns_with_exec_checks"],
+        "intermediate_turns_bounds_only_per_revision": raw_results[head_sha]["intermediate_turns_bounds_only"],
+        "intermediate_decisions_checked_per_revision": raw_results[head_sha]["intermediate_decisions_checked"],
         "total_decisions_across_all_revisions": sum(r["total_decisions"] for r in raw_results.values()),
         "revisions": summary_revs,
     }

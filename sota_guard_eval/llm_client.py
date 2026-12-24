@@ -614,6 +614,28 @@ _INTERNAL_WIRE_SENTINEL_KEYS: frozenset[str] = frozenset(
 )
 
 
+def _contains_internal_wire_sentinel_key(obj: Any, *, allow_root: bool = False, _depth: int = 0) -> bool:
+    """Recursively detect internal client sentinel keys anywhere in an untrusted wire/raw payload tree (#14 P28-03)."""
+    if _depth > 64:
+        return True
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            if isinstance(k, str) and k in _INTERNAL_WIRE_SENTINEL_KEYS:
+                if not (allow_root and _depth == 0):
+                    return True
+            if isinstance(v, (Mapping, list, tuple)):
+                if _contains_internal_wire_sentinel_key(v, allow_root=allow_root, _depth=_depth + 1):
+                    return True
+        return False
+    if isinstance(obj, (list, tuple)):
+        for item in obj:
+            if isinstance(item, (Mapping, list, tuple)):
+                if _contains_internal_wire_sentinel_key(item, allow_root=allow_root, _depth=_depth + 1):
+                    return True
+        return False
+    return False
+
+
 def _is_valid_lp_container_fields(
     cont: Mapping[str, Any],
     *,
@@ -675,18 +697,32 @@ def _is_valid_embedded_choices(choices: Any, *, check_unknown_lp_keys: bool = Tr
                 return False
             if any(isinstance(mk, str) and "logprob" in mk.lower() for mk in w_msg.keys()):
                 return False
-            if isinstance(w_msg.get("tool_calls"), list):
-                for tc_item in w_msg["tool_calls"]:
-                    if isinstance(tc_item, Mapping):
-                        tc_fn = tc_item.get("function")
-                        if isinstance(tc_fn, Mapping):
-                            tc_args = tc_fn.get("arguments")
-                            if isinstance(tc_args, str) and tc_args.strip():
-                                if _has_duplicate_keys_in_json_arg_str(tc_args):
-                                    return False
-                            elif isinstance(tc_args, (Mapping, list, tuple)):
-                                if _has_duplicate_keys_in_args_obj(tc_args):
-                                    return False
+            if "tool_calls" in w_msg and w_msg.get("tool_calls") is not None:
+                w_tcs = w_msg.get("tool_calls")
+                if not isinstance(w_tcs, list):
+                    return False
+                for tc_item in w_tcs:
+                    if not isinstance(tc_item, Mapping):
+                        return False
+                    tc_id = tc_item.get("id")
+                    if tc_id is not None and not isinstance(tc_id, str):
+                        return False
+                    if tc_item.get("type") != "function":
+                        return False
+                    tc_fn = tc_item.get("function")
+                    if not isinstance(tc_fn, Mapping):
+                        return False
+                    if not isinstance(tc_fn.get("name"), str):
+                        return False
+                    tc_args = tc_fn.get("arguments")
+                    if not isinstance(tc_args, (str, Mapping)):
+                        return False
+                    if isinstance(tc_args, str) and tc_args.strip():
+                        if _has_duplicate_keys_in_json_arg_str(tc_args):
+                            return False
+                    elif isinstance(tc_args, Mapping):
+                        if _has_duplicate_keys_in_args_obj(tc_args):
+                            return False
         try:
             Choice.model_validate(dict(ch), strict=True)
         except Exception:
@@ -741,8 +777,8 @@ def has_malformed_raw_llm_payload(
     if "usage" in raw and not _is_valid_usage_mapping(raw.get("usage")):
         return True
     if "choices" in raw:
-        # An external OpenAI `chat.completion` wire object MUST NEVER carry internal client sentinel keys (#14 P27-03)!
-        if any(k in raw for k in _INTERNAL_WIRE_SENTINEL_KEYS):
+        # An external OpenAI `chat.completion` wire object MUST NEVER carry internal client sentinel keys at any depth (#14 P27-03/P28-03)!
+        if _contains_internal_wire_sentinel_key(raw, allow_root=False):
             return True
         if not _is_valid_embedded_choices(raw.get("choices"), check_unknown_lp_keys=check_choice_unknown_lp_keys):
             return True
@@ -760,6 +796,8 @@ def has_malformed_raw_llm_payload(
             ChatCompletion.model_validate(strict_probe_d, strict=True)
         except Exception:
             return True
+    elif _contains_internal_wire_sentinel_key(raw, allow_root=True):
+        return True
 
     if not _is_valid_lp_container_fields(raw, allowed_lp_keys=_KNOWN_RAW_LOGPROB_KEYS):
         return True
@@ -797,7 +835,7 @@ def normalize_raw_chat_completion_payload(
     """
     if not isinstance(raw, Mapping) or "choices" not in raw:
         return raw
-    if any(k in raw for k in _INTERNAL_WIRE_SENTINEL_KEYS) or has_malformed_raw_llm_payload(
+    if _contains_internal_wire_sentinel_key(raw, allow_root=False) or has_malformed_raw_llm_payload(
         raw, check_choice_unknown_lp_keys=False
     ):
         return {
@@ -1114,6 +1152,11 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                                 if ch_idx == 0:
                                     raise ValueError("HTTP wire JSON tool_calls[].id must be str or null")
                                 field_violation = True
+                            if tc_item.get("type") != "function":
+                                if ch_idx == 0:
+                                    raise ValueError("HTTP wire JSON tool_calls[].type must be 'function'")
+                                field_violation = True
+                                continue
                             tc_fn = tc_item.get("function")
                             if not isinstance(tc_fn, Mapping):
                                 if ch_idx == 0:
