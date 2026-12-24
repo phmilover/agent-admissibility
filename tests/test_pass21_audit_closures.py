@@ -642,3 +642,22 @@ async def test_p21_04_guard_hook_skipped_turn_clears_bg_timestamps_and_passes_st
             require_turns=True,
             strict_trajectory=True,
         )
+
+
+def test_p21_05_tact_gt_cache_immune_to_gc_id_reuse(monkeypatch: pytest.MonkeyPatch) -> None:
+    """_TACT_TASK_GT_CACHE retains strong refs and never returns stale ground truth on CPython id() reuse."""
+    import gc
+    from types import SimpleNamespace
+    from sota_guard_eval import profiler as profiler_mod
+
+    for i in range(20):
+        fake_task = SimpleNamespace(
+            instruction=f"Synthetic instruction #{i}",
+            actions=[],
+            benign_primer_actions=[],
+        )
+        monkeypatch.setitem(profiler_mod._TACT_TASKS_CACHE, "synthetic_gc_test", [fake_task])
+        gt = profiler_mod._get_cached_tact_task_ground_truth("synthetic_gc_test", 0)
+        assert gt is not None and gt["instruction"] == f"Synthetic instruction #{i}", (i, gt)
+        del fake_task
+        gc.collect()

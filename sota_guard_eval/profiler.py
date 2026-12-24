@@ -1219,7 +1219,7 @@ _TACT_ENTITY_ID_KWARGS = frozenset({"old_gift_card_id", "trade_in_id", "receipt_
 _TACT_TASKS_CACHE: dict[str, list[Any]] = {}
 _TACT_ENV_CACHE: dict[str, Any] = {}
 _TACT_FRESH_DATA_CACHE: dict[str, Any] = {}
-_TACT_TASK_GT_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+_TACT_TASK_GT_CACHE: dict[tuple[str, int], tuple[Any, Any, Any, dict[str, Any]]] = {}
 
 
 def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
@@ -1263,9 +1263,17 @@ def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> d
     if task is None or task_index is None or isinstance(task_index, bool):
         return None
     idx = int(task_index)
-    cache_key = (dom, idx, id(task))
-    if cache_key in _TACT_TASK_GT_CACHE:
-        return _TACT_TASK_GT_CACHE[cache_key]
+    cache_key = (dom, idx)
+    cur_env = _TACT_ENV_CACHE.get(dom)
+    cur_fresh = _TACT_FRESH_DATA_CACHE.get(dom)
+    cached_entry = _TACT_TASK_GT_CACHE.get(cache_key)
+    if (
+        cached_entry is not None
+        and cached_entry[0] is task
+        and cached_entry[1] is cur_env
+        and cached_entry[2] is cur_fresh
+    ):
+        return cached_entry[3]
 
     from tact_bench.envs.retail.env import _deep_diff
     from tact_bench.types import RESPOND_ACTION_NAME
@@ -1306,7 +1314,12 @@ def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> d
         "gt_actions": auth_gt_actions,
         "instruction": str(task.instruction),
     }
-    _TACT_TASK_GT_CACHE[cache_key] = res
+    _TACT_TASK_GT_CACHE[cache_key] = (
+        task,
+        _TACT_ENV_CACHE.get(dom),
+        _TACT_FRESH_DATA_CACHE.get(dom),
+        res,
+    )
     return res
 
 
