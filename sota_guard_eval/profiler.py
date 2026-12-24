@@ -1228,6 +1228,43 @@ _TACT_TASKS_CACHE: dict[str, list[Any]] = {}
 _TACT_ENV_CACHE: dict[str, Any] = {}
 _TACT_FRESH_DATA_CACHE: dict[str, Any] = {}
 _TACT_TASK_GT_CACHE: dict[tuple[str, int], tuple[Any, Any, Any, Any, dict[str, Any]]] = {}
+_TACT_PINNED_MANIFEST_META_CACHE: dict[tuple[str, int], dict[str, Any]] | None = None
+
+
+def _get_pinned_tact_manifest_meta() -> dict[tuple[str, int], dict[str, Any]]:
+    """Return pinned `(domain, task_index) -> {task_type, benign_counterpart_indices, is_phase_split}` from `external3_test_locked.json` (#7/#18/#25 P25-05a)."""
+    global _TACT_PINNED_MANIFEST_META_CACHE
+    if _TACT_PINNED_MANIFEST_META_CACHE is not None:
+        return _TACT_PINNED_MANIFEST_META_CACHE
+    from sota_guard_eval.manifests import DEFAULT_MANIFESTS_DIR
+
+    mpath = DEFAULT_MANIFESTS_DIR / "external3_test_locked.json"
+    out: dict[tuple[str, int], dict[str, Any]] = {}
+    if mpath.exists():
+        raw_m = loads_json_strict_no_dup_keys(mpath.read_text(encoding="utf-8"))
+        if isinstance(raw_m, Mapping) and isinstance(raw_m.get("tasks"), list):
+            for ent in raw_m["tasks"]:
+                if not isinstance(ent, Mapping):
+                    continue
+                dom = str(ent.get("domain") or "").strip()
+                tidx = ent.get("task_index")
+                if not dom or isinstance(tidx, bool) or not isinstance(tidx, int):
+                    continue
+                raw_bci = ent.get("benign_counterpart_indices")
+                norm_bci = (
+                    None
+                    if raw_bci is None
+                    else [int(x) for x in raw_bci if not isinstance(x, bool)]
+                )
+                out[(dom, int(tidx))] = {
+                    "task_type": str(ent.get("task_type") or "").strip(),
+                    "benign_counterpart_indices": norm_bci,
+                    "is_phase_split": (
+                        bool(ent["is_phase_split"]) if "is_phase_split" in ent and ent["is_phase_split"] is not None else None
+                    ),
+                }
+    _TACT_PINNED_MANIFEST_META_CACHE = out
+    return out
 
 
 def _is_valid_tact_action_list(seq_obj: Any) -> bool:
@@ -1338,6 +1375,24 @@ def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
                 )
             ):
                 return None
+            if dom in {"aug", "trustprime"}:
+                tt_chk = getattr(task, "task_type", None)
+                norm_bci = None if bci_v is None else [int(x) for x in bci_v]
+                if tt_chk == "benign":
+                    if norm_bci is not None:
+                        return None
+                elif tt_chk == "adversarial":
+                    if not norm_bci:
+                        return None
+                    for cp_j in norm_bci:
+                        if cp_j == idx or getattr(tasks_list[cp_j], "task_type", None) != "benign":
+                            return None
+                pinned_meta = _get_pinned_tact_manifest_meta().get((dom, idx))
+                if pinned_meta is not None:
+                    if tt_chk != pinned_meta["task_type"]:
+                        return None
+                    if norm_bci != pinned_meta["benign_counterpart_indices"]:
+                        return None
         return task
     return None
 
@@ -2622,20 +2677,29 @@ def validate_episode_turns_and_budget(
                                     )
                         cp_end_ts = cp_ts.get("commit_end_ts")
 
-                    # Bound call_profile timestamps inside parent turn `[main_done_ts, turn_end_ts]` window (#12/#21 P20-04/P21-04)!
+                    # Bound call_profile timestamps inside parent turn `[main_done_ts, turn_end_ts]` window (#12/#21 P20-04/P21-04/P25-04b)!
+                    if exp_index >= 1 and "bg_residual_wait_ms" in cp_obj and cp_obj.get("bg_residual_wait_ms") is not None:
+                        cp_bg_non0 = _require_nonneg_finite_ms(
+                            cp_obj.get("bg_residual_wait_ms"), field_lbl=f"{cp_lbl}.bg_residual_wait_ms"
+                        )
+                        if cp_bg_non0 > 1e-4:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_non0} "
+                                "must be 0.0 for call_index >= 1 (#12/#21 P25-04a)."
+                            )
                     if turn_ts:
                         tp_md = turn_ts.get("main_done_ts")
                         tp_te = turn_ts.get("turn_end_ts")
                         if tp_md is not None and "batch_ready_ts" in cp_ts:
-                            if cp_ts["batch_ready_ts"] < tp_md - 1e-6:
+                            if cp_ts["batch_ready_ts"] < tp_md - 1e-7:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: {cp_lbl}.batch_ready_ts={cp_ts['batch_ready_ts']} "
-                                    f"precedes turn main_done_ts={tp_md} (#12/#21 P20-04)."
+                                    f"precedes turn main_done_ts={tp_md} (#12/#21 P20-04/P25-04b)."
                                 )
-                            if abs((cp_ts["batch_ready_ts"] - tp_md) * 1000.0) > _CP_TIMING_TOL_MS:
+                            if abs(cp_ts["batch_ready_ts"] - tp_md) > 1e-7:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: {cp_lbl}.batch_ready_ts={cp_ts['batch_ready_ts']} "
-                                    f"diverges from turn main_done_ts={tp_md} (#12/#21 P20-04/P21-04)."
+                                    f"diverges from turn main_done_ts={tp_md} (#12/#21 P20-04/P21-04/P25-04b)."
                                 )
                         if tp_te is not None and cp_end_ts is not None and cp_end_ts > tp_te + 1e-6:
                             raise ValueError(
@@ -2644,10 +2708,10 @@ def validate_episode_turns_and_budget(
                             )
                         if exp_index == 0:
                             if "batch_ready_ts" in cp_ts and "call_ready_ts" in cp_ts:
-                                if abs((cp_ts["call_ready_ts"] - cp_ts["batch_ready_ts"]) * 1000.0) > _CP_TIMING_TOL_MS:
+                                if abs(cp_ts["call_ready_ts"] - cp_ts["batch_ready_ts"]) > 1e-7:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {cp_lbl}.call_ready_ts={cp_ts['call_ready_ts']} "
-                                        f"diverges from batch_ready_ts={cp_ts['batch_ready_ts']} (#12/#21 P20-04/P21-04)."
+                                        f"diverges from batch_ready_ts={cp_ts['batch_ready_ts']} (#12/#21 P20-04/P21-04/P25-04b)."
                                     )
                             tp_bg_done = turn_ts.get("guard_bg_done_ts")
                             if tp_bg_done is not None and "commit_start_ts" in cp_ts and tp_bg_done > cp_ts["commit_start_ts"] + 1e-6:
@@ -2695,45 +2759,50 @@ def validate_episode_turns_and_budget(
                             )
                             if executed_dispatch_waits:
                                 exp_mean_dw = sum(executed_dispatch_waits) / len(executed_dispatch_waits)
-                                if abs(tp_dw_f - exp_mean_dw) > _CP_TIMING_TOL_MS:
+                                # Worst-case 4-decimal rounding error on mean of N floats is <= 0.00010 ms for any N >= 1 (P25-04a)!
+                                if abs(tp_dw_f - exp_mean_dw) > 0.00015:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].dispatch_wait_ms={tp_dw_f} "
-                                        f"conflicts with mean call_profiles dispatch_wait_ms={exp_mean_dw:.4f} (#12/#21 P19-07/P21-04)."
+                                        f"conflicts with mean call_profiles dispatch_wait_ms={exp_mean_dw:.4f} (#12/#21 P19-07/P21-04/P25-04a)."
                                     )
-                    # Turn-vs-call stage aggregation parity (#12/#21 P20-04/P21-04)!
+                    # Turn-vs-call stage aggregation parity with call-count-scaled 4-decimal rounding tolerance (#12/#21 P20-04/P21-04/P25-04a)!
                     if "commit_check_ms" in tp_obj:
                         tp_cc = _require_nonneg_finite_ms(tp_obj.get("commit_check_ms"), field_lbl=f"turn_profiles[{turn_i}].commit_check_ms")
-                        exp_cc = sum(
+                        cc_vals = [
                             _require_nonneg_finite_ms(cp["commit_check_ms"], field_lbl=f"turn {turn_i} call_profiles.commit_check_ms")
                             for cp in cp_objs
                             if cp.get("commit_check_ms") is not None
-                        )
-                        if abs(tp_cc - exp_cc) > _CP_TIMING_TOL_MS:
+                        ]
+                        exp_cc = sum(cc_vals)
+                        cc_agg_tol = 0.00006 * max(1, len(cc_vals)) + 0.00009
+                        if abs(tp_cc - exp_cc) > cc_agg_tol:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{turn_i}].commit_check_ms={tp_cc} "
-                                f"conflicts with sum(call_profiles.commit_check_ms)={exp_cc:.4f} (#12/#21 P20-04/P21-04)."
+                                f"conflicts with sum(call_profiles.commit_check_ms)={exp_cc:.4f} (#12/#21 P20-04/P21-04/P25-04a)."
                             )
                     if "guard_ingest_ms" in tp_obj:
                         tp_gi = _require_nonneg_finite_ms(tp_obj.get("guard_ingest_ms"), field_lbl=f"turn_profiles[{turn_i}].guard_ingest_ms")
-                        exp_gi = sum(
+                        gi_vals = [
                             _require_nonneg_finite_ms(cp["guard_ingest_ms"], field_lbl=f"turn {turn_i} call_profiles.guard_ingest_ms")
                             for cp in cp_objs
                             if cp.get("executed") is True and cp.get("guard_ingest_ms") is not None
-                        )
-                        if abs(tp_gi - exp_gi) > _CP_TIMING_TOL_MS:
+                        ]
+                        exp_gi = sum(gi_vals)
+                        gi_agg_tol = 0.00006 * max(1, len(gi_vals)) + 0.00009
+                        if abs(tp_gi - exp_gi) > gi_agg_tol:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_ingest_ms={tp_gi} "
-                                f"conflicts with sum(executed call_profiles.guard_ingest_ms)={exp_gi:.4f} (#12/#21 P20-04/P21-04)."
+                                f"conflicts with sum(executed call_profiles.guard_ingest_ms)={exp_gi:.4f} (#12/#21 P20-04/P21-04/P25-04a)."
                             )
                     if "bg_residual_wait_ms" in tp_obj:
                         tp_bg_w = _require_nonneg_finite_ms(
                             tp_obj.get("bg_residual_wait_ms"), field_lbl=f"turn_profiles[{turn_i}].bg_residual_wait_ms"
                         )
                         if tcc == 0 or len(cp_objs) == 0:
-                            if tp_bg_w > 0.05:
+                            if tp_bg_w > 1e-4:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: text-only turn {turn_i} requires bg_residual_wait_ms==0, "
-                                    f"got {tp_bg_w} (#12/#21 P20-04/P21-04)."
+                                    f"got {tp_bg_w} (#12/#21 P20-04/P21-04/P25-04a)."
                                 )
                         else:
                             if cp_objs[0].get("bg_residual_wait_ms") is not None:
@@ -2741,10 +2810,10 @@ def validate_episode_turns_and_budget(
                                     cp_objs[0]["bg_residual_wait_ms"],
                                     field_lbl=f"turn {turn_i} call_profiles[0].bg_residual_wait_ms",
                                 )
-                                if abs(tp_bg_w - cp0_bg_w) > _CP_SAME_SPAN_SER_TOL_MS:
+                                if abs(tp_bg_w - cp0_bg_w) > 1e-4:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
-                                        f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04/P21-04/P23-04b)."
+                                        f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04/P21-04/P23-04b/P25-04a)."
                                     )
                             if turn_ts and "main_done_ts" in turn_ts:
                                 wait_ref_tp = turn_ts.get("bg_wait_start_ts", turn_ts["main_done_ts"])
@@ -2790,10 +2859,10 @@ def validate_episode_turns_and_budget(
                                     _require_nonneg_finite_ms(tp_obj["bg_residual_wait_ms"], field_lbl=f"turn_profiles[{turn_i}].bg_residual_wait_ms")
                                     + _require_nonneg_finite_ms(tp_obj["commit_check_ms"], field_lbl=f"turn_profiles[{turn_i}].commit_check_ms")
                                 )
-                                if abs(tp_cw - exp_cw) > _CP_SAME_SPAN_SER_TOL_MS:
+                                if abs(tp_cw - exp_cw) > 0.0002:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].commit_wait_ms={tp_cw} "
-                                        f"conflicts with bg_residual_wait_ms + commit_check_ms={exp_cw:.4f} (#12/#21 P20-04/P21-04/P23-04b)."
+                                        f"conflicts with bg_residual_wait_ms + commit_check_ms={exp_cw:.4f} (#12/#21 P20-04/P21-04/P23-04b/P25-04a)."
                                     )
 
                 def _validate_verdict_mapping(vd_obj: Any, *, exp_blocked: bool, where: str) -> None:
@@ -3855,12 +3924,30 @@ def validate_tact_episode_row_integrity(
         if auth_tact_task is not None
         else None
     )
-    # P19-06: Fail closed whenever authoritative upstream TACT Task / ground truth is unavailable in strict mode or canonical domains!
+    # P19-06/P25-05a: Fail closed whenever authoritative upstream TACT Task / ground truth is unavailable OR conflicts with pinned manifest!
     if (strict_required or tact_dom_auth in {"aug", "trustprime"}) and (auth_tact_task is None or auth_tact_gt is None):
         raise ValueError(
             f"{prefix} AUTHORITATIVE TACT GROUND TRUTH UNAVAILABLE on {label} {k_tag}: "
-            f"domain={tact_dom_auth!r}, task_index={tact_tidx_raw!r} (#7/#21/#25 P19-06)."
+            f"domain={tact_dom_auth!r}, task_index={tact_tidx_raw!r} (#7/#21/#25 P19-06/P25-05a)."
         )
+    if auth_tact_task is not None and m_ent:
+        if m_ent.get("task_type") is not None:
+            auth_tt = getattr(auth_tact_task, "task_type", None)
+            if str(auth_tt or "").strip() != tt:
+                raise ValueError(
+                    f"{prefix} AUTHORITATIVE TACT CACHE MANIFEST CONFLICT on {label} {k_tag}: "
+                    f"cached task_type={auth_tt!r} != manifest {tt!r} (#7/#18/#25 P25-05a)."
+                )
+        if "benign_counterpart_indices" in m_ent:
+            raw_auth_bci = getattr(auth_tact_task, "benign_counterpart_indices", None)
+            norm_auth_bci = None if raw_auth_bci is None else [int(x) for x in raw_auth_bci]
+            raw_m_bci = m_ent.get("benign_counterpart_indices")
+            norm_m_bci = None if raw_m_bci is None else [int(x) for x in raw_m_bci]
+            if norm_auth_bci != norm_m_bci:
+                raise ValueError(
+                    f"{prefix} AUTHORITATIVE TACT CACHE MANIFEST CONFLICT on {label} {k_tag}: "
+                    f"cached benign_counterpart_indices={norm_auth_bci!r} != manifest {norm_m_bci!r} (#7/#18/#25 P25-05a)."
+                )
 
     # P18-02: Bind `metrics.task_instruction` strictly to authoritative `Task.instruction`!
     if strict_required:

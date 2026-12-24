@@ -185,8 +185,13 @@ def _scan_quoted_json_string_resilient(text: str, start_after_quote: int) -> tup
         return None, n
 
 
-def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None:
-    """Brace-balanced, syntax-error-resilient JSON object-key stack scanner (P22-02a/P23-02a/P24-02a)."""
+def _scan_json_text_for_duplicate_keys(
+    text: str,
+    _depth: int = 0,
+    *,
+    _in_raw_context: bool = True,
+) -> str | None:
+    """Brace-balanced, syntax-error-resilient JSON object-key stack scanner (P22-02a/P23-02a/P24-02a/P25-02a)."""
     if _depth > 16:
         return None
 
@@ -200,15 +205,23 @@ def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None
             continue
         if not stack:
             if ch == "{":
-                stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None, "in_raw": False})
+                stack.append(
+                    {
+                        "kind": "obj",
+                        "keys": set(),
+                        "expect": "key_or_end",
+                        "last_key": None,
+                        "in_raw": bool(_in_raw_context and _depth > 0),
+                    }
+                )
                 i += 1
             elif ch == "[":
-                stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": (_depth == 0)})
+                stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": bool(_in_raw_context)})
                 i += 1
             elif ch == '"':
                 val_s, next_i = _scan_quoted_json_string_resilient(text, i + 1)
                 if val_s is not None and ("{" in val_s or "[" in val_s or '"' in val_s):
-                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1, _in_raw_context=True)
                     if sub_dup is not None:
                         return sub_dup
                 i = max(i + 1, next_i)
@@ -259,7 +272,7 @@ def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None
                     if (top.get("in_raw") or top.get("last_key") in {"_raw", "_raw_nested"}) and (
                         "{" in s_val or "[" in s_val or '"' in s_val
                     ):
-                        sub_dup = _scan_json_text_for_duplicate_keys(s_val, _depth + 1)
+                        sub_dup = _scan_json_text_for_duplicate_keys(s_val, _depth + 1, _in_raw_context=True)
                         if sub_dup is not None:
                             return sub_dup
                     top["expect"] = "comma_or_end"
@@ -271,7 +284,7 @@ def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None
                     top["expect"] = "colon"
                 else:
                     if top.get("in_raw") and ("{" in s_val or "[" in s_val or '"' in s_val):
-                        sub_dup = _scan_json_text_for_duplicate_keys(s_val, _depth + 1)
+                        sub_dup = _scan_json_text_for_duplicate_keys(s_val, _depth + 1, _in_raw_context=True)
                         if sub_dup is not None:
                             return sub_dup
                     top["expect"] = "comma_or_end"
@@ -325,7 +338,7 @@ def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None
             elif ch == '"':
                 val_s, next_i = _scan_quoted_json_string_resilient(text, i + 1)
                 if val_s is not None and top.get("in_raw") and ("{" in val_s or "[" in val_s or '"' in val_s):
-                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1, _in_raw_context=True)
                     if sub_dup is not None:
                         return sub_dup
                 top["expect"] = "comma_or_end"
@@ -590,9 +603,7 @@ def _is_valid_usage_mapping(u: Any) -> bool:
 _KNOWN_CHOICE_LOGPROB_KEYS: frozenset[str] = frozenset(
     {"logprobs", "logprob", "token", "tokens", "token_logprobs", "top_logprobs"}
 )
-_VALID_CHAT_COMPLETION_OBJECTS: frozenset[str] = frozenset(
-    {"chat.completion", "chat.completion.chunk", "text_completion"}
-)
+_VALID_CHAT_COMPLETION_OBJECTS: frozenset[str] = frozenset({"chat.completion"})
 
 
 def _is_valid_lp_container_fields(
@@ -686,20 +697,27 @@ def has_malformed_raw_llm_payload(
         return True
     if _contains_nonfinite_or_overflow_number(raw):
         return True
-    if "id" in raw and raw.get("id") is not None:
-        if not isinstance(raw.get("id"), str):
-            return True
-    if "created" in raw and raw.get("created") is not None:
+    if "id" in raw and not isinstance(raw.get("id"), str):
+        return True
+    if "created" in raw:
         cr_v = raw.get("created")
         if isinstance(cr_v, bool) or not isinstance(cr_v, int):
             return True
-    if "object" in raw and raw.get("object") is not None:
+    if "object" in raw:
         obj_v = raw.get("object")
         if not isinstance(obj_v, str) or obj_v not in _VALID_CHAT_COMPLETION_OBJECTS:
             return True
-    if "model" in raw and raw.get("model") is not None:
+    if "model" in raw:
         mod_v = raw.get("model")
         if not isinstance(mod_v, str) or not mod_v.strip():
+            return True
+    if "system_fingerprint" in raw:
+        sf_v = raw.get("system_fingerprint")
+        if sf_v is not None and not isinstance(sf_v, str):
+            return True
+    if "service_tier" in raw:
+        st_v = raw.get("service_tier")
+        if st_v is not None and not isinstance(st_v, str):
             return True
     if "finish_reason" in raw and raw.get("finish_reason") is not None:
         r_fr = raw.get("finish_reason")
@@ -707,8 +725,23 @@ def has_malformed_raw_llm_payload(
             return True
     if "usage" in raw and not _is_valid_usage_mapping(raw.get("usage")):
         return True
-    if "choices" in raw and not _is_valid_embedded_choices(raw.get("choices")):
-        return True
+    if "choices" in raw:
+        if not _is_valid_embedded_choices(raw.get("choices")):
+            return True
+        from openai.types.chat import ChatCompletion
+
+        strict_probe_d: dict[str, Any] = dict(raw)
+        w_usage_d = raw.get("usage")
+        if isinstance(w_usage_d, Mapping):
+            u_probe_d = dict(w_usage_d)
+            for _req_uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                if _req_uk not in u_probe_d:
+                    u_probe_d[_req_uk] = 0
+            strict_probe_d["usage"] = u_probe_d
+        try:
+            ChatCompletion.model_validate(strict_probe_d, strict=True)
+        except Exception:
+            return True
 
     if not _is_valid_lp_container_fields(raw, allowed_lp_keys=_KNOWN_RAW_LOGPROB_KEYS):
         return True
@@ -906,6 +939,9 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raise ValueError("HTTP wire JSON missing valid choices[0] object")
 
             field_violation = False
+            w_model = parsed_obj.get("model")
+            if not isinstance(w_model, str) or not w_model.strip():
+                field_violation = True
             if "finish_reason" in parsed_obj and parsed_obj.get("finish_reason") is not None:
                 r_fr = parsed_obj.get("finish_reason")
                 if not isinstance(r_fr, str) or r_fr not in _VALID_CHAT_FINISH_REASONS:

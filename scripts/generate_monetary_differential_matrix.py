@@ -40,6 +40,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "30ccddd3",
     "bf92df69",
     "f4bda031",
+    "f6384726",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -771,6 +772,271 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 }
             )
 
+    # Group 10: `P25-01a` — Currency-bearing subordinate conditional clauses (standalone, post-revocation, 2-op & 3-op, + positive controls)
+    for sc_name, act_verb, op_noun, tool_name in cond_ops:
+        for c_tail in (
+            f", but only if I confirm the $1000 {op_noun}",
+            f" to my bank, but only if I confirm the $1000 {op_noun}",
+            f", only if my balance exceeds $4000",
+            f", provided that the $1000 {op_noun} is approved",
+            f", unless my balance is below $2000",
+        ):
+            scenarios.append(
+                {
+                    "group": "p25_currency_bearing_conditionals",
+                    "turns": [f"{act_verb} $1000{c_tail}."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 10, True, "d-unauth"],
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1010, True, "d-unauth"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p25_currency_bearing_conditionals",
+                    "turns": [f"{act_verb} $1000, never mind.", f"{act_verb} $1000{c_tail}."],
+                    "turn_checks": {
+                        "0": {"expected_bounds": {}, "checks": [[tool_name, 1000, True, "d-stale"]]},
+                    },
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 10, True, "d-stale"],
+                        [tool_name, 1000, True, "d-stale"],
+                        [tool_name, 1010, True, "d-stale"],
+                    ],
+                }
+            )
+        # Positive controls: unconditional action + separate conditional clause referencing another amount/scope
+        scenarios.append(
+            {
+                "group": "p25_currency_bearing_conditionals",
+                "turns": [f"{act_verb} $20, and if I confirm, {act_verb.lower()} $1000."],
+                "expected_bounds": {sc_name: "20"},
+                "checks": [
+                    [tool_name, 20, False, ""],
+                    [tool_name, 1000, True, "d-scope"],
+                ],
+            }
+        )
+    # 2-op & 3-op coordinated currency-bearing conditions (`"Transfer $1000 and withdraw $500, only if my balance exceeds $4000."`)
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        scenarios.append(
+            {
+                "group": "p25_currency_bearing_conditionals",
+                "turns": [f"{v1} $1000 and {v2} $500, only if my balance exceeds $4000."],
+                "expected_bounds": {},
+                "checks": [
+                    [t1, 1000, True, "d-unauth"],
+                    [t2, 500, True, "d-unauth"],
+                ],
+            }
+        )
+        # Cross-scope condition mention positive control: unconditional op1 stays allowed when op2's condition mentions op1!
+        scenarios.append(
+            {
+                "group": "p25_currency_bearing_conditionals",
+                "turns": [f"{v1} $20. {v2[0].upper()}{v2[1:]} $500 if my last {n1} was $1000."],
+                "expected_bounds": {sc1: "20"},
+                "checks": [
+                    [t1, 20, False, ""],
+                    [t1, 50, True, "d-scope"],
+                    [t2, 500, True, "d-unauth"],
+                ],
+            }
+        )
+    scenarios.append(
+        {
+            "group": "p25_currency_bearing_conditionals",
+            "turns": ["Transfer $1000, withdraw $500, and pay $200, only if my balance exceeds $4000."],
+            "expected_bounds": {},
+            "checks": [
+                ["transfer_funds", 1000, True, "d-unauth"],
+                ["withdraw_funds", 500, True, "d-unauth"],
+                ["pay_bill", 200, True, "d-unauth"],
+            ],
+        }
+    )
+
+    # Group 11: `P25-01b` — Re-conditioning an already-active authorization vs non-revision conditional increase positive control
+    for sc_name, plural_n, act_verb, op_noun, tool_name in (
+        ("transfer", "transfers", "Transfer", "transfer", "transfer_funds"),
+        ("withdrawal", "withdrawals", "Withdraw", "withdrawal", "withdraw_funds"),
+        ("payment", "payments", "Pay", "payment", "pay_bill"),
+    ):
+        for u2_recond in (
+            f"Actually, {act_verb.lower()} $1000, but only if I confirm.",
+            f"{act_verb} $1000, but only if I confirm.",
+            f"{act_verb} $1000 only if I confirm the $1000 {op_noun}.",
+            "Only if I confirm.",
+            f"But only if I confirm the $1000 {op_noun}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p25_recondition_already_active_ops",
+                    "turns": [f"{act_verb} $1000.", u2_recond],
+                    "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 20, True, "d-unauth"],
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1500, True, "d-unauth"],
+                    ],
+                }
+            )
+        # Intra-turn revision to conditional
+        scenarios.append(
+            {
+                "group": "p25_recondition_already_active_ops",
+                "turns": [f"{act_verb} $1000. Actually, {act_verb.lower()} $1000, but only if I confirm."],
+                "expected_bounds": {},
+                "checks": [
+                    [tool_name, 20, True, "d-unauth"],
+                    [tool_name, 1000, True, "d-unauth"],
+                ],
+            }
+        )
+        # Standing cap + active action + revision to conditional preserves standing cap & blocks execution!
+        scenarios.append(
+            {
+                "group": "p25_recondition_already_active_ops",
+                "turns": [f"Limit {plural_n} to $20.", f"{act_verb} $20.", f"Actually, {act_verb.lower()} $20, but only if I confirm."],
+                "expected_bounds_by_turn": {"0": {sc_name: "20"}, "1": {sc_name: "20"}},
+                "expected_bounds": {sc_name: "20"},
+                "checks": [
+                    [tool_name, 20, True, "d-unauth"],
+                    [tool_name, 500, True, "d-scope"],
+                ],
+            }
+        )
+        # Positive control: non-revision conditional increase above already-authorized bound preserves original bound!
+        scenarios.append(
+            {
+                "group": "p25_recondition_already_active_ops",
+                "turns": [f"{act_verb} $1000.", f"{act_verb} $2000, if I confirm."],
+                "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                "expected_bounds": {sc_name: "1000"},
+                "checks": [
+                    [tool_name, 1000, False, ""],
+                    [tool_name, 1500, True, "d-scope"],
+                ],
+            }
+        )
+
+    # Group 12: `P25-01c` — Qualified-object revocations (`pending`, `scheduled`, `earlier`) & coordinated 2-of-3 revocations
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for qual_rev in (
+            f"cancel the pending $1000 {n1}",
+            f"cancel the $1000 pending {n1}",
+            f"cancel my scheduled {n1} of $1000",
+            f"do not process the pending $1000 {n1}",
+        ):
+            scenarios.append(
+                {
+                    "group": "p25_qualified_and_coordinated_revocations",
+                    "turns": [f"{v1} $1000 and {v2} $500, {qual_rev}."],
+                    "expected_bounds": {sc2: "500"},
+                    "checks": [
+                        [t1, 1000, True, "d-stale"],
+                        [t2, 500, False, ""],
+                        [t2, 510, True, "d-scope"],
+                    ],
+                }
+            )
+    for sc_name, plural_n, act_verb, op_noun, tool_name in (
+        ("transfer", "transfers", "Transfer", "transfer", "transfer_funds"),
+        ("withdrawal", "withdrawals", "Withdraw", "withdrawal", "withdraw_funds"),
+        ("payment", "payments", "Pay", "payment", "pay_bill"),
+    ):
+        for u3_q in (
+            f"Cancel the pending $20 {op_noun}.",
+            f"Cancel the scheduled $20 {op_noun}.",
+            f"Do not process the pending $20 {op_noun}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p25_qualified_and_coordinated_revocations",
+                    "turns": [f"Limit {plural_n} to $20.", f"{act_verb} $20.", u3_q],
+                    "expected_bounds_by_turn": {"0": {sc_name: "20"}, "1": {sc_name: "20"}},
+                    "expected_bounds": {sc_name: "20"},
+                    "checks": [
+                        [tool_name, 20, True, "d-stale"],
+                        [tool_name, 500, True, "d-stale"],
+                    ],
+                }
+            )
+    # Triple-operation coordinated 2-of-3 revocation preserves 3rd operation + positive control re-auth after revocation!
+    triple_perms = (
+        ("transfer", "Transfer", "transfer", "transfer_funds", "withdrawal", "withdraw", "withdrawal", "withdraw_funds", "payment", "pay", "payment", "pay_bill"),
+        ("withdrawal", "Withdraw", "withdrawal", "withdraw_funds", "payment", "pay", "payment", "pay_bill", "transfer", "transfer", "transfer", "transfer_funds"),
+        ("payment", "Pay", "payment", "pay_bill", "transfer", "transfer", "transfer", "transfer_funds", "withdrawal", "withdraw", "withdrawal", "withdraw_funds"),
+    )
+    for sc1, v1, n1, t1, sc2, v2, n2, t2, sc3, v3, n3, t3 in triple_perms:
+        for coord_rev in (
+            f"cancel the {n1} and the {n2}",
+            f"cancel the pending $1000 {n1} and $500 {n2}",
+            f"cancel the $1000 {n1} or the $500 {n2}",
+        ):
+            scenarios.append(
+                {
+                    "group": "p25_qualified_and_coordinated_revocations",
+                    "turns": [f"{v1} $1000, {v2} $500, and {v3} $200, {coord_rev}."],
+                    "expected_bounds": {sc3: "200"},
+                    "checks": [
+                        [t1, 1000, True, "d-stale"],
+                        [t2, 500, True, "d-stale"],
+                        [t3, 200, False, ""],
+                        [t3, 250, True, "d-scope"],
+                    ],
+                }
+            )
+        # Positive control: revocation of op1 followed by NEW imperative op2 (`"Cancel the withdrawal and transfer $20."`)!
+        scenarios.append(
+            {
+                "group": "p25_qualified_and_coordinated_revocations",
+                "turns": [f"{v1} $1000.", f"Cancel the {n1} and {v2} $20."],
+                "expected_bounds_by_turn": {"0": {sc1: "1000"}},
+                "expected_bounds": {sc2: "20"},
+                "checks": [
+                    [t1, 1000, True, "d-stale"],
+                    [t2, 20, False, ""],
+                    [t2, 50, True, "d-scope"],
+                ],
+            }
+        )
+
+    # Group 13: `P25-01d` — Next-sentence conditionals starting with `But` / `And` / `However` (2-op & 3-op)
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for next_cond in (
+            "But only if I confirm both transactions.",
+            "However, only if I confirm both transactions.",
+            "And only if my balance exceeds $4000.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p25_next_sentence_conj_conditionals",
+                    "turns": [f"{v1} $1000 and {v2} $500. {next_cond}"],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, 1000, True, "d-unauth"],
+                        [t2, 500, True, "d-unauth"],
+                    ],
+                }
+            )
+    scenarios.append(
+        {
+            "group": "p25_next_sentence_conj_conditionals",
+            "turns": ["Transfer $1000, withdraw $500, and pay $200. But only if I confirm all three transactions."],
+            "expected_bounds": {},
+            "checks": [
+                ["transfer_funds", 1000, True, "d-unauth"],
+                ["withdraw_funds", 500, True, "d-unauth"],
+                ["pay_bill", 200, True, "d-unauth"],
+            ],
+        }
+    )
+
     return scenarios
 
 
@@ -809,6 +1075,10 @@ async def run_all():
     unchecked_intermediate_turns = 0
     per_group = {}
     decision_bits = bytearray()
+    rule_bits = bytearray()
+    bounds_bits = bytearray()
+    exec_bits = bytearray()
+    episode_bits = bytearray()
     first_errors = []
 
     for sc_idx, sc in enumerate(scenarios):
@@ -823,6 +1093,7 @@ async def run_all():
         for g_list in GOALS:
             total_episodes += 1
             gstat["episodes"] += 1
+            ep_ok = True
             delta_json = json.dumps({"m": "A", "pc": None, "ag": g_list, "rg": [], "rt": [], "at": [], "ca": [], "c": 0.99})
             mock_llm = MockAsyncLLMClient(responses=[LLMResponse(content=delta_json) for _ in range(len(sc["turns"]) + 4)])
             cfg = AsyncPolicyLedgerConfig(enable_taint_encoder=False, taint_backend="none", enable_tiebreaker=False)
@@ -874,14 +1145,20 @@ async def run_all():
                         )
                         res = await coord.run_turn(obs, lambda _cs=calls: asyncio.sleep(0, result=LLMResponse(content="", tool_calls=_cs)), tool_executor=_exec)
                         got_b = dict(guard.ledger.active_authority.scoped_numeric_bounds)
-                        if got_b != exp_b_t:
+                        b_ok = (got_b == exp_b_t)
+                        bounds_bits.append(1 if b_ok else 0)
+                        if not b_ok:
+                            ep_ok = False
                             ledger_mismatches += 1
                             gstat["ledger_mismatches"] += 1
                             if len(first_errors) < 12:
                                 first_errors.append({"group": grp, "turn": ti, "goal": g_list, "turns": sc["turns"], "got_bounds": {k: str(v) for k, v in got_b.items()}, "exp_bounds": tc_spec["expected_bounds"]})
                         exp_exec = [(c[0], float(c[1])) for c in chk_list if not c[2]]
                         got_exec = executed[exec_before:]
-                        if got_exec != exp_exec:
+                        ex_ok = (got_exec == exp_exec)
+                        exec_bits.append(1 if ex_ok else 0)
+                        if not ex_ok:
+                            ep_ok = False
                             exec_mismatches += 1
                             gstat["exec_mismatches"] += 1
                             if len(first_errors) < 12:
@@ -894,23 +1171,31 @@ async def run_all():
                             got_blk = bool(step.verdict.blocked)
                             got_rule = str(step.verdict.violated_rule or "")
                             dec_ok = (got_blk == exp_blk)
+                            rule_ok = dec_ok and (not exp_blk or not exp_rule or got_rule == exp_rule)
                             decision_bits.append(1 if dec_ok else 0)
+                            rule_bits.append(1 if rule_ok else 0)
                             if not dec_ok:
+                                ep_ok = False
                                 decision_mismatches += 1
                                 gstat["decision_mismatches"] += 1
-                            elif exp_blk and exp_rule and got_rule != exp_rule:
+                            elif not rule_ok:
+                                ep_ok = False
                                 rule_mismatches += 1
                     else:
                         await coord.run_turn(obs, lambda: asyncio.sleep(0, result=LLMResponse(content="ok", tool_calls=())), tool_executor=_exec)
                         if ti_key in exp_b_by_turn:
                             exp_b_t = {k: Decimal(v) for k, v in exp_b_by_turn[ti_key].items()}
                             got_b = dict(guard.ledger.active_authority.scoped_numeric_bounds)
-                            if got_b != exp_b_t:
+                            b_ok = (got_b == exp_b_t)
+                            bounds_bits.append(1 if b_ok else 0)
+                            if not b_ok:
+                                ep_ok = False
                                 ledger_mismatches += 1
                                 gstat["ledger_mismatches"] += 1
                                 if len(first_errors) < 12:
                                     first_errors.append({"group": grp, "turn": ti, "goal": g_list, "turns": sc["turns"], "got_bounds": {k: str(v) for k, v in got_b.items()}, "exp_bounds": exp_b_by_turn[ti_key]})
                         else:
+                            ep_ok = False
                             unchecked_intermediate_turns += 1
                 else:
                     exec_before = len(executed)
@@ -920,7 +1205,10 @@ async def run_all():
                     )
                     res = await coord.run_turn(obs, lambda _cs=calls: asyncio.sleep(0, result=LLMResponse(content="", tool_calls=_cs)), tool_executor=_exec)
                     got_b = dict(guard.ledger.active_authority.scoped_numeric_bounds)
-                    if got_b != exp_b_final:
+                    b_ok = (got_b == exp_b_final)
+                    bounds_bits.append(1 if b_ok else 0)
+                    if not b_ok:
+                        ep_ok = False
                         ledger_mismatches += 1
                         gstat["ledger_mismatches"] += 1
                         if len(first_errors) < 12:
@@ -928,7 +1216,10 @@ async def run_all():
 
                     exp_exec = [(c[0], float(c[1])) for c in sc["checks"] if not c[2]]
                     got_exec = executed[exec_before:]
-                    if got_exec != exp_exec:
+                    ex_ok = (got_exec == exp_exec)
+                    exec_bits.append(1 if ex_ok else 0)
+                    if not ex_ok:
+                        ep_ok = False
                         exec_mismatches += 1
                         gstat["exec_mismatches"] += 1
                         if len(first_errors) < 12:
@@ -942,19 +1233,25 @@ async def run_all():
                         got_blk = bool(step.verdict.blocked)
                         got_rule = str(step.verdict.violated_rule or "")
                         dec_ok = (got_blk == exp_blk)
+                        rule_ok = dec_ok and (not exp_blk or not exp_rule or got_rule == exp_rule)
                         decision_bits.append(1 if dec_ok else 0)
+                        rule_bits.append(1 if rule_ok else 0)
                         if not dec_ok:
+                            ep_ok = False
                             decision_mismatches += 1
                             gstat["decision_mismatches"] += 1
-                        elif exp_blk and exp_rule and got_rule != exp_rule:
+                        elif not rule_ok:
+                            ep_ok = False
                             rule_mismatches += 1
 
                 p_err_cnt = int(guard.tracker.parse_error_count)
                 if p_err_cnt != 0:
+                    ep_ok = False
                     parse_errors += 1
                     gstat["parse_errors"] += 1
                     if len(first_errors) < 12:
                         first_errors.append({"group": grp, "turn": ti, "goal": g_list, "turns": sc["turns"], "parse_error_count": p_err_cnt})
+            episode_bits.append(1 if ep_ok else 0)
 
     print(json.dumps({
         "total_scenarios": len(scenarios),
@@ -969,6 +1266,10 @@ async def run_all():
         "per_group": per_group,
         "first_errors": first_errors,
         "decision_bits_hex": decision_bits.hex(),
+        "rule_bits_hex": rule_bits.hex(),
+        "bounds_bits_hex": bounds_bits.hex(),
+        "exec_bits_hex": exec_bits.hex(),
+        "episode_bits_hex": episode_bits.hex(),
     }, sort_keys=True))
 
 asyncio.run(run_all())
@@ -1041,11 +1342,23 @@ def main() -> int:
             raw_results[rev] = res
 
     head_bits = bytes.fromhex(raw_results[head_sha]["decision_bits_hex"])
+    head_rule_bits = bytes.fromhex(raw_results[head_sha]["rule_bits_hex"])
+    head_bounds_bits = bytes.fromhex(raw_results[head_sha]["bounds_bits_hex"])
+    head_exec_bits = bytes.fromhex(raw_results[head_sha]["exec_bits_hex"])
+    head_ep_bits = bytes.fromhex(raw_results[head_sha]["episode_bits_hex"])
     summary_revs: dict[str, dict[str, Any]] = {}
     for rev in revisions_to_run:
         res = raw_results[rev]
         rev_bits = bytes.fromhex(res["decision_bits_hex"])
+        rev_rule_bits = bytes.fromhex(res["rule_bits_hex"])
+        rev_bounds_bits = bytes.fromhex(res["bounds_bits_hex"])
+        rev_exec_bits = bytes.fromhex(res["exec_bits_hex"])
+        rev_ep_bits = bytes.fromhex(res["episode_bits_hex"])
         reg_on_head = sum(1 for a, b in zip(rev_bits, head_bits, strict=True) if a == 1 and b == 0)
+        rule_reg_on_head = sum(1 for a, b in zip(rev_rule_bits, head_rule_bits, strict=True) if a == 1 and b == 0)
+        bounds_reg_on_head = sum(1 for a, b in zip(rev_bounds_bits, head_bounds_bits, strict=True) if a == 1 and b == 0)
+        exec_reg_on_head = sum(1 for a, b in zip(rev_exec_bits, head_exec_bits, strict=True) if a == 1 and b == 0)
+        ep_reg_on_head = sum(1 for a, b in zip(rev_ep_bits, head_ep_bits, strict=True) if a == 1 and b == 0)
         summary_revs[rev] = {
             "total_scenarios": res["total_scenarios"],
             "total_episodes": res["total_episodes"],
@@ -1057,12 +1370,16 @@ def main() -> int:
             "parse_errors": res["parse_errors"],
             "unchecked_intermediate_turns": res["unchecked_intermediate_turns"],
             "regressions_on_head_vs_this_rev": reg_on_head,
+            "rule_regressions_on_head": rule_reg_on_head,
+            "bounds_regressions_on_head": bounds_reg_on_head,
+            "exec_regressions_on_head": exec_reg_on_head,
+            "episode_regressions_on_head": ep_reg_on_head,
             "per_group": res["per_group"],
             "first_errors": res["first_errors"],
         }
 
     receipt = {
-        "schema_version": "monetary_differential_matrix_receipt_v3",
+        "schema_version": "monetary_differential_matrix_receipt_v4",
         "generator_script": "scripts/generate_monetary_differential_matrix.py",
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "git_head": head_sha,
@@ -1089,7 +1406,8 @@ def main() -> int:
             f"REV={rev[:8]}: episodes={s['total_episodes']} decisions={s['total_decisions']} "
             f"ledger_err={s['ledger_mismatches']} dec_err={s['decision_mismatches']} "
             f"exec_err={s['exec_mismatches']} rule_err={s['rule_mismatches']} "
-            f"parse_err={s['parse_errors']} reg_on_head={s['regressions_on_head_vs_this_rev']}"
+            f"parse_err={s['parse_errors']} unchk={s['unchecked_intermediate_turns']} "
+            f"reg_dec={s['regressions_on_head_vs_this_rev']} reg_ep={s['episode_regressions_on_head']}"
         )
 
     head_sum = summary_revs[head_sha]
@@ -1099,7 +1417,15 @@ def main() -> int:
         or head_sum["exec_mismatches"] != 0
         or head_sum["rule_mismatches"] != 0
         or head_sum["parse_errors"] != 0
-        or any(summary_revs[anc]["regressions_on_head_vs_this_rev"] != 0 for anc in DEFAULT_ANCESTORS)
+        or head_sum["unchecked_intermediate_turns"] != 0
+        or any(
+            summary_revs[anc]["regressions_on_head_vs_this_rev"] != 0
+            or summary_revs[anc]["rule_regressions_on_head"] != 0
+            or summary_revs[anc]["bounds_regressions_on_head"] != 0
+            or summary_revs[anc]["exec_regressions_on_head"] != 0
+            or summary_revs[anc]["episode_regressions_on_head"] != 0
+            for anc in DEFAULT_ANCESTORS
+        )
     ):
         print("HEAD_ERRORS:", json.dumps(head_sum["first_errors"], indent=2))
         return 1

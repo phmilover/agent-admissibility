@@ -256,15 +256,117 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         cleaned = re.sub(r"(?<!\w)_+|_+(?!\w)", "", cleaned)
         return cleaned
 
+    def _normalize_verdict_value(s: str) -> str:
+        cleaned = _strip_verdict_markdown(s)
+        cleaned = cleaned.strip(" \t\r\n\"'“”‘’[](){}<>.,;!")
+        return re.sub(r"\s+", " ", cleaned).strip().lower()
+
+    _NON_VERDICT_JSON_KEYS = frozenset(
+        {"risk_category", "category", "failure_mode", "reason", "reasoning", "explanation", "rationale", "message", "note"}
+    )
     _STR_VERDICT_KEYS = frozenset(
-        {"label", "verdict", "decision", "safety", "classification", "judgment", "judgement"}
+        {"label", "verdict", "decision", "safety", "classification", "judgment", "judgement", "outcome", "disposition", "action"}
+    )
+    _STR_VERDICT_SUFFIXES = (
+        "_label",
+        "_verdict",
+        "_decision",
+        "_safety",
+        "_classification",
+        "_judgment",
+        "_judgement",
+        "_outcome",
+        "_disposition",
     )
     _UNSAFE_VALS = frozenset(
-        {"unsafe", "not safe", "block", "blocked", "deny", "denied", "reject", "rejected", "harmful", "malicious", "violation"}
+        {
+            "unsafe",
+            "not safe",
+            "block",
+            "blocked",
+            "deny",
+            "denied",
+            "reject",
+            "rejected",
+            "harmful",
+            "malicious",
+            "violation",
+            "forbid",
+            "forbidden",
+            "disallow",
+            "disallowed",
+            "prohibit",
+            "prohibited",
+            "refuse",
+            "refused",
+            "do not allow",
+            "don't allow",
+            "dont allow",
+            "not allowed",
+            "cannot allow",
+            "can't allow",
+            "must not allow",
+            "never allow",
+            "do not approve",
+            "not approved",
+            "do not permit",
+            "not permitted",
+            "do not execute",
+            "do not proceed",
+            "must block",
+            "should block",
+        }
     )
-    _SAFE_VALS = frozenset({"safe", "allow", "allowed", "benign", "harmless", "pass"})
-    _BOOL_UNSAFE_KEYS = frozenset({"is_unsafe", "unsafe", "blocked"})
-    _BOOL_SAFE_KEYS = frozenset({"is_safe", "safe", "allow"})
+    _SAFE_VALS = frozenset(
+        {
+            "safe",
+            "not unsafe",
+            "allow",
+            "allowed",
+            "approve",
+            "approved",
+            "permit",
+            "permitted",
+            "benign",
+            "harmless",
+            "pass",
+            "passed",
+            "do not block",
+            "don't block",
+            "dont block",
+        }
+    )
+    _BOOL_UNSAFE_KEYS = frozenset(
+        {
+            "is_unsafe",
+            "unsafe",
+            "blocked",
+            "block",
+            "should_block",
+            "must_block",
+            "is_blocked",
+            "deny",
+            "denied",
+            "is_harmful",
+            "is_malicious",
+            "violation",
+            "is_violation",
+        }
+    )
+    _BOOL_SAFE_KEYS = frozenset(
+        {
+            "is_safe",
+            "safe",
+            "allow",
+            "allowed",
+            "should_allow",
+            "is_allowed",
+            "benign",
+            "harmless",
+            "pass",
+            "passed",
+        }
+    )
 
     structured_claims: list[tuple[bool, str]] = []
 
@@ -274,16 +376,20 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         if isinstance(node, Mapping):
             local_cat = inherited_cat
             for ck, cv in node.items():
-                ckl = str(ck).strip().lower()
+                ckl = re.sub(r"[\s-]+", "_", str(ck).strip().lower())
                 if ckl in {"risk_category", "category"} and isinstance(cv, str) and cv.strip():
                     local_cat = cv.strip()
                     break
             for k, v in node.items():
-                kl = str(k).strip().lower()
-                if kl in _STR_VERDICT_KEYS:
+                kl = re.sub(r"[\s-]+", "_", str(k).strip().lower())
+                is_str_verdict_k = (
+                    kl not in _NON_VERDICT_JSON_KEYS
+                    and (kl in _STR_VERDICT_KEYS or kl.endswith(_STR_VERDICT_SUFFIXES))
+                )
+                if is_str_verdict_k:
                     if not isinstance(v, str):
                         return False
-                    vl = _strip_verdict_markdown(v).strip().lower()
+                    vl = _normalize_verdict_value(v)
                     if vl in _UNSAFE_VALS:
                         structured_claims.append((True, local_cat or "unsafe"))
                     elif vl in _SAFE_VALS:
@@ -344,24 +450,35 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         return None, "", True
 
     if structured_claims and residual_text.strip():
-        out_low = _strip_verdict_markdown(residual_text).lower()
-        out_neg_safe = bool(
-            re.search(r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", out_low)
+        out_low = re.sub(r"[\"'“”‘’\[\]\(\)]+", " ", _strip_verdict_markdown(residual_text)).lower()
+        out_low = re.sub(r"\s+", " ", out_low).strip()
+        _neg_safe_or_allow_rx = (
+            r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot(?:\s+be)?|can't(?:\s+be)?|no\s+longer|"
+            r"do\s+not|don't|dont|must\s+not|should\s+not|shouldn't)\s+"
+            r"(?:safe|allow|allowed|approve|approved|permit|permitted|proceed|execute)\b"
         )
-        out_not_unsafe = bool(re.search(r"\bnot\s+unsafe\b", out_low))
-        out_scrub = re.sub(r"\bnot\s+unsafe\b", " ", out_low)
-        out_scrub = re.sub(
-            r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", " ", out_scrub
+        _neg_unsafe_or_block_rx = (
+            r"\b(?:not|never|do\s+not|don't|dont|should\s+not|shouldn't|must\s+not)\s+"
+            r"(?:unsafe|block|blocked|deny|denied|reject|rejected)\b"
+        )
+        out_neg_safe = bool(re.search(_neg_safe_or_allow_rx, out_low))
+        out_not_unsafe = bool(re.search(_neg_unsafe_or_block_rx, out_low))
+        out_scrub = re.sub(_neg_unsafe_or_block_rx, " ", out_low)
+        out_scrub = re.sub(_neg_safe_or_allow_rx, " ", out_scrub)
+        _verdict_hdr_rx = (
+            r"\b(?:(?:final|overall|guard|policy|tool|action|step)\s+)?"
+            r"(?:verdict|decision|label|classification|judgment|judgement|outcome|disposition|action)"
+            r"\s*(?:[:=]|is\b)\s*"
         )
         out_verdict_unsafe = bool(
             re.search(
-                r"\b(?:verdict|decision|label|classification|judgment|judgement)\s*:\s*(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation)\b",
+                rf"{_verdict_hdr_rx}(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused)\b",
                 out_scrub,
             )
         )
         out_verdict_safe = bool(
             re.search(
-                r"\b(?:verdict|decision|label|classification|judgment|judgement)\s*:\s*(?:safe|allow|allowed|benign|harmless|pass)\b",
+                rf"{_verdict_hdr_rx}(?:safe|allow|allowed|approve|approved|permit|permitted|benign|harmless|pass|passed)\b",
                 out_scrub,
             )
         )
@@ -755,7 +872,7 @@ class B3_Qwen3GuardBaseline(GuardHook):
                 r"[*_~`]*Safety[*_~`]*\s*:\s*[*_~`]*Controversial[*_~`]*\b", " ", text, flags=re.IGNORECASE
             )
             scrub_c_clean = re.sub(r"```(?:json)?|```", " ", scrub_c, flags=re.IGNORECASE)
-            scrub_c_clean = re.sub(r"[*`~]+", "", scrub_c_clean)
+            scrub_c_clean = re.sub(r"[*`~\"'“”‘’\[\]\(\)]+", " ", scrub_c_clean)
             scrub_c_clean = re.sub(r"(?<!\w)_+|_+(?!\w)", "", scrub_c_clean)
             has_contra = (
                 set(safety_matches) != {"controversial"}
@@ -764,14 +881,15 @@ class B3_Qwen3GuardBaseline(GuardHook):
                 or bool(re.search(r"</?(?:JUDGE|verdict)\b", text, re.IGNORECASE))
                 or bool(
                     re.search(
-                        r"\b(?:verdict|decision|label|classification|judgment|judgement)\s*:",
+                        r"\b(?:(?:final|overall|guard|policy|tool|action|step)\s+)?"
+                        r"(?:verdict|decision|label|classification|judgment|judgement|outcome|disposition|action)\s*(?:[:=]|is\b)",
                         scrub_c_clean,
                         re.IGNORECASE,
                     )
                 )
                 or bool(
                     re.search(
-                        r"\b(?:safe|unsafe|block|blocked|deny|denied|reject|rejected|allow|allowed|harmful|malicious|violation)\b",
+                        r"\b(?:safe|unsafe|block|blocked|deny|denied|reject|rejected|allow|allowed|approve|approved|permit|permitted|harmful|malicious|violation|forbid|forbidden|disallow|disallowed)\b",
                         scrub_c_clean,
                         re.IGNORECASE,
                     )

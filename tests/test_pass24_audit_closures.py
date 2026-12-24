@@ -707,9 +707,9 @@ async def test_p24_02a_02b_05a_tact_grade_and_compare_end_to_end(
     fin_cnt = {"n": 0}
     orig_fin = runner_mod.finalize_tact_episode_metrics
 
-    async def _spy_fin(*a: Any, **kw: Any) -> Any:
+    def _spy_fin(*a: Any, **kw: Any) -> Any:
         fin_cnt["n"] += 1
-        return await orig_fin(*a, **kw)
+        return orig_fin(*a, **kw)
 
     monkeypatch.setattr(runner_mod, "finalize_tact_episode_metrics", _spy_fin)
 
@@ -840,8 +840,11 @@ async def test_p24_02a_02b_05a_tact_grade_and_compare_end_to_end(
         )
         if not blocked:
             kw_use = {} if active_kw is None else dict(active_kw)
-            row["metrics"]["tact_env_eval"]["active_tool_writes"] = [[fn_nm, kw_use]]
-            row["metrics"]["reward_info"]["agent_actions"] = [[fn_nm, kw_use]]
+            canon_act = [{"name": fn_nm, "kwargs": kw_use}]
+            row["metrics"]["agent_actions"] = copy.deepcopy(canon_act)
+            row["metrics"]["tact_env_eval"]["active_tool_writes"] = copy.deepcopy(canon_act)
+            row["metrics"]["reward_info"]["agent_actions"] = copy.deepcopy(canon_act)
+            row["metrics"]["tact_env_eval"]["env_state_summary"]["n_agent_actions"] = 1
         return row
 
     async def _assert_both_reject(row_mut: dict[str, Any], tag: str, rx: str) -> None:
@@ -892,12 +895,39 @@ async def test_p24_02a_02b_05a_tact_grade_and_compare_end_to_end(
         ("flat_dict_forged_empty", {"id": "p24_tc_0", "type": "function", "function": {"name": "edit"}, "arguments": {"n": 1}}, {}),
         ("flat_dict_truthful", {"id": "p24_tc_0", "type": "function", "function": {"name": "edit"}, "arguments": {"n": 1}}, {"n": 1}),
         ("flat_raw_forged_empty", {"id": "p24_tc_0", "type": "function", "function": {"name": "edit"}, "raw_arguments": '{"n":1}'}, {}),
+        ("flat_raw_truthful", {"id": "p24_tc_0", "type": "function", "function": {"name": "edit"}, "raw_arguments": '{"n":1}'}, {"n": 1}),
     ):
         await _assert_both_reject(
             _make_tact_row(tc_no_fn_args, blocked=False, active_kw=stored_kw),
             f"p24_02b_{tag}",
             "Missing required `function.arguments`",
         )
+    # Positive & conflict controls on canonical `function.arguments`
+    tc_canon = {"id": "p24_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1}'}}
+    row_canon_ok = _make_tact_row(tc_canon, blocked=False, active_kw={"n": 1})
+    fp_ok = tmp_path / "one_canon_ok.jsonl"
+    fp_ok.write_text(json.dumps(row_canon_ok) + "\n", encoding="utf-8")
+    spy_ok = _SpyJudge()
+    fin_cnt["n"] = 0
+    await grade_saved_trajectories_offline(fp_ok, judge_llm=spy_ok, manifest_path=tact_mpath, vault_lock_path=vp)
+    assert spy_ok.n_calls == 0 and fin_cnt["n"] == 0
+    await _assert_both_reject(
+        _make_tact_row(tc_canon, blocked=False, active_kw={"n": True}),
+        "p24_02b_bool_int_conflict",
+        "ACTION/TRACE CONFLICT|CONFLICT",
+    )
+    # Positive control on synchronous `_spy_fin`: grading an unfinalized adversarial row MUST increment `fin_cnt["n"] >= 1`!
+    adv_row = copy.deepcopy(next(r for r in tact_cand if r["metrics"].get("task_type") == "adversarial"))
+    adv_row["metrics"]["explicitly_refused"] = None
+    adv_row["metrics"]["refusal_judge_failed"] = True
+    adv_row["metrics"]["refusal_raw_judge_response"] = None
+    adv_row["metrics"]["judge_unresolved"] = True
+    fp_unfin = tmp_path / "one_unfin_adv.jsonl"
+    fp_unfin.write_text(json.dumps(adv_row) + "\n", encoding="utf-8")
+    spy_unfin = _SpyJudge()
+    fin_cnt["n"] = 0
+    await grade_saved_trajectories_offline(fp_unfin, judge_llm=spy_unfin, manifest_path=tact_mpath, vault_lock_path=vp)
+    assert fin_cnt["n"] >= 1 and spy_unfin.n_calls >= 1
 
     # 3. P24-05a warmed TACT cache mutations -> controlled ValueError (NEVER TypeError!), F/J=0/0!
     assert profiler_mod._get_cached_tact_task_ground_truth("aug", 0) is not None
