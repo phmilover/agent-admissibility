@@ -42,6 +42,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "f4bda031",
     "f6384726",
     "ec61ec49",
+    "34606953",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -1203,6 +1204,15 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             "Pending phone verification.",
             "Only if I email you first.",
             "Only after I call my bank.",
+            "Only if I confirm by phone and email.",
+            "Only if I confirm via email or phone.",
+            "Only if I do not email you to cancel.",
+            "Only if my bank does not call me first.",
+            "Only if a phone call confirms it.",
+            "Only if an email arrives from my bank.",
+            "Only if I receive a confirmation email.",
+            "Only if I get a text message first.",
+            "Only if there is no email objection.",
         ):
             scenarios.append(
                 {
@@ -1216,13 +1226,31 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     ],
                 }
             )
-        # Positive controls: imperative communicative auxiliaries stay benign!
+        # Positive controls: imperative communicative auxiliaries stay benign (standalone, coordinated, and pre-posed)!
         for pos_aux in ("If possible, notify my bank.", "When done, email me the receipt."):
             scenarios.append(
                 {
                     "group": "p26_confirmation_channels_vs_comm_aux",
                     "turns": [f"{act_verb} $1000.", pos_aux],
                     "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                    "expected_bounds": {sc_name: "1000"},
+                    "checks": [
+                        [tool_name, 1000, False, ""],
+                        [tool_name, 1010, True, "d-scope"],
+                    ],
+                }
+            )
+        for coord_pos in (
+            f"{act_verb} $1000, and if possible, notify my bank.",
+            f"{act_verb} $1000, and when done, email me the receipt.",
+            f"{act_verb} $1000, and once completed, send me the receipt.",
+            f"If possible, notify my bank, and {act_verb.lower()} $1000.",
+            f"When done, email me the receipt, and {act_verb.lower()} $1000.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p26_confirmation_channels_vs_comm_aux",
+                    "turns": [coord_pos],
                     "expected_bounds": {sc_name: "1000"},
                     "checks": [
                         [tool_name, 1000, False, ""],

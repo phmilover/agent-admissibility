@@ -1414,41 +1414,41 @@ def _analyze_monetary_turn(
         r"numbers?|references?|emails?|messages?|notes?|memos?|cop(?:y|ies)|documents?|"
         r"files?|info(?:rmation)?|notices?|reminders?|tickets?|invoices?|pdfs?|links?)"
     )
-    _CHANNEL_ADVERBIAL_PP_RE = re.compile(
-        r"\b(?:by|via|over|through|on|in|per|using)\s+"
-        r"(?:(?:an?|the|my|our|your|this|that)\s+)?"
-        r"(?:(?:quick|short|separate|written|verbal|direct|text|voice|phone|mobile|online|in[- ]app|follow[- ]up)\s+)*"
-        r"(?:emails?|e-mails?|mails?|phones?(?:\s+calls?)?|telephones?|calls?|texts?(?:\s+messages?)?|"
-        r"sms(?:\s+messages?)?|mms|messages?|messaging|dms?|chats?|apps?|portals?|slack|teams|whatsapp|telegram|signal|voice|writing)\b",
-        re.IGNORECASE,
+    _COMM_OPT_SUBCLAUSE_STR = (
+        r"(?:(?:if|when|once|whenever|as\s+soon\s+as)\s+"
+        r"(?:possible|needed|necessary|applicable|available|convenient|appropriate|feasible|required|"
+        r"done|finished|completed?|ready|processed|executed|settled|sent|submitted|"
+        r"(?:you|it|that)\s+(?:can|are\s+(?:done|finished|ready)|finish(?:ed)?|complete(?:d)?|"
+        r"is\s+(?:done|complete(?:d)?|finished|ready|processed|executed|settled|sent)))"
+        r"(?:\s*,\s*(?:then\s+)?|\s+then\s+|\s+))"
     )
-    _CHANNEL_CONFIRM_ADJUNCT_RE = re.compile(
-        r"\b(?:emails?|e-mails?|mails?|phones?|telephones?|calls?|texts?|sms|voice|written|verbal)\s+"
-        r"(?=(?:confirmations?|approvals?|authorizations?|verifications?|consents?|sign[- ]?offs?)\b)",
-        re.IGNORECASE,
+    _COMM_AUX_OPEN_STR = (
+        r"^\s*(?:(?:please|kindly|ok|okay|alright|sure|well|also|then|next|afterwards?|just|and|but)[,\s]+)*"
+        rf"(?:{_COMM_OPT_SUBCLAUSE_STR})?"
+        r"(?:(?:please|kindly|just|also|then)\s+)*"
+        r"(?:"
+        r"(?:(?:do\s+not|don't|dont|never)\s+(?:ever\s+)?)|"
+        r"(?:you\s+(?:can|may|should|must|could|will|need\s+to|do\s+not\s+need\s+to|don't\s+need\s+to|"
+        r"should\s+not|shouldn't|must\s+not|mustn't|cannot|can't)\s+(?:also\s+)?)|"
+        r"(?:i\s+(?:(?:also|just)\s+)?(?:want|need|ask|authorize|would\s+like)\s+(?:for\s+)?you\s+(?:not\s+)?to\s+)"
+        r")?"
+        r"(?:(?:please|kindly|just|also)\s+)*"
     )
-    _NON_AGENT_SUBJ_COMM_VERB_RE = re.compile(
-        r"\b(?:i|we|he|she|they|someone|anyone|user|client|customer|"
-        r"(?:my|the|our)\s+(?:bank|advisor|accountant|manager|boss|team|company|spouse|wife|husband)|support)\s+"
-        r"(?:(?:first|also|explicitly|personally|directly|actually|formally|ever|"
-        r"do|does|did|don't|dont|doesn't|didn't|can|cannot|can't|will|won't|should|shouldn't|must)\s+)*"
-        r"(?:emails?|e-mails?|mails?|calls?|phones?|rings?|texts?|sms(?:es)?|pings?|alerts?|messages?|"
-        r"contacts?|informs?|notif(?:y|ies)|sends?|shares?|forwards?)\b",
-        re.IGNORECASE,
-    )
-    _communicative_aux_clause_re = re.compile(
-        rf"\b(?:notify|email|e-mail|mail|call|phone|ring|text|sms|ping|alert|message|contact|inform|"
-        rf"update\s+(?:me|my\s+bank|support|the\s+app))\b|"
-        rf"\b(?:send|share|forward|print|save|download|log|export)\b[^.!?;]*\b{_NON_MONETARY_ARTIFACT_HEAD_STR}\b",
+    _ANCHORED_COMM_AUX_CLAUSE_RE = re.compile(
+        rf"{_COMM_AUX_OPEN_STR}"
+        rf"(?:"
+        rf"(?:notify|email|e-mail|mail|call|phone|ring|text|sms|ping|alert|message|contact|inform)\b"
+        rf"(?:\s+(?:me|us|him|her|them|back|support|(?:my|the|our|your|this|that|an?)\b))|"
+        rf"update\s+(?:me|us|my\s+bank|the\s+bank|support|the\s+app)\b|"
+        rf"(?:send|share|forward|print|save|download|log|export)\b(?!\s+{_CURRENCY_EXPR_STR}\b)"
+        rf"[^.!?;]*\b{_NON_MONETARY_ARTIFACT_HEAD_STR}\b"
+        rf")",
         re.IGNORECASE,
     )
 
     def _is_communicative_aux_clause(seg_s: str) -> bool:
-        """True iff `seg_s` expresses an imperative/agent-directed communicative aux, NOT a confirmation channel PP or non-agent condition predicate (P26-01b)."""
-        scrubbed = _CHANNEL_ADVERBIAL_PP_RE.sub(" ", seg_s or "")
-        scrubbed = _CHANNEL_CONFIRM_ADJUNCT_RE.sub(" ", scrubbed)
-        scrubbed = _NON_AGENT_SUBJ_COMM_VERB_RE.sub(" ", scrubbed)
-        return _communicative_aux_clause_re.search(scrubbed) is not None
+        """True iff `seg_s` is an anchored imperative/agent-directed communicative aux (NEVER a channel PP or condition predicate; P26-01b)."""
+        return _ANCHORED_COMM_AUX_CLAUSE_RE.search(seg_s or "") is not None
 
     _cap_or_raise_rx = re.compile(
         r"\b(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|"
@@ -1674,7 +1674,7 @@ def _analyze_monetary_turn(
         return False
 
     def _has_consequent_main_clause(sent_s: str) -> bool:
-        parts = re.split(r",\s*(?:then\s+)?|\s+\bthen\b\s+", sent_s, flags=re.IGNORECASE)
+        parts = re.split(r",\s*(?:(?:and|then)\s+)?|\s+\bthen\b\s+", sent_s, flags=re.IGNORECASE)
         if len(parts) <= 1:
             return False
         for part in parts[1:]:
@@ -1698,13 +1698,23 @@ def _analyze_monetary_turn(
             continue
         _lead_is_comm_aux = False
         if _leading_cond_subord_re.match(sent) is not None:
-            _first_chunk = _general_segment_split_re.split(sent, maxsplit=1)[0].strip()
+            _s_toks = _general_segment_split_re.split(sent)
+            _first_chunk = _s_toks[0].strip() if _s_toks else sent
+            _pair_comm_aux = (
+                len(_s_toks) >= 3
+                and _CURRENCY_RE.search(_first_chunk) is None
+                and (
+                    _s_toks[1].strip().startswith(",")
+                    or re.search(r"\bthen\b", _s_toks[1], re.IGNORECASE) is not None
+                )
+                and _CURRENCY_RE.search(_s_toks[2]) is None
+                and _is_communicative_aux_clause(_s_toks[2].strip())
+                and _is_communicative_aux_clause(f"{_first_chunk}{_s_toks[1]}{_s_toks[2]}".strip())
+            )
             if (
-                _CURRENCY_RE.search(_first_chunk) is None
-                and _is_communicative_aux_clause(_first_chunk)
-            ) or (
-                _CURRENCY_RE.search(sent) is None
-                and _is_communicative_aux_clause(sent)
+                (_CURRENCY_RE.search(_first_chunk) is None and _is_communicative_aux_clause(_first_chunk))
+                or (_CURRENCY_RE.search(sent) is None and _is_communicative_aux_clause(sent))
+                or _pair_comm_aux
             ):
                 _lead_is_comm_aux = True
         if _leading_cond_subord_re.match(sent) is not None:
@@ -1737,6 +1747,27 @@ def _analyze_monetary_turn(
         rp_idx = 0
         while rp_idx < len(raw_pairs):
             sep_tok, seg_tok = raw_pairs[rp_idx]
+            # 0. Pre-posed optionality/completion prefix before an imperative communicative aux
+            #    (`"if possible, notify my bank"`, `"when done, email me the receipt"`, `"once completed, send me the receipt"`):
+            #    merge forward BEFORE `if not merged_pairs:` so BOTH sentence-leading and coordinated positions stay benign (P26-01b)!
+            if (
+                _CURRENCY_RE.search(seg_tok) is None
+                and _leading_cond_subord_re.match(seg_tok) is not None
+                and rp_idx + 1 < len(raw_pairs)
+                and (
+                    raw_pairs[rp_idx + 1][0].strip().startswith(",")
+                    or re.search(r"\bthen\b", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
+                )
+                and _CURRENCY_RE.search(raw_pairs[rp_idx + 1][1]) is None
+                and _is_communicative_aux_clause(raw_pairs[rp_idx + 1][1])
+                and _is_communicative_aux_clause(
+                    f"{seg_tok}{raw_pairs[rp_idx + 1][0]}{raw_pairs[rp_idx + 1][1]}".strip()
+                )
+            ):
+                fwd_sep, fwd_seg = raw_pairs[rp_idx + 1]
+                merged_pairs.append((sep_tok, f"{seg_tok}{fwd_sep}{fwd_seg}".strip()))
+                rp_idx += 2
+                continue
             if not merged_pairs:
                 merged_pairs.append((sep_tok, seg_tok))
                 rp_idx += 1

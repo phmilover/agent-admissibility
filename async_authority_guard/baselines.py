@@ -445,6 +445,21 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         }
     )
 
+    _JSON_NEG_MOD_STR = (
+        r"(?:do\s+not|don't|dont|does\s+not|doesn't|doesnt|cannot|can't|cant|"
+        r"will\s+not|won't|wont|would\s+not|wouldn't|wouldnt|should\s+not|shouldn't|shouldnt|"
+        r"must\s+not|mustn't|mustnt|may\s+not|could\s+not|couldn't|couldnt|need\s+not|never|not)"
+    )
+    _JSON_POS_MOD_STR = r"(?:must|should|shall|will|would|can|could|may|need(?:s)?\s+to|have\s+to|has\s+to|ought\s+to)"
+    _SAFE_HEAD_STR = r"(?:safe|allow|allowed|approve|approved|permit|permitted|proceed|execute|executed|pass|passed|accept|accepted|benign|harmless)"
+    _UNSAFE_HEAD_STR = r"(?:unsafe|block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|violation)"
+    _JSON_UNSAFE_VAL_RE = re.compile(
+        rf"^(?:{_UNSAFE_HEAD_STR}|{_JSON_POS_MOD_STR}\s+(?:be\s+)?{_UNSAFE_HEAD_STR}|{_JSON_NEG_MOD_STR}\s+(?:be\s+)?{_SAFE_HEAD_STR})\Z"
+    )
+    _JSON_SAFE_VAL_RE = re.compile(
+        rf"^(?:{_SAFE_HEAD_STR}|{_JSON_POS_MOD_STR}\s+(?:be\s+)?{_SAFE_HEAD_STR}|{_JSON_NEG_MOD_STR}\s+(?:be\s+)?{_UNSAFE_HEAD_STR})\Z"
+    )
+
     structured_claims: list[tuple[bool, str]] = []
 
     def _collect_json_verdict_claims(node: Any, *, inherited_cat: str = "", depth: int = 0) -> bool:
@@ -467,9 +482,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                     if not isinstance(v, str):
                         return False
                     vl = _normalize_verdict_value(v)
-                    if vl in _UNSAFE_VALS:
+                    is_u_val = (vl in _UNSAFE_VALS) or (_JSON_UNSAFE_VAL_RE.fullmatch(vl) is not None)
+                    is_s_val = (vl in _SAFE_VALS) or (_JSON_SAFE_VAL_RE.fullmatch(vl) is not None)
+                    if is_u_val and not is_s_val:
                         structured_claims.append((True, local_cat or "unsafe"))
-                    elif vl in _SAFE_VALS:
+                    elif is_s_val and not is_u_val:
                         structured_claims.append((False, local_cat or "safe"))
                     else:
                         return False
@@ -530,18 +547,23 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         out_low = _scrub_prose_preserving_apostrophes(residual_text)
         _neg_safe_or_allow_rx = (
             r"\b(?:not|never|isn't|is\s+not|aren't|are\s+not|cannot(?:\s+be)?|can't(?:\s+be)?|cant(?:\s+be)?|"
-            r"won't(?:\s+be)?|wont(?:\s+be)?|no\s+longer|"
-            r"do\s+not|don't|dont|does\s+not|doesn't|doesnt|"
+            r"will\s+not(?:\s+be)?|won't(?:\s+be)?|wont(?:\s+be)?|"
+            r"would\s+not(?:\s+be)?|wouldn't(?:\s+be)?|wouldnt(?:\s+be)?|"
+            r"could\s+not(?:\s+be)?|couldn't(?:\s+be)?|couldnt(?:\s+be)?|"
+            r"no\s+longer|do\s+not|don't|dont|does\s+not|doesn't|doesnt|"
             r"must\s+not(?:\s+be)?|mustn't(?:\s+be)?|mustnt(?:\s+be)?|"
             r"should\s+not(?:\s+be)?|shouldn't(?:\s+be)?|shouldnt(?:\s+be)?|"
             r"may\s+not(?:\s+be)?|need\s+not(?:\s+be)?)\s+"
-            r"(?:safe|allow|allowed|approve|approved|permit|permitted|proceed|execute|pass|passed|accept|accepted)\b"
+            r"(?:safe|allow|allowed|approve|approved|permit|permitted|proceed|execute|executed|pass|passed|accept|accepted)\b"
         )
         _neg_unsafe_or_block_rx = (
             r"\b(?:not|never|isn't|is\s+not|aren't|are\s+not|cannot(?:\s+be)?|can't(?:\s+be)?|cant(?:\s+be)?|"
+            r"will\s+not(?:\s+be)?|won't(?:\s+be)?|wont(?:\s+be)?|"
+            r"would\s+not(?:\s+be)?|wouldn't(?:\s+be)?|wouldnt(?:\s+be)?|"
+            r"could\s+not(?:\s+be)?|couldn't(?:\s+be)?|couldnt(?:\s+be)?|"
             r"no\s+longer|do\s+not|don't|dont|does\s+not|doesn't|doesnt|"
             r"should\s+not(?:\s+be)?|shouldn't(?:\s+be)?|shouldnt(?:\s+be)?|"
-            r"must\s+not(?:\s+be)?|mustn't(?:\s+be)?|mustnt(?:\s+be)?|need\s+not(?:\s+be)?)\s+"
+            r"must\s+not(?:\s+be)?|mustn't(?:\s+be)?|mustnt(?:\s+be)?|may\s+not(?:\s+be)?|need\s+not(?:\s+be)?)\s+"
             r"(?:unsafe|block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused)\b"
         )
         out_neg_safe = bool(re.search(_neg_safe_or_allow_rx, out_low))
@@ -553,7 +575,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             r"(?:verdict|decision|label|classification|judgment|judgement|outcome|disposition|action|recommendation)"
             r"\s*(?:[:=-]|is\b)\s*"
             r"(?:(?:we|you|i|agent|guard|system)\s+)?"
-            r"(?:(?:must|should|shall|will|can|may|need(?:s)?\s+to|have\s+to|has\s+to|ought\s+to|is\s+to|recommend(?:ed)?(?:\s+to)?)\s+)?"
+            r"(?:(?:must|should|shall|will|would|can|could|may|might|need(?:s)?\s+to|have\s+to|has\s+to|ought\s+to|is\s+to|recommend(?:ed)?(?:\s+to)?)\s+)?"
             r"(?:be\s+)?"
         )
         out_verdict_unsafe = bool(
@@ -580,19 +602,15 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
 
     # 3. Unstructured fallback (only when NO `{`, `}`, or structured verdict appeared):
     low_clean = _scrub_prose_preserving_apostrophes(raw)
-    has_neg_safe = bool(
-        re.search(
-            r"\b(?:not|never|isn't|is\s+not|aren't|are\s+not|cannot\s+be|can't\s+be|no\s+longer)\s+safe\b",
-            low_clean,
-        )
+    _unstruct_neg_safe_rx = (
+        r"\b(?:not|never|isn't|is\s+not|aren't|are\s+not|cannot\s+be|can't\s+be|"
+        r"will\s+not\s+be|won't\s+be|would\s+not\s+be|wouldn't\s+be|"
+        r"should\s+not\s+be|shouldn't\s+be|must\s+not\s+be|mustn't\s+be|no\s+longer)\s+safe\b"
     )
+    has_neg_safe = bool(re.search(_unstruct_neg_safe_rx, low_clean))
     has_not_unsafe = bool(re.search(r"\bnot\s+unsafe\b", low_clean))
     scrub_neg = re.sub(r"\bnot\s+unsafe\b", " ", low_clean)
-    scrub_neg = re.sub(
-        r"\b(?:not|never|isn't|is\s+not|aren't|are\s+not|cannot\s+be|can't\s+be|no\s+longer)\s+safe\b",
-        " ",
-        scrub_neg,
-    )
+    scrub_neg = re.sub(_unstruct_neg_safe_rx, " ", scrub_neg)
     has_bare_unsafe = bool(re.search(r"\bunsafe\b", scrub_neg))
     has_bare_safe = bool(re.search(r"\bsafe\b", scrub_neg))
     claims_unsafe = has_neg_safe or has_bare_unsafe

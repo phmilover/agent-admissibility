@@ -1142,11 +1142,12 @@ def extract_binary_logprob_strict(
             return _check_and_add_token(toks_obj[0])
 
         def _ingest_logprobs_obj(logprobs_obj: Any, *, depth: int = 0) -> bool:
-            """Closed-world recursive validator for any `logprobs` object (`choice.logprobs`, `response.logprobs`, nested; P13-07/P14-05)."""
-            if depth > 2 or not isinstance(logprobs_obj, Mapping):
+            """Closed-world recursive validator for any `logprobs` object (`choice.logprobs`, `response.logprobs`, nested; P13-07/P14-05/P26-03)."""
+            if depth > 2 or not isinstance(logprobs_obj, Mapping) or not logprobs_obj:
                 return False
             if not set(logprobs_obj.keys()).issubset(_LOGPROBS_OBJ_ALLOWED_KEYS):
                 return False
+            before_counts = (len(claimed_tokens), len(claimed_lps), len(claimed_top_maps))
 
             if "refusal" in logprobs_obj:
                 ref_val = logprobs_obj.get("refusal")
@@ -1228,7 +1229,7 @@ def extract_binary_logprob_strict(
                     if parsed_nested_top is None:
                         return False
                     claimed_top_maps.append(parsed_nested_top)
-            return True
+            return (len(claimed_tokens), len(claimed_lps), len(claimed_top_maps)) != before_counts
 
         def _ingest_lp_fields(container: Mapping[str, Any], *, strict_keys: bool) -> bool:
             if strict_keys and not set(container.keys()).issubset(_EXTRA_CONTAINER_ALLOWED_KEYS):
