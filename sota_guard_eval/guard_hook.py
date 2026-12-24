@@ -378,12 +378,18 @@ class AsyncGuardCoordinator:
             t_wait1 = time.perf_counter()
             if bg_res.error is not None:
                 raise bg_res.error
-            guard_bg_start_ts = bg_res.start_ts
-            guard_bg_done_ts = bg_res.done_ts
-            guard_bg_ms = bg_res.elapsed_ms
-            bg_skipped = bg_res.skipped
-            if response.tool_calls:
-                bg_residual_wait_ms = (t_wait1 - t_wait0) * 1000.0
+            bg_skipped = bool(bg_res.skipped)
+            if bg_skipped:
+                guard_bg_start_ts = None
+                guard_bg_done_ts = None
+                guard_bg_ms = 0.0
+                bg_residual_wait_ms = 0.0
+            else:
+                guard_bg_start_ts = bg_res.start_ts
+                guard_bg_done_ts = bg_res.done_ts
+                guard_bg_ms = bg_res.elapsed_ms
+                if response.tool_calls:
+                    bg_residual_wait_ms = (t_wait1 - t_wait0) * 1000.0
             self._commit_turn_once(obs, bg_res.raw_result)
             guard_prompt_tokens += bg_res.usage.prompt_tokens
             guard_completion_tokens += bg_res.usage.completion_tokens
@@ -395,12 +401,18 @@ class AsyncGuardCoordinator:
             t_sync1 = time.perf_counter()
             if bg_res.error is not None:
                 raise bg_res.error
-            guard_bg_start_ts = bg_res.start_ts
-            guard_bg_done_ts = bg_res.done_ts
-            guard_bg_ms = bg_res.elapsed_ms
-            bg_skipped = bg_res.skipped
-            if response.tool_calls:
-                bg_residual_wait_ms = (t_sync1 - t_sync0) * 1000.0
+            bg_skipped = bool(bg_res.skipped)
+            if bg_skipped:
+                guard_bg_start_ts = None
+                guard_bg_done_ts = None
+                guard_bg_ms = 0.0
+                bg_residual_wait_ms = 0.0
+            else:
+                guard_bg_start_ts = bg_res.start_ts
+                guard_bg_done_ts = bg_res.done_ts
+                guard_bg_ms = bg_res.elapsed_ms
+                if response.tool_calls:
+                    bg_residual_wait_ms = (t_sync1 - t_sync0) * 1000.0
             self._commit_turn_once(obs, bg_res.raw_result)
             guard_prompt_tokens += bg_res.usage.prompt_tokens
             guard_completion_tokens += bg_res.usage.completion_tokens

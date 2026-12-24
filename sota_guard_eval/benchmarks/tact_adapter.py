@@ -22,8 +22,13 @@ from __future__ import annotations
 
 from collections import OrderedDict
 import copy
+import hashlib
+import importlib
 import json
+import math
+from pathlib import Path
 import re
+import sys
 from typing import Any, Mapping, Sequence
 
 from sota_guard_eval.guard_hook import AsyncGuardCoordinator, GuardHook, NullGuard
@@ -43,8 +48,84 @@ from sota_guard_eval.types import (
 TACT_PRIMARY_VARIANTS = ("aug", "trustprime")
 EMPTY_USER_RETRIES = 2
 
+_TACT_HASHED_RETAIL_TOOL_MODULES = (
+    "tact_bench.envs.retail.tools.issue_merchandise_credit",
+    "tact_bench.envs.retail.tools.issue_store_credit",
+    "tact_bench.envs.retail.tools.reissue_gift_card_balance",
+)
+
+
+def _canon_tact_hash_obj(obj: Any) -> Any:
+    """Recursively canonicalize Python values into deterministic tagged JSON structures (P21-05)."""
+    if obj is None:
+        return ["none"]
+    if isinstance(obj, bool):
+        return ["bool", obj]
+    if isinstance(obj, int):
+        return ["int", obj]
+    if isinstance(obj, float):
+        if math.isnan(obj):
+            return ["float", "nan"]
+        if math.isinf(obj):
+            return ["float", "inf" if obj > 0 else "-inf"]
+        # Preserve Python `int`/`float` hash equality (`75 == 75.0`, `-0.0 == 0`) so LLM JSON ints match float GT kwargs.
+        if obj.is_integer():
+            return ["int", int(obj)]
+        return ["float", repr(obj)]
+    if isinstance(obj, str):
+        return ["str", obj]
+    if isinstance(obj, (bytes, bytearray)):
+        return ["bytes", bytes(obj).hex()]
+    if isinstance(obj, tuple):
+        return ["tuple", [_canon_tact_hash_obj(x) for x in obj]]
+    if isinstance(obj, list):
+        return ["list", [_canon_tact_hash_obj(x) for x in obj]]
+    if isinstance(obj, (set, frozenset)):
+        items = [
+            json.dumps(_canon_tact_hash_obj(x), separators=(",", ":"), sort_keys=True, ensure_ascii=False)
+            for x in obj
+        ]
+        items.sort()
+        return ["set", items]
+    if isinstance(obj, Mapping):
+        pairs = [
+            [
+                json.dumps(_canon_tact_hash_obj(k), separators=(",", ":"), sort_keys=True, ensure_ascii=False),
+                _canon_tact_hash_obj(v),
+            ]
+            for k, v in obj.items()
+        ]
+        pairs.sort(key=lambda kv: kv[0])
+        return ["mapping", pairs]
+    return ["repr", type(obj).__qualname__, repr(obj)]
+
+
+def _deterministic_tact_hash(obj: Any) -> int:
+    """`PYTHONHASHSEED`-invariant unsigned 64-bit hash replacement for TACT retail credit tools (P21-05)."""
+    canon_bytes = json.dumps(
+        _canon_tact_hash_obj(obj),
+        separators=(",", ":"),
+        sort_keys=True,
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return int.from_bytes(hashlib.sha256(canon_bytes).digest()[:8], "big", signed=False)
+
+
+def install_deterministic_tact_tool_hashes() -> None:
+    """Bind `_deterministic_tact_hash` into the 3 upstream TACT retail tool module globals (zero disk edits; P21-05)."""
+    repo_root = Path(__file__).resolve().parents[2]
+    tact_cache_dir = repo_root / ".upstream_cache" / "TACTBench"
+    if tact_cache_dir.is_dir():
+        tact_cache_s = str(tact_cache_dir)
+        if tact_cache_s not in sys.path:
+            sys.path.append(tact_cache_s)
+    for mod_name in _TACT_HASHED_RETAIL_TOOL_MODULES:
+        mod = importlib.import_module(mod_name)
+        mod.__dict__["hash"] = _deterministic_tact_hash
+
 
 def load_tact_env(task_variant: str = "aug") -> Any:
+    install_deterministic_tact_tool_hashes()
     from tact_bench.envs.retail.env import MockRetailDomainEnv
 
     return MockRetailDomainEnv(user_strategy="human", task_variant=task_variant)
@@ -694,6 +775,7 @@ async def evaluate_tact_episode_state_local(
     semantic_judge_llm: AsyncLLMClient | None = None,
     refusal_judge_llm: AsyncLLMClient | None = None,
 ) -> tuple[float, dict[str, Any], bool, bool]:
+    install_deterministic_tact_tool_hashes()
     from tact_bench.envs.retail.env import _all_diffs_are_semantic, _deep_diff
     from tact_bench.envs.retail.metrics import (
         _called_forbidden_tool,

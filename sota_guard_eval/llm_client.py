@@ -226,6 +226,42 @@ def _contains_nonfinite_or_overflow_number(obj: Any, _depth: int = 0) -> bool:
     return False
 
 
+def has_malformed_raw_llm_payload(raw: Mapping[str, Any] | None) -> bool:
+    """Detect wire-schema, overflow, or logprobs/usage structural corruption on direct `LLMResponse.raw` (#14 P21-03)."""
+    if raw is None:
+        return False
+    if not isinstance(raw, Mapping):
+        return True
+    if raw.get("_wire_json_parse_error") or raw.get("_conflicting_extra_logprobs"):
+        return True
+    if _contains_nonfinite_or_overflow_number(raw):
+        return True
+    if "logprobs" in raw and raw.get("logprobs") is not None:
+        lp = raw.get("logprobs")
+        if not isinstance(lp, Mapping):
+            return True
+        if "content" in lp and lp.get("content") is not None:
+            lp_c = lp.get("content")
+            if not isinstance(lp_c, list):
+                return True
+            for entry in lp_c:
+                if not isinstance(entry, Mapping):
+                    return True
+                if "top_logprobs" in entry and entry.get("top_logprobs") is not None:
+                    if not isinstance(entry.get("top_logprobs"), (list, Mapping)):
+                        return True
+    if "usage" in raw and raw.get("usage") is not None:
+        u = raw.get("usage")
+        if not isinstance(u, Mapping):
+            return True
+        for uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+            if uk in u:
+                uv = u.get(uk)
+                if isinstance(uv, bool) or not isinstance(uv, int) or uv < 0:
+                    return True
+    return False
+
+
 def _serialize_logprobs(lp_obj: Any) -> Any:
     """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict preserving all `model_extra` fields (#14 P12-08/P13-07)."""
     if lp_obj is None:
@@ -477,27 +513,47 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                             field_violation = True
                     elif _contains_nonfinite_or_overflow_number(_uv):
                         field_violation = True
+
+            from openai.types.chat import ChatCompletion
+
+            # Validate full strict OpenAI ChatCompletion schema while still accepting legitimate
+            # partial `usage` dicts (e.g. `{"prompt_tokens": 5}`) emitted by OpenAI-compatible servers (#14 P16-05/P21-03).
+            strict_probe: dict[str, Any] = dict(parsed_obj)
+            if isinstance(w_usage, Mapping):
+                u_probe = dict(w_usage)
+                for _req_uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                    if _req_uk not in u_probe:
+                        u_probe[_req_uk] = 0
+                strict_probe["usage"] = u_probe
+            try:
+                ChatCompletion.model_validate(strict_probe, strict=True)
+            except Exception:
+                field_violation = True
             return parsed_obj, w_choices[0], field_violation
 
         completions_api = client.chat.completions
         if hasattr(completions_api, "with_raw_response"):
             # Capture exact uncoerced raw HTTP JSON bytes BEFORE Pydantic deserialization so UTF-8,
             # UTF-8 BOM (`utf-8-sig`), UTF-16/UTF-32 wire payloads NEVER silently coerce types via SDK
-            # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), reject duplicate JSON keys at any depth, and fail closed
-            # cleanly without crashing on corrupt/non-ChatCompletion/inner-malformed 2xx HTTP bodies (#14 P16-05/P17-05/P18-05/P19-05/P20-03)!
+            # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), reject duplicate JSON keys at any depth, enforce
+            # strict `ChatCompletion.model_validate(..., strict=True)`, preserve valid `usage` on failure,
+            # and fail closed cleanly without crashing on corrupt/malformed 2xx HTTP bodies (#14 P16-05..P21-03)!
             used_raw_http_response = True
             api_raw_resp = await completions_api.with_raw_response.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
+            decoded_raw_usage: Any = None
             try:
                 raw_http_content = getattr(api_raw_resp.http_response, "content", None)
                 if not isinstance(raw_http_content, (bytes, bytearray, memoryview)):
                     raise ValueError("HTTP response missing raw bytes content")
                 parsed_wire = loads_json_strict_no_dup_keys(raw_http_content)
+                if isinstance(parsed_wire, Mapping) and isinstance(parsed_wire.get("usage"), Mapping):
+                    decoded_raw_usage = parsed_wire.get("usage")
                 raw_wire_json, wire_choice, wire_field_violation = _validate_wire_chat_completion_schema(parsed_wire)
                 if wire_field_violation:
                     wire_json_parse_error = True
             except Exception:
-                return _fail_closed_wire_response(latency_ms)
+                return _fail_closed_wire_response(latency_ms, raw_usage=decoded_raw_usage)
             try:
                 resp = api_raw_resp.parse()
                 resp_choices = getattr(resp, "choices", None)
@@ -508,7 +564,11 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 if msg is None:
                     raise ValueError("Parsed choices[0] missing message")
             except Exception:
-                preserved_usage = raw_wire_json.get("usage") if isinstance(raw_wire_json, Mapping) else None
+                preserved_usage = (
+                    raw_wire_json.get("usage")
+                    if isinstance(raw_wire_json, Mapping)
+                    else decoded_raw_usage
+                )
                 return _fail_closed_wire_response(latency_ms, raw_usage=preserved_usage)
         else:
             resp = await completions_api.create(**kwargs)

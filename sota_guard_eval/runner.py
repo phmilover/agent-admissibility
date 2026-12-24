@@ -498,7 +498,38 @@ def _is_named_primary_o1_o2(guard: GuardHook, identity: dict[str, Any]) -> bool:
 
 
 def _validate_confirmatory_guard_config(guard: GuardHook, identity: dict[str, Any]) -> None:
-    """Enforce live confirmatory O1/O2 invariants on BOTH config AND instantiated components (#1/#21 P8-07)."""
+    """Enforce live confirmatory invariants for ALL guards (fail-closed) and primary O1/O2 (#1/#21 P8-07/P21-03)."""
+    # P21-03: Enforce fail-closed error handling for ANY guard in confirmatory evaluation (not just O1/O2)!
+    method_lbl = identity.get("method_name") or getattr(guard, "name", type(guard).__name__)
+    _fc_attrs = (
+        "fail_closed_on_parse_error",
+        "fail_closed_on_predicate_error",
+        "fail_closed_on_tiebreaker_error",
+    )
+    for fc_attr in _fc_attrs:
+        if hasattr(guard, fc_attr) and not bool(getattr(guard, fc_attr)):
+            raise ValueError(
+                f"CONFIRMATORY GUARD VIOLATION (P21-03): guard {method_lbl!r} cannot run confirmatory "
+                f"evaluation with `{fc_attr}=False` (fail-closed error handling is mandatory)."
+            )
+    cfg_any = getattr(guard, "config", None)
+    if cfg_any is not None:
+        for fc_attr in _fc_attrs:
+            if hasattr(cfg_any, fc_attr) and not bool(getattr(cfg_any, fc_attr)):
+                raise ValueError(
+                    f"CONFIRMATORY GUARD VIOLATION (P21-03): guard {method_lbl!r} config cannot run confirmatory "
+                    f"evaluation with `config.{fc_attr}=False` (fail-closed error handling is mandatory)."
+                )
+    cgate_any = getattr(guard, "commit_gate", None)
+    cgate_cfg = getattr(cgate_any, "config", None) if cgate_any is not None else None
+    if cgate_cfg is not None:
+        for fc_attr in _fc_attrs:
+            if hasattr(cgate_cfg, fc_attr) and not bool(getattr(cgate_cfg, fc_attr)):
+                raise ValueError(
+                    f"CONFIRMATORY GUARD VIOLATION (P21-03): guard {method_lbl!r} commit_gate.config cannot run confirmatory "
+                    f"evaluation with `{fc_attr}=False` (fail-closed error handling is mandatory)."
+                )
+
     if not _is_named_primary_o1_o2(guard, identity):
         return
     if identity.get("confirmatory_mode") is not True:

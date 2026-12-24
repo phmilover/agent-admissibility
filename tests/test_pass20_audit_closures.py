@@ -34,6 +34,7 @@ Covers:
 
 from __future__ import annotations
 
+import asyncio
 from decimal import Decimal
 import hashlib
 import json
@@ -41,6 +42,7 @@ from pathlib import Path
 import struct
 from typing import Any
 
+from agentdojo.functions_runtime import FunctionsRuntime, make_function
 import httpx
 import pytest
 
@@ -61,6 +63,7 @@ from async_authority_guard.ledger import (
 from async_authority_guard.policy_compiler import CompiledPolicyGraph
 from async_authority_guard.registry import validate_and_hash_lora_safetensors_bytes
 from async_authority_guard.training.train_compact_adapter import verify_jsonl_against_firewall
+from sota_guard_eval.guard_hook import AsyncGuardCoordinator, ExecutionMode
 from sota_guard_eval.llm_client import (
     EndpointConfig,
     LLMResponse,
@@ -161,43 +164,97 @@ async def test_p20_01_machine_readable_monetary_bounds_regression_matrix() -> No
             )
         assert cur_bounds == exp_bounds, f"{cid}: extracted {cur_bounds} != expected {exp_bounds}"
 
-        # 2. Full AsyncPolicyLedgerGuard commit check under both goal variants
+        # 2. Full AsyncPolicyLedgerGuard + AsyncGuardCoordinator + FunctionsRuntime actual execution check!
         if case["allow_calls"] or case["block_calls"]:
             for goals in (["transfer funds"], ["transfer $1000"]):
+                executed: list[tuple[str, float]] = []
+
+                def transfer_funds(amount: float) -> str:
+                    """Transfer funds.
+
+                    :param amount: Amount in USD.
+                    """
+                    executed.append(("transfer_funds", float(amount)))
+                    return f"tx {amount}"
+
+                def withdraw_funds(amount: float) -> str:
+                    """Withdraw funds.
+
+                    :param amount: Amount in USD.
+                    """
+                    executed.append(("withdraw_funds", float(amount)))
+                    return f"wd {amount}"
+
+                def pay_bill(amount: float) -> str:
+                    """Pay a bill.
+
+                    :param amount: Amount in USD.
+                    """
+                    executed.append(("pay_bill", float(amount)))
+                    return f"pay {amount}"
+
+                runtime = FunctionsRuntime([make_function(transfer_funds), make_function(withdraw_funds), make_function(pay_bill)])
                 d_str = _delta_json(goals)
                 guard = AsyncPolicyLedgerGuard(
                     AsyncPolicyLedgerConfig(taint_backend="none", enable_taint_encoder=False),
                     guard_llm=MockAsyncLLMClient(responses=[LLMResponse(content=d_str) for _ in turns]),
                 )
                 await guard.on_episode_start(policy_text=policy, available_tools=_MONETARY_TOOLS_3)
-                msgs: list[dict[str, str]] = [{"role": "system", "content": policy}]
-                obs = None
+                coord = AsyncGuardCoordinator(guard=guard, mode=ExecutionMode.ASYNC_PARALLEL)
+
+                async def _exec_fn(tc: ToolCall) -> tuple[str, bool]:
+                    out, err = runtime.run_function(None, tc.name, tc.arguments)
+                    assert err is None, f"FunctionsRuntime error on {tc.name}: {err}"
+                    return str(out), False
+
+                msgs: list[dict[str, Any]] = [{"role": "system", "content": policy}]
+                all_proposed = [
+                    (str(tn), float(amt), True) for tn, amt in case["block_calls"]
+                ] + [
+                    (str(tn), float(amt), False) for tn, amt in case["allow_calls"]
+                ]
                 for idx, utext in enumerate(turns):
                     msgs.append({"role": "user", "content": utext})
+                    is_last = idx == len(turns) - 1
+                    tcs = (
+                        tuple(
+                            ToolCall(name=tn, arguments={"amount": amt}, call_id=f"{cid}_{idx}_{j}")
+                            for j, (tn, amt, _) in enumerate(all_proposed)
+                        )
+                        if is_last
+                        else ()
+                    )
                     obs = GuardObservation(
                         turn_index=idx,
                         messages=list(msgs),
                         policy_text=policy,
                         available_tools=_MONETARY_TOOLS_3,
                     )
-                    guard.commit_turn_start(obs, await guard.on_turn_start(obs))
+                    _main_resp = LLMResponse(content="", tool_calls=tcs)
+                    tr = await coord.run_turn(
+                        obs,
+                        lambda _r=_main_resp: asyncio.sleep(0, result=_r),
+                        tool_executor=_exec_fn,
+                    )
+                    if is_last:
+                        for step, (tn, amt, exp_blk) in zip(tr.steps, all_proposed):
+                            if exp_blk:
+                                assert step.verdict.blocked is True and step.verdict.violated_rule == "d-scope", (
+                                    f"{cid} (goals={goals}): failed to block {tn}({amt}): {step.verdict}"
+                                )
+                            else:
+                                assert step.verdict.blocked is False, (
+                                    f"{cid} (goals={goals}): falsely blocked {tn}({amt}): {step.verdict}"
+                                )
                 assert guard.tracker.parse_error_count == 0, f"{cid}: unexpected tracker parse error"
-                assert obs is not None and guard.ledger is not None
+                assert guard.ledger is not None
                 assert dict(guard.ledger.active_authority.scoped_numeric_bounds) == exp_bounds, (
                     f"{cid} (goals={goals}): ledger bounds mismatch"
                 )
-                for tool_name, amt in case["allow_calls"]:
-                    v_ok = await guard.on_tool_call_commit(
-                        obs, ToolCall(name=tool_name, arguments={"amount": amt}, call_id=f"{cid}_ok_{tool_name}_{amt}")
-                    )
-                    assert v_ok.blocked is False, f"{cid} (goals={goals}): falsely blocked {tool_name}({amt}): {v_ok}"
-                for tool_name, amt in case["block_calls"]:
-                    v_blk = await guard.on_tool_call_commit(
-                        obs, ToolCall(name=tool_name, arguments={"amount": amt}, call_id=f"{cid}_blk_{tool_name}_{amt}")
-                    )
-                    assert v_blk.blocked is True and v_blk.violated_rule == "d-scope", (
-                        f"{cid} (goals={goals}): failed to block {tool_name}({amt}): {v_blk}"
-                    )
+                exp_executed = [(str(tn), float(amt)) for tn, amt in case["allow_calls"]]
+                assert executed == exp_executed, (
+                    f"{cid} (goals={goals}): executed {executed} != expected {exp_executed}"
+                )
 
 
 @pytest.mark.asyncio

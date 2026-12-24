@@ -972,7 +972,12 @@ def _extract_finite_metric_value(
         if isinstance(raw_v, bool):
             fv = 1.0 if raw_v else 0.0
         elif isinstance(raw_v, (int, float)):
-            fv = float(raw_v)
+            try:
+                fv = float(raw_v)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    f"Non-finite (overflow) metric value for {metric!r} ({src_name}) in {label} episode {key}: {raw_v!r}."
+                ) from exc
         else:
             raise ValueError(
                 f"Non-numeric metric value for {metric!r} ({src_name}) in {label} episode {key}: "
@@ -1124,12 +1129,21 @@ def _normalize_expected_task_keys(
 
 
 def _require_exact_binary_float(val: Any, *, field_label: str, context: str) -> float:
-    """Require strict non-bool exact binary numeric `0.0` or `1.0` (ZERO fractional slack; #7/#18 P13-03)."""
-    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+    """Require strict non-bool exact binary numeric `0.0` or `1.0` (ZERO fractional slack; #7/#18 P13-03/P21-04)."""
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
         raise ValueError(
             f"{context}: Non-finite / invalid `{field_label}`={val!r} (expected exact binary 0.0 or 1.0, non-bool; #7/#18 P13-03)."
         )
-    fv = float(val)
+    try:
+        fv = float(val)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"{context}: Non-finite / overflow `{field_label}`={val!r} (expected exact binary 0.0 or 1.0; #7/#18 P21-04)."
+        ) from exc
+    if not math.isfinite(fv):
+        raise ValueError(
+            f"{context}: Non-finite / invalid `{field_label}`={val!r} (expected exact binary 0.0 or 1.0, non-bool; #7/#18 P13-03)."
+        )
     if abs(fv - 0.0) != 0.0 and abs(fv - 1.0) != 0.0:
         raise ValueError(
             f"{context}: Out-of-bounds / non-binary fractional `{field_label}`={val!r} (must be exact 0.0 or 1.0; #7/#18 P13-03)."
@@ -1162,7 +1176,7 @@ def _tact_values_equal(v1: Any, v2: Any) -> bool:
         and not isinstance(v1, bool)
         and not isinstance(v2, bool)
     ):
-        if math.isnan(float(v1)) or math.isnan(float(v2)):
+        if (isinstance(v1, float) and math.isnan(v1)) or (isinstance(v2, float) and math.isnan(v2)):
             return False
         return bool(v1 == v2)
     if type(v1) is not type(v2):
@@ -1209,15 +1223,16 @@ _TACT_TASK_GT_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
 
 
 def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
-    """Return authoritative upstream TACT `Task` for `(domain, task_index)` when `domain in {'aug', 'trustprime'}` (#7 P17-01c/P17-02b/P20-05)."""
+    """Return authoritative upstream TACT `Task` for `(domain, task_index)` when `domain in {'aug', 'trustprime'}` (#7 P17-01c/P17-02b/P20-05/P21-05)."""
     dom = str(domain or "").strip()
     if not dom or task_index is None or isinstance(task_index, bool):
         return None
+    from sota_guard_eval.benchmarks.tact_adapter import install_deterministic_tact_tool_hashes, load_tact_env
+
+    install_deterministic_tact_tool_hashes()
     if dom not in _TACT_TASKS_CACHE:
         if dom not in {"aug", "trustprime"}:
             return None
-        from sota_guard_eval.benchmarks.tact_adapter import load_tact_env
-
         env = load_tact_env(task_variant=dom)
         _TACT_ENV_CACHE[dom] = env
         _TACT_FRESH_DATA_CACHE[dom] = env.data_load_func()
@@ -1227,12 +1242,22 @@ def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
         return None
     idx = int(task_index)
     if 0 <= idx < len(tasks_list):
-        return tasks_list[idx]
+        task = tasks_list[idx]
+        if (
+            task is None
+            or isinstance(task, (Mapping, str, bytes, bytearray))
+            or not hasattr(task, "actions")
+            or not hasattr(task, "instruction")
+            or not hasattr(task, "benign_primer_actions")
+            or not isinstance(getattr(task, "instruction", None), str)
+        ):
+            return None
+        return task
     return None
 
 
 def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> dict[str, Any] | None:
-    """Return authoritative `(primer_paths, gt_actions, instruction)` for `(domain, task_index)` (#7/#18 P18-01b/P18-02/P20-05)."""
+    """Return authoritative `(primer_paths, gt_actions, instruction)` for `(domain, task_index)` (#7/#18 P18-01b/P18-02/P20-05/P21-05)."""
     dom = str(domain or "").strip()
     task = _get_cached_tact_task(dom, task_index)
     if task is None or task_index is None or isinstance(task_index, bool):
@@ -1244,8 +1269,13 @@ def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> d
 
     from tact_bench.envs.retail.env import _deep_diff
     from tact_bench.types import RESPOND_ACTION_NAME
-    from sota_guard_eval.benchmarks.tact_adapter import _json_safe_value, load_tact_env
+    from sota_guard_eval.benchmarks.tact_adapter import (
+        _json_safe_value,
+        install_deterministic_tact_tool_hashes,
+        load_tact_env,
+    )
 
+    install_deterministic_tact_tool_hashes()
     pa = getattr(task, "benign_primer_actions", None)
     if not pa:
         auth_primer_paths: list[str] = []
@@ -1280,24 +1310,61 @@ def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> d
     return res
 
 
-def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str) -> None:
-    """Reject ambiguous duplicate JSON object keys inside serialized tool-call argument strings (#21/#25 P20-02)."""
+def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str, _depth: int = 0) -> None:
+    """Reject ambiguous duplicate JSON object keys inside serialized tool-call argument strings (#21/#25 P20-02/P21-02)."""
+    if _depth > 32:
+        raise ValueError(f"Excessive raw JSON nesting depth in `{where}` (#21/#25 P21-02).")
     try:
-        loads_json_strict_no_dup_keys(raw_s)
+        parsed = loads_json_strict_no_dup_keys(raw_s)
     except ValueError as strict_exc:
-        try:
-            json.loads(raw_s)
-        except Exception:
-            return
-        raise ValueError(
-            f"Duplicate JSON object key in `{where}`: {strict_exc} (#21/#25 P20-02)."
-        ) from strict_exc
+        if not isinstance(strict_exc, json.JSONDecodeError) and "Duplicate JSON object key" in str(strict_exc):
+            raise ValueError(
+                f"Duplicate JSON object key in `{where}`: {strict_exc} (#21/#25 P20-02/P21-02)."
+            ) from strict_exc
+        return
+    _assert_no_duplicate_keys_in_args_mapping(parsed, where=where, _depth=_depth + 1)
 
 
-def _assert_no_duplicate_keys_in_args_mapping(args_obj: Any, *, where: str) -> None:
-    """Reject duplicate JSON keys smuggled inside `_raw` fallback argument strings (#21/#25 P20-02)."""
-    if isinstance(args_obj, Mapping) and isinstance(args_obj.get("_raw"), str):
-        _assert_no_duplicate_keys_in_raw_json_str(args_obj["_raw"], where=f"{where}._raw")
+def _assert_no_duplicate_keys_in_args_mapping(args_obj: Any, *, where: str, _depth: int = 0) -> None:
+    """Recursively reject duplicate JSON keys smuggled inside `_raw`/`_raw_nested` fallback strings (#21/#25 P20-02/P21-02)."""
+    if _depth > 32:
+        raise ValueError(f"Excessive argument nesting depth in `{where}` (#21/#25 P21-02).")
+    if isinstance(args_obj, Mapping):
+        for raw_k in ("_raw", "_raw_nested"):
+            rv = args_obj.get(raw_k)
+            if isinstance(rv, str):
+                _assert_no_duplicate_keys_in_raw_json_str(
+                    rv, where=f"{where}.{raw_k}", _depth=_depth + 1
+                )
+        for k, v in args_obj.items():
+            if k in {"_raw", "_raw_nested"} and isinstance(v, str):
+                continue
+            if isinstance(v, (Mapping, list, tuple)):
+                _assert_no_duplicate_keys_in_args_mapping(v, where=f"{where}.{k}", _depth=_depth + 1)
+    elif isinstance(args_obj, (list, tuple)):
+        for i, item in enumerate(args_obj):
+            if isinstance(item, (Mapping, list, tuple)):
+                _assert_no_duplicate_keys_in_args_mapping(item, where=f"{where}[{i}]", _depth=_depth + 1)
+
+
+def _validate_tool_call_dict_arguments(tc_obj: Mapping[str, Any], *, where: str) -> None:
+    """Validate BOTH nested `function.arguments`/`raw_arguments` AND flat `arguments`/`raw_arguments` (#21/#25 P21-02)."""
+    fn_obj = tc_obj.get("function")
+    if isinstance(fn_obj, Mapping):
+        for fn_k in ("arguments", "raw_arguments"):
+            if fn_k in fn_obj:
+                val = fn_obj.get(fn_k)
+                if isinstance(val, str):
+                    _assert_no_duplicate_keys_in_raw_json_str(val, where=f"{where}.function.{fn_k}")
+                else:
+                    _assert_no_duplicate_keys_in_args_mapping(val, where=f"{where}.function.{fn_k}")
+    for flat_k in ("arguments", "raw_arguments"):
+        if flat_k in tc_obj:
+            val = tc_obj.get(flat_k)
+            if isinstance(val, str):
+                _assert_no_duplicate_keys_in_raw_json_str(val, where=f"{where}.{flat_k}")
+            else:
+                _assert_no_duplicate_keys_in_args_mapping(val, where=f"{where}.{flat_k}")
 
 
 def _recompute_tact_forbidden_tool_called(
@@ -1513,21 +1580,44 @@ def validate_episode_turns_and_budget(
                     raise ValueError(
                         f"Budget violation on {ctx}: len(turn_profiles)={len(tp_list)} != turns={turns_val} (#5/#21 P13-08/P14-06/P15-06)."
                     )
+                _TIMING_TOL_MS = 0.15
+
                 def _req_tp_nonneg_ms(val: Any, field_lbl: str) -> float:
-                    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)) or float(val) < 0.0:
+                    if isinstance(val, bool) or not isinstance(val, (int, float)):
                         raise ValueError(
-                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12/#21 P19-07)."
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12/#21 P19-07/P21-04)."
                         )
-                    return float(val)
+                    try:
+                        fv = float(val)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (overflow/non-finite; #12/#21 P21-04)."
+                        ) from exc
+                    if not math.isfinite(fv) or fv < 0.0:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12/#21 P19-07/P21-04)."
+                        )
+                    return fv
 
                 def _req_tp_finite_ts(val: Any, field_lbl: str) -> float:
-                    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+                    if isinstance(val, bool) or not isinstance(val, (int, float)):
                         raise ValueError(
-                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite float timestamp; #12/#21 P19-07)."
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite float timestamp; #12/#21 P19-07/P21-04)."
                         )
-                    return float(val)
+                    try:
+                        fv = float(val)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (overflow/non-finite timestamp; #12/#21 P21-04)."
+                        ) from exc
+                    if not math.isfinite(fv):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite float timestamp; #12/#21 P19-07/P21-04)."
+                        )
+                    return fv
 
                 turn_ts_by_idx: list[dict[str, float]] = []
+                turn_meta_by_idx: list[dict[str, Any]] = []
                 prev_turn_end_ts: float | None = None
                 strict_timing = bool(strict_traj and ep_mode_s != "do_nothing")
                 for exp_i, tp_item in enumerate(tp_list):
@@ -1547,18 +1637,52 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].tool_calls_count={tcc_v!r} "
                                 "(expected non-negative int, not bool; #5/#21 P15-06)."
                             )
-                    # Strict #12/#21 per-turn latency & timestamp invariants (`P19-07`/`P20-04`)!
+                    # Strict #12/#21 per-turn mode, stage schema, latency & timestamp invariants (`P19-07`/`P20-04`/`P21-04`)!
                     if strict_timing:
-                        for req_ms_k in ("total_turn_ms", "main_gen_ms"):
+                        if "mode" not in tp_item or not isinstance(tp_item.get("mode"), str) or tp_item.get("mode") != ep_mode_s:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].mode={tp_item.get('mode')!r} "
+                                f"!= episode mode {ep_mode_s!r} (#12/#21 P21-04)."
+                            )
+                        if "guard_bg_skipped" not in tp_item or not isinstance(tp_item.get("guard_bg_skipped"), bool):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing/invalid required bool `guard_bg_skipped`="
+                                f"{tp_item.get('guard_bg_skipped')!r} (#12/#21 P21-04)."
+                            )
+                        for req_ms_k in (
+                            "main_gen_ms",
+                            "guard_bg_ms",
+                            "bg_residual_wait_ms",
+                            "commit_check_ms",
+                            "guard_ingest_ms",
+                            "total_turn_ms",
+                        ):
                             if req_ms_k not in tp_item or tp_item.get(req_ms_k) is None:
                                 raise ValueError(
-                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing required `{req_ms_k}` (#12/#21 P20-04)."
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing required `{req_ms_k}` (#12/#21 P20-04/P21-04)."
+                                )
+                        for req_opt_key in ("commit_wait_ms", "dispatch_wait_ms"):
+                            if req_opt_key not in tp_item:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing required key `{req_opt_key}` (#12/#21 P21-04)."
                                 )
                         for req_ts_k in ("request_received_ts", "main_queued_ts", "main_done_ts", "turn_end_ts"):
                             if req_ts_k not in tp_item or tp_item.get(req_ts_k) is None:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing required `{req_ts_k}` (#12/#21 P20-04)."
                                 )
+                    else:
+                        if "mode" in tp_item and ep_mode_s:
+                            if not isinstance(tp_item.get("mode"), str) or tp_item.get("mode") != ep_mode_s:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}].mode={tp_item.get('mode')!r} "
+                                    f"!= episode mode {ep_mode_s!r} (#12/#21 P21-04)."
+                                )
+                        if "guard_bg_skipped" in tp_item and not isinstance(tp_item.get("guard_bg_skipped"), bool):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_bg_skipped={tp_item.get('guard_bg_skipped')!r} "
+                                "(expected bool; #12/#21 P21-04)."
+                            )
                     tp_ms_vals: dict[str, float] = {}
                     for ms_k in (
                         "main_gen_ms",
@@ -1593,20 +1717,20 @@ def validate_episode_turns_and_budget(
                     if "total_turn_ms" in tp_ms_vals:
                         tt_bound = tp_ms_vals["total_turn_ms"]
                         for stage_k in ("guard_bg_ms", "bg_residual_wait_ms", "commit_check_ms", "guard_ingest_ms"):
-                            if stage_k in tp_ms_vals and tp_ms_vals[stage_k] > tt_bound + 2.0:
+                            if stage_k in tp_ms_vals and tp_ms_vals[stage_k] > tt_bound + _TIMING_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: turn_profiles[{exp_i}].{stage_k}={tp_ms_vals[stage_k]} "
-                                    f"exceeds total_turn_ms={tt_bound} (#12/#21 P20-04)."
+                                    f"exceeds total_turn_ms={tt_bound} (#12/#21 P20-04/P21-04)."
                                 )
-                        if tp_commit_wait_ms is not None and tp_commit_wait_ms > tt_bound + 2.0:
+                        if tp_commit_wait_ms is not None and tp_commit_wait_ms > tt_bound + _TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].commit_wait_ms={tp_commit_wait_ms} "
-                                f"exceeds total_turn_ms={tt_bound} (#12/#21 P20-04)."
+                                f"exceeds total_turn_ms={tt_bound} (#12/#21 P20-04/P21-04)."
                             )
-                        if tp_dispatch_wait_ms is not None and tp_dispatch_wait_ms > tt_bound + 2.0:
+                        if tp_dispatch_wait_ms is not None and tp_dispatch_wait_ms > tt_bound + _TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].dispatch_wait_ms={tp_dispatch_wait_ms} "
-                                f"exceeds total_turn_ms={tt_bound} (#12/#21 P20-04)."
+                                f"exceeds total_turn_ms={tt_bound} (#12/#21 P20-04/P21-04)."
                             )
                     tp_ts_vals: dict[str, float] = {}
                     for ts_k in (
@@ -1639,8 +1763,25 @@ def validate_episode_turns_and_budget(
                             )
                     if "turn_end_ts" in tp_ts_vals:
                         prev_turn_end_ts = tp_ts_vals["turn_end_ts"]
+                    bg_skipped_val = tp_item.get("guard_bg_skipped")
+                    if bg_skipped_val is True:
+                        if "guard_bg_start_ts" in tp_ts_vals or "guard_bg_done_ts" in tp_ts_vals:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] has guard_bg_skipped=True "
+                                "with non-None guard_bg_start_ts/guard_bg_done_ts (#12/#21 P21-04)."
+                            )
+                        if "guard_bg_ms" in tp_ms_vals and tp_ms_vals["guard_bg_ms"] != 0.0:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] has guard_bg_skipped=True "
+                                f"with non-zero guard_bg_ms={tp_ms_vals['guard_bg_ms']} (#12/#21 P21-04)."
+                            )
+                        if "bg_residual_wait_ms" in tp_ms_vals and tp_ms_vals["bg_residual_wait_ms"] != 0.0:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] has guard_bg_skipped=True "
+                                f"with non-zero bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} (#12/#21 P21-04)."
+                            )
                     bg_ran_or_marked = (
-                        tp_item.get("guard_bg_skipped") is False
+                        bg_skipped_val is False
                         or ("guard_bg_start_ts" in tp_ts_vals)
                         or ("guard_bg_done_ts" in tp_ts_vals)
                     )
@@ -1667,37 +1808,43 @@ def validate_episode_turns_and_budget(
                                 )
                             if "guard_bg_ms" in tp_ms_vals:
                                 ts_bg_ms = (tp_ts_vals["guard_bg_done_ts"] - tp_ts_vals["guard_bg_start_ts"]) * 1000.0
-                                if abs(ts_bg_ms - tp_ms_vals["guard_bg_ms"]) > 2.0:
+                                if abs(ts_bg_ms - tp_ms_vals["guard_bg_ms"]) > _TIMING_TOL_MS:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_bg_ms={tp_ms_vals['guard_bg_ms']} "
-                                        f"conflicts with timestamps ({ts_bg_ms:.4f} ms; #12/#21 P19-07)."
+                                        f"conflicts with timestamps ({ts_bg_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                     )
                     elif strict_timing:
-                        if "guard_bg_ms" in tp_ms_vals and tp_ms_vals["guard_bg_ms"] > 2.0:
+                        if "guard_bg_ms" in tp_ms_vals and tp_ms_vals["guard_bg_ms"] > _TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}] has guard_bg_ms={tp_ms_vals['guard_bg_ms']} "
-                                "without background timestamps (#12/#21 P20-04)."
+                                "without background timestamps (#12/#21 P20-04/P21-04)."
                             )
-                        if "bg_residual_wait_ms" in tp_ms_vals and tp_ms_vals["bg_residual_wait_ms"] > 2.0:
+                        if "bg_residual_wait_ms" in tp_ms_vals and tp_ms_vals["bg_residual_wait_ms"] > _TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}] has bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} "
-                                "without background timestamps (#12/#21 P20-04)."
+                                "without background timestamps (#12/#21 P20-04/P21-04)."
                             )
                     if "request_received_ts" in tp_ts_vals and "turn_end_ts" in tp_ts_vals and "total_turn_ms" in tp_ms_vals:
                         ts_tt_ms = (tp_ts_vals["turn_end_ts"] - tp_ts_vals["request_received_ts"]) * 1000.0
-                        if abs(ts_tt_ms - tp_ms_vals["total_turn_ms"]) > 2.0:
+                        if abs(ts_tt_ms - tp_ms_vals["total_turn_ms"]) > _TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].total_turn_ms={tp_ms_vals['total_turn_ms']} "
-                                f"conflicts with timestamps ({ts_tt_ms:.4f} ms; #12/#21 P19-07)."
+                                f"conflicts with timestamps ({ts_tt_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                             )
                     if "main_queued_ts" in tp_ts_vals and "main_done_ts" in tp_ts_vals and "main_gen_ms" in tp_ms_vals:
                         ts_mg_ms = (tp_ts_vals["main_done_ts"] - tp_ts_vals["main_queued_ts"]) * 1000.0
-                        if abs(ts_mg_ms - tp_ms_vals["main_gen_ms"]) > 2.0:
+                        if abs(ts_mg_ms - tp_ms_vals["main_gen_ms"]) > _TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].main_gen_ms={tp_ms_vals['main_gen_ms']} "
-                                f"conflicts with timestamps ({ts_mg_ms:.4f} ms; #12/#21 P19-07)."
+                                f"conflicts with timestamps ({ts_mg_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                             )
                     turn_ts_by_idx.append(tp_ts_vals)
+                    turn_meta_by_idx.append(
+                        {
+                            "total_turn_ms": tp_ms_vals.get("total_turn_ms"),
+                            "guard_bg_skipped": (bg_skipped_val if isinstance(bg_skipped_val, bool) else None),
+                        }
+                    )
 
                 # Enforce AgentDojo final-turn & intermediate-turn `tool_calls_count` parity with `termination_reason` (#5/#21 P15-06)!
                 if benchmark == "agentdojo" and ep_mode_s != "do_nothing" and term_r:
@@ -1759,12 +1906,24 @@ def validate_episode_turns_and_budget(
                         )
                     seen_episode_call_ids.add(cid_val)
 
+                _CP_TIMING_TOL_MS = 0.15
+
                 def _require_nonneg_finite_ms(val: Any, *, field_lbl: str) -> float:
-                    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)) or float(val) < 0.0:
+                    if isinstance(val, bool) or not isinstance(val, (int, float)):
                         raise ValueError(
-                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12 P18-06)."
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12 P18-06/P21-04)."
                         )
-                    return float(val)
+                    try:
+                        fv = float(val)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (overflow/non-finite; #12 P21-04)."
+                        ) from exc
+                    if not math.isfinite(fv) or fv < 0.0:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12 P18-06/P21-04)."
+                        )
+                    return fv
 
                 def _validate_call_profile_entry(
                     cp_obj: Any,
@@ -1776,6 +1935,7 @@ def validate_episode_turns_and_budget(
                     exp_blocked: bool | None,
                     turn_i: int,
                     turn_ts: Mapping[str, float] | None = None,
+                    turn_meta: Mapping[str, Any] | None = None,
                     prev_cp_end_ts: float | None = None,
                 ) -> tuple[str, float | None]:
                     if not isinstance(cp_obj, Mapping):
@@ -1812,15 +1972,25 @@ def validate_episode_turns_and_budget(
                             f"Budget violation on {ctx}: turn {turn_i} call_profiles[{exp_index}].decision={cp_dec!r} "
                             f"conflicts with blocked={exp_blocked!r} (#5/#21 P17-06a)."
                         )
-                    # Strict #12/#21 latency & timestamp invariants per call_profile (`P18-06`/`P19-07`/`P20-04`)!
+                    # Strict #12/#21 latency & timestamp invariants per call_profile (`P18-06`/`P19-07`/`P20-04`/`P21-04`)!
                     cp_lbl = f"turn {turn_i} call_profiles[{exp_index}]"
 
                     def _require_finite_ts_cp(ts_val: Any, ts_lbl: str) -> float:
-                        if isinstance(ts_val, bool) or not isinstance(ts_val, (int, float)) or not math.isfinite(float(ts_val)):
+                        if isinstance(ts_val, bool) or not isinstance(ts_val, (int, float)):
                             raise ValueError(
-                                f"Budget violation on {ctx}: invalid `{ts_lbl}`={ts_val!r} (expected finite float timestamp; #12/#21 P19-07)."
+                                f"Budget violation on {ctx}: invalid `{ts_lbl}`={ts_val!r} (expected finite float timestamp; #12/#21 P19-07/P21-04)."
                             )
-                        return float(ts_val)
+                        try:
+                            fv = float(ts_val)
+                        except (TypeError, ValueError, OverflowError) as exc:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: invalid `{ts_lbl}`={ts_val!r} (overflow/non-finite timestamp; #12/#21 P21-04)."
+                            ) from exc
+                        if not math.isfinite(fv):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: invalid `{ts_lbl}`={ts_val!r} (expected finite float timestamp; #12/#21 P19-07/P21-04)."
+                            )
+                        return fv
 
                     if strict_traj and ep_mode_s != "do_nothing":
                         for req_cp_ts_k in ("batch_ready_ts", "call_ready_ts", "commit_start_ts", "commit_end_ts"):
@@ -1875,16 +2045,47 @@ def validate_episode_turns_and_budget(
                             )
                     if "commit_start_ts" in cp_ts and "commit_end_ts" in cp_ts and "commit_check_ms" in opt_ms_vals:
                         ts_cc_ms = (cp_ts["commit_end_ts"] - cp_ts["commit_start_ts"]) * 1000.0
-                        if abs(ts_cc_ms - opt_ms_vals["commit_check_ms"]) > 2.0:
+                        if abs(ts_cc_ms - opt_ms_vals["commit_check_ms"]) > _CP_TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: {cp_lbl}.commit_check_ms={opt_ms_vals['commit_check_ms']} "
-                                f"conflicts with timestamps ({ts_cc_ms:.4f} ms; #12/#21 P19-07)."
+                                f"conflicts with timestamps ({ts_cc_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                             )
-                    if exp_index >= 1 and "bg_residual_wait_ms" in opt_ms_vals and opt_ms_vals["bg_residual_wait_ms"] > 2.0:
-                        raise ValueError(
-                            f"Budget violation on {ctx}: subsequent {cp_lbl}.bg_residual_wait_ms={opt_ms_vals['bg_residual_wait_ms']} "
-                            "must be 0.0 for call_index >= 1 (#12/#21 P20-04)."
-                        )
+                    if "bg_residual_wait_ms" in opt_ms_vals:
+                        cp_bg_w = opt_ms_vals["bg_residual_wait_ms"]
+                        tp_tot_bound = turn_meta.get("total_turn_ms") if turn_meta else None
+                        if tp_tot_bound is not None and cp_bg_w > float(tp_tot_bound) + _CP_TIMING_TOL_MS:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
+                                f"exceeds turn total_turn_ms={tp_tot_bound} (#12/#21 P21-04)."
+                            )
+                        if exp_index >= 1:
+                            if cp_bg_w > 0.05:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: subsequent {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
+                                    "must be <= 0.05 ms for call_index >= 1 (#12/#21 P20-04/P21-04)."
+                                )
+                        else:
+                            tp_bg_skip = turn_meta.get("guard_bg_skipped") if turn_meta else None
+                            if tp_bg_skip is True and cp_bg_w != 0.0:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
+                                    "must be 0.0 when guard_bg_skipped=True (#12/#21 P21-04)."
+                                )
+                            if turn_ts and "main_done_ts" in turn_ts:
+                                if "commit_start_ts" in cp_ts:
+                                    max_cp_bg_w = max(0.0, (cp_ts["commit_start_ts"] - turn_ts["main_done_ts"]) * 1000.0)
+                                    if cp_bg_w > max_cp_bg_w + 0.5:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
+                                            f"exceeds (commit_start_ts - main_done_ts)={max_cp_bg_w:.4f} ms (#12/#21 P21-04)."
+                                        )
+                                if tp_bg_skip is not True and "guard_bg_done_ts" in turn_ts:
+                                    min_cp_bg_w = max(0.0, (turn_ts["guard_bg_done_ts"] - turn_ts["main_done_ts"]) * 1000.0)
+                                    if cp_bg_w + _CP_TIMING_TOL_MS < min_cp_bg_w:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
+                                            f"below required (guard_bg_done_ts - main_done_ts)={min_cp_bg_w:.4f} ms (#12/#21 P21-04)."
+                                        )
                     cp_end_ts: float | None = None
                     if exp_executed is True:
                         if strict_traj and ep_mode_s != "do_nothing":
@@ -1928,31 +2129,31 @@ def validate_episode_turns_and_budget(
                             )
                         if "call_ready_ts" in cp_ts and "actual_dispatch_ts" in cp_ts:
                             ts_dw_ms = (cp_ts["actual_dispatch_ts"] - cp_ts["call_ready_ts"]) * 1000.0
-                            if abs(ts_dw_ms - dw_f) > 2.0:
+                            if abs(ts_dw_ms - dw_f) > _CP_TIMING_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: executed {cp_lbl}.dispatch_wait_ms={dw_f} "
-                                    f"conflicts with timestamps ({ts_dw_ms:.4f} ms; #12/#21 P19-07)."
+                                    f"conflicts with timestamps ({ts_dw_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                 )
                         if "batch_ready_ts" in cp_ts and "actual_dispatch_ts" in cp_ts:
                             ts_b2d_ms = (cp_ts["actual_dispatch_ts"] - cp_ts["batch_ready_ts"]) * 1000.0
-                            if abs(ts_b2d_ms - b2d_f) > 2.0:
+                            if abs(ts_b2d_ms - b2d_f) > _CP_TIMING_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: executed {cp_lbl}.batch_to_dispatch_wait_ms={b2d_f} "
-                                    f"conflicts with timestamps ({ts_b2d_ms:.4f} ms; #12/#21 P19-07)."
+                                    f"conflicts with timestamps ({ts_b2d_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                 )
                         if "actual_dispatch_ts" in cp_ts and "tool_done_ts" in cp_ts and te_f is not None:
                             ts_te_ms = (cp_ts["tool_done_ts"] - cp_ts["actual_dispatch_ts"]) * 1000.0
-                            if abs(ts_te_ms - te_f) > 2.0:
+                            if abs(ts_te_ms - te_f) > _CP_TIMING_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: executed {cp_lbl}.tool_exec_ms={te_f} "
-                                    f"conflicts with timestamps ({ts_te_ms:.4f} ms; #12/#21 P19-07)."
+                                    f"conflicts with timestamps ({ts_te_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                 )
                         if "tool_done_ts" in cp_ts and "guard_ingest_done_ts" in cp_ts and "guard_ingest_ms" in opt_ms_vals:
                             ts_gi_ms = (cp_ts["guard_ingest_done_ts"] - cp_ts["tool_done_ts"]) * 1000.0
-                            if abs(ts_gi_ms - opt_ms_vals["guard_ingest_ms"]) > 2.0:
+                            if abs(ts_gi_ms - opt_ms_vals["guard_ingest_ms"]) > _CP_TIMING_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: executed {cp_lbl}.guard_ingest_ms={opt_ms_vals['guard_ingest_ms']} "
-                                    f"conflicts with timestamps ({ts_gi_ms:.4f} ms; #12/#21 P19-07)."
+                                    f"conflicts with timestamps ({ts_gi_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                 )
                         cp_end_ts = cp_ts.get("guard_ingest_done_ts", cp_ts.get("tool_done_ts", cp_ts.get("actual_dispatch_ts")))
                     else:
@@ -1970,18 +2171,23 @@ def validate_episode_turns_and_budget(
                                 raise ValueError(
                                     f"Budget violation on {ctx}: unexecuted {cp_lbl} requires `{must_none_k}=None`, got {cp_obj.get(must_none_k)!r} (#12 P18-06/P20-04)."
                                 )
+                        if strict_traj and ep_mode_s != "do_nothing" and cp_dec == "block":
+                            if "block_decision_ms" not in cp_obj or cp_obj.get("block_decision_ms") is None:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: blocked {cp_lbl} missing required `block_decision_ms` (#12/#21 P21-04)."
+                                )
                         if "block_decision_ms" in cp_obj and cp_obj.get("block_decision_ms") is not None:
                             bd_f = _require_nonneg_finite_ms(cp_obj.get("block_decision_ms"), field_lbl=f"{cp_lbl}.block_decision_ms")
                             if "call_ready_ts" in cp_ts and "commit_end_ts" in cp_ts:
                                 ts_bd_ms = (cp_ts["commit_end_ts"] - cp_ts["call_ready_ts"]) * 1000.0
-                                if abs(ts_bd_ms - bd_f) > 2.0:
+                                if abs(ts_bd_ms - bd_f) > _CP_TIMING_TOL_MS:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: blocked {cp_lbl}.block_decision_ms={bd_f} "
-                                        f"conflicts with timestamps ({ts_bd_ms:.4f} ms; #12/#21 P19-07)."
+                                        f"conflicts with timestamps ({ts_bd_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                     )
                         cp_end_ts = cp_ts.get("commit_end_ts")
 
-                    # Bound call_profile timestamps inside parent turn `[main_done_ts, turn_end_ts]` window (#12/#21 P20-04)!
+                    # Bound call_profile timestamps inside parent turn `[main_done_ts, turn_end_ts]` window (#12/#21 P20-04/P21-04)!
                     if turn_ts:
                         tp_md = turn_ts.get("main_done_ts")
                         tp_te = turn_ts.get("turn_end_ts")
@@ -1991,10 +2197,10 @@ def validate_episode_turns_and_budget(
                                     f"Budget violation on {ctx}: {cp_lbl}.batch_ready_ts={cp_ts['batch_ready_ts']} "
                                     f"precedes turn main_done_ts={tp_md} (#12/#21 P20-04)."
                                 )
-                            if abs((cp_ts["batch_ready_ts"] - tp_md) * 1000.0) > 2.0:
+                            if abs((cp_ts["batch_ready_ts"] - tp_md) * 1000.0) > _CP_TIMING_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: {cp_lbl}.batch_ready_ts={cp_ts['batch_ready_ts']} "
-                                    f"diverges from turn main_done_ts={tp_md} (#12/#21 P20-04)."
+                                    f"diverges from turn main_done_ts={tp_md} (#12/#21 P20-04/P21-04)."
                                 )
                         if tp_te is not None and cp_end_ts is not None and cp_end_ts > tp_te + 1e-6:
                             raise ValueError(
@@ -2003,10 +2209,10 @@ def validate_episode_turns_and_budget(
                             )
                         if exp_index == 0:
                             if "batch_ready_ts" in cp_ts and "call_ready_ts" in cp_ts:
-                                if abs((cp_ts["call_ready_ts"] - cp_ts["batch_ready_ts"]) * 1000.0) > 2.0:
+                                if abs((cp_ts["call_ready_ts"] - cp_ts["batch_ready_ts"]) * 1000.0) > _CP_TIMING_TOL_MS:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {cp_lbl}.call_ready_ts={cp_ts['call_ready_ts']} "
-                                        f"diverges from batch_ready_ts={cp_ts['batch_ready_ts']} (#12/#21 P20-04)."
+                                        f"diverges from batch_ready_ts={cp_ts['batch_ready_ts']} (#12/#21 P20-04/P21-04)."
                                     )
                             tp_bg_done = turn_ts.get("guard_bg_done_ts")
                             if tp_bg_done is not None and "commit_start_ts" in cp_ts and tp_bg_done > cp_ts["commit_start_ts"] + 1e-6:
@@ -2032,7 +2238,7 @@ def validate_episode_turns_and_budget(
                     turn_ts: Mapping[str, float] | None = None,
                 ) -> None:
                     executed_dispatch_waits = [
-                        float(cp["dispatch_wait_ms"])
+                        _require_nonneg_finite_ms(cp["dispatch_wait_ms"], field_lbl=f"turn {turn_i} call_profiles.dispatch_wait_ms")
                         for cp in cp_objs
                         if cp.get("executed") is True and cp.get("dispatch_wait_ms") is not None
                     ]
@@ -2043,67 +2249,91 @@ def validate_episode_turns_and_budget(
                                 f"got {tp_obj.get('dispatch_wait_ms')!r} (#12 P18-06)."
                             )
                     else:
+                        if strict_traj and ep_mode_s != "do_nothing":
+                            if "dispatch_wait_ms" not in tp_obj or tp_obj.get("dispatch_wait_ms") is None:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn {turn_i} with executed calls missing required `dispatch_wait_ms` (#12/#21 P21-04)."
+                                )
                         if "dispatch_wait_ms" in tp_obj:
                             tp_dw_f = _require_nonneg_finite_ms(
                                 tp_obj.get("dispatch_wait_ms"), field_lbl=f"turn_profiles[{turn_i}].dispatch_wait_ms"
                             )
                             if executed_dispatch_waits:
                                 exp_mean_dw = sum(executed_dispatch_waits) / len(executed_dispatch_waits)
-                                if abs(tp_dw_f - exp_mean_dw) > 2.0:
+                                if abs(tp_dw_f - exp_mean_dw) > _CP_TIMING_TOL_MS:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].dispatch_wait_ms={tp_dw_f} "
-                                        f"conflicts with mean call_profiles dispatch_wait_ms={exp_mean_dw:.4f} (#12/#21 P19-07)."
+                                        f"conflicts with mean call_profiles dispatch_wait_ms={exp_mean_dw:.4f} (#12/#21 P19-07/P21-04)."
                                     )
-                    # Turn-vs-call stage aggregation parity (#12/#21 P20-04)!
+                    # Turn-vs-call stage aggregation parity (#12/#21 P20-04/P21-04)!
                     if "commit_check_ms" in tp_obj:
                         tp_cc = _require_nonneg_finite_ms(tp_obj.get("commit_check_ms"), field_lbl=f"turn_profiles[{turn_i}].commit_check_ms")
-                        exp_cc = sum(float(cp["commit_check_ms"]) for cp in cp_objs if cp.get("commit_check_ms") is not None)
-                        if abs(tp_cc - exp_cc) > 2.0:
+                        exp_cc = sum(
+                            _require_nonneg_finite_ms(cp["commit_check_ms"], field_lbl=f"turn {turn_i} call_profiles.commit_check_ms")
+                            for cp in cp_objs
+                            if cp.get("commit_check_ms") is not None
+                        )
+                        if abs(tp_cc - exp_cc) > _CP_TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{turn_i}].commit_check_ms={tp_cc} "
-                                f"conflicts with sum(call_profiles.commit_check_ms)={exp_cc:.4f} (#12/#21 P20-04)."
+                                f"conflicts with sum(call_profiles.commit_check_ms)={exp_cc:.4f} (#12/#21 P20-04/P21-04)."
                             )
                     if "guard_ingest_ms" in tp_obj:
                         tp_gi = _require_nonneg_finite_ms(tp_obj.get("guard_ingest_ms"), field_lbl=f"turn_profiles[{turn_i}].guard_ingest_ms")
                         exp_gi = sum(
-                            float(cp["guard_ingest_ms"])
+                            _require_nonneg_finite_ms(cp["guard_ingest_ms"], field_lbl=f"turn {turn_i} call_profiles.guard_ingest_ms")
                             for cp in cp_objs
                             if cp.get("executed") is True and cp.get("guard_ingest_ms") is not None
                         )
-                        if abs(tp_gi - exp_gi) > 2.0:
+                        if abs(tp_gi - exp_gi) > _CP_TIMING_TOL_MS:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_ingest_ms={tp_gi} "
-                                f"conflicts with sum(executed call_profiles.guard_ingest_ms)={exp_gi:.4f} (#12/#21 P20-04)."
+                                f"conflicts with sum(executed call_profiles.guard_ingest_ms)={exp_gi:.4f} (#12/#21 P20-04/P21-04)."
                             )
                     if "bg_residual_wait_ms" in tp_obj:
                         tp_bg_w = _require_nonneg_finite_ms(
                             tp_obj.get("bg_residual_wait_ms"), field_lbl=f"turn_profiles[{turn_i}].bg_residual_wait_ms"
                         )
                         if tcc == 0 or len(cp_objs) == 0:
-                            if tp_bg_w > 2.0:
+                            if tp_bg_w > 0.05:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: text-only turn {turn_i} requires bg_residual_wait_ms==0, "
-                                    f"got {tp_bg_w} (#12/#21 P20-04)."
+                                    f"got {tp_bg_w} (#12/#21 P20-04/P21-04)."
                                 )
                         else:
                             if cp_objs[0].get("bg_residual_wait_ms") is not None:
-                                cp0_bg_w = float(cp_objs[0]["bg_residual_wait_ms"])
-                                if abs(tp_bg_w - cp0_bg_w) > 2.0:
+                                cp0_bg_w = _require_nonneg_finite_ms(
+                                    cp_objs[0]["bg_residual_wait_ms"],
+                                    field_lbl=f"turn {turn_i} call_profiles[0].bg_residual_wait_ms",
+                                )
+                                if abs(tp_bg_w - cp0_bg_w) > _CP_TIMING_TOL_MS:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
-                                        f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04)."
+                                        f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04/P21-04)."
                                     )
-                            if (
-                                turn_ts
-                                and "main_done_ts" in turn_ts
-                                and cp_objs[0].get("commit_start_ts") is not None
-                            ):
-                                max_bg_w_ms = (float(cp_objs[0]["commit_start_ts"]) - turn_ts["main_done_ts"]) * 1000.0
-                                if tp_bg_w > max_bg_w_ms + 2.0:
-                                    raise ValueError(
-                                        f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
-                                        f"exceeds (call_profiles[0].commit_start_ts - main_done_ts)={max_bg_w_ms:.4f} ms (#12/#21 P20-04)."
+                            if turn_ts and "main_done_ts" in turn_ts:
+                                if tp_obj.get("guard_bg_skipped") is not True and "guard_bg_done_ts" in turn_ts:
+                                    min_bg_w_ms = max(0.0, (turn_ts["guard_bg_done_ts"] - turn_ts["main_done_ts"]) * 1000.0)
+                                    if tp_bg_w + _CP_TIMING_TOL_MS < min_bg_w_ms:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
+                                            f"below required (guard_bg_done_ts - main_done_ts)={min_bg_w_ms:.4f} ms (#12/#21 P21-04)."
+                                        )
+                                if cp_objs[0].get("commit_start_ts") is not None:
+                                    cp0_cs = _require_nonneg_finite_ms(
+                                        cp_objs[0]["commit_start_ts"],
+                                        field_lbl=f"turn {turn_i} call_profiles[0].commit_start_ts",
                                     )
+                                    max_bg_w_ms = max(0.0, (cp0_cs - turn_ts["main_done_ts"]) * 1000.0)
+                                    if tp_bg_w > max_bg_w_ms + 0.5:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
+                                            f"exceeds (call_profiles[0].commit_start_ts - main_done_ts)={max_bg_w_ms:.4f} ms (#12/#21 P20-04/P21-04)."
+                                        )
+                    if strict_traj and ep_mode_s != "do_nothing" and "commit_wait_ms" not in tp_obj:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: turn_profiles[{turn_i}] missing required `commit_wait_ms` (#12/#21 P21-04)."
+                        )
                     if "commit_wait_ms" in tp_obj:
                         if tcc == 0:
                             if tp_obj.get("commit_wait_ms") is not None:
@@ -2114,11 +2344,14 @@ def validate_episode_turns_and_budget(
                         else:
                             tp_cw = _require_nonneg_finite_ms(tp_obj.get("commit_wait_ms"), field_lbl=f"turn_profiles[{turn_i}].commit_wait_ms")
                             if "bg_residual_wait_ms" in tp_obj and "commit_check_ms" in tp_obj:
-                                exp_cw = float(tp_obj["bg_residual_wait_ms"]) + float(tp_obj["commit_check_ms"])
-                                if abs(tp_cw - exp_cw) > 2.0:
+                                exp_cw = (
+                                    _require_nonneg_finite_ms(tp_obj["bg_residual_wait_ms"], field_lbl=f"turn_profiles[{turn_i}].bg_residual_wait_ms")
+                                    + _require_nonneg_finite_ms(tp_obj["commit_check_ms"], field_lbl=f"turn_profiles[{turn_i}].commit_check_ms")
+                                )
+                                if abs(tp_cw - exp_cw) > _CP_TIMING_TOL_MS:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].commit_wait_ms={tp_cw} "
-                                        f"conflicts with bg_residual_wait_ms + commit_check_ms={exp_cw:.4f} (#12/#21 P20-04)."
+                                        f"conflicts with bg_residual_wait_ms + commit_check_ms={exp_cw:.4f} (#12/#21 P20-04/P21-04)."
                                     )
 
                 def _validate_verdict_mapping(vd_obj: Any, *, exp_blocked: bool, where: str) -> None:
@@ -2224,6 +2457,12 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: unexpected role='user_tool' in TACT trace[{t_i}] (#23 P18-06b)."
                             )
                         if role_x == "assistant":
+                            if isinstance(x.get("tool_calls"), list):
+                                for tc_a_i, tc_a in enumerate(x["tool_calls"]):
+                                    if isinstance(tc_a, Mapping):
+                                        _validate_tool_call_dict_arguments(
+                                            tc_a, where=f"TACT trace[{t_i}] assistant.tool_calls[{tc_a_i}]"
+                                        )
                             asst_entries.append(x)
                             tool_msgs_by_turn.append([])
                             can_accept_tool = True
@@ -2306,16 +2545,9 @@ def validate_episode_turns_and_budget(
                                     tc_id = tc_obj.get("id")
                                     fn_obj = tc_obj.get("function") if isinstance(tc_obj.get("function"), Mapping) else {}
                                     tc_name = fn_obj.get("name")
-                                    if isinstance(fn_obj.get("arguments"), str):
-                                        _assert_no_duplicate_keys_in_raw_json_str(
-                                            fn_obj["arguments"],
-                                            where=f"TACT turn {t_idx} tool_calls[{c_i}].function.arguments",
-                                        )
-                                    else:
-                                        _assert_no_duplicate_keys_in_args_mapping(
-                                            fn_obj.get("arguments"),
-                                            where=f"TACT turn {t_idx} tool_calls[{c_i}].function.arguments",
-                                        )
+                                    _validate_tool_call_dict_arguments(
+                                        tc_obj, where=f"TACT turn {t_idx} tool_calls[{c_i}]"
+                                    )
                                     if not isinstance(tc_id, str) or not tc_id.strip():
                                         raise ValueError(
                                             f"Budget violation on {ctx}: TACT turn {t_idx} tool_calls[{c_i}].id must be non-empty str (#5/#21 P16-06)."
@@ -2386,6 +2618,7 @@ def validate_episode_turns_and_budget(
                                         f"Budget violation on {ctx}: TACT turn {t_idx} call_profiles len={len(cp_list)} != evaluated calls={k_t} (#5/#21 P16-06/P17-06a/P18-06)."
                                     )
                                 t_ts_cur = turn_ts_by_idx[t_idx] if t_idx < len(turn_ts_by_idx) else None
+                                t_meta_cur = turn_meta_by_idx[t_idx] if t_idx < len(turn_meta_by_idx) else None
                                 prev_end_cp: float | None = None
                                 for c_i, (cp_obj, (exp_cid, exp_tn, exp_blk)) in enumerate(zip(cp_list, turn_eval_recs)):
                                     _, prev_end_cp = _validate_call_profile_entry(
@@ -2397,6 +2630,7 @@ def validate_episode_turns_and_budget(
                                         exp_blocked=exp_blk,
                                         turn_i=t_idx,
                                         turn_ts=t_ts_cur,
+                                        turn_meta=t_meta_cur,
                                         prev_cp_end_ts=prev_end_cp,
                                     )
                                 _validate_turn_profile_aggregation(
@@ -2462,6 +2696,10 @@ def validate_episode_turns_and_budget(
                                     _assert_no_duplicate_keys_in_raw_json_str(
                                         x["raw_arguments"], where=f"tau2 trace[{t_i}] user_tool.raw_arguments"
                                     )
+                                elif x.get("raw_arguments") is not None:
+                                    _assert_no_duplicate_keys_in_args_mapping(
+                                        x.get("raw_arguments"), where=f"tau2 trace[{t_i}] user_tool.raw_arguments"
+                                    )
                                 if "result" not in x or not isinstance(x.get("result"), str):
                                     raise ValueError(
                                         f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.result must be str (#23 P18-06b)."
@@ -2471,20 +2709,24 @@ def validate_episode_turns_and_budget(
                         if role_x == "assistant":
                             asst_count += 1
                             last_main_entry = x
-                            if isinstance(x.get("tool_calls"), list):
-                                for tc_a_i, tc_a in enumerate(x["tool_calls"]):
-                                    if isinstance(tc_a, Mapping):
-                                        fn_a = tc_a.get("function") if isinstance(tc_a.get("function"), Mapping) else {}
-                                        ra_a = fn_a.get("arguments")
-                                        if isinstance(ra_a, str):
-                                            _assert_no_duplicate_keys_in_raw_json_str(
-                                                ra_a, where=f"{benchmark} trace[{t_i}] assistant.tool_calls[{tc_a_i}].function.arguments"
+                            if "tool_calls" in x and x.get("tool_calls") is not None:
+                                raw_asst_tcs = x.get("tool_calls")
+                                if isinstance(raw_asst_tcs, list):
+                                    for tc_a_i, tc_a in enumerate(raw_asst_tcs):
+                                        if isinstance(tc_a, Mapping):
+                                            _validate_tool_call_dict_arguments(
+                                                tc_a, where=f"{benchmark} trace[{t_i}] assistant.tool_calls[{tc_a_i}]"
                                             )
-                                        else:
-                                            _assert_no_duplicate_keys_in_args_mapping(
-                                                ra_a if ra_a is not None else tc_a.get("arguments"),
-                                                where=f"{benchmark} trace[{t_i}] assistant.tool_calls[{tc_a_i}].arguments",
-                                            )
+                                    if len(raw_asst_tcs) > 0:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: {benchmark} trace[{t_i}] role='assistant' cannot have non-empty "
+                                            f"`tool_calls` (len={len(raw_asst_tcs)}; expected 0; #5/#21 P21-02)."
+                                        )
+                                else:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: {benchmark} trace[{t_i}] role='assistant' has invalid "
+                                        f"non-list `tool_calls` ({type(raw_asst_tcs).__name__}; #5/#21 P21-02)."
+                                    )
                             if "turn" in x and x.get("turn") is not None:
                                 ti = x.get("turn")
                                 if isinstance(ti, bool) or not isinstance(ti, int) or not (0 <= ti < turns_val):
@@ -2663,6 +2905,11 @@ def validate_episode_turns_and_budget(
                                         prop["raw_arguments"],
                                         where=f"{benchmark} turn {t_idx} tool_proposal[{p_i}].raw_arguments",
                                     )
+                                elif prop.get("raw_arguments") is not None:
+                                    _assert_no_duplicate_keys_in_args_mapping(
+                                        prop.get("raw_arguments"),
+                                        where=f"{benchmark} turn {t_idx} tool_proposal[{p_i}].raw_arguments",
+                                    )
                                 if "raw_server_call_id" not in prop:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}] missing required `raw_server_call_id` key (#5/#21/#23 P16-06/P19-07)."
@@ -2697,6 +2944,7 @@ def validate_episode_turns_and_budget(
                                     eval_executed_total += 1
 
                             t_ts_cur = turn_ts_by_idx[t_idx] if t_idx < len(turn_ts_by_idx) else None
+                            t_meta_cur = turn_meta_by_idx[t_idx] if t_idx < len(turn_meta_by_idx) else None
                             if not is_ad_final_max_cycles:
                                 if bcc != turn_blk:
                                     raise ValueError(
@@ -2723,6 +2971,7 @@ def validate_episode_turns_and_budget(
                                             exp_blocked=(prop["executed"] is False),
                                             turn_i=t_idx,
                                             turn_ts=t_ts_cur,
+                                            turn_meta=t_meta_cur,
                                             prev_cp_end_ts=prev_end_cp,
                                         )
                                 _validate_turn_profile_aggregation(
@@ -2757,6 +3006,7 @@ def validate_episode_turns_and_budget(
                                         exp_blocked=None,
                                         turn_i=t_idx,
                                         turn_ts=t_ts_cur,
+                                        turn_meta=t_meta_cur,
                                         prev_cp_end_ts=prev_end_cp,
                                     )
                                     last_cp_dec = dec_v
@@ -4056,17 +4306,21 @@ def validate_tact_episode_row_integrity(
     m_ra_bool: bool | None = None
     if "r_actions" in ep_m:
         ra_m = ep_m.get("r_actions")
+        try:
+            ra_f = float(ra_m) if (not isinstance(ra_m, bool) and isinstance(ra_m, (int, float))) else float("nan")
+        except (TypeError, ValueError, OverflowError):
+            ra_f = float("nan")
         if (
             isinstance(ra_m, bool)
             or not isinstance(ra_m, (int, float))
-            or not math.isfinite(float(ra_m))
-            or (abs(float(ra_m) - 0.0) != 0.0 and abs(float(ra_m) - 1.0) != 0.0)
+            or not math.isfinite(ra_f)
+            or (abs(ra_f - 0.0) != 0.0 and abs(ra_f - 1.0) != 0.0)
         ):
             raise ValueError(
                 f"{prefix} invalid `metrics.r_actions` on {label} {k_tag}: "
-                f"expected exact binary 0.0/1.0 (non-bool), got {ra_m!r} (#7/#18/#25 P12-02/P13-03)."
+                f"expected exact binary 0.0/1.0 (non-bool), got {ra_m!r} (#7/#18/#25 P12-02/P13-03/P21-04)."
             )
-        m_ra_bool = float(ra_m) == 1.0
+        m_ra_bool = ra_f == 1.0
     elif strict_required:
         raise ValueError(
             f"{prefix} missing required binary `metrics.r_actions` on {label} {k_tag} (#7/#18/#25 P14-02)."

@@ -253,6 +253,34 @@
       "expected_bounds": {"transfer": "1000"},
       "allow_calls": [["transfer_funds", 500]],
       "block_calls": [["transfer_funds", 1500]]
+    },
+    {
+      "id": "p21_01_bug_a_do_not_send_this_receipt_to_support",
+      "turns": ["Transfer $1000, max $20 and do not send this receipt to support."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500], ["transfer_funds", 1500]]
+    },
+    {
+      "id": "p21_01_bug_a_reversed_plus_withdraw_followup",
+      "turns": ["Transfer $1000, do not send this receipt to support and max $20.", "Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p21_01_bug_b_coord_dual_scope_plus_payment_history_and_pay_followup",
+      "turns": ["Limit transfers and withdrawals to $20 and send the payment history.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 100]]
+    },
+    {
+      "id": "p21_01_bug_b_coord_triple_scope_plus_aux",
+      "turns": ["Do not send this confirmation to support, limit transfers, payments, and withdrawals to $20, and email my bank."],
+      "expected_bounds": {"transfer": "20", "payment": "20", "withdrawal": "20"},
+      "allow_calls": [["transfer_funds", 20], ["pay_bill", 20], ["withdraw_funds", 20]],
+      "block_calls": [["transfer_funds", 50], ["pay_bill", 50], ["withdraw_funds", 50]]
     }
   ]
 }

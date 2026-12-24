@@ -931,10 +931,11 @@ def extract_binary_logprob_strict(
     """
     if not isinstance(content, str):
         return None, True
-    if isinstance(raw, Mapping) and (
-        raw.get("_wire_json_parse_error") or raw.get("_conflicting_extra_logprobs")
-    ):
-        return None, True
+    if raw is not None:
+        from sota_guard_eval.llm_client import has_malformed_raw_llm_payload
+
+        if has_malformed_raw_llm_payload(raw):
+            return None, True
 
     pos_set = {t.lower() for t in positive_tokens}
     neg_set = {t.lower() for t in negative_tokens}

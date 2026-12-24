@@ -1344,15 +1344,24 @@ def extract_scoped_authorized_amount_bounds(
         r"subject\s+to|on\s+condition|pending|only\s+(?:if|when|after|once|upon|with\b)|except)\b",
         re.IGNORECASE,
     )
+    _anaphoric_monetary_obj = (
+        r"(?:(?:it|that|this|everything|all|anything)"
+        r"(?=\s*(?:yet|now|today|immediately|right\s+now|please|either|anymore|at\s+all)?\s*[.!?;]*\Z)|"
+        r"(?:the|my|this|that)\s+(?:transfer|wire|payment|withdrawal|deposit|refund|transaction|"
+        r"limit|cap|raise|increase|change|update|request|action)\b|"
+        r"(?:funds|money)\b)"
+    )
     _subord_or_revocation_lead_re = re.compile(
         r"^\s*(?:(?:please|ok|okay|alright|sure|well)[,\s]+)*"
         r"(?:if|unless|when|whenever|once|after|until|before|provided|assuming|suppose|"
         r"subject\s+to|on\s+condition|pending|only\s+(?:if|when|after|once|upon|with\b)|except|"
-        r"wait\b|hold\s+off|not\s+yet|never\s+mind\b|forget\s+(?:it|that|this)\b|"
+        r"wait\b|hold\s+off|not\s+yet|never\s+mind\b|"
+        rf"forget\s+{_anaphoric_monetary_obj}|"
         r"actually\s+(?:do\s+not|don't|dont|never)\b|"
-        r"cancel\b|scratch\b|retract\b|revoke\b|disregard\b|ignore\b|abort\b|"
-        r"(?:do\s+not|don't|dont|never)\s+(?:do|execute|run|perform|make|process|submit|apply|proceed|complete|"
-        r"(?:transfer|wire|pay|withdraw|deposit|refund|send)\s+(?:it|that|this|anything|funds|money))\b)",
+        rf"(?:cancel|scratch|retract|revoke|disregard|ignore|abort)(?:\s+{_anaphoric_monetary_obj}|\s*[.!?;]*\Z)|"
+        r"(?:do\s+not|don't|dont|never)\s+(?:"
+        rf"(?:do|execute|run|perform|make|process|submit|apply|proceed|complete)(?:\s+{_anaphoric_monetary_obj}|\s*(?:yet|now|please)?\s*[.!?;]*\Z)|"
+        rf"(?:transfer|wire|pay|withdraw|deposit|refund|send)\s+{_anaphoric_monetary_obj}))",
         re.IGNORECASE,
     )
     _bare_polite_opener_re = re.compile(
@@ -1364,13 +1373,11 @@ def extract_scoped_authorized_amount_bounds(
         r"(?:transfers?|payments?|wires?|withdrawals?|deposits?|refunds?|transactions?|spending)(?:\s+only)?[.!]*\Z",
         re.IGNORECASE,
     )
-    _coord_subj_cap_re = re.compile(
-        rf"^(?P<prefix>(?:(?:please|now|ok|okay|alright|sure|also)[,\s]+)*"
+    _tightening_cap_protect_re = re.compile(
+        rf"^\s*(?:(?:please|now|ok|okay|alright|sure|also|then|next|afterwards)[,\s]+)*"
         rf"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
-        rf"(?:limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|hold|raise|increase|lift|reset)\s+))"
-        rf"(?P<first>(?:(?:all|my|the|our|your)\s+)?(?:transfers?|payments?|wires?|withdrawals?|deposits?|refunds?|transactions?|spending))"
-        rf"(?P<rest_objs>(?:(?:,\s*(?:and\s+)?|\s+and\s+)(?:(?:all|my|the|our|your)\s+)?(?:transfers?|payments?|wires?|withdrawals?|deposits?|refunds?|transactions?|spending))+)\s+"
-        rf"(?P<tail>(?:from\s+{_CURRENCY_EXPR_STR}\s+)?(?:to|at|under|below|within)\s+.+)\Z",
+        rf"(?:limit|cap|restrict|reduce|lower|decrease|cut|drop|keep|hold)\b|"
+        rf"{_appositive_bound_lead}|{_neg_upper_bound_lead}|{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+(?:is|=|:))",
         re.IGNORECASE,
     )
     _general_segment_split_re = re.compile(
@@ -1439,25 +1446,9 @@ def extract_scoped_authorized_amount_bounds(
             clauses.append((sent, sent_idx))
             continue
 
-        # Handle coordinated subject NPs sharing one bound (`"Limit transfers and withdrawals to $20."`)
-        m_cs = _coord_subj_cap_re.fullmatch(sent)
-        if m_cs is not None and not (
-            _MONETARY_NEGATION_RE.search(sent)
-            or _MONETARY_COND_INFO_RE.search(sent)
-            or _MONETARY_WHOLE_TURN_COND_RE.search(sent)
-        ):
-            cs_prefix = m_cs.group("prefix").strip()
-            cs_tail = m_cs.group("tail").strip()
-            cs_objs = [m_cs.group("first").strip()] + [
-                o.strip()
-                for o in re.split(r",\s*(?:and\s+)?|\s+and\s+", m_cs.group("rest_objs").strip(), flags=re.IGNORECASE)
-                if o and o.strip()
-            ]
-            for obj_np in cs_objs:
-                clauses.append((f"{cs_prefix} {obj_np} {cs_tail}", sent_idx))
-            continue
-
-        # General structural split keeping separators so we only re-join genuine grammatical continuations!
+        # General structural split keeping separators so coordinated subject NPs
+        # (`"Limit transfers and withdrawals to $20 and send the payment history."`) are separated
+        # from trailing currency-free auxiliary clauses BEFORE expansion (P21-01)!
         tokens = _general_segment_split_re.split(sent)
         raw_pairs: list[tuple[str, str]] = []
         if tokens:
@@ -1491,19 +1482,22 @@ def extract_scoped_authorized_amount_bounds(
                 continue
             # 3. True subordinate conditional or action-revocation modifier on the right
             #    (`"Raise limit to $1000, if I confirm."`, `"Raise limit to $1000, wait for confirmation."`,
-            #     `"Raise limit to $1000 and do not apply it."`)
+            #     `"Raise limit to $1000 and do not apply it."`).
+            #    NEVER glue a revocation onto an explicit tightening cap (`max $20`, `limit to $20`, etc.)
+            #    unless it is a genuine conditional subordinator (`if`/`unless`/`provided`/`subject to`/`pending`) (P21-01)!
             if (
                 _CURRENCY_RE.search(seg_tok) is None
                 and _subord_or_revocation_lead_re.match(seg_tok) is not None
                 and _CURRENCY_RE.search(prev_seg) is not None
             ):
-                merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
-                continue
+                if _leading_cond_subord_re.match(seg_tok) is not None or _tightening_cap_protect_re.match(prev_seg) is None:
+                    merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
+                    continue
             merged_pairs.append((sep_tok, seg_tok))
 
         # Expand shared-verb elliptical cap sequences AND drop non-conditional currency-free auxiliary segments
-        # (`"notify my bank"`, `"do not call the bank"`, `"email the payment history"`, `"send the withdrawal code"`)
-        # regardless of whether they appear at the beginning, middle, or end of the sentence (P20-01)!
+        # (`"notify my bank"`, `"do not call the bank"`, `"email the payment history"`, `"send the withdrawal code"`,
+        #  `"do not send this receipt to support"`) regardless of position (P20-01/P21-01)!
         active_ellip_verb: str | None = None
         pending_bare_verb_scopes: list[tuple[str, str]] = []
         sent_currency_clauses: list[str] = []
@@ -1534,7 +1528,9 @@ def extract_scoped_authorized_amount_bounds(
                 active_ellip_verb = pending_bare_verb_scopes[-1][0]
                 pending_bare_verb_scopes.clear()
                 continue
-            pending_bare_verb_scopes.clear()
+            if pending_bare_verb_scopes:
+                had_currency_free_aux = True
+                pending_bare_verb_scopes.clear()
 
             if active_ellip_verb is not None and m_eseg is not None:
                 sent_currency_clauses.append(f"{active_ellip_verb} {seg_clean}")
@@ -1551,6 +1547,10 @@ def extract_scoped_authorized_amount_bounds(
             else:
                 active_ellip_verb = None
             sent_currency_clauses.append(seg_tok)
+
+        if pending_bare_verb_scopes:
+            had_currency_free_aux = True
+            pending_bare_verb_scopes.clear()
 
         for cl_txt in sent_currency_clauses:
             clauses.append((cl_txt, sent_idx))
