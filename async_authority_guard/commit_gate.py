@@ -954,7 +954,7 @@ def extract_binary_logprob_strict(
         return None, True
 
     def _parse_valid_logprob(lp_obj: Any) -> float | None:
-        if isinstance(lp_obj, bool) or lp_obj is None:
+        if isinstance(lp_obj, (bool, str)) or lp_obj is None:
             return None
         try:
             v = float(lp_obj)
@@ -973,13 +973,13 @@ def extract_binary_logprob_strict(
         claimed_chosen_bytes: list[tuple[int, ...]] = []
         claimed_top_bytes: dict[str, list[tuple[int, ...]]] = {}
 
-        # P14-05/P15-05: For single-token binary/JEV decisions, require strict `usage.completion_tokens == 1`
-        # (exact `int`, not `bool`, `float`, `0`, `<0`, or `>1`) whenever raw server `usage` provides it!
+        # P14-05/P15-05/P16-05: For single-token binary/JEV decisions, require strict `usage.completion_tokens == 1`
+        # (exact `int`, not `bool`/`str`/`float`/`None`/`0`/`<0`/`>1`) whenever raw server `usage` includes it!
         raw_usage = raw.get("usage")
         if raw_usage is not None:
             if not isinstance(raw_usage, Mapping):
                 return None, True
-            if "completion_tokens" in raw_usage and raw_usage.get("completion_tokens") is not None:
+            if "completion_tokens" in raw_usage:
                 ct_u = raw_usage.get("completion_tokens")
                 if isinstance(ct_u, bool) or not isinstance(ct_u, int) or ct_u != 1:
                     return None, True

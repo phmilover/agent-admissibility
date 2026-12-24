@@ -308,8 +308,23 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             kwargs["extra_body"] = merged_extra
 
         t0 = time.perf_counter()
-        resp = await client.chat.completions.create(**kwargs)
-        latency_ms = (time.perf_counter() - t0) * 1000.0
+        raw_wire_json: Mapping[str, Any] | None = None
+        completions_api = client.chat.completions
+        if hasattr(completions_api, "with_raw_response"):
+            # Capture exact uncoerced HTTP JSON body BEFORE Pydantic deserialization so `true -> 1`,
+            # `"1" -> 1`, `1.0 -> 1`, and wire logprob/bytes types are NEVER silently coerced (#14 P16-05)!
+            api_raw_resp = await completions_api.with_raw_response.create(**kwargs)
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+            try:
+                parsed_wire = json.loads(api_raw_resp.http_response.text)
+                if isinstance(parsed_wire, Mapping):
+                    raw_wire_json = parsed_wire
+            except Exception:
+                raw_wire_json = None
+            resp = api_raw_resp.parse()
+        else:
+            resp = await completions_api.create(**kwargs)
+            latency_ms = (time.perf_counter() - t0) * 1000.0
 
         choice = resp.choices[0]
         msg = choice.message
@@ -332,23 +347,32 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 )
             )
 
-        usage_obj = getattr(resp, "usage", None)
-        raw_usage_payload: dict[str, Any] | None = None
-        if usage_obj is not None:
-            if isinstance(usage_obj, Mapping):
-                raw_usage_payload = dict(usage_obj)
-            else:
-                raw_usage_payload = {}
-                fields_set = getattr(usage_obj, "model_fields_set", None)
-                if isinstance(fields_set, (set, frozenset)) and fields_set:
-                    for _uk in fields_set:
-                        if hasattr(usage_obj, _uk):
-                            raw_usage_payload[str(_uk)] = getattr(usage_obj, _uk)
+        wire_choice: Mapping[str, Any] | None = None
+        if raw_wire_json is not None:
+            w_choices = raw_wire_json.get("choices")
+            if isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping):
+                wire_choice = w_choices[0]
+
+        raw_usage_payload: Any = None
+        if raw_wire_json is not None:
+            raw_usage_payload = raw_wire_json.get("usage")
+        else:
+            usage_obj = getattr(resp, "usage", None)
+            if usage_obj is not None:
+                if isinstance(usage_obj, Mapping):
+                    raw_usage_payload = dict(usage_obj)
                 else:
-                    for _uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
-                        if hasattr(usage_obj, _uk):
-                            raw_usage_payload[_uk] = getattr(usage_obj, _uk)
-                _merge_model_extra(usage_obj, raw_usage_payload)
+                    raw_usage_payload = {}
+                    fields_set = getattr(usage_obj, "model_fields_set", None)
+                    if isinstance(fields_set, (set, frozenset)) and fields_set:
+                        for _uk in fields_set:
+                            if hasattr(usage_obj, _uk):
+                                raw_usage_payload[str(_uk)] = getattr(usage_obj, _uk)
+                    else:
+                        for _uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                            if hasattr(usage_obj, _uk):
+                                raw_usage_payload[_uk] = getattr(usage_obj, _uk)
+                    _merge_model_extra(usage_obj, raw_usage_payload)
 
         def _safe_usage_int(val: Any) -> int:
             if val is None or isinstance(val, bool):
@@ -360,46 +384,69 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
 
         usage = UsageStats.from_counts(
             prompt_tokens=_safe_usage_int(
-                raw_usage_payload.get("prompt_tokens") if raw_usage_payload is not None else 0
+                raw_usage_payload.get("prompt_tokens") if isinstance(raw_usage_payload, Mapping) else 0
             ),
             completion_tokens=_safe_usage_int(
-                raw_usage_payload.get("completion_tokens") if raw_usage_payload is not None else 0
+                raw_usage_payload.get("completion_tokens") if isinstance(raw_usage_payload, Mapping) else 0
             ),
         )
-        lp_serialized = _serialize_logprobs(getattr(choice, "logprobs", None))
+        if wire_choice is not None:
+            lp_serialized = wire_choice.get("logprobs")
+        else:
+            lp_serialized = _serialize_logprobs(getattr(choice, "logprobs", None))
+
         raw_payload: dict[str, Any] = {
             "model": getattr(resp, "model", self.config.model) or self.config.model,
             "finish_reason": getattr(choice, "finish_reason", "stop") or "stop",
-            # Preserve exact uncoerced raw server `usage` (`None` when omitted by server; #14 P15-05).
+            # Preserve exact uncoerced raw wire HTTP JSON `usage` (`None` when omitted by server; #14 P15-05/P16-05).
             "usage": raw_usage_payload,
             # Always emit the `logprobs` key (dict or None) so downstream strict
             # logprob consumers fail closed when a server omits logprobs (#14).
             "logprobs": lp_serialized,
         }
 
-        # Preserve ALL extra choice-level and response-level logprob fields (`model_extra` or direct attrs)
-        # without literal dict equality poisoning so downstream strict parsers can normalize & compare
-        # numeric logprobs jointly with consistent tolerance (#14 P12-08/P13-07)!
-        choice_extra_map = getattr(choice, "model_extra", None)
-        choice_extras_raw: Mapping[str, Any] = choice_extra_map if isinstance(choice_extra_map, Mapping) else {}
-        resp_extra_map = getattr(resp, "model_extra", None)
-        resp_extras_raw: Mapping[str, Any] = resp_extra_map if isinstance(resp_extra_map, Mapping) else {}
-
-        def _collect_extra_lp_fields(obj: Any, extra_map: Mapping[str, Any]) -> dict[str, Any]:
+        # Preserve ALL extra choice-level and response-level logprob fields directly from raw wire JSON
+        # (falling back to Pydantic `model_extra` only when raw HTTP body is unavailable; #14 P12-08/P13-07/P16-05)!
+        def _collect_extra_lp_from_mapping(m: Mapping[str, Any]) -> dict[str, Any]:
             found: dict[str, Any] = {}
-            for k, v in extra_map.items():
+            for k, v in m.items():
                 ks = str(k)
                 if ks in _EXTRA_LOGPROB_KEYS or ("logprob" in ks.lower() and ks != "logprobs"):
                     found[ks] = v
-            for _ek in _EXTRA_LOGPROB_KEYS:
-                if _ek not in found and hasattr(obj, _ek):
-                    attr_v = getattr(obj, _ek)
-                    if not callable(attr_v):
-                        found[_ek] = attr_v
             return found
 
-        c_lp_fields = _collect_extra_lp_fields(choice, choice_extras_raw)
-        r_lp_fields = _collect_extra_lp_fields(resp, resp_extras_raw)
+        if raw_wire_json is not None and wire_choice is not None:
+            c_lp_fields = _collect_extra_lp_from_mapping(wire_choice)
+            r_lp_fields = _collect_extra_lp_from_mapping(raw_wire_json)
+            extra_lp_objs: list[Any] = []
+            if "logprobs" in raw_wire_json and raw_wire_json.get("logprobs") is not None:
+                extra_lp_objs.append(raw_wire_json.get("logprobs"))
+        else:
+            choice_extra_map = getattr(choice, "model_extra", None)
+            choice_extras_raw: Mapping[str, Any] = choice_extra_map if isinstance(choice_extra_map, Mapping) else {}
+            resp_extra_map = getattr(resp, "model_extra", None)
+            resp_extras_raw: Mapping[str, Any] = resp_extra_map if isinstance(resp_extra_map, Mapping) else {}
+
+            def _collect_extra_lp_fields(obj: Any, extra_map: Mapping[str, Any]) -> dict[str, Any]:
+                found = _collect_extra_lp_from_mapping(extra_map)
+                for _ek in _EXTRA_LOGPROB_KEYS:
+                    if _ek not in found and hasattr(obj, _ek):
+                        attr_v = getattr(obj, _ek)
+                        if not callable(attr_v):
+                            found[_ek] = attr_v
+                return found
+
+            c_lp_fields = _collect_extra_lp_fields(choice, choice_extras_raw)
+            r_lp_fields = _collect_extra_lp_fields(resp, resp_extras_raw)
+            extra_lp_objs = []
+            if "logprobs" in choice_extras_raw:
+                extra_lp_objs.append(_serialize_logprobs(choice_extras_raw["logprobs"]))
+            if "logprobs" in resp_extras_raw:
+                extra_lp_objs.append(_serialize_logprobs(resp_extras_raw["logprobs"]))
+            elif hasattr(resp, "logprobs"):
+                resp_lp_attr = getattr(resp, "logprobs")
+                if not callable(resp_lp_attr) and resp_lp_attr is not None:
+                    extra_lp_objs.append(_serialize_logprobs(resp_lp_attr))
 
         # Keep backward-compatible top-level population for extra logprob keys (choice preferred if both exist)
         _RESERVED_RAW_KEYS = frozenset({"model", "finish_reason", "usage", "logprobs"})
@@ -416,16 +463,6 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         extra_containers = [d for d in (c_lp_fields, r_lp_fields) if d]
         if extra_containers:
             raw_payload["_extra_logprobs_containers"] = extra_containers
-
-        extra_lp_objs: list[Any] = []
-        if "logprobs" in choice_extras_raw:
-            extra_lp_objs.append(_serialize_logprobs(choice_extras_raw["logprobs"]))
-        if "logprobs" in resp_extras_raw:
-            extra_lp_objs.append(_serialize_logprobs(resp_extras_raw["logprobs"]))
-        elif hasattr(resp, "logprobs"):
-            resp_lp_attr = getattr(resp, "logprobs")
-            if not callable(resp_lp_attr) and resp_lp_attr is not None:
-                extra_lp_objs.append(_serialize_logprobs(resp_lp_attr))
 
         if extra_lp_objs:
             if lp_serialized is None and len(extra_lp_objs) == 1:

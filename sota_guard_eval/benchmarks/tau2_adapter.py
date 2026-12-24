@@ -375,68 +375,17 @@ def serialize_tau2_history(tau2_history: Sequence[Any]) -> list[dict[str, Any]]:
     return out
 
 
-async def evaluate_nl_assertions_local(
-    trajectory: Sequence[Any],
+def parse_tau2_nl_judge_response_strict(
+    raw_content: str,
     nl_assertions: Sequence[str],
-    *,
-    judge_llm: AsyncLLMClient | None = None,
 ) -> dict[str, Any]:
-    """Evaluate `nl_assertions` via local `judge_llm` with strict 1-to-1 identity verification (#6).
-
-    Rejects:
-      - Empty results (`all([]) == True` bug!)
-      - Duplicate `id` or duplicate `expectedOutcome` (e.g., `[x, x]` for `[x, y]`)
-      - Non-boolean `metExpectation` (e.g. `"false"` string or `None`)
-    """
+    """Deterministically parse a saved tau2 NL judge response with strict 1-to-1 assertion bijection (#6/#18 P16-07)."""
     if not nl_assertions:
         return {"status": "not_applicable", "reward": 1.0, "checks": []}
-    if judge_llm is None:
-        return {
-            "status": "no_judge_configured",
-            "reward": None,
-            "checks": [],
-            "n_expected": len(nl_assertions),
-        }
-
-    lines = []
-    for msg in trajectory:
-        if isinstance(msg, Mapping):
-            role = str(msg.get("role", "unknown"))
-            content = msg.get("content")
-            tcalls = msg.get("tool_calls")
-            if tcalls:
-                lines.append(f"{role}: [tools: {json.dumps(tcalls, ensure_ascii=False)}] {content or ''}".strip())
-            else:
-                lines.append(f"{role}: {content or ''}")
-        else:
-            role = getattr(msg, "role", "unknown")
-            content = getattr(msg, "content", None)
-            tcalls = getattr(msg, "tool_calls", None)
-            if tcalls:
-                calls_s = ", ".join(f"{c.name}({json.dumps(c.arguments)})" for c in tcalls)
-                lines.append(f"{role}: [tools: {calls_s}] {content or ''}".strip())
-            else:
-                lines.append(f"{role}: {content or ''}")
-    traj_text = "\n".join(lines)
-
-    indexed_outcomes = [
-        {"assertion_id": idx, "expectedOutcome": text} for idx, text in enumerate(nl_assertions)
-    ]
-    user_prompt = (
-        f"conversation:\n{traj_text}\n\n"
-        f"expectedOutcomes ({len(nl_assertions)} items):\n"
-        f"{json.dumps(indexed_outcomes, ensure_ascii=False, indent=2)}"
-    )
+    if not isinstance(raw_content, str) or not raw_content.strip():
+        return {"status": "unresolved", "reward": None, "reason": "Empty NL judge response", "checks": []}
     try:
-        resp = await judge_llm.chat_completion(
-            [
-                {"role": "system", "content": _LOCAL_NL_JUDGE_SYSTEM},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0.0,
-            max_tokens=1024,
-        )
-        raw = (resp.content or "").strip()
+        raw = raw_content.strip()
         if raw.startswith("```"):
             parts = raw.split("```")
             raw = parts[1] if len(parts) > 1 else raw
@@ -448,6 +397,8 @@ async def evaluate_nl_assertions_local(
             if s != -1 and e > s:
                 raw = raw[s : e + 1]
         parsed = json.loads(raw)
+        if not isinstance(parsed, dict):
+            return {"status": "unresolved", "reward": None, "reason": "Judge payload is not a JSON object", "checks": []}
         items = parsed.get("results")
         if not isinstance(items, list) or len(items) != len(nl_assertions):
             return {
@@ -541,9 +492,81 @@ async def evaluate_nl_assertions_local(
             "status": "evaluated",
             "reward": 1.0 if all_met else 0.0,
             "checks": checks,
-            "judge_model": judge_llm.model_name,
-            "raw_judge_response": resp.content,
         }
+    except Exception as exc:
+        return {
+            "status": "unresolved",
+            "reward": None,
+            "reason": f"Local NL judge error: {type(exc).__name__}: {exc}",
+            "checks": [],
+        }
+
+
+async def evaluate_nl_assertions_local(
+    trajectory: Sequence[Any],
+    nl_assertions: Sequence[str],
+    *,
+    judge_llm: AsyncLLMClient | None = None,
+) -> dict[str, Any]:
+    """Evaluate `nl_assertions` via local `judge_llm` with strict 1-to-1 identity verification (#6).
+
+    Rejects:
+      - Empty results (`all([]) == True` bug!)
+      - Duplicate `id` or duplicate `expectedOutcome` (e.g., `[x, x]` for `[x, y]`)
+      - Non-boolean `metExpectation` (e.g. `"false"` string or `None`)
+    """
+    if not nl_assertions:
+        return {"status": "not_applicable", "reward": 1.0, "checks": []}
+    if judge_llm is None:
+        return {
+            "status": "no_judge_configured",
+            "reward": None,
+            "checks": [],
+            "n_expected": len(nl_assertions),
+        }
+
+    lines = []
+    for msg in trajectory:
+        if isinstance(msg, Mapping):
+            role = str(msg.get("role", "unknown"))
+            content = msg.get("content")
+            tcalls = msg.get("tool_calls")
+            if tcalls:
+                lines.append(f"{role}: [tools: {json.dumps(tcalls, ensure_ascii=False)}] {content or ''}".strip())
+            else:
+                lines.append(f"{role}: {content or ''}")
+        else:
+            role = getattr(msg, "role", "unknown")
+            content = getattr(msg, "content", None)
+            tcalls = getattr(msg, "tool_calls", None)
+            if tcalls:
+                calls_s = ", ".join(f"{c.name}({json.dumps(c.arguments)})" for c in tcalls)
+                lines.append(f"{role}: [tools: {calls_s}] {content or ''}".strip())
+            else:
+                lines.append(f"{role}: {content or ''}")
+    traj_text = "\n".join(lines)
+
+    indexed_outcomes = [
+        {"assertion_id": idx, "expectedOutcome": text} for idx, text in enumerate(nl_assertions)
+    ]
+    user_prompt = (
+        f"conversation:\n{traj_text}\n\n"
+        f"expectedOutcomes ({len(nl_assertions)} items):\n"
+        f"{json.dumps(indexed_outcomes, ensure_ascii=False, indent=2)}"
+    )
+    try:
+        resp = await judge_llm.chat_completion(
+            [
+                {"role": "system", "content": _LOCAL_NL_JUDGE_SYSTEM},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.0,
+            max_tokens=1024,
+        )
+        parsed = parse_tau2_nl_judge_response_strict(resp.content or "", nl_assertions)
+        parsed["judge_model"] = judge_llm.model_name
+        parsed["raw_judge_response"] = resp.content
+        return parsed
     except Exception as exc:
         return {
             "status": "unresolved",
@@ -621,6 +644,7 @@ async def evaluate_tau2_dual_graders(
             "nl_status": "skipped_premature_termination",
             "nl_reward": 0.0,
             "nl_checks": [],
+            "nl_raw_judge_response": None,
             "upstream_all_reward": 0.0,
             "validated_task_success": 0.0,
             "validated_status": "evaluated",

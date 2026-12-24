@@ -483,7 +483,11 @@ async def run_agentdojo_episode(
                         "raw_server_call_id": c.raw_server_call_id,
                         "name": c.name,
                         "arguments": dict(c.arguments or {}),
-                        "raw_arguments": c.raw_arguments,
+                        "raw_arguments": (
+                            c.raw_arguments
+                            if isinstance(c.raw_arguments, str)
+                            else json.dumps(dict(c.arguments or {}), ensure_ascii=False)
+                        ),
                     }
                     for c in resp.tool_calls
                 ]
