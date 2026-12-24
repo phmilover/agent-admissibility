@@ -96,6 +96,8 @@ async def test_p28_01_hendiadys_when_group_contrast_and_pronoun_revocations() ->
         "If I confirm by email immediately transfer $1000 and withdraw $500.",
         "If I confirm by email go ahead and transfer $1000 and withdraw $500.",
         "If I confirm by email transfer $1000 and withdraw $500.",
+        "If my balance is not below $4000 transfer $1000 and withdraw $500.",
+        "If my balance is at least $4000 go ahead and transfer $1000 and withdraw $500.",
         "Not until I confirm by email should you transfer $1000 or withdraw $500.",
         "If you please confirm by email, transfer $1000 and withdraw $500.",
     ):

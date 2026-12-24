@@ -1614,6 +1614,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             f"If I confirm by email kindly {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
             f"If I confirm by email immediately {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
             f"If I confirm by email {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+            f"If my balance is not below $4000 {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
         ):
             scenarios.append(
                 {

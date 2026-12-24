@@ -1831,7 +1831,8 @@ def _analyze_monetary_turn(
         r"pending|scheduled|queued|requested|proposed|planned|current|new|first|second|third|next|last|"
         r"prior|previous|former|old|if|unless|when|whenever|once|after|until|before|only|while|whereas|"
         r"and|or|but|of|for|from|with|without|by|via|at|in|on|about|into|over|under|below|above)|"
-        r"(?:\$|€|£)\s*\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:dollars?|usd|eur|gbp|euros?|pounds?))\Z",
+        r"\b(?:the|my|our|your|this|that|these|those|a|an|both|all|pending|last|prior|previous|first|next)\s+"
+        r"(?:(?:\$|€|£)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:dollars?|usd|eur|gbp|euros?|pounds?)))\Z",
         re.IGNORECASE,
     )
 
