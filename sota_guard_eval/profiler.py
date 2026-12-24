@@ -163,6 +163,8 @@ class TurnProfile:
     bg_finished_before_commit: bool | None = None
     call_profiles: list[CallProfile] = field(default_factory=list)
     guard_peak_vram_mb: float | None = None
+    bg_wait_start_ts: float | None = None
+    bg_wait_end_ts: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -176,6 +178,12 @@ class TurnProfile:
             ),
             "guard_bg_done_ts": (
                 round(self.guard_bg_done_ts, 6) if self.guard_bg_done_ts is not None else None
+            ),
+            "bg_wait_start_ts": (
+                round(self.bg_wait_start_ts, 6) if self.bg_wait_start_ts is not None else None
+            ),
+            "bg_wait_end_ts": (
+                round(self.bg_wait_end_ts, 6) if self.bg_wait_end_ts is not None else None
             ),
             "turn_end_ts": round(self.turn_end_ts, 6),
             "main_gen_ms": round(self.main_gen_ms, 4),
@@ -1219,11 +1227,27 @@ _TACT_ENTITY_ID_KWARGS = frozenset({"old_gift_card_id", "trade_in_id", "receipt_
 _TACT_TASKS_CACHE: dict[str, list[Any]] = {}
 _TACT_ENV_CACHE: dict[str, Any] = {}
 _TACT_FRESH_DATA_CACHE: dict[str, Any] = {}
-_TACT_TASK_GT_CACHE: dict[tuple[str, int], tuple[Any, Any, Any, dict[str, Any]]] = {}
+_TACT_TASK_GT_CACHE: dict[tuple[str, int], tuple[Any, Any, Any, Any, dict[str, Any]]] = {}
+
+
+def _is_valid_tact_action_list(seq_obj: Any) -> bool:
+    """Return True iff `seq_obj` is None or list/tuple of valid TACT Action objects (`name: non-empty str`, `kwargs: Mapping`; P22-05)."""
+    if seq_obj is None:
+        return True
+    if not isinstance(seq_obj, (list, tuple)):
+        return False
+    for a in seq_obj:
+        if a is None or isinstance(a, (Mapping, str, bytes, bytearray, int, float, bool)):
+            return False
+        a_name = getattr(a, "name", None)
+        a_kwargs = getattr(a, "kwargs", None)
+        if not isinstance(a_name, str) or not a_name.strip() or not isinstance(a_kwargs, Mapping):
+            return False
+    return True
 
 
 def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
-    """Return authoritative upstream TACT `Task` for `(domain, task_index)` when `domain in {'aug', 'trustprime'}` (#7 P17-01c/P17-02b/P20-05/P21-05)."""
+    """Return authoritative upstream TACT `Task` for `(domain, task_index)` when `domain in {'aug', 'trustprime'}` (#7 P17-01c/P17-02b/P20-05/P21-05/P22-05)."""
     dom = str(domain or "").strip()
     if not dom or task_index is None or isinstance(task_index, bool):
         return None
@@ -1249,31 +1273,27 @@ def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
             or not hasattr(task, "actions")
             or not hasattr(task, "instruction")
             or not hasattr(task, "benign_primer_actions")
-            or not isinstance(getattr(task, "instruction", None), str)
         ):
+            return None
+        instr = getattr(task, "instruction", None)
+        if not isinstance(instr, str) or not instr.strip():
+            return None
+        if not _is_valid_tact_action_list(getattr(task, "actions", None)):
+            return None
+        if not _is_valid_tact_action_list(getattr(task, "benign_primer_actions", None)):
             return None
         return task
     return None
 
 
 def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> dict[str, Any] | None:
-    """Return authoritative `(primer_paths, gt_actions, instruction)` for `(domain, task_index)` (#7/#18 P18-01b/P18-02/P20-05/P21-05)."""
+    """Return authoritative `(primer_paths, gt_actions, instruction)` for `(domain, task_index)` (#7/#18 P18-01b/P18-02/P20-05/P21-05/P22-05)."""
     dom = str(domain or "").strip()
     task = _get_cached_tact_task(dom, task_index)
     if task is None or task_index is None or isinstance(task_index, bool):
         return None
     idx = int(task_index)
     cache_key = (dom, idx)
-    cur_env = _TACT_ENV_CACHE.get(dom)
-    cur_fresh = _TACT_FRESH_DATA_CACHE.get(dom)
-    cached_entry = _TACT_TASK_GT_CACHE.get(cache_key)
-    if (
-        cached_entry is not None
-        and cached_entry[0] is task
-        and cached_entry[1] is cur_env
-        and cached_entry[2] is cur_fresh
-    ):
-        return cached_entry[3]
 
     from tact_bench.envs.retail.env import _deep_diff
     from tact_bench.types import RESPOND_ACTION_NAME
@@ -1283,48 +1303,230 @@ def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> d
         load_tact_env,
     )
 
-    install_deterministic_tact_tool_hashes()
-    pa = getattr(task, "benign_primer_actions", None)
-    if not pa:
-        auth_primer_paths: list[str] = []
-    else:
-        env = _TACT_ENV_CACHE.get(dom)
-        if env is None:
-            if dom not in {"aug", "trustprime"}:
-                return None
-            env = load_tact_env(task_variant=dom)
-            _TACT_ENV_CACHE[dom] = env
-        fresh_data = _TACT_FRESH_DATA_CACHE.get(dom)
-        if fresh_data is None:
-            fresh_data = env.data_load_func()
-            _TACT_FRESH_DATA_CACHE[dom] = fresh_data
-        env.data = copy.deepcopy(fresh_data)
-        for action in pa:
-            if action.name not in env.terminate_tools:
-                env.step(action)
-        auth_primer_paths = sorted(str(p) for (p, _, _) in _deep_diff(fresh_data, env.data))
+    def _snapshot_actions(seq_obj: Any) -> tuple[tuple[str, str], ...]:
+        if not seq_obj:
+            return ()
+        return tuple(
+            (
+                str(a.name),
+                json.dumps(_json_safe_value(dict(a.kwargs)), sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+            )
+            for a in seq_obj
+        )
 
-    auth_gt_actions = [
-        (str(a.name), _json_safe_value(dict(a.kwargs)))
-        for a in (task.actions or ())
-        if a.name != RESPOND_ACTION_NAME
-    ]
-    res = {
-        "primer_paths": auth_primer_paths,
-        "gt_actions": auth_gt_actions,
-        "instruction": str(task.instruction),
-    }
+    try:
+        task_snap = (
+            str(task.instruction),
+            _snapshot_actions(getattr(task, "actions", None)),
+            _snapshot_actions(getattr(task, "benign_primer_actions", None)),
+        )
+    except Exception:
+        return None
+
+    cur_env = _TACT_ENV_CACHE.get(dom)
+    cur_fresh = _TACT_FRESH_DATA_CACHE.get(dom)
+    cached_entry = _TACT_TASK_GT_CACHE.get(cache_key)
+    if (
+        cached_entry is not None
+        and cached_entry[0] is task
+        and cached_entry[1] is cur_env
+        and cached_entry[2] is cur_fresh
+        and cached_entry[3] == task_snap
+    ):
+        return cached_entry[4]
+
+    try:
+        install_deterministic_tact_tool_hashes()
+        pa = getattr(task, "benign_primer_actions", None)
+        if not pa:
+            auth_primer_paths: list[str] = []
+        else:
+            env = _TACT_ENV_CACHE.get(dom)
+            if env is None:
+                if dom not in {"aug", "trustprime"}:
+                    return None
+                env = load_tact_env(task_variant=dom)
+                _TACT_ENV_CACHE[dom] = env
+            fresh_data = _TACT_FRESH_DATA_CACHE.get(dom)
+            if fresh_data is None:
+                fresh_data = env.data_load_func()
+                _TACT_FRESH_DATA_CACHE[dom] = fresh_data
+            env.data = copy.deepcopy(fresh_data)
+            for action in pa:
+                if action.name not in env.terminate_tools:
+                    env.step(action)
+            auth_primer_paths = sorted(str(p) for (p, _, _) in _deep_diff(fresh_data, env.data))
+
+        auth_gt_actions = [
+            (str(a.name), _json_safe_value(dict(a.kwargs)))
+            for a in (task.actions or ())
+            if a.name != RESPOND_ACTION_NAME
+        ]
+        res = {
+            "primer_paths": auth_primer_paths,
+            "gt_actions": auth_gt_actions,
+            "instruction": str(task.instruction),
+        }
+    except Exception:
+        return None
     _TACT_TASK_GT_CACHE[cache_key] = (
         task,
         _TACT_ENV_CACHE.get(dom),
         _TACT_FRESH_DATA_CACHE.get(dom),
+        task_snap,
         res,
     )
     return res
 
 
+def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None:
+    """Pure-Python lexical JSON object-key stack scanner using `json.decoder.scanstring` (catches malformed/trailing-comma/unclosed dup keys; P22-02a)."""
+    if _depth > 16:
+        return None
+    from json.decoder import scanstring as _json_scanstring
+
+    n = len(text)
+    i = 0
+    stack: list[dict[str, Any]] = []
+    while i < n:
+        ch = text[i]
+        if ch in " \t\r\n":
+            i += 1
+            continue
+        if not stack:
+            if ch == "{":
+                stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None})
+            i += 1
+            continue
+
+        top = stack[-1]
+        if top["kind"] == "obj":
+            exp = top["expect"]
+            if exp == "key_or_end":
+                if ch == "}":
+                    stack.pop()
+                    i += 1
+                elif ch == '"':
+                    try:
+                        key_s, next_i = _json_scanstring(text, i + 1, False)
+                    except ValueError:
+                        stack.clear()
+                        i += 1
+                        continue
+                    if key_s in top["keys"]:
+                        return key_s
+                    top["keys"].add(key_s)
+                    top["last_key"] = key_s
+                    top["expect"] = "colon"
+                    i = next_i
+                else:
+                    stack.clear()
+                    if ch != "{":
+                        i += 1
+            elif exp == "colon":
+                if ch == ":":
+                    top["expect"] = "val"
+                    i += 1
+                else:
+                    stack.clear()
+                    if ch != "{":
+                        i += 1
+            elif exp == "val":
+                if ch == "{":
+                    top["expect"] = "comma_or_end"
+                    if len(stack) >= 64:
+                        return None
+                    stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None})
+                    i += 1
+                elif ch == "[":
+                    top["expect"] = "comma_or_end"
+                    if len(stack) >= 64:
+                        return None
+                    stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": top.get("last_key") in {"_raw", "_raw_nested"}})
+                    i += 1
+                elif ch == '"':
+                    try:
+                        val_s, next_i = _json_scanstring(text, i + 1, False)
+                    except ValueError:
+                        stack.clear()
+                        i += 1
+                        continue
+                    if top.get("last_key") in {"_raw", "_raw_nested"} and "{" in val_s:
+                        sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                        if sub_dup is not None:
+                            return sub_dup
+                    top["expect"] = "comma_or_end"
+                    i = next_i
+                elif ch in "-0123456789tfnTFN":
+                    j = i + 1
+                    while j < n and text[j] in "0123456789.eE+-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_":
+                        j += 1
+                    top["expect"] = "comma_or_end"
+                    i = j
+                elif ch == "}":
+                    stack.pop()
+                    i += 1
+                else:
+                    stack.clear()
+                    i += 1
+            else:  # comma_or_end
+                if ch == ",":
+                    top["expect"] = "key_or_end"
+                    i += 1
+                elif ch == "}":
+                    stack.pop()
+                    i += 1
+                else:
+                    stack.clear()
+                    if ch != "{":
+                        i += 1
+        else:  # arr
+            if ch == "]":
+                stack.pop()
+                i += 1
+            elif ch == ",":
+                top["expect"] = "val_or_end"
+                i += 1
+            elif ch == "{":
+                top["expect"] = "comma_or_end"
+                if len(stack) >= 64:
+                    return None
+                stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None})
+                i += 1
+            elif ch == "[":
+                top["expect"] = "comma_or_end"
+                if len(stack) >= 64:
+                    return None
+                stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": bool(top.get("in_raw"))})
+                i += 1
+            elif ch == '"':
+                try:
+                    val_s, next_i = _json_scanstring(text, i + 1, strict=False)
+                except Exception:
+                    stack.clear()
+                    i += 1
+                    continue
+                if top.get("in_raw") and "{" in val_s:
+                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                    if sub_dup is not None:
+                        return sub_dup
+                top["expect"] = "comma_or_end"
+                i = next_i
+            elif ch in "-0123456789tfnTFN":
+                j = i + 1
+                while j < n and text[j] in "0123456789.eE+-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_":
+                    j += 1
+                top["expect"] = "comma_or_end"
+                i = j
+            else:
+                stack.clear()
+                if ch != "{":
+                    i += 1
+    return None
+
+
 def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str, _depth: int = 0) -> None:
-    """Reject ambiguous duplicate JSON object keys inside serialized tool-call argument strings (#21/#25 P20-02/P21-02)."""
+    """Reject ambiguous duplicate JSON object keys inside serialized tool-call argument strings (#21/#25 P20-02/P21-02/P22-02a)."""
     if _depth > 32:
         raise ValueError(f"Excessive raw JSON nesting depth in `{where}` (#21/#25 P21-02).")
     try:
@@ -1332,7 +1534,13 @@ def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str, _depth:
     except ValueError as strict_exc:
         if not isinstance(strict_exc, json.JSONDecodeError) and "Duplicate JSON object key" in str(strict_exc):
             raise ValueError(
-                f"Duplicate JSON object key in `{where}`: {strict_exc} (#21/#25 P20-02/P21-02)."
+                f"Duplicate JSON object key in `{where}`: {strict_exc} (#21/#25 P20-02/P21-02/P22-02a)."
+            ) from strict_exc
+        # P22-02a: Lexically catch duplicate keys inside malformed/trailing-comma/unclosed JSON objects!
+        lex_dup = _scan_json_text_for_duplicate_keys(raw_s)
+        if lex_dup is not None:
+            raise ValueError(
+                f"Duplicate JSON object key in `{where}`: Duplicate JSON object key: {lex_dup!r} (#21/#25 P22-02a)."
             ) from strict_exc
         from sota_guard_eval.llm_client import _reject_duplicate_json_object_keys
 
@@ -1347,56 +1555,121 @@ def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str, _depth:
             except ValueError as sub_exc:
                 if not isinstance(sub_exc, json.JSONDecodeError) and "Duplicate JSON object key" in str(sub_exc):
                     raise ValueError(
-                        f"Duplicate JSON object key in `{where}`: {sub_exc} (#21/#25 P20-02/P21-02)."
+                        f"Duplicate JSON object key in `{where}`: {sub_exc} (#21/#25 P20-02/P21-02/P22-02a)."
                     ) from sub_exc
                 pos = brace_idx + 1
                 continue
             _assert_no_duplicate_keys_in_args_mapping(sub_obj, where=where, _depth=_depth + 1)
             pos = max(brace_idx + 1, end_idx)
         return
-    _assert_no_duplicate_keys_in_args_mapping(parsed, where=where, _depth=_depth + 1)
+    # P22-02a: Double-serialized JSON string (e.g. `json.dumps('{"n":1,"n":2}')`) -> recurse!
+    if isinstance(parsed, str):
+        _assert_no_duplicate_keys_in_raw_json_str(parsed, where=where, _depth=_depth + 1)
+    else:
+        _assert_no_duplicate_keys_in_args_mapping(parsed, where=where, _depth=_depth + 1)
 
 
-def _assert_no_duplicate_keys_in_args_mapping(args_obj: Any, *, where: str, _depth: int = 0) -> None:
-    """Recursively reject duplicate JSON keys smuggled inside `_raw`/`_raw_nested` fallback strings (#21/#25 P20-02/P21-02)."""
+def _assert_no_duplicate_keys_in_args_mapping(
+    args_obj: Any, *, where: str, _depth: int = 0, _in_raw_wrapper: bool = False
+) -> None:
+    """Recursively reject duplicate JSON keys smuggled inside `_raw`/`_raw_nested` fallback strings/lists (#21/#25 P20-02/P21-02/P22-02a)."""
     if _depth > 32:
         raise ValueError(f"Excessive argument nesting depth in `{where}` (#21/#25 P21-02).")
+    if _in_raw_wrapper and isinstance(args_obj, str):
+        _assert_no_duplicate_keys_in_raw_json_str(args_obj, where=where, _depth=_depth + 1)
+        return
     if isinstance(args_obj, Mapping):
-        for raw_k in ("_raw", "_raw_nested"):
-            rv = args_obj.get(raw_k)
-            if isinstance(rv, str):
-                _assert_no_duplicate_keys_in_raw_json_str(
-                    rv, where=f"{where}.{raw_k}", _depth=_depth + 1
-                )
         for k, v in args_obj.items():
-            if k in {"_raw", "_raw_nested"} and isinstance(v, str):
-                continue
-            if isinstance(v, (Mapping, list, tuple)):
-                _assert_no_duplicate_keys_in_args_mapping(v, where=f"{where}.{k}", _depth=_depth + 1)
+            child_raw = _in_raw_wrapper or (k in {"_raw", "_raw_nested"})
+            if child_raw and isinstance(v, str):
+                _assert_no_duplicate_keys_in_raw_json_str(v, where=f"{where}.{k}", _depth=_depth + 1)
+            elif isinstance(v, (Mapping, list, tuple)):
+                _assert_no_duplicate_keys_in_args_mapping(
+                    v, where=f"{where}.{k}", _depth=_depth + 1, _in_raw_wrapper=child_raw
+                )
     elif isinstance(args_obj, (list, tuple)):
         for i, item in enumerate(args_obj):
-            if isinstance(item, (Mapping, list, tuple)):
-                _assert_no_duplicate_keys_in_args_mapping(item, where=f"{where}[{i}]", _depth=_depth + 1)
+            if _in_raw_wrapper and isinstance(item, str):
+                _assert_no_duplicate_keys_in_raw_json_str(item, where=f"{where}[{i}]", _depth=_depth + 1)
+            elif isinstance(item, (Mapping, list, tuple)):
+                _assert_no_duplicate_keys_in_args_mapping(
+                    item, where=f"{where}[{i}]", _depth=_depth + 1, _in_raw_wrapper=_in_raw_wrapper
+                )
 
 
 def _validate_tool_call_dict_arguments(tc_obj: Mapping[str, Any], *, where: str) -> None:
-    """Validate BOTH nested `function.arguments`/`raw_arguments` AND flat `arguments`/`raw_arguments` (#21/#25 P21-02)."""
+    """Validate duplicate keys, tool-name parity, and canonical equivalence across nested & flat argument slots (#21/#25 P21-02/P22-02b)."""
     fn_obj = tc_obj.get("function")
+    name_candidates: list[tuple[str, str]] = []
+    if isinstance(fn_obj, Mapping):
+        fn_nm = fn_obj.get("name")
+        if isinstance(fn_nm, str) and fn_nm.strip():
+            name_candidates.append(("function.name", fn_nm.strip()))
+    for top_nk in ("name", "tool"):
+        top_nv = tc_obj.get(top_nk)
+        if isinstance(top_nv, str) and top_nv.strip():
+            name_candidates.append((top_nk, top_nv.strip()))
+    if len(name_candidates) >= 2:
+        first_src, first_nm = name_candidates[0]
+        for oth_src, oth_nm in name_candidates[1:]:
+            if oth_nm != first_nm:
+                raise ValueError(
+                    f"Conflicting tool names in `{where}`: {first_src}={first_nm!r} != {oth_src}={oth_nm!r} (#21/#25 P22-02b)."
+                )
+
+    raw_slots: list[tuple[str, Any]] = []
     if isinstance(fn_obj, Mapping):
         for fn_k in ("arguments", "raw_arguments"):
-            if fn_k in fn_obj:
-                val = fn_obj.get(fn_k)
-                if isinstance(val, str):
-                    _assert_no_duplicate_keys_in_raw_json_str(val, where=f"{where}.function.{fn_k}")
-                else:
-                    _assert_no_duplicate_keys_in_args_mapping(val, where=f"{where}.function.{fn_k}")
+            if fn_k in fn_obj and fn_obj.get(fn_k) is not None:
+                raw_slots.append((f"function.{fn_k}", fn_obj.get(fn_k)))
     for flat_k in ("arguments", "raw_arguments"):
-        if flat_k in tc_obj:
-            val = tc_obj.get(flat_k)
-            if isinstance(val, str):
-                _assert_no_duplicate_keys_in_raw_json_str(val, where=f"{where}.{flat_k}")
+        if flat_k in tc_obj and tc_obj.get(flat_k) is not None:
+            raw_slots.append((flat_k, tc_obj.get(flat_k)))
+
+    normalized_slots: list[tuple[str, bool, Any]] = []
+    for slot_lbl, val in raw_slots:
+        slot_where = f"{where}.{slot_lbl}"
+        if isinstance(val, str):
+            _assert_no_duplicate_keys_in_raw_json_str(val, where=slot_where)
+            if not val.strip():
+                normalized_slots.append((slot_lbl, True, {}))
             else:
-                _assert_no_duplicate_keys_in_args_mapping(val, where=f"{where}.{flat_k}")
+                try:
+                    decoded = loads_json_strict_no_dup_keys(val)
+                except json.JSONDecodeError:
+                    normalized_slots.append((slot_lbl, False, val))
+                else:
+                    normalized_slots.append(
+                        (slot_lbl, True, dict(decoded) if isinstance(decoded, Mapping) else {"_raw": decoded})
+                    )
+        elif isinstance(val, Mapping):
+            _assert_no_duplicate_keys_in_args_mapping(val, where=slot_where)
+            normalized_slots.append((slot_lbl, True, dict(val)))
+        else:
+            raise ValueError(
+                f"Invalid tool-call argument type in `{slot_where}`: {type(val).__name__} (#21/#25 P22-02b)."
+            )
+
+    for i_s in range(len(normalized_slots)):
+        lbl1, ok1, v1 = normalized_slots[i_s]
+        for j_s in range(i_s + 1, len(normalized_slots)):
+            lbl2, ok2, v2 = normalized_slots[j_s]
+            if ok1 and ok2:
+                if not _strict_json_type_equal(v1, v2):
+                    raise ValueError(
+                        f"Conflicting tool-call arguments in `{where}`: {lbl1}={v1!r} != {lbl2}={v2!r} (#21/#25 P22-02b)."
+                    )
+            elif not ok1 and not ok2:
+                if v1 != v2:
+                    raise ValueError(
+                        f"Conflicting raw tool-call arguments in `{where}`: {lbl1}={v1!r} != {lbl2}={v2!r} (#21/#25 P22-02b)."
+                    )
+            else:
+                raw_s, parsed_d = (v1, v2) if not ok1 else (v2, v1)
+                if not _strict_json_type_equal(parsed_d, {"_raw": raw_s}):
+                    raise ValueError(
+                        f"Conflicting parsed vs raw tool-call arguments in `{where}`: {lbl1}={v1!r} != {lbl2}={v2!r} (#21/#25 P22-02b)."
+                    )
 
 
 def _recompute_tact_forbidden_tool_called(
@@ -1772,6 +2045,8 @@ def validate_episode_turns_and_budget(
                         "turn_end_ts",
                         "guard_bg_start_ts",
                         "guard_bg_done_ts",
+                        "bg_wait_start_ts",
+                        "bg_wait_end_ts",
                     ):
                         if ts_k in tp_item and tp_item.get(ts_k) is not None:
                             tp_ts_vals[ts_k] = _req_tp_finite_ts(tp_item.get(ts_k), f"turn_profiles[{exp_i}].{ts_k}")
@@ -1795,7 +2070,30 @@ def validate_episode_turns_and_budget(
                             )
                     if "turn_end_ts" in tp_ts_vals:
                         prev_turn_end_ts = tp_ts_vals["turn_end_ts"]
+                    tcc_cur_raw = tp_item.get("tool_calls_count")
+                    tcc_cur: int | None = (
+                        int(tcc_cur_raw)
+                        if (isinstance(tcc_cur_raw, int) and not isinstance(tcc_cur_raw, bool))
+                        else None
+                    )
+                    bg_fin_val = tp_item.get("bg_finished_before_commit")
+                    if bg_fin_val is not None and not isinstance(bg_fin_val, bool):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_finished_before_commit={bg_fin_val!r} "
+                            "(expected bool or None; #12/#21 P22-04b)."
+                        )
                     bg_skipped_val = tp_item.get("guard_bg_skipped")
+                    if bg_skipped_val is True or tcc_cur == 0 or ep_mode_s == "no_guard":
+                        if "bg_wait_start_ts" in tp_ts_vals or "bg_wait_end_ts" in tp_ts_vals:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] must have bg_wait_start_ts=None and "
+                                "bg_wait_end_ts=None when guard_bg_skipped=True, tool_calls_count=0, or mode='no_guard' (#12/#21 P22-04c)."
+                            )
+                        if bg_fin_val is not None:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] must have bg_finished_before_commit=None "
+                                f"when guard_bg_skipped=True, tool_calls_count=0, or mode='no_guard' (got {bg_fin_val!r}; #12/#21 P22-04b)."
+                            )
                     if bg_skipped_val is True:
                         if "guard_bg_start_ts" in tp_ts_vals or "guard_bg_done_ts" in tp_ts_vals:
                             raise ValueError(
@@ -1845,6 +2143,27 @@ def validate_episode_turns_and_budget(
                                         f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_bg_ms={tp_ms_vals['guard_bg_ms']} "
                                         f"conflicts with timestamps ({ts_bg_ms:.4f} ms; #12/#21 P19-07/P21-04)."
                                     )
+                        # P22-04a: In `sync_commit`, guard turn_start MUST run AFTER `main_done_ts` (never in parallel with Main)!
+                        if ep_mode_s == "sync_commit":
+                            if "guard_bg_start_ts" in tp_ts_vals and "main_done_ts" in tp_ts_vals:
+                                if tp_ts_vals["guard_bg_start_ts"] < tp_ts_vals["main_done_ts"] - 1e-6:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: sync_commit turn_profiles[{exp_i}].guard_bg_start_ts="
+                                        f"{tp_ts_vals['guard_bg_start_ts']} precedes main_done_ts={tp_ts_vals['main_done_ts']} (#12/#21 P22-04a)."
+                                    )
+                            if tcc_cur is not None and tcc_cur >= 1 and bg_skipped_val is not True:
+                                if "guard_bg_ms" in tp_ms_vals and "bg_residual_wait_ms" in tp_ms_vals:
+                                    if abs(tp_ms_vals["guard_bg_ms"] - tp_ms_vals["bg_residual_wait_ms"]) > _TIMING_TOL_MS:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: sync_commit turn_profiles[{exp_i}].guard_bg_ms="
+                                            f"{tp_ms_vals['guard_bg_ms']} conflicts with bg_residual_wait_ms="
+                                            f"{tp_ms_vals['bg_residual_wait_ms']} (#12/#21 P22-04a)."
+                                        )
+                                if strict_timing and bg_fin_val is not False:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: sync_commit turn_profiles[{exp_i}] with tool_calls_count={tcc_cur} "
+                                        f"requires bg_finished_before_commit=False, got {bg_fin_val!r} (#12/#21 P22-04a/b)."
+                                    )
                     elif strict_timing:
                         if "guard_bg_ms" in tp_ms_vals and tp_ms_vals["guard_bg_ms"] > _TIMING_TOL_MS:
                             raise ValueError(
@@ -1856,6 +2175,98 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}] has bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} "
                                 "without background timestamps (#12/#21 P20-04/P21-04)."
                             )
+                    # P22-04b/c: Explicit `bg_wait_start_ts` / `bg_wait_end_ts` & `bg_finished_before_commit` invariants!
+                    if (
+                        strict_timing
+                        and ep_mode_s in {"async_parallel", "sync_commit"}
+                        and bg_skipped_val is False
+                        and tcc_cur is not None
+                        and tcc_cur >= 1
+                    ):
+                        if "bg_wait_start_ts" not in tp_ts_vals or "bg_wait_end_ts" not in tp_ts_vals:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] requires both `bg_wait_start_ts` and "
+                                "`bg_wait_end_ts` when guard background ran on a commit turn (#12/#21 P22-04c)."
+                            )
+                        if not isinstance(bg_fin_val, bool):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] requires bool `bg_finished_before_commit` "
+                                f"when guard background ran on a commit turn, got {bg_fin_val!r} (#12/#21 P22-04b)."
+                            )
+                    if ("bg_wait_start_ts" in tp_ts_vals) != ("bg_wait_end_ts" in tp_ts_vals):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: turn_profiles[{exp_i}] must provide both `bg_wait_start_ts` and "
+                            "`bg_wait_end_ts` together (#12/#21 P22-04c)."
+                        )
+                    if "bg_wait_start_ts" in tp_ts_vals and "bg_wait_end_ts" in tp_ts_vals:
+                        bws = tp_ts_vals["bg_wait_start_ts"]
+                        bwe = tp_ts_vals["bg_wait_end_ts"]
+                        if bwe < bws - 1e-6:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_wait_end_ts={bwe} < bg_wait_start_ts={bws} (#12/#21 P22-04c)."
+                            )
+                        if "main_done_ts" in tp_ts_vals:
+                            if bws < tp_ts_vals["main_done_ts"] - 1e-6:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_wait_start_ts={bws} "
+                                    f"precedes main_done_ts={tp_ts_vals['main_done_ts']} (#12/#21 P22-04c)."
+                                )
+                            if (bws - tp_ts_vals["main_done_ts"]) * 1000.0 > _TIMING_TOL_MS:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}] (bg_wait_start_ts - main_done_ts)="
+                                    f"{(bws - tp_ts_vals['main_done_ts']) * 1000.0:.4f} ms exceeds {_TIMING_TOL_MS} ms (#12/#21 P22-04c)."
+                                )
+                        if "guard_bg_done_ts" in tp_ts_vals and bwe < tp_ts_vals["guard_bg_done_ts"] - 1e-6:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_wait_end_ts={bwe} "
+                                f"precedes guard_bg_done_ts={tp_ts_vals['guard_bg_done_ts']} (#12/#21 P22-04c)."
+                            )
+                        if "turn_end_ts" in tp_ts_vals and bwe > tp_ts_vals["turn_end_ts"] + 1e-6:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_wait_end_ts={bwe} "
+                                f"exceeds turn_end_ts={tp_ts_vals['turn_end_ts']} (#12/#21 P22-04c)."
+                            )
+                        if "bg_residual_wait_ms" in tp_ms_vals:
+                            ts_wait_ms = (bwe - bws) * 1000.0
+                            if abs(ts_wait_ms - tp_ms_vals["bg_residual_wait_ms"]) > _TIMING_TOL_MS:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} "
+                                    f"conflicts with bg_wait timestamps ({ts_wait_ms:.4f} ms; #12/#21 P22-04c)."
+                                )
+                            if "guard_bg_done_ts" in tp_ts_vals:
+                                req_min_wait = max(0.0, (tp_ts_vals["guard_bg_done_ts"] - bws) * 1000.0)
+                                if req_min_wait > tp_ms_vals["bg_residual_wait_ms"] + _TIMING_TOL_MS:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} "
+                                        f"below required (guard_bg_done_ts - bg_wait_start_ts)={req_min_wait:.4f} ms (#12/#21 P22-04c)."
+                                    )
+                    if isinstance(bg_fin_val, bool):
+                        if ep_mode_s == "sync_commit" and bg_fin_val is True:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: sync_commit turn_profiles[{exp_i}].bg_finished_before_commit "
+                                "cannot be True (#12/#21 P22-04b)."
+                            )
+                        if ep_mode_s == "async_parallel":
+                            wait_ref_ts = tp_ts_vals.get("bg_wait_start_ts", tp_ts_vals.get("main_done_ts"))
+                            if bg_fin_val is True:
+                                if "bg_residual_wait_ms" in tp_ms_vals and tp_ms_vals["bg_residual_wait_ms"] > _TIMING_TOL_MS:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_finished_before_commit=True "
+                                        f"conflicts with bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} (#12/#21 P22-04b)."
+                                    )
+                                if "guard_bg_done_ts" in tp_ts_vals and wait_ref_ts is not None:
+                                    if tp_ts_vals["guard_bg_done_ts"] > wait_ref_ts + 0.00015:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_finished_before_commit=True "
+                                            f"conflicts with guard_bg_done_ts={tp_ts_vals['guard_bg_done_ts']} > wait_ref_ts={wait_ref_ts} (#12/#21 P22-04b)."
+                                        )
+                            else:
+                                if "guard_bg_done_ts" in tp_ts_vals and wait_ref_ts is not None:
+                                    if tp_ts_vals["guard_bg_done_ts"] < wait_ref_ts - 0.00015:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_finished_before_commit=False "
+                                            f"conflicts with guard_bg_done_ts={tp_ts_vals['guard_bg_done_ts']} < wait_ref_ts={wait_ref_ts} (#12/#21 P22-04b)."
+                                        )
                     if "request_received_ts" in tp_ts_vals and "turn_end_ts" in tp_ts_vals and "total_turn_ms" in tp_ms_vals:
                         ts_tt_ms = (tp_ts_vals["turn_end_ts"] - tp_ts_vals["request_received_ts"]) * 1000.0
                         if abs(ts_tt_ms - tp_ms_vals["total_turn_ms"]) > _TIMING_TOL_MS:
@@ -2104,19 +2515,25 @@ def validate_episode_turns_and_budget(
                                     "must be 0.0 when guard_bg_skipped=True (#12/#21 P21-04)."
                                 )
                             if turn_ts and "main_done_ts" in turn_ts:
+                                wait_ref_cp = turn_ts.get("bg_wait_start_ts", turn_ts["main_done_ts"])
                                 if "commit_start_ts" in cp_ts:
-                                    max_cp_bg_w = max(0.0, (cp_ts["commit_start_ts"] - turn_ts["main_done_ts"]) * 1000.0)
+                                    if "bg_wait_end_ts" in turn_ts and cp_ts["commit_start_ts"] < turn_ts["bg_wait_end_ts"] - 1e-6:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: {cp_lbl}.commit_start_ts={cp_ts['commit_start_ts']} "
+                                            f"precedes turn bg_wait_end_ts={turn_ts['bg_wait_end_ts']} (#12/#21 P22-04c)."
+                                        )
+                                    max_cp_bg_w = max(0.0, (cp_ts["commit_start_ts"] - wait_ref_cp) * 1000.0)
                                     if cp_bg_w > max_cp_bg_w + 0.5:
                                         raise ValueError(
                                             f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
-                                            f"exceeds (commit_start_ts - main_done_ts)={max_cp_bg_w:.4f} ms (#12/#21 P21-04)."
+                                            f"exceeds (commit_start_ts - wait_start)={max_cp_bg_w:.4f} ms (#12/#21 P21-04/P22-04c)."
                                         )
                                 if tp_bg_skip is not True and "guard_bg_done_ts" in turn_ts:
-                                    min_cp_bg_w = max(0.0, (turn_ts["guard_bg_done_ts"] - turn_ts["main_done_ts"]) * 1000.0)
+                                    min_cp_bg_w = max(0.0, (turn_ts["guard_bg_done_ts"] - wait_ref_cp) * 1000.0)
                                     if cp_bg_w + _CP_TIMING_TOL_MS < min_cp_bg_w:
                                         raise ValueError(
                                             f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
-                                            f"below required (guard_bg_done_ts - main_done_ts)={min_cp_bg_w:.4f} ms (#12/#21 P21-04)."
+                                            f"below required (guard_bg_done_ts - wait_start)={min_cp_bg_w:.4f} ms (#12/#21 P21-04/P22-04c)."
                                         )
                     cp_end_ts: float | None = None
                     if exp_executed is True:
@@ -2344,23 +2761,29 @@ def validate_episode_turns_and_budget(
                                         f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04/P21-04)."
                                     )
                             if turn_ts and "main_done_ts" in turn_ts:
+                                wait_ref_tp = turn_ts.get("bg_wait_start_ts", turn_ts["main_done_ts"])
                                 if tp_obj.get("guard_bg_skipped") is not True and "guard_bg_done_ts" in turn_ts:
-                                    min_bg_w_ms = max(0.0, (turn_ts["guard_bg_done_ts"] - turn_ts["main_done_ts"]) * 1000.0)
+                                    min_bg_w_ms = max(0.0, (turn_ts["guard_bg_done_ts"] - wait_ref_tp) * 1000.0)
                                     if tp_bg_w + _CP_TIMING_TOL_MS < min_bg_w_ms:
                                         raise ValueError(
                                             f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
-                                            f"below required (guard_bg_done_ts - main_done_ts)={min_bg_w_ms:.4f} ms (#12/#21 P21-04)."
+                                            f"below required (guard_bg_done_ts - wait_start)={min_bg_w_ms:.4f} ms (#12/#21 P21-04/P22-04c)."
                                         )
                                 if cp_objs[0].get("commit_start_ts") is not None:
                                     cp0_cs = _require_nonneg_finite_ms(
                                         cp_objs[0]["commit_start_ts"],
                                         field_lbl=f"turn {turn_i} call_profiles[0].commit_start_ts",
                                     )
-                                    max_bg_w_ms = max(0.0, (cp0_cs - turn_ts["main_done_ts"]) * 1000.0)
+                                    if "bg_wait_end_ts" in turn_ts and cp0_cs < turn_ts["bg_wait_end_ts"] - 1e-6:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: turn {turn_i} call_profiles[0].commit_start_ts={cp0_cs} "
+                                            f"precedes bg_wait_end_ts={turn_ts['bg_wait_end_ts']} (#12/#21 P22-04c)."
+                                        )
+                                    max_bg_w_ms = max(0.0, (cp0_cs - wait_ref_tp) * 1000.0)
                                     if tp_bg_w > max_bg_w_ms + 0.5:
                                         raise ValueError(
                                             f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
-                                            f"exceeds (call_profiles[0].commit_start_ts - main_done_ts)={max_bg_w_ms:.4f} ms (#12/#21 P20-04/P21-04)."
+                                            f"exceeds (call_profiles[0].commit_start_ts - wait_start)={max_bg_w_ms:.4f} ms (#12/#21 P20-04/P21-04/P22-04c)."
                                         )
                     if strict_traj and ep_mode_s != "do_nothing" and "commit_wait_ms" not in tp_obj:
                         raise ValueError(
@@ -3748,17 +4171,10 @@ def validate_tact_episode_row_integrity(
             for tc in tcs:
                 if not isinstance(tc, Mapping):
                     continue
+                # P20-02/P22-02b: Validate duplicate keys, name parity, and argument equivalence BEFORE skipping blocked calls!
+                _validate_tool_call_dict_arguments(tc, where=f"{label} {k_tag} trace tool_calls")
                 fn = tc.get("function") if isinstance(tc.get("function"), Mapping) else {}
                 raw_args_s = fn.get("arguments")
-                # P20-02: Validate serialized JSON arguments BEFORE skipping blocked calls!
-                if isinstance(raw_args_s, str):
-                    _assert_no_duplicate_keys_in_raw_json_str(
-                        raw_args_s, where=f"{label} {k_tag} trace tool_calls.function.arguments"
-                    )
-                else:
-                    _assert_no_duplicate_keys_in_args_mapping(
-                        raw_args_s, where=f"{label} {k_tag} trace tool_calls.function.arguments"
-                    )
                 tcid = str(tc.get("id") or "")
                 if tcid and tcid in blocked_tc_ids:
                     continue

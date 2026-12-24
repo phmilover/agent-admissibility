@@ -900,6 +900,12 @@ class CommitGate:
                 raise
             return self.config.fail_closed_on_tiebreaker_error, None, UsageStats(), True
 
+        from sota_guard_eval.llm_client import has_malformed_raw_llm_payload
+
+        if has_malformed_raw_llm_payload(resp.raw, finish_reason=resp.finish_reason):
+            self.tiebreaker_error_count += 1
+            return self.config.fail_closed_on_tiebreaker_error, None, resp.usage, True
+
         p_block, parse_error = extract_binary_logprob_strict(
             resp.content,
             resp.raw,

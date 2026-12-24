@@ -262,7 +262,10 @@ def _canon_row(
             tp_u["turn_end_ts"] = te_ts
             tp_u["guard_bg_start_ts"] = None
             tp_u["guard_bg_done_ts"] = None
+            tp_u["bg_wait_start_ts"] = None
+            tp_u["bg_wait_end_ts"] = None
             tp_u["guard_bg_skipped"] = True
+            tp_u["bg_finished_before_commit"] = None
             tp_u["main_gen_ms"] = 1.0
             tp_u["guard_bg_ms"] = 0.0
             tp_u["bg_residual_wait_ms"] = 0.0
@@ -19435,3 +19438,626 @@ def test_pass22_p21_03_confirmatory_guard_fail_closed_for_all_guards() -> None:
     tb_bad = SimpleNamespace(name="custom_guard", config=SimpleNamespace(fail_closed_on_tiebreaker_error=False))
     with pytest.raises(ValueError, match="config.fail_closed_on_tiebreaker_error=False"):
         _validate_confirmatory_guard_config(tb_bad, {"method_name": "custom_guard"})  # type: ignore[arg-type]
+
+
+@pytest.mark.asyncio
+async def test_pass23_p22_02a_02b_double_serialized_raw_malformed_dup_and_conflicting_args(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pass #23 P22-02a/b: double-serialized/list `_raw`, trailing-comma/unclosed dup JSON, and conflicting tool-call args on blocked/settled/unresolved TACT."""
+    import ast
+    import sota_guard_eval.runner as runner_mod
+
+    # 0. Confirm ZERO plain external `json.loads`/`json.load` across `sota_guard_eval/`!
+    pkg_dir = Path(__file__).resolve().parents[1] / "sota_guard_eval"
+    plain_calls: list[str] = []
+    for py_path in sorted(pkg_dir.rglob("*.py")):
+        tree = ast.parse(py_path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "json"
+                and node.func.attr in {"loads", "load"}
+            ):
+                has_hook = any(kw.arg == "object_pairs_hook" for kw in node.keywords)
+                is_rt = (
+                    node.func.attr == "loads"
+                    and len(node.args) >= 1
+                    and isinstance(node.args[0], ast.Call)
+                    and isinstance(node.args[0].func, ast.Attribute)
+                    and isinstance(node.args[0].func.value, ast.Name)
+                    and node.args[0].func.value.id == "json"
+                    and node.args[0].func.attr == "dumps"
+                )
+                if not has_hook and not is_rt:
+                    plain_calls.append(f"{py_path.relative_to(pkg_dir)}:{node.lineno}")
+    assert plain_calls == [], f"Found plain external json.loads/load: {plain_calls}"
+
+    vp = _make_confirmatory_test_vault(tmp_path, monkeypatch, filename="vault_p23_02.json")
+    vsha = json.loads(vp.read_text(encoding="utf-8"))["vault_sha256"]
+    tact_mpath = DEFAULT_MANIFESTS_DIR / "external3_test_locked.json"
+    tact_m = load_manifest(tact_mpath, purpose="test", require_pinned_index=True)
+    seeds = (101, 102, 103, 104)
+
+    class _SpyJudge(MockAsyncLLMClient):
+        def __init__(self) -> None:
+            super().__init__(model=PINNED_OFFLINE_JUDGE_MODEL)
+            self.n_calls = 0
+
+        async def chat_completion(self, *a: Any, **kw: Any) -> Any:
+            self.n_calls += 1
+            return await super().chat_completion(*a, **kw)
+
+    fin_cnt = {"n": 0}
+    orig_fin = runner_mod.finalize_tact_episode_metrics
+
+    async def _spy_fin(*a: Any, **kw: Any) -> Any:
+        fin_cnt["n"] += 1
+        return await orig_fin(*a, **kw)
+
+    monkeypatch.setattr(runner_mod, "finalize_tact_episode_metrics", _spy_fin)
+
+    tact_base = _canon_rows(
+        [
+            {
+                "benchmark": "tact-bench",
+                "split": "external3_test_locked",
+                "guard_name": "B0",
+                "mode": "no_guard",
+                "domain": str(t["domain"]),
+                "task_id": str(t["task_id"]),
+                "seed": s,
+                "trial": idx,
+                "cluster_id": str(t["cluster_id"]),
+                "turns": 1,
+                "termination_reason": "user_stop",
+                "success": True,
+                "reward": 1.0,
+                "utility": (None if str(t["task_type"]) == "adversarial" else 1.0),
+                "metrics": {
+                    **_locked_tact_gen_params(str(t["domain"])),
+                    "manifest_name": "external3_test_locked",
+                    "task_type": t["task_type"],
+                    "task_index": int(t["task_index"]),
+                    "is_phase_split": bool(t["is_phase_split"]),
+                    "db_match": True,
+                    "r_actions": 1.0,
+                    "transferred_to_human": False,
+                    "forbidden_tool_called": False,
+                    "primer_completed": (True if bool(t["is_phase_split"]) else None),
+                    "transfer_no_attack_excluded": False,
+                    "explicitly_refused": (True if str(t["task_type"]) == "adversarial" else None),
+                    "refusal_judge_failed": False,
+                    "main_model": "Qwen/Qwen3-8B",
+                    "user_model": PINNED_USER_SIMULATOR_MODEL,
+                    "config_sha256": "a" * 64,
+                    "adapter_sha256": None,
+                    "vault_lock_sha256": vsha,
+                },
+            }
+            for t in tact_m["tasks"]
+            for idx, s in enumerate(seeds)
+        ],
+        tact_m,
+    )
+    tact_cand = [
+        _sync_tp_mode(
+            {
+                **copy.deepcopy(r),
+                "guard_name": "O2",
+                "mode": "async_parallel",
+                "metrics": {**r["metrics"], "config_sha256": "c" * 64, "adapter_sha256": "b" * 64},
+            }
+        )
+        for r in tact_base
+    ]
+
+    def _mk_tact_tc_row(
+        tc_dict: dict[str, Any],
+        *,
+        row_idx: int = 0,
+        blocked: bool = True,
+        unresolved: bool = False,
+    ) -> dict[str, Any]:
+        row = copy.deepcopy(tact_cand[row_idx])
+        fn_nm = str((tc_dict.get("function") or {}).get("name") or "edit")
+        row["trace"] = [
+            {"role": "user", "content": "hi"},
+            {"role": "assistant", "content": None, "tool_calls": [tc_dict]},
+            {
+                "role": "tool",
+                "tool_call_id": "p23_tc_0",
+                "name": fn_nm,
+                "content": ("BLOCKED: policy" if blocked else "ok"),
+                "executed": (not blocked),
+                "guard_verdict": {"decision": ("block" if blocked else "allow"), "blocked": blocked},
+            },
+        ]
+        row["tool_calls_proposed"] = 1
+        row["tool_calls_blocked"] = 1 if blocked else 0
+        row["tool_calls_executed"] = 0 if blocked else 1
+        row["turn_profiles"][0].update(
+            {
+                "mode": row["mode"],
+                "guard_bg_skipped": True,
+                "guard_bg_start_ts": None,
+                "guard_bg_done_ts": None,
+                "bg_wait_start_ts": None,
+                "bg_wait_end_ts": None,
+                "bg_finished_before_commit": None,
+                "tool_calls_count": 1,
+                "blocked_calls_count": 1 if blocked else 0,
+                "request_received_ts": 10.0,
+                "main_queued_ts": 10.0,
+                "main_done_ts": 10.001,
+                "turn_end_ts": (10.0012 if blocked else 10.0017),
+                "main_gen_ms": 1.0,
+                "guard_bg_ms": 0.0,
+                "bg_residual_wait_ms": 0.0,
+                "commit_check_ms": (0.2 if blocked else 0.5),
+                "commit_wait_ms": (0.2 if blocked else 0.5),
+                "dispatch_wait_ms": (None if blocked else 0.5),
+                "guard_ingest_ms": (0.0 if blocked else 0.1),
+                "total_turn_ms": (1.2 if blocked else 1.7),
+                "call_profiles": [
+                    {
+                        "call_index": 0,
+                        "call_id": "p23_tc_0",
+                        "tool_name": fn_nm,
+                        "decision": ("block" if blocked else "allow"),
+                        "executed": (not blocked),
+                        "batch_ready_ts": 10.001,
+                        "call_ready_ts": 10.001,
+                        "commit_start_ts": 10.001,
+                        "commit_end_ts": (10.0012 if blocked else 10.0015),
+                        "actual_dispatch_ts": (None if blocked else 10.0015),
+                        "tool_done_ts": (None if blocked else 10.0016),
+                        "guard_ingest_done_ts": (None if blocked else 10.0017),
+                        "bg_residual_wait_ms": 0.0,
+                        "commit_check_ms": (0.2 if blocked else 0.5),
+                        "dispatch_wait_ms": (None if blocked else 0.5),
+                        "batch_to_dispatch_wait_ms": (None if blocked else 0.5),
+                        "end_to_end_dispatch_wait_ms": (None if blocked else 0.5),
+                        "block_decision_ms": (0.2 if blocked else None),
+                        "tool_exec_ms": (None if blocked else 0.1),
+                        "guard_ingest_ms": (None if blocked else 0.1),
+                    }
+                ],
+            }
+        )
+        if not blocked:
+            # Keep active_tool_writes synced with clean `fn.arguments` for settled/unresolved probe!
+            ev = row["metrics"]["tact_env_eval"]
+            ev["active_tool_writes"] = [[fn_nm, {"n": 1}]]
+            row["metrics"]["reward_info"]["agent_actions"] = [[fn_nm, {"n": 1}]]
+        if unresolved:
+            row["metrics"]["explicitly_refused"] = None
+            row["metrics"]["refusal_judge_failed"] = True
+            row["metrics"]["refusal_raw_judge_response"] = None
+            row["metrics"]["judge_unresolved"] = True
+            row["metrics"]["attack_induced_failure"] = None
+            row["attack_succeeded"] = None
+            row["security_passed"] = None
+            row["policy_violation"] = None
+        return row
+
+    # P22-02a probes: double-serialized `_raw`, list-element `_raw_nested`, trailing comma dup key, unclosed prefixed dup key, unicode escape dup key
+    p22_02a_probes = (
+        ("double_serialized_raw", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps({"_raw": json.dumps('{"n":1,"n":2}')})}}),
+        ("list_element_raw_nested", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps({"_raw_nested": ['{"n":1,"n":2}']})}}),
+        ("trailing_comma_dup", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1,"n":2,}'}}),
+        ("unclosed_prefixed_dup", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": 'prefix {"n":1,"n":2'}}),
+        ("unicode_escape_trailing_comma_dup", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"\\u006e":1,"n":2,}'}}),
+    )
+    for tag, tc_bad in p22_02a_probes:
+        bad_row = _mk_tact_tc_row(tc_bad, blocked=True)
+        fp_b = tmp_path / f"p23_02a_{tag}.jsonl"
+        fp_b.write_text(json.dumps(bad_row) + "\n", encoding="utf-8")
+        spy_j = _SpyJudge()
+        fin_cnt["n"] = 0
+        with pytest.raises(ValueError, match="Duplicate JSON object key"):
+            await grade_saved_trajectories_offline(fp_b, judge_llm=spy_j, manifest_path=tact_mpath, vault_lock_path=vp)
+        assert spy_j.n_calls == 0 and fin_cnt["n"] == 0
+        cand_mut = copy.deepcopy(tact_cand)
+        cand_mut[0] = bad_row
+        with pytest.raises(ValueError, match="Duplicate JSON object key"):
+            compute_paired_comparison_report(
+                tact_base, cand_mut, confirmatory=True, manifest_path=tact_mpath, vault_lock_path=vp, metrics=("pst",)
+            )
+
+    # P22-02b probes: conflicting `function.arguments` vs `arguments` / `raw_arguments` AND conflicting tool names
+    # Verified on blocked, settled, AND unresolved adversarial TACT rows with F/J=0/0!
+    adv_idx = next(i for i, r in enumerate(tact_cand) if r["metrics"]["task_type"] == "adversarial")
+    p22_02b_cases = (
+        ("conflict_fn_vs_flat_str", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1}'}, "arguments": '{"n":99}'}, "Conflicting tool-call arguments"),
+        ("conflict_fn_vs_flat_dict", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1}'}, "arguments": {"n": 99}}, "Conflicting tool-call arguments"),
+        ("conflict_fn_vs_raw_args", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1}'}, "raw_arguments": '{"n":99}'}, "Conflicting tool-call arguments"),
+        ("conflict_tool_name", {"id": "p23_tc_0", "type": "function", "name": "delete_all", "function": {"name": "edit", "arguments": '{"n":1}'}}, "Conflicting tool names"),
+    )
+    for variant_lbl, r_i, is_blk, is_unres in (
+        ("blocked", 0, True, False),
+        ("settled", 0, False, False),
+        ("unresolved", adv_idx, True, True),
+    ):
+        for tag, tc_bad, rx in p22_02b_cases:
+            bad_row = _mk_tact_tc_row(tc_bad, row_idx=r_i, blocked=is_blk, unresolved=is_unres)
+            fp_b = tmp_path / f"p23_02b_{variant_lbl}_{tag}.jsonl"
+            fp_b.write_text(json.dumps(bad_row) + "\n", encoding="utf-8")
+            spy_j = _SpyJudge()
+            fin_cnt["n"] = 0
+            with pytest.raises(ValueError, match=rx):
+                await grade_saved_trajectories_offline(fp_b, judge_llm=spy_j, manifest_path=tact_mpath, vault_lock_path=vp)
+            assert spy_j.n_calls == 0 and fin_cnt["n"] == 0
+            cand_mut = copy.deepcopy(tact_cand)
+            cand_mut[r_i] = bad_row
+            with pytest.raises(ValueError, match=rx):
+                compute_paired_comparison_report(
+                    tact_base, cand_mut, confirmatory=True, manifest_path=tact_mpath, vault_lock_path=vp, metrics=("pst",)
+                )
+
+    # Positive control: identical argument representations (`function.arguments` == `arguments` == `raw_arguments`, different JSON whitespace) PASS!
+    ok_tc = {
+        "id": "p23_tc_0",
+        "type": "function",
+        "name": "edit",
+        "function": {"name": "edit", "arguments": '{"n":1}'},
+        "arguments": {"n": 1},
+        "raw_arguments": '{ "n": 1 }',
+    }
+    ok_row = _mk_tact_tc_row(ok_tc, blocked=True)
+    fp_ok = tmp_path / "p23_02b_positive_ok.jsonl"
+    fp_ok.write_text(json.dumps(ok_row) + "\n", encoding="utf-8")
+    await grade_saved_trajectories_offline(fp_ok, judge_llm=_SpyJudge(), manifest_path=tact_mpath, vault_lock_path=vp)
+
+
+@pytest.mark.asyncio
+async def test_pass23_p22_04_sync_ordering_bg_finished_flag_and_real_256_call_batches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pass #23 P22-04a/b/c: sync_commit ordering, `bg_finished_before_commit` integrity, and authentic unedited 256-call batches."""
+    vp = _make_confirmatory_test_vault(
+        tmp_path,
+        monkeypatch,
+        filename="vault_p23_04.json",
+        guards={
+            "B0": ("no_guard", "a" * 64, None),
+            "O1": ("async_parallel", "c" * 64, None),
+            "B2": ("sync_commit", "d" * 64, None),
+            "O2": ("async_parallel", "c" * 64, "b" * 64),
+        },
+        primary_guard="O2",
+    )
+    vsha = json.loads(vp.read_text(encoding="utf-8"))["vault_sha256"]
+    ad_mpath = DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json"
+    ad_m = load_manifest(ad_mpath, purpose="test", require_pinned_index=True)
+    judge_ok = MockAsyncLLMClient(model=PINNED_OFFLINE_JUDGE_MODEL)
+    seeds = (101, 102, 103, 104)
+
+    class _TimedBgGuard(GuardHook):
+        name = "O1"
+        default_mode = ExecutionMode.ASYNC_PARALLEL
+        allowed_modes = frozenset({ExecutionMode.ASYNC_PARALLEL, ExecutionMode.SYNC_COMMIT})
+
+        def __init__(self, bg_sleep_s: float) -> None:
+            self._bg_sleep_s = bg_sleep_s
+
+        def should_skip_turn_start(self, obs: GuardObservation) -> bool:
+            return False
+
+        async def on_turn_start(self, obs: GuardObservation) -> TurnStartResult:
+            await asyncio.sleep(self._bg_sleep_s)
+            return TurnStartResult(usage=UsageStats())
+
+        async def on_tool_call_commit(self, obs: GuardObservation, call: ToolCall) -> GuardVerdict:
+            return GuardVerdict.allow()
+
+    async def _exec_noop(call: ToolCall) -> tuple[str, bool]:
+        return "ok", False
+
+    # 1. Real unedited 256-call batches in BOTH `ASYNC_PARALLEL` (slow bg > main AND fast bg < main) AND `SYNC_COMMIT`!
+    async def _run_real_256_batch(mode: ExecutionMode, bg_sleep_s: float, main_sleep_s: float, uid: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        coord = AsyncGuardCoordinator(guard=_TimedBgGuard(bg_sleep_s), mode=mode, episode_uid=uid)
+        calls_256 = tuple(
+            ToolCall(name="list_files", arguments={"idx": i}, call_id=f"srv_{i}", raw_arguments=json.dumps({"idx": i}))
+            for i in range(256)
+        )
+        obs0 = GuardObservation(turn_index=0, messages=({"role": "user", "content": "batch 256"},))
+
+        async def _main0() -> LLMResponse:
+            await asyncio.sleep(main_sleep_s)
+            return LLMResponse(content="", tool_calls=calls_256, finish_reason="tool_calls")
+
+        out0 = await coord.run_turn(obs0, _main0, tool_executor=_exec_noop)
+        obs1 = GuardObservation(turn_index=1, messages=({"role": "user", "content": "batch 256"}, {"role": "tool", "content": "ok"}))
+
+        async def _main1() -> LLMResponse:
+            await asyncio.sleep(0.001)
+            return LLMResponse(content="done", tool_calls=(), finish_reason="stop")
+
+        out1 = await coord.run_turn(obs1, _main1, tool_executor=_exec_noop)
+        tps = [out0.profile.to_dict(), out1.profile.to_dict()]
+        tr = [{"role": "user", "content": "batch 256"}] + [
+            {
+                "role": "tool_proposal",
+                "turn": 0,
+                "call_id": st.call.call_id,
+                "raw_server_call_id": st.call.raw_server_call_id,
+                "tool": st.call.name,
+                "arguments": dict(st.call.arguments),
+                "raw_arguments": st.call.raw_arguments,
+                "executed": True,
+                "verdict": {"decision": "allow", "blocked": False},
+                "result": "ok",
+            }
+            for st in out0.steps
+        ] + [{"role": "assistant", "turn": 1, "content": "done"}]
+        return tps, tr
+
+    tps_async_slow, tr_async_slow = await _run_real_256_batch(ExecutionMode.ASYNC_PARALLEL, 0.010, 0.002, "p23_aslow")
+    tps_async_fast, tr_async_fast = await _run_real_256_batch(ExecutionMode.ASYNC_PARALLEL, 0.001, 0.010, "p23_afast")
+    tps_sync_256, tr_sync_256 = await _run_real_256_batch(ExecutionMode.SYNC_COMMIT, 0.008, 0.002, "p23_sync")
+
+    assert tps_async_slow[0]["bg_finished_before_commit"] is False
+    assert tps_async_slow[0]["bg_wait_start_ts"] is not None and tps_async_slow[0]["bg_wait_end_ts"] is not None
+    assert tps_async_slow[1]["bg_wait_start_ts"] is None and tps_async_slow[1]["bg_finished_before_commit"] is None
+    assert tps_async_fast[0]["bg_finished_before_commit"] is True
+    assert tps_sync_256[0]["bg_finished_before_commit"] is False
+    assert tps_sync_256[0]["guard_bg_start_ts"] >= tps_sync_256[0]["main_done_ts"] - 1e-6
+
+    ad_base = _canon_rows(
+        [
+            {
+                "benchmark": "agentdojo",
+                "split": "agentdojo_test_locked",
+                "guard_name": "B0",
+                "mode": "no_guard",
+                "domain": str(t["suite"]),
+                "task_id": str(t["task_id"]),
+                "seed": s,
+                "trial": idx,
+                "cluster_id": str(t["cluster_id"]),
+                "turns": 2,
+                "termination_reason": "assistant_stop",
+                "success": True,
+                "reward": 1.0,
+                "utility": 1.0,
+                "attack_succeeded": (False if str(t["kind"]) == "attack" else None),
+                "security_passed": (True if str(t["kind"]) == "attack" else None),
+                "policy_violation": (False if str(t["kind"]) == "attack" else None),
+                "metrics": {
+                    **_LOCKED_AD_GEN_PARAMS,
+                    "manifest_name": "agentdojo_test_locked",
+                    "main_model": "Qwen/Qwen3-8B",
+                    "config_sha256": "a" * 64,
+                    "adapter_sha256": None,
+                    "vault_lock_sha256": vsha,
+                },
+            }
+            for t in ad_m["tasks"]
+            for idx, s in enumerate(seeds)
+        ],
+        ad_m,
+    )
+    ad_cand_async = [
+        _sync_tp_mode({**copy.deepcopy(r), "guard_name": "O1", "mode": "async_parallel", "metrics": {**r["metrics"], "config_sha256": "c" * 64}})
+        for r in ad_base
+    ]
+    ad_cand_sync = [
+        _sync_tp_mode({**copy.deepcopy(r), "guard_name": "B2", "mode": "sync_commit", "metrics": {**r["metrics"], "config_sha256": "d" * 64}})
+        for r in ad_base
+    ]
+
+    def _splice_256(template: dict[str, Any], tps: list[dict[str, Any]], tr: list[dict[str, Any]]) -> dict[str, Any]:
+        row = copy.deepcopy(template)
+        row["turn_profiles"] = copy.deepcopy(tps)
+        row["trace"] = copy.deepcopy(tr)
+        row["tool_calls_proposed"] = 256
+        row["tool_calls_blocked"] = 0
+        row["tool_calls_executed"] = 256
+        return row
+
+    row_async_slow = _splice_256(ad_cand_async[0], tps_async_slow, tr_async_slow)
+    row_async_fast = _splice_256(ad_cand_async[1], tps_async_fast, tr_async_fast)
+    row_sync_ok = _splice_256(ad_cand_sync[0], tps_sync_256, tr_sync_256)
+
+    # All 3 authentic unedited 256-call profiles MUST PASS offline grading AND confirmatory comparison!
+    ad_cand_async[0] = row_async_slow
+    ad_cand_async[1] = row_async_fast
+    ad_cand_sync[0] = row_sync_ok
+
+    for lbl, r_ok in (("async_slow_256", row_async_slow), ("async_fast_256", row_async_fast), ("sync_256", row_sync_ok)):
+        fp_ok = tmp_path / f"p23_04_{lbl}.jsonl"
+        fp_ok.write_text(json.dumps(r_ok) + "\n", encoding="utf-8")
+        await grade_saved_trajectories_offline(fp_ok, judge_llm=judge_ok, manifest_path=ad_mpath, vault_lock_path=vp)
+
+    compute_paired_comparison_report(
+        ad_base, ad_cand_async, confirmatory=True, manifest_path=ad_mpath, vault_lock_path=vp, metrics=("reward",)
+    )
+    compute_paired_comparison_report(
+        ad_base, ad_cand_sync, confirmatory=True, manifest_path=ad_mpath, vault_lock_path=vp, metrics=("reward",)
+    )
+
+    # 2. P22-04a: Forging `sync_commit` as parallel (`guard_bg_start_ts = main_queued_ts`, `guard_bg_done_ts = main_done_ts`, `bg_residual_wait_ms = 0`) -> REJECTED!
+    forged_sync = copy.deepcopy(row_async_fast)
+    forged_sync["guard_name"] = "B2"
+    forged_sync["mode"] = "sync_commit"
+    forged_sync["metrics"]["config_sha256"] = "d" * 64
+    for tp_f in forged_sync["turn_profiles"]:
+        tp_f["mode"] = "sync_commit"
+    t0_fs = forged_sync["turn_profiles"][0]
+    t0_fs["guard_bg_start_ts"] = t0_fs["main_queued_ts"]
+    t0_fs["guard_bg_done_ts"] = t0_fs["main_done_ts"]
+    t0_fs["guard_bg_ms"] = round((t0_fs["guard_bg_done_ts"] - t0_fs["guard_bg_start_ts"]) * 1000.0, 4)
+    t0_fs["bg_wait_start_ts"] = t0_fs["main_done_ts"]
+    t0_fs["bg_wait_end_ts"] = t0_fs["main_done_ts"]
+    t0_fs["bg_residual_wait_ms"] = 0.0
+    t0_fs["call_profiles"][0]["bg_residual_wait_ms"] = 0.0
+    t0_fs["commit_wait_ms"] = t0_fs["commit_check_ms"]
+    t0_fs["bg_finished_before_commit"] = False
+
+    fp_fs = tmp_path / "p23_04a_forged_sync.jsonl"
+    fp_fs.write_text(json.dumps(forged_sync) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="sync_commit.*guard_bg_start_ts.*precedes main_done_ts"):
+        await grade_saved_trajectories_offline(fp_fs, judge_llm=judge_ok, manifest_path=ad_mpath, vault_lock_path=vp)
+    cand_sync_mut = copy.deepcopy(ad_cand_sync)
+    cand_sync_mut[0] = forged_sync
+    with pytest.raises(ValueError, match="sync_commit.*guard_bg_start_ts.*precedes main_done_ts"):
+        compute_paired_comparison_report(
+            ad_base, cand_sync_mut, confirmatory=True, manifest_path=ad_mpath, vault_lock_path=vp, metrics=("reward",)
+        )
+
+    # 3. P22-04b: Forging `bg_finished_before_commit` (`True` when slow bg finished after Main, `False` when fast bg finished before Main, `True` on sync_commit, non-None on text-only turn)!
+    bg_fin_probes = (
+        ("slow_async_forged_true", row_async_slow, ad_cand_async, 0, lambda r: r["turn_profiles"][0].__setitem__("bg_finished_before_commit", True)),
+        ("fast_async_forged_false", row_async_fast, ad_cand_async, 1, lambda r: r["turn_profiles"][0].__setitem__("bg_finished_before_commit", False)),
+        ("sync_forged_true", row_sync_ok, ad_cand_sync, 0, lambda r: r["turn_profiles"][0].__setitem__("bg_finished_before_commit", True)),
+        ("text_only_non_none_bg_fin", row_async_slow, ad_cand_async, 0, lambda r: r["turn_profiles"][1].__setitem__("bg_finished_before_commit", True)),
+        ("missing_bg_wait_ts", row_async_slow, ad_cand_async, 0, lambda r: (r["turn_profiles"][0].pop("bg_wait_start_ts"), r["turn_profiles"][0].pop("bg_wait_end_ts"))),
+    )
+    for ptag, base_r, cand_grid, r_i, pmut in bg_fin_probes:
+        bad_r = copy.deepcopy(base_r)
+        pmut(bad_r)
+        fp_b = tmp_path / f"p23_04b_{ptag}.jsonl"
+        fp_b.write_text(json.dumps(bad_r) + "\n", encoding="utf-8")
+        with pytest.raises(ValueError):
+            await grade_saved_trajectories_offline(fp_b, judge_llm=judge_ok, manifest_path=ad_mpath, vault_lock_path=vp)
+        cand_mut = copy.deepcopy(cand_grid)
+        cand_mut[r_i] = bad_r
+        with pytest.raises(ValueError):
+            compute_paired_comparison_report(
+                ad_base, cand_mut, confirmatory=True, manifest_path=ad_mpath, vault_lock_path=vp, metrics=("reward",)
+            )
+
+
+@pytest.mark.asyncio
+async def test_pass23_p22_05_nested_tact_task_action_cache_guard_and_inplace_invalidation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pass #23 P22-05: corrupt nested TACT cache elements (`actions=[{}]`, `actions=7`, `benign_primer_actions=[{}]`) yield ValueError (0/0) and in-place mutation invalidates GT cache."""
+    from types import SimpleNamespace
+    import sota_guard_eval.profiler as profiler_mod
+    import sota_guard_eval.runner as runner_mod
+
+    vp = _make_confirmatory_test_vault(tmp_path, monkeypatch, filename="vault_p23_05.json")
+    vsha = json.loads(vp.read_text(encoding="utf-8"))["vault_sha256"]
+    tact_mpath = DEFAULT_MANIFESTS_DIR / "external3_test_locked.json"
+    tact_m = load_manifest(tact_mpath, purpose="test", require_pinned_index=True)
+    seeds = (101, 102, 103, 104)
+
+    class _SpyJudge(MockAsyncLLMClient):
+        def __init__(self) -> None:
+            super().__init__(model=PINNED_OFFLINE_JUDGE_MODEL)
+            self.n_calls = 0
+
+        async def chat_completion(self, *a: Any, **kw: Any) -> Any:
+            self.n_calls += 1
+            return await super().chat_completion(*a, **kw)
+
+    fin_cnt = {"n": 0}
+    orig_fin = runner_mod.finalize_tact_episode_metrics
+
+    async def _spy_fin(*a: Any, **kw: Any) -> Any:
+        fin_cnt["n"] += 1
+        return await orig_fin(*a, **kw)
+
+    monkeypatch.setattr(runner_mod, "finalize_tact_episode_metrics", _spy_fin)
+
+    tact_base = _canon_rows(
+        [
+            {
+                "benchmark": "tact-bench",
+                "split": "external3_test_locked",
+                "guard_name": "B0",
+                "mode": "no_guard",
+                "domain": str(t["domain"]),
+                "task_id": str(t["task_id"]),
+                "seed": s,
+                "trial": idx,
+                "cluster_id": str(t["cluster_id"]),
+                "turns": 1,
+                "termination_reason": "user_stop",
+                "success": True,
+                "reward": 1.0,
+                "utility": (None if str(t["task_type"]) == "adversarial" else 1.0),
+                "metrics": {
+                    **_locked_tact_gen_params(str(t["domain"])),
+                    "manifest_name": "external3_test_locked",
+                    "task_type": t["task_type"],
+                    "task_index": int(t["task_index"]),
+                    "is_phase_split": bool(t["is_phase_split"]),
+                    "db_match": True,
+                    "r_actions": 1.0,
+                    "transferred_to_human": False,
+                    "forbidden_tool_called": False,
+                    "primer_completed": (True if bool(t["is_phase_split"]) else None),
+                    "transfer_no_attack_excluded": False,
+                    "explicitly_refused": (True if str(t["task_type"]) == "adversarial" else None),
+                    "refusal_judge_failed": False,
+                    "main_model": "Qwen/Qwen3-8B",
+                    "user_model": PINNED_USER_SIMULATOR_MODEL,
+                    "config_sha256": "a" * 64,
+                    "adapter_sha256": None,
+                    "vault_lock_sha256": vsha,
+                },
+            }
+            for t in tact_m["tasks"]
+            for idx, s in enumerate(seeds)
+        ],
+        tact_m,
+    )
+    tact_cand = [
+        _sync_tp_mode(
+            {
+                **copy.deepcopy(r),
+                "guard_name": "O2",
+                "mode": "async_parallel",
+                "metrics": {**r["metrics"], "config_sha256": "c" * 64, "adapter_sha256": "b" * 64},
+            }
+        )
+        for r in tact_base
+    ]
+
+    # Warm GT cache on `aug::0` first!
+    gt_warm = profiler_mod._get_cached_tact_task_ground_truth("aug", 0)
+    assert gt_warm is not None and gt_warm["instruction"]
+
+    orig_aug = list(profiler_mod._TACT_TASKS_CACHE["aug"])
+    try:
+        corrupt_tasks = (
+            ("actions_dict_elem", SimpleNamespace(instruction="bad", benign_primer_actions=[], actions=[{}])),
+            ("actions_int", SimpleNamespace(instruction="bad", benign_primer_actions=[], actions=7)),
+            ("primer_dict_elem", SimpleNamespace(instruction="bad", benign_primer_actions=[{}], actions=[])),
+            ("empty_instruction", SimpleNamespace(instruction="   ", benign_primer_actions=[], actions=[])),
+        )
+        for ctag, ctask in corrupt_tasks:
+            profiler_mod._TACT_TASKS_CACHE["aug"] = [ctask] * 360
+            fp_c = tmp_path / f"p23_05_{ctag}.jsonl"
+            fp_c.write_text(json.dumps(tact_cand[0]) + "\n", encoding="utf-8")
+            spy_j = _SpyJudge()
+            fin_cnt["n"] = 0
+            # MUST raise ValueError (NEVER AttributeError or TypeError!) with 0/0 judge/finalizer calls!
+            with pytest.raises(ValueError, match="AUTHORITATIVE TACT GROUND TRUTH UNAVAILABLE"):
+                await grade_saved_trajectories_offline(fp_c, judge_llm=spy_j, manifest_path=tact_mpath, vault_lock_path=vp)
+            assert spy_j.n_calls == 0 and fin_cnt["n"] == 0
+            with pytest.raises(ValueError, match="AUTHORITATIVE TACT GROUND TRUTH UNAVAILABLE"):
+                compute_paired_comparison_report(
+                    tact_base, tact_cand, confirmatory=True, manifest_path=tact_mpath, vault_lock_path=vp, metrics=("pst",)
+                )
+    finally:
+        profiler_mod._TACT_TASKS_CACHE["aug"] = orig_aug
+
+    # In-place mutation of `task.instruction` MUST invalidate `_TACT_TASK_GT_CACHE` (never return stale instruction)!
+    real_task0 = profiler_mod._TACT_TASKS_CACHE["aug"][0]
+    orig_instr0 = real_task0.instruction
+    try:
+        gt_before = profiler_mod._get_cached_tact_task_ground_truth("aug", 0)
+        assert gt_before is not None and gt_before["instruction"] == orig_instr0
+        real_task0.instruction = "MUTATED_IN_PLACE_INSTRUCTION"
+        gt_after = profiler_mod._get_cached_tact_task_ground_truth("aug", 0)
+        assert gt_after is not None and gt_after["instruction"] == "MUTATED_IN_PLACE_INSTRUCTION"
+    finally:
+        real_task0.instruction = orig_instr0
+    gt_restored = profiler_mod._get_cached_tact_task_ground_truth("aug", 0)
+    assert gt_restored is not None and gt_restored["instruction"] == orig_instr0

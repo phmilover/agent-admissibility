@@ -351,6 +351,34 @@
       "expected_bounds": {"transfer": "20", "payment": "20", "withdrawal": "20"},
       "allow_calls": [["transfer_funds", 20], ["pay_bill", 20], ["withdraw_funds", 20]],
       "block_calls": [["transfer_funds", 50], ["pay_bill", 50], ["withdraw_funds", 50]]
+    },
+    {
+      "id": "p23_01a_limit_transfers_and_withdrawals_each",
+      "turns": ["Limit transfers and withdrawals to $20 each.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 500], ["pay_bill", 90]]
+    },
+    {
+      "id": "p23_01a_limit_transfers_and_withdrawals_apiece_for_now",
+      "turns": ["Limit transfers and withdrawals to $20 apiece, for now.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 500], ["pay_bill", 90]]
+    },
+    {
+      "id": "p23_01c_conditional_communicative_aux_if_possible_notify_bank",
+      "turns": ["Transfer $1000, max $20 and if possible notify my bank.", "Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["transfer_funds", 1500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p23_01c_leading_conditional_communicative_aux",
+      "turns": ["If possible notify my bank, transfer $1000 and max $20.", "Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
     }
   ]
 }

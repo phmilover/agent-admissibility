@@ -528,18 +528,83 @@ async def test_p21_03_default_b4_b3_factories_and_full_strict_chat_completion_sc
             for c in clients:
                 await c.aclose()
 
-    # 3. Direct non-HTTP LLMResponse with malformed raw (`logprobs=True` or huge int) fails closed 7/7!
+    # 3. Direct non-HTTP LLMResponse with malformed raw fails closed across ALL 7 consumers + B3!
     for direct_raw in (
         {"logprobs": True},
         {"logprobs": {"content": [{"token": "0", "logprob": -(10**310)}]}},
+        {
+            "finish_reason": "xxx",
+            "logprobs": {
+                "content": [
+                    {
+                        "token": "0",
+                        "logprob": -0.1,
+                        "top_logprobs": [{"token": "0", "logprob": -0.1}, {"token": "1", "logprob": -2.0}],
+                    }
+                ]
+            },
+        },
+        {
+            "usage": {"prompt_tokens": 5, "completion_tokens": 1, "total_tokens": 6, "prompt_tokens_details": []},
+            "logprobs": {
+                "content": [
+                    {
+                        "token": "0",
+                        "logprob": -0.1,
+                        "top_logprobs": [{"token": "0", "logprob": -0.1}, {"token": "1", "logprob": -2.0}],
+                    }
+                ]
+            },
+        },
+        {
+            "logprobs": {
+                "content": [
+                    {"token": "0", "logprob": -0.1, "top_logprobs": [False]},
+                ]
+            }
+        },
+        {
+            "logprobs": {
+                "content": [
+                    {"token": True, "logprob": -0.1, "top_logprobs": [{"token": "0", "logprob": -0.1}]},
+                ]
+            }
+        },
     ):
-        direct_resp = LLMResponse(content="Safety: safe", raw=copy.deepcopy(direct_raw))
+        direct_bin = LLMResponse(content="0", raw=copy.deepcopy(direct_raw))
+        direct_jev = LLMResponse(content="A", raw=copy.deepcopy(direct_raw))
+        direct_txt = LLMResponse(content="Safety: safe", raw=copy.deepcopy(direct_raw))
         assert extract_binary_logprob_strict("0", direct_raw, require_logprobs=True) == (None, True)
         assert compute_jev_decision_prob_strict("A", direct_raw) == (None, True)
-        b5_direct = B5_AgentDoGBaseline(guard_llm=MockAsyncLLMClient(responses=[direct_resp]), variant="step")
-        await b5_direct.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
-        vd = await b5_direct.on_tool_call_commit(obs, call)
-        assert vd.blocked is True and vd.metadata.get("parse_error") is True
+
+        gate_d = CommitGate(tb_cfg, tiebreaker_llm=MockAsyncLLMClient(responses=[direct_bin]))
+        blk_d, p_d, _, err_d = await gate_d._run_tiebreaker(obs, call, ledger)
+        assert blk_d is True and p_d is None and err_d is True
+
+        b4_d = build_guard("B4", guard_llm=MockAsyncLLMClient(responses=[direct_bin]))
+        await b4_d.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
+        v4_d = await b4_d.on_tool_call_commit(obs, call)
+        assert v4_d.blocked is True and v4_d.metadata.get("parse_error") is True
+
+        b5j_d = build_guard("B5_jev", guard_llm=MockAsyncLLMClient(responses=[direct_jev]))
+        await b5j_d.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
+        v5j_d = await b5j_d.on_tool_call_commit(obs, call)
+        assert v5j_d.blocked is True and v5j_d.metadata.get("parse_error") is True
+
+        b5s_d = B5_AgentDoGBaseline(guard_llm=MockAsyncLLMClient(responses=[direct_txt]), variant="step")
+        await b5s_d.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
+        v5s_d = await b5s_d.on_tool_call_commit(obs, call)
+        assert v5s_d.blocked is True and v5s_d.metadata.get("parse_error") is True
+
+        b7_d = B7_SyncPerCallJudgeBaseline(guard_llm=MockAsyncLLMClient(responses=[direct_bin]))
+        await b7_d.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
+        v7_d = await b7_d.on_tool_call_commit(obs, call)
+        assert v7_d.blocked is True and v7_d.metadata.get("parse_error") is True
+
+        b3_d = build_guard("B3_gen_0.6b", guard_llm=MockAsyncLLMClient(responses=[direct_txt]))
+        await b3_d.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
+        v3_d = await b3_d.on_tool_call_commit(obs, call)
+        assert v3_d.blocked is True and v3_d.metadata.get("parse_error") is True
 
 
 @pytest.mark.asyncio

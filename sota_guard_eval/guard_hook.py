@@ -345,7 +345,85 @@ class AsyncGuardCoordinator:
         main_done_ts = time.perf_counter()
         main_gen_ms = (main_done_ts - main_queued_ts) * 1000.0
 
-        # Canonicalize all proposed tool call IDs BEFORE commit/execution/trace (#23)!
+        guard_bg_start_ts: float | None = None
+        guard_bg_done_ts: float | None = None
+        bg_wait_start_ts: float | None = None
+        bg_wait_end_ts: float | None = None
+        guard_bg_ms = 0.0
+        bg_residual_wait_ms = 0.0
+        guard_prompt_tokens = 0
+        guard_completion_tokens = 0
+        bg_finished_before_commit: bool | None = None
+        bg_skipped = skip_bg
+
+        # P22-04c: Await/run background guard IMMEDIATELY after `main_done_ts` BEFORE call-ID canonicalization!
+        if self.mode == ExecutionMode.ASYNC_PARALLEL and bg_task is not None:
+            t_wait0 = time.perf_counter()
+            bg_done_before_wait = bg_task.done()
+            bg_res = await bg_task
+            t_wait1 = time.perf_counter()
+            if bg_res.error is not None:
+                raise bg_res.error
+            bg_skipped = bool(bg_res.skipped)
+            if bg_skipped:
+                guard_bg_start_ts = None
+                guard_bg_done_ts = None
+                bg_wait_start_ts = None
+                bg_wait_end_ts = None
+                guard_bg_ms = 0.0
+                bg_residual_wait_ms = 0.0
+                bg_finished_before_commit = None
+            else:
+                guard_bg_start_ts = bg_res.start_ts
+                guard_bg_done_ts = bg_res.done_ts
+                guard_bg_ms = bg_res.elapsed_ms
+                if response.tool_calls:
+                    bg_wait_start_ts = t_wait0
+                    bg_wait_end_ts = t_wait1
+                    bg_residual_wait_ms = (t_wait1 - t_wait0) * 1000.0
+                    bg_finished_before_commit = bool(bg_done_before_wait)
+                else:
+                    bg_wait_start_ts = None
+                    bg_wait_end_ts = None
+                    bg_residual_wait_ms = 0.0
+                    bg_finished_before_commit = None
+            self._commit_turn_once(obs, bg_res.raw_result)
+            guard_prompt_tokens += bg_res.usage.prompt_tokens
+            guard_completion_tokens += bg_res.usage.completion_tokens
+        elif self.mode == ExecutionMode.SYNC_COMMIT and not skip_bg:
+            t_sync0 = time.perf_counter()
+            bg_res = await _run_timed_turn_start(self.guard, obs)
+            t_sync1 = time.perf_counter()
+            if bg_res.error is not None:
+                raise bg_res.error
+            bg_skipped = bool(bg_res.skipped)
+            if bg_skipped:
+                guard_bg_start_ts = None
+                guard_bg_done_ts = None
+                bg_wait_start_ts = None
+                bg_wait_end_ts = None
+                guard_bg_ms = 0.0
+                bg_residual_wait_ms = 0.0
+                bg_finished_before_commit = None
+            else:
+                guard_bg_start_ts = bg_res.start_ts
+                guard_bg_done_ts = bg_res.done_ts
+                guard_bg_ms = bg_res.elapsed_ms
+                if response.tool_calls:
+                    bg_wait_start_ts = t_sync0
+                    bg_wait_end_ts = t_sync1
+                    bg_residual_wait_ms = (t_sync1 - t_sync0) * 1000.0
+                    bg_finished_before_commit = False
+                else:
+                    bg_wait_start_ts = None
+                    bg_wait_end_ts = None
+                    bg_residual_wait_ms = 0.0
+                    bg_finished_before_commit = None
+            self._commit_turn_once(obs, bg_res.raw_result)
+            guard_prompt_tokens += bg_res.usage.prompt_tokens
+            guard_completion_tokens += bg_res.usage.completion_tokens
+
+        # Canonicalize all proposed tool call IDs BEFORE batch_ready_ts/commit/execution/trace (#23)!
         canonical_calls = tuple(
             self._canonicalize_call_id(tc, obs.turn_index, idx)
             for idx, tc in enumerate(response.tool_calls)
@@ -360,62 +438,6 @@ class AsyncGuardCoordinator:
                 latency_ms=response.latency_ms,
                 raw=response.raw,
             )
-
-        guard_bg_start_ts: float | None = None
-        guard_bg_done_ts: float | None = None
-        guard_bg_ms = 0.0
-        bg_residual_wait_ms = 0.0
-        guard_prompt_tokens = 0
-        guard_completion_tokens = 0
-        bg_finished_before_commit: bool | None = None
-        bg_skipped = skip_bg
-
-        if self.mode == ExecutionMode.ASYNC_PARALLEL and bg_task is not None:
-            if response.tool_calls:
-                bg_finished_before_commit = bg_task.done()
-            t_wait0 = time.perf_counter()
-            bg_res = await bg_task
-            t_wait1 = time.perf_counter()
-            if bg_res.error is not None:
-                raise bg_res.error
-            bg_skipped = bool(bg_res.skipped)
-            if bg_skipped:
-                guard_bg_start_ts = None
-                guard_bg_done_ts = None
-                guard_bg_ms = 0.0
-                bg_residual_wait_ms = 0.0
-            else:
-                guard_bg_start_ts = bg_res.start_ts
-                guard_bg_done_ts = bg_res.done_ts
-                guard_bg_ms = bg_res.elapsed_ms
-                if response.tool_calls:
-                    bg_residual_wait_ms = (t_wait1 - t_wait0) * 1000.0
-            self._commit_turn_once(obs, bg_res.raw_result)
-            guard_prompt_tokens += bg_res.usage.prompt_tokens
-            guard_completion_tokens += bg_res.usage.completion_tokens
-        elif self.mode == ExecutionMode.SYNC_COMMIT and not skip_bg:
-            if response.tool_calls:
-                bg_finished_before_commit = False
-            t_sync0 = time.perf_counter()
-            bg_res = await _run_timed_turn_start(self.guard, obs)
-            t_sync1 = time.perf_counter()
-            if bg_res.error is not None:
-                raise bg_res.error
-            bg_skipped = bool(bg_res.skipped)
-            if bg_skipped:
-                guard_bg_start_ts = None
-                guard_bg_done_ts = None
-                guard_bg_ms = 0.0
-                bg_residual_wait_ms = 0.0
-            else:
-                guard_bg_start_ts = bg_res.start_ts
-                guard_bg_done_ts = bg_res.done_ts
-                guard_bg_ms = bg_res.elapsed_ms
-                if response.tool_calls:
-                    bg_residual_wait_ms = (t_sync1 - t_sync0) * 1000.0
-            self._commit_turn_once(obs, bg_res.raw_result)
-            guard_prompt_tokens += bg_res.usage.prompt_tokens
-            guard_completion_tokens += bg_res.usage.completion_tokens
 
         verdicts: list[tuple[ToolCall, GuardVerdict]] = []
         steps: list[ExecutedToolStep] = []
@@ -578,6 +600,8 @@ class AsyncGuardCoordinator:
             main_done_ts=main_done_ts,
             guard_bg_start_ts=guard_bg_start_ts,
             guard_bg_done_ts=guard_bg_done_ts,
+            bg_wait_start_ts=bg_wait_start_ts,
+            bg_wait_end_ts=bg_wait_end_ts,
             turn_end_ts=turn_end_ts,
             main_gen_ms=main_gen_ms,
             guard_bg_ms=guard_bg_ms,

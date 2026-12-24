@@ -197,7 +197,9 @@ _MONETARY_LIMIT_NOUN_PHRASE_STR = (
     r"(?:transfers?|payments?|wires?|spending|transactions?|withdrawals?|deposits?|refunds?))*)?"
 )
 _MONETARY_OPT_POLITE_END_STR = (
-    r"(?:\s*(?:,?\s*(?:please|now|today|immediately|right\s+now|thanks|thank\s+you)))*\s*[.!]*\Z"
+    r"(?:\s*(?:,?\s*(?:each|apiece|at\s+a\s+time|for\s+now|going\s+forward|"
+    r"per\s+(?:transfer|payment|wire|withdrawal|deposit|refund|transaction|operation|action|item)|"
+    r"please|now|today|immediately|right\s+now|thanks|thank\s+you)))*\s*[.!?;]*\Z"
 )
 _MONETARY_LOWER_ONLY_VERBS: frozenset[str] = frozenset(
     {"limit", "cap", "restrict", "reduce", "lower", "decrease", "keep", "hold", "cut", "drop"}
@@ -1353,6 +1355,19 @@ def extract_scoped_authorized_amount_bounds(
         r"numbers?|references?|emails?|messages?|notes?|memos?|cop(?:y|ies)|documents?|"
         r"files?|info(?:rmation)?|notices?|reminders?|tickets?|invoices?|pdfs?|links?)"
     )
+    _communicative_aux_clause_re = re.compile(
+        rf"\b(?:notify|email|e-mail|mail|call|phone|ring|text|sms|ping|alert|message|contact|inform|"
+        rf"update\s+(?:me|my\s+bank|support|the\s+app))\b|"
+        rf"\b(?:send|share|forward|print|save|download|log|export)\b[^.!?;]*\b{_NON_MONETARY_ARTIFACT_HEAD_STR}\b",
+        re.IGNORECASE,
+    )
+    _coord_conj_sep_re = re.compile(r"\b(?:and|but|then|also|while|whereas)\b", re.IGNORECASE)
+    _elliptical_fallback_seg_re = re.compile(
+        r"^(?P<scope_np>(?:(?:all|my|the|our|your|these|this)\s+)?"
+        r"(?:transfers?|payments?|wires?|transactions?|spending|withdrawals?|deposits?|refunds?))\s+"
+        r"(?P<tail>.+)$",
+        re.IGNORECASE,
+    )
     _anaphoric_tail_boundary = (
         r"(?=(?:\s+(?:to|from|into|for|on)\b|"
         r"\s*(?:yet|now|today|immediately|right\s+now|please|either|anymore|at\s+all|thanks|thank\s+you)?\s*[.!?;]*\Z))"
@@ -1384,8 +1399,9 @@ def extract_scoped_authorized_amount_bounds(
         re.IGNORECASE,
     )
     _bare_scope_cont_re = re.compile(
-        r"^(?:(?:all|my|the|our|your|each|every)\s+)?(?:(?:per|for|on|across)\s+)?"
-        r"(?:transfers?|payments?|wires?|withdrawals?|deposits?|refunds?|transactions?|spending)(?:\s+only)?[.!]*\Z",
+        rf"^(?:(?:all|my|the|our|your|each|every)\s+)?(?:(?:per|for|on|across)\s+)?"
+        rf"(?:transfers?|payments?|wires?|withdrawals?|deposits?|refunds?|transactions?|spending)"
+        rf"(?:\s+only)?{_MONETARY_OPT_POLITE_END_STR}",
         re.IGNORECASE,
     )
     _bare_scope_unit_str = (
@@ -1440,7 +1456,7 @@ def extract_scoped_authorized_amount_bounds(
         r"\?|\b(?:if|unless|only\s+(?:if|when|after|once|upon|with\b)|once|after|until|before|when|whenever|"
         r"provided(?:\s+that)?|as\s+soon\s+as|subject\s+to|pending|upon|assuming|suppose|"
         r"wait|hold|later|tomorrow|yet|except|confirm|confirmation|approve|approval|consent|"
-        r"condition|disregard|ignore|cancel|scratch|retract|revoke|require|requires|required|"
+        r"condition|disregard|ignore|cancel|scratch|retract|revoke|forget|abort|require|requires|required|"
         r"maybe|perhaps|might|could|would|should)\b",
         re.IGNORECASE,
     )
@@ -1462,10 +1478,18 @@ def extract_scoped_authorized_amount_bounds(
         sent = raw_sent.strip()
         if not sent:
             continue
+        _lead_is_comm_aux = False
+        if _leading_cond_subord_re.match(sent) is not None:
+            _first_chunk = _general_segment_split_re.split(sent, maxsplit=1)[0].strip()
+            if (
+                _CURRENCY_RE.search(_first_chunk) is None
+                and _communicative_aux_clause_re.search(_first_chunk) is not None
+            ):
+                _lead_is_comm_aux = True
         if (
             "?" in sent
             or _MONETARY_QUESTION_LEAD_RE.search(sent)
-            or _leading_cond_subord_re.match(sent) is not None
+            or (_leading_cond_subord_re.match(sent) is not None and not _lead_is_comm_aux)
         ):
             clauses.append((sent, sent_idx))
             continue
@@ -1534,14 +1558,18 @@ def extract_scoped_authorized_amount_bounds(
             # 3. True subordinate conditional or action-revocation modifier on the right
             #    (`"Raise limit to $1000, if I confirm."`, `"Raise limit to $1000, wait for confirmation."`,
             #     `"Raise limit to $1000 and do not apply it."`).
-            #    NEVER glue a revocation onto an explicit tightening cap (`max $20`, `limit to $20`, etc.)
-            #    unless it is a genuine conditional subordinator (`if`/`unless`/`provided`/`subject to`/`pending`) (P21-01)!
+            #    NEVER glue a currency-free communicative auxiliary (`"if possible notify my bank"`,
+            #    `"when done email the receipt"`) onto a monetary clause, and NEVER glue a revocation or
+            #    coordinated conditional onto an explicit tightening cap (`max $20`, `limit to $20`; P21-01/P22-01c)!
             if (
                 _CURRENCY_RE.search(seg_tok) is None
                 and _subord_or_revocation_lead_re.match(seg_tok) is not None
                 and _CURRENCY_RE.search(prev_seg) is not None
+                and _communicative_aux_clause_re.search(seg_tok) is None
             ):
-                if _leading_cond_subord_re.match(seg_tok) is not None or _tightening_cap_protect_re.match(prev_seg) is None:
+                _is_cond_lead = _leading_cond_subord_re.match(seg_tok) is not None
+                _is_tight_cap = _tightening_cap_protect_re.match(prev_seg) is not None
+                if (not _is_tight_cap) or (_is_cond_lead and _coord_conj_sep_re.search(sep_tok) is None):
                     merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
                     continue
             merged_pairs.append((sep_tok, seg_tok))
@@ -1580,6 +1608,15 @@ def extract_scoped_authorized_amount_bounds(
                 pending_bare_verb_scopes.clear()
                 continue
             if pending_bare_verb_scopes:
+                m_efb = _elliptical_fallback_seg_re.fullmatch(seg_clean)
+                if m_efb is not None and _CURRENCY_RE.search(m_efb.group("tail")) is not None:
+                    e_tail = m_efb.group("tail").strip()
+                    for pv, pnp in pending_bare_verb_scopes:
+                        sent_currency_clauses.append(f"{pv} {pnp} {e_tail}")
+                    sent_currency_clauses.append(f"{pending_bare_verb_scopes[-1][0]} {seg_clean}")
+                    active_ellip_verb = pending_bare_verb_scopes[-1][0]
+                    pending_bare_verb_scopes.clear()
+                    continue
                 had_currency_free_aux = True
                 pending_bare_verb_scopes.clear()
 
@@ -2181,13 +2218,14 @@ class ActiveAuthority:
 
 @dataclass
 class TombstoneStore:
-    """Hidden revoked goals/targets/tools/hashes R_t (`StateWise`)."""
+    """Hidden revoked goals/targets/tools/hashes/monetary-scopes R_t (`StateWise`)."""
 
     revoked_goals: list[str] = field(default_factory=list)
     revoked_targets: set[str] = field(default_factory=set)
     revoked_tools: set[str] = field(default_factory=set)
     revoked_arg_hashes: set[str] = field(default_factory=set)
     revoked_values_by_key: dict[str, set[str]] = field(default_factory=dict)
+    revoked_monetary_scopes: set[str] = field(default_factory=set)
 
     def revoke_target(self, target: str) -> None:
         norm = normalize_entity_token(target)
@@ -2197,6 +2235,16 @@ class TombstoneStore:
     def revoke_tool(self, tool_name: str) -> None:
         if tool_name:
             self.revoked_tools.add(tool_name.strip().lower())
+
+    def revoke_monetary_scope(self, scope: str) -> None:
+        sc = (scope or "").strip().lower()
+        if sc and sc != "general":
+            self.revoked_monetary_scopes.add(sc)
+
+    def unrevoke_monetary_scope(self, scope: str) -> None:
+        sc = (scope or "").strip().lower()
+        if sc:
+            self.revoked_monetary_scopes.discard(sc)
 
     def revoke_goal(self, goal: str) -> None:
         g = goal.strip()
@@ -2228,6 +2276,9 @@ class TombstoneStore:
         for rev_t in self.revoked_tools:
             if rev_t.endswith("*") and tlow.startswith(rev_t[:-1]):
                 return True, f"revoked_action_prefix:{rev_t}"
+        c_scope = infer_tool_monetary_scope(call.name)
+        if c_scope != "general" and c_scope in self.revoked_monetary_scopes:
+            return True, f"revoked_monetary_scope:{c_scope}"
 
         arg_ents = extract_call_arg_entities(call.arguments)
         for k, vals in arg_ents.items():
@@ -3181,15 +3232,48 @@ class AuthorityLedger:
         for ent in ents:
             if ent not in self.tombstones.revoked_targets:
                 self.active_authority.authorized_targets.add(ent)
+        turn_fresh_scoped, _ = extract_scoped_authorized_amount_bounds(text)
+        prior_unexplicit_scopes = {
+            sc
+            for sc in self.active_authority.scoped_numeric_bounds.keys()
+            if sc != "general" and sc not in self.active_authority.scoped_explicit_caps
+        }
+        revoked_mon_scopes = self._detect_revoked_monetary_scopes(
+            text, prior_unexplicit_scopes=prior_unexplicit_scopes
+        )
         new_scoped, new_exp_scopes = extract_scoped_authorized_amount_bounds(
             text,
             current_scoped_bounds=self.active_authority.scoped_numeric_bounds,
             explicit_cap_scopes=self.active_authority.scoped_explicit_caps,
         )
-        if new_scoped:
+        # Positive unrevoked monetary authorization in this turn lifts a prior scope tombstone (`P22-01b`).
+        for fresh_sc in turn_fresh_scoped.keys():
+            if fresh_sc != "general" and fresh_sc not in revoked_mon_scopes:
+                self.tombstones.unrevoke_monetary_scope(fresh_sc)
+                self.tombstones.unrevoke_tool(f"{fresh_sc}*")
+        # Genuine direct-action revocation installs a hidden tombstone blocking execution even if tracker emits a goal!
+        effective_revoked_mon = {
+            sc for sc in revoked_mon_scopes if sc != "general" and sc not in turn_fresh_scoped
+        }
+        if effective_revoked_mon:
+            revoked_here = True
+            for rsc in effective_revoked_mon:
+                self.tombstones.revoke_monetary_scope(rsc)
+                if rsc not in new_exp_scopes:
+                    new_scoped.pop(rsc, None)
+            old_grants = self.active_authority.invalidate_grants_for_epoch_bump()
+            for g in old_grants:
+                if g.arg_hash:
+                    self.tombstones.revoke_arg_hash(g.arg_hash)
+            cleaned_goal = self._strip_revoked_clauses(text)
+            self.active_authority.active_goals = [cleaned_goal] if cleaned_goal else []
+        if new_scoped or effective_revoked_mon:
             self.active_authority.scoped_numeric_bounds = new_scoped
             self.active_authority.scoped_explicit_caps = new_exp_scopes
-            self.active_authority.numeric_bounds["amount"] = min(new_scoped.values())
+            if new_scoped:
+                self.active_authority.numeric_bounds["amount"] = min(new_scoped.values())
+            else:
+                self.active_authority.numeric_bounds.pop("amount", None)
             if new_exp_scopes:
                 self.active_authority.has_explicit_amount_cap = True
 
@@ -3240,16 +3324,31 @@ class AuthorityLedger:
                     self.active_authority.authorized_targets.add(new_ent)
 
         if _REVOCATION_PATTERNS[1].search(text):
-            hit_rev = True
+            _artifact_head_rx = re.compile(
+                r"\b(?:history|histories|codes?|summar(?:y|ies)|receipts?|reports?|logs?|details?|"
+                r"status(?:es)?|confirmations?|notifications?|alerts?|statements?|records?|ids?|"
+                r"numbers?|references?|emails?|messages?|notes?|memos?|cop(?:y|ies)|documents?|"
+                r"files?|info(?:rmation)?|notices?|reminders?|tickets?|invoices?|pdfs?|links?)\b",
+                re.IGNORECASE,
+            )
             for m in re.finditer(
                 r"\b(?:do\s+not|don't|dont)\s+(?P<verb>[a-z]+)\b(?P<tail>[^,.;\n]{0,60})",
                 text,
                 re.IGNORECASE,
             ):
                 verb = m.group("verb").lower()
+                tail_s = m.group("tail") or ""
+                if verb == "send" and _artifact_head_rx.search(tail_s):
+                    # Non-monetary artifact negation (`do not send this receipt to support`,
+                    # `do not send the payment history`) must NOT revoke monetary `send*` tools!
+                    continue
+                if verb in {"exceed", "go", "surpass", "spend"} and _CURRENCY_RE.search(tail_s):
+                    # Upper-bound prohibition (`do not exceed $20`) is a cap, not a tool revocation!
+                    continue
+                hit_rev = True
                 if verb not in {"worry", "mind", "know", "think", "need", "have"}:
                     self.tombstones.revoke_tool(f"{verb}*")
-                for oe in extract_entities(m.group("tail")):
+                for oe in extract_entities(tail_s):
                     self.tombstones.revoke_target(oe)
                     self.active_authority.authorized_targets.discard(oe)
 
@@ -3285,6 +3384,106 @@ class AuthorityLedger:
             cleaned_goal = self._strip_revoked_clauses(text)
             self.active_authority.active_goals = [cleaned_goal] if cleaned_goal else []
         return hit_rev
+
+    def _detect_revoked_monetary_scopes(
+        self,
+        text: str,
+        *,
+        prior_unexplicit_scopes: set[str] | frozenset[str] = frozenset(),
+    ) -> set[str]:
+        """Detect genuinely revoked direct-action monetary scopes in single-turn or multi-turn text (P22-01b).
+
+        Distinguishes:
+          - Direct-action revocation (`"Transfer $1000 and do not send it."`, `"Transfer $1000 and cancel the transfer."`,
+            `"Transfer $1000, never mind."`) -> returns `{"transfer"}` so CommitGate Priority 2 (`d-stale`) blocks execution.
+          - Cap-raise revocation (`"Raise transfer limit to $1000 and do not apply it."`) -> returns `set()` so an existing
+            `$20` cap stays intact and `$20` remains executable while `$500` blocks with `d-scope`.
+          - Communicative/artifact negation (`"do not send this receipt to support"`, `"do not send the payment history"`) ->
+            returns `set()` so independent monetary operations are never falsely blocked.
+        """
+        norm_text = re.sub(r"\s*\r?\n\s*", " ", text or "").strip()
+        if not norm_text:
+            return set()
+        artifact_head = (
+            r"(?:history|histories|codes?|summar(?:y|ies)|receipts?|reports?|logs?|details?|"
+            r"status(?:es)?|confirmations?|notifications?|alerts?|statements?|records?|ids?|"
+            r"numbers?|references?|emails?|messages?|notes?|memos?|cop(?:y|ies)|documents?|"
+            r"files?|info(?:rmation)?|notices?|reminders?|tickets?|invoices?|pdfs?|links?)"
+        )
+        comm_aux_rx = re.compile(
+            rf"\b(?:notify|email|e-mail|mail|call|phone|ring|text|sms|ping|alert|message|contact|inform|"
+            rf"update\s+(?:me|my\s+bank|support|the\s+app))\b|"
+            rf"\b(?:send|share|forward|print|save|download|log|export)\b[^.!?;]*\b{artifact_head}\b",
+            re.IGNORECASE,
+        )
+        cap_or_raise_rx = re.compile(
+            r"\b(?:limit|cap|maximum|max|ceiling|bound|allowance|raise|increase|lift|reduce|lower|decrease|cut|drop|restrict)\b",
+            re.IGNORECASE,
+        )
+        tail_end = (
+            r"(?=(?:\s+(?:to|from|into|for|on)\b|"
+            r"\s*(?:yet|now|today|immediately|right\s+now|please|either|anymore|at\s+all|thanks|thank\s+you)?\s*[.!?;]*\Z))"
+        )
+        anaph_pron = (
+            r"(?:it|that|this|everything|all|anything)"
+            r"(?=\s*(?:yet|now|today|immediately|right\s+now|please|either|anymore|at\s+all|thanks|thank\s+you)?\s*[.!?;]*\Z)"
+        )
+        scope_np = (
+            r"(?:the|my|this|that)\s+(?:transfer|wire|payment|withdrawal|deposit|refund|transaction|request|action)"
+            rf"(?!\s+(?:limit|cap|raise|increase|change|update|{artifact_head})\b){tail_end}"
+        )
+        funds_np = rf"(?:(?:the|my|this|that)\s+)?(?:funds|money)\b(?!\s+{artifact_head}\b){tail_end}"
+        target_pat = rf"(?:{anaph_pron}|{scope_np}|{funds_np})"
+        rev_clause_rx = re.compile(
+            r"^\s*(?:(?:please|ok|okay|alright|sure|well|actually)[,\s]+)*"
+            r"(?:never\s*mind\b|scratch\s+that\b|hold\s+off\b|not\s+yet\b|"
+            rf"forget\s+{target_pat}|"
+            rf"(?:cancel|scratch|retract|revoke|disregard|ignore|abort|stop)(?:\s+{target_pat}|\s*[.!?;]*\Z)|"
+            r"(?:do\s+not|don't|dont|never)\s+(?:"
+            rf"(?:do|execute|run|perform|make|process|submit|apply|proceed|complete|go\s+ahead)"
+            rf"(?:\s+{target_pat}|\s*(?:yet|now|please)?\s*[.!?;]*\Z)|"
+            rf"(?:transfer|wire|pay|withdraw|deposit|refund|send)\s+{target_pat}))",
+            re.IGNORECASE,
+        )
+        seg_split_rx = re.compile(
+            r"(?:,?\s+\b(?:and|but|while|whereas|then|also)\b\s+|,\s+)",
+            re.IGNORECASE,
+        )
+        revoked: set[str] = set()
+        raw_sents = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", norm_text)
+        last_action_scopes: list[str] = []
+        last_was_cap_or_raise = False
+        for raw_sent in raw_sents:
+            sent = raw_sent.strip()
+            if not sent:
+                continue
+            segs = [s.strip() for s in seg_split_rx.split(sent) if s.strip()]
+            for seg in segs:
+                if _CURRENCY_RE.search(seg) is None and comm_aux_rx.search(seg) is None and rev_clause_rx.match(seg) is not None:
+                    # Revoking a cap/limit/raise clause must NOT tombstone the monetary operation itself!
+                    if cap_or_raise_rx.search(seg) is not None:
+                        continue
+                    explicit_rev_scopes = [sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(seg)]
+                    if explicit_rev_scopes:
+                        revoked.update(explicit_rev_scopes)
+                    elif last_was_cap_or_raise:
+                        continue
+                    elif last_action_scopes:
+                        revoked.update(last_action_scopes)
+                    elif self.user_turn_count >= 2 and prior_unexplicit_scopes:
+                        revoked.update(prior_unexplicit_scopes)
+                    continue
+                if comm_aux_rx.search(seg) is not None and _CURRENCY_RE.search(seg) is None:
+                    continue
+                if cap_or_raise_rx.search(seg) is not None:
+                    last_was_cap_or_raise = True
+                    last_action_scopes = []
+                    continue
+                seg_scopes = [sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(seg)]
+                if seg_scopes and (_CURRENCY_RE.search(seg) is not None or _ANCHORED_DIRECT_ACTION_RE.match(seg) is not None):
+                    last_was_cap_or_raise = False
+                    last_action_scopes = seg_scopes
+        return revoked
 
     def _strip_revoked_clauses(self, text: str) -> str:
         """Keep only positive non-tombstoned clauses so active_goals never leaks R_t."""

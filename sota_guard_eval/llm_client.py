@@ -226,8 +226,171 @@ def _contains_nonfinite_or_overflow_number(obj: Any, _depth: int = 0) -> bool:
     return False
 
 
-def has_malformed_raw_llm_payload(raw: Mapping[str, Any] | None) -> bool:
-    """Detect wire-schema, overflow, or logprobs/usage structural corruption on direct `LLMResponse.raw` (#14 P21-03)."""
+_VALID_CHAT_FINISH_REASONS: frozenset[str] = frozenset(
+    {"stop", "length", "tool_calls", "content_filter", "function_call"}
+)
+_KNOWN_RAW_LOGPROB_KEYS: frozenset[str] = frozenset(
+    {
+        "logprobs",
+        "logprob",
+        "token",
+        "tokens",
+        "token_logprobs",
+        "top_logprobs",
+        "_extra_logprobs_containers",
+        "_extra_logprobs_objects",
+        "_conflicting_extra_logprobs",
+    }
+)
+
+
+def _is_valid_finite_nonbool_num(val: Any) -> bool:
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(val))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
+def _is_valid_token_bytes_list(val: Any) -> bool:
+    if val is None:
+        return True
+    if not isinstance(val, list):
+        return False
+    return all(isinstance(b, int) and not isinstance(b, bool) and 0 <= b <= 255 for b in val)
+
+
+def _is_valid_top_logprobs_value(val: Any) -> bool:
+    if val is None:
+        return True
+    if isinstance(val, Mapping):
+        return all(isinstance(k, str) and _is_valid_finite_nonbool_num(v) for k, v in val.items())
+    if isinstance(val, list):
+        for item in val:
+            if not isinstance(item, Mapping):
+                return False
+            if "token" in item or "logprob" in item:
+                if not isinstance(item.get("token"), str):
+                    return False
+                if not _is_valid_finite_nonbool_num(item.get("logprob")):
+                    return False
+                if "bytes" in item and not _is_valid_token_bytes_list(item.get("bytes")):
+                    return False
+            else:
+                if not all(isinstance(k, str) and _is_valid_finite_nonbool_num(v) for k, v in item.items()):
+                    return False
+        return True
+    return False
+
+
+def _is_valid_logprobs_mapping(lp: Any) -> bool:
+    if lp is None:
+        return True
+    if not isinstance(lp, Mapping):
+        return False
+    if "content" in lp and lp.get("content") is not None:
+        lp_c = lp.get("content")
+        if not isinstance(lp_c, list):
+            return False
+        for entry in lp_c:
+            if not isinstance(entry, Mapping):
+                return False
+            if not isinstance(entry.get("token"), str):
+                return False
+            if not _is_valid_finite_nonbool_num(entry.get("logprob")):
+                return False
+            if "bytes" in entry and not _is_valid_token_bytes_list(entry.get("bytes")):
+                return False
+            if "top_logprobs" in entry and not _is_valid_top_logprobs_value(entry.get("top_logprobs")):
+                return False
+    if "refusal" in lp and lp.get("refusal") is not None:
+        lp_r = lp.get("refusal")
+        if not isinstance(lp_r, list):
+            return False
+        for entry in lp_r:
+            if not isinstance(entry, Mapping):
+                return False
+            if not isinstance(entry.get("token"), str):
+                return False
+            if not _is_valid_finite_nonbool_num(entry.get("logprob")):
+                return False
+    if "token" in lp and lp.get("token") is not None and not isinstance(lp.get("token"), str):
+        return False
+    if "logprob" in lp and lp.get("logprob") is not None and not _is_valid_finite_nonbool_num(lp.get("logprob")):
+        return False
+    if "tokens" in lp and lp.get("tokens") is not None:
+        toks = lp.get("tokens")
+        if not isinstance(toks, list) or any(not isinstance(t, str) for t in toks):
+            return False
+    if "token_logprobs" in lp and lp.get("token_logprobs") is not None:
+        tlps = lp.get("token_logprobs")
+        if not isinstance(tlps, list) or any(
+            (v is not None and not _is_valid_finite_nonbool_num(v)) for v in tlps
+        ):
+            return False
+    if "top_logprobs" in lp and not _is_valid_top_logprobs_value(lp.get("top_logprobs")):
+        return False
+    return True
+
+
+def _is_valid_usage_mapping(u: Any) -> bool:
+    if u is None:
+        return True
+    if not isinstance(u, Mapping):
+        return False
+    if _contains_nonfinite_or_overflow_number(u):
+        return False
+    for uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        if uk in u:
+            uv = u.get(uk)
+            if isinstance(uv, bool) or not isinstance(uv, int) or uv < 0 or uv > (1 << 62):
+                return False
+    from openai.types.completion_usage import CompletionUsage
+
+    u_probe = dict(u)
+    for req_uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        if req_uk not in u_probe:
+            u_probe[req_uk] = 0
+    try:
+        CompletionUsage.model_validate(u_probe, strict=True)
+    except Exception:
+        return False
+    return True
+
+
+def _is_valid_embedded_choices(choices: Any) -> bool:
+    if not isinstance(choices, list) or not choices:
+        return False
+    from openai.types.chat.chat_completion import Choice
+
+    for ch in choices:
+        if not isinstance(ch, Mapping):
+            return False
+        idx_v = ch.get("index")
+        if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v > 65535:
+            return False
+        fr = ch.get("finish_reason")
+        if fr is not None and (not isinstance(fr, str) or fr not in _VALID_CHAT_FINISH_REASONS):
+            return False
+        if "logprobs" in ch and not _is_valid_logprobs_mapping(ch.get("logprobs")):
+            return False
+        try:
+            Choice.model_validate(dict(ch), strict=True)
+        except Exception:
+            return False
+    return True
+
+
+def has_malformed_raw_llm_payload(
+    raw: Mapping[str, Any] | None,
+    *,
+    finish_reason: str | None = None,
+) -> bool:
+    """Detect wire-schema, overflow, or logprobs/usage/choices structural corruption on direct `LLMResponse.raw` (#14 P21-03/P22-03)."""
+    if finish_reason is not None:
+        if not isinstance(finish_reason, str) or finish_reason not in _VALID_CHAT_FINISH_REASONS:
+            return True
     if raw is None:
         return False
     if not isinstance(raw, Mapping):
@@ -236,29 +399,52 @@ def has_malformed_raw_llm_payload(raw: Mapping[str, Any] | None) -> bool:
         return True
     if _contains_nonfinite_or_overflow_number(raw):
         return True
-    if "logprobs" in raw and raw.get("logprobs") is not None:
-        lp = raw.get("logprobs")
-        if not isinstance(lp, Mapping):
+    if "finish_reason" in raw and raw.get("finish_reason") is not None:
+        r_fr = raw.get("finish_reason")
+        if not isinstance(r_fr, str) or r_fr not in _VALID_CHAT_FINISH_REASONS:
             return True
-        if "content" in lp and lp.get("content") is not None:
-            lp_c = lp.get("content")
-            if not isinstance(lp_c, list):
-                return True
-            for entry in lp_c:
-                if not isinstance(entry, Mapping):
-                    return True
-                if "top_logprobs" in entry and entry.get("top_logprobs") is not None:
-                    if not isinstance(entry.get("top_logprobs"), (list, Mapping)):
-                        return True
-    if "usage" in raw and raw.get("usage") is not None:
-        u = raw.get("usage")
-        if not isinstance(u, Mapping):
+    if "usage" in raw and not _is_valid_usage_mapping(raw.get("usage")):
+        return True
+    if "choices" in raw and not _is_valid_embedded_choices(raw.get("choices")):
+        return True
+
+    for rk in raw.keys():
+        if isinstance(rk, str) and "logprob" in rk.lower() and rk not in _KNOWN_RAW_LOGPROB_KEYS:
             return True
-        for uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
-            if uk in u:
-                uv = u.get(uk)
-                if isinstance(uv, bool) or not isinstance(uv, int) or uv < 0:
-                    return True
+
+    def _check_lp_container(cont: Mapping[str, Any]) -> bool:
+        if "logprobs" in cont and not _is_valid_logprobs_mapping(cont.get("logprobs")):
+            return False
+        if "token" in cont and cont.get("token") is not None and not isinstance(cont.get("token"), str):
+            return False
+        if "logprob" in cont and cont.get("logprob") is not None and not _is_valid_finite_nonbool_num(cont.get("logprob")):
+            return False
+        if "tokens" in cont and cont.get("tokens") is not None:
+            toks = cont.get("tokens")
+            if not isinstance(toks, list) or any(not isinstance(t, str) for t in toks):
+                return False
+        if "token_logprobs" in cont and cont.get("token_logprobs") is not None:
+            tlps = cont.get("token_logprobs")
+            if not isinstance(tlps, list) or any(
+                (v is not None and not _is_valid_finite_nonbool_num(v)) for v in tlps
+            ):
+                return False
+        if "top_logprobs" in cont and not _is_valid_top_logprobs_value(cont.get("top_logprobs")):
+            return False
+        return True
+
+    if not _check_lp_container(raw):
+        return True
+    if "_extra_logprobs_containers" in raw:
+        ex_c = raw.get("_extra_logprobs_containers")
+        if not isinstance(ex_c, list) or any(
+            (not isinstance(item, Mapping) or not _check_lp_container(item)) for item in ex_c
+        ):
+            return True
+    if "_extra_logprobs_objects" in raw:
+        ex_o = raw.get("_extra_logprobs_objects")
+        if not isinstance(ex_o, list) or any(not _is_valid_logprobs_mapping(item) for item in ex_o):
+            return True
     return False
 
 
@@ -450,7 +636,7 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                     continue
                 if "index" in w_ch and w_ch.get("index") is not None:
                     idx_v = w_ch.get("index")
-                    if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0:
+                    if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v > 65535:
                         field_violation = True
                 w_finish = w_ch.get("finish_reason")
                 if w_finish is not None and not isinstance(w_finish, str):
@@ -510,6 +696,14 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                                     if "Duplicate JSON object key" in str(exc):
                                         field_violation = True
                 if _contains_nonfinite_or_overflow_number(w_ch.get("logprobs")):
+                    field_violation = True
+                if "logprobs" in w_ch and not _is_valid_logprobs_mapping(w_ch.get("logprobs")):
+                    field_violation = True
+
+            if "logprobs" in parsed_obj and not _is_valid_logprobs_mapping(parsed_obj.get("logprobs")):
+                field_violation = True
+            for _rk in parsed_obj.keys():
+                if isinstance(_rk, str) and "logprob" in _rk.lower() and _rk not in _KNOWN_RAW_LOGPROB_KEYS:
                     field_violation = True
 
             w_usage = parsed_obj.get("usage")
