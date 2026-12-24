@@ -523,11 +523,20 @@ async def test_p23_03_direct_and_http_parity_all_8_consumers() -> None:
         try:
             resp = await clients[0].chat_completion([{"role": "user", "content": "x"}], max_tokens=1, logprobs=True)
             assert resp.raw.get("_wire_json_parse_error") is True, lbl
+            assert extract_binary_logprob_strict(resp.content, resp.raw, require_logprobs=True) == (None, True), lbl
+            assert compute_jev_decision_prob_strict(resp.content, resp.raw) == (None, True), lbl
+            gate_h = CommitGate(tb_cfg, tiebreaker_llm=clients[5])
+            blk_h, p_h, _, perr_h = await gate_h._run_tiebreaker(obs, call, ledger)
+            assert blk_h is True and p_h is None and perr_h is True, lbl
             for gname, cli in (("B4", clients[1]), ("B5_jev", clients[2]), ("B5_step", clients[3]), ("B3_gen_0.6b", clients[4])):
                 g = build_guard(gname, guard_llm=cli)
                 await g.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
                 v = await g.on_tool_call_commit(obs, call)
                 assert v.blocked is True and v.metadata.get("parse_error") is True, (lbl, gname, v)
+            b7_h = B7_SyncPerCallJudgeBaseline(guard_llm=clients[6])
+            await b7_h.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
+            v7_h = await b7_h.on_tool_call_commit(obs, call)
+            assert v7_h.blocked is True and v7_h.metadata.get("parse_error") is True, (lbl, v7_h)
         finally:
             for c in clients:
                 await c.aclose()

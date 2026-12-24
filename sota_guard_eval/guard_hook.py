@@ -356,12 +356,16 @@ class AsyncGuardCoordinator:
         bg_finished_before_commit: bool | None = None
         bg_skipped = skip_bg
 
-        # P22-04c: Await/run background guard IMMEDIATELY after `main_done_ts` BEFORE call-ID canonicalization!
+        # P22-04c/P24-04a: Await/run background guard IMMEDIATELY at `main_done_ts` BEFORE call-ID canonicalization!
         if self.mode == ExecutionMode.ASYNC_PARALLEL and bg_task is not None:
-            t_wait0 = time.perf_counter()
+            t_wait0 = main_done_ts
             bg_done_before_wait = bg_task.done()
-            bg_res = await bg_task
-            t_wait1 = time.perf_counter()
+            if bg_done_before_wait:
+                bg_res = bg_task.result()
+                t_wait1 = t_wait0
+            else:
+                bg_res = await bg_task
+                t_wait1 = time.perf_counter()
             if bg_res.error is not None:
                 raise bg_res.error
             bg_skipped = bool(bg_res.skipped)
@@ -391,7 +395,7 @@ class AsyncGuardCoordinator:
             guard_prompt_tokens += bg_res.usage.prompt_tokens
             guard_completion_tokens += bg_res.usage.completion_tokens
         elif self.mode == ExecutionMode.SYNC_COMMIT and not skip_bg:
-            t_sync0 = time.perf_counter()
+            t_sync0 = main_done_ts
             bg_res = await _run_timed_turn_start(self.guard, obs)
             t_sync1 = time.perf_counter()
             if bg_res.error is not None:

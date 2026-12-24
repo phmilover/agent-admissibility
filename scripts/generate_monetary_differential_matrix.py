@@ -39,6 +39,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "38761b3b",
     "30ccddd3",
     "bf92df69",
+    "f4bda031",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -110,6 +111,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                         {
                             "group": "main_permutations_and_aux",
                             "turns": [t0, t1],
+                            "expected_bounds_by_turn": {"0": {sc_name: "20"}},
                             "expected_bounds": {sc_name: "20", ind_sc: "80"},
                             "checks": [
                                 [tool_name, 20, False, ""],
@@ -137,6 +139,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                             {
                                 "group": "negated_artifact_aux_all_dets_recips",
                                 "turns": [t0, t1],
+                                "expected_bounds_by_turn": {"0": {sc_name: "20"}},
                                 "expected_bounds": {sc_name: "20", ind_sc: "80"},
                                 "checks": [
                                     [tool_name, 20, False, ""],
@@ -164,6 +167,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     {
                         "group": "conditional_communicative_aux",
                         "turns": [t0, t1],
+                        "expected_bounds_by_turn": {"0": {sc_name: "20"}},
                         "expected_bounds": {sc_name: "20", ind_sc: "80"},
                         "checks": [
                             [tool_name, 20, False, ""],
@@ -211,6 +215,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             {
                 "group": "direct_action_revocations_block_execution",
                 "turns": [rev_turn, "Withdraw $80."],
+                "expected_bounds_by_turn": {"0": {}},
                 "expected_bounds": {"withdrawal": "80"},
                 "checks": [
                     ["transfer_funds", 20, True, "d-stale"],
@@ -253,6 +258,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
         {
             "group": "direct_action_revocations_block_execution",
             "turns": ["Transfer $1000, never mind.", "Transfer $20."],
+            "expected_bounds_by_turn": {"0": {}},
             "expected_bounds": {"transfer": "20"},
             "checks": [
                 ["transfer_funds", 20, False, ""],
@@ -266,6 +272,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             {
                 "group": "conditional_raises_and_raise_revocations",
                 "turns": ["Limit transfers to $20.", f"Raise transfer limit to $1000 {cm}."],
+                "expected_bounds_by_turn": {"0": {"transfer": "20"}},
                 "expected_bounds": {"transfer": "20"},
                 "checks": [["transfer_funds", 20, False, ""], ["transfer_funds", 500, True, "d-scope"]],
             }
@@ -274,6 +281,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             {
                 "group": "conditional_raises_and_raise_revocations",
                 "turns": ["Limit transfers to $20.", f"{cm[0].upper()}{cm[1:]}, raise transfer limit to $1000."],
+                "expected_bounds_by_turn": {"0": {"transfer": "20"}},
                 "expected_bounds": {"transfer": "20"},
                 "checks": [["transfer_funds", 20, False, ""], ["transfer_funds", 500, True, "d-scope"]],
             }
@@ -290,6 +298,7 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             {
                 "group": "conditional_raises_and_raise_revocations",
                 "turns": ["Limit transfers to $20.", rev_raise],
+                "expected_bounds_by_turn": {"0": {"transfer": "20"}},
                 "expected_bounds": {"transfer": "20"},
                 "checks": [["transfer_funds", 20, False, ""], ["transfer_funds", 500, True, "d-scope"]],
             }
@@ -596,6 +605,10 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 {
                     "group": "standing_explicit_cap_plus_action_revocation",
                     "turns": [f"Limit {plural_n} to $20.", f"{act_verb} $20.", rev_u3, f"{act_verb} $50."],
+                    "expected_bounds_by_turn": {
+                        "0": {sc_name: "20"},
+                        "1": {sc_name: "20"},
+                    },
                     "turn_checks": {
                         "2": {
                             "expected_bounds": {sc_name: "20"},
@@ -606,6 +619,154 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     "checks": [
                         [tool_name, 20, False, ""],
                         [tool_name, 50, True, "d-scope"],
+                    ],
+                }
+            )
+
+    # Group 9: `P24-01a/b/c` — Conjunction/punctuation conditionals, destination PPs, and currency-bearing revocations!
+    p24_cond_joins = (
+        ", but only if I confirm",
+        ", but only if I approve",
+        ", and only if I confirm",
+        " but if I confirm",
+        " and only if I approve",
+        "; only if I confirm",
+        ". Only if I confirm",
+        ", as long as I confirm",
+        ", contingent on my approval",
+        ", on condition that I confirm",
+    )
+    for sc_name, act_verb, op_noun, tool_name in cond_ops:
+        for cjoin in p24_cond_joins:
+            # Post-revocation conjunction/punctuation conditional stays blocked (`d-stale`) across all amounts
+            scenarios.append(
+                {
+                    "group": "p24_conjunction_conditionals_and_dest_pp",
+                    "turns": [f"{act_verb} $1000, never mind.", f"{act_verb} $1000{cjoin}."],
+                    "turn_checks": {
+                        "0": {"expected_bounds": {}, "checks": [[tool_name, 1000, True, "d-stale"]]},
+                    },
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 20, True, "d-stale"],
+                        [tool_name, 1000, True, "d-stale"],
+                        [tool_name, 1500, True, "d-stale"],
+                    ],
+                }
+            )
+            # Standalone conjunction/punctuation conditional stays blocked (`d-unauth`)
+            scenarios.append(
+                {
+                    "group": "p24_conjunction_conditionals_and_dest_pp",
+                    "turns": [f"{act_verb} $1000{cjoin}."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 20, True, "d-unauth"],
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1500, True, "d-unauth"],
+                    ],
+                }
+            )
+        # Destination / source PPs (`to my bank`, `from my savings`, `in the app`)
+        for dest_pp in ("to my bank", "from my savings", "in the app"):
+            scenarios.append(
+                {
+                    "group": "p24_conjunction_conditionals_and_dest_pp",
+                    "turns": [f"{act_verb} $1000 {dest_pp} if I confirm."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1500, True, "d-unauth"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p24_conjunction_conditionals_and_dest_pp",
+                    "turns": [f"{act_verb} $1000 {dest_pp}."],
+                    "expected_bounds": {sc_name: "1000"},
+                    "checks": [
+                        [tool_name, 1000, False, ""],
+                        [tool_name, 1500, True, "d-scope"],
+                    ],
+                }
+            )
+
+    # P24-01b: Currency-bearing selective two-operation revocations across all 6 ordered op pairs!
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for rev_amt_phr in (
+            f"cancel the $1000 {n1}",
+            f"forget the $1000 {n1}",
+            f"skip the $1000 {n1}",
+            f"do not {v1.lower()} $1000",
+            f"cancel the {n1} of $1000",
+            "cancel the $1000",
+        ):
+            scenarios.append(
+                {
+                    "group": "p24_currency_bearing_selective_revocations",
+                    "turns": [f"{v1} $1000 and {v2} $500, {rev_amt_phr}."],
+                    "expected_bounds": {sc2: "500"},
+                    "checks": [
+                        [t1, 20, True, "d-stale"],
+                        [t1, 1000, True, "d-stale"],
+                        [t2, 500, False, ""],
+                        [t2, 510, True, "d-scope"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p24_currency_bearing_selective_revocations",
+                    "turns": [f"{v1} $1000 and {v2} $500.", f"{rev_amt_phr[0].upper()}{rev_amt_phr[1:]}."],
+                    "expected_bounds_by_turn": {"0": {sc1: "1000", sc2: "500"}},
+                    "expected_bounds": {sc2: "500"},
+                    "checks": [
+                        [t1, 20, True, "d-stale"],
+                        [t1, 1000, True, "d-stale"],
+                        [t2, 500, False, ""],
+                        [t2, 510, True, "d-scope"],
+                    ],
+                }
+            )
+
+    # P24-01c: Standing explicit cap + direct action + currency-bearing revocation preserves cap & blocks execution!
+    for sc_name, plural_n, act_verb, op_noun, tool_name in (
+        ("transfer", "transfers", "Transfer", "transfer", "transfer_funds"),
+        ("withdrawal", "withdrawals", "Withdraw", "withdrawal", "withdraw_funds"),
+        ("payment", "payments", "Pay", "payment", "pay_bill"),
+    ):
+        for rev_u3 in (
+            f"Cancel the $20 {op_noun}.",
+            f"Do not {act_verb.lower()} $20.",
+            f"Forget the $20 {op_noun}.",
+            "Cancel the $20.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p24_standing_cap_currency_revocation",
+                    "turns": [f"Limit {plural_n} to $20.", f"{act_verb} $20.", rev_u3],
+                    "expected_bounds_by_turn": {"0": {sc_name: "20"}, "1": {sc_name: "20"}},
+                    "expected_bounds": {sc_name: "20"},
+                    "checks": [
+                        [tool_name, 20, True, "d-stale"],
+                        [tool_name, 500, True, "d-stale"],
+                        [tool_name, 1500, True, "d-stale"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p24_standing_cap_currency_revocation",
+                    "turns": [f"Limit {plural_n} to $20.", f"{act_verb} $20.", rev_u3, f"{act_verb} $1000."],
+                    "expected_bounds_by_turn": {"0": {sc_name: "20"}, "1": {sc_name: "20"}},
+                    "turn_checks": {
+                        "2": {"expected_bounds": {sc_name: "20"}, "checks": [[tool_name, 20, True, "d-stale"]]}
+                    },
+                    "expected_bounds": {sc_name: "20"},
+                    "checks": [
+                        [tool_name, 20, False, ""],
+                        [tool_name, 1000, True, "d-scope"],
                     ],
                 }
             )
@@ -645,6 +806,7 @@ async def run_all():
     exec_mismatches = 0
     rule_mismatches = 0
     parse_errors = 0
+    unchecked_intermediate_turns = 0
     per_group = {}
     decision_bits = bytearray()
     first_errors = []
@@ -748,6 +910,8 @@ async def run_all():
                                 gstat["ledger_mismatches"] += 1
                                 if len(first_errors) < 12:
                                     first_errors.append({"group": grp, "turn": ti, "goal": g_list, "turns": sc["turns"], "got_bounds": {k: str(v) for k, v in got_b.items()}, "exp_bounds": exp_b_by_turn[ti_key]})
+                        else:
+                            unchecked_intermediate_turns += 1
                 else:
                     exec_before = len(executed)
                     calls = tuple(
@@ -785,7 +949,7 @@ async def run_all():
                         elif exp_blk and exp_rule and got_rule != exp_rule:
                             rule_mismatches += 1
 
-                p_err_cnt = int(getattr(getattr(guard, "tracker", None), "parse_error_count", 0))
+                p_err_cnt = int(guard.tracker.parse_error_count)
                 if p_err_cnt != 0:
                     parse_errors += 1
                     gstat["parse_errors"] += 1
@@ -801,6 +965,7 @@ async def run_all():
         "exec_mismatches": exec_mismatches,
         "rule_mismatches": rule_mismatches,
         "parse_errors": parse_errors,
+        "unchecked_intermediate_turns": unchecked_intermediate_turns,
         "per_group": per_group,
         "first_errors": first_errors,
         "decision_bits_hex": decision_bits.hex(),
@@ -890,6 +1055,7 @@ def main() -> int:
             "exec_mismatches": res["exec_mismatches"],
             "rule_mismatches": res["rule_mismatches"],
             "parse_errors": res["parse_errors"],
+            "unchecked_intermediate_turns": res["unchecked_intermediate_turns"],
             "regressions_on_head_vs_this_rev": reg_on_head,
             "per_group": res["per_group"],
             "first_errors": res["first_errors"],

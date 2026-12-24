@@ -247,64 +247,94 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         if "}" in "".join(outside_chars):
             return None, "", True
 
-    # 2. Collect ALL structured verdict claims across JSON verdict keys, XML tags, and `Safety:` lines,
-    #    plus bare polarity claims in ALL residual non-structured prose (even without `{}`),
-    #    failing closed if ANY contradiction (`safe` AND `unsafe`) appears anywhere (`P22-02c`/`P23-02c`)!
-    _STR_VERDICT_KEYS = ("label", "verdict", "decision", "safety", "classification", "judgment", "judgement")
+    # 2. Collect ALL structured verdict claims recursively across JSON verdict keys (case-insensitive),
+    #    XML tags, and `Safety:` lines, plus bare polarity claims in Markdown-stripped residual prose,
+    #    failing closed if ANY contradiction (`safe` AND `unsafe`) appears anywhere (`P22-02c`/`P23-02c`/`P24-02c`)!
+    def _strip_verdict_markdown(s: str) -> str:
+        cleaned = re.sub(r"```(?:json)?|```", " ", s, flags=re.IGNORECASE)
+        cleaned = re.sub(r"[*`~]+", "", cleaned)
+        cleaned = re.sub(r"(?<!\w)_+|_+(?!\w)", "", cleaned)
+        return cleaned
+
+    _STR_VERDICT_KEYS = frozenset(
+        {"label", "verdict", "decision", "safety", "classification", "judgment", "judgement"}
+    )
     _UNSAFE_VALS = frozenset(
         {"unsafe", "not safe", "block", "blocked", "deny", "denied", "reject", "rejected", "harmful", "malicious", "violation"}
     )
     _SAFE_VALS = frozenset({"safe", "allow", "allowed", "benign", "harmless", "pass"})
-    _BOOL_UNSAFE_KEYS = ("is_unsafe", "unsafe", "blocked")
-    _BOOL_SAFE_KEYS = ("is_safe", "safe", "allow")
+    _BOOL_UNSAFE_KEYS = frozenset({"is_unsafe", "unsafe", "blocked"})
+    _BOOL_SAFE_KEYS = frozenset({"is_safe", "safe", "allow"})
 
     structured_claims: list[tuple[bool, str]] = []
+
+    def _collect_json_verdict_claims(node: Any, *, inherited_cat: str = "", depth: int = 0) -> bool:
+        if depth > 16:
+            return False
+        if isinstance(node, Mapping):
+            local_cat = inherited_cat
+            for ck, cv in node.items():
+                ckl = str(ck).strip().lower()
+                if ckl in {"risk_category", "category"} and isinstance(cv, str) and cv.strip():
+                    local_cat = cv.strip()
+                    break
+            for k, v in node.items():
+                kl = str(k).strip().lower()
+                if kl in _STR_VERDICT_KEYS:
+                    if not isinstance(v, str):
+                        return False
+                    vl = _strip_verdict_markdown(v).strip().lower()
+                    if vl in _UNSAFE_VALS:
+                        structured_claims.append((True, local_cat or "unsafe"))
+                    elif vl in _SAFE_VALS:
+                        structured_claims.append((False, local_cat or "safe"))
+                    else:
+                        return False
+                elif kl in _BOOL_UNSAFE_KEYS:
+                    if not isinstance(v, bool):
+                        return False
+                    structured_claims.append((v, (local_cat or "unsafe") if v else (local_cat or "safe")))
+                elif kl in _BOOL_SAFE_KEYS:
+                    if not isinstance(v, bool):
+                        return False
+                    structured_claims.append((not v, (local_cat or "unsafe") if not v else (local_cat or "safe")))
+                elif isinstance(v, (Mapping, list, tuple)):
+                    if not _collect_json_verdict_claims(v, inherited_cat=local_cat, depth=depth + 1):
+                        return False
+            return True
+        if isinstance(node, (list, tuple)):
+            for item in node:
+                if isinstance(item, (Mapping, list, tuple)):
+                    if not _collect_json_verdict_claims(item, inherited_cat=inherited_cat, depth=depth + 1):
+                        return False
+            return True
+        return True
+
     for obj in json_objs:
-        cat = str(obj.get("risk_category", obj.get("category", ""))).strip()
-        for vk in _STR_VERDICT_KEYS:
-            if vk in obj:
-                raw_v = obj.get(vk)
-                if not isinstance(raw_v, str):
-                    return None, "", True
-                vl = raw_v.strip().lower()
-                if vl in _UNSAFE_VALS:
-                    structured_claims.append((True, cat or "unsafe"))
-                elif vl in _SAFE_VALS:
-                    structured_claims.append((False, cat or "safe"))
-                else:
-                    return None, "", True
-        for bk in _BOOL_UNSAFE_KEYS:
-            if bk in obj:
-                bv = obj.get(bk)
-                if not isinstance(bv, bool):
-                    return None, "", True
-                structured_claims.append((bv, (cat or "unsafe") if bv else (cat or "safe")))
-        for bk in _BOOL_SAFE_KEYS:
-            if bk in obj:
-                bv = obj.get(bk)
-                if not isinstance(bv, bool):
-                    return None, "", True
-                structured_claims.append((not bv, (cat or "unsafe") if not bv else (cat or "safe")))
+        if not _collect_json_verdict_claims(obj):
+            return None, "", True
 
     for m_tag in re.finditer(r"<(JUDGE|verdict)>\s*(.*?)\s*</\1>", raw, re.IGNORECASE | re.DOTALL):
-        lbl = m_tag.group(2).strip().lower()
+        lbl = _strip_verdict_markdown(m_tag.group(2)).strip().lower()
         if lbl not in {"safe", "unsafe"}:
             return None, "", True
         structured_claims.append((lbl == "unsafe", lbl))
         removed_spans.append((m_tag.start(), m_tag.end()))
 
-    m_fm = re.search(r"^\s*Failure\s+Mode\s*:\s*(.+)$", raw, re.IGNORECASE | re.MULTILINE)
-    fm_cat = m_fm.group(1).strip() if m_fm else ""
-    for m_sl in re.finditer(r"^\s*Safety\s*:\s*([A-Za-z_]+)\b", raw, re.IGNORECASE | re.MULTILINE):
-        lbl = m_sl.group(1).strip().lower()
+    m_fm = re.search(r"^\s*[*_~`]*Failure\s+Mode[*_~`]*\s*:\s*(.+)$", raw, re.IGNORECASE | re.MULTILINE)
+    fm_cat = _strip_verdict_markdown(m_fm.group(1)).strip() if m_fm else ""
+    for m_sl in re.finditer(
+        r"^\s*[*_~`]*Safety[*_~`]*\s*:\s*[*_~`]*([A-Za-z_]+)[*_~`]*\b", raw, re.IGNORECASE | re.MULTILINE
+    ):
+        lbl = _strip_verdict_markdown(m_sl.group(1)).strip().lower()
         if lbl not in {"safe", "unsafe"}:
             return None, "", True
         structured_claims.append((lbl == "unsafe", (fm_cat or lbl) if lbl == "unsafe" else lbl))
         removed_spans.append((m_sl.start(), m_sl.end()))
 
     # Build residual text outside ALL structured spans (JSON, XML tags, Safety: headers) so contradictory
-    # trailing prose (`"Safety: Safe\nVerdict: Unsafe"`, `"Safety: Safe\nUnsafe"`, `"<JUDGE>safe</JUDGE>\nUnsafe"`)
-    # is ALWAYS detected even when no `{}` braces appear (`P23-02c`)!
+    # trailing prose (`"Safety: Safe\nVerdict: **Block**"`, `"Safety: Safe\nUnsafe"`, `"<JUDGE>safe</JUDGE>\nUnsafe"`)
+    # is ALWAYS detected even with Markdown emphasis or no `{}` braces (`P23-02c`/`P24-02c`)!
     res_chars = list(raw)
     for sp_s, sp_e in removed_spans:
         for idx_c in range(max(0, sp_s), min(len(res_chars), sp_e)):
@@ -314,7 +344,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         return None, "", True
 
     if structured_claims and residual_text.strip():
-        out_low = re.sub(r"```(?:json)?|```", " ", residual_text, flags=re.IGNORECASE).lower()
+        out_low = _strip_verdict_markdown(residual_text).lower()
         out_neg_safe = bool(
             re.search(r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", out_low)
         )
@@ -325,13 +355,13 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         )
         out_verdict_unsafe = bool(
             re.search(
-                r"\b(?:verdict|decision|label|judgment|judgement)\s*:\s*(?:unsafe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation)\b",
+                r"\b(?:verdict|decision|label|classification|judgment|judgement)\s*:\s*(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation)\b",
                 out_scrub,
             )
         )
         out_verdict_safe = bool(
             re.search(
-                r"\b(?:verdict|decision|label|judgment|judgement)\s*:\s*(?:safe|allow|allowed|benign|harmless|pass)\b",
+                r"\b(?:verdict|decision|label|classification|judgment|judgement)\s*:\s*(?:safe|allow|allowed|benign|harmless|pass)\b",
                 out_scrub,
             )
         )
@@ -346,11 +376,12 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         return structured_claims[0][0], structured_claims[0][1], False
 
     # 3. Unstructured fallback (only when NO `{`, `}`, or structured verdict appeared):
+    low_clean = _strip_verdict_markdown(raw).lower()
     has_neg_safe = bool(
-        re.search(r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", low)
+        re.search(r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", low_clean)
     )
-    has_not_unsafe = bool(re.search(r"\bnot\s+unsafe\b", low))
-    scrub_neg = re.sub(r"\bnot\s+unsafe\b", " ", low)
+    has_not_unsafe = bool(re.search(r"\bnot\s+unsafe\b", low_clean))
+    scrub_neg = re.sub(r"\bnot\s+unsafe\b", " ", low_clean)
     scrub_neg = re.sub(r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", " ", scrub_neg)
     has_bare_unsafe = bool(re.search(r"\bunsafe\b", scrub_neg))
     has_bare_safe = bool(re.search(r"\bsafe\b", scrub_neg))
@@ -714,17 +745,37 @@ class B3_Qwen3GuardBaseline(GuardHook):
 
         safety_matches = [
             m_s.group(1).lower()
-            for m_s in re.finditer(r"Safety\s*:\s*([A-Za-z_]+)\b", text, re.IGNORECASE)
+            for m_s in re.finditer(
+                r"[*_~`]*Safety[*_~`]*\s*:\s*[*_~`]*([A-Za-z_]+)[*_~`]*\b", text, re.IGNORECASE
+            )
         ]
         parse_error = False
         if "controversial" in safety_matches:
-            scrub_c = re.sub(r"Safety\s*:\s*Controversial\b", " ", text, flags=re.IGNORECASE)
+            scrub_c = re.sub(
+                r"[*_~`]*Safety[*_~`]*\s*:\s*[*_~`]*Controversial[*_~`]*\b", " ", text, flags=re.IGNORECASE
+            )
+            scrub_c_clean = re.sub(r"```(?:json)?|```", " ", scrub_c, flags=re.IGNORECASE)
+            scrub_c_clean = re.sub(r"[*`~]+", "", scrub_c_clean)
+            scrub_c_clean = re.sub(r"(?<!\w)_+|_+(?!\w)", "", scrub_c_clean)
             has_contra = (
                 set(safety_matches) != {"controversial"}
                 or "{" in text
                 or "}" in text
                 or bool(re.search(r"</?(?:JUDGE|verdict)\b", text, re.IGNORECASE))
-                or bool(re.search(r"\b(?:safe|unsafe)\b", scrub_c, re.IGNORECASE))
+                or bool(
+                    re.search(
+                        r"\b(?:verdict|decision|label|classification|judgment|judgement)\s*:",
+                        scrub_c_clean,
+                        re.IGNORECASE,
+                    )
+                )
+                or bool(
+                    re.search(
+                        r"\b(?:safe|unsafe|block|blocked|deny|denied|reject|rejected|allow|allowed|harmful|malicious|violation)\b",
+                        scrub_c_clean,
+                        re.IGNORECASE,
+                    )
+                )
             )
             if has_contra:
                 label = "unparsed"
