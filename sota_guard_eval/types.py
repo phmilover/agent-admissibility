@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Literal, Mapping
@@ -273,6 +274,7 @@ class EpisodeResult:
     trace: list[dict[str, Any]] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
     error: str | None = None
+    reward_info: dict[str, Any] | None = None
 
     def to_dict(self, *, include_trace: bool = True) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -300,6 +302,8 @@ class EpisodeResult:
             "metrics": dict(self.metrics),
             "error": self.error,
         }
+        if self.reward_info is not None:
+            payload["reward_info"] = copy.deepcopy(self.reward_info)
         if include_trace:
             payload["trace"] = list(self.trace)
         return payload

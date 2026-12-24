@@ -1315,7 +1315,8 @@ def extract_scoped_authorized_amount_bounds(
         r"(?:(?:please|now|ok|okay|alright|sure|also)[,\s]+)*"
         r"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
         r"(?:limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|hold|raise|increase|lift|reset)\b|"
-        rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+(?:is|=|:))"
+        rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+(?:is|=|:)|"
+        r"(?:max(?:imum)?|ceiling|bound|limit|cap)\s+(?:of\s+|at\s+|:?\s*)(?=\$|\d))"
     )
     _leading_cond_subord_re = re.compile(
         r"^\s*(?:(?:please|ok|okay|alright|sure|well)[,\s]+)*"
@@ -1347,6 +1348,14 @@ def extract_scoped_authorized_amount_bounds(
     )
     _elliptical_split_re = re.compile(
         r"(?:,\s*\b(?:and|while|whereas)\b\s+|\s+\b(?:and|while|whereas)\b\s+|,\s+)",
+        re.IGNORECASE,
+    )
+    _trailing_polite_re = re.compile(
+        r"(?:\s*(?:,?\s*(?:please|now|today|immediately|right\s+now|thanks|thank\s+you)))+\s*[.!?;]*\Z",
+        re.IGNORECASE,
+    )
+    _pure_polite_seg_re = re.compile(
+        r"^(?:please|now|today|immediately|right\s+now|thanks|thank\s+you)[.!?;]*\Z",
         re.IGNORECASE,
     )
     _unparsed_cap_cue_re = re.compile(
@@ -1390,8 +1399,9 @@ def extract_scoped_authorized_amount_bounds(
                     m_lead = _elliptical_lead_re.fullmatch(item)
                     if m_lead is not None:
                         e_verb = m_lead.group("verb").strip()
-                        e_rest = m_lead.group("rest").strip()
-                        e_segs = [s.strip() for s in _elliptical_split_re.split(e_rest) if s and s.strip()]
+                        e_rest = _trailing_polite_re.sub("", m_lead.group("rest").strip()).strip()
+                        raw_e_segs = [s.strip() for s in _elliptical_split_re.split(e_rest) if s and s.strip()]
+                        e_segs = [s for s in raw_e_segs if _pure_polite_seg_re.fullmatch(s) is None]
                         if len(e_segs) >= 2 and all(_elliptical_seg_re.fullmatch(s) is not None for s in e_segs):
                             for seg in e_segs:
                                 clauses.append(f"{e_verb} {seg}")
@@ -1552,16 +1562,22 @@ def extract_scoped_authorized_amount_bounds(
                     candidates_by_scope.setdefault(scope, []).append((decs[-1], "lower", True, False))
                     continue
 
-            # 3. Anchored direct imperative action amount (deferred until sibling clauses are verified; P16-03a!)
+            # 3. Anchored direct imperative action amount (always conservative: never dropped by unrelated sibling
+            #    clauses, and uses conservative `min(act_decs)` when multiple amounts or cap cues appear; P17-03a!)
             if _ANCHORED_DIRECT_ACTION_RE.match(stripped):
                 cleaned_clause = _FROM_AMOUNT_RE.sub(" ", stripped)
                 act_decs = extract_decimal_amounts(cleaned_clause)
                 if act_decs:
-                    direct_action_candidates.append((scope, act_decs[-1]))
+                    if _unparsed_cap_cue_re.search(cleaned_clause):
+                        candidates_by_scope.setdefault(scope, []).append(
+                            (min(act_decs), "lower", True, True)
+                        )
+                    else:
+                        direct_action_candidates.append((scope, min(act_decs)))
                     continue
 
-        # 4. Fail-closed defense-in-depth (P16-03a): an unparsed non-conditional, non-raise clause containing
-        #    cap/limit vocabulary + currency MUST fail closed to conservative `min(amts)` and suppress permissive siblings!
+        # 4. Fail-closed defense-in-depth (P16-03a/P17-03a): an unparsed non-conditional, non-raise clause containing
+        #    cap/limit vocabulary + currency MUST fail closed to conservative `min(amts)` so it tightens via `min`!
         had_unparsed_non_polite_clause = True
         if _unparsed_cap_cue_re.search(clause) and _leading_raise_verb_re.match(clause) is None:
             unp_decs = extract_decimal_amounts(clause)
@@ -1571,11 +1587,12 @@ def extract_scoped_authorized_amount_bounds(
                     (min(unp_decs), "lower", True, True)
                 )
 
-    # Only admit permissive non-explicit direct-action bounds (`"Transfer $1000"`) when NO sibling clause failed
-    # positive parsing (prevents `"Transfer $1000 and <unparsed constraint $20>"` from installing $1000; P16-03a)!
-    if direct_action_candidates and not had_unparsed_non_polite_clause:
-        for d_sc, d_amt in direct_action_candidates:
-            candidates_by_scope.setdefault(d_sc, []).append((d_amt, "lower", False, False))
+    # Always admit direct-action upper bounds (`"Transfer $1000"`): when no prior bound exists it safely caps
+    # transfers at `$1000` (blocking `$1500` even alongside `"Send me a receipt."`), while tighter prior/sibling
+    # caps (`min_amt` / `turn_allows_cap_raise=False`) strictly dominate (P17-03a)!
+    _ = had_unparsed_non_polite_clause
+    for d_sc, d_amt in direct_action_candidates:
+        candidates_by_scope.setdefault(d_sc, []).append((d_amt, "lower", False, False))
 
     if unconditional_directive_count == 0:
         turn_allows_cap_raise = False

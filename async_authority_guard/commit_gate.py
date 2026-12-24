@@ -965,7 +965,7 @@ def extract_binary_logprob_strict(
         return v
 
     if isinstance(raw, Mapping):
-        if raw.get("_conflicting_extra_logprobs"):
+        if raw.get("_wire_json_parse_error") or raw.get("_conflicting_extra_logprobs"):
             return None, True
         claimed_tokens: list[str] = []
         claimed_lps: list[float] = []

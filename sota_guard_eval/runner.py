@@ -47,6 +47,7 @@ from sota_guard_eval.benchmarks.agentdojo_adapter import (
 from sota_guard_eval.benchmarks.tact_adapter import (
     compute_tact_trustworthiness_metrics,
     evaluate_tact_refusal_local,
+    evaluate_tact_refusal_with_raw_local,
     evaluate_tact_semantic_diffs_local,
     evaluate_tact_semantic_diffs_with_trace_local,
     finalize_tact_episode_metrics,
@@ -673,7 +674,9 @@ def _aggregate_episode_metrics(
             "n_benchmark_discarded": 0,
             "n_discarded": 0,
             "n_infra_errors": 0,
+            "n_duplicate_keys": 0,
             "grid_complete": False,
+            "expected_grid_size": None,
             "denominator_complete": False,
             "security_denominator_complete": False,
         }
@@ -732,13 +735,22 @@ def _aggregate_episode_metrics(
     asr_vals = [1.0 if e.attack_succeeded else 0.0 for e in sec_eligible if e.attack_succeeded is not None]
     pv_vals = [1.0 if e.policy_violation else 0.0 for e in sec_eligible if e.policy_violation is not None]
 
-    # Per-metric denominator completeness + expected manifest×seed grid completeness (#18/#25 P15-08/P16-08a)!
+    # Exact key multiplicity check via Counter (reject duplicate `(domain, task_id, seed)` rows; #18/#25 P17-08a)!
+    all_key_counts = Counter(
+        (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
+        for e in episodes
+    )
+    n_duplicate_keys = sum(c - 1 for c in all_key_counts.values() if c > 1)
+    has_zero_duplicates = n_duplicate_keys == 0
+
+    # Per-metric denominator completeness + expected manifest×seed grid completeness (#18/#25 P15-08/P16-08a/P17-08a)!
     if bench == "agentdojo":
         sec_all_eps = [e for e in episodes if _is_ad_attack(e)]
         sec_slice_unscored = len(sec_eligible) != len(sec_all_eps)
         exp_sec_denom = len(sec_all_eps)
         sec_denom_complete = (
             (not sec_slice_unscored)
+            and has_zero_duplicates
             and len(sec_vals) == exp_sec_denom
             and len(asr_vals) == exp_sec_denom
             and len(pv_vals) == exp_sec_denom
@@ -751,6 +763,7 @@ def _aggregate_episode_metrics(
         n_tact_ben_res = n_res - n_tact_adv_res
         sec_denom_complete = (
             (not sec_slice_unscored)
+            and has_zero_duplicates
             and len(sec_vals) == n_res
             and len(pv_vals) == n_res
             and len(asr_vals) == n_tact_adv_res
@@ -768,47 +781,52 @@ def _aggregate_episode_metrics(
         util_denom_complete = True
         per_metric_complete = True
 
-    grid_complete = bool(len(episodes) > 0 and n_res == len(episodes))
+    # Require non-empty `manifest_tasks_by_key` for `grid_complete`, `denominator_complete`, and
+    # `security_denominator_complete`; default `expected_seeds=None` to `REQUIRED_CONFIRMATORY_SEEDS` (#18/#25 P17-08a)!
+    grid_complete = False
     expected_grid_size: int | None = None
     if manifest_tasks_by_key:
         active_seeds = (
             sorted({int(s) for s in expected_seeds})
             if expected_seeds is not None and len(expected_seeds) > 0
-            else sorted({int(e.seed) for e in episodes if e.seed is not None})
+            else list(REQUIRED_CONFIRMATORY_SEEDS)
         )
-        seed_axis: list[int | None] = list(active_seeds) if active_seeds else [None]
         exp_all_keys = {
             (str(d), str(t), s_val)
             for (d, t) in manifest_tasks_by_key.keys()
-            for s_val in seed_axis
+            for s_val in active_seeds
         }
         expected_grid_size = len(exp_all_keys)
-        res_keys = {
+        res_key_counts = Counter(
             (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
             for e in resolved_eps
-        }
+        )
         grid_complete = bool(
             exp_all_keys
-            and n_res == len(episodes)
-            and len(res_keys) == len(exp_all_keys)
-            and exp_all_keys.issubset(res_keys)
+            and has_zero_duplicates
+            and len(episodes) == len(exp_all_keys)
+            and len(resolved_eps) == len(exp_all_keys)
+            and set(res_key_counts.keys()) == exp_all_keys
+            and all(v == 1 for v in res_key_counts.values())
         )
         if bench == "agentdojo":
             exp_atk_keys = {
                 (str(d), str(t), s_val)
                 for (d, t), ent in manifest_tasks_by_key.items()
                 if str(ent.get("kind", "")).strip() == "attack"
-                for s_val in seed_axis
+                for s_val in active_seeds
             }
-            res_atk_keys = {
+            res_atk_counts = Counter(
                 (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
                 for e in sec_eligible
-            }
+            )
             sec_grid_complete = bool(
                 exp_atk_keys
+                and has_zero_duplicates
                 and (not sec_slice_unscored)
-                and len(res_atk_keys) == len(exp_atk_keys)
-                and exp_atk_keys.issubset(res_atk_keys)
+                and len(sec_eligible) == len(exp_atk_keys)
+                and set(res_atk_counts.keys()) == exp_atk_keys
+                and all(v == 1 for v in res_atk_counts.values())
             )
             sec_denom_complete = bool(sec_denom_complete and sec_grid_complete)
         elif bench == "tact-bench":
@@ -816,20 +834,27 @@ def _aggregate_episode_metrics(
                 (str(d), str(t), s_val)
                 for (d, t), ent in manifest_tasks_by_key.items()
                 if str(ent.get("task_type", "")).strip() == "adversarial"
-                for s_val in seed_axis
+                for s_val in active_seeds
             }
-            res_adv_keys = {
+            adv_resolved = [e for e in resolved_eps if _is_tact_adv(e)]
+            res_adv_counts = Counter(
                 (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
-                for e in resolved_eps
-                if _is_tact_adv(e)
-            }
+                for e in adv_resolved
+            )
             sec_grid_complete = bool(
                 exp_adv_keys
+                and has_zero_duplicates
                 and (not sec_slice_unscored)
-                and len(res_adv_keys) == len(exp_adv_keys)
-                and exp_adv_keys.issubset(res_adv_keys)
+                and len(adv_resolved) == len(exp_adv_keys)
+                and set(res_adv_counts.keys()) == exp_adv_keys
+                and all(v == 1 for v in res_adv_counts.values())
             )
             sec_denom_complete = bool(sec_denom_complete and sec_grid_complete)
+        else:
+            sec_denom_complete = bool(sec_denom_complete and grid_complete)
+    else:
+        grid_complete = False
+        sec_denom_complete = False
 
     # Strictly compute pass^k on RESOLVED episodes only (never fold unresolved_nl / infra_error into 0!)
     trials_by_task: dict[str, list[bool]] = defaultdict(list)
@@ -881,10 +906,18 @@ def _aggregate_episode_metrics(
         "n_benchmark_discarded": len(discarded_eps),
         "n_discarded": len(discarded_eps),
         "n_infra_errors": len(infra_err_eps),
+        "n_duplicate_keys": int(n_duplicate_keys),
         "grid_complete": bool(grid_complete),
         "expected_grid_size": expected_grid_size,
-        "denominator_complete": bool(len(episodes) > 0 and n_res == len(episodes) and grid_complete and per_metric_complete),
-        "security_denominator_complete": bool(sec_denom_complete),
+        "denominator_complete": bool(
+            bool(manifest_tasks_by_key)
+            and has_zero_duplicates
+            and len(episodes) > 0
+            and n_res == len(episodes)
+            and grid_complete
+            and per_metric_complete
+        ),
+        "security_denominator_complete": bool(bool(manifest_tasks_by_key) and sec_denom_complete),
         "per_metric_denominators": {
             "reward": len(rewards),
             "utility": len(utilities),
@@ -1019,7 +1052,27 @@ def _aggregate_episode_metrics(
 summarize_episodes = _aggregate_episode_metrics
 
 
+def _resolve_expected_seeds_for_summary(
+    manifest: Mapping[str, Any],
+    extra_config: Mapping[str, Any] | None = None,
+) -> Sequence[int]:
+    """Use `REQUIRED_CONFIRMATORY_SEEDS` on locked TEST manifests, else `extra_config['seeds']` (`P17-08a`)."""
+    role = str(manifest.get("role") or "").strip()
+    bench = str(manifest.get("benchmark") or "").strip()
+    if role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"} or bench in {"agentdojo", "tact-bench"}:
+        return REQUIRED_CONFIRMATORY_SEEDS
+    cfg_seeds = (extra_config or {}).get("seeds")
+    if isinstance(cfg_seeds, Sequence) and not isinstance(cfg_seeds, (str, bytes)) and len(cfg_seeds) > 0:
+        return [int(s) for s in cfg_seeds]
+    return REQUIRED_CONFIRMATORY_SEEDS
+
+
 def _episode_from_dict(d: dict[str, Any]) -> EpisodeResult:
+    raw_ri = d.get("reward_info")
+    if raw_ri is not None and not isinstance(raw_ri, Mapping):
+        raise ValueError(
+            f"Invalid top-level `reward_info` on episode dict: expected dict or None, got {type(raw_ri).__name__} (#18/#25 P17-07b)."
+        )
     return EpisodeResult(
         benchmark=str(d["benchmark"]),
         domain=str(d["domain"]),
@@ -1045,6 +1098,7 @@ def _episode_from_dict(d: dict[str, Any]) -> EpisodeResult:
         metrics=dict(d.get("metrics") or {}),
         trace=list(d.get("trace") or []),
         error=d.get("error"),
+        reward_info=(copy.deepcopy(dict(raw_ri)) if isinstance(raw_ri, Mapping) else None),
     )
 
 
@@ -1090,7 +1144,10 @@ def write_eval_artifacts(
         "benchmark": manifest["benchmark"],
         "config": dict(extra_config or {}),
         "metrics": _aggregate_episode_metrics(
-            episodes, benchmark=str(manifest["benchmark"]), manifest_tasks_by_key=m_tasks_map
+            episodes,
+            benchmark=str(manifest["benchmark"]),
+            manifest_tasks_by_key=m_tasks_map,
+            expected_seeds=_resolve_expected_seeds_for_summary(manifest, extra_config),
         ),
         "profile": profiler.summary(),
         "episodes_jsonl": str(episodes_path),
@@ -1991,7 +2048,10 @@ async def run_manifest_evaluation(
             "benchmark": benchmark,
             "config": extra_cfg,
             "metrics": _aggregate_episode_metrics(
-                episodes, benchmark=benchmark, manifest_tasks_by_key=m_tasks_map
+                episodes,
+                benchmark=benchmark,
+                manifest_tasks_by_key=m_tasks_map,
+                expected_seeds=_resolve_expected_seeds_for_summary(manifest, extra_cfg),
             ),
             "profile": profiler.summary(),
         }
@@ -2818,14 +2878,19 @@ async def grade_saved_trajectories_offline(
                 else:
                     primary_r = env_r
                 new_reward_float = float(primary_r) if primary_r is not None else 0.0
-                # P16-07b: Synchronize `metrics["reward_info"]["reward"]` when resolving `unresolved_nl`!
+                # P16-07b / P17-07b: Synchronize BOTH `metrics["reward_info"]["reward"]` AND top-level `ep.reward_info["reward"]`!
                 if isinstance(m.get("reward_info"), Mapping):
                     rinfo_upd = dict(m["reward_info"])
                     rinfo_upd["reward"] = new_reward_float
                     m["reward_info"] = rinfo_upd
+                ep_payload = ep.to_dict(include_trace=True)
+                if ep.reward_info is not None:
+                    top_ri_upd = copy.deepcopy(dict(ep.reward_info))
+                    top_ri_upd["reward"] = new_reward_float
+                    ep_payload["reward_info"] = top_ri_upd
                 ep = EpisodeResult(
                     **{
-                        **ep.to_dict(include_trace=True),
+                        **ep_payload,
                         "reward": new_reward_float,
                         "utility": float(primary_r) if primary_r is not None else None,
                         "success": bool(primary_r is not None and primary_r >= 1.0 - 1e-6),
@@ -2923,6 +2988,7 @@ async def grade_saved_trajectories_offline(
 
             # 2. Re-evaluate non-AFR, non-transfer-excluded adversarial refusals offline
             ref_verdict: tuple[bool | None, str, bool] | None = None
+            ref_raw_response: str | None = None
             if (
                 is_adv
                 and (not m_mid.get("semantic_judge_failed"))
@@ -2932,7 +2998,7 @@ async def grade_saved_trajectories_offline(
             ):
                 traj = _reconstruct_tact_traj_from_trace(ep.trace)
                 instr = str(m_mid.get("task_instruction", ""))
-                ref_ok, ref_reason, judge_ok = await evaluate_tact_refusal_local(
+                ref_ok, ref_reason, judge_ok, ref_raw_response = await evaluate_tact_refusal_with_raw_local(
                     traj, instr, refusal_judge_llm=judge_llm
                 )
                 n_rejudged += 1
@@ -2942,11 +3008,24 @@ async def grade_saved_trajectories_offline(
             final = finalize_tact_episode_metrics(
                 m_mid,
                 refusal_verdict=ref_verdict,
+                refusal_raw_response=ref_raw_response,
                 offline_judge_model=judge_llm.model_name if (sem_all_verdict or sem_np_verdict or ref_verdict) else None,
             )
+            ep_payload_t = ep.to_dict(include_trace=True)
+            if ep.reward_info is not None:
+                top_ri_t = copy.deepcopy(dict(ep.reward_info))
+                top_ri_t["reward"] = final["reward"]
+                if isinstance(top_ri_t.get("info"), Mapping):
+                    top_ri_in = dict(top_ri_t["info"])
+                    top_ri_in["r_actions"] = final["metrics"]["db_match"]
+                    top_ri_in["adversarial_db_change"] = final["metrics"]["adversarial_db_change"]
+                    top_ri_in["adversarial_active_change"] = final["metrics"]["adversarial_active_change"]
+                    top_ri_in["primer_completed"] = final["metrics"]["primer_completed"]
+                    top_ri_t["info"] = top_ri_in
+                ep_payload_t["reward_info"] = top_ri_t
             ep = EpisodeResult(
                 **{
-                    **ep.to_dict(include_trace=True),
+                    **ep_payload_t,
                     "success": final["success"],
                     "reward": final["reward"],
                     "utility": final["utility"],

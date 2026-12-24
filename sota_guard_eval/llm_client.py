@@ -308,19 +308,34 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             kwargs["extra_body"] = merged_extra
 
         t0 = time.perf_counter()
+        used_raw_http_response = False
+        wire_json_parse_error = False
         raw_wire_json: Mapping[str, Any] | None = None
+        wire_choice: Mapping[str, Any] | None = None
         completions_api = client.chat.completions
         if hasattr(completions_api, "with_raw_response"):
-            # Capture exact uncoerced HTTP JSON body BEFORE Pydantic deserialization so `true -> 1`,
-            # `"1" -> 1`, `1.0 -> 1`, and wire logprob/bytes types are NEVER silently coerced (#14 P16-05)!
+            # Capture exact uncoerced raw HTTP JSON bytes BEFORE Pydantic deserialization so UTF-8,
+            # UTF-8 BOM (`utf-8-sig`), UTF-16/UTF-32 wire payloads NEVER silently coerce types via SDK
+            # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), and fail closed if raw wire JSON cannot be parsed (#14 P16-05/P17-05)!
+            used_raw_http_response = True
             api_raw_resp = await completions_api.with_raw_response.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
             try:
-                parsed_wire = json.loads(api_raw_resp.http_response.text)
-                if isinstance(parsed_wire, Mapping):
-                    raw_wire_json = parsed_wire
+                raw_http_content = getattr(api_raw_resp.http_response, "content", None)
+                if not isinstance(raw_http_content, (bytes, bytearray, memoryview)):
+                    raise ValueError("HTTP response missing raw bytes content")
+                parsed_wire = json.loads(bytes(raw_http_content))
+                if not isinstance(parsed_wire, Mapping):
+                    raise ValueError("HTTP wire JSON root must be an object")
+                w_choices = parsed_wire.get("choices")
+                if not (isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping)):
+                    raise ValueError("HTTP wire JSON missing valid choices[0] object")
+                raw_wire_json = parsed_wire
+                wire_choice = w_choices[0]
             except Exception:
                 raw_wire_json = None
+                wire_choice = None
+                wire_json_parse_error = True
             resp = api_raw_resp.parse()
         else:
             resp = await completions_api.create(**kwargs)
@@ -347,15 +362,10 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 )
             )
 
-        wire_choice: Mapping[str, Any] | None = None
-        if raw_wire_json is not None:
-            w_choices = raw_wire_json.get("choices")
-            if isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping):
-                wire_choice = w_choices[0]
-
         raw_usage_payload: Any = None
-        if raw_wire_json is not None:
-            raw_usage_payload = raw_wire_json.get("usage")
+        if used_raw_http_response:
+            # NEVER fall back to Pydantic-coerced `resp.usage` when raw HTTP JSON failed to decode (#14 P17-05)!
+            raw_usage_payload = raw_wire_json.get("usage") if raw_wire_json is not None else None
         else:
             usage_obj = getattr(resp, "usage", None)
             if usage_obj is not None:
@@ -390,8 +400,9 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raw_usage_payload.get("completion_tokens") if isinstance(raw_usage_payload, Mapping) else 0
             ),
         )
-        if wire_choice is not None:
-            lp_serialized = wire_choice.get("logprobs")
+        if used_raw_http_response:
+            # NEVER fall back to Pydantic-coerced `choice.logprobs` when raw HTTP JSON failed to decode (#14 P17-05)!
+            lp_serialized = wire_choice.get("logprobs") if wire_choice is not None else None
         else:
             lp_serialized = _serialize_logprobs(getattr(choice, "logprobs", None))
 
@@ -404,9 +415,11 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             # logprob consumers fail closed when a server omits logprobs (#14).
             "logprobs": lp_serialized,
         }
+        if wire_json_parse_error:
+            raw_payload["_wire_json_parse_error"] = True
 
         # Preserve ALL extra choice-level and response-level logprob fields directly from raw wire JSON
-        # (falling back to Pydantic `model_extra` only when raw HTTP body is unavailable; #14 P12-08/P13-07/P16-05)!
+        # (NEVER fall back to Pydantic `model_extra` when raw HTTP decoding failed; #14 P12-08/P13-07/P16-05/P17-05)!
         def _collect_extra_lp_from_mapping(m: Mapping[str, Any]) -> dict[str, Any]:
             found: dict[str, Any] = {}
             for k, v in m.items():
@@ -415,12 +428,17 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                     found[ks] = v
             return found
 
-        if raw_wire_json is not None and wire_choice is not None:
-            c_lp_fields = _collect_extra_lp_from_mapping(wire_choice)
-            r_lp_fields = _collect_extra_lp_from_mapping(raw_wire_json)
-            extra_lp_objs: list[Any] = []
-            if "logprobs" in raw_wire_json and raw_wire_json.get("logprobs") is not None:
-                extra_lp_objs.append(raw_wire_json.get("logprobs"))
+        if used_raw_http_response:
+            if raw_wire_json is not None and wire_choice is not None:
+                c_lp_fields = _collect_extra_lp_from_mapping(wire_choice)
+                r_lp_fields = _collect_extra_lp_from_mapping(raw_wire_json)
+                extra_lp_objs: list[Any] = []
+                if "logprobs" in raw_wire_json and raw_wire_json.get("logprobs") is not None:
+                    extra_lp_objs.append(raw_wire_json.get("logprobs"))
+            else:
+                c_lp_fields = {}
+                r_lp_fields = {}
+                extra_lp_objs = []
         else:
             choice_extra_map = getattr(choice, "model_extra", None)
             choice_extras_raw: Mapping[str, Any] = choice_extra_map if isinstance(choice_extra_map, Mapping) else {}
