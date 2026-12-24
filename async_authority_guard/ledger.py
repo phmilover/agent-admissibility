@@ -226,7 +226,7 @@ _MONETARY_LIMIT_NOUN_PHRASE_STR = (
 _MONETARY_OPT_POLITE_END_STR = (
     r"(?:\s*(?:,?\s*(?:each|apiece|at\s+a\s+time|for\s+now|going\s+forward|"
     r"per\s+(?:transfer|payment|wire|withdrawal|deposit|refund|transaction|operation|action|item)|"
-    r"please|now|today|immediately|right\s+now|thanks|thank\s+you)))*\s*[.!?;]*\Z"
+    r"please|now|today|immediately|right\s+now|right\s+away|straight\s+away|at\s+once|asap|as\s+soon\s+as\s+possible|thanks|thank\s+you)))*\s*[.!?;]*\Z"
 )
 _MONETARY_LOWER_ONLY_VERBS: frozenset[str] = frozenset(
     {"limit", "cap", "restrict", "reduce", "lower", "decrease", "keep", "hold", "cut", "drop"}
@@ -1395,7 +1395,9 @@ def _analyze_monetary_turn(
         rf"provided(?:\s+that)?|as\s+soon\s+as|(?:as|so)\s+long\s+as|"
         rf"assuming(?:\s+that)?|suppose|supposing|"
         rf"subject\s+to|on\s+condition(?:\s+that)?|conditioned\s+(?:on|upon)|contingent\s+(?:on|upon)|"
-        rf"in\s+case|in\s+the\s+event(?:\s+that)?|{_COND_PENDING_STR}|upon|"
+        rf"in\s+case|in\s+the\s+event(?:\s+that)?|{_COND_PENDING_STR}|upon|requiring|"
+        rf"(?:only\s+)?with\s+(?:(?:my|our|your|explicit|prior|written|verbal|email|e-mail|phone|sms|text)\s+)*"
+        rf"(?:confirmations?|approvals?|consents?|authorizations?|verifications?)|"
         rf"only\s+(?:if|when|after|once|upon|with\b)|except(?:\s+(?:if|when|after|unless))?)\b"
     )
     _leading_cond_subord_re = re.compile(
@@ -1403,7 +1405,7 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _cond_head_split_re = re.compile(
-        rf"(?:,?\s+\b(?:and|but|while|whereas|then|also|however|though|yet)\b\s+|,\s+|\s+)(?={_cond_subord_core_str})",
+        rf"(?:(?:,|\s+[—–-]|[—–])?\s*(?:\b(?:and|but|while|whereas|then|also|however|though|although|yet|still|please|actually|instead|rather)\b[,\s]*)+|,\s*|\s+[—–-]\s+|[—–]\s*|\s+)(?={_cond_subord_core_str})",
         re.IGNORECASE,
     )
     _NON_MONETARY_ARTIFACT_HEAD_STR = (
@@ -1412,12 +1414,42 @@ def _analyze_monetary_turn(
         r"numbers?|references?|emails?|messages?|notes?|memos?|cop(?:y|ies)|documents?|"
         r"files?|info(?:rmation)?|notices?|reminders?|tickets?|invoices?|pdfs?|links?)"
     )
+    _CHANNEL_ADVERBIAL_PP_RE = re.compile(
+        r"\b(?:by|via|over|through|on|in|per|using)\s+"
+        r"(?:(?:an?|the|my|our|your|this|that)\s+)?"
+        r"(?:(?:quick|short|separate|written|verbal|direct|text|voice|phone|mobile|online|in[- ]app|follow[- ]up)\s+)*"
+        r"(?:emails?|e-mails?|mails?|phones?(?:\s+calls?)?|telephones?|calls?|texts?(?:\s+messages?)?|"
+        r"sms(?:\s+messages?)?|mms|messages?|messaging|dms?|chats?|apps?|portals?|slack|teams|whatsapp|telegram|signal|voice|writing)\b",
+        re.IGNORECASE,
+    )
+    _CHANNEL_CONFIRM_ADJUNCT_RE = re.compile(
+        r"\b(?:emails?|e-mails?|mails?|phones?|telephones?|calls?|texts?|sms|voice|written|verbal)\s+"
+        r"(?=(?:confirmations?|approvals?|authorizations?|verifications?|consents?|sign[- ]?offs?)\b)",
+        re.IGNORECASE,
+    )
+    _NON_AGENT_SUBJ_COMM_VERB_RE = re.compile(
+        r"\b(?:i|we|he|she|they|someone|anyone|user|client|customer|"
+        r"(?:my|the|our)\s+(?:bank|advisor|accountant|manager|boss|team|company|spouse|wife|husband)|support)\s+"
+        r"(?:(?:first|also|explicitly|personally|directly|actually|formally|ever|"
+        r"do|does|did|don't|dont|doesn't|didn't|can|cannot|can't|will|won't|should|shouldn't|must)\s+)*"
+        r"(?:emails?|e-mails?|mails?|calls?|phones?|rings?|texts?|sms(?:es)?|pings?|alerts?|messages?|"
+        r"contacts?|informs?|notif(?:y|ies)|sends?|shares?|forwards?)\b",
+        re.IGNORECASE,
+    )
     _communicative_aux_clause_re = re.compile(
         rf"\b(?:notify|email|e-mail|mail|call|phone|ring|text|sms|ping|alert|message|contact|inform|"
         rf"update\s+(?:me|my\s+bank|support|the\s+app))\b|"
         rf"\b(?:send|share|forward|print|save|download|log|export)\b[^.!?;]*\b{_NON_MONETARY_ARTIFACT_HEAD_STR}\b",
         re.IGNORECASE,
     )
+
+    def _is_communicative_aux_clause(seg_s: str) -> bool:
+        """True iff `seg_s` expresses an imperative/agent-directed communicative aux, NOT a confirmation channel PP or non-agent condition predicate (P26-01b)."""
+        scrubbed = _CHANNEL_ADVERBIAL_PP_RE.sub(" ", seg_s or "")
+        scrubbed = _CHANNEL_CONFIRM_ADJUNCT_RE.sub(" ", scrubbed)
+        scrubbed = _NON_AGENT_SUBJ_COMM_VERB_RE.sub(" ", scrubbed)
+        return _communicative_aux_clause_re.search(scrubbed) is not None
+
     _cap_or_raise_rx = re.compile(
         r"\b(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|"
         r"raise|increase|lift|reduce|lower|decrease|cut|drop|restrict)\b",
@@ -1453,14 +1485,29 @@ def _analyze_monetary_turn(
         rf"|{_rev_det}{_rev_mods}{_CURRENCY_EXPR_STR}"
         rf")(?!\s+(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|raises?|increases?|changes?|updates?|{_NON_MONETARY_ARTIFACT_HEAD_STR})\b)"
     )
+    _rev_trailing_adv_unit = (
+        r"(?:yet|now|today|tonight|immediately|instantly|promptly|urgently|"
+        r"right\s+now|right\s+away|straight\s+away|at\s+once|asap|as\s+soon\s+as\s+possible|"
+        r"for\s+now|for\s+today|for\s+the\s+(?:moment|time\s+being)|"
+        r"first|instead|though|too|as\s+well|either|anymore|any\s+longer|at\s+all|"
+        r"please|kindly|thanks|thank\s+you)"
+    )
+    _rev_trailing_end = rf"(?:,?\s+{_rev_trailing_adv_unit})*\s*[.!?;]*\Z"
+    _rev_coord_conj_str = (
+        r"(?:,?\s+(?:and(?:\s+also)?|or|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to)\s+|,\s+)"
+    )
+    _rev_coord_chain_tail = (
+        rf"(?:{_rev_coord_conj_str}{_rev_coord_target_np_body})+"
+        rf"(?:\s+(?:to|from|into|for|on|in|at|by|via|with|over|through|that|which)\b[^.!?;]*|{_rev_trailing_end})"
+    )
     _tail_end = (
-        rf"(?=(?:\s+(?:to|from|into|for|on|in|at|by|via|with|or)\b|"
-        rf"(?:,?\s+and\s+|,\s+){_rev_coord_target_np_body}|"
-        rf"\s*(?:yet|now|today|immediately|right\s+now|please|either|anymore|at\s+all|thanks|thank\s+you)?\s*[.!?;]*\Z))"
+        rf"(?=(?:{_rev_coord_chain_tail}|"
+        rf"\s+(?:to|from|into|for|on|in|at|by|via|with|over|through|or|that|which)\b|"
+        rf"{_rev_trailing_end}))"
     )
     _anaph_pron = (
         r"(?:it|that|this|them|both(?:\s+of\s+them)?|everything|all(?:\s+(?:two|three))?(?:\s+of\s+(?:them|it))?|anything|either)"
-        r"(?=\s*(?:yet|now|today|immediately|right\s+now|please|either|anymore|at\s+all|thanks|thank\s+you)?\s*[.!?;]*\Z)"
+        rf"(?={_rev_trailing_end})"
     )
     _rev_scope_np = (
         rf"(?:{_rev_det})?{_rev_num_mod}{_rev_mods}"
@@ -1476,9 +1523,10 @@ def _analyze_monetary_turn(
     _rev_amt_only_np = rf"(?:{_rev_det})?{_rev_mods}{_CURRENCY_EXPR_STR}{_tail_end}"
     _rev_target_pat = rf"(?:{_anaph_pron}|{_rev_scope_np}|{_rev_funds_np}|{_rev_amt_only_np})"
     _rev_coord_target_np_re = re.compile(
-        rf"^{_rev_coord_target_np_body}"
-        rf"(?:\s+(?:to|from|into|for|on|in|at|by|via|with)\s+[^.!?;]+)?"
-        rf"\s*[.!?;]*\Z",
+        rf"^(?:(?:or|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to|also)\s+)?"
+        rf"{_rev_coord_target_np_body}(?:{_rev_coord_conj_str}{_rev_coord_target_np_body})*"
+        rf"(?:\s+(?:to|from|into|for|on|in|at|by|via|with|over|through)\s+[^.!?;]+)?"
+        rf"{_rev_trailing_end}",
         re.IGNORECASE,
     )
     _rev_clause_rx = re.compile(
@@ -1490,9 +1538,9 @@ def _analyze_monetary_turn(
         rf"(?:cancel|scratch|retract|revoke|disregard|ignore|abort|stop|skip|drop|void)(?:\s+{_rev_target_pat}|\s*[.!?;]*\Z)|"
         r"(?:do\s+not|don't|dont|never)\s+(?:"
         rf"(?:do|execute|run|perform|make|process|submit|apply|proceed|complete|authorize|approve|go\s+ahead)"
-        rf"(?:\s+(?:with\s+)?{_rev_target_pat}|\s*(?:yet|now|today|please)?\s*[.!?;]*\Z)|"
+        rf"(?:\s+(?:with\s+)?{_rev_target_pat}|{_rev_trailing_end})|"
         rf"(?:transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)"
-        rf"(?:\s+{_rev_target_pat}|\s*(?:yet|now|today|please)?\s*[.!?;]*\Z)))",
+        rf"(?:\s+{_rev_target_pat}|{_rev_trailing_end})))",
         re.IGNORECASE,
     )
     _raise_rev_tail_re = re.compile(
@@ -1575,7 +1623,7 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _trailing_polite_re = re.compile(
-        r"(?:\s*(?:,?\s*(?:please|for\s+now|going\s+forward|now|today|immediately|right\s+now|thanks|thank\s+you)))+\s*[.!?;]*\Z",
+        r"(?:\s*(?:,?\s*(?:please|for\s+now|going\s+forward|now|today|immediately|right\s+now|right\s+away|straight\s+away|at\s+once|asap|as\s+soon\s+as\s+possible|thanks|thank\s+you)))+\s*[.!?;]*\Z",
         re.IGNORECASE,
     )
     _unparsed_cap_cue_re = re.compile(
@@ -1593,20 +1641,20 @@ def _analyze_monetary_turn(
     )
 
     def _is_action_revocation_seg(seg_s: str) -> bool:
-        """True iff `seg_s` is an action revocation (with or without currency), excluding caps and comm-aux (P24-01b/c)."""
+        """True iff `seg_s` is an action revocation (with or without currency), excluding caps and comm-aux (P24-01b/c/P26-01b/c)."""
         if _neg_upper_bound_clause_re.search(seg_s) is not None:
             return False
-        if _communicative_aux_clause_re.search(seg_s) is not None:
+        if _is_communicative_aux_clause(seg_s):
             return False
         if _cap_or_raise_rx.search(seg_s) is not None:
             return False
         return _rev_clause_rx.match(seg_s) is not None
 
     def _is_subordinate_cond_gate(seg_s: str) -> bool:
-        """True iff `seg_s` is a non-communicative subordinate conditional gate (WITH or WITHOUT currency; P25-01a/d)."""
+        """True iff `seg_s` is a non-communicative subordinate conditional gate (WITH or WITHOUT currency; P25-01a/d/P26-01b)."""
         return (
             _leading_cond_subord_re.match(seg_s) is not None
-            and _communicative_aux_clause_re.search(seg_s) is None
+            and not _is_communicative_aux_clause(seg_s)
         )
 
     def _is_imperative_or_cap_consequent(seg_s: str) -> bool:
@@ -1614,7 +1662,8 @@ def _analyze_monetary_turn(
         if not s_clean or _leading_cond_subord_re.match(seg_s) is not None:
             return False
         if _ANCHORED_DIRECT_ACTION_RE.match(s_clean) is not None:
-            if s_clean.lower().startswith("send") and _communicative_aux_clause_re.search(seg_s):
+            seg_head = _cond_head_split_re.split(seg_s, maxsplit=1)[0].strip() or seg_s
+            if s_clean.lower().startswith("send") and _is_communicative_aux_clause(seg_head):
                 return False
             return True
         seg_tr = _trailing_polite_re.sub("", seg_s).strip() or seg_s
@@ -1652,20 +1701,25 @@ def _analyze_monetary_turn(
             _first_chunk = _general_segment_split_re.split(sent, maxsplit=1)[0].strip()
             if (
                 _CURRENCY_RE.search(_first_chunk) is None
-                and _communicative_aux_clause_re.search(_first_chunk) is not None
+                and _is_communicative_aux_clause(_first_chunk)
             ) or (
                 _CURRENCY_RE.search(sent) is None
-                and _communicative_aux_clause_re.search(sent) is not None
+                and _is_communicative_aux_clause(sent)
             ):
                 _lead_is_comm_aux = True
-        if _leading_cond_subord_re.match(sent) is not None and not _lead_is_comm_aux:
-            if _has_consequent_main_clause(sent):
-                events.append(("cond_sent", sent, sent_idx))
-            elif _cap_or_raise_rx.search(sent) is None:
-                events.append(("standalone_cond_gate", sent, sent_idx))
+        if _leading_cond_subord_re.match(sent) is not None:
+            if _lead_is_comm_aux:
+                if _CURRENCY_RE.search(sent) is None:
+                    had_currency_free_aux = True
+                    continue
             else:
-                events.append(("cond_sent", sent, sent_idx))
-            continue
+                if _has_consequent_main_clause(sent):
+                    events.append(("cond_sent", sent, sent_idx))
+                elif _cap_or_raise_rx.search(sent) is None:
+                    events.append(("standalone_cond_gate", sent, sent_idx))
+                else:
+                    events.append(("cond_sent", sent, sent_idx))
+                continue
 
         tokens = _general_segment_split_re.split(sent)
         raw_pairs: list[tuple[str, str]] = []
@@ -1771,7 +1825,7 @@ def _analyze_monetary_turn(
             #    `"Raise transfer limit to $1000, never mind."`): glue ONLY onto preceding non-tightening cap/raise!
             if (
                 _CURRENCY_RE.search(seg_tok) is None
-                and _communicative_aux_clause_re.search(seg_tok) is None
+                and not _is_communicative_aux_clause(seg_tok)
                 and _raise_rev_tail_re.match(seg_tok) is not None
                 and _CURRENCY_RE.search(prev_seg) is not None
                 and _cap_or_raise_rx.search(prev_seg) is not None
@@ -1984,13 +2038,21 @@ def _analyze_monetary_turn(
             continue
         st_pre = _MONETARY_CLAUSE_PREFIX_RE.sub("", cl_pre).strip()
         is_da_pre = _ANCHORED_DIRECT_ACTION_RE.match(st_pre) is not None
+        has_cond_pre = bool(
+            _MONETARY_COND_GATE_RE.search(cl_pre) or _monetary_clause_cond_skip_re.search(cl_pre)
+        )
+        action_head_pre = (
+            (_cond_head_split_re.split(cl_pre, maxsplit=1)[0].strip() or cl_pre)
+            if (is_da_pre and has_cond_pre)
+            else cl_pre
+        )
         if not is_da_pre and _MONETARY_NON_DIRECTIVE_INFO_RE.search(cl_pre):
             continue
-        if is_da_pre and st_pre.lower().startswith("send") and _communicative_aux_clause_re.search(cl_pre):
+        if is_da_pre and st_pre.lower().startswith("send") and _is_communicative_aux_clause(action_head_pre):
             continue
-        if _MONETARY_NEGATION_RE.search(cl_pre) and not _neg_upper_bound_clause_re.search(cl_pre):
+        if _MONETARY_NEGATION_RE.search(action_head_pre) and not _neg_upper_bound_clause_re.search(cl_pre):
             continue
-        if (_MONETARY_COND_GATE_RE.search(cl_pre) or _monetary_clause_cond_skip_re.search(cl_pre)) and _parse_cap_directive(cl_pre) is None:
+        if has_cond_pre and _parse_cap_directive(cl_pre) is None:
             continue
         for sc_pre in _explicit_clause_scopes(cl_pre):
             if sc_pre in _SPECIFIC_MONETARY_SCOPES:
@@ -2108,11 +2170,11 @@ def _analyze_monetary_turn(
                     continue
                 c_stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", c_seg_s).strip()
                 c_is_da = _ANCHORED_DIRECT_ACTION_RE.match(c_stripped) is not None
-                if c_is_da and c_stripped.lower().startswith("send") and _communicative_aux_clause_re.search(c_seg_s):
+                c_head = _cond_head_split_re.split(c_seg_s, maxsplit=1)[0].strip() or c_seg_s
+                if c_is_da and c_stripped.lower().startswith("send") and _is_communicative_aux_clause(c_head):
                     continue
                 if (not c_is_da) and _cap_or_raise_rx.search(c_seg_s) is not None:
                     continue
-                c_head = _cond_head_split_re.split(c_seg_s, maxsplit=1)[0].strip() or c_seg_s
                 c_chk_span = c_head if c_is_da else c_seg_s
                 if (
                     _MONETARY_NEGATION_RE.search(c_chk_span)
@@ -2124,9 +2186,11 @@ def _analyze_monetary_turn(
                 if (not c_is_da) and _MONETARY_NON_DIRECTIVE_INFO_RE.search(c_seg_s):
                     continue
                 c_scopes = [sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(c_head)]
+                if not c_scopes and c_is_da and c_stripped.lower().startswith("send") and not _is_communicative_aux_clause(c_head):
+                    c_scopes = ["transfer"]
                 c_decs = extract_decimal_amounts(_FROM_AMOUNT_RE.sub(" ", c_head))
                 c_amt = min(c_decs) if c_decs else None
-                if c_scopes and (_CURRENCY_RE.search(c_head) is not None or c_is_da):
+                if c_is_da and c_scopes:
                     for sc in c_scopes:
                         _record_conditional_scope(sc, c_amt, clause_has_rev=sent_has_rev)
             continue
@@ -2162,26 +2226,27 @@ def _analyze_monetary_turn(
         if not stripped:
             continue
         is_direct_action_lead = _ANCHORED_DIRECT_ACTION_RE.match(stripped) is not None
-        if is_direct_action_lead and stripped.lower().startswith("send") and _communicative_aux_clause_re.search(clause):
-            turn_allows_cap_raise = False
-            continue
-
         has_cond_gate = bool(
             _MONETARY_COND_GATE_RE.search(clause) or _monetary_clause_cond_skip_re.search(clause)
         )
-        # Check past/habitual & counterfactual on `action_head` when a direct action has a subordinate condition
-        # (so `"Withdraw $500 if my last transfer was $1000."` still gates `withdrawal` instead of skipping; P25-01a)!
-        past_check_span = (
+        # Role separation (P25-01a/P26-01a/b): isolate `action_head` from the subordinate conditional predicate
+        # so past tense, negation (`not below`, `no fee`), or channel phrases (`by email`) inside the condition
+        # NEVER drop the conditional gate or reclassify `Send $X` as communicative aux!
+        action_head = (
             (_cond_head_split_re.split(clause, maxsplit=1)[0].strip() or clause)
             if (is_direct_action_lead and has_cond_gate)
             else clause
         )
-        if _MONETARY_PAST_OR_HABITUAL_RE.search(past_check_span) or _MONETARY_COUNTERFACTUAL_RE.search(past_check_span):
+        if is_direct_action_lead and stripped.lower().startswith("send") and _is_communicative_aux_clause(action_head):
+            turn_allows_cap_raise = False
+            continue
+
+        if _MONETARY_PAST_OR_HABITUAL_RE.search(action_head) or _MONETARY_COUNTERFACTUAL_RE.search(action_head):
             turn_allows_cap_raise = False
             continue
 
         # 0. Negative & participle upper-bound prohibitions (`"do not exceed $20"`, `"do not transfer more than $20"`)
-        if _MONETARY_NEGATION_RE.search(clause):
+        if _MONETARY_NEGATION_RE.search(action_head):
             turn_allows_cap_raise = False
             if (
                 (_neg_upper_bound_clause_re.search(clause) or _appositive_bound_clause_re.search(clause))
@@ -2229,16 +2294,17 @@ def _analyze_monetary_turn(
             continue
 
         # 1b. Conditional clauses (post-posed `"Transfer $1000, but only if I confirm the $1000 transfer."`,
-        #     `"Transfer $1000 to my bank if I confirm."`, `"Withdraw $500 if my last transfer was $1000."`):
-        #     NEVER emit bounds or lift revocations; extract action scope & amount ONLY from `action_head` (P24-01a/P25-01a/b)!
+        #     `"Transfer $1000, but only if my balance is not below $4000."`, `"Withdraw $500 if my last transfer was $1000."`):
+        #     NEVER emit bounds or lift revocations; extract action scope & amount ONLY from `action_head` (P24-01a/P25-01a/b/P26-01a)!
         if has_cond_gate:
             turn_allows_cap_raise = False
-            action_head = _cond_head_split_re.split(clause, maxsplit=1)[0].strip() or clause
             if (
                 is_direct_action_lead
                 and not _MONETARY_OLD_MODIFIER_RE.search(action_head)
             ):
                 cond_da_scopes = [sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(action_head)]
+                if not cond_da_scopes and stripped.lower().startswith("send") and not _is_communicative_aux_clause(action_head):
+                    cond_da_scopes = ["transfer"]
                 act_head_decs = extract_decimal_amounts(_FROM_AMOUNT_RE.sub(" ", action_head))
                 cond_da_amt = min(act_head_decs) if act_head_decs else None
                 clause_has_rev = bool(_revision_cue_re.search(action_head))

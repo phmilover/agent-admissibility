@@ -2236,15 +2236,15 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_wait_end_ts={bwe} < bg_wait_start_ts={bws} (#12/#21 P22-04c)."
                             )
                         if "main_done_ts" in tp_ts_vals:
-                            if bws < tp_ts_vals["main_done_ts"] - 1e-6:
+                            if bws < tp_ts_vals["main_done_ts"]:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: turn_profiles[{exp_i}].bg_wait_start_ts={bws} "
-                                    f"precedes main_done_ts={tp_ts_vals['main_done_ts']} (#12/#21 P22-04c)."
+                                    f"precedes main_done_ts={tp_ts_vals['main_done_ts']} (#12/#21 P22-04c/P26-04)."
                                 )
-                            if abs(bws - tp_ts_vals["main_done_ts"]) > 1e-6:
+                            if bws != tp_ts_vals["main_done_ts"]:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: turn_profiles[{exp_i}] (bg_wait_start_ts - main_done_ts)="
-                                    f"{(bws - tp_ts_vals['main_done_ts']) * 1000.0:.4f} ms exceeds 0.001 ms (#12/#21 P22-04c/P24-04a)."
+                                    f"{(bws - tp_ts_vals['main_done_ts']) * 1000.0:.6f} ms diverges from exact main_done_ts (#12/#21 P22-04c/P24-04a/P26-04)."
                                 )
                         if "guard_bg_done_ts" in tp_ts_vals and bwe < tp_ts_vals["guard_bg_done_ts"] - 1e-6:
                             raise ValueError(
@@ -2691,15 +2691,15 @@ def validate_episode_turns_and_budget(
                         tp_md = turn_ts.get("main_done_ts")
                         tp_te = turn_ts.get("turn_end_ts")
                         if tp_md is not None and "batch_ready_ts" in cp_ts:
-                            if cp_ts["batch_ready_ts"] < tp_md - 1e-7:
+                            if cp_ts["batch_ready_ts"] < tp_md:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: {cp_lbl}.batch_ready_ts={cp_ts['batch_ready_ts']} "
-                                    f"precedes turn main_done_ts={tp_md} (#12/#21 P20-04/P25-04b)."
+                                    f"precedes turn main_done_ts={tp_md} (#12/#21 P20-04/P25-04b/P26-04)."
                                 )
-                            if abs(cp_ts["batch_ready_ts"] - tp_md) > 1e-7:
+                            if cp_ts["batch_ready_ts"] != tp_md:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: {cp_lbl}.batch_ready_ts={cp_ts['batch_ready_ts']} "
-                                    f"diverges from turn main_done_ts={tp_md} (#12/#21 P20-04/P21-04/P25-04b)."
+                                    f"diverges from turn main_done_ts={tp_md} (#12/#21 P20-04/P21-04/P25-04b/P26-04)."
                                 )
                         if tp_te is not None and cp_end_ts is not None and cp_end_ts > tp_te + 1e-6:
                             raise ValueError(
@@ -2708,10 +2708,10 @@ def validate_episode_turns_and_budget(
                             )
                         if exp_index == 0:
                             if "batch_ready_ts" in cp_ts and "call_ready_ts" in cp_ts:
-                                if abs(cp_ts["call_ready_ts"] - cp_ts["batch_ready_ts"]) > 1e-7:
+                                if cp_ts["call_ready_ts"] != cp_ts["batch_ready_ts"]:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {cp_lbl}.call_ready_ts={cp_ts['call_ready_ts']} "
-                                        f"diverges from batch_ready_ts={cp_ts['batch_ready_ts']} (#12/#21 P20-04/P21-04/P25-04b)."
+                                        f"diverges from batch_ready_ts={cp_ts['batch_ready_ts']} (#12/#21 P20-04/P21-04/P25-04b/P26-04)."
                                     )
                             tp_bg_done = turn_ts.get("guard_bg_done_ts")
                             if tp_bg_done is not None and "commit_start_ts" in cp_ts and tp_bg_done > cp_ts["commit_start_ts"] + 1e-6:

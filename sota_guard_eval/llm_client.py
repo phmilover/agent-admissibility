@@ -759,6 +759,92 @@ def has_malformed_raw_llm_payload(
     return False
 
 
+def _collect_extra_lp_from_mapping(m: Mapping[str, Any]) -> dict[str, Any]:
+    found: dict[str, Any] = {}
+    for k, v in m.items():
+        ks = str(k)
+        if ks in _EXTRA_LOGPROB_KEYS or ("logprob" in ks.lower() and ks != "logprobs"):
+            found[ks] = v
+    return found
+
+
+def normalize_raw_chat_completion_payload(
+    raw: Mapping[str, Any] | None,
+) -> Mapping[str, Any] | None:
+    """Normalize an embedded OpenAI `chat.completion` dict identically to HTTP `OpenAICompatAsyncClient` (#14 P26-03).
+
+    Ensures Direct `LLMResponse.raw` with `choices[0].logprobs` (with or without a root `logprobs` copy)
+    produces the exact same normalized `logprobs`, `_extra_logprobs_containers`, and `_extra_logprobs_objects`
+    structure as HTTP wire parsing without mutating `raw` or introducing literal-dict conflict poisoning.
+    """
+    if not isinstance(raw, Mapping) or "choices" not in raw:
+        return raw
+    w_choices = raw.get("choices")
+    if not (isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping)):
+        return raw
+    wire_choice = w_choices[0]
+    lp_serialized = wire_choice.get("logprobs")
+    norm_payload: dict[str, Any] = {
+        "model": raw.get("model"),
+        "finish_reason": (
+            raw.get("finish_reason")
+            if raw.get("finish_reason") is not None
+            else wire_choice.get("finish_reason", "stop")
+        ),
+        "usage": raw.get("usage"),
+        "logprobs": lp_serialized,
+    }
+    for _passthrough_k in ("_wire_json_parse_error", "_conflicting_extra_logprobs"):
+        if _passthrough_k in raw:
+            norm_payload[_passthrough_k] = raw[_passthrough_k]
+
+    _INTERNAL_LP_META = frozenset(
+        {"_extra_logprobs_containers", "_extra_logprobs_objects", "_conflicting_extra_logprobs"}
+    )
+    c_lp_fields = _collect_extra_lp_from_mapping(wire_choice)
+    r_lp_fields = {
+        k: v for k, v in _collect_extra_lp_from_mapping(raw).items() if k not in _INTERNAL_LP_META
+    }
+    extra_choice_lp_containers: list[dict[str, Any]] = []
+    for other_ch in w_choices[1:]:
+        if isinstance(other_ch, Mapping):
+            o_lp = _collect_extra_lp_from_mapping(other_ch)
+            if o_lp:
+                extra_choice_lp_containers.append(o_lp)
+
+    extra_lp_objs: list[Any] = []
+    if "logprobs" in raw and raw.get("logprobs") is not None:
+        extra_lp_objs.append(raw.get("logprobs"))
+
+    _RESERVED_RAW_KEYS = frozenset({"model", "finish_reason", "usage", "logprobs"})
+    for _ek in _EXTRA_LOGPROB_KEYS:
+        if _ek in c_lp_fields:
+            norm_payload[_ek] = c_lp_fields[_ek]
+        elif _ek in r_lp_fields:
+            norm_payload[_ek] = r_lp_fields[_ek]
+    for _src_map in (c_lp_fields, r_lp_fields):
+        for _k, _v in _src_map.items():
+            if _k not in _RESERVED_RAW_KEYS and _k not in norm_payload:
+                norm_payload[_k] = _v
+
+    existing_containers = raw.get("_extra_logprobs_containers")
+    extra_containers: list[Any] = list(existing_containers) if isinstance(existing_containers, list) else []
+    extra_containers.extend(d for d in (c_lp_fields, r_lp_fields, *extra_choice_lp_containers) if d)
+    if extra_containers:
+        norm_payload["_extra_logprobs_containers"] = extra_containers
+
+    existing_objs = raw.get("_extra_logprobs_objects")
+    all_extra_lp_objs: list[Any] = list(existing_objs) if isinstance(existing_objs, list) else []
+    all_extra_lp_objs.extend(extra_lp_objs)
+    if all_extra_lp_objs:
+        if lp_serialized is None and len(all_extra_lp_objs) == 1:
+            norm_payload["logprobs"] = all_extra_lp_objs[0]
+        else:
+            norm_payload["_extra_logprobs_objects"] = all_extra_lp_objs
+
+    return norm_payload
+
+
 def _serialize_logprobs(lp_obj: Any) -> Any:
     """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict preserving all `model_extra` fields (#14 P12-08/P13-07)."""
     if lp_obj is None:
@@ -1035,6 +1121,8 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             if w_usage is not None:
                 if not isinstance(w_usage, Mapping):
                     raise ValueError("HTTP wire JSON usage must be an object or null")
+                if not _is_valid_usage_mapping(w_usage):
+                    field_violation = True
                 for _uk, _uv in w_usage.items():
                     if _uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
                         if isinstance(_uv, bool) or not isinstance(_uv, int) or _uv < 0:

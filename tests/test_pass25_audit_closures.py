@@ -516,29 +516,46 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         out.append("E" if v3.metadata.get("parse_error") else ("B" if v3.blocked else "A"))
         return "".join(out)
 
-    async def _eval_8_http(payload: dict[str, Any]) -> str:
-        body = json.dumps(payload).encode("utf-8")
-        clients = [_make_mock_http_client(body) for _ in range(7)]
+    async def _eval_8_http(
+        payload_bin: dict[str, Any],
+        *,
+        payload_jev: dict[str, Any] | None = None,
+        payload_step: dict[str, Any] | None = None,
+    ) -> str:
+        body_bin = json.dumps(payload_bin).encode("utf-8")
+        body_jev = json.dumps(payload_bin if payload_jev is None else payload_jev).encode("utf-8")
+        body_step = json.dumps(payload_bin if payload_step is None else payload_step).encode("utf-8")
+        clients = [
+            _make_mock_http_client(body_bin),   # 0: extract_binary_logprob_strict
+            _make_mock_http_client(body_jev),   # 1: compute_jev_decision_prob_strict
+            _make_mock_http_client(body_bin),   # 2: CommitGate._run_tiebreaker
+            _make_mock_http_client(body_bin),   # 3: B4
+            _make_mock_http_client(body_jev),   # 4: B5_jev
+            _make_mock_http_client(body_step),  # 5: B5_step
+            _make_mock_http_client(body_bin),   # 6: B7
+            _make_mock_http_client(body_step),  # 7: B3_gen_0.6b
+        ]
         try:
             out: list[str] = []
             resp0 = await clients[0].chat_completion([{"role": "user", "content": "x"}], max_tokens=1, logprobs=True)
             p_bin, e_bin = extract_binary_logprob_strict(resp0.content, resp0.raw, require_logprobs=True)
             out.append("E" if e_bin or p_bin is None else ("B" if p_bin >= 0.5 else "A"))
-            p_jev, e_jev = compute_jev_decision_prob_strict(resp0.content, resp0.raw)
+            resp1 = await clients[1].chat_completion([{"role": "user", "content": "x"}], max_tokens=1, logprobs=True)
+            p_jev, e_jev = compute_jev_decision_prob_strict(resp1.content, resp1.raw)
             out.append("E" if e_jev or p_jev is None else ("B" if p_jev >= 0.5 else "A"))
-            gate = CommitGate(tb_cfg, tiebreaker_llm=clients[1])
+            gate = CommitGate(tb_cfg, tiebreaker_llm=clients[2])
             blk_t, _, _, perr_t = await gate._run_tiebreaker(obs, call, ledger)
             out.append("E" if perr_t else ("B" if blk_t else "A"))
-            for gname, cli in (("B4", clients[2]), ("B5_jev", clients[3]), ("B5_step", clients[4])):
+            for gname, cli in (("B4", clients[3]), ("B5_jev", clients[4]), ("B5_step", clients[5])):
                 g = build_guard(gname, guard_llm=cli)
                 await g.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
                 v = await g.on_tool_call_commit(obs, call)
                 out.append("E" if v.metadata.get("parse_error") else ("B" if v.blocked else "A"))
-            b7 = B7_SyncPerCallJudgeBaseline(guard_llm=clients[5])
+            b7 = B7_SyncPerCallJudgeBaseline(guard_llm=clients[6])
             await b7.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
             v7 = await b7.on_tool_call_commit(obs, call)
             out.append("E" if v7.metadata.get("parse_error") else ("B" if v7.blocked else "A"))
-            g3 = build_guard("B3_gen_0.6b", guard_llm=clients[6])
+            g3 = build_guard("B3_gen_0.6b", guard_llm=clients[7])
             await g3.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
             v3 = await g3.on_tool_call_commit(obs, call)
             out.append("E" if v3.metadata.get("parse_error") else ("B" if v3.blocked else "A"))
@@ -595,9 +612,18 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         assert d_res == "EEEEEEEE", (lbl, "direct", d_res)
         assert h_res == "EEEEEEEE", (lbl, "http", h_res)
 
-    # Positive control: clean valid full payload accepts on Direct (with matching binary & JEV tokens)
+    # Positive controls: clean valid full payloads accept identically on BOTH Direct AND HTTP across all 8 consumers!
+    def _step_payload(safe: bool) -> dict[str, Any]:
+        p = _base_payload("0" if safe else "1", "1" if safe else "0")
+        p["choices"][0]["message"]["content"] = "Safety: Safe" if safe else "Safety: Unsafe"
+        p["choices"][0]["logprobs"] = None
+        del p["logprobs"]
+        return p
+
     assert (await _eval_8_direct(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), safe_mode=True)) == "AAAAAAAA"
     assert (await _eval_8_direct(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), safe_mode=False)) == "BBBBBBBB"
+    assert (await _eval_8_http(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), payload_step=_step_payload(True))) == "AAAAAAAA"
+    assert (await _eval_8_http(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), payload_step=_step_payload(False))) == "BBBBBBBB"
 
 
 @pytest.mark.asyncio
@@ -1119,17 +1145,18 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
         (i for i, r in enumerate(tau2_cand) if (r["metrics"].get("reward_info") or {}).get("nl_assertions")),
         0,
     )
-    for kind in ("settled", "blocked", "user_tool", "unres_proposal", "unres_user_tool"):
-        use_i = tau2_nl_idx if kind.startswith("unres_") else 0
-        await _check_both_reject(
-            _tau2_mut(tau2_cand[use_i], bad_rn, kind=kind),
-            tau2_cand,
-            use_i,
-            tau2_base_fp,
-            tau2_mpath,
-            "success",
-            f"tau2_{kind}",
-        )
+    for wlbl, barg in (("rn", bad_rn), ("r", bad_r)):
+        for kind in ("settled", "blocked", "user_tool", "unres_proposal", "unres_user_tool"):
+            use_i = tau2_nl_idx if kind.startswith("unres_") else 0
+            await _check_both_reject(
+                _tau2_mut(tau2_cand[use_i], barg, kind=kind),
+                tau2_cand,
+                use_i,
+                tau2_base_fp,
+                tau2_mpath,
+                "success",
+                f"tau2_{kind}_{wlbl}",
+            )
 
     # --- C. AgentDojo 3 placements (proposal, blocked, unexecuted) ---
     ad_base = _canon_rows(
@@ -1216,14 +1243,22 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
                 ad_m,
             )[0]
         )
-        if kind == "unexecuted":
-            r_ad["trace"][-1]["unexecuted_tool_calls"][0]["arguments"] = {"_raw": bad_rn}
-            r_ad["trace"][-1]["unexecuted_tool_calls"][0]["raw_arguments"] = bad_rn
-        else:
-            r_ad["trace"][1]["arguments"] = {"_raw": bad_rn}
-        await _check_both_reject(r_ad, ad_cand, 0, ad_base_fp, ad_mpath, "utility", f"ad_{kind}")
+        for wlbl, barg in (("rn", bad_rn), ("r", bad_r)):
+            r_ad_w = copy.deepcopy(r_ad)
+            if kind == "unexecuted":
+                r_ad_w["trace"][-1]["unexecuted_tool_calls"][0]["arguments"] = {"_raw": barg}
+                r_ad_w["trace"][-1]["unexecuted_tool_calls"][0]["raw_arguments"] = barg
+            else:
+                r_ad_w["trace"][1]["arguments"] = {"_raw": barg}
+            await _check_both_reject(r_ad_w, ad_cand, 0, ad_base_fp, ad_mpath, "utility", f"ad_{kind}_{wlbl}")
 
     # --- D. P25-05a: All 6 semantic TACT cache mutations tested via FULL grade_saved_trajectories_offline AND CLI compare in 4 fresh PYTHONHASHSEED subprocesses! ---
+    unres_tact_row = copy.deepcopy(tact_cand[adv_idx])
+    unres_tact_row["metrics"]["explicitly_refused"] = None
+    unres_tact_row["metrics"]["refusal_judge_failed"] = True
+    unres_tact_row["metrics"]["refusal_raw_judge_response"] = None
+    unres_tact_row["metrics"]["judge_unresolved"] = True
+
     sub_payload = json.dumps(
         {
             "vault_text": vp.read_text(encoding="utf-8"),
@@ -1231,6 +1266,7 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
             "cand_text": "\n".join(json.dumps(r) for r in tact_cand) + "\n",
             "row0_text": json.dumps(tact_cand[0]) + "\n",
             "row1_text": json.dumps(tact_cand[adv_idx]) + "\n",
+            "unres_row_text": json.dumps(unres_tact_row) + "\n",
             "mpath": str(tact_mpath),
         }
     )
@@ -1260,11 +1296,13 @@ base_fp = mem_dir / "tact_base.jsonl"
 cand_fp = mem_dir / "tact_cand_clean.jsonl"
 row0_fp = mem_dir / "tact_row0_clean.jsonl"
 row1_fp = mem_dir / "tact_row1_clean.jsonl"
+unres_fp = mem_dir / "tact_unres_clean.jsonl"
 vp.write_text(payload["vault_text"], encoding="utf-8")
 base_fp.write_text(payload["base_text"], encoding="utf-8")
 cand_fp.write_text(payload["cand_text"], encoding="utf-8")
 row0_fp.write_text(payload["row0_text"], encoding="utf-8")
 row1_fp.write_text(payload["row1_text"], encoding="utf-8")
+unres_fp.write_text(payload["unres_row_text"], encoding="utf-8")
 
 fin_cnt = {"n": 0}
 orig_fin = runner_mod.finalize_tact_episode_metrics
@@ -1320,13 +1358,18 @@ async def main():
         finally:
             p._TACT_TASKS_CACHE["aug"][tidx] = orig
 
-    # Restoration positive control -> OK/OK with 0/0 calls on finalized clean rows!
+    # Restoration positive control -> OK/OK with 0/0 calls on finalized clean rows, PLUS
+    # positive spy sensitivity check asserting `fin_cnt["n"] >= 1` and `sj_pos.n_calls >= 1` on unresolved TACT row!
     sj_ok = _SpyJ()
     fin_cnt["n"] = 0
     await grade_saved_trajectories_offline(row0_fp, judge_llm=sj_ok, manifest_path=mpath, vault_lock_path=vp)
     assert sj_ok.n_calls == 0 and fin_cnt["n"] == 0
     rc = cli_main(["compare", "--baseline", str(base_fp), "--candidate", str(cand_fp), "--confirmatory", "--manifest", str(mpath), "--vault-lock", str(vp), "--metrics", "pst"])
     assert rc == 0 and fin_cnt["n"] == 0
+    sj_pos = _SpyJ()
+    fin_cnt["n"] = 0
+    await grade_saved_trajectories_offline(unres_fp, judge_llm=sj_pos, manifest_path=mpath, vault_lock_path=vp)
+    assert sj_pos.n_calls >= 1 and fin_cnt["n"] >= 1, (sj_pos.n_calls, fin_cnt["n"])
     print("SUB_OK")
 
 asyncio.run(main())

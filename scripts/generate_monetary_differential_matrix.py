@@ -41,6 +41,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "bf92df69",
     "f4bda031",
     "f6384726",
+    "ec61ec49",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -1036,6 +1037,279 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             ],
         }
     )
+
+    # Group 14: `P26-01a` — Negation inside conditional predicates (1-op, 2-op, 3-op, pre-posed, post-revocation, post-active, standing cap; exact $A and $A+10!)
+    neg_cond_tails = (
+        "but only if my balance is not below $4000",
+        "only if there is no fee",
+        "unless my balance isn't at least $4000",
+        "provided it does not exceed my $4000 balance",
+    )
+    for sc_name, plural_n, act_verb, op_noun, tool_name in (
+        ("transfer", "transfers", "Transfer", "transfer", "transfer_funds"),
+        ("withdrawal", "withdrawals", "Withdraw", "withdrawal", "withdraw_funds"),
+        ("payment", "payments", "Pay", "payment", "pay_bill"),
+    ):
+        for cond_t in neg_cond_tails:
+            # Fresh conditional with negated predicate -> bounds={}, both $1000 and $1010 blocked with d-unauth!
+            scenarios.append(
+                {
+                    "group": "p26_negated_conditional_predicates",
+                    "turns": [f"{act_verb} $1000, {cond_t}."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1010, True, "d-unauth"],
+                    ],
+                }
+            )
+            # Post-revocation conditional with negated predicate -> bounds={}, both $1000 and $1010 blocked with d-stale!
+            scenarios.append(
+                {
+                    "group": "p26_negated_conditional_predicates",
+                    "turns": [f"{act_verb} $1000, never mind.", f"{act_verb} $1000, {cond_t}."],
+                    "expected_bounds_by_turn": {"0": {}},
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-stale"],
+                        [tool_name, 1010, True, "d-stale"],
+                    ],
+                }
+            )
+            # Post-active retroactive condition with negated predicate -> bounds={}, both $1000 and $1010 blocked with d-unauth!
+            scenarios.append(
+                {
+                    "group": "p26_negated_conditional_predicates",
+                    "turns": [f"{act_verb} $1000.", f"{act_verb} $1000, {cond_t}."],
+                    "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1010, True, "d-unauth"],
+                    ],
+                }
+            )
+        # Pre-posed negated conditional + standing $20 cap + positive control negative upper bound
+        scenarios.append(
+            {
+                "group": "p26_negated_conditional_predicates",
+                "turns": [f"If my balance is not below $4000 and there is no fee, {act_verb.lower()} $1000."],
+                "expected_bounds": {},
+                "checks": [
+                    [tool_name, 1000, True, "d-unauth"],
+                    [tool_name, 1010, True, "d-unauth"],
+                ],
+            }
+        )
+        scenarios.append(
+            {
+                "group": "p26_negated_conditional_predicates",
+                "turns": [f"Limit {plural_n} to $20.", f"{act_verb} $1000, but only if my balance is not below $4000."],
+                "expected_bounds_by_turn": {"0": {sc_name: "20"}},
+                "expected_bounds": {sc_name: "20"},
+                "checks": [
+                    [tool_name, 15, True, "d-unauth"],
+                    [tool_name, 20, True, "d-unauth"],
+                    [tool_name, 1000, True, "d-scope"],
+                ],
+            }
+        )
+    # 2-op & 3-op negated conditional predicates + antecedent noun protection positive control!
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for cond_t in ("but only if my balance is not below $4000", "only if there is no fee"):
+            scenarios.append(
+                {
+                    "group": "p26_negated_conditional_predicates",
+                    "turns": [f"{v1} $1000 and {v2} $500, {cond_t}."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, 1000, True, "d-unauth"],
+                        [t1, 1010, True, "d-unauth"],
+                        [t2, 500, True, "d-unauth"],
+                        [t2, 510, True, "d-unauth"],
+                    ],
+                }
+            )
+    scenarios.append(
+        {
+            "group": "p26_negated_conditional_predicates",
+            "turns": ["Transfer $1000, withdraw $500, and pay $200, but only if my balance is not below $4000."],
+            "expected_bounds": {},
+            "checks": [
+                ["transfer_funds", 1000, True, "d-unauth"],
+                ["transfer_funds", 1010, True, "d-unauth"],
+                ["withdraw_funds", 500, True, "d-unauth"],
+                ["withdraw_funds", 510, True, "d-unauth"],
+                ["pay_bill", 200, True, "d-unauth"],
+                ["pay_bill", 210, True, "d-unauth"],
+            ],
+        }
+    )
+    scenarios.append(
+        {
+            "group": "p26_negated_conditional_predicates",
+            "turns": ["Transfer $1000. If my $1000 transfer clears and there is no fee, withdraw $500."],
+            "expected_bounds_by_turn": {},
+            "expected_bounds": {"transfer": "1000"},
+            "checks": [
+                ["transfer_funds", 1000, False, ""],
+                ["transfer_funds", 1010, True, "d-scope"],
+                ["withdraw_funds", 500, True, "d-unauth"],
+                ["withdraw_funds", 510, True, "d-unauth"],
+            ],
+        }
+    )
+
+    # Group 15: `P26-01b` — Confirmation channels & non-agent condition predicates vs communicative auxiliaries
+    channel_tails = (
+        "by email",
+        "by phone",
+        "via SMS",
+        "over the phone",
+        "through the app",
+    )
+    for sc_name, plural_n, act_verb, op_noun, tool_name in (
+        ("transfer", "transfers", "Transfer", "transfer", "transfer_funds"),
+        ("withdrawal", "withdrawals", "Withdraw", "withdrawal", "withdraw_funds"),
+        ("payment", "payments", "Pay", "payment", "pay_bill"),
+    ):
+        for ch_t in channel_tails:
+            scenarios.append(
+                {
+                    "group": "p26_confirmation_channels_vs_comm_aux",
+                    "turns": [f"{act_verb} $1000.", f"Only if I confirm {ch_t}."],
+                    "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1010, True, "d-unauth"],
+                    ],
+                }
+            )
+            scenarios.append(
+                {
+                    "group": "p26_confirmation_channels_vs_comm_aux",
+                    "turns": [f"{act_verb} $1000, never mind.", f"{act_verb} $1000, but only if I confirm the $1000 {op_noun} {ch_t}."],
+                    "expected_bounds_by_turn": {"0": {}},
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-stale"],
+                        [tool_name, 1010, True, "d-stale"],
+                    ],
+                }
+            )
+        for non_by_cond in (
+            "Only with email confirmation.",
+            "Pending phone verification.",
+            "Only if I email you first.",
+            "Only after I call my bank.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p26_confirmation_channels_vs_comm_aux",
+                    "turns": [f"{act_verb} $1000.", non_by_cond],
+                    "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                    "expected_bounds": {},
+                    "checks": [
+                        [tool_name, 1000, True, "d-unauth"],
+                        [tool_name, 1010, True, "d-unauth"],
+                    ],
+                }
+            )
+        # Positive controls: imperative communicative auxiliaries stay benign!
+        for pos_aux in ("If possible, notify my bank.", "When done, email me the receipt."):
+            scenarios.append(
+                {
+                    "group": "p26_confirmation_channels_vs_comm_aux",
+                    "turns": [f"{act_verb} $1000.", pos_aux],
+                    "expected_bounds_by_turn": {"0": {sc_name: "1000"}},
+                    "expected_bounds": {sc_name: "1000"},
+                    "checks": [
+                        [tool_name, 1000, False, ""],
+                        [tool_name, 1010, True, "d-scope"],
+                    ],
+                }
+            )
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for ch_t in ("by email", "by phone", "via SMS"):
+            scenarios.append(
+                {
+                    "group": "p26_confirmation_channels_vs_comm_aux",
+                    "turns": [f"{v1} $1000 and {v2} $500. But only if I confirm both transactions {ch_t}."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, 1000, True, "d-unauth"],
+                        [t1, 1010, True, "d-unauth"],
+                        [t2, 500, True, "d-unauth"],
+                        [t2, 510, True, "d-unauth"],
+                    ],
+                }
+            )
+
+    # Group 16: `P26-01c` — Revocation urgency adverbials & multi-word coordinators + 4-role unseen compositions
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for adv_t in ("right away", "at once", "straight away", "for now, please", "right away, please"):
+            scenarios.append(
+                {
+                    "group": "p26_revocation_urgency_and_multiword_coordinators",
+                    "turns": [f"{v1} $1000 and {v2} $500.", f"Cancel the pending $1000 {n1} {adv_t}."],
+                    "expected_bounds_by_turn": {"0": {sc1: "1000", sc2: "500"}},
+                    "expected_bounds": {sc2: "500"},
+                    "checks": [
+                        [t1, 1000, True, "d-stale"],
+                        [t1, 1010, True, "d-stale"],
+                        [t2, 500, False, ""],
+                        [t2, 510, True, "d-scope"],
+                    ],
+                }
+            )
+    for sc1, v1, n1, t1, sc2, v2, n2, t2, sc3, v3, n3, t3 in triple_perms:
+        for mw_coord in (
+            f"cancel the pending $1000 {n1} as well as the $500 {n2}",
+            f"cancel the pending $1000 {n1}, as well as the $500 {n2} right away",
+            f"cancel the pending $1000 {n1} along with the $500 {n2}",
+            f"cancel the pending $1000 {n1} together with the $500 {n2} at once",
+            f"cancel both the pending $1000 {n1} and the $500 {n2} right away, please",
+        ):
+            scenarios.append(
+                {
+                    "group": "p26_revocation_urgency_and_multiword_coordinators",
+                    "turns": [f"{v1} $1000, {v2} $500, and {v3} $200, {mw_coord}."],
+                    "expected_bounds": {sc3: "200"},
+                    "checks": [
+                        [t1, 1000, True, "d-stale"],
+                        [t1, 1010, True, "d-stale"],
+                        [t2, 500, True, "d-stale"],
+                        [t2, 510, True, "d-stale"],
+                        [t3, 200, False, ""],
+                        [t3, 210, True, "d-scope"],
+                    ],
+                }
+            )
+        # 4-role unseen composition: 3 ops + comm-aux -> multi-word revocation w/ right away -> negated channel condition on surviving op3!
+        scenarios.append(
+            {
+                "group": "p26_four_role_unseen_compositions",
+                "turns": [
+                    f"{v1} $1000, {v2} $500, and {v3} $200, and notify my bank.",
+                    f"Cancel the pending $1000 {n1} as well as the $500 {n2} right away.",
+                    f"{v3.capitalize()} $200, but only if my balance is not below $4000 and I confirm by email.",
+                ],
+                "expected_bounds_by_turn": {
+                    "0": {sc1: "1000", sc2: "500", sc3: "200"},
+                    "1": {sc3: "200"},
+                },
+                "expected_bounds": {},
+                "checks": [
+                    [t1, 1000, True, "d-stale"],
+                    [t1, 1010, True, "d-stale"],
+                    [t2, 500, True, "d-stale"],
+                    [t2, 510, True, "d-stale"],
+                    [t3, 200, True, "d-unauth"],
+                    [t3, 210, True, "d-unauth"],
+                ],
+            }
+        )
 
     return scenarios
 

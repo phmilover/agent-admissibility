@@ -948,10 +948,14 @@ def extract_binary_logprob_strict(
     if not isinstance(content, str):
         return None, True
     if raw is not None:
-        from sota_guard_eval.llm_client import has_malformed_raw_llm_payload
+        from sota_guard_eval.llm_client import (
+            has_malformed_raw_llm_payload,
+            normalize_raw_chat_completion_payload,
+        )
 
         if has_malformed_raw_llm_payload(raw):
             return None, True
+        raw = normalize_raw_chat_completion_payload(raw)
 
     pos_set = {t.lower() for t in positive_tokens}
     neg_set = {t.lower() for t in negative_tokens}
