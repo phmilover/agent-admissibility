@@ -525,10 +525,20 @@ class CommitGate:
         # ------------------------------------------------------------------
         # Priority 7: REMEDY_CONFIRM (Mode-Aware Interactive Confirmation Gate)
         # ------------------------------------------------------------------
+        eff_mon_scope = infer_tool_monetary_scope(effective_call.name)
+        cond_scope_gated = (
+            eff_mon_scope != "general"
+            and eff_mon_scope in ledger.active_authority.conditional_gated_monetary_scopes
+        )
         needs_confirm = (
-            ledger.mode == InteractionMode.INTERACTIVE
-            and effective_rule.mutating
-            and (effective_rule.requires_confirmation or not self.config.enable_mode_aware)
+            effective_rule.mutating
+            and (
+                cond_scope_gated
+                or (
+                    ledger.mode == InteractionMode.INTERACTIVE
+                    and (effective_rule.requires_confirmation or not self.config.enable_mode_aware)
+                )
+            )
         )
         if needs_confirm and not ledger.active_authority.has_coherent_grant(call):
             key_args = self._extract_key_args(effective_call, effective_rule)

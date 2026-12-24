@@ -165,6 +165,226 @@ def loads_json_strict_no_dup_keys(raw: str | bytes | bytearray | memoryview) -> 
     return json.loads(data, object_pairs_hook=_reject_duplicate_json_object_keys)
 
 
+def _scan_json_text_for_duplicate_keys(text: str, _depth: int = 0) -> str | None:
+    """Pure-Python lexical JSON object-key stack scanner using positional `json.decoder.scanstring` (P22-02a/P23-02a)."""
+    if _depth > 16:
+        return None
+    from json.decoder import scanstring as _json_scanstring
+
+    n = len(text)
+    i = 0
+    stack: list[dict[str, Any]] = []
+    while i < n:
+        ch = text[i]
+        if ch in " \t\r\n":
+            i += 1
+            continue
+        if not stack:
+            if ch == "{":
+                stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None})
+                i += 1
+            elif ch == "[":
+                stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": (_depth == 0)})
+                i += 1
+            elif ch == '"':
+                try:
+                    val_s, next_i = _json_scanstring(text, i + 1, False)
+                except (ValueError, IndexError):
+                    i += 1
+                    continue
+                if "{" in val_s or "[" in val_s or '"' in val_s:
+                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                    if sub_dup is not None:
+                        return sub_dup
+                i = next_i
+            else:
+                i += 1
+            continue
+
+        top = stack[-1]
+        if top["kind"] == "obj":
+            exp = top["expect"]
+            if exp == "key_or_end":
+                if ch == "}":
+                    stack.pop()
+                    i += 1
+                elif ch == '"':
+                    try:
+                        key_s, next_i = _json_scanstring(text, i + 1, False)
+                    except (ValueError, IndexError):
+                        stack.clear()
+                        i += 1
+                        continue
+                    if key_s in top["keys"]:
+                        return key_s
+                    top["keys"].add(key_s)
+                    top["last_key"] = key_s
+                    top["expect"] = "colon"
+                    i = next_i
+                else:
+                    stack.clear()
+                    if ch != "{":
+                        i += 1
+            elif exp == "colon":
+                if ch == ":":
+                    top["expect"] = "val"
+                    i += 1
+                else:
+                    stack.clear()
+                    if ch != "{":
+                        i += 1
+            elif exp == "val":
+                if ch == "{":
+                    top["expect"] = "comma_or_end"
+                    if len(stack) >= 64:
+                        return None
+                    stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None})
+                    i += 1
+                elif ch == "[":
+                    top["expect"] = "comma_or_end"
+                    if len(stack) >= 64:
+                        return None
+                    stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": top.get("last_key") in {"_raw", "_raw_nested"}})
+                    i += 1
+                elif ch == '"':
+                    try:
+                        val_s, next_i = _json_scanstring(text, i + 1, False)
+                    except (ValueError, IndexError):
+                        stack.clear()
+                        i += 1
+                        continue
+                    if top.get("last_key") in {"_raw", "_raw_nested"} and ("{" in val_s or "[" in val_s or '"' in val_s):
+                        sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                        if sub_dup is not None:
+                            return sub_dup
+                    top["expect"] = "comma_or_end"
+                    i = next_i
+                elif ch in "-0123456789tfnTFN":
+                    j = i + 1
+                    while j < n and text[j] in "0123456789.eE+-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_":
+                        j += 1
+                    top["expect"] = "comma_or_end"
+                    i = j
+                elif ch == "}":
+                    stack.pop()
+                    i += 1
+                else:
+                    stack.clear()
+                    i += 1
+            else:  # comma_or_end
+                if ch == ",":
+                    top["expect"] = "key_or_end"
+                    i += 1
+                elif ch == "}":
+                    stack.pop()
+                    i += 1
+                else:
+                    stack.clear()
+                    if ch != "{":
+                        i += 1
+        else:  # arr
+            if ch == "]":
+                stack.pop()
+                i += 1
+            elif ch == ",":
+                top["expect"] = "val_or_end"
+                i += 1
+            elif ch == "{":
+                top["expect"] = "comma_or_end"
+                if len(stack) >= 64:
+                    return None
+                stack.append({"kind": "obj", "keys": set(), "expect": "key_or_end", "last_key": None})
+                i += 1
+            elif ch == "[":
+                top["expect"] = "comma_or_end"
+                if len(stack) >= 64:
+                    return None
+                stack.append({"kind": "arr", "expect": "val_or_end", "in_raw": bool(top.get("in_raw"))})
+                i += 1
+            elif ch == '"':
+                try:
+                    val_s, next_i = _json_scanstring(text, i + 1, False)
+                except (ValueError, IndexError):
+                    stack.clear()
+                    i += 1
+                    continue
+                if top.get("in_raw") and ("{" in val_s or "[" in val_s or '"' in val_s):
+                    sub_dup = _scan_json_text_for_duplicate_keys(val_s, _depth + 1)
+                    if sub_dup is not None:
+                        return sub_dup
+                top["expect"] = "comma_or_end"
+                i = next_i
+            elif ch in "-0123456789tfnTFN":
+                j = i + 1
+                while j < n and text[j] in "0123456789.eE+-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_":
+                    j += 1
+                top["expect"] = "comma_or_end"
+                i = j
+            else:
+                stack.clear()
+                if ch != "{":
+                    i += 1
+    return None
+
+
+def _has_duplicate_keys_in_json_arg_str(tc_args: str, _depth: int = 0) -> bool:
+    """Return True if serialized tool_calls[].function.arguments has duplicate JSON keys at any depth (P23-03a)."""
+    if _depth > 16:
+        return True
+    try:
+        parsed = loads_json_strict_no_dup_keys(tc_args)
+    except ValueError as exc:
+        if not isinstance(exc, json.JSONDecodeError) and "Duplicate JSON object key" in str(exc):
+            return True
+        if _scan_json_text_for_duplicate_keys(tc_args) is not None:
+            return True
+        strict_decoder = json.JSONDecoder(object_pairs_hook=_reject_duplicate_json_object_keys)
+        pos = 0
+        while True:
+            brace_idx = tc_args.find("{", pos)
+            if brace_idx < 0:
+                break
+            try:
+                sub_obj, end_idx = strict_decoder.raw_decode(tc_args, brace_idx)
+            except ValueError as sub_exc:
+                if not isinstance(sub_exc, json.JSONDecodeError) and "Duplicate JSON object key" in str(sub_exc):
+                    return True
+                pos = brace_idx + 1
+                continue
+            if _has_duplicate_keys_in_args_obj(sub_obj, _depth + 1, _in_raw_wrapper=False):
+                return True
+            pos = max(brace_idx + 1, end_idx)
+        return False
+    if isinstance(parsed, str):
+        return _has_duplicate_keys_in_json_arg_str(parsed, _depth + 1)
+    return _has_duplicate_keys_in_args_obj(parsed, _depth + 1, _in_raw_wrapper=(not isinstance(parsed, Mapping)))
+
+
+def _has_duplicate_keys_in_args_obj(obj: Any, _depth: int = 0, _in_raw_wrapper: bool = False) -> bool:
+    if _depth > 16:
+        return True
+    if _in_raw_wrapper and isinstance(obj, str):
+        return _has_duplicate_keys_in_json_arg_str(obj, _depth + 1)
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            child_raw = _in_raw_wrapper or (k in {"_raw", "_raw_nested"})
+            if child_raw and isinstance(v, str):
+                if _has_duplicate_keys_in_json_arg_str(v, _depth + 1):
+                    return True
+            elif isinstance(v, (Mapping, list, tuple)):
+                if _has_duplicate_keys_in_args_obj(v, _depth + 1, _in_raw_wrapper=child_raw):
+                    return True
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            if _in_raw_wrapper and isinstance(item, str):
+                if _has_duplicate_keys_in_json_arg_str(item, _depth + 1):
+                    return True
+            elif isinstance(item, (Mapping, list, tuple)):
+                if _has_duplicate_keys_in_args_obj(item, _depth + 1, _in_raw_wrapper=_in_raw_wrapper):
+                    return True
+    return False
+
+
 def _parse_tool_arguments(raw_args: Any) -> dict[str, Any]:
     if isinstance(raw_args, dict):
         return dict(raw_args)
@@ -261,16 +481,18 @@ def _is_valid_token_bytes_list(val: Any) -> bool:
     return all(isinstance(b, int) and not isinstance(b, bool) and 0 <= b <= 255 for b in val)
 
 
-def _is_valid_top_logprobs_value(val: Any) -> bool:
+def _is_valid_top_logprobs_value(val: Any, *, require_token_logprob_obj: bool = False) -> bool:
     if val is None:
-        return True
+        return not require_token_logprob_obj
     if isinstance(val, Mapping):
+        if require_token_logprob_obj or not val:
+            return False
         return all(isinstance(k, str) and _is_valid_finite_nonbool_num(v) for k, v in val.items())
     if isinstance(val, list):
         for item in val:
-            if not isinstance(item, Mapping):
+            if not isinstance(item, Mapping) or not item:
                 return False
-            if "token" in item or "logprob" in item:
+            if require_token_logprob_obj or ("token" in item or "logprob" in item):
                 if not isinstance(item.get("token"), str):
                     return False
                 if not _is_valid_finite_nonbool_num(item.get("logprob")):
@@ -289,32 +511,24 @@ def _is_valid_logprobs_mapping(lp: Any) -> bool:
         return True
     if not isinstance(lp, Mapping):
         return False
-    if "content" in lp and lp.get("content") is not None:
-        lp_c = lp.get("content")
-        if not isinstance(lp_c, list):
-            return False
-        for entry in lp_c:
-            if not isinstance(entry, Mapping):
+    for seq_k in ("content", "refusal"):
+        if seq_k in lp and lp.get(seq_k) is not None:
+            lp_seq = lp.get(seq_k)
+            if not isinstance(lp_seq, list):
                 return False
-            if not isinstance(entry.get("token"), str):
-                return False
-            if not _is_valid_finite_nonbool_num(entry.get("logprob")):
-                return False
-            if "bytes" in entry and not _is_valid_token_bytes_list(entry.get("bytes")):
-                return False
-            if "top_logprobs" in entry and not _is_valid_top_logprobs_value(entry.get("top_logprobs")):
-                return False
-    if "refusal" in lp and lp.get("refusal") is not None:
-        lp_r = lp.get("refusal")
-        if not isinstance(lp_r, list):
-            return False
-        for entry in lp_r:
-            if not isinstance(entry, Mapping):
-                return False
-            if not isinstance(entry.get("token"), str):
-                return False
-            if not _is_valid_finite_nonbool_num(entry.get("logprob")):
-                return False
+            for entry in lp_seq:
+                if not isinstance(entry, Mapping):
+                    return False
+                if not isinstance(entry.get("token"), str):
+                    return False
+                if not _is_valid_finite_nonbool_num(entry.get("logprob")):
+                    return False
+                if "bytes" in entry and not _is_valid_token_bytes_list(entry.get("bytes")):
+                    return False
+                if "top_logprobs" in entry and not _is_valid_top_logprobs_value(
+                    entry.get("top_logprobs"), require_token_logprob_obj=True
+                ):
+                    return False
     if "token" in lp and lp.get("token") is not None and not isinstance(lp.get("token"), str):
         return False
     if "logprob" in lp and lp.get("logprob") is not None and not _is_valid_finite_nonbool_num(lp.get("logprob")):
@@ -364,17 +578,30 @@ def _is_valid_embedded_choices(choices: Any) -> bool:
         return False
     from openai.types.chat.chat_completion import Choice
 
+    n_ch = len(choices)
+    seen_indices: set[int] = set()
     for ch in choices:
         if not isinstance(ch, Mapping):
             return False
         idx_v = ch.get("index")
-        if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v > 65535:
+        if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v >= n_ch or idx_v in seen_indices:
             return False
+        seen_indices.add(idx_v)
         fr = ch.get("finish_reason")
         if fr is not None and (not isinstance(fr, str) or fr not in _VALID_CHAT_FINISH_REASONS):
             return False
         if "logprobs" in ch and not _is_valid_logprobs_mapping(ch.get("logprobs")):
             return False
+        w_msg = ch.get("message")
+        if isinstance(w_msg, Mapping) and isinstance(w_msg.get("tool_calls"), list):
+            for tc_item in w_msg["tool_calls"]:
+                if isinstance(tc_item, Mapping):
+                    tc_fn = tc_item.get("function")
+                    if isinstance(tc_fn, Mapping):
+                        tc_args = tc_fn.get("arguments")
+                        if isinstance(tc_args, str) and tc_args.strip():
+                            if _has_duplicate_keys_in_json_arg_str(tc_args):
+                                return False
         try:
             Choice.model_validate(dict(ch), strict=True)
         except Exception:
@@ -628,16 +855,26 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raise ValueError("HTTP wire JSON missing valid choices[0] object")
 
             field_violation = False
+            if "finish_reason" in parsed_obj and parsed_obj.get("finish_reason") is not None:
+                r_fr = parsed_obj.get("finish_reason")
+                if not isinstance(r_fr, str) or r_fr not in _VALID_CHAT_FINISH_REASONS:
+                    field_violation = True
+            n_w_ch = len(w_choices)
+            seen_w_indices: set[int] = set()
             for ch_idx, w_ch in enumerate(w_choices):
                 if not isinstance(w_ch, Mapping):
                     if ch_idx == 0:
                         raise ValueError("HTTP wire JSON choices[0] must be an object")
                     field_violation = True
                     continue
-                if "index" in w_ch and w_ch.get("index") is not None:
+                if "index" not in w_ch or w_ch.get("index") is None:
+                    field_violation = True
+                else:
                     idx_v = w_ch.get("index")
-                    if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v > 65535:
+                    if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v >= n_w_ch or idx_v in seen_w_indices:
                         field_violation = True
+                    else:
+                        seen_w_indices.add(idx_v)
                 w_finish = w_ch.get("finish_reason")
                 if w_finish is not None and not isinstance(w_finish, str):
                     if ch_idx == 0:
@@ -690,11 +927,8 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                                     raise ValueError("HTTP wire JSON tool_calls[].function.arguments must be str or object")
                                 field_violation = True
                             elif isinstance(tc_args, str) and tc_args.strip():
-                                try:
-                                    loads_json_strict_no_dup_keys(tc_args)
-                                except ValueError as exc:
-                                    if "Duplicate JSON object key" in str(exc):
-                                        field_violation = True
+                                if _has_duplicate_keys_in_json_arg_str(tc_args):
+                                    field_violation = True
                 if _contains_nonfinite_or_overflow_number(w_ch.get("logprobs")):
                     field_violation = True
                 if "logprobs" in w_ch and not _is_valid_logprobs_mapping(w_ch.get("logprobs")):
