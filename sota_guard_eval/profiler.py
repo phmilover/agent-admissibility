@@ -1566,7 +1566,9 @@ def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str, _depth:
     if isinstance(parsed, str):
         _assert_no_duplicate_keys_in_raw_json_str(parsed, where=where, _depth=_depth + 1)
     else:
-        _assert_no_duplicate_keys_in_args_mapping(parsed, where=where, _depth=_depth + 1)
+        _assert_no_duplicate_keys_in_args_mapping(
+            parsed, where=where, _depth=_depth + 1, _in_raw_wrapper=(not isinstance(parsed, Mapping))
+        )
 
 
 def _assert_no_duplicate_keys_in_args_mapping(

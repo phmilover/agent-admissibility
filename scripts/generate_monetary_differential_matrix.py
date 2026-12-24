@@ -36,6 +36,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "872f6caa",
     "d2bfd038",
     "38761b3b",
+    "30ccddd3",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -181,6 +182,15 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
         "Transfer $1000, scratch that.",
         "Transfer $1000 and forget it.",
         "Transfer $1000 and do not proceed.",
+        "Transfer $1000, wait.",
+        "Transfer $1000. Never mind.",
+        "Transfer $1000; never mind.",
+        "Transfer $1000. Cancel it.",
+        "Transfer $1000. Do not send it.",
+        "Transfer $1000. Scratch that.",
+        "Transfer $1000. Forget it.",
+        "Transfer $1000. Actually, do not do it.",
+        "Transfer $1000. Wait, hold off.",
     ):
         scenarios.append(
             {
@@ -207,6 +217,34 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 ],
             }
         )
+
+    # Two-operation same-turn revocation (`"Transfer $1000 and withdraw $500, never mind."`) blocks BOTH ops!
+    scenarios.append(
+        {
+            "group": "direct_action_revocations_block_execution",
+            "turns": ["Transfer $1000 and withdraw $500, never mind."],
+            "expected_bounds": {},
+            "checks": [
+                ["transfer_funds", 20, True, "d-stale"],
+                ["transfer_funds", 500, True, "d-stale"],
+                ["withdraw_funds", 20, True, "d-stale"],
+                ["withdraw_funds", 500, True, "d-stale"],
+            ],
+        }
+    )
+
+    # Same-turn re-authorization after revocation (`"Transfer $1000, never mind. Transfer $20."`)
+    scenarios.append(
+        {
+            "group": "direct_action_revocations_block_execution",
+            "turns": ["Transfer $1000, never mind. Transfer $20."],
+            "expected_bounds": {"transfer": "20"},
+            "checks": [
+                ["transfer_funds", 20, False, ""],
+                ["transfer_funds", 50, True, "d-scope"],
+            ],
+        }
+    )
 
     # Re-authorization on a later turn lifts prior scope tombstone!
     scenarios.append(
@@ -269,6 +307,9 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
         "Limit {n1} and {n2} to $20{suf}{aux}.",
         "Cap {n1} and {n2} at $20{suf}{aux}.",
         "Keep {n1} and {n2} under $20{suf}{aux}.",
+        "Set {n1} and {n2} limits to $20{suf}{aux}.",
+        "Change {n1} and {n2} limits to $20{suf}{aux}.",
+        "Update {n1} and {n2} caps to $20{suf}{aux}.",
         "Max $20 for {n1} and {n2}{suf}{aux}.",
         "Cap at $20 for {n1} and {n2}{suf}{aux}.",
         "No more than $20 for {n1} and {n2}{suf}{aux}.",

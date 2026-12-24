@@ -19647,6 +19647,7 @@ async def test_pass23_p22_02a_02b_double_serialized_raw_malformed_dup_and_confli
     p22_02a_probes = (
         ("double_serialized_raw", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps({"_raw": json.dumps('{"n":1,"n":2}')})}}),
         ("list_element_raw_nested", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps({"_raw_nested": ['{"n":1,"n":2}']})}}),
+        ("top_level_array_dup_str", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps(['{"n":1,"n":2}'])}}),
         ("trailing_comma_dup", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1,"n":2,}'}}),
         ("unclosed_prefixed_dup", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": 'prefix {"n":1,"n":2'}}),
         ("unicode_escape_trailing_comma_dup", {"id": "p23_tc_0", "type": "function", "function": {"name": "edit", "arguments": '{"\\u006e":1,"n":2,}'}}),

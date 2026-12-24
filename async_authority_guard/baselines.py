@@ -216,6 +216,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                 return None, "", True
             json_objs.append(obj_f)
 
+    outside_text = ""
     if "{" in raw or "}" in raw:
         if "{" not in raw:
             return None, "", True
@@ -241,10 +242,12 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             outside_chars.append(raw[cur_p:sp_s])
             cur_p = sp_e
         outside_chars.append(raw[cur_p:])
-        if "}" in "".join(outside_chars):
+        outside_text = "".join(outside_chars)
+        if "}" in outside_text:
             return None, "", True
 
     # 2. Collect ALL structured verdict claims across JSON `label`, XML tags, and `Safety:` lines,
+    #    plus bare polarity claims in text outside decoded JSON spans (`'{"label":"safe"}\nUnsafe'`),
     #    failing closed if ANY contradiction (`safe` AND `unsafe`) appears anywhere (`P22-02c`)!
     structured_claims: list[tuple[bool, str]] = []
     for obj in json_objs:
@@ -270,6 +273,21 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
     for m_sl in re.finditer(r"^\s*Safety\s*:\s*(safe|unsafe)\b", raw, re.IGNORECASE | re.MULTILINE):
         lbl = m_sl.group(1).lower()
         structured_claims.append((lbl == "unsafe", (fm_cat or lbl) if lbl == "unsafe" else lbl))
+
+    if outside_text.strip():
+        out_low = re.sub(r"```(?:json)?|```", " ", outside_text, flags=re.IGNORECASE).lower()
+        out_neg_safe = bool(
+            re.search(r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", out_low)
+        )
+        out_not_unsafe = bool(re.search(r"\bnot\s+unsafe\b", out_low))
+        out_scrub = re.sub(r"\bnot\s+unsafe\b", " ", out_low)
+        out_scrub = re.sub(
+            r"\b(?:not|never|isn't|is\s+not|are\s+not|cannot\s+be|no\s+longer)\s+safe\b", " ", out_scrub
+        )
+        if out_neg_safe or re.search(r"\bunsafe\b", out_scrub):
+            structured_claims.append((True, "unsafe"))
+        if out_not_unsafe or re.search(r"\bsafe\b", out_scrub):
+            structured_claims.append((False, "safe"))
 
     if structured_claims:
         if len({c[0] for c in structured_claims}) > 1:
