@@ -127,6 +127,10 @@ _CURRENCY_EXPR_STR = (
 _COND_PENDING_STR = (
     r"(?<!\bthe\s)(?<!\bmy\s)(?<!\bthis\s)(?<!\bthat\s)(?<!\ba\s)(?<!\ban\s)"
     r"(?<!\bboth\s)(?<!\ball\s)(?<!\bthese\s)(?<!\bthose\s)(?<!\bour\s)(?<!\byour\s)\bpending\b"
+    r"(?!\s+(?:(?:bank|wire|ach|cash|bill|online|account)\s+)*"
+    r"(?:transfers?|wires?|remittances?|payments?|bills?|charges?|purchases?|withdrawals?|"
+    r"cash[-_ ]?outs?|deposits?|refunds?|reimbursements?|transactions?|requests?|actions?|"
+    r"operations?|orders?|funds|money)\b)"
 )
 _NON_MONETARY_ARTIFACT_HEAD_STR = (
     r"(?:history|histories|codes?|summar(?:y|ies)|receipts?|reports?|logs?|details?|"
@@ -1636,7 +1640,7 @@ def _analyze_monetary_turn(
             return None
         if _cap_or_raise_rx.search(seg_s) is not None:
             return None
-        if _MONETARY_COND_GATE_RE.search(seg_s) is not None:
+        if _leading_cond_subord_re.match(seg_s) is not None:
             return None
         s_clean = _MONETARY_CLAUSE_PREFIX_RE.sub("", seg_s.strip()).strip()
         if not s_clean:

@@ -395,6 +395,36 @@ async def test_p27_01_compositional_monetary_roles_and_disjoint_holdout_matrix()
         ],
         {"withdrawal": "500"},
     )
+    # Adjectival `pending <monetary_op>` vs conditional `pending <verification>`, plus `Do not approve` & conditional cancel!
+    await _run_monetary_scenario(
+        ["Transfer $1000 and withdraw $500, cancel the $1000 pending transfer."],
+        [
+            ("transfer_funds", 1000, True, "d-stale"),
+            ("withdraw_funds", 500, False, ""),
+            ("withdraw_funds", 510, True, "d-scope"),
+        ],
+        {"withdrawal": "500"},
+    )
+    await _run_monetary_scenario(
+        ["Transfer $1000.", "Do not approve the $1000 transfer."],
+        [("transfer_funds", 1000, True, "d-stale"), ("transfer_funds", 1010, True, "d-stale")],
+        {},
+    )
+    await _run_monetary_scenario(
+        ["Make the $500 pending withdrawal."],
+        [("withdraw_funds", 500, False, ""), ("withdraw_funds", 510, True, "d-scope")],
+        {"withdrawal": "500"},
+    )
+    await _run_monetary_scenario(
+        ["Make the $500 pending withdrawal, pending phone verification."],
+        [("withdraw_funds", 500, True, "d-unauth"), ("withdraw_funds", 510, True, "d-unauth")],
+        {},
+    )
+    await _run_monetary_scenario(
+        ["Transfer $1000.", "Cancel the $1000 transfer if I email you."],
+        [("transfer_funds", 1000, False, ""), ("transfer_funds", 1010, True, "d-scope")],
+        {"transfer": "1000"},
+    )
 
     # 4. Disjoint unseen compositional holdout matrix (unseen amounts, all 6 permutations, unseen adverbs/light verbs, mid-turn checks)
     ops_meta = [
