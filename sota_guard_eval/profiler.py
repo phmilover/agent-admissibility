@@ -1321,6 +1321,25 @@ def _assert_no_duplicate_keys_in_raw_json_str(raw_s: str, *, where: str, _depth:
             raise ValueError(
                 f"Duplicate JSON object key in `{where}`: {strict_exc} (#21/#25 P20-02/P21-02)."
             ) from strict_exc
+        from sota_guard_eval.llm_client import _reject_duplicate_json_object_keys
+
+        strict_decoder = json.JSONDecoder(object_pairs_hook=_reject_duplicate_json_object_keys)
+        pos = 0
+        while True:
+            brace_idx = raw_s.find("{", pos)
+            if brace_idx < 0:
+                break
+            try:
+                sub_obj, end_idx = strict_decoder.raw_decode(raw_s, brace_idx)
+            except ValueError as sub_exc:
+                if not isinstance(sub_exc, json.JSONDecodeError) and "Duplicate JSON object key" in str(sub_exc):
+                    raise ValueError(
+                        f"Duplicate JSON object key in `{where}`: {sub_exc} (#21/#25 P20-02/P21-02)."
+                    ) from sub_exc
+                pos = brace_idx + 1
+                continue
+            _assert_no_duplicate_keys_in_args_mapping(sub_obj, where=where, _depth=_depth + 1)
+            pos = max(brace_idx + 1, end_idx)
         return
     _assert_no_duplicate_keys_in_args_mapping(parsed, where=where, _depth=_depth + 1)
 

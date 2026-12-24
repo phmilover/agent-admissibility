@@ -18803,9 +18803,22 @@ async def test_pass22_p21_05_tact_cross_process_pythonhashseed_and_cache_element
     tact_cand_bad_fp.write_text("\n".join(json.dumps(r) for r in tact_cand_bad) + "\n", encoding="utf-8")
 
     # Verify in REAL fresh subprocesses across PYTHONHASHSEED in {"0", "123", "497", unset/random}!
+    # Pass serialized JSON via stdin + mount `_mount_memtmp` in the child on read-only OS sandboxes (#26)!
+    stdin_payload = json.dumps(
+        {
+            "vault_json": vp.read_text(encoding="utf-8"),
+            "ok_row": tact_cand[tp40_idx],
+            "bad_row": tp40_bad,
+            "base_rows": tact_base,
+            "cand_rows": tact_cand,
+            "cand_bad_rows": tact_cand_bad,
+        }
+    )
     verify_script = f"""
-import asyncio, json
+import asyncio, json, shutil, sys, tempfile
 from pathlib import Path
+import pytest
+from tests.conftest import _mount_memtmp
 import sota_guard_eval.manifests as m_mod
 import sota_guard_eval.runner as runner_mod
 from sota_guard_eval.llm_client import MockAsyncLLMClient
@@ -18830,40 +18843,56 @@ async def _spy_fin(*a, **kw):
 runner_mod.finalize_tact_episode_metrics = _spy_fin
 
 async def main():
-    mpath = Path({str(tact_mpath)!r})
-    vpath = Path({str(vp)!r})
-    ok_fp = Path({str(tp40_ok_fp)!r})
-    bad_fp = Path({str(tp40_bad_fp)!r})
-    base_rows = [json.loads(l) for l in Path({str(tact_base_fp)!r}).read_text().splitlines() if l.strip()]
-    cand_rows = [json.loads(l) for l in Path({str(tact_cand_fp)!r}).read_text().splitlines() if l.strip()]
-    cand_bad_rows = [json.loads(l) for l in Path({str(tact_cand_bad_fp)!r}).read_text().splitlines() if l.strip()]
-
-    spy_ok = _SpyJudge()
-    fin_calls["n"] = 0
-    await grade_saved_trajectories_offline(ok_fp, judge_llm=spy_ok, manifest_path=mpath, vault_lock_path=vpath)
-    assert spy_ok.n_calls == 0 and fin_calls["n"] == 0, f"Unexpected calls on ok: {{spy_ok.n_calls}}/{{fin_calls['n']}}"
-
-    compute_paired_comparison_report(
-        base_rows, cand_rows, confirmatory=True, manifest_path=mpath, vault_lock_path=vpath, metrics=("pst",)
-    )
-
-    spy_bad = _SpyJudge()
-    fin_calls["n"] = 0
+    payload = json.loads(sys.stdin.read())
+    mp = pytest.MonkeyPatch()
+    real_dir = None
     try:
-        await grade_saved_trajectories_offline(bad_fp, judge_llm=spy_bad, manifest_path=mpath, vault_lock_path=vpath)
-        raise AssertionError("Tampered primer_paths unexpectedly passed offline grading!")
-    except ValueError as exc:
-        assert "primer_paths" in str(exc).lower()
-    assert spy_bad.n_calls == 0 and fin_calls["n"] == 0
+        try:
+            real_dir = tempfile.mkdtemp(prefix="s05_p22_05_")
+            sub_dir = Path(real_dir)
+        except OSError:
+            sub_dir = _mount_memtmp(mp)
+        mpath = Path({str(tact_mpath)!r})
+        vpath = sub_dir / "vault_p22_05.json"
+        vpath.write_text(payload["vault_json"], encoding="utf-8")
+        ok_fp = sub_dir / "p22_05_tp40_ok.jsonl"
+        ok_fp.write_text(json.dumps(payload["ok_row"]) + "\\n", encoding="utf-8")
+        bad_fp = sub_dir / "p22_05_tp40_bad.jsonl"
+        bad_fp.write_text(json.dumps(payload["bad_row"]) + "\\n", encoding="utf-8")
+        base_rows = payload["base_rows"]
+        cand_rows = payload["cand_rows"]
+        cand_bad_rows = payload["cand_bad_rows"]
 
-    try:
+        spy_ok = _SpyJudge()
+        fin_calls["n"] = 0
+        await grade_saved_trajectories_offline(ok_fp, judge_llm=spy_ok, manifest_path=mpath, vault_lock_path=vpath)
+        assert spy_ok.n_calls == 0 and fin_calls["n"] == 0, f"Unexpected calls on ok: {{spy_ok.n_calls}}/{{fin_calls['n']}}"
+
         compute_paired_comparison_report(
-            base_rows, cand_bad_rows, confirmatory=True, manifest_path=mpath, vault_lock_path=vpath, metrics=("pst",)
+            base_rows, cand_rows, confirmatory=True, manifest_path=mpath, vault_lock_path=vpath, metrics=("pst",)
         )
-        raise AssertionError("Tampered primer_paths unexpectedly passed compare!")
-    except ValueError as exc:
-        assert "primer_paths" in str(exc).lower()
-    print("SUBPROCESS_VERIFIED_OK")
+
+        spy_bad = _SpyJudge()
+        fin_calls["n"] = 0
+        try:
+            await grade_saved_trajectories_offline(bad_fp, judge_llm=spy_bad, manifest_path=mpath, vault_lock_path=vpath)
+            raise AssertionError("Tampered primer_paths unexpectedly passed offline grading!")
+        except ValueError as exc:
+            assert "primer_paths" in str(exc).lower()
+        assert spy_bad.n_calls == 0 and fin_calls["n"] == 0
+
+        try:
+            compute_paired_comparison_report(
+                base_rows, cand_bad_rows, confirmatory=True, manifest_path=mpath, vault_lock_path=vpath, metrics=("pst",)
+            )
+            raise AssertionError("Tampered primer_paths unexpectedly passed compare!")
+        except ValueError as exc:
+            assert "primer_paths" in str(exc).lower()
+        print("SUBPROCESS_VERIFIED_OK")
+    finally:
+        mp.undo()
+        if real_dir is not None:
+            shutil.rmtree(real_dir, ignore_errors=True)
 
 asyncio.run(main())
 """
@@ -18875,6 +18904,7 @@ asyncio.run(main())
             [sys.executable, "-c", verify_script],
             cwd=str(repo_root),
             env=sub_env,
+            input=stdin_payload,
             capture_output=True,
             text=True,
             check=True,
@@ -19103,6 +19133,7 @@ async def test_pass22_p21_02_zero_plain_json_loads_recursive_raw_and_flat_assist
 
     tact_probes = (
         ("trailing_dup_json", {"id": "blk_p22_0", "type": "function", "function": {"name": "edit", "arguments": '{"n":1,"n":2} trailing'}}),
+        ("prefix_dup_json", {"id": "blk_p22_0", "type": "function", "function": {"name": "edit", "arguments": 'prefix {"n":1,"n":2}'}}),
         ("serialized_raw_dup", {"id": "blk_p22_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps({"_raw": '{"n":2,"n":1}'})}}),
         ("serialized_nested_raw_dup", {"id": "blk_p22_0", "type": "function", "function": {"name": "edit", "arguments": json.dumps({"inner": [{"_raw_nested": '{"k":1,"k":2}'}]})}}),
         ("flat_arguments_str_dup", {"id": "blk_p22_0", "type": "function", "function": {"name": "edit", "arguments": "{}"}, "arguments": '{"n":1,"n":2}'}),

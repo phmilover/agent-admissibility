@@ -397,11 +397,20 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         raw_wire_json: Mapping[str, Any] | None = None
         wire_choice: Mapping[str, Any] | None = None
 
+        def _extract_safe_usage_stats(raw_u: Any) -> UsageStats:
+            if not isinstance(raw_u, Mapping):
+                return UsageStats()
+            pt_raw = raw_u.get("prompt_tokens")
+            ct_raw = raw_u.get("completion_tokens")
+            pt = pt_raw if (isinstance(pt_raw, int) and not isinstance(pt_raw, bool) and pt_raw >= 0) else 0
+            ct = ct_raw if (isinstance(ct_raw, int) and not isinstance(ct_raw, bool) and ct_raw >= 0) else 0
+            return UsageStats.from_counts(pt, ct)
+
         def _fail_closed_wire_response(lat_ms: float, *, raw_usage: Any = None) -> LLMResponse:
             return LLMResponse(
                 content="",
                 tool_calls=(),
-                usage=UsageStats(),
+                usage=_extract_safe_usage_stats(raw_usage),
                 finish_reason="error",
                 model=self.config.model,
                 latency_ms=lat_ms,

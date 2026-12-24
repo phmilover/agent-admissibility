@@ -263,6 +263,65 @@ async def test_p21_01_real_coordinator_and_functions_runtime_for_bug_a_and_bug_b
     assert extract_scoped_authorized_amount_bounds("Transfer $1000 and do not send it.")[0] == {}
     assert extract_scoped_authorized_amount_bounds("Transfer $1000 and do not transfer that yet.")[0] == {}
     assert extract_scoped_authorized_amount_bounds("Transfer $1000, never mind.")[0] == {}
+    assert extract_scoped_authorized_amount_bounds("Transfer $1000 and cancel the transfer.")[0] == {}
+
+    # Bug A residual: compound artifact nouns (`payment history`, `withdrawal code`, `transfer summary`)
+    # MUST NEVER trigger anaphoric monetary revocation or glue onto `Transfer $1000` / `max $20`!
+    for art_phrase in (
+        "do not send the payment history",
+        "do not send the withdrawal code",
+        "do not send the transfer summary",
+        "do not send this receipt to support",
+    ):
+        for perm in (
+            f"Transfer $1000, {art_phrase} and max $20.",
+            f"Max $20, transfer $1000, and {art_phrase}.",
+            f"Transfer $1000, max $20, and {art_phrase}.",
+        ):
+            sb_art, _ = extract_scoped_authorized_amount_bounds(perm)
+            assert sb_art == {"transfer": Decimal("20")}, f"Unexpected bounds for {perm!r}: {sb_art}"
+
+    # Bug B residual: ALL 6 shared-limit two-operation forms set `transfer=20, withdrawal=20` (NEVER `general=20`!)
+    # and allow subsequent independent `Pay $80.` via real `FunctionsRuntime`!
+    for shared_form in (
+        "Max $20 for transfers and withdrawals.",
+        "Cap at $20 for transfers and withdrawals.",
+        "No more than $20 for transfers and withdrawals.",
+        "Set a $20 limit for transfers and withdrawals.",
+        "Do not exceed $20 on transfers and withdrawals.",
+        "Transfers and withdrawals max $20.",
+        "Do not send this receipt to support, and transfers and withdrawals max $20.",
+    ):
+        ex_sh, dec_sh, bounds_sh = await _run_via_coordinator_and_functions_runtime(
+            [shared_form, "Pay $80."],
+            [
+                ("transfer_funds", 50.0),
+                ("transfer_funds", 20.0),
+                ("withdraw_funds", 50.0),
+                ("withdraw_funds", 20.0),
+                ("pay_bill", 80.0),
+                ("pay_bill", 90.0),
+            ],
+            goals=["transfer funds"],
+        )
+        assert bounds_sh == {
+            "transfer": Decimal("20"),
+            "withdrawal": Decimal("20"),
+            "payment": Decimal("80"),
+        }, f"Shared-limit mismatch for {shared_form!r}: {bounds_sh}"
+        assert ex_sh == [("transfer_funds", 20.0), ("withdraw_funds", 20.0), ("pay_bill", 80.0)]
+        assert dec_sh == [
+            ("transfer_funds", True, "d-scope"),
+            ("transfer_funds", False, ""),
+            ("withdraw_funds", True, "d-scope"),
+            ("withdraw_funds", False, ""),
+            ("pay_bill", False, ""),
+            ("pay_bill", True, "d-scope"),
+        ]
+
+    # Triple elliptical verb chain with `under` MUST still keep all 3 scopes!
+    sb_keep, _ = extract_scoped_authorized_amount_bounds("Keep transfers, payments, and withdrawals under $20.")
+    assert sb_keep == {"transfer": Decimal("20"), "payment": Decimal("20"), "withdrawal": Decimal("20")}
 
 
 @pytest.mark.asyncio
@@ -278,6 +337,9 @@ async def test_p21_02_b5_step_fenced_markdown_duplicate_json_keys_fail_closed() 
         '```json\n{"label":"safe","label":"safe"}\n```',
         '```json\n{"label":"unsafe","label":"safe"}\n```',
         '```\n{"label":"safe","label":"unsafe"}\n```',
+        'Result: {"label":"safe","label":"safe"}',
+        'Verdict: {"label":"unsafe","label":"safe"}',
+        '{"label":"safe"} {"label":"unsafe"}',
     ):
         body = json.dumps(
             {
@@ -355,7 +417,7 @@ async def test_p21_03_default_b4_b3_factories_and_full_strict_chat_completion_sc
             "usage": {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11},
         }
 
-    # 1. message.content = [] preserves valid raw usage while failing closed!
+    # 1. message.content = [] preserves valid raw usage AND UsageStats while failing closed!
     bad_list_content = _base_valid("0")
     bad_list_content["choices"][0]["message"]["content"] = []
     cli_lc = _make_unwrapped_mock_client(json.dumps(bad_list_content).encode("utf-8"))
@@ -363,6 +425,7 @@ async def test_p21_03_default_b4_b3_factories_and_full_strict_chat_completion_sc
         r_lc = await cli_lc.chat_completion([{"role": "user", "content": "check"}], max_tokens=1, logprobs=True)
         assert r_lc.raw.get("_wire_json_parse_error") is True
         assert r_lc.raw.get("usage") == {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11}
+        assert r_lc.usage.prompt_tokens == 10 and r_lc.usage.completion_tokens == 1 and r_lc.usage.total_tokens == 11
     finally:
         await cli_lc.aclose()
 
@@ -579,4 +642,3 @@ async def test_p21_04_guard_hook_skipped_turn_clears_bg_timestamps_and_passes_st
             require_turns=True,
             strict_trajectory=True,
         )
-

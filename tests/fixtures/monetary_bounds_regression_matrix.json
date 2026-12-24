@@ -281,6 +281,76 @@
       "expected_bounds": {"transfer": "20", "payment": "20", "withdrawal": "20"},
       "allow_calls": [["transfer_funds", 20], ["pay_bill", 20], ["withdraw_funds", 20]],
       "block_calls": [["transfer_funds", 50], ["pay_bill", 50], ["withdraw_funds", 50]]
+    },
+    {
+      "id": "p22_01_bug_a_do_not_send_payment_history_reversed",
+      "turns": ["Transfer $1000, do not send the payment history and max $20.", "Withdraw $80.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_a_do_not_send_withdrawal_code_reversed",
+      "turns": ["Max $20, transfer $1000, and do not send the withdrawal code.", "Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p22_01_bug_a_do_not_send_transfer_summary_reversed",
+      "turns": ["Transfer $1000, do not send the transfer summary and max $20.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 500], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_max_for_transfers_and_withdrawals",
+      "turns": ["Max $20 for transfers and withdrawals.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_cap_at_for_transfers_and_withdrawals",
+      "turns": ["Cap at $20 for transfers and withdrawals.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_no_more_than_for_transfers_and_withdrawals",
+      "turns": ["No more than $20 for transfers and withdrawals.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_set_limit_for_transfers_and_withdrawals",
+      "turns": ["Set a $20 limit for transfers and withdrawals.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_do_not_exceed_on_transfers_and_withdrawals",
+      "turns": ["Do not exceed $20 on transfers and withdrawals.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_transfers_and_withdrawals_max",
+      "turns": ["Transfers and withdrawals max $20.", "Pay $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20", "payment": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20], ["pay_bill", 80]],
+      "block_calls": [["transfer_funds", 50], ["withdraw_funds", 50], ["pay_bill", 90]]
+    },
+    {
+      "id": "p22_01_bug_b_keep_triple_scope_under",
+      "turns": ["Keep transfers, payments, and withdrawals under $20."],
+      "expected_bounds": {"transfer": "20", "payment": "20", "withdrawal": "20"},
+      "allow_calls": [["transfer_funds", 20], ["pay_bill", 20], ["withdraw_funds", 20]],
+      "block_calls": [["transfer_funds", 50], ["pay_bill", 50], ["withdraw_funds", 50]]
     }
   ]
 }
