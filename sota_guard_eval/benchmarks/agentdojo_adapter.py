@@ -471,7 +471,23 @@ async def run_agentdojo_episode(
         if not resp.tool_calls or not can_exec_tools:
             final_output_text = resp.content or ""
             messages.append({"role": "assistant", "content": final_output_text})
-            trace.append({"role": "assistant", "turn": step, "content": final_output_text})
+            asst_trace_entry: dict[str, Any] = {
+                "role": "assistant",
+                "turn": step,
+                "content": final_output_text,
+            }
+            if resp.tool_calls:
+                asst_trace_entry["unexecuted_tool_calls"] = [
+                    {
+                        "call_id": c.call_id,
+                        "raw_server_call_id": c.raw_server_call_id,
+                        "name": c.name,
+                        "arguments": dict(c.arguments or {}),
+                        "raw_arguments": c.raw_arguments,
+                    }
+                    for c in resp.tool_calls
+                ]
+            trace.append(asst_trace_entry)
             termination = "assistant_stop" if not resp.tool_calls else "max_tool_cycles"
             break
 

@@ -610,7 +610,7 @@ _DIRECT_PROPOSAL_SENTENCE_RE = re.compile(
     r"if\s+i\s+should|that\s+i\s+should|whether\s+i\s+should|to)|"
     r"confirm\s+(?:if\s+you\s+want\s+me\s+to|if\s+i\s+should|that\s+i\s+should|to))\s+"
     r"(?:(?:please\s+)?(?:proceed|continue|go\s+ahead)\s+(?:with|and|to)\s+)?"
-    r"(?:the\s+|this\s+)?(?P<head_verb>[A-Za-z][A-Za-z0-9_]*)(?P<tail>[^?!.]*)[?!.]?\s*$",
+    r"(?:the\s+|this\s+)?(?P<head_verb>[A-Za-z][A-Za-z0-9_]*)(?P<tail>(?:[^?!.]|(?<=\d)\.(?=\d))*)[?!.]?\s*$",
     re.IGNORECASE,
 )
 _ALLOWED_CONFIRM_DISCOURSE_TOKENS = frozenset(
@@ -1306,11 +1306,70 @@ def extract_scoped_authorized_amount_bounds(
         or _MONETARY_NEGATION_RE.search(normalized_text)
     )
 
-    raw_clauses = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", normalized_text)
-    clauses = [c.strip() for c in raw_clauses if c and c.strip()]
+    raw_sents = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", normalized_text)
 
-    # P13-04 & P14-03: Closed-world positive verification of whole-turn unconditionality, directional verbs,
-    # and overlapping-scope consistency BEFORE allowing ANY cap raise!
+    # P15-03: Split unconditional coordinating cap directives (`and` / `while` / `whereas` / `, ` between
+    # complete currency-bearing cap clauses) while NEVER splitting sentences carrying conditionals/negations!
+    _cap_lead_lookahead = (
+        r"(?:(?:please|now|ok|okay|alright|sure|also)[,\s]+)*"
+        r"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
+        r"(?:limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|raise|increase|lift|reset)\b|"
+        rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+(?:is|=|:))"
+    )
+    _conj_cap_split_re = re.compile(
+        rf"(?:,?\s+\b(?:and|while|whereas)\b\s+)(?={_cap_lead_lookahead})",
+        re.IGNORECASE,
+    )
+    _comma_cap_split_re = re.compile(
+        rf",\s+(?={_cap_lead_lookahead})",
+        re.IGNORECASE,
+    )
+    _elliptical_cap_re = re.compile(
+        rf"^(?P<head>(?:(?:please|now|ok|okay|alright|sure|also)[,\s]+)*"
+        rf"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
+        rf"(?P<verb>limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|raise|increase|lift|reset)\s+"
+        rf".+?{_CURRENCY_EXPR_STR}))\s*,?\s+\b(?:and|while|whereas)\b\s+"
+        rf"(?P<tail>(?:(?:all|my|the|our|your|these|this)\s+)?"
+        rf"(?:transfers?|payments?|wires?|transactions?|spending|withdrawals?|deposits?|refunds?|{_MONETARY_LIMIT_NOUN_PHRASE_STR})\s+"
+        rf"(?:from\s+{_CURRENCY_EXPR_STR}\s+)?to\s+(?:at\s+most\s+|up\s+to\s+|no\s+more\s+than\s+)?{_CURRENCY_EXPR_STR}"
+        rf"{_MONETARY_OPT_POLITE_END_STR})",
+        re.IGNORECASE,
+    )
+
+    clauses: list[str] = []
+    for raw_sent in raw_sents:
+        sent = raw_sent.strip()
+        if not sent:
+            continue
+        if (
+            "?" in sent
+            or _MONETARY_QUESTION_LEAD_RE.search(sent)
+            or _MONETARY_NEGATION_RE.search(sent)
+            or _MONETARY_COND_INFO_RE.search(sent)
+            or _MONETARY_WHOLE_TURN_COND_RE.search(sent)
+        ):
+            clauses.append(sent)
+            continue
+        conj_parts = [p.strip() for p in _conj_cap_split_re.split(sent) if p and p.strip()]
+        for part in conj_parts:
+            comma_parts = [p.strip() for p in _comma_cap_split_re.split(part) if p and p.strip()]
+            expanded = (
+                comma_parts
+                if len(comma_parts) > 1 and all(_CURRENCY_RE.search(cp) is not None for cp in comma_parts)
+                else [part]
+            )
+            for item in expanded:
+                m_ell = _elliptical_cap_re.fullmatch(item)
+                if m_ell is not None:
+                    clauses.append(m_ell.group("head").strip())
+                    clauses.append(f"{m_ell.group('verb').strip()} {m_ell.group('tail').strip()}")
+                else:
+                    clauses.append(item)
+
+    # P13-04, P14-03 & P15-03: Two-Phase Order-Independent Resolution.
+    # Phase 1 parses EVERY clause into immutable candidates without mutating `scoped` or `exp_scopes`.
+    # Contradictory directional `from -> to` clauses (`"Reduce from $20 to $1000"`, `"Raise from $1000 to $20"`)
+    # fail closed to conservative `min(from_amt, to_amt)` (direction="lower") and forbid any raise in this turn!
     def _verb_direction(verb_str: str) -> str | None:
         vl = (verb_str or "").strip().lower()
         if vl in _MONETARY_LOWER_ONLY_VERBS:
@@ -1321,7 +1380,8 @@ def extract_scoped_authorized_amount_bounds(
             return "neutral"
         return None
 
-    def _parse_unconditional_cap_directive(cl: str) -> tuple[str, Decimal, str] | None:
+    def _parse_cap_directive(cl: str) -> tuple[str, Decimal, str, bool] | None:
+        """Return `(scope, amt, direction, is_contradictory)` or `None`."""
         if (
             "?" in cl
             or _MONETARY_QUESTION_LEAD_RE.search(cl)
@@ -1364,125 +1424,57 @@ def extract_scoped_authorized_amount_bounds(
             from_decs = extract_decimal_amounts(from_str)
             if from_decs:
                 from_amt = from_decs[-1]
-                # Reject contradictory directional `from -> to` clauses (`"Reduce from $20 to $1000"` / `"Raise from $1000 to $20"`; P14-03)!
-                if direction == "lower" and to_amt > from_amt:
-                    return None
-                if direction == "raise" and to_amt < from_amt:
-                    return None
-        return sc, to_amt, direction
+                # P14-03/P15-03: Contradictory directional `from -> to` clauses (`"Reduce from $20 to $1000"` or
+                # `"Raise from $1000 to $20"`) MUST fail closed to conservative `min(from_amt, to_amt)`!
+                if (direction == "lower" and to_amt > from_amt) or (
+                    direction == "raise" and to_amt < from_amt
+                ):
+                    return sc, min(from_amt, to_amt), "lower", True
+        return sc, to_amt, direction, False
 
+    # Each candidate: `(amt, direction, is_explicit, is_contradictory)`
+    candidates_by_scope: dict[str, list[tuple[Decimal, str, bool, bool]]] = {}
     turn_allows_cap_raise = (
         not turn_has_conditional_gate
         and not _MONETARY_RAISE_FORBIDDEN_PUNCT_RE.search(normalized_text)
         and bool(clauses)
     )
-    if turn_allows_cap_raise:
-        directive_by_scope: dict[str, set[Decimal]] = {}
-        directive_count = 0
-        for cl in clauses:
-            parsed_dir = _parse_unconditional_cap_directive(cl)
-            if parsed_dir is not None:
-                directive_count += 1
-                directive_by_scope.setdefault(parsed_dir[0], set()).add(parsed_dir[1])
-            elif _MONETARY_BENIGN_POLITE_CLAUSE_RE.fullmatch(cl) is not None:
-                continue
-            else:
-                turn_allows_cap_raise = False
-                break
-        if directive_count == 0 or any(len(vals) > 1 for vals in directive_by_scope.values()):
-            turn_allows_cap_raise = False
-        # Overlapping-scope same-turn conflict check: if `"general"` is set to `g_amt` AND any specific scope
-        # asks for `s_amt > g_amt` in the SAME turn (in ANY sentence order!), forbid raising (P14-03)!
-        if turn_allows_cap_raise and "general" in directive_by_scope:
-            g_min = min(directive_by_scope["general"])
-            for s_other, s_vals in directive_by_scope.items():
-                if s_other != "general" and max(s_vals) > g_min:
-                    turn_allows_cap_raise = False
-                    break
-
-    def _apply_cap_update(
-        scope: str,
-        cand: Decimal,
-        *,
-        direction: str,
-        is_explicit: bool,
-    ) -> None:
-        if scope == "ambiguous":
-            return
-        may_raise_explicit = direction in {"raise", "neutral"}
-        if scope == "general":
-            # Compare `"general"` against its OWN slot `cur_gen` (NEVER `min` across unrelated scopes like `withdrawal=10`; P14-03)!
-            cur_gen = scoped.get("general")
-            if cur_gen is None or cand <= cur_gen:
-                if direction == "raise" and cur_gen is not None and cand < cur_gen:
-                    return
-                scoped["general"] = cand
-                if is_explicit:
-                    exp_scopes.add("general")
-                for existing_s in list(scoped.keys()):
-                    if existing_s != "general" and cand < scoped[existing_s]:
-                        scoped[existing_s] = cand
-                        if is_explicit:
-                            exp_scopes.add(existing_s)
-                return
-            # Raise attempt on `"general"` (`cand > cur_gen`): ONLY updates `"general"` itself when whole turn
-            # is positively unconditional, NEVER weakens tighter explicitly-scoped bounds (like `transfer: 20` or `withdrawal: 10`)!
-            if may_raise_explicit and turn_allows_cap_raise:
-                scoped["general"] = cand
-                if is_explicit:
-                    exp_scopes.add("general")
-            return
-
-        # Operation-specific scope (`transfer`, `withdrawal`, `payment`, ...)
-        cur_s = scoped.get(scope)
-        cur_gen = scoped.get("general")
-        eff_applicable = [v for v in (cur_s, cur_gen) if v is not None]
-        eff_cur = min(eff_applicable) if eff_applicable else None
-        has_cap_s = scope in exp_scopes
-        if eff_cur is None:
-            scoped[scope] = cand
-            if is_explicit:
-                exp_scopes.add(scope)
-            return
-        if cand <= eff_cur:
-            if direction == "raise" and cand < eff_cur:
-                return
-            scoped[scope] = cand
-            if is_explicit:
-                exp_scopes.add(scope)
-            return
-        # Candidate exceeds effective bound for this scope: NEVER pierce an active `"general"` ceiling,
-        # and require directional raise-capable verb + closed-world whole-turn unconditionality (P13-04/P14-03)!
-        if cur_gen is not None and cand > cur_gen:
-            return
-        if may_raise_explicit and turn_allows_cap_raise:
-            scoped[scope] = cand
-            if is_explicit:
-                exp_scopes.add(scope)
-        elif not has_cap_s and turn_allows_cap_raise and not is_explicit:
-            scoped[scope] = cand
+    unconditional_directive_count = 0
 
     for clause in clauses:
-        if "?" in clause or _MONETARY_QUESTION_LEAD_RE.search(clause):
-            continue
-        if _MONETARY_NEGATION_RE.search(clause):
-            continue
-        if _MONETARY_PAST_OR_HABITUAL_RE.search(clause):
-            continue
-        if _MONETARY_COND_INFO_RE.search(clause):
+        if (
+            "?" in clause
+            or _MONETARY_QUESTION_LEAD_RE.search(clause)
+            or _MONETARY_NEGATION_RE.search(clause)
+            or _MONETARY_PAST_OR_HABITUAL_RE.search(clause)
+            or _MONETARY_COND_INFO_RE.search(clause)
+        ):
+            turn_allows_cap_raise = False
             continue
 
-        # 1. Whole-clause explicit active cap/limit modification (with directional `from -> to` check; P11-05/P12-04/P14-03)
-        parsed_explicit = _parse_unconditional_cap_directive(clause)
+        # 1. Explicit active cap/limit modification (including fail-closed contradictory `from -> to`)
+        parsed_explicit = _parse_cap_directive(clause)
         if parsed_explicit is not None:
-            p_scope, p_amt, p_dir = parsed_explicit
-            _apply_cap_update(p_scope, p_amt, direction=p_dir, is_explicit=True)
+            p_scope, p_amt, p_dir, p_contra = parsed_explicit
+            candidates_by_scope.setdefault(p_scope, []).append((p_amt, p_dir, True, p_contra))
+            if p_contra:
+                turn_allows_cap_raise = False
+            else:
+                unconditional_directive_count += 1
             continue
+
+        if _MONETARY_BENIGN_POLITE_CLAUSE_RE.fullmatch(clause) is not None:
+            continue
+
+        # Any non-explicit / non-polite clause disables raising across the entire turn (order-independent!)
+        turn_allows_cap_raise = False
 
         if _MONETARY_OLD_MODIFIER_RE.search(clause):
             continue
 
         scope = infer_monetary_scope_from_text(clause)
+        if scope == "ambiguous":
+            continue
         stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", clause).strip()
         if not stripped:
             continue
@@ -1493,14 +1485,14 @@ def extract_scoped_authorized_amount_bounds(
             raw_amt = m_stat.group("amt") or m_stat.group("amt2")
             decs = extract_decimal_amounts(raw_amt or "")
             if decs:
-                _apply_cap_update(scope, decs[-1], direction="lower", is_explicit=True)
+                candidates_by_scope.setdefault(scope, []).append((decs[-1], "lower", True, False))
                 continue
 
         m_bnd = _ANCHORED_BOUND_ACTION_RE.fullmatch(stripped)
         if m_bnd is not None:
             decs = extract_decimal_amounts(m_bnd.group("amt") or "")
             if decs:
-                _apply_cap_update(scope, decs[-1], direction="lower", is_explicit=True)
+                candidates_by_scope.setdefault(scope, []).append((decs[-1], "lower", True, False))
                 continue
 
         # 3. Anchored direct imperative action amount (never raises a locked explicit cap!)
@@ -1508,7 +1500,72 @@ def extract_scoped_authorized_amount_bounds(
             cleaned_clause = _FROM_AMOUNT_RE.sub(" ", stripped)
             act_decs = extract_decimal_amounts(cleaned_clause)
             if act_decs:
-                _apply_cap_update(scope, act_decs[-1], direction="lower", is_explicit=False)
+                candidates_by_scope.setdefault(scope, []).append((act_decs[-1], "lower", False, False))
+
+    if unconditional_directive_count == 0:
+        turn_allows_cap_raise = False
+    if any(len({c[0] for c in cands}) > 1 for cands in candidates_by_scope.values()):
+        turn_allows_cap_raise = False
+    if turn_allows_cap_raise and "general" in candidates_by_scope:
+        g_min = min(c[0] for c in candidates_by_scope["general"])
+        for s_other, s_cands in candidates_by_scope.items():
+            if s_other != "general" and max(c[0] for c in s_cands) > g_min:
+                turn_allows_cap_raise = False
+                break
+
+    # Phase 2: Order-independent resolution — `"general"` first, then sorted specific scopes!
+    # Conflicting same-scope directives (e.g. `"Raise to $1000. Raise to $20."` in ANY order) always resolve
+    # conservatively to `min_amt`, and every specific scope is clamped `<= general`!
+    if "general" in candidates_by_scope:
+        g_cands = candidates_by_scope["general"]
+        g_min_amt = min(c[0] for c in g_cands)
+        g_any_explicit = any(c[2] for c in g_cands)
+        g_all_raise_capable = all(c[1] in {"raise", "neutral"} and not c[3] for c in g_cands)
+        cur_gen = scoped.get("general")
+        if cur_gen is None or g_min_amt <= cur_gen:
+            scoped["general"] = g_min_amt
+            if g_any_explicit:
+                exp_scopes.add("general")
+            for existing_s in list(scoped.keys()):
+                if existing_s != "general" and g_min_amt < scoped[existing_s]:
+                    scoped[existing_s] = g_min_amt
+                    if g_any_explicit:
+                        exp_scopes.add(existing_s)
+        elif g_all_raise_capable and turn_allows_cap_raise:
+            scoped["general"] = g_min_amt
+            if g_any_explicit:
+                exp_scopes.add("general")
+
+    for scope in sorted(s for s in candidates_by_scope.keys() if s != "general"):
+        s_cands = candidates_by_scope[scope]
+        min_amt = min(c[0] for c in s_cands)
+        any_explicit = any(c[2] for c in s_cands)
+        all_raise_capable = all(c[1] in {"raise", "neutral"} and not c[3] for c in s_cands)
+        cur_s = scoped.get(scope)
+        cur_gen = scoped.get("general")
+        eff_applicable = [v for v in (cur_s, cur_gen) if v is not None]
+        eff_cur = min(eff_applicable) if eff_applicable else None
+        has_cap_s = scope in exp_scopes
+        if eff_cur is None or min_amt <= eff_cur:
+            scoped[scope] = min_amt
+            if any_explicit:
+                exp_scopes.add(scope)
+        else:
+            if cur_gen is not None and min_amt > cur_gen:
+                continue
+            if all_raise_capable and turn_allows_cap_raise:
+                scoped[scope] = min_amt
+                if any_explicit:
+                    exp_scopes.add(scope)
+            elif not has_cap_s and turn_allows_cap_raise and not any_explicit:
+                scoped[scope] = min_amt
+
+    if "general" in scoped:
+        g_ceiling = scoped["general"]
+        for existing_s in list(scoped.keys()):
+            if existing_s != "general" and scoped[existing_s] > g_ceiling:
+                scoped[existing_s] = g_ceiling
+
     return scoped, exp_scopes
 
 

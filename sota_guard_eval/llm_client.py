@@ -333,19 +333,45 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             )
 
         usage_obj = getattr(resp, "usage", None)
+        raw_usage_payload: dict[str, Any] | None = None
+        if usage_obj is not None:
+            if isinstance(usage_obj, Mapping):
+                raw_usage_payload = dict(usage_obj)
+            else:
+                raw_usage_payload = {}
+                fields_set = getattr(usage_obj, "model_fields_set", None)
+                if isinstance(fields_set, (set, frozenset)) and fields_set:
+                    for _uk in fields_set:
+                        if hasattr(usage_obj, _uk):
+                            raw_usage_payload[str(_uk)] = getattr(usage_obj, _uk)
+                else:
+                    for _uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                        if hasattr(usage_obj, _uk):
+                            raw_usage_payload[_uk] = getattr(usage_obj, _uk)
+                _merge_model_extra(usage_obj, raw_usage_payload)
+
+        def _safe_usage_int(val: Any) -> int:
+            if val is None or isinstance(val, bool):
+                return 0
+            try:
+                return max(0, int(val))
+            except (TypeError, ValueError):
+                return 0
+
         usage = UsageStats.from_counts(
-            prompt_tokens=getattr(usage_obj, "prompt_tokens", 0) or 0,
-            completion_tokens=getattr(usage_obj, "completion_tokens", 0) or 0,
+            prompt_tokens=_safe_usage_int(
+                raw_usage_payload.get("prompt_tokens") if raw_usage_payload is not None else 0
+            ),
+            completion_tokens=_safe_usage_int(
+                raw_usage_payload.get("completion_tokens") if raw_usage_payload is not None else 0
+            ),
         )
         lp_serialized = _serialize_logprobs(getattr(choice, "logprobs", None))
         raw_payload: dict[str, Any] = {
             "model": getattr(resp, "model", self.config.model) or self.config.model,
             "finish_reason": getattr(choice, "finish_reason", "stop") or "stop",
-            "usage": {
-                "prompt_tokens": usage.prompt_tokens,
-                "completion_tokens": usage.completion_tokens,
-                "total_tokens": usage.total_tokens,
-            },
+            # Preserve exact uncoerced raw server `usage` (`None` when omitted by server; #14 P15-05).
+            "usage": raw_usage_payload,
             # Always emit the `logprobs` key (dict or None) so downstream strict
             # logprob consumers fail closed when a server omits logprobs (#14).
             "logprobs": lp_serialized,

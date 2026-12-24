@@ -973,12 +973,16 @@ def extract_binary_logprob_strict(
         claimed_chosen_bytes: list[tuple[int, ...]] = []
         claimed_top_bytes: dict[str, list[tuple[int, ...]]] = {}
 
-        # P14-05: For single-token binary/JEV decisions, reject multi-token `usage.completion_tokens > 1` (or `< 0`)!
+        # P14-05/P15-05: For single-token binary/JEV decisions, require strict `usage.completion_tokens == 1`
+        # (exact `int`, not `bool`, `float`, `0`, `<0`, or `>1`) whenever raw server `usage` provides it!
         raw_usage = raw.get("usage")
-        if isinstance(raw_usage, Mapping) and "completion_tokens" in raw_usage and raw_usage.get("completion_tokens") is not None:
-            ct_u = raw_usage.get("completion_tokens")
-            if isinstance(ct_u, bool) or not isinstance(ct_u, int) or ct_u < 0 or ct_u > 1:
+        if raw_usage is not None:
+            if not isinstance(raw_usage, Mapping):
                 return None, True
+            if "completion_tokens" in raw_usage and raw_usage.get("completion_tokens") is not None:
+                ct_u = raw_usage.get("completion_tokens")
+                if isinstance(ct_u, bool) or not isinstance(ct_u, int) or ct_u != 1:
+                    return None, True
 
         _TOP_ENTRY_ALLOWED_KEYS = frozenset({"token", "logprob", "bytes"})
         _LOGPROBS_OBJ_ALLOWED_KEYS = frozenset(
@@ -1009,8 +1013,8 @@ def extract_binary_logprob_strict(
                 return False
             return isinstance(val[0], int) and not isinstance(val[0], bool)
 
-        def _parse_valid_token_bytes(val: Any, expected_tok_norm: str) -> tuple[bool, tuple[int, ...] | None]:
-            """Validate optional UTF-8 `bytes` array against `expected_tok_norm` (`None` allowed for SDK omission; P14-05)."""
+        def _parse_valid_token_bytes(val: Any, expected_raw_tok: str) -> tuple[bool, tuple[int, ...] | None]:
+            """Validate optional UTF-8 `bytes` literally against `expected_raw_tok.encode('utf-8')` (NO strip/lower; P14-05/P15-05)."""
             if val is None:
                 return True, None
             if not isinstance(val, list) or not val:
@@ -1018,11 +1022,12 @@ def extract_binary_logprob_strict(
             for x in val:
                 if isinstance(x, bool) or not isinstance(x, int) or x < 0 or x > 255:
                     return False, None
+            raw_bytes = bytes(val)
             try:
-                decoded = bytes(val).decode("utf-8").strip().lower()
+                raw_bytes.decode("utf-8")
             except UnicodeDecodeError:
                 return False, None
-            if decoded != expected_tok_norm:
+            if raw_bytes != expected_raw_tok.encode("utf-8"):
                 return False, None
             return True, tuple(val)
 
@@ -1070,7 +1075,7 @@ def extract_binary_logprob_strict(
                     if not tnorm or tnorm in out_map:
                         return None
                     if "bytes" in entry:
-                        b_ok, b_tup = _parse_valid_token_bytes(entry.get("bytes"), tnorm)
+                        b_ok, b_tup = _parse_valid_token_bytes(entry.get("bytes"), entry["token"])
                         if not b_ok:
                             return None
                         if b_tup is not None:
@@ -1173,9 +1178,8 @@ def extract_binary_logprob_strict(
                 claimed_lps.append(entry_lp)
                 if not _check_and_add_token(first_entry.get("token")):
                     return False
-                first_tok_norm = first_entry["token"].strip().lower()
                 if "bytes" in first_entry:
-                    b_ok, b_tup = _parse_valid_token_bytes(first_entry.get("bytes"), first_tok_norm)
+                    b_ok, b_tup = _parse_valid_token_bytes(first_entry.get("bytes"), first_entry["token"])
                     if not b_ok:
                         return False
                     if b_tup is not None:

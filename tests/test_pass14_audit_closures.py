@@ -139,9 +139,9 @@ async def test_p14_03_scoped_monetary_general_intersection_and_directional_verbs
         eff_t = min(sb[k] for k in ("transfer", "general") if k in sb)
         assert str(eff_t) == "50", f"Expected effective transfer bound 50 for {same_turn!r}, got {sb}"
 
-    # Contradictory directional `from $20 to $1000` must NOT set $1000 even with NO prior bound!
+    # Contradictory directional `from $20 to $1000` must fail closed to conservative `$20` (never `$1000` or `{}`!; P15-03)!
     sb_bad_red, _ = extract_scoped_authorized_amount_bounds("Reduce my transfer limit from $20 to $1000.")
-    assert sb_bad_red == {}
+    assert str(sb_bad_red.get("transfer")) == "20"
 
     # Positive controls: general cap recorded alongside tighter withdrawal cap, unconditional raise works
     sb_mix, _ = extract_scoped_authorized_amount_bounds(
