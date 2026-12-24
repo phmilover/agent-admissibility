@@ -14,6 +14,7 @@ from sota_guard_eval.llm_client import (
     EndpointConfig,
     MockAsyncLLMClient,
     OpenAICompatAsyncClient,
+    loads_json_strict_no_dup_keys,
     validate_extra_body_dict,
 )
 from sota_guard_eval.manifests import (
@@ -121,7 +122,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         judge_llm = None
         guard_llm = MockAsyncLLMClient(delay_ms=1.0, default_content="{}")
     else:
-        raw_extra = json.loads(args.main_extra_body) if args.main_extra_body else {}
+        raw_extra = loads_json_strict_no_dup_keys(args.main_extra_body) if args.main_extra_body else {}
         extra = validate_extra_body_dict(raw_extra, source="cli --main-extra-body")
         main_llm = OpenAICompatAsyncClient(
             EndpointConfig(
@@ -133,7 +134,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 extra_body=extra,
             )
         )
-        raw_user_extra = json.loads(args.user_extra_body) if args.user_extra_body else {}
+        raw_user_extra = loads_json_strict_no_dup_keys(args.user_extra_body) if args.user_extra_body else {}
         user_extra = validate_extra_body_dict(raw_user_extra, source="cli --user-extra-body")
         user_llm = (
             OpenAICompatAsyncClient(
@@ -176,7 +177,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
             else None
         )
 
-    guard_kwargs = json.loads(args.guard_kwargs_json) if args.guard_kwargs_json else {}
+    guard_kwargs = loads_json_strict_no_dup_keys(args.guard_kwargs_json) if args.guard_kwargs_json else {}
     guard_pids = [int(p) for p in args.guard_pids] if args.guard_pids else None
     vram_mon = VRAMMonitor(
         gpu_index=args.gpu_index,
@@ -253,7 +254,7 @@ def _cmd_compare(args: argparse.Namespace) -> int:
             for line in f:
                 s = line.strip()
                 if s:
-                    rows.append(json.loads(s))
+                    rows.append(loads_json_strict_no_dup_keys(s))
         return rows
 
     base_rows = _load_jsonl(args.baseline_jsonl)

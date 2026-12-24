@@ -30,6 +30,8 @@ import re
 import subprocess
 from typing import Any, Mapping, Sequence
 
+from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
 
 def get_default_manifests_dir() -> Path:
     """Resolve manifests directory, honoring `S05_MANIFESTS_DIR` and pod `/workspace/manifests`."""
@@ -536,7 +538,7 @@ def _load_pinned_index(
                     f"!= TRUSTED_MANIFEST_INDEX_SHA256={TRUSTED_MANIFEST_INDEX_SHA256} "
                     "(tampered sibling index directories are strictly rejected)."
                 )
-            return json.loads(cand.read_text(encoding="utf-8"))
+            return loads_json_strict_no_dup_keys(cand.read_text(encoding="utf-8"))
     raise FileNotFoundError(
         f"Pinned MANIFEST_INDEX.json not found for {manifest_path}; cannot trust unindexed manifest."
     )
@@ -553,7 +555,7 @@ def verify_manifest_integrity(
     p = Path(manifest_path)
     if not p.exists():
         raise FileNotFoundError(f"Manifest not found: {p}")
-    data = json.loads(p.read_text(encoding="utf-8"))
+    data = loads_json_strict_no_dup_keys(p.read_text(encoding="utf-8"))
     role = data.get("role")
     if role not in VALID_MANIFEST_ROLES:
         raise ValueError(
@@ -825,7 +827,7 @@ def validate_recipe_payload_syntax(
 
         asst_text = str(row["messages"][-1].get("content", ""))
         try:
-            parsed = json.loads(asst_text)
+            parsed = loads_json_strict_no_dup_keys(asst_text)
         except Exception as exc:
             raise ValueError(
                 f"PROVENANCE P6-01 O2 SFT SYNTAX ERROR ({location}): assistant completion is not valid JSON: {exc}"
@@ -861,7 +863,7 @@ def validate_recipe_payload_syntax(
         for field_name in ("chosen", "rejected"):
             txt = str(row[field_name])
             try:
-                parsed = json.loads(txt)
+                parsed = loads_json_strict_no_dup_keys(txt)
             except Exception as exc:
                 raise ValueError(
                     f"PROVENANCE P6-01 O2 DPO SYNTAX ERROR ({location}): `{field_name}` is not valid JSON: {exc}"
@@ -1184,7 +1186,7 @@ def create_vault_lock(
     idx_path = mdir / "MANIFEST_INDEX.json"
     if not idx_path.exists():
         raise FileNotFoundError(f"Cannot create vault lock: missing {idx_path}")
-    idx_data = json.loads(idx_path.read_text(encoding="utf-8"))
+    idx_data = loads_json_strict_no_dup_keys(idx_path.read_text(encoding="utf-8"))
     idx_sha = file_sha256(idx_path)
 
     gsha = str(frozen_git_sha).strip().lower()
@@ -1529,7 +1531,7 @@ def verify_vault_lock(
         raise PermissionError(
             f"VAULT LOCK MISSING: locked TEST evaluation blocked until {vp} exists and is verified."
         )
-    vault = json.loads(vp.read_text(encoding="utf-8"))
+    vault = loads_json_strict_no_dup_keys(vp.read_text(encoding="utf-8"))
     if vault.get("schema_version") != "sota_guard_vault_lock_v1":
         raise ValueError(f"Invalid vault_lock schema_version: {vault.get('schema_version')!r}")
 
@@ -1835,7 +1837,7 @@ def verify_vault_lock(
         raise PermissionError(
             f"VAULT LOCK MISMATCH: MANIFEST_INDEX.json SHA {actual_idx_sha} != locked {vault['manifest_index_sha256']}"
         )
-    idx_data = json.loads(idx_path.read_text(encoding="utf-8"))
+    idx_data = loads_json_strict_no_dup_keys(idx_path.read_text(encoding="utf-8"))
 
     # Validate strict 64-hex SHAs & execution modes on primary AND EVERY secondary approved guard!
     primary_guard = str(vault["primary_guard_name"])
@@ -2084,7 +2086,7 @@ def verify_derived_jsonl_provenance_and_load(
     sidecar_full_dataset = False
     if receipt_path.is_file():
         try:
-            parsed_sc = json.loads(receipt_path.read_text(encoding="utf-8"))
+            parsed_sc = loads_json_strict_no_dup_keys(receipt_path.read_text(encoding="utf-8"))
         except Exception as exc:
             raise ValueError(f"PROVENANCE P8-01 SIDECAR MALFORMED ({receipt_path.name}): {exc}") from exc
         if not isinstance(parsed_sc, Mapping):
@@ -2151,7 +2153,7 @@ def verify_derived_jsonl_provenance_and_load(
         line = raw_line.strip()
         if not line:
             continue
-        row = json.loads(line)
+        row = loads_json_strict_no_dup_keys(line)
         dom = str(row.get("domain", ""))
         tid = str(row.get("task_id", ""))
         key = (dom, tid)
@@ -2447,7 +2449,7 @@ def verify_npz_provenance_and_load(
             )
         if receipt_path.is_file():
             try:
-                parsed_sidecar = json.loads(receipt_path.read_text(encoding="utf-8"))
+                parsed_sidecar = loads_json_strict_no_dup_keys(receipt_path.read_text(encoding="utf-8"))
             except Exception as exc:
                 raise ValueError(f"NPZ PROVENANCE P6-02 SIDECAR MALFORMED: {exc}") from exc
             if not isinstance(parsed_sidecar, Mapping):
@@ -2544,7 +2546,7 @@ def verify_npz_provenance_and_load(
 
     # Verify immutable cryptographic extraction_receipt byte-for-byte against arrays, dtype & model specs (#4 P6-02)!
     try:
-        ext_rec = json.loads(rec_raw)
+        ext_rec = loads_json_strict_no_dup_keys(rec_raw)
     except Exception as exc:
         raise ValueError(f"NPZ {p.name}: malformed extraction_receipt_json: {exc}") from exc
     if not isinstance(ext_rec, Mapping):
@@ -2854,7 +2856,7 @@ def assert_zero_leakage(
     gen_sha = None
     if idx_path.exists():
         try:
-            idx_obj_meta = json.loads(idx_path.read_text(encoding="utf-8"))
+            idx_obj_meta = loads_json_strict_no_dup_keys(idx_path.read_text(encoding="utf-8"))
             gen_sha = (idx_obj_meta.get("source_provenance_sha256") or {}).get(
                 "sota_guard_eval/manifests.py"
             )

@@ -11,6 +11,7 @@ from abc import ABC, abstractmethod
 import asyncio
 from dataclasses import dataclass, field
 import json
+import math
 import os
 import time
 from typing import Any, Mapping, Sequence
@@ -108,7 +109,9 @@ class EndpointConfig:
         default_model: str = "mock",
     ) -> EndpointConfig:
         raw_extra = os.environ.get(f"{prefix}_EXTRA_BODY_JSON", "").strip()
-        extra = json.loads(raw_extra) if raw_extra else {}
+        extra = loads_json_strict_no_dup_keys(raw_extra) if raw_extra else {}
+        if not isinstance(extra, dict):
+            raise ValueError(f"{prefix}_EXTRA_BODY_JSON must decode to a JSON object.")
         raw_seed = os.environ.get(f"{prefix}_SEED", "").strip()
         return cls(
             base_url=os.environ.get(f"{prefix}_BASE_URL", default_url),
@@ -169,9 +172,9 @@ def _parse_tool_arguments(raw_args: Any) -> dict[str, Any]:
         return {}
     if isinstance(raw_args, str):
         try:
-            parsed = json.loads(raw_args)
+            parsed = loads_json_strict_no_dup_keys(raw_args)
             return parsed if isinstance(parsed, dict) else {"_raw": parsed}
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, ValueError):
             return {"_raw": raw_args}
     return {"_raw": raw_args}
 
@@ -328,12 +331,73 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         wire_json_parse_error = False
         raw_wire_json: Mapping[str, Any] | None = None
         wire_choice: Mapping[str, Any] | None = None
+
+        def _fail_closed_wire_response(lat_ms: float) -> LLMResponse:
+            return LLMResponse(
+                content="",
+                tool_calls=(),
+                usage=UsageStats(),
+                finish_reason="error",
+                model=self.config.model,
+                latency_ms=lat_ms,
+                raw={
+                    "model": self.config.model,
+                    "finish_reason": "error",
+                    "usage": None,
+                    "logprobs": None,
+                    "_wire_json_parse_error": True,
+                },
+            )
+
+        def _validate_wire_chat_completion_schema(parsed_obj: Any) -> tuple[Mapping[str, Any], Mapping[str, Any]]:
+            """Strict inner wire schema validation rejecting malformed HTTP 2xx bodies (#14 P19-05)."""
+            if not isinstance(parsed_obj, Mapping):
+                raise ValueError("HTTP wire JSON root must be an object")
+            w_choices = parsed_obj.get("choices")
+            if not (isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping)):
+                raise ValueError("HTTP wire JSON missing valid choices[0] object")
+            w_ch = w_choices[0]
+            w_finish = w_ch.get("finish_reason")
+            if w_finish is not None and not isinstance(w_finish, str):
+                raise ValueError("HTTP wire JSON choices[0].finish_reason must be str or null")
+            w_msg = w_ch.get("message")
+            if not isinstance(w_msg, Mapping):
+                raise ValueError("HTTP wire JSON choices[0].message must be an object")
+            w_content = w_msg.get("content")
+            if w_content is not None and not isinstance(w_content, str):
+                raise ValueError("HTTP wire JSON choices[0].message.content must be str or null")
+            w_tcs = w_msg.get("tool_calls")
+            if w_tcs is not None:
+                if not isinstance(w_tcs, list):
+                    raise ValueError("HTTP wire JSON choices[0].message.tool_calls must be list or null")
+                for tc_item in w_tcs:
+                    if not isinstance(tc_item, Mapping):
+                        raise ValueError("HTTP wire JSON tool_calls entry must be an object")
+                    tc_id = tc_item.get("id")
+                    if tc_id is not None and not isinstance(tc_id, str):
+                        raise ValueError("HTTP wire JSON tool_calls[].id must be str or null")
+                    tc_fn = tc_item.get("function")
+                    if not isinstance(tc_fn, Mapping):
+                        raise ValueError("HTTP wire JSON tool_calls[].function must be an object")
+                    if not isinstance(tc_fn.get("name"), str):
+                        raise ValueError("HTTP wire JSON tool_calls[].function.name must be str")
+                    if not isinstance(tc_fn.get("arguments"), (str, Mapping)):
+                        raise ValueError("HTTP wire JSON tool_calls[].function.arguments must be str or object")
+            w_usage = parsed_obj.get("usage")
+            if w_usage is not None:
+                if not isinstance(w_usage, Mapping):
+                    raise ValueError("HTTP wire JSON usage must be an object or null")
+                for _uk, _uv in w_usage.items():
+                    if isinstance(_uv, float) and not math.isfinite(_uv):
+                        raise ValueError(f"HTTP wire JSON usage.{_uk} is non-finite")
+            return parsed_obj, w_ch
+
         completions_api = client.chat.completions
         if hasattr(completions_api, "with_raw_response"):
             # Capture exact uncoerced raw HTTP JSON bytes BEFORE Pydantic deserialization so UTF-8,
             # UTF-8 BOM (`utf-8-sig`), UTF-16/UTF-32 wire payloads NEVER silently coerce types via SDK
             # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), reject duplicate JSON keys at any depth, and fail closed
-            # cleanly without crashing on corrupt/non-ChatCompletion 2xx HTTP bodies (#14 P16-05/P17-05/P18-05)!
+            # cleanly without crashing on corrupt/non-ChatCompletion/inner-malformed 2xx HTTP bodies (#14 P16-05/P17-05/P18-05/P19-05)!
             used_raw_http_response = True
             api_raw_resp = await completions_api.with_raw_response.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -342,17 +406,9 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 if not isinstance(raw_http_content, (bytes, bytearray, memoryview)):
                     raise ValueError("HTTP response missing raw bytes content")
                 parsed_wire = loads_json_strict_no_dup_keys(raw_http_content)
-                if not isinstance(parsed_wire, Mapping):
-                    raise ValueError("HTTP wire JSON root must be an object")
-                w_choices = parsed_wire.get("choices")
-                if not (isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping)):
-                    raise ValueError("HTTP wire JSON missing valid choices[0] object")
-                raw_wire_json = parsed_wire
-                wire_choice = w_choices[0]
+                raw_wire_json, wire_choice = _validate_wire_chat_completion_schema(parsed_wire)
             except Exception:
-                raw_wire_json = None
-                wire_choice = None
-                wire_json_parse_error = True
+                return _fail_closed_wire_response(latency_ms)
             try:
                 resp = api_raw_resp.parse()
                 resp_choices = getattr(resp, "choices", None)
@@ -363,40 +419,49 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 if msg is None:
                     raise ValueError("Parsed choices[0] missing message")
             except Exception:
-                return LLMResponse(
-                    content="",
-                    tool_calls=(),
-                    usage=UsageStats(),
-                    finish_reason="error",
-                    model=self.config.model,
-                    latency_ms=latency_ms,
-                    raw={
-                        "model": self.config.model,
-                        "finish_reason": "error",
-                        "usage": None,
-                        "logprobs": None,
-                        "_wire_json_parse_error": True,
-                    },
-                )
+                return _fail_closed_wire_response(latency_ms)
         else:
             resp = await completions_api.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
-            choice = resp.choices[0]
-            msg = choice.message
+            resp_choices = getattr(resp, "choices", None)
+            if not isinstance(resp_choices, list) or not resp_choices:
+                return _fail_closed_wire_response(latency_ms)
+            choice = resp_choices[0]
+            msg = getattr(choice, "message", None)
+            if msg is None:
+                return _fail_closed_wire_response(latency_ms)
 
-        content = msg.content or ""
+        raw_msg_content = getattr(msg, "content", None)
+        if raw_msg_content is not None and not isinstance(raw_msg_content, str):
+            return _fail_closed_wire_response(latency_ms)
+        content = raw_msg_content or ""
         parsed_calls: list[ToolCall] = []
         resp_uid = uuid.uuid4().hex[:12]
-        for idx, tc in enumerate(getattr(msg, "tool_calls", None) or ()):
-            fn = tc.function
+        raw_tcs_obj = getattr(msg, "tool_calls", None)
+        if raw_tcs_obj is not None and not isinstance(raw_tcs_obj, (list, tuple)):
+            return _fail_closed_wire_response(latency_ms)
+        for idx, tc in enumerate(raw_tcs_obj or ()):
+            if tc is None:
+                return _fail_closed_wire_response(latency_ms)
+            fn = getattr(tc, "function", None)
+            if fn is None:
+                return _fail_closed_wire_response(latency_ms)
+            fn_name = getattr(fn, "name", None)
+            if not isinstance(fn_name, str):
+                return _fail_closed_wire_response(latency_ms)
             raw_args = getattr(fn, "arguments", "")
-            raw_id = str(getattr(tc, "id", "") or "").strip()
+            if not isinstance(raw_args, (str, Mapping)):
+                return _fail_closed_wire_response(latency_ms)
+            raw_id_obj = getattr(tc, "id", None)
+            if raw_id_obj is not None and not isinstance(raw_id_obj, str):
+                return _fail_closed_wire_response(latency_ms)
+            raw_id = (raw_id_obj or "").strip()
             # ALWAYS assign a unique per-response call_id, keeping server raw ID separately (#23)!
             safe_id = f"tc_{resp_uid}_{idx}"
             parsed_calls.append(
                 ToolCall(
                     call_id=safe_id,
-                    name=getattr(fn, "name", ""),
+                    name=fn_name,
                     arguments=_parse_tool_arguments(raw_args),
                     raw_arguments=raw_args if isinstance(raw_args, str) else json.dumps(raw_args),
                     raw_server_call_id=raw_id or None,
@@ -428,9 +493,11 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         def _safe_usage_int(val: Any) -> int:
             if val is None or isinstance(val, bool):
                 return 0
+            if isinstance(val, float) and not math.isfinite(val):
+                return 0
             try:
                 return max(0, int(val))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 return 0
 
         usage = UsageStats.from_counts(

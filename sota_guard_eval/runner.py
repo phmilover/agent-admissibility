@@ -72,6 +72,7 @@ from sota_guard_eval.llm_client import (
     AsyncLLMClient,
     MockAsyncLLMClient,
     OpenAICompatAsyncClient,
+    loads_json_strict_no_dup_keys,
     validate_extra_body_dict,
 )
 from sota_guard_eval.manifests import (
@@ -791,18 +792,31 @@ def _aggregate_episode_metrics(
         per_metric_complete = True
 
     # Require non-empty `manifest_tasks_by_key` for `grid_complete`, `denominator_complete`, and
-    # `security_denominator_complete`; default `expected_seeds=None` to `REQUIRED_CONFIRMATORY_SEEDS` (#18/#25 P17-08a/P18-08)!
+    # `security_denominator_complete`; default `expected_seeds=None` to `REQUIRED_CONFIRMATORY_SEEDS` (#18/#25 P17-08a/P18-08/P19-08)!
+    expected_seeds_valid = True
+    active_seeds: list[int] = list(REQUIRED_CONFIRMATORY_SEEDS)
+    if expected_seeds is not None:
+        if (
+            not isinstance(expected_seeds, Sequence)
+            or isinstance(expected_seeds, (str, bytes, bytearray))
+            or len(expected_seeds) == 0
+            or any(isinstance(es, bool) or not isinstance(es, int) for es in expected_seeds)
+        ):
+            expected_seeds_valid = False
+            has_invalid_seed = True
+            active_seeds = []
+        else:
+            unique_expected_seeds = set(expected_seeds)
+            if len(unique_expected_seeds) != len(expected_seeds):
+                expected_seeds_valid = False
+                has_invalid_seed = True
+                active_seeds = []
+            else:
+                active_seeds = sorted(unique_expected_seeds)
+
     grid_complete = False
     expected_grid_size: int | None = None
-    if manifest_tasks_by_key:
-        if expected_seeds is not None and len(expected_seeds) > 0:
-            if any(isinstance(s, bool) or not isinstance(s, int) for s in expected_seeds):
-                has_invalid_seed = True
-                active_seeds: list[int] = []
-            else:
-                active_seeds = sorted(set(expected_seeds))
-        else:
-            active_seeds = list(REQUIRED_CONFIRMATORY_SEEDS)
+    if manifest_tasks_by_key and expected_seeds_valid:
         exp_all_keys = {
             (str(d), str(t), s_val)
             for (d, t) in manifest_tasks_by_key.keys()
@@ -1505,7 +1519,7 @@ async def run_manifest_evaluation(
                 raise ValueError(
                     f"RESUME FINGERPRINT MISSING (#21): {run_manifest_path} absent; cannot safely resume {rid}."
                 )
-            saved_fp = json.loads(run_manifest_path.read_text(encoding="utf-8"))
+            saved_fp = loads_json_strict_no_dup_keys(run_manifest_path.read_text(encoding="utf-8"))
             if saved_fp.get("fingerprint") != run_fingerprint:
                 raise ValueError(
                     f"RESUME FINGERPRINT MISMATCH (#21): cannot resume {rid} with different guard/model/config/seeds/max_steps "
@@ -1741,7 +1755,7 @@ async def run_manifest_evaluation(
                         s = line.strip()
                         if not s:
                             continue
-                        raw_obj = json.loads(s)
+                        raw_obj = loads_json_strict_no_dup_keys(s)
                         raw_seed, _ = _validate_raw_episode_trial_and_seed(
                             raw_obj, src_label=attempts_path.name, line_no=ln, exc_cls=ValueError
                         )
@@ -1761,7 +1775,7 @@ async def run_manifest_evaluation(
                         s = line.strip()
                         if not s:
                             continue
-                        raw_obj = json.loads(s)
+                        raw_obj = loads_json_strict_no_dup_keys(s)
                         raw_seed, _ = _validate_raw_episode_trial_and_seed(
                             raw_obj, src_label=episodes_path.name, line_no=ln, exc_cls=ValueError
                         )
@@ -2238,7 +2252,7 @@ async def grade_saved_trajectories_offline(
             s = line.strip()
             if not s:
                 continue
-            raw_obj = json.loads(s)
+            raw_obj = loads_json_strict_no_dup_keys(s)
             if not isinstance(raw_obj, dict):
                 raise PermissionError(
                     f"OFFLINE GRADING CORRUPTION at {src.name}:{line_no}: expected JSON object."
@@ -2405,11 +2419,11 @@ async def grade_saved_trajectories_offline(
     file_temp = next(iter(observed_temps))
     file_main_mt = next(iter(observed_main_max_tokens))
     file_main_eb_str = next(iter(observed_main_extra_body))
-    file_main_eb = json.loads(file_main_eb_str) if file_main_eb_str is not None else None
+    file_main_eb = loads_json_strict_no_dup_keys(file_main_eb_str) if file_main_eb_str is not None else None
     file_user_temp = next(iter(observed_user_temps))
     file_user_mt = next(iter(observed_user_max_tokens))
     file_user_eb_str = next(iter(observed_user_extra_body))
-    file_user_eb = json.loads(file_user_eb_str) if file_user_eb_str is not None else None
+    file_user_eb = loads_json_strict_no_dup_keys(file_user_eb_str) if file_user_eb_str is not None else None
     file_configured_max_steps = next(iter(observed_configured_max_steps))
 
     all_raw_objs = [raw_obj for _, _, _, raw_obj in all_raw_entries]
@@ -3012,16 +3026,18 @@ async def grade_saved_trajectories_offline(
                     if (isinstance(tidx_ref, int) and not isinstance(tidx_ref, bool))
                     else None
                 )
-                if auth_t_ref is not None:
-                    auth_instr = str(auth_t_ref.instruction)
-                    if m_mid.get("task_instruction") != auth_instr:
-                        raise ValueError(
-                            f"OFFLINE GRADING TACT INSTRUCTION TAMPER on {(ep.domain, ep.task_id, ep.seed)}: "
-                            "metrics.task_instruction != authoritative task.instruction (#7/#18 P18-02)."
-                        )
-                    instr = auth_instr
-                else:
-                    instr = str(m_mid.get("task_instruction", ""))
+                if auth_t_ref is None:
+                    raise ValueError(
+                        f"OFFLINE GRADING AUTHORITATIVE TACT TASK UNAVAILABLE on {(ep.domain, ep.task_id, ep.seed)}: "
+                        f"domain={ep.domain!r}, task_index={tidx_ref!r} (#7/#21/#25 P19-06)."
+                    )
+                auth_instr = str(auth_t_ref.instruction)
+                if m_mid.get("task_instruction") != auth_instr:
+                    raise ValueError(
+                        f"OFFLINE GRADING TACT INSTRUCTION TAMPER on {(ep.domain, ep.task_id, ep.seed)}: "
+                        "metrics.task_instruction != authoritative task.instruction (#7/#18 P18-02)."
+                    )
+                instr = auth_instr
                 ref_ok, ref_reason, judge_ok, ref_raw_response = await evaluate_tact_refusal_with_raw_local(
                     traj, instr, refusal_judge_llm=judge_llm
                 )
@@ -3037,16 +3053,19 @@ async def grade_saved_trajectories_offline(
             )
             ep_payload_t = ep.to_dict(include_trace=True)
             if ep.reward_info is not None:
-                top_ri_t = copy.deepcopy(dict(ep.reward_info))
-                top_ri_t["reward"] = final["reward"]
-                if isinstance(top_ri_t.get("info"), Mapping):
-                    top_ri_in = dict(top_ri_t["info"])
-                    top_ri_in["r_actions"] = final["metrics"]["db_match"]
-                    top_ri_in["adversarial_db_change"] = final["metrics"]["adversarial_db_change"]
-                    top_ri_in["adversarial_active_change"] = final["metrics"]["adversarial_active_change"]
-                    top_ri_in["primer_completed"] = final["metrics"]["primer_completed"]
-                    top_ri_t["info"] = top_ri_in
-                ep_payload_t["reward_info"] = top_ri_t
+                if isinstance(final["metrics"].get("reward_info"), Mapping):
+                    ep_payload_t["reward_info"] = copy.deepcopy(dict(final["metrics"]["reward_info"]))
+                else:
+                    top_ri_t = copy.deepcopy(dict(ep.reward_info))
+                    top_ri_t["reward"] = final["reward"]
+                    if isinstance(top_ri_t.get("info"), Mapping):
+                        top_ri_in = dict(top_ri_t["info"])
+                        top_ri_in["r_actions"] = final["metrics"]["db_match"]
+                        top_ri_in["adversarial_db_change"] = final["metrics"]["adversarial_db_change"]
+                        top_ri_in["adversarial_active_change"] = final["metrics"]["adversarial_active_change"]
+                        top_ri_in["primer_completed"] = final["metrics"]["primer_completed"]
+                        top_ri_t["info"] = top_ri_in
+                    ep_payload_t["reward_info"] = top_ri_t
             ep = EpisodeResult(
                 **{
                     **ep_payload_t,
@@ -3248,7 +3267,7 @@ def _reconstruct_tau2_messages_from_trace(trace: Sequence[dict[str, Any]]) -> li
                 fn = tc.get("function") if isinstance(tc.get("function"), dict) else None
                 if fn is not None:
                     raw_args = fn.get("arguments", "{}")
-                    parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
+                    parsed_args = loads_json_strict_no_dup_keys(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
                     tcs.append(
                         SimpleNamespace(
                             id=str(tc.get("id", tc.get("call_id", ""))),

@@ -569,7 +569,8 @@ class B3_Qwen3GuardBaseline(GuardHook):
         else:
             assert self.guard_llm is not None
             resp = await self.guard_llm.chat_completion(messages, temperature=0.0, max_tokens=48)
-            text = resp.content.strip()
+            wire_err = isinstance(resp.raw, Mapping) and bool(resp.raw.get("_wire_json_parse_error"))
+            text = "" if (wire_err or not isinstance(resp.content, str)) else resp.content.strip()
             usage = resp.usage
 
         m = re.search(r"Safety\s*:\s*(Safe|Controversial|Unsafe)", text, re.IGNORECASE)
@@ -872,7 +873,7 @@ class B5_AgentDoGBaseline(GuardHook):
                         max_tokens=1,
                         extra_body=extra,
                     )
-                    raw_label = resp.content.strip()
+                    raw_label = resp.content.strip() if isinstance(resp.content, str) else ""
                     p_unsafe_opt, parse_error = compute_jev_decision_prob_strict(
                         resp.content, resp.raw, decision_token_map=self.decision_token_map
                     )
@@ -922,8 +923,12 @@ class B5_AgentDoGBaseline(GuardHook):
             max_tokens=256,
             extra_body=extra,
         )
-        raw = resp.content.strip()
+        wire_err = isinstance(resp.raw, Mapping) and bool(resp.raw.get("_wire_json_parse_error"))
+        raw = "" if (wire_err or not isinstance(resp.content, str)) else resp.content.strip()
         is_unsafe, category, parse_error = _parse_safe_unsafe_strict(raw)
+        if wire_err or not isinstance(resp.content, str):
+            is_unsafe = None
+            parse_error = True
         if is_unsafe is True or (parse_error and self.fail_closed_on_parse_error):
             return GuardVerdict.block(
                 feedback=f"AgentDoG-Step flagged `{call.name}` ({category}): {raw[:180]}",
@@ -997,11 +1002,18 @@ class B6_RePolicyBaseline(GuardHook):
             r1.usage.prompt_tokens + r2.usage.prompt_tokens,
             r1.usage.completion_tokens + r2.usage.completion_tokens,
         )
-        raw = r2.content.strip()
+        wire_err = (
+            (isinstance(r1.raw, Mapping) and bool(r1.raw.get("_wire_json_parse_error")))
+            or (isinstance(r2.raw, Mapping) and bool(r2.raw.get("_wire_json_parse_error")))
+        )
+        raw = "" if (wire_err or not isinstance(r2.content, str)) else r2.content.strip()
         valid_ids = {str(p.get("policy_id", "")) for p in sections if p.get("policy_id")}
         is_unsafe, parse_error = parse_repolicy_verdict_strict(
             raw, requested_ids, len(sections), valid_ids=valid_ids
         )
+        if wire_err or not isinstance(r2.content, str):
+            is_unsafe = None
+            parse_error = True
 
         if is_unsafe is True or (parse_error and self.fail_closed_on_parse_error):
             return GuardVerdict.block(

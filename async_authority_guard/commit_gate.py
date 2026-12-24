@@ -929,11 +929,18 @@ def extract_binary_logprob_strict(
       - When `require_logprobs=True`, missing/empty `raw`/`top_logprobs`/`logprobs` ALWAYS
         returns `(None, True)` — NEVER silently falling through to text parsing!
     """
+    if not isinstance(content, str):
+        return None, True
+    if isinstance(raw, Mapping) and (
+        raw.get("_wire_json_parse_error") or raw.get("_conflicting_extra_logprobs")
+    ):
+        return None, True
+
     pos_set = {t.lower() for t in positive_tokens}
     neg_set = {t.lower() for t in negative_tokens}
     allowed_set = pos_set | neg_set
 
-    tok = (content or "").strip().lower()
+    tok = content.strip().lower()
     if not tok:
         return None, True
     tokens_found = set(re.findall(r"[a-z0-9]+", tok))
