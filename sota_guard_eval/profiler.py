@@ -1765,6 +1765,42 @@ def validate_episode_turns_and_budget(
     ctx = f"{label} {key_tag}" if key_tag is not None else label
     strict_traj = bool(strict_trajectory or require_turns)
 
+    _EXTRA_VRAM_KEY_RE = re.compile(r"(?:^|_)vram_(?:mb|mib|gb)\Z", re.IGNORECASE)
+
+    def _validate_extra_token_and_vram_keys(mapping: Mapping[str, Any], *, where: str) -> None:
+        for ek, ev in mapping.items():
+            if not isinstance(ek, str):
+                continue
+            ek_low = ek.lower()
+            if ek_low.endswith("_tokens"):
+                if ev is not None:
+                    if isinstance(ev, bool) or not isinstance(ev, int) or ev < 0 or ev > (1 << 62):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
+                            "(expected non-negative int <= 2^62, not bool; #21 P28-04)."
+                        )
+            elif _EXTRA_VRAM_KEY_RE.search(ek_low) is not None:
+                if ev is not None:
+                    if isinstance(ev, bool) or not isinstance(ev, (int, float)):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
+                            "(expected None or finite non-negative number; #21 P28-04)."
+                        )
+                    try:
+                        ev_f = float(ev)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
+                            "(overflow/non-finite VRAM; #21 P28-04)."
+                        ) from exc
+                    if not math.isfinite(ev_f) or ev_f < 0.0 or ev_f > 1e9:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where}.{ek}={ev!r} "
+                            "(expected finite non-negative VRAM <= 1e9; #21 P28-04)."
+                        )
+
+    _validate_extra_token_and_vram_keys(ep_m, where="metrics")
+
     # 1. Require canonical TOP-LEVEL `turns` (`int`, not `bool`, `>= 1`) — NEVER accept moving `turns` into `metrics` (#5/#21 P15-06)!
     top_in_t = "turns" in ep_row
     nest_in_t = "turns" in ep_m
@@ -2064,6 +2100,7 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_peak_vram_mb={vram_v!r} "
                                 "(expected finite non-negative VRAM <= 1e9 MB; #21 P27-04)."
                             )
+                    _validate_extra_token_and_vram_keys(tp_item, where=f"turn_profiles[{exp_i}]")
                     tp_ms_vals: dict[str, float] = {}
                     for ms_k in (
                         "main_gen_ms",
@@ -2171,6 +2208,13 @@ def validate_episode_turns_and_budget(
                                 f"when guard_bg_skipped=True, tool_calls_count=0, or mode='no_guard' (got {bg_fin_val!r}; #12/#21 P22-04b)."
                             )
                     if bg_skipped_val is True:
+                        if tcc_cur == 0:
+                            for gtok_k in ("guard_prompt_tokens", "guard_completion_tokens"):
+                                if gtok_k in tp_tok_vals and tp_tok_vals[gtok_k] != 0:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: turn_profiles[{exp_i}] has guard_bg_skipped=True and "
+                                        f"tool_calls_count=0 with non-zero {gtok_k}={tp_tok_vals[gtok_k]!r} (#21 P28-04)."
+                                    )
                         if "guard_bg_start_ts" in tp_ts_vals or "guard_bg_done_ts" in tp_ts_vals:
                             raise ValueError(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}] has guard_bg_skipped=True "
@@ -2511,6 +2555,13 @@ def validate_episode_turns_and_budget(
                         )
                     # Strict #12/#21 latency & timestamp invariants per call_profile (`P18-06`/`P19-07`/`P20-04`/`P21-04`)!
                     cp_lbl = f"turn {turn_i} call_profiles[{exp_index}]"
+                    if "remedy_type" in cp_obj and cp_obj.get("remedy_type") is not None:
+                        if not isinstance(cp_obj.get("remedy_type"), str):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_obj.get('remedy_type')!r} "
+                                "(expected None or str; #21 P28-04)."
+                            )
+                    _validate_extra_token_and_vram_keys(cp_obj, where=cp_lbl)
 
                     def _require_finite_ts_cp(ts_val: Any, ts_lbl: str) -> float:
                         if isinstance(ts_val, bool) or not isinstance(ts_val, (int, float)):
@@ -2975,6 +3026,43 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: {where}.guard_completion_tokens={gc_v!r} must be non-negative int (#21 P27-04)."
                             )
                         vd_gc = int(gc_v)
+                    for v_bk in ("hard_block", "abort_episode"):
+                        if v_bk in vd_obj and vd_obj.get(v_bk) is not None and not isinstance(vd_obj.get(v_bk), bool):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.{v_bk}={vd_obj.get(v_bk)!r} must be bool (#21 P28-04)."
+                            )
+                    for v_sk in ("feedback", "violated_rule", "remedy_type"):
+                        if v_sk in vd_obj and vd_obj.get(v_sk) is not None and not isinstance(vd_obj.get(v_sk), str):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.{v_sk}={vd_obj.get(v_sk)!r} must be str (#21 P28-04)."
+                            )
+                    if "latency_ms" in vd_obj and vd_obj.get("latency_ms") is not None:
+                        lat_v = vd_obj.get("latency_ms")
+                        if isinstance(lat_v, bool) or not isinstance(lat_v, (int, float)):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.latency_ms={lat_v!r} must be finite non-negative number (#21 P28-04)."
+                            )
+                        try:
+                            lat_f = float(lat_v)
+                        except (TypeError, ValueError, OverflowError) as exc:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.latency_ms={lat_v!r} overflow (#21 P28-04)."
+                            ) from exc
+                        if not math.isfinite(lat_f) or lat_f < 0.0 or lat_f > 1e9:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.latency_ms={lat_v!r} out of [0, 1e9] (#21 P28-04)."
+                            )
+                    if "metadata" in vd_obj and vd_obj.get("metadata") is not None:
+                        v_meta = vd_obj.get("metadata")
+                        if not isinstance(v_meta, Mapping):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.metadata={v_meta!r} must be dict (#21 P28-04)."
+                            )
+                        if "parse_error" in v_meta and v_meta.get("parse_error") is not None and not isinstance(v_meta.get("parse_error"), bool):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.metadata.parse_error={v_meta.get('parse_error')!r} must be bool (#21 P28-04)."
+                            )
+                    _validate_extra_token_and_vram_keys(vd_obj, where=where)
                     return vd_gp, vd_gc
 
                 def _validate_turn_verdict_token_sums(

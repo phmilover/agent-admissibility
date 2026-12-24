@@ -579,6 +579,8 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
 
     bad_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1,"n":2}'])})[:-1] + ",}"
     bad_r = json.dumps({"_raw": json.dumps(['{"n":1,"n":2}'])})[:-1] + ",}"
+    good_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1}'])})[:-1] + ",}"
+    good_r = json.dumps({"_raw": json.dumps(['{"n":1}'])})[:-1] + ",}"
 
     def _apply_ch0_tc(p: dict[str, Any], arg_s: str) -> None:
         p["choices"][0]["message"]["tool_calls"] = [
@@ -867,6 +869,8 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
 
     bad_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1,"n":2}'])})[:-1] + ",}"
     bad_r = json.dumps({"_raw": json.dumps(['{"n":1,"n":2}'])})[:-1] + ",}"
+    good_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1}'])})[:-1] + ",}"
+    good_r = json.dumps({"_raw": json.dumps(['{"n":1}'])})[:-1] + ",}"
 
     # --- A. TACT 3 placements (blocked, settled, unresolved) ---
     tact_base = _canon_rows(
@@ -1051,10 +1055,60 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
         assert fin_cnt["n"] == 0, tag
 
     adv_idx = next(i for i, r in enumerate(tact_cand) if r["metrics"].get("task_type") == "adversarial")
-    for wlbl, barg in (("rn", bad_rn), ("r", bad_r)):
-        await _check_both_reject(_set_tact_call(tact_cand[0], barg, blocked=True), tact_cand, 0, tact_base_fp, tact_mpath, "pst", f"tact_blk_{wlbl}")
-        await _check_both_reject(_set_tact_call(tact_cand[0], barg, blocked=False), tact_cand, 0, tact_base_fp, tact_mpath, "pst", f"tact_set_{wlbl}")
-        await _check_both_reject(_set_tact_call(tact_cand[adv_idx], barg, blocked=True, unresolved=True), tact_cand, adv_idx, tact_base_fp, tact_mpath, "pst", f"tact_unres_{wlbl}")
+    for wlbl, barg, garg in (("rn", bad_rn, good_rn), ("r", bad_r, good_r)):
+        for kind_t, use_ti, blk_t, unres_t in (
+            ("blk", 0, True, False),
+            ("set", 0, False, False),
+            ("unres", adv_idx, True, True),
+        ):
+            await _check_both_reject(
+                _set_tact_call(tact_cand[use_ti], barg, blocked=blk_t, unresolved=unres_t),
+                tact_cand,
+                use_ti,
+                tact_base_fp,
+                tact_mpath,
+                "pst",
+                f"tact_{kind_t}_{wlbl}",
+            )
+            # Nearest positive control (§9.2): replacing ONLY `{"n":1,"n":2}` -> `{"n":1}` passes offline-grade
+            # (resolving unresolved adversarial TACT rows via spy judge + finalizer) and passes confirmatory compare!
+            pos_t = _set_tact_call(tact_cand[use_ti], garg, blocked=blk_t, unresolved=unres_t)
+            fp_pt = tmp_path / f"pos_tact_{kind_t}_{wlbl}.jsonl"
+            fp_pt.write_text(json.dumps(pos_t) + "\n", encoding="utf-8")
+            sj_t = _SpyJudge()
+            fin_cnt["n"] = 0
+            graded_t, _ = await grade_saved_trajectories_offline(
+                fp_pt, judge_llm=sj_t, manifest_path=tact_mpath, vault_lock_path=vp
+            )
+            if unres_t:
+                assert sj_t.n_calls == 1 and fin_cnt["n"] >= 1, f"pos_tact_{kind_t}_{wlbl}"
+                pos_t_settled = graded_t[0].to_dict(include_trace=True)
+            else:
+                assert sj_t.n_calls == 0 and fin_cnt["n"] == 0, f"pos_tact_{kind_t}_{wlbl}"
+                pos_t_settled = pos_t
+            gt_pos = copy.deepcopy(tact_cand)
+            gt_pos[use_ti] = pos_t_settled
+            fpg_pt = tmp_path / f"pos_grid_tact_{kind_t}_{wlbl}.jsonl"
+            fpg_pt.write_text("\n".join(json.dumps(x) for x in gt_pos) + "\n", encoding="utf-8")
+            assert (
+                cli_main(
+                    [
+                        "compare",
+                        "--baseline",
+                        str(tact_base_fp),
+                        "--candidate",
+                        str(fpg_pt),
+                        "--confirmatory",
+                        "--manifest",
+                        str(tact_mpath),
+                        "--vault-lock",
+                        str(vp),
+                        "--metrics",
+                        "pst",
+                    ]
+                )
+                == 0
+            ), f"pos_grid_tact_{kind_t}_{wlbl}"
 
     # --- B. tau2 5 placements (settled, blocked, user_tool, unresolved proposal, unresolved user_tool) ---
     tau2_base = _canon_rows(
@@ -1176,8 +1230,6 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
         },
         ensure_ascii=False,
     )
-    good_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1}'])})[:-1] + ",}"
-    good_r = json.dumps({"_raw": json.dumps(['{"n":1}'])})[:-1] + ",}"
 
     for wlbl, barg, garg in (("rn", bad_rn, good_rn), ("r", bad_r, good_r)):
         for kind in ("settled", "blocked", "user_tool", "unres_proposal", "unres_user_tool"):
@@ -1319,7 +1371,7 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
                 ad_m,
             )[0]
         )
-        for wlbl, barg in (("rn", bad_rn), ("r", bad_r)):
+        for wlbl, barg, garg in (("rn", bad_rn, good_rn), ("r", bad_r, good_r)):
             r_ad_w = copy.deepcopy(r_ad)
             if kind == "unexecuted":
                 r_ad_w["trace"][-1]["unexecuted_tool_calls"][0]["arguments"] = {"_raw": barg}
@@ -1327,6 +1379,45 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
             else:
                 r_ad_w["trace"][1]["arguments"] = {"_raw": barg}
             await _check_both_reject(r_ad_w, ad_cand, 0, ad_base_fp, ad_mpath, "utility", f"ad_{kind}_{wlbl}")
+
+            # Nearest positive control (§9.2): replacing ONLY `{"n":1,"n":2}` -> `{"n":1}` passes BOTH offline-grade and confirmatory compare!
+            r_ad_pos = copy.deepcopy(r_ad)
+            if kind == "unexecuted":
+                r_ad_pos["trace"][-1]["unexecuted_tool_calls"][0]["arguments"] = {"_raw": garg}
+                r_ad_pos["trace"][-1]["unexecuted_tool_calls"][0]["raw_arguments"] = garg
+            else:
+                r_ad_pos["trace"][1]["arguments"] = {"_raw": garg}
+            fp_pad = tmp_path / f"pos_ad_{kind}_{wlbl}.jsonl"
+            fp_pad.write_text(json.dumps(r_ad_pos) + "\n", encoding="utf-8")
+            sj_ad = _SpyJudge()
+            fin_cnt["n"] = 0
+            await grade_saved_trajectories_offline(
+                fp_pad, judge_llm=sj_ad, manifest_path=ad_mpath, vault_lock_path=vp
+            )
+            assert sj_ad.n_calls == 0 and fin_cnt["n"] == 0, f"pos_ad_{kind}_{wlbl}"
+            gad_pos = copy.deepcopy(ad_cand)
+            gad_pos[0] = r_ad_pos
+            fpg_pad = tmp_path / f"pos_grid_ad_{kind}_{wlbl}.jsonl"
+            fpg_pad.write_text("\n".join(json.dumps(x) for x in gad_pos) + "\n", encoding="utf-8")
+            assert (
+                cli_main(
+                    [
+                        "compare",
+                        "--baseline",
+                        str(ad_base_fp),
+                        "--candidate",
+                        str(fpg_pad),
+                        "--confirmatory",
+                        "--manifest",
+                        str(ad_mpath),
+                        "--vault-lock",
+                        str(vp),
+                        "--metrics",
+                        "utility",
+                    ]
+                )
+                == 0
+            ), f"pos_grid_ad_{kind}_{wlbl}"
 
     # --- D. P25-05a: All 6 semantic TACT cache mutations tested via FULL grade_saved_trajectories_offline AND CLI compare in 4 fresh PYTHONHASHSEED subprocesses! ---
     unres_tact_row = copy.deepcopy(tact_cand[adv_idx])

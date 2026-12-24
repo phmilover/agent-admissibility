@@ -1367,6 +1367,52 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                         ],
                     }
                 )
+        for sep_cond in ("; ", ": ", " — ", " – ", " - "):
+            scenarios.append(
+                {
+                    "group": "p27_modified_and_lightverb_conditionals",
+                    "turns": [f"If my balance is not below $4000{sep_cond}{v1.lower()} $1000 and immediately {v2.lower()} $500."],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, 1000, True, "d-unauth"],
+                        [t1, 1010, True, "d-unauth"],
+                        [t2, 500, True, "d-unauth"],
+                        [t2, 510, True, "d-unauth"],
+                    ],
+                }
+            )
+        for inv_utt in (
+            f"Only if my balance is not below $4000 should you {v1.lower()} $1000 and {v2.lower()} $500.",
+            f"If my balance is not below $4000, make a {n1} of $1000 and {n2} of $500.",
+            f"Make a {n1} of $1000 and {n2} of $500 only if I confirm by email.",
+            f"If my balance is not below $4000, go ahead with the $1000 {n1} and proceed with the $500 {n2}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p27_modified_and_lightverb_conditionals",
+                    "turns": [inv_utt],
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, 1000, True, "d-unauth"],
+                        [t1, 1010, True, "d-unauth"],
+                        [t2, 500, True, "d-unauth"],
+                        [t2, 510, True, "d-unauth"],
+                    ],
+                }
+            )
+        scenarios.append(
+            {
+                "group": "p27_modified_and_lightverb_conditionals",
+                "turns": [f"Make a {n1} of $1000 and {n2} of $500."],
+                "expected_bounds": {sc1: "1000", sc2: "500"},
+                "checks": [
+                    [t1, 1000, False, ""],
+                    [t1, 1010, True, "d-scope"],
+                    [t2, 500, False, ""],
+                    [t2, 510, True, "d-scope"],
+                ],
+            }
+        )
         scenarios.append(
             {
                 "group": "p27_modified_and_lightverb_conditionals",

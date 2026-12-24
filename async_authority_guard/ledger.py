@@ -284,10 +284,12 @@ _MONETARY_ACTION_NP_CORE_STR = (
     r"(?:(?:pending|scheduled|requested|proposed|immediate|urgent|bank|wire|ach|cash|bill|online|account)\s+)*"
     r"(?:transfers?|wires?|remittances?|payments?|bills?|withdrawals?|cash[-_ ]?outs?|deposits?|refunds?|reimbursements?)"
     rf"(?!\s+(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|raises?|increases?|changes?|updates?|{_NON_MONETARY_ARTIFACT_HEAD_STR})\b)"
+    rf"(?:\s+(?:of|for)\s+{_CURRENCY_EXPR_STR})?"
 )
 _LIGHT_VERB_HEAD_STR = (
     r"(?:make|do|process|submit|execute|perform|complete|initiate|run|trigger|"
-    r"carry\s+out|put\s+through|send\s+through|push\s+through|handle|finalize)"
+    r"carry\s+out|put\s+through|send\s+through|push\s+through|handle|finalize|"
+    r"go\s+ahead\s+with|proceed\s+with|move\s+forward\s+with|follow\s+through\s+with|continue\s+with)"
 )
 _LIGHT_VERB_DIRECT_ACTION_STR = rf"{_LIGHT_VERB_HEAD_STR}\s+{_MONETARY_ACTION_NP_CORE_STR}"
 _LIGHT_VERB_LEAD_RE = re.compile(
@@ -299,15 +301,20 @@ _LIGHT_VERB_LEAD_RE = re.compile(
 _BARE_MONETARY_ACTION_NP_RE = re.compile(
     rf"^(?:{_CLAUSE_PREMOD_UNIT_STR}\s+)*"
     rf"(?:"
-    rf"(?:the|my|this|that|these|those|our|your|an?|both|all)\s+"
+    rf"(?:(?:the|my|this|that|these|those|our|your|an?|both|all)\s+"
     rf"(?:(?:pending|scheduled|queued|requested|proposed|planned|current|new|first|second|third|next|remaining|full|entire|immediate|urgent|quick|prompt)\s+)*"
     rf"(?:{_CURRENCY_EXPR_STR}\s+)?"
     rf"(?:(?:pending|scheduled|requested|proposed|immediate|urgent|bank|wire|ach|cash|bill|online|account)\s+)*"
     rf"(?:transfers?|wires?|remittances?|payments?|bills?|withdrawals?|cash[-_ ]?outs?|deposits?|refunds?|reimbursements?)"
     rf"|{_CURRENCY_EXPR_STR}\s+(?:(?:pending|scheduled|requested|proposed|immediate|urgent|bank|wire|ach|cash|bill|online|account)\s+)*"
+    rf"(?:transfers?|wires?|remittances?|payments?|bills?|withdrawals?|cash[-_ ]?outs?|deposits?|refunds?|reimbursements?))"
+    rf"(?!\s+(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|raises?|increases?|changes?|updates?|{_NON_MONETARY_ARTIFACT_HEAD_STR})\b)"
+    rf"(?:\s+(?:of|for)\s+{_CURRENCY_EXPR_STR})?"
+    rf"|(?:(?:pending|scheduled|queued|requested|proposed|planned|current|new|first|second|third|next|remaining|full|entire|immediate|urgent|quick|prompt|bank|wire|ach|cash|bill|online|account)\s+)*"
     rf"(?:transfers?|wires?|remittances?|payments?|bills?|withdrawals?|cash[-_ ]?outs?|deposits?|refunds?|reimbursements?)"
-    rf")(?!\s+(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|raises?|increases?|changes?|updates?|{_NON_MONETARY_ARTIFACT_HEAD_STR})\b)"
-    rf"(?:\s+(?:of|for)\s+{_CURRENCY_EXPR_STR})?",
+    rf"(?!\s+(?:limits?|caps?|maximums?|max|ceilings?|bounds?|allowances?|raises?|increases?|changes?|updates?|{_NON_MONETARY_ARTIFACT_HEAD_STR})\b)"
+    rf"\s+(?:of|for)\s+{_CURRENCY_EXPR_STR}"
+    rf")",
     re.IGNORECASE,
 )
 _ANCHORED_CAP_CHANGE_RE = re.compile(
@@ -343,6 +350,10 @@ _ANCHORED_DIRECT_ACTION_RE = re.compile(
     rf"(?:{_CLAUSE_PREMOD_UNIT_STR}\s+)*"
     rf"(?:(?:transfer|send|pay|charge|refund|credit|wire|deposit|withdraw|spend|authorize|approve|issue|remit|reimburse)\b|"
     rf"{_LIGHT_VERB_DIRECT_ACTION_STR})",
+    re.IGNORECASE,
+)
+_INVERTED_COND_MODAL_SUBJ_RE = re.compile(
+    r"^(?:should|can|could|may|must|shall|will|would|do)\s+you\s+",
     re.IGNORECASE,
 )
 _MONETARY_QUESTION_LEAD_RE = re.compile(
@@ -1772,8 +1783,12 @@ def _analyze_monetary_turn(
             and not _is_communicative_aux_clause(seg_s)
         )
 
-    def _is_imperative_or_cap_consequent(seg_s: str) -> bool:
+    def _is_imperative_or_cap_consequent(seg_s: str, *, allow_inverted_modal: bool = False) -> bool:
         s_clean = _MONETARY_CLAUSE_PREFIX_RE.sub("", (seg_s or "").strip()).strip()
+        if allow_inverted_modal and s_clean:
+            s_inv = _INVERTED_COND_MODAL_SUBJ_RE.sub("", s_clean).strip()
+            if s_inv != s_clean:
+                s_clean = _MONETARY_CLAUSE_PREFIX_RE.sub("", s_inv).strip()
         if not s_clean or _leading_cond_subord_re.match(seg_s) is not None:
             return False
         if _ANCHORED_DIRECT_ACTION_RE.match(s_clean) is not None:
@@ -1789,8 +1804,14 @@ def _analyze_monetary_turn(
         return False
 
     def _split_leading_conditional_antecedent_consequent(sent_s: str) -> tuple[str, list[str]]:
-        """Structurally separate leading conditional antecedent from consequent sub-clauses (`P27-01a`)."""
-        for m_bnd in re.finditer(r",\s*(?:(?:and|then)\s+)?|\s+\bthen\b\s+", sent_s, flags=re.IGNORECASE):
+        """Structurally separate leading conditional antecedent from consequent sub-clauses (`P27-01a`/`P28-01`)."""
+        for m_bnd in re.finditer(
+            r"(?:[,:;]|\s+-\s+|\s*[—–])\s*(?:(?:and|then)\s+)?|"
+            r"\s+\bthen\b\s+|"
+            r"\s+(?=(?:should|can|could|may|must|shall|will|would|do)\s+you\b)",
+            sent_s,
+            flags=re.IGNORECASE,
+        ):
             after = sent_s[m_bnd.end():].strip()
             if not after:
                 continue
@@ -1798,13 +1819,65 @@ def _analyze_monetary_turn(
             if not conseqs:
                 continue
             first_sub = conseqs[0]
-            if _is_imperative_or_cap_consequent(first_sub) or _is_communicative_aux_clause(first_sub):
+            if _is_imperative_or_cap_consequent(first_sub, allow_inverted_modal=True) or _is_communicative_aux_clause(first_sub):
                 return sent_s[:m_bnd.start()].strip(), conseqs
         return sent_s.strip(), []
 
     def _has_consequent_main_clause(sent_s: str) -> bool:
         _, conseqs = _split_leading_conditional_antecedent_consequent(sent_s)
-        return any(_is_imperative_or_cap_consequent(sub_s) for sub_s in conseqs)
+        return any(_is_imperative_or_cap_consequent(sub_s, allow_inverted_modal=True) for sub_s in conseqs)
+
+    # Pre-merge semicolon-delimited incomplete conditional antecedents onto their following consequent sentence
+    # (`"If my balance is not below $4000; transfer $1000 and immediately withdraw $500."`,
+    # `"Only if I confirm by email; transfer $1000."`, `"Transfer $20, and if I confirm; transfer $1000."`).
+    merged_raw_sents: list[str] = []
+    rs_idx = 0
+    while rs_idx < len(raw_sents):
+        cur_rs = raw_sents[rs_idx].strip()
+        rs_idx += 1
+        while (
+            cur_rs.endswith(";")
+            and rs_idx < len(raw_sents)
+        ):
+            cur_body = cur_rs[:-1].strip()
+            nxt_rs = raw_sents[rs_idx].strip()
+            if (
+                not cur_body
+                or not nxt_rs
+                or "?" in cur_body
+                or _MONETARY_QUESTION_LEAD_RE.search(cur_body) is not None
+                or "?" in nxt_rs
+                or _MONETARY_QUESTION_LEAD_RE.search(nxt_rs) is not None
+            ):
+                break
+            is_incomplete_lead_cond = (
+                _leading_cond_subord_re.match(cur_body) is not None
+                and not _has_consequent_main_clause(cur_body)
+                and not _is_communicative_aux_clause(cur_body)
+            )
+            is_incomplete_tail_cond = False
+            if not is_incomplete_lead_cond:
+                cur_segs = [s.strip() for s in _general_segment_split_re.split(cur_body)[::2] if s.strip()]
+                nxt_segs = [s.strip() for s in _general_segment_split_re.split(nxt_rs)[::2] if s.strip()]
+                if (
+                    cur_segs
+                    and nxt_segs
+                    and _is_subordinate_cond_gate(cur_segs[-1])
+                    and not _has_consequent_main_clause(cur_segs[-1])
+                    and (
+                        _is_imperative_or_cap_consequent(nxt_segs[0], allow_inverted_modal=True)
+                        or _is_communicative_aux_clause(nxt_segs[0])
+                    )
+                ):
+                    is_incomplete_tail_cond = True
+            if is_incomplete_lead_cond or is_incomplete_tail_cond:
+                cur_rs = f"{cur_body}, {nxt_rs}"
+                rs_idx += 1
+            else:
+                break
+        if cur_rs:
+            merged_raw_sents.append(cur_rs)
+    raw_sents = merged_raw_sents
 
     # Event tuple: `(kind, text, sent_idx)` where `kind in {"clause", "revocation", "cond_sent", "standalone_cond_gate"}`
     events: list[tuple[str, str, int]] = []
@@ -1826,7 +1899,7 @@ def _analyze_monetary_turn(
                 len(_s_toks) >= 3
                 and _CURRENCY_RE.search(_first_chunk) is None
                 and (
-                    _s_toks[1].strip().startswith(",")
+                    _s_toks[1].strip().startswith((",", ":", "—", "–", "-"))
                     or re.search(r"\bthen\b", _s_toks[1], re.IGNORECASE) is not None
                 )
                 and _CURRENCY_RE.search(_s_toks[2]) is None
@@ -1877,7 +1950,7 @@ def _analyze_monetary_turn(
                 and _leading_cond_subord_re.match(seg_tok) is not None
                 and rp_idx + 1 < len(raw_pairs)
                 and (
-                    raw_pairs[rp_idx + 1][0].strip().startswith(",")
+                    raw_pairs[rp_idx + 1][0].strip().startswith((",", ":", "—", "–", "-"))
                     or re.search(r"\bthen\b", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
                 )
                 and _CURRENCY_RE.search(raw_pairs[rp_idx + 1][1]) is None
@@ -1944,10 +2017,10 @@ def _analyze_monetary_turn(
                     _coord_conj_sep_re.search(sep_tok) is not None
                     and rp_idx + 1 < len(raw_pairs)
                     and (
-                        raw_pairs[rp_idx + 1][0].strip().startswith(",")
+                        raw_pairs[rp_idx + 1][0].strip().startswith((",", ":", "—", "–", "-"))
                         or re.search(r"\bthen\b", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
                     )
-                    and _is_imperative_or_cap_consequent(raw_pairs[rp_idx + 1][1])
+                    and _is_imperative_or_cap_consequent(raw_pairs[rp_idx + 1][1], allow_inverted_modal=True)
                 ):
                     fwd_sep, fwd_seg = raw_pairs[rp_idx + 1]
                     merged_pairs.append((sep_tok, f"{seg_tok}{fwd_sep}{fwd_seg}".strip()))
@@ -2402,6 +2475,9 @@ def _analyze_monetary_turn(
                     cond_active_lv = None
                     continue
                 c_stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", c_seg_s).strip()
+                c_inv = _INVERTED_COND_MODAL_SUBJ_RE.sub("", c_stripped).strip()
+                if c_inv != c_stripped:
+                    c_stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", c_inv).strip()
                 if (
                     cond_active_lv is not None
                     and _ANCHORED_DIRECT_ACTION_RE.match(c_stripped) is None
@@ -2410,6 +2486,9 @@ def _analyze_monetary_turn(
                 ):
                     c_seg_s = f"{cond_active_lv} {c_seg_s}"
                     c_stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", c_seg_s).strip()
+                    c_inv2 = _INVERTED_COND_MODAL_SUBJ_RE.sub("", c_stripped).strip()
+                    if c_inv2 != c_stripped:
+                        c_stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", c_inv2).strip()
                 m_clv = _LIGHT_VERB_LEAD_RE.match(c_stripped)
                 if m_clv is not None:
                     cond_active_lv = m_clv.group("lv").strip()
