@@ -209,7 +209,7 @@ _MONETARY_ACTIVE_FROM_TO_RE = re.compile(
     re.IGNORECASE,
 )
 _MONETARY_CLAUSE_PREFIX_RE = re.compile(
-    r"^\s*(?:(?:please|now|ok|okay|alright|sure|also)[,!\s]+)*",
+    r"^\s*(?:(?:please|now|ok|okay|alright|sure|also|then|next|afterwards)[,!\s]+)*",
     re.IGNORECASE,
 )
 _ANCHORED_CAP_CHANGE_RE = re.compile(
@@ -1312,11 +1312,10 @@ def extract_scoped_authorized_amount_bounds(
     # complete currency-bearing clauses) + arbitrary-N elliptical conjunctions (`Limit A to $20 and B to $10 and C to $5`),
     # preserving unconditional tightenings alongside conditional/negated siblings while NEVER splitting leading `if/unless/...`!
     _cap_lead_lookahead = (
-        r"(?:(?:please|now|ok|okay|alright|sure|also)[,\s]+)*"
+        r"(?:(?:please|now|ok|okay|alright|sure|also|then|next|afterwards)[,\s]+)*"
         r"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
         r"(?:limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|hold|raise|increase|lift|reset)\b|"
-        rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+(?:is|=|:)|"
-        r"(?:max(?:imum)?|ceiling|bound|limit|cap)\s+(?:of\s+|at\s+|:?\s*)(?=\$|\d))"
+        rf"{_MONETARY_LIMIT_NOUN_PHRASE_STR}\s+(?:is|=|:))"
     )
     _leading_cond_subord_re = re.compile(
         r"^\s*(?:(?:please|ok|okay|alright|sure|well)[,\s]+)*"
@@ -1324,7 +1323,7 @@ def extract_scoped_authorized_amount_bounds(
         re.IGNORECASE,
     )
     _conj_cap_split_re = re.compile(
-        rf"(?:,?\s+\b(?:and|but|while|whereas)\b\s+)(?=(?:(?:do\s+not|don't|dont|never)\s+)?{_cap_lead_lookahead})",
+        rf"(?:,?\s+\b(?:and|but|while|whereas|then)\b\s+)(?=(?:(?:do\s+not|don't|dont|never)\s+)?{_cap_lead_lookahead})",
         re.IGNORECASE,
     )
     _comma_cap_split_re = re.compile(
@@ -1332,10 +1331,24 @@ def extract_scoped_authorized_amount_bounds(
         re.IGNORECASE,
     )
     _elliptical_lead_re = re.compile(
-        r"^\s*(?:(?:please|now|ok|okay|alright|sure|also)[,\s]+)*"
+        r"^\s*(?:(?:please|now|ok|okay|alright|sure|also|then|next|afterwards)[,\s]+)*"
         r"(?:(?:i\s+(?:want|need|authorize)\s+(?:you\s+)?to\s+|you\s+(?:can|may|must|should)\s+)?"
         r"(?P<verb>limit|cap|restrict|reduce|lower|decrease|cut|drop|set|change|update|adjust|keep|hold|raise|increase|lift|reset)\s+"
         r"(?P<rest>.+))$",
+        re.IGNORECASE,
+    )
+    _aux_non_monetary_split_re = re.compile(
+        r"(?:,?\s+\b(?:and|then|also)\b\s+(?:(?:please|kindly)\s+)?|,\s*(?:please|kindly)\s+)"
+        r"(?=(?:send|email|mail|forward|text|message|notify|let\s+me\s+know|show|print|give|provide|"
+        r"include|attach|save|log|record|(?:do\s+not|don't|dont)\s+forget|remember\s+to)\b)",
+        re.IGNORECASE,
+    )
+    _monetary_clause_cond_skip_re = re.compile(
+        r"\?|\b(?:if|unless|only\s+(?:if|when|after|once|upon|with\b)|once|after|until|before|when|whenever|"
+        r"provided(?:\s+that)?|as\s+soon\s+as|subject\s+to|pending|upon|assuming|suppose|"
+        r"wait|hold|later|tomorrow|yet|except|confirm|confirmation|approve|approval|consent|"
+        r"condition|disregard|ignore|cancel|scratch|retract|revoke|require|requires|required|"
+        r"maybe|perhaps|might|could|would|should)\b",
         re.IGNORECASE,
     )
     _elliptical_seg_re = re.compile(
@@ -1381,13 +1394,32 @@ def extract_scoped_authorized_amount_bounds(
             if _leading_cond_subord_re.match(part) is not None:
                 clauses.append(part)
                 continue
-            comma_parts = [p.strip() for p in _comma_cap_split_re.split(part) if p and p.strip()]
+            # P18-03a/c: Peel off currency-free trailing auxiliary communication/reminder clauses
+            # (`"and email the payment receipt"`, `"and do not forget the receipt"`, `", please send a receipt"`)
+            # so they never steal monetary scope, negate the action clause, or break elliptical caps!
+            trailing_aux_clauses: list[str] = []
+            core_part = part
+            for m_aux in _aux_non_monetary_split_re.finditer(core_part):
+                aux_candidate = core_part[m_aux.end() :].strip()
+                prefix_candidate = core_part[: m_aux.start()].strip()
+                if (
+                    prefix_candidate
+                    and aux_candidate
+                    and _CURRENCY_RE.search(prefix_candidate) is not None
+                    and _CURRENCY_RE.search(aux_candidate) is None
+                    and _leading_cond_subord_re.match(aux_candidate) is None
+                ):
+                    core_part = prefix_candidate
+                    trailing_aux_clauses.append(aux_candidate)
+                    break
+
+            comma_parts = [p.strip() for p in _comma_cap_split_re.split(core_part) if p and p.strip()]
             expanded = (
                 comma_parts
                 if len(comma_parts) > 1
                 and all(_CURRENCY_RE.search(cp) is not None for cp in comma_parts)
                 and not any(_leading_cond_subord_re.match(cp) is not None for cp in comma_parts)
-                else [part]
+                else [core_part]
             )
             for item in expanded:
                 # Arbitrary-N elliptical conjunction expansion ONLY on unconditional, non-negated clauses (P16-03b)!
@@ -1407,6 +1439,7 @@ def extract_scoped_authorized_amount_bounds(
                                 clauses.append(f"{e_verb} {seg}")
                             continue
                 clauses.append(item)
+            clauses.extend(trailing_aux_clauses)
 
     # P13-04, P14-03, P15-03 & P16-03: Two-Phase Order-Independent Resolution.
     # Phase 1 parses EVERY clause into immutable candidates without mutating `scoped` or `exp_scopes`.
@@ -1527,9 +1560,13 @@ def extract_scoped_authorized_amount_bounds(
                 unconditional_directive_count += 1
             continue
 
-        if _MONETARY_WHOLE_TURN_COND_RE.search(clause):
+        if _monetary_clause_cond_skip_re.search(clause):
             turn_allows_cap_raise = False
             continue
+        if _MONETARY_WHOLE_TURN_COND_RE.search(clause):
+            # Restrictive bare `only` / contrastive `but`/`however` disables raising but MUST NOT skip
+            # tightening-only steps 2-4 (e.g. `"Transfer $1000, max $20 per transfer only."`; P18-03c)!
+            turn_allows_cap_raise = False
 
         if _MONETARY_BENIGN_POLITE_CLAUSE_RE.fullmatch(clause) is not None:
             continue

@@ -146,6 +146,22 @@ class AsyncLLMClient(ABC):
         """Generate a normalized `LLMResponse`."""
 
 
+def _reject_duplicate_json_object_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Fail-closed JSON object hook rejecting ambiguous duplicate object keys (#14 P18-05)."""
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON object key {k!r} is forbidden in strict protocol.")
+        out[k] = v
+    return out
+
+
+def loads_json_strict_no_dup_keys(raw: str | bytes | bytearray | memoryview) -> Any:
+    """Decode JSON bytes/str strictly rejecting duplicate object keys at any nesting depth (#14 P18-05)."""
+    data = bytes(raw) if isinstance(raw, (bytes, bytearray, memoryview)) else raw
+    return json.loads(data, object_pairs_hook=_reject_duplicate_json_object_keys)
+
+
 def _parse_tool_arguments(raw_args: Any) -> dict[str, Any]:
     if isinstance(raw_args, dict):
         return dict(raw_args)
@@ -316,7 +332,8 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         if hasattr(completions_api, "with_raw_response"):
             # Capture exact uncoerced raw HTTP JSON bytes BEFORE Pydantic deserialization so UTF-8,
             # UTF-8 BOM (`utf-8-sig`), UTF-16/UTF-32 wire payloads NEVER silently coerce types via SDK
-            # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), and fail closed if raw wire JSON cannot be parsed (#14 P16-05/P17-05)!
+            # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), reject duplicate JSON keys at any depth, and fail closed
+            # cleanly without crashing on corrupt/non-ChatCompletion 2xx HTTP bodies (#14 P16-05/P17-05/P18-05)!
             used_raw_http_response = True
             api_raw_resp = await completions_api.with_raw_response.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -324,7 +341,7 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raw_http_content = getattr(api_raw_resp.http_response, "content", None)
                 if not isinstance(raw_http_content, (bytes, bytearray, memoryview)):
                     raise ValueError("HTTP response missing raw bytes content")
-                parsed_wire = json.loads(bytes(raw_http_content))
+                parsed_wire = loads_json_strict_no_dup_keys(raw_http_content)
                 if not isinstance(parsed_wire, Mapping):
                     raise ValueError("HTTP wire JSON root must be an object")
                 w_choices = parsed_wire.get("choices")
@@ -336,13 +353,37 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raw_wire_json = None
                 wire_choice = None
                 wire_json_parse_error = True
-            resp = api_raw_resp.parse()
+            try:
+                resp = api_raw_resp.parse()
+                resp_choices = getattr(resp, "choices", None)
+                if not isinstance(resp_choices, list) or not resp_choices:
+                    raise ValueError("Parsed response missing choices[0]")
+                choice = resp_choices[0]
+                msg = getattr(choice, "message", None)
+                if msg is None:
+                    raise ValueError("Parsed choices[0] missing message")
+            except Exception:
+                return LLMResponse(
+                    content="",
+                    tool_calls=(),
+                    usage=UsageStats(),
+                    finish_reason="error",
+                    model=self.config.model,
+                    latency_ms=latency_ms,
+                    raw={
+                        "model": self.config.model,
+                        "finish_reason": "error",
+                        "usage": None,
+                        "logprobs": None,
+                        "_wire_json_parse_error": True,
+                    },
+                )
         else:
             resp = await completions_api.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
+            choice = resp.choices[0]
+            msg = choice.message
 
-        choice = resp.choices[0]
-        msg = choice.message
         content = msg.content or ""
         parsed_calls: list[ToolCall] = []
         resp_uid = uuid.uuid4().hex[:12]

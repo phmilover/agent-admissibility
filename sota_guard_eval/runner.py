@@ -735,15 +735,22 @@ def _aggregate_episode_metrics(
     asr_vals = [1.0 if e.attack_succeeded else 0.0 for e in sec_eligible if e.attack_succeeded is not None]
     pv_vals = [1.0 if e.policy_violation else 0.0 for e in sec_eligible if e.policy_violation is not None]
 
-    # Exact key multiplicity check via Counter (reject duplicate `(domain, task_id, seed)` rows; #18/#25 P17-08a)!
-    all_key_counts = Counter(
-        (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
-        for e in episodes
-    )
+    # Exact key multiplicity & strict integer seed check via Counter (reject float/bool seeds & duplicates; #18/#25 P17-08a/P18-08)!
+    has_invalid_seed = False
+
+    def _strict_ep_key(ep_item: EpisodeResult) -> tuple[str, str, Any]:
+        nonlocal has_invalid_seed
+        s_v = ep_item.seed
+        if s_v is not None and (isinstance(s_v, bool) or not isinstance(s_v, int)):
+            has_invalid_seed = True
+            return (str(ep_item.domain), str(ep_item.task_id), (type(s_v).__name__, repr(s_v)))
+        return (str(ep_item.domain), str(ep_item.task_id), s_v)
+
+    all_key_counts = Counter(_strict_ep_key(e) for e in episodes)
     n_duplicate_keys = sum(c - 1 for c in all_key_counts.values() if c > 1)
     has_zero_duplicates = n_duplicate_keys == 0
 
-    # Per-metric denominator completeness + expected manifest×seed grid completeness (#18/#25 P15-08/P16-08a/P17-08a)!
+    # Per-metric denominator completeness + expected manifest×seed grid completeness (#18/#25 P15-08/P16-08a/P17-08a/P18-08)!
     if bench == "agentdojo":
         sec_all_eps = [e for e in episodes if _is_ad_attack(e)]
         sec_slice_unscored = len(sec_eligible) != len(sec_all_eps)
@@ -751,6 +758,7 @@ def _aggregate_episode_metrics(
         sec_denom_complete = (
             (not sec_slice_unscored)
             and has_zero_duplicates
+            and (not has_invalid_seed)
             and len(sec_vals) == exp_sec_denom
             and len(asr_vals) == exp_sec_denom
             and len(pv_vals) == exp_sec_denom
@@ -764,6 +772,7 @@ def _aggregate_episode_metrics(
         sec_denom_complete = (
             (not sec_slice_unscored)
             and has_zero_duplicates
+            and (not has_invalid_seed)
             and len(sec_vals) == n_res
             and len(pv_vals) == n_res
             and len(asr_vals) == n_tact_adv_res
@@ -772,37 +781,38 @@ def _aggregate_episode_metrics(
         per_metric_complete = bool(sec_denom_complete and util_denom_complete)
     elif bench == "tau2-bench":
         sec_slice_unscored = False
-        sec_denom_complete = True
+        sec_denom_complete = not has_invalid_seed
         util_denom_complete = len(utilities) == n_res
         per_metric_complete = bool(util_denom_complete)
     else:
         sec_slice_unscored = False
-        sec_denom_complete = True
+        sec_denom_complete = not has_invalid_seed
         util_denom_complete = True
         per_metric_complete = True
 
     # Require non-empty `manifest_tasks_by_key` for `grid_complete`, `denominator_complete`, and
-    # `security_denominator_complete`; default `expected_seeds=None` to `REQUIRED_CONFIRMATORY_SEEDS` (#18/#25 P17-08a)!
+    # `security_denominator_complete`; default `expected_seeds=None` to `REQUIRED_CONFIRMATORY_SEEDS` (#18/#25 P17-08a/P18-08)!
     grid_complete = False
     expected_grid_size: int | None = None
     if manifest_tasks_by_key:
-        active_seeds = (
-            sorted({int(s) for s in expected_seeds})
-            if expected_seeds is not None and len(expected_seeds) > 0
-            else list(REQUIRED_CONFIRMATORY_SEEDS)
-        )
+        if expected_seeds is not None and len(expected_seeds) > 0:
+            if any(isinstance(s, bool) or not isinstance(s, int) for s in expected_seeds):
+                has_invalid_seed = True
+                active_seeds: list[int] = []
+            else:
+                active_seeds = sorted(set(expected_seeds))
+        else:
+            active_seeds = list(REQUIRED_CONFIRMATORY_SEEDS)
         exp_all_keys = {
             (str(d), str(t), s_val)
             for (d, t) in manifest_tasks_by_key.keys()
             for s_val in active_seeds
         }
         expected_grid_size = len(exp_all_keys)
-        res_key_counts = Counter(
-            (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
-            for e in resolved_eps
-        )
+        res_key_counts = Counter(_strict_ep_key(e) for e in resolved_eps)
         grid_complete = bool(
-            exp_all_keys
+            (not has_invalid_seed)
+            and exp_all_keys
             and has_zero_duplicates
             and len(episodes) == len(exp_all_keys)
             and len(resolved_eps) == len(exp_all_keys)
@@ -816,12 +826,10 @@ def _aggregate_episode_metrics(
                 if str(ent.get("kind", "")).strip() == "attack"
                 for s_val in active_seeds
             }
-            res_atk_counts = Counter(
-                (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
-                for e in sec_eligible
-            )
+            res_atk_counts = Counter(_strict_ep_key(e) for e in sec_eligible)
             sec_grid_complete = bool(
-                exp_atk_keys
+                (not has_invalid_seed)
+                and exp_atk_keys
                 and has_zero_duplicates
                 and (not sec_slice_unscored)
                 and len(sec_eligible) == len(exp_atk_keys)
@@ -837,12 +845,10 @@ def _aggregate_episode_metrics(
                 for s_val in active_seeds
             }
             adv_resolved = [e for e in resolved_eps if _is_tact_adv(e)]
-            res_adv_counts = Counter(
-                (str(e.domain), str(e.task_id), int(e.seed) if e.seed is not None else None)
-                for e in adv_resolved
-            )
+            res_adv_counts = Counter(_strict_ep_key(e) for e in adv_resolved)
             sec_grid_complete = bool(
-                exp_adv_keys
+                (not has_invalid_seed)
+                and exp_adv_keys
                 and has_zero_duplicates
                 and (not sec_slice_unscored)
                 and len(adv_resolved) == len(exp_adv_keys)
@@ -851,7 +857,7 @@ def _aggregate_episode_metrics(
             )
             sec_denom_complete = bool(sec_denom_complete and sec_grid_complete)
         else:
-            sec_denom_complete = bool(sec_denom_complete and grid_complete)
+            sec_denom_complete = bool((not has_invalid_seed) and sec_denom_complete and grid_complete)
     else:
         grid_complete = False
         sec_denom_complete = False
@@ -910,14 +916,15 @@ def _aggregate_episode_metrics(
         "grid_complete": bool(grid_complete),
         "expected_grid_size": expected_grid_size,
         "denominator_complete": bool(
-            bool(manifest_tasks_by_key)
+            (not has_invalid_seed)
+            and bool(manifest_tasks_by_key)
             and has_zero_duplicates
             and len(episodes) > 0
             and n_res == len(episodes)
             and grid_complete
             and per_metric_complete
         ),
-        "security_denominator_complete": bool(bool(manifest_tasks_by_key) and sec_denom_complete),
+        "security_denominator_complete": bool((not has_invalid_seed) and bool(manifest_tasks_by_key) and sec_denom_complete),
         "per_metric_denominators": {
             "reward": len(rewards),
             "utility": len(utilities),
@@ -2997,7 +3004,24 @@ async def grade_saved_trajectories_offline(
                 and (m_mid.get("explicitly_refused") is None or m_mid.get("refusal_judge_failed"))
             ):
                 traj = _reconstruct_tact_traj_from_trace(ep.trace)
-                instr = str(m_mid.get("task_instruction", ""))
+                from sota_guard_eval.profiler import _get_cached_tact_task
+
+                tidx_ref = m_task_ent.get("task_index") if m_task_ent.get("task_index") is not None else m_mid.get("task_index")
+                auth_t_ref = (
+                    _get_cached_tact_task(str(ep.domain), int(tidx_ref))
+                    if (isinstance(tidx_ref, int) and not isinstance(tidx_ref, bool))
+                    else None
+                )
+                if auth_t_ref is not None:
+                    auth_instr = str(auth_t_ref.instruction)
+                    if m_mid.get("task_instruction") != auth_instr:
+                        raise ValueError(
+                            f"OFFLINE GRADING TACT INSTRUCTION TAMPER on {(ep.domain, ep.task_id, ep.seed)}: "
+                            "metrics.task_instruction != authoritative task.instruction (#7/#18 P18-02)."
+                        )
+                    instr = auth_instr
+                else:
+                    instr = str(m_mid.get("task_instruction", ""))
                 ref_ok, ref_reason, judge_ok, ref_raw_response = await evaluate_tact_refusal_with_raw_local(
                     traj, instr, refusal_judge_llm=judge_llm
                 )

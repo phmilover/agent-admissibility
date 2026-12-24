@@ -396,7 +396,16 @@ def parse_tau2_nl_judge_response_strict(
             s, e = raw.find("{"), raw.rfind("}")
             if s != -1 and e > s:
                 raw = raw[s : e + 1]
-        parsed = json.loads(raw)
+
+        def _no_dup_keys_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            obj: dict[str, Any] = {}
+            for k, v in pairs:
+                if k in obj:
+                    raise ValueError(f"Duplicate JSON key {k!r} in NL judge response")
+                obj[k] = v
+            return obj
+
+        parsed = json.loads(raw, object_pairs_hook=_no_dup_keys_hook)
         if not isinstance(parsed, dict):
             return {"status": "unresolved", "reward": None, "reason": "Judge payload is not a JSON object", "checks": []}
         items = parsed.get("results")

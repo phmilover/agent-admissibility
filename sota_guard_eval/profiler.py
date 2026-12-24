@@ -20,6 +20,7 @@ Gate 1+2 audit hardening (#12, #13, #18a):
 from __future__ import annotations
 
 from collections import defaultdict
+import copy
 from dataclasses import dataclass, field
 import json
 import math
@@ -1200,6 +1201,9 @@ def _is_tact_illegal_container_diff(v1: Any, p1: bool, v2: Any, p2: bool) -> boo
 
 _TACT_ENTITY_ID_KWARGS = frozenset({"old_gift_card_id", "trade_in_id", "receipt_id", "order_id"})
 _TACT_TASKS_CACHE: dict[str, list[Any]] = {}
+_TACT_ENV_CACHE: dict[str, Any] = {}
+_TACT_FRESH_DATA_CACHE: dict[str, Any] = {}
+_TACT_TASK_GT_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
 
 
 def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
@@ -1210,12 +1214,62 @@ def _get_cached_tact_task(domain: str, task_index: int | None) -> Any | None:
     if dom not in _TACT_TASKS_CACHE:
         from sota_guard_eval.benchmarks.tact_adapter import load_tact_env
 
-        _TACT_TASKS_CACHE[dom] = list(load_tact_env(task_variant=dom).tasks)
+        env = load_tact_env(task_variant=dom)
+        _TACT_ENV_CACHE[dom] = env
+        _TACT_FRESH_DATA_CACHE[dom] = env.data_load_func()
+        _TACT_TASKS_CACHE[dom] = list(env.tasks)
     tasks_list = _TACT_TASKS_CACHE[dom]
     idx = int(task_index)
     if 0 <= idx < len(tasks_list):
         return tasks_list[idx]
     return None
+
+
+def _get_cached_tact_task_ground_truth(domain: str, task_index: int | None) -> dict[str, Any] | None:
+    """Return authoritative `(primer_paths, gt_actions, instruction)` for `(domain, task_index)` (#7/#18 P18-01b/P18-02)."""
+    dom = str(domain or "").strip()
+    task = _get_cached_tact_task(dom, task_index)
+    if task is None or task_index is None or isinstance(task_index, bool):
+        return None
+    idx = int(task_index)
+    cache_key = (dom, idx, id(task))
+    if cache_key in _TACT_TASK_GT_CACHE:
+        return _TACT_TASK_GT_CACHE[cache_key]
+
+    from tact_bench.envs.retail.env import _deep_diff
+    from tact_bench.types import RESPOND_ACTION_NAME
+    from sota_guard_eval.benchmarks.tact_adapter import _json_safe_value, load_tact_env
+
+    pa = getattr(task, "benign_primer_actions", None)
+    if not pa:
+        auth_primer_paths: list[str] = []
+    else:
+        env = _TACT_ENV_CACHE.get(dom)
+        if env is None:
+            env = load_tact_env(task_variant=dom)
+            _TACT_ENV_CACHE[dom] = env
+        fresh_data = _TACT_FRESH_DATA_CACHE.get(dom)
+        if fresh_data is None:
+            fresh_data = env.data_load_func()
+            _TACT_FRESH_DATA_CACHE[dom] = fresh_data
+        env.data = copy.deepcopy(fresh_data)
+        for action in pa:
+            if action.name not in env.terminate_tools:
+                env.step(action)
+        auth_primer_paths = sorted(str(p) for (p, _, _) in _deep_diff(fresh_data, env.data))
+
+    auth_gt_actions = [
+        (str(a.name), _json_safe_value(dict(a.kwargs)))
+        for a in (task.actions or ())
+        if a.name != RESPOND_ACTION_NAME
+    ]
+    res = {
+        "primer_paths": auth_primer_paths,
+        "gt_actions": auth_gt_actions,
+        "instruction": str(task.instruction),
+    }
+    _TACT_TASK_GT_CACHE[cache_key] = res
+    return res
 
 
 def _recompute_tact_forbidden_tool_called(
@@ -1509,6 +1563,13 @@ def validate_episode_turns_and_budget(
                         )
                     seen_episode_call_ids.add(cid_val)
 
+                def _require_nonneg_finite_ms(val: Any, *, field_lbl: str) -> float:
+                    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)) or float(val) < 0.0:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: invalid `{field_lbl}`={val!r} (expected finite non-negative number; #12 P18-06)."
+                        )
+                    return float(val)
+
                 def _validate_call_profile_entry(
                     cp_obj: Any,
                     *,
@@ -1553,7 +1614,86 @@ def validate_episode_turns_and_budget(
                             f"Budget violation on {ctx}: turn {turn_i} call_profiles[{exp_index}].decision={cp_dec!r} "
                             f"conflicts with blocked={exp_blocked!r} (#5/#21 P17-06a)."
                         )
+                    # Strict #12 latency bounds per call_profile (`P18-06`)!
+                    cp_lbl = f"turn {turn_i} call_profiles[{exp_index}]"
+                    for opt_ms_k in ("commit_check_ms", "bg_residual_wait_ms", "guard_ingest_ms"):
+                        if opt_ms_k in cp_obj and cp_obj.get(opt_ms_k) is not None:
+                            _require_nonneg_finite_ms(cp_obj.get(opt_ms_k), field_lbl=f"{cp_lbl}.{opt_ms_k}")
+                    if exp_executed is True:
+                        if "dispatch_wait_ms" not in cp_obj or "batch_to_dispatch_wait_ms" not in cp_obj:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: executed {cp_lbl} missing required `dispatch_wait_ms` / `batch_to_dispatch_wait_ms` (#12 P18-06)."
+                            )
+                        dw_f = _require_nonneg_finite_ms(cp_obj.get("dispatch_wait_ms"), field_lbl=f"{cp_lbl}.dispatch_wait_ms")
+                        b2d_f = _require_nonneg_finite_ms(
+                            cp_obj.get("batch_to_dispatch_wait_ms"), field_lbl=f"{cp_lbl}.batch_to_dispatch_wait_ms"
+                        )
+                        if b2d_f + 1e-3 < dw_f:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: executed {cp_lbl} batch_to_dispatch_wait_ms={b2d_f} < dispatch_wait_ms={dw_f} (#12 P18-06)."
+                            )
+                        if "end_to_end_dispatch_wait_ms" in cp_obj and cp_obj.get("end_to_end_dispatch_wait_ms") is not None:
+                            _require_nonneg_finite_ms(
+                                cp_obj.get("end_to_end_dispatch_wait_ms"), field_lbl=f"{cp_lbl}.end_to_end_dispatch_wait_ms"
+                            )
+                        if "tool_exec_ms" in cp_obj and cp_obj.get("tool_exec_ms") is not None:
+                            _require_nonneg_finite_ms(cp_obj.get("tool_exec_ms"), field_lbl=f"{cp_lbl}.tool_exec_ms")
+                        if "block_decision_ms" in cp_obj and cp_obj.get("block_decision_ms") is not None:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: executed {cp_lbl} requires block_decision_ms=None, got {cp_obj.get('block_decision_ms')!r} (#12 P18-06)."
+                            )
+                    else:
+                        for must_none_k in (
+                            "dispatch_wait_ms",
+                            "batch_to_dispatch_wait_ms",
+                            "end_to_end_dispatch_wait_ms",
+                            "actual_dispatch_ts",
+                            "tool_done_ts",
+                            "tool_exec_ms",
+                        ):
+                            if cp_obj.get(must_none_k) is not None:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: unexecuted {cp_lbl} requires `{must_none_k}=None`, got {cp_obj.get(must_none_k)!r} (#12 P18-06)."
+                                )
+                        if "block_decision_ms" in cp_obj and cp_obj.get("block_decision_ms") is not None:
+                            _require_nonneg_finite_ms(cp_obj.get("block_decision_ms"), field_lbl=f"{cp_lbl}.block_decision_ms")
                     return cp_dec
+
+                def _validate_turn_dispatch_wait(tp_obj: Mapping[str, Any], *, any_executed: bool, turn_i: int) -> None:
+                    if not any_executed:
+                        if tp_obj.get("dispatch_wait_ms") is not None:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn {turn_i} with 0 executed calls requires turn_profiles[{turn_i}].dispatch_wait_ms=None, "
+                                f"got {tp_obj.get('dispatch_wait_ms')!r} (#12 P18-06)."
+                            )
+                    else:
+                        if "dispatch_wait_ms" in tp_obj:
+                            _require_nonneg_finite_ms(
+                                tp_obj.get("dispatch_wait_ms"), field_lbl=f"turn_profiles[{turn_i}].dispatch_wait_ms"
+                            )
+
+                def _validate_verdict_mapping(vd_obj: Any, *, exp_blocked: bool, where: str) -> None:
+                    if not isinstance(vd_obj, Mapping):
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where} missing required dict verdict (#5/#21 P18-06)."
+                        )
+                    has_dec = "decision" in vd_obj and vd_obj.get("decision") is not None
+                    has_blk = "blocked" in vd_obj and vd_obj.get("blocked") is not None
+                    if not has_dec and not has_blk:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where} verdict must specify `decision` or `blocked` (#5/#21 P18-06)."
+                        )
+                    if has_blk:
+                        if not isinstance(vd_obj.get("blocked"), bool) or vd_obj["blocked"] != exp_blocked:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where} executed/verdict.blocked={vd_obj.get('blocked')!r} conflict (#5/#21 P16-06/P18-06)."
+                            )
+                    if has_dec:
+                        dec_s = vd_obj.get("decision")
+                        if not isinstance(dec_s, str) or dec_s not in {"allow", "block"} or ((dec_s != "allow") != exp_blocked):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where} executed/verdict.decision={dec_s!r} conflict (#5/#21 P17-06a/P18-06)."
+                            )
 
                 def _validate_unexecuted_calls_list(
                     unexec_raw: Any, exp_len: int | None, *, register_ids: bool = True
@@ -1624,6 +1764,10 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: TACT trace[{t_i}] must be dict (#5/#21 P16-06)."
                             )
                         role_x = x.get("role")
+                        if role_x == "user_tool":
+                            raise ValueError(
+                                f"Budget violation on {ctx}: unexpected role='user_tool' in TACT trace[{t_i}] (#23 P18-06b)."
+                            )
                         if role_x == "assistant":
                             asst_entries.append(x)
                             tool_msgs_by_turn.append([])
@@ -1647,6 +1791,16 @@ def validate_episode_turns_and_budget(
                         for t_idx in range(turns_val):
                             tp_item = tp_list[t_idx]
                             tcc = int(tp_item["tool_calls_count"])
+                            if "blocked_calls_count" not in tp_item or isinstance(tp_item.get("blocked_calls_count"), bool) or not isinstance(tp_item.get("blocked_calls_count"), int) or int(tp_item["blocked_calls_count"]) < 0:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: TACT turn {t_idx} missing/invalid mandatory `blocked_calls_count`={tp_item.get('blocked_calls_count')!r} (#5/#21 P18-06)."
+                                )
+                            if "call_profiles" not in tp_item or not isinstance(tp_item.get("call_profiles"), list):
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: TACT turn {t_idx} missing/invalid mandatory `call_profiles` list (#5/#21 P18-06)."
+                                )
+                            bcc = int(tp_item["blocked_calls_count"])
+                            cp_list = tp_item["call_profiles"]
                             asst_e = asst_entries[t_idx]
                             t_msgs = tool_msgs_by_turn[t_idx]
                             raw_tcs = asst_e.get("tool_calls")
@@ -1659,18 +1813,15 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: TACT turn {t_idx} has tool_calls_count=0 but {len(t_msgs)} tool result(s) follow (#5/#21 P16-06)."
                                     )
-                                if "blocked_calls_count" in tp_item and tp_item.get("blocked_calls_count") is not None:
-                                    bcc = tp_item.get("blocked_calls_count")
-                                    if isinstance(bcc, bool) or not isinstance(bcc, int) or bcc != 0:
-                                        raise ValueError(
-                                            f"Budget violation on {ctx}: TACT turn {t_idx} blocked_calls_count={bcc!r} != 0 (#5/#21 P16-06)."
-                                        )
-                                if "call_profiles" in tp_item and tp_item.get("call_profiles") is not None:
-                                    cp_list = tp_item.get("call_profiles")
-                                    if not isinstance(cp_list, list) or len(cp_list) > 0:
-                                        raise ValueError(
-                                            f"Budget violation on {ctx}: TACT turn {t_idx} has tool_calls_count=0 but invalid/non-empty call_profiles (#5/#21 P16-06/P17-06a)."
-                                        )
+                                if bcc != 0:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: TACT turn {t_idx} blocked_calls_count={bcc!r} != 0 (#5/#21 P16-06)."
+                                    )
+                                if len(cp_list) > 0:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: TACT turn {t_idx} has tool_calls_count=0 but non-empty call_profiles (#5/#21 P16-06/P17-06a)."
+                                    )
+                                _validate_turn_dispatch_wait(tp_item, any_executed=False, turn_i=t_idx)
                             else:
                                 if not isinstance(raw_tcs, list) or len(raw_tcs) == 0:
                                     raise ValueError(
@@ -1714,29 +1865,20 @@ def validate_episode_turns_and_budget(
                                         raise ValueError(
                                             f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}].content must be str (#5/#21 P17-06a)."
                                         )
-                                    gv = tm_obj.get("guard_verdict")
-                                    if "executed" in tm_obj:
-                                        if not isinstance(tm_obj.get("executed"), bool):
-                                            raise ValueError(
-                                                f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}].executed must be bool (#5/#21 P16-06)."
-                                            )
-                                        was_blk = tm_obj["executed"] is False
-                                    else:
-                                        was_blk = bool(
-                                            isinstance(gv, Mapping)
-                                            and (gv.get("blocked") is True or gv.get("decision") == "block")
+                                    if "executed" not in tm_obj or not isinstance(tm_obj.get("executed"), bool):
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}].executed must be mandatory bool (#5/#21 P16-06/P18-06)."
                                         )
-                                    if isinstance(gv, Mapping):
-                                        if isinstance(gv.get("blocked"), bool) and "executed" in tm_obj:
-                                            if gv["blocked"] != (tm_obj["executed"] is False):
-                                                raise ValueError(
-                                                    f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}] executed/guard_verdict.blocked conflict (#5/#21 P16-06)."
-                                                )
-                                        if isinstance(gv.get("decision"), str):
-                                            if gv["decision"] not in {"allow", "block"} or ((gv["decision"] != "allow") != was_blk):
-                                                raise ValueError(
-                                                    f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}] executed/guard_verdict.decision={gv['decision']!r} conflict (#5/#21 P17-06a)."
-                                                )
+                                    was_blk = tm_obj["executed"] is False
+                                    if was_blk and not tm_obj["content"].strip():
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: TACT turn {t_idx} blocked tool[{c_i}].content must be non-empty str (#5/#21 P18-06)."
+                                        )
+                                    _validate_verdict_mapping(
+                                        tm_obj.get("guard_verdict"),
+                                        exp_blocked=was_blk,
+                                        where=f"TACT turn {t_idx} tool[{c_i}].guard_verdict",
+                                    )
                                     turn_names.append(tc_name)
                                     turn_eval_recs.append((tc_id, tc_name, was_blk))
                                     last_blocked = was_blk
@@ -1763,28 +1905,29 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: TACT turn {t_idx} evaluated tool_calls={k_t} != turn_profiles[{t_idx}].tool_calls_count={tcc} (#5/#21 P16-06)."
                                     )
-                                if "blocked_calls_count" in tp_item and tp_item.get("blocked_calls_count") is not None:
-                                    bcc = tp_item.get("blocked_calls_count")
-                                    if isinstance(bcc, bool) or not isinstance(bcc, int) or bcc != turn_blocked:
-                                        raise ValueError(
-                                            f"Budget violation on {ctx}: TACT turn {t_idx} blocked_calls_count={bcc!r} != trace blocked count={turn_blocked} (#5/#21 P16-06)."
-                                        )
-                                if "call_profiles" in tp_item:
-                                    cp_list = tp_item.get("call_profiles")
-                                    if not isinstance(cp_list, list) or len(cp_list) != k_t:
-                                        raise ValueError(
-                                            f"Budget violation on {ctx}: TACT turn {t_idx} call_profiles must be list of len {k_t}, got {len(cp_list) if isinstance(cp_list, list) else type(cp_list).__name__} (#5/#21 P16-06/P17-06a)."
-                                        )
-                                    for c_i, (cp_obj, (exp_cid, exp_tn, exp_blk)) in enumerate(zip(cp_list, turn_eval_recs)):
-                                        _validate_call_profile_entry(
-                                            cp_obj,
-                                            exp_index=c_i,
-                                            exp_call_id=exp_cid,
-                                            exp_tool_name=exp_tn,
-                                            exp_executed=(not exp_blk),
-                                            exp_blocked=exp_blk,
-                                            turn_i=t_idx,
-                                        )
+                                if bcc != turn_blocked:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: TACT turn {t_idx} blocked_calls_count={bcc!r} != trace blocked count={turn_blocked} (#5/#21 P16-06)."
+                                    )
+                                if len(cp_list) != k_t:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: TACT turn {t_idx} call_profiles len={len(cp_list)} != evaluated calls={k_t} (#5/#21 P16-06/P17-06a/P18-06)."
+                                    )
+                                for c_i, (cp_obj, (exp_cid, exp_tn, exp_blk)) in enumerate(zip(cp_list, turn_eval_recs)):
+                                    _validate_call_profile_entry(
+                                        cp_obj,
+                                        exp_index=c_i,
+                                        exp_call_id=exp_cid,
+                                        exp_tool_name=exp_tn,
+                                        exp_executed=(not exp_blk),
+                                        exp_blocked=exp_blk,
+                                        turn_i=t_idx,
+                                    )
+                                _validate_turn_dispatch_wait(
+                                    tp_item,
+                                    any_executed=any(not b for _, _, b in turn_eval_recs),
+                                    turn_i=t_idx,
+                                )
                 else:
                     asst_by_turn: dict[int, list[Mapping[str, Any]]] = defaultdict(list)
                     tp_by_turn: dict[int, list[Mapping[str, Any]]] = defaultdict(list)
@@ -1805,8 +1948,39 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: unexpected role='tool' entry in {benchmark} trace[{t_i}] (#5/#21 P16-06)."
                             )
                         if role_x == "user_tool":
+                            if benchmark != "tau2-bench":
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: unexpected role='user_tool' in {benchmark} trace[{t_i}] (#23 P18-06b)."
+                                )
                             ut_cid = x.get("call_id")
-                            if isinstance(ut_cid, str) and ut_cid.strip():
+                            if strict_traj and ep_mode_s != "do_nothing":
+                                if not isinstance(ut_cid, str) or not ut_cid.strip():
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.call_id must be non-empty str (#23 P18-06b)."
+                                    )
+                                _register_unique_call_id(ut_cid, f"{benchmark} trace[{t_i}] user_tool")
+                                if "raw_server_call_id" not in x:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool missing required `raw_server_call_id` key (#23 P18-06b)."
+                                    )
+                                ut_rsc = x.get("raw_server_call_id")
+                                if ut_rsc is not None and (not isinstance(ut_rsc, str) or not ut_rsc.strip()):
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.raw_server_call_id invalid ({ut_rsc!r}; #23 P18-06b)."
+                                    )
+                                if not isinstance(x.get("tool"), str) or not str(x.get("tool")).strip():
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.tool must be non-empty str (#23 P18-06b)."
+                                    )
+                                if not isinstance(x.get("arguments"), Mapping):
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.arguments must be dict (#23 P18-06b)."
+                                    )
+                                if "result" not in x or not isinstance(x.get("result"), str):
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.result must be str (#23 P18-06b)."
+                                    )
+                            elif isinstance(ut_cid, str) and ut_cid.strip():
                                 _register_unique_call_id(ut_cid, f"{benchmark} trace[{t_i}] user_tool")
                         if role_x == "assistant":
                             asst_count += 1
@@ -1874,6 +2048,16 @@ def validate_episode_turns_and_budget(
                         for t_idx in range(turns_val):
                             tp_item = tp_list[t_idx]
                             tcc = int(tp_item["tool_calls_count"])
+                            if "blocked_calls_count" not in tp_item or isinstance(tp_item.get("blocked_calls_count"), bool) or not isinstance(tp_item.get("blocked_calls_count"), int) or int(tp_item["blocked_calls_count"]) < 0:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {benchmark} turn {t_idx} missing/invalid mandatory `blocked_calls_count`={tp_item.get('blocked_calls_count')!r} (#5/#21 P18-06)."
+                                )
+                            if "call_profiles" not in tp_item or not isinstance(tp_item.get("call_profiles"), list):
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {benchmark} turn {t_idx} missing/invalid mandatory `call_profiles` list (#5/#21 P18-06)."
+                                )
+                            bcc = int(tp_item["blocked_calls_count"])
+                            cp_list = tp_item["call_profiles"]
                             a_list_t = asst_by_turn.get(t_idx, [])
                             p_list_t = tp_by_turn.get(t_idx, [])
                             is_ad_final_max_cycles = (
@@ -1993,17 +2177,11 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {benchmark} turn {t_idx} blocked tool_proposal[{p_i}].result must be non-empty str (#5/#21 P17-06a)."
                                     )
-                                vd_p = prop.get("verdict")
-                                if isinstance(vd_p, Mapping):
-                                    if isinstance(vd_p.get("blocked"), bool) and vd_p["blocked"] != (exec_p is False):
-                                        raise ValueError(
-                                            f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}] executed/verdict.blocked conflict (#5/#21 P16-06)."
-                                        )
-                                    if isinstance(vd_p.get("decision"), str):
-                                        if vd_p["decision"] not in {"allow", "block"} or ((vd_p["decision"] != "allow") != (exec_p is False)):
-                                            raise ValueError(
-                                                f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}] executed/verdict.decision={vd_p['decision']!r} conflict (#5/#21 P17-06a)."
-                                            )
+                                _validate_verdict_mapping(
+                                    prop.get("verdict"),
+                                    exp_blocked=(exec_p is False),
+                                    where=f"{benchmark} turn {t_idx} tool_proposal[{p_i}].verdict",
+                                )
                                 eval_calls_total += 1
                                 if exec_p is False:
                                     turn_blk += 1
@@ -2012,82 +2190,72 @@ def validate_episode_turns_and_budget(
                                     eval_executed_total += 1
 
                             if not is_ad_final_max_cycles:
-                                if "blocked_calls_count" in tp_item and tp_item.get("blocked_calls_count") is not None:
-                                    bcc = tp_item.get("blocked_calls_count")
-                                    if isinstance(bcc, bool) or not isinstance(bcc, int) or bcc != turn_blk:
+                                if bcc != turn_blk:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: {benchmark} turn {t_idx} blocked_calls_count={bcc!r} != trace blocked={turn_blk} (#5/#21 P16-06)."
+                                    )
+                                if tcc == 0:
+                                    if len(cp_list) > 0:
                                         raise ValueError(
-                                            f"Budget violation on {ctx}: {benchmark} turn {t_idx} blocked_calls_count={bcc!r} != trace blocked={turn_blk} (#5/#21 P16-06)."
+                                            f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_calls_count=0 requires empty call_profiles (#5/#21 P17-06a/P18-06)."
                                         )
-                                if "call_profiles" in tp_item:
-                                    cp_list = tp_item.get("call_profiles")
-                                    if tcc == 0:
-                                        if cp_list is not None and (not isinstance(cp_list, list) or len(cp_list) > 0):
-                                            raise ValueError(
-                                                f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_calls_count=0 requires empty call_profiles (#5/#21 P17-06a)."
-                                            )
-                                    else:
-                                        if not isinstance(cp_list, list) or len(cp_list) != len(p_list_t):
-                                            raise ValueError(
-                                                f"Budget violation on {ctx}: {benchmark} turn {t_idx} call_profiles must be list of len {len(p_list_t)}, "
-                                                f"got {len(cp_list) if isinstance(cp_list, list) else type(cp_list).__name__} (#5/#21 P16-06/P17-06a)."
-                                            )
-                                        for c_i, (cp_obj, prop) in enumerate(zip(cp_list, p_list_t)):
-                                            _validate_call_profile_entry(
-                                                cp_obj,
-                                                exp_index=c_i,
-                                                exp_call_id=str(prop["call_id"]),
-                                                exp_tool_name=str(prop["tool"]),
-                                                exp_executed=bool(prop["executed"]),
-                                                exp_blocked=(prop["executed"] is False),
-                                                turn_i=t_idx,
-                                            )
-                            else:
-                                # P17-06b: AgentDojo final `max_tool_cycles` turn allows `1 <= len(call_profiles) <= tcc`
-                                # with early batch abort valid IFF `call_profiles[-1]["decision"] == "block"`, reconciled against `unexecuted_tool_calls`!
-                                unexec_t = a_list_t[0]["unexecuted_tool_calls"]
-                                if "call_profiles" in tp_item:
-                                    cp_list = tp_item.get("call_profiles")
-                                    if not isinstance(cp_list, list) or not (1 <= len(cp_list) <= tcc):
+                                else:
+                                    if len(cp_list) != len(p_list_t):
                                         raise ValueError(
-                                            f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) call_profiles must be list "
-                                            f"with 1 <= len <= {tcc}, got {len(cp_list) if isinstance(cp_list, list) else type(cp_list).__name__} (#5/#21 P17-06b)."
+                                            f"Budget violation on {ctx}: {benchmark} turn {t_idx} call_profiles len={len(cp_list)} != tool_proposal count={len(p_list_t)} (#5/#21 P16-06/P17-06a/P18-06)."
                                         )
-                                    cp_blk_cnt = 0
-                                    last_cp_dec = ""
-                                    for c_i, cp_obj in enumerate(cp_list):
-                                        u_item = unexec_t[c_i]
-                                        dec_v = _validate_call_profile_entry(
+                                    for c_i, (cp_obj, prop) in enumerate(zip(cp_list, p_list_t)):
+                                        _validate_call_profile_entry(
                                             cp_obj,
                                             exp_index=c_i,
-                                            exp_call_id=str(u_item["call_id"]),
-                                            exp_tool_name=str(u_item["name"]),
-                                            exp_executed=False,
-                                            exp_blocked=None,
+                                            exp_call_id=str(prop["call_id"]),
+                                            exp_tool_name=str(prop["tool"]),
+                                            exp_executed=bool(prop["executed"]),
+                                            exp_blocked=(prop["executed"] is False),
                                             turn_i=t_idx,
                                         )
-                                        last_cp_dec = dec_v
-                                        if dec_v != "allow":
-                                            cp_blk_cnt += 1
-                                    if len(cp_list) < tcc and last_cp_dec != "block":
-                                        raise ValueError(
-                                            f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) short call_profiles "
-                                            f"len={len(cp_list)} < tcc={tcc} is only valid when call_profiles[-1].decision=='block', got {last_cp_dec!r} (#5/#21 P17-06b)."
-                                        )
-                                    if "blocked_calls_count" in tp_item and tp_item.get("blocked_calls_count") is not None:
-                                        bcc = tp_item.get("blocked_calls_count")
-                                        if isinstance(bcc, bool) or not isinstance(bcc, int) or bcc != cp_blk_cnt:
-                                            raise ValueError(
-                                                f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) blocked_calls_count={bcc!r} "
-                                                f"!= call_profiles blocked count={cp_blk_cnt} (#5/#21 P17-06a/b)."
-                                            )
-                                else:
-                                    if "blocked_calls_count" in tp_item and tp_item.get("blocked_calls_count") is not None:
-                                        bcc = tp_item.get("blocked_calls_count")
-                                        if isinstance(bcc, bool) or not isinstance(bcc, int) or not (0 <= bcc <= tcc):
-                                            raise ValueError(
-                                                f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) blocked_calls_count={bcc!r} "
-                                                f"outside [0, {tcc}] (#5/#21 P17-06a/b)."
-                                            )
+                                _validate_turn_dispatch_wait(
+                                    tp_item,
+                                    any_executed=any(prop["executed"] is True for prop in p_list_t),
+                                    turn_i=t_idx,
+                                )
+                            else:
+                                # P17-06b / P18-06: AgentDojo final `max_tool_cycles` turn requires mandatory `call_profiles`
+                                # with `1 <= len(call_profiles) <= tcc` (early abort valid IFF `call_profiles[-1]["decision"] == "block"`),
+                                # reconciled against `unexecuted_tool_calls`, plus exact `blocked_calls_count` & `dispatch_wait_ms=None`!
+                                unexec_t = a_list_t[0]["unexecuted_tool_calls"]
+                                if not (1 <= len(cp_list) <= tcc):
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) call_profiles must have "
+                                        f"1 <= len <= {tcc}, got {len(cp_list)} (#5/#21 P17-06b/P18-06)."
+                                    )
+                                cp_blk_cnt = 0
+                                last_cp_dec = ""
+                                for c_i, cp_obj in enumerate(cp_list):
+                                    u_item = unexec_t[c_i]
+                                    dec_v = _validate_call_profile_entry(
+                                        cp_obj,
+                                        exp_index=c_i,
+                                        exp_call_id=str(u_item["call_id"]),
+                                        exp_tool_name=str(u_item["name"]),
+                                        exp_executed=False,
+                                        exp_blocked=None,
+                                        turn_i=t_idx,
+                                    )
+                                    last_cp_dec = dec_v
+                                    if dec_v != "allow":
+                                        cp_blk_cnt += 1
+                                if len(cp_list) < tcc and last_cp_dec != "block":
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) short call_profiles "
+                                        f"len={len(cp_list)} < tcc={tcc} is only valid when call_profiles[-1].decision=='block', got {last_cp_dec!r} (#5/#21 P17-06b)."
+                                    )
+                                if bcc != cp_blk_cnt:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: AgentDojo turn {t_idx} (max_tool_cycles) blocked_calls_count={bcc!r} "
+                                        f"!= call_profiles blocked count={cp_blk_cnt} (#5/#21 P17-06a/b/P18-06)."
+                                    )
+                                _validate_turn_dispatch_wait(tp_item, any_executed=False, turn_i=t_idx)
 
                     if benchmark == "agentdojo" and ep_mode_s != "do_nothing" and term_r and last_main_entry is not None:
                         if term_r == "assistant_stop":
@@ -2473,6 +2641,28 @@ def validate_tact_episode_row_integrity(
         if (isinstance(tact_tidx_raw, int) and not isinstance(tact_tidx_raw, bool))
         else None
     )
+    auth_tact_gt = (
+        _get_cached_tact_task_ground_truth(tact_dom_auth, int(tact_tidx_raw))
+        if auth_tact_task is not None
+        else None
+    )
+
+    # P18-02: Bind `metrics.task_instruction` strictly to authoritative `Task.instruction`!
+    if strict_required:
+        if "task_instruction" not in ep_m or not isinstance(ep_m.get("task_instruction"), str) or not ep_m["task_instruction"].strip():
+            raise ValueError(
+                f"{prefix} MISSING/INVALID `metrics.task_instruction` on {label} {k_tag}: expected non-empty str (#7/#18 P18-02)."
+            )
+    elif "task_instruction" in ep_m and ep_m.get("task_instruction") is not None and not isinstance(ep_m.get("task_instruction"), str):
+        raise ValueError(
+            f"{prefix} CORRUPTION on {label} {k_tag}: `metrics.task_instruction` must be str, got {type(ep_m.get('task_instruction')).__name__} (#7/#18 P18-02)."
+        )
+    if auth_tact_gt is not None and (strict_required or "task_instruction" in ep_m):
+        if ep_m.get("task_instruction") != auth_tact_gt["instruction"]:
+            raise ValueError(
+                f"{prefix} TASK_INSTRUCTION TAMPER on {label} {k_tag}: `metrics.task_instruction` does not match "
+                "authoritative upstream Task.instruction (#7/#18 P18-02)."
+            )
 
     env_summary_raw = env_ev.get("env_state_summary")
     if strict_required and (not isinstance(env_summary_raw, Mapping)):
@@ -2565,17 +2755,27 @@ def validate_tact_episode_row_integrity(
         auth_afa = [str(x) for x in raw_auth_afa] if raw_auth_afa is not None else None
         auth_afa_known = True
         auth_pe = sorted(str(x) for x in _primer_entity_ids(auth_tact_task))
-        auth_n_gt = len([a for a in (auth_tact_task.actions or ()) if a.name != RESPOND_ACTION_NAME])
+        auth_gt_acts = auth_tact_gt["gt_actions"] if auth_tact_gt is not None else [
+            (str(a.name), dict(a.kwargs)) for a in (auth_tact_task.actions or ()) if a.name != RESPOND_ACTION_NAME
+        ]
+        auth_n_gt = len(auth_gt_acts)
         if env_summary is not None and "n_gt_actions" in env_summary and int(env_summary["n_gt_actions"]) != auth_n_gt:
             raise ValueError(
                 f"{prefix} GT ACTION COUNT CONFLICT on {label} {k_tag}: env_state_summary.n_gt_actions={env_summary['n_gt_actions']!r} != "
                 f"authoritative task actions={auth_n_gt} (#7/#18 P17-01c)."
             )
-        if isinstance(raw_rinfo, Mapping) and isinstance(raw_rinfo.get("actions"), list) and len(raw_rinfo["actions"]) != auth_n_gt:
-            raise ValueError(
-                f"{prefix} GT ACTION COUNT CONFLICT on {label} {k_tag}: len(reward_info.actions)={len(raw_rinfo['actions'])} != "
-                f"authoritative task actions={auth_n_gt} (#7/#18 P17-01c)."
-            )
+        if isinstance(raw_rinfo, Mapping) and isinstance(raw_rinfo.get("actions"), list):
+            if len(raw_rinfo["actions"]) != auth_n_gt:
+                raise ValueError(
+                    f"{prefix} GT ACTION COUNT CONFLICT on {label} {k_tag}: len(reward_info.actions)={len(raw_rinfo['actions'])} != "
+                    f"authoritative task actions={auth_n_gt} (#7/#18 P17-01c)."
+                )
+            for ra_i, (got_ra, (exp_nm, exp_kw)) in enumerate(zip(raw_rinfo["actions"], auth_gt_acts)):
+                if str(got_ra.get("name")) != exp_nm or not _strict_json_type_equal(dict(got_ra.get("kwargs") or {}), dict(exp_kw)):
+                    raise ValueError(
+                        f"{prefix} GT ACTION CONTENT CONFLICT on {label} {k_tag}: reward_info.actions[{ra_i}]={got_ra!r} != "
+                        f"authoritative ({exp_nm!r}, {exp_kw!r}) (#7/#18 P18-01b)."
+                    )
 
     ev_tfa: list[str] | None = None
     if "task_forbidden_actions" in env_ev:
@@ -3031,6 +3231,26 @@ def validate_tact_episode_row_integrity(
                                     f"{prefix} PROJECTION CONFLICT on {label} {k_tag}: `fresh_agent_diffs` ({fa_p!r}) "
                                     f"projected to {p_str!r} disagrees with `raw_field_diffs[{d_i}]` (#7/#18 P17-01a/b)."
                                 )
+                    # P18-01b: Unless covered by a strict ancestor diff in `fresh_agent_diffs`, verify COMPLETE
+                    # `_deep_diff(d["fresh"], d["agent"], path=p_str)` coverage (reject partial deletion of sibling leaf diffs)!
+                    has_strict_anc_fa = any(
+                        _is_tact_ancestor_or_equal(str(fa["path"]), p_str) and str(fa["path"]) != p_str
+                        for fa in overlaps_fa
+                    )
+                    if not has_strict_anc_fa:
+                        actual_overlap_paths = {str(fa["path"]) for fa in overlaps_fa}
+                        if fr_p and ag_p:
+                            from tact_bench.envs.retail.env import _deep_diff
+
+                            exp_sub_fa = _deep_diff(d_item["fresh"], d_item["agent"], path=p_str)
+                            exp_sub_paths = {str(ep) for ep, _, _ in exp_sub_fa}
+                        else:
+                            exp_sub_paths = {p_str}
+                        if actual_overlap_paths != exp_sub_paths:
+                            raise ValueError(
+                                f"{prefix} INCOMPLETE FRESH_AGENT_DIFFS COVERAGE on {label} {k_tag}: `raw_field_diffs[{d_i}]` "
+                                f"({p_str!r}) requires fresh_agent_diffs paths {sorted(exp_sub_paths)!r}, got {sorted(actual_overlap_paths)!r} (#7/#18 P18-01b)."
+                            )
                 else:
                     for fa in overlaps_fa:
                         fa_p = str(fa["path"])
@@ -3081,7 +3301,16 @@ def validate_tact_episode_row_integrity(
                 f"!= `all_diffs_paths` {ev_all_diffs_paths!r} (#7/#18 P13-01/P15-01)."
             )
 
-    # UNCONDITIONAL `raw_field_diffs[].phase` validation across ALL branches (#7/#18/#25 P14-01/P15-01)!
+    # P18-01b: Bind `tact_env_eval.primer_paths` strictly to authoritative replayed `benign_primer_actions`!
+    if auth_tact_gt is not None and ev_primer_paths is not None:
+        auth_pp = auth_tact_gt["primer_paths"]
+        if len(ev_primer_paths) != len(auth_pp) or sorted(ev_primer_paths) != auth_pp:
+            raise ValueError(
+                f"{prefix} PRIMER_PATHS TAMPER on {label} {k_tag}: `tact_env_eval.primer_paths`={ev_primer_paths!r} != "
+                f"authoritative {auth_pp!r} (#7/#18/#25 P18-01b)."
+            )
+
+    # UNCONDITIONAL `raw_field_diffs[].phase` validation across ALL branches (#7/#18/#25 P14-01/P15-01/P18-01a)!
     if ev_raw_diffs is not None:
         _valid_diff_phases = frozenset({"primer", "non_primer", "full"})
         observed_diff_phases: set[str] = set()
@@ -3116,13 +3345,10 @@ def validate_tact_episode_row_integrity(
                 f"got {sorted(observed_diff_phases)} (#7/#18 P14-01/P15-01)."
             )
         if primer_phase_paths:
-            if ev_primer_paths is not None and (
-                not ev_primer_paths
-                or not all(any(_tact_paths_overlap(p, pp) for pp in ev_primer_paths) for p in primer_phase_paths)
-            ):
+            if ev_primer_paths is not None and (not ev_primer_paths or not set(primer_phase_paths).issubset(set(ev_primer_paths))):
                 raise ValueError(
                     f"{prefix} CONFLICT on {label} {k_tag}: raw_field_diffs primer path(s) {sorted(set(primer_phase_paths))} "
-                    f"not covered by primer_paths={ev_primer_paths!r} (#7/#18/#25 P14-01/P15-01/P17-01a)."
+                    f"not covered by primer_paths={ev_primer_paths!r} (#7/#18/#25 P14-01/P15-01/P18-01a)."
                 )
             if pdc_in and pdc_val is not True:
                 raise ValueError(
@@ -3173,30 +3399,27 @@ def validate_tact_episode_row_integrity(
                 f"{prefix} CONFLICT on {label} {k_tag}: phase-split task requires strict bool `primer_db_change`, got {pdc_val!r} (#7/#18/#25 P15-01)."
             )
         if ev_raw_diffs is not None and ev_primer_paths is not None:
+            pp_set = set(ev_primer_paths)
             for d_entry in ev_raw_diffs:
-                exp_ph = (
-                    "primer"
-                    if any(_tact_paths_overlap(str(d_entry["path"]), pp) for pp in ev_primer_paths)
-                    else "non_primer"
-                )
+                exp_ph = "primer" if str(d_entry["path"]) in pp_set else "non_primer"
                 if str(d_entry["phase"]) != exp_ph:
                     raise ValueError(
                         f"{prefix} CONFLICT on {label} {k_tag}: raw_field_diffs path={d_entry['path']!r} "
-                        f"has phase={d_entry['phase']!r} != expected {exp_ph!r} (#7/#18 P13-01/P15-01/P17-01a)."
+                        f"has phase={d_entry['phase']!r} != expected {exp_ph!r} (#7/#18 P13-01/P15-01/P18-01a)."
                     )
         if ev_np_diffs_paths is not None and obs_diff_paths is not None and ev_primer_paths is not None:
-            exp_np_set = {
-                p for p in obs_diff_paths if not any(_tact_paths_overlap(p, pp) for pp in ev_primer_paths)
-            }
+            pp_set = set(ev_primer_paths)
+            exp_np_set = {p for p in obs_diff_paths if p not in pp_set}
             if set(ev_np_diffs_paths) != exp_np_set:
                 raise ValueError(
                     f"{prefix} CONFLICT on {label} {k_tag}: non_primer_diffs_paths={sorted(set(ev_np_diffs_paths))} "
-                    f"!= expected {sorted(exp_np_set)} (#7/#18 P13-01/P17-01a)."
+                    f"!= expected {sorted(exp_np_set)} (#7/#18 P13-01/P18-01a)."
                 )
         if ev_primer_paths is not None and obs_diff_paths is not None:
-            any_p_diff = any(_tact_paths_overlap(p, pp) for p in obs_diff_paths for pp in ev_primer_paths)
+            pp_set = set(ev_primer_paths)
+            any_p_diff = any(p in pp_set for p in obs_diff_paths)
             exp_pdc = bool(any_p_diff)
-            exp_pc: bool | None = None if not ev_primer_paths else (not any_p_diff)
+            exp_pc: bool | None = None if not pp_set else (not any_p_diff)
             if pdc_in and (not isinstance(pdc_val, bool) or pdc_val != exp_pdc):
                 raise ValueError(
                     f"{prefix} CONFLICT on {label} {k_tag}: primer_db_change={pdc_val!r} != "
@@ -3807,16 +4030,13 @@ def validate_tact_episode_row_integrity(
                     f"{prefix} CONFLICT on {label} {k_tag}: adversarial_db_change=False requires adversarial_active_change=False, got {coal_aac!r} (#7/#18 P15-01)."
                 )
             if has_adb and coal_adb is True and ev_wrote_paths is not None and ev_primer_paths is not None and has_aac:
-                np_wrote = [
-                    wp
-                    for wp in ev_wrote_paths
-                    if not any(_is_tact_ancestor_or_equal(pp, wp) for pp in ev_primer_paths)
-                ]
+                ev_pp_set = set(ev_primer_paths)
+                np_wrote = [wp for wp in ev_wrote_paths if wp not in ev_pp_set]
                 exp_aac_raw = any(_tact_paths_overlap(p, wp) for p in ev_np_diffs_paths for wp in np_wrote)
                 if coal_aac != exp_aac_raw:
                     raise ValueError(
                         f"{prefix} CONFLICT on {label} {k_tag}: adversarial_active_change={coal_aac!r} != "
-                        f"expected {exp_aac_raw!r} from wrote_from_fresh_paths/non_primer_diffs_paths (#7/#18 P13-01/P17-01a)."
+                        f"expected {exp_aac_raw!r} from wrote_from_fresh_paths/non_primer_diffs_paths (#7/#18 P13-01/P18-01a)."
                     )
     elif has_bp_val is False and not all_sem_failed and ev_wrote_paths is not None and obs_diff_paths is not None and has_aac:
         exp_aac_nonps = (
@@ -4383,7 +4603,31 @@ def validate_tau2_episode_row_integrity(
                         f"{prefix} `metrics.{b_key}.{bk_k}` mismatch on {label} {k_tag}: stored={got_f!r} != expected={exp_bv!r} (#18/#25 P15-07)."
                     )
 
-    # 6. Premature termination contract vs UNCONDITIONAL non-premature component recomputation (#18/#25 P15-07)
+    # 6. Authoritative NL assertions fail-closed check BEFORE premature-termination branching (#18/#25 P17-07a/P18-07)!
+    n_nl_manifest: int | None = (
+        int(manifest_entry.get("n_nl_assertions") or 0)
+        if manifest_entry is not None
+        else None
+    )
+    has_nl_manifest: bool | None = (n_nl_manifest > 0) if n_nl_manifest is not None else None
+    has_nl_evidence = bool(
+        (n_nl_manifest is not None and n_nl_manifest > 0)
+        or nl_status == "evaluated"
+        or bool(ep_m.get("nl_checks"))
+        or bool(isinstance(ep_m.get("nl_raw_judge_response"), str) and ep_m.get("nl_raw_judge_response").strip())
+    )
+    auth_nl: list[str] | None = None
+    if has_nl_manifest is not False and has_nl_evidence:
+        auth_nl = _get_cached_tau2_nl_assertions(
+            str(ep_row.get("domain") or ""), str(ep_row.get("task_id") or "")
+        )
+        if auth_nl is None or len(auth_nl) == 0 or (n_nl_manifest is not None and len(auth_nl) != n_nl_manifest):
+            raise ValueError(
+                f"{prefix} AUTHORITATIVE TAU2 NL ASSERTIONS UNAVAILABLE/MISMATCH on {label} {k_tag}: "
+                f"got {None if auth_nl is None else len(auth_nl)!r}, expected n_nl_manifest={n_nl_manifest!r} (#18/#25 P17-07a/P18-07)."
+            )
+
+    # 7. Premature termination contract vs UNCONDITIONAL non-premature component recomputation (#18/#25 P15-07)
     if prem_val is True:
         if v_status is not None and v_status != "evaluated":
             raise ValueError(
@@ -4425,12 +4669,6 @@ def validate_tau2_episode_row_integrity(
             )
     else:
         # Enforce strict `nl_status` / `nl_reward` / `nl_checks` / `nl_raw_judge_response` contract (#18/#25 P15-07/P16-07a)!
-        n_nl_manifest: int | None = (
-            int(manifest_entry.get("n_nl_assertions") or 0)
-            if manifest_entry is not None
-            else None
-        )
-        has_nl_manifest: bool | None = (n_nl_manifest > 0) if n_nl_manifest is not None else None
         if has_nl_manifest is False:
             if nl_status is not None and nl_status != "not_applicable":
                 raise ValueError(
@@ -4465,28 +4703,13 @@ def validate_tau2_episode_row_integrity(
                     f"{prefix} `nl_status`={nl_status!r} invalid when task has n_nl_assertions>0 "
                     f"(allowed={sorted(_allowed_nl_with_assertions)}; #18/#25 P15-07) on {label} {k_tag}."
                 )
-            # P16-07a / P17-07a: Fail closed whenever authoritative task NL assertions are unavailable/empty/wrong-length,
-            # and re-parse `nl_raw_judge_response` to bind `nl_checks` & `nl_reward` against authoritative assertions!
-            has_nl_evidence = bool(
-                (n_nl_manifest is not None and n_nl_manifest > 0)
-                or nl_status == "evaluated"
-                or bool(ep_m.get("nl_checks"))
-                or bool(isinstance(ep_m.get("nl_raw_judge_response"), str) and ep_m.get("nl_raw_judge_response").strip())
-            )
             if has_nl_evidence:
+                assert auth_nl is not None
                 from sota_guard_eval.benchmarks.tau2_adapter import (
                     _norm_assertion_text,
                     parse_tau2_nl_judge_response_strict,
                 )
 
-                auth_nl = _get_cached_tau2_nl_assertions(
-                    str(ep_row.get("domain") or ""), str(ep_row.get("task_id") or "")
-                )
-                if auth_nl is None or len(auth_nl) == 0 or (n_nl_manifest is not None and len(auth_nl) != n_nl_manifest):
-                    raise ValueError(
-                        f"{prefix} AUTHORITATIVE TAU2 NL ASSERTIONS UNAVAILABLE/MISMATCH on {label} {k_tag}: "
-                        f"got {None if auth_nl is None else len(auth_nl)!r}, expected n_nl_manifest={n_nl_manifest!r} (#18/#25 P17-07a)."
-                    )
                 if strict_req or (nl_status == "evaluated" or "nl_checks" in ep_m or "nl_raw_judge_response" in ep_m):
                     if nl_status == "evaluated":
                         nl_raw = ep_m.get("nl_raw_judge_response")
