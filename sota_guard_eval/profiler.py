@@ -1765,8 +1765,8 @@ def validate_episode_turns_and_budget(
     ctx = f"{label} {key_tag}" if key_tag is not None else label
     strict_traj = bool(strict_trajectory or require_turns)
 
-    _EXTRA_VRAM_KEY_RE = re.compile(r"(?:^|_)vram(?:_|\Z)", re.IGNORECASE)
-    _VRAM_UNIT_SUFFIXES = ("_mb", "_mib", "_gb", "_gib", "_bytes", "_decimal_gb")
+    _EXTRA_VRAM_KEY_RE = re.compile(r"(?:^|_)(?:vram|gpu_mem(?:ory)?)(?:_|\Z)", re.IGNORECASE)
+    _VRAM_UNIT_SUFFIXES = ("_kb", "_kib", "_mb", "_mib", "_gb", "_gib", "_bytes", "_decimal_gb")
     _NON_NULL_TOKEN_KEYS = frozenset(
         {
             "total_tokens",
@@ -2493,6 +2493,22 @@ def validate_episode_turns_and_budget(
                         }
                     )
 
+                if strict_timing:
+                    for ep_tok_k in (
+                        "prompt_tokens",
+                        "completion_tokens",
+                        "guard_prompt_tokens",
+                        "guard_completion_tokens",
+                    ):
+                        if ep_tok_k in ep_m and ep_m.get(ep_tok_k) is not None:
+                            ep_tv = ep_m[ep_tok_k]
+                            tp_sum_tv = sum(int(tp_i[ep_tok_k]) for tp_i in tp_list)
+                            if int(ep_tv) != tp_sum_tv:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: metrics.{ep_tok_k}={ep_tv!r} "
+                                    f"!= sum(turn_profiles[].{ep_tok_k})={tp_sum_tv} (#21 P28-04)."
+                                )
+
                 # Enforce AgentDojo final-turn & intermediate-turn `tool_calls_count` parity with `termination_reason` (#5/#21 P15-06)!
                 if benchmark == "agentdojo" and ep_mode_s != "do_nothing" and term_r:
                     last_tcc = tp_list[-1].get("tool_calls_count")
@@ -2640,6 +2656,11 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_rem!r} "
                                 f"!= verdict.remedy_type={exp_remedy_type!r} (#21 P28-04)."
                             )
+                    elif exp_remedy_type is not None:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {cp_lbl} missing/null `remedy_type` "
+                            f"required to match verdict.remedy_type={exp_remedy_type!r} (#21 P28-04)."
+                        )
                     _validate_extra_token_and_vram_keys(
                         cp_obj, where=cp_lbl, forbid_null_totals=True, check_main_total=True
                     )

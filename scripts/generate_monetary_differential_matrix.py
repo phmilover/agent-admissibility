@@ -1612,6 +1612,8 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             f"When I confirm by email, {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
             f"If I confirm by email please {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
             f"If I confirm by email kindly {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+            f"If I confirm by email immediately {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+            f"If I confirm by email {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
         ):
             scenarios.append(
                 {

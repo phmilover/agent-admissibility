@@ -953,7 +953,7 @@ def extract_binary_logprob_strict(
             normalize_raw_chat_completion_payload,
         )
 
-        if has_malformed_raw_llm_payload(raw):
+        if has_malformed_raw_llm_payload(raw, content=content):
             return None, True
         raw = normalize_raw_chat_completion_payload(raw)
 

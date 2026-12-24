@@ -735,6 +735,7 @@ def has_malformed_raw_llm_payload(
     *,
     finish_reason: str | None = None,
     check_choice_unknown_lp_keys: bool = True,
+    content: str | None = None,
 ) -> bool:
     """Detect wire-schema, overflow, or logprobs/usage/choices structural corruption on direct `LLMResponse.raw` (#14 P21-03/P22-03/P24-03)."""
     if finish_reason is not None:
@@ -782,6 +783,14 @@ def has_malformed_raw_llm_payload(
             return True
         if not _is_valid_embedded_choices(raw.get("choices"), check_unknown_lp_keys=check_choice_unknown_lp_keys):
             return True
+        if content is not None:
+            w_chs = raw.get("choices")
+            if isinstance(w_chs, list) and w_chs and isinstance(w_chs[0], Mapping):
+                w_m0 = w_chs[0].get("message")
+                if isinstance(w_m0, Mapping):
+                    raw_c0 = w_m0.get("content")
+                    if (raw_c0 if isinstance(raw_c0, str) else "") != content:
+                        return True
         from openai.types.chat import ChatCompletion
 
         strict_probe_d: dict[str, Any] = dict(raw)

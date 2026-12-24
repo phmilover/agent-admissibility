@@ -92,6 +92,22 @@ class LLMResponse:
     latency_ms: float = 0.0
     raw: dict[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        # Fail closed when a direct `LLMResponse` carries an embedded OpenAI `choices[0].message.content`
+        # that contradicts `self.content` (#14 P28-03)!
+        if isinstance(self.raw, Mapping) and "choices" in self.raw:
+            chs = self.raw.get("choices")
+            if isinstance(chs, list) and chs and isinstance(chs[0], Mapping):
+                m0 = chs[0].get("message")
+                if isinstance(m0, Mapping):
+                    raw_c = m0.get("content")
+                    if (raw_c is None or isinstance(raw_c, str)) and (
+                        (raw_c or "") != (self.content if isinstance(self.content, str) else "")
+                    ):
+                        raw_copy = dict(self.raw)
+                        raw_copy["_wire_json_parse_error"] = True
+                        object.__setattr__(self, "raw", raw_copy)
+
 
 @dataclass(frozen=True)
 class TurnStartResult:

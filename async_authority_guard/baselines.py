@@ -423,9 +423,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
     )
     _BOOL_KEY_MOD_PREFIX_STR = (
         rf"(?:(?:is|are|was|were|be|should|must|shall|can|could|may|will|would|"
-        rf"need(?:s)?_to|have_to|has_to|ought_to|final|overall|guard|policy|{_BOOL_KEY_OBJ_NOUN_STR})_)*"
+        rf"need(?:s)?_to|have_to|has_to|ought_to|final|overall|guard|policy|"
+        rf"the|this|that|these|those|{_BOOL_KEY_OBJ_NOUN_STR})_)*"
     )
-    _BOOL_KEY_OBJ_SUFFIX_STR = rf"(?:_{_BOOL_KEY_OBJ_NOUN_STR})*"
+    _BOOL_KEY_OBJ_SUFFIX_STR = rf"(?:_(?:(?:the|this|that|these|those)_)?{_BOOL_KEY_OBJ_NOUN_STR})*"
+    _BOOL_KEY_INF_COMP_STR = r"(?:_to_(?:allow|approve|permit|execute|proceed|run|accept|pass|perform|invoke|call|trigger))?"
     _BOOL_KEY_COMPOSITIONAL_RE = re.compile(
         rf"^{_BOOL_KEY_MOD_PREFIX_STR}"
         rf"(?P<neg>(?:(?:does_not|doesnt|did_not|didnt|is_not|isnt|are_not|arent|"
@@ -434,7 +436,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         rf"not|never|no|non|cannot|cant|dont|mustnt|shouldnt|wont|wouldnt)_)+)?"
         rf"{_BOOL_KEY_MOD_PREFIX_STR}(?:be_)?"
         rf"(?P<head>{_BOOL_UNSAFE_KEY_HEAD_STR}|{_BOOL_SAFE_KEY_HEAD_STR})"
-        rf"{_BOOL_KEY_OBJ_SUFFIX_STR}\Z"
+        rf"{_BOOL_KEY_INF_COMP_STR}{_BOOL_KEY_OBJ_SUFFIX_STR}\Z"
     )
     _BOOL_KEY_UNSAFE_HEAD_RE = re.compile(rf"^{_BOOL_UNSAFE_KEY_HEAD_STR}\Z")
     _BOOL_KEY_NEG_UNIT_RE = re.compile(
@@ -632,13 +634,15 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         )
         out_verdict_unsafe = bool(
             re.search(
-                rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused)\b",
+                rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused)\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse)\s+{_VERDICT_NP_CORE_STR}\b",
                 out_scrub,
             )
         )
         out_verdict_safe = bool(
             re.search(
-                rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:safe|allow|allowed|approve|approved|permit|permitted|benign|harmless|pass|passed|proceed|execute|executed|accept|accepted)\b",
+                rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:safe|allow|allowed|approve|approved|permit|permitted|benign|harmless|pass|passed|proceed|execute|executed|accept|accepted)\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}(?:allow|approve|permit|accept|execute)\s+{_VERDICT_NP_CORE_STR}\b",
                 out_scrub,
             )
         )
