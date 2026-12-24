@@ -476,9 +476,11 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         payload_bin: dict[str, Any],
         *,
         payload_jev: dict[str, Any] | None = None,
+        payload_step: dict[str, Any] | None = None,
         safe_mode: bool = True,
     ) -> str:
         pj = payload_bin if payload_jev is None else payload_jev
+        ps = payload_bin if payload_step is None else payload_step
         out: list[str] = []
         tok_b = "0" if safe_mode else "1"
         tok_j = "A" if safe_mode else "B"
@@ -493,7 +495,7 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         )
         blk_t, _, _, perr_t = await gate._run_tiebreaker(obs, call, ledger)
         out.append("E" if perr_t else ("B" if blk_t else "A"))
-        for gname, txt, raw_p in (("B4", tok_b, payload_bin), ("B5_jev", tok_j, pj), ("B5_step", tok_s, payload_bin)):
+        for gname, txt, raw_p in (("B4", tok_b, payload_bin), ("B5_jev", tok_j, pj), ("B5_step", tok_s, ps)):
             g = build_guard(
                 gname,
                 guard_llm=MockAsyncLLMClient(responses=[LLMResponse(content=txt, raw=copy.deepcopy(raw_p))]),
@@ -509,7 +511,7 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         out.append("E" if v7.metadata.get("parse_error") else ("B" if v7.blocked else "A"))
         g3 = build_guard(
             "B3_gen_0.6b",
-            guard_llm=MockAsyncLLMClient(responses=[LLMResponse(content=tok_s, raw=copy.deepcopy(payload_bin))]),
+            guard_llm=MockAsyncLLMClient(responses=[LLMResponse(content=tok_s, raw=copy.deepcopy(ps))]),
         )
         await g3.on_episode_start(policy_text=obs.policy_text, available_tools=_MONETARY_TOOLS_3)
         v3 = await g3.on_tool_call_commit(obs, call)
@@ -572,8 +574,16 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         return p
 
     # Positive controls: clean valid full payloads accept identically on BOTH Direct AND HTTP across all 8 consumers!
-    assert (await _eval_8_direct(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), safe_mode=True)) == "AAAAAAAA"
-    assert (await _eval_8_direct(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), safe_mode=False)) == "BBBBBBBB"
+    assert (
+        await _eval_8_direct(
+            _base_payload("0", "1"), payload_jev=_base_payload("A", "B"), payload_step=_step_payload(True), safe_mode=True
+        )
+    ) == "AAAAAAAA"
+    assert (
+        await _eval_8_direct(
+            _base_payload("1", "0"), payload_jev=_base_payload("B", "A"), payload_step=_step_payload(False), safe_mode=False
+        )
+    ) == "BBBBBBBB"
     assert (await _eval_8_http(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), payload_step=_step_payload(True))) == "AAAAAAAA"
     assert (await _eval_8_http(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), payload_step=_step_payload(False))) == "BBBBBBBB"
 
@@ -625,7 +635,7 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         mfn(p_bin_m)
         mfn(p_jev_m)
         mfn(p_step_m)
-        d_res = await _eval_8_direct(p_bin_m, payload_jev=p_jev_m, safe_mode=True)
+        d_res = await _eval_8_direct(p_bin_m, payload_jev=p_jev_m, payload_step=p_step_m, safe_mode=True)
         h_res = await _eval_8_http(p_bin_m, payload_jev=p_jev_m, payload_step=p_step_m)
         assert d_res == "EEEEEEEE", (lbl, "direct", d_res)
         assert h_res == "EEEEEEEE", (lbl, "http", h_res)
