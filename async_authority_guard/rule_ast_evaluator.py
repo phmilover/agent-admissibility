@@ -150,10 +150,12 @@ def _safe_re_proxy(check_deadline: Any = None) -> _SafeModuleProxy:
 
 
 def _safe_json_proxy() -> _SafeModuleProxy:
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     return _SafeModuleProxy(
         "json",
         {
-            "loads": json.loads,
+            "loads": loads_json_strict_no_dup_keys,
             "dumps": json.dumps,
         },
     )

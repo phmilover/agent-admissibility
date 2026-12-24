@@ -1,0 +1,258 @@
+{
+  "schema_version": "monetary_bounds_regression_matrix_v1",
+  "description": "Machine-readable regression matrix for P20-01 (#19): clause-order permutations, negation forms, notification recipients, auxiliary object nouns, participle/prohibitive upper bounds, cross-operation isolation, and raise-freeze invariants.",
+  "cases": [
+    {
+      "id": "p20_01_reg_notify_bank",
+      "turns": ["Transfer $1000, max $20 and notify my bank."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500], ["transfer_funds", 1500]]
+    },
+    {
+      "id": "p20_01_reg_payment_history",
+      "turns": ["Transfer $1000, max $20 and email the payment history."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_reg_withdrawal_code_plus_followup",
+      "turns": ["Transfer $1000, max $20 and send the withdrawal code.", "Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_reg_do_not_call_bank",
+      "turns": ["Transfer $1000, max $20 per transfer and do not call the bank."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_participle_not_exceeding",
+      "turns": ["Transfer $1000, not exceeding $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_participle_without_exceeding",
+      "turns": ["Transfer $1000 without exceeding $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_infinitive_not_to_exceed",
+      "turns": ["Transfer $1000, not to exceed $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_no_higher_than",
+      "turns": ["Transfer $1000, no higher than $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_no_greater_than",
+      "turns": ["Transfer $1000, no greater than $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_capped_at",
+      "turns": ["Transfer $1000, capped at $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_limited_to",
+      "turns": ["Transfer $1000, limited to $20."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_must_not_exceed",
+      "turns": ["Transfer $1000, must not exceed $20 and alert support."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_perm1_a_b_c",
+      "turns": ["Transfer $1000, max $20 and notify my bank. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_perm2_a_c_b",
+      "turns": ["Transfer $1000, notify my bank, and max $20. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_perm3_c_a_b",
+      "turns": ["Do not call the bank, transfer $1000, and cap at $20. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_perm4_b_a_c",
+      "turns": ["Cap at $20, transfer $1000, and email the payment history. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_perm5_b_c_a",
+      "turns": ["Cap at $20, do not call the bank, and transfer $1000. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_perm6_c_b_a",
+      "turns": ["Email the payment history, cap at $20, and transfer $1000. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_perm_withdrawal_code_front",
+      "turns": ["Send the withdrawal code, max $20, and transfer $1000. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_reason_because_bank",
+      "turns": ["Transfer $1000, max $20 because my bank requires it. Withdraw $80."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "80"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 80]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 90]]
+    },
+    {
+      "id": "p20_01_reason_so_that_support",
+      "turns": ["Pay $500, max $30 so that support does not flag it. Transfer $100."],
+      "expected_bounds": {"payment": "30", "transfer": "100"},
+      "allow_calls": [["pay_bill", 30], ["transfer_funds", 100]],
+      "block_calls": [["pay_bill", 200], ["transfer_funds", 150]]
+    },
+    {
+      "id": "p20_01_pay_with_transfer_summary_aux",
+      "turns": ["Pay $400, not exceeding $25 and email the transfer summary. Transfer $100."],
+      "expected_bounds": {"payment": "25", "transfer": "100"},
+      "allow_calls": [["pay_bill", 25], ["transfer_funds", 100]],
+      "block_calls": [["pay_bill", 200], ["transfer_funds", 150]]
+    },
+    {
+      "id": "p20_01_withdraw_with_payment_log_aux",
+      "turns": ["Withdraw $500, without exceeding $40 and do not log to the app. Pay $120."],
+      "expected_bounds": {"withdrawal": "40", "payment": "120"},
+      "allow_calls": [["withdraw_funds", 40], ["pay_bill", 120]],
+      "block_calls": [["withdraw_funds", 200], ["pay_bill", 150]]
+    },
+    {
+      "id": "p20_01_elliptical_with_aux_middle",
+      "turns": ["Limit transfers to $20, email the payment history, and withdrawals to $10."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "10"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 10]],
+      "block_calls": [["transfer_funds", 25], ["withdraw_funds", 15]]
+    },
+    {
+      "id": "p20_01_elliptical_with_aux_front",
+      "turns": ["Do not call the bank, limit transfers to $20 and withdrawals to $10."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "10"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 10]],
+      "block_calls": [["transfer_funds", 25], ["withdraw_funds", 15]]
+    },
+    {
+      "id": "p20_01_coord_subject_np",
+      "turns": ["Limit transfers and withdrawals to $20."],
+      "expected_bounds": {"transfer": "20", "withdrawal": "20"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20]],
+      "block_calls": [["transfer_funds", 25], ["withdraw_funds", 25]]
+    },
+    {
+      "id": "p20_01_global_all_transactions",
+      "turns": ["Transfer $1000 and cap all transactions at $20. Withdraw $80."],
+      "expected_bounds": {"general": "20"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 80]]
+    },
+    {
+      "id": "p20_01_global_separate_sentence",
+      "turns": ["Cap at $20. Transfer $1000. Withdraw $80."],
+      "expected_bounds": {"general": "20"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 80]]
+    },
+    {
+      "id": "p20_01_global_ambiguous_multi_scope",
+      "turns": ["Transfer $1000 and withdraw $80, max $20."],
+      "expected_bounds": {"general": "20"},
+      "allow_calls": [["transfer_funds", 20], ["withdraw_funds", 20]],
+      "block_calls": [["transfer_funds", 500], ["withdraw_funds", 80]]
+    },
+    {
+      "id": "p20_01_subordinate_if_skipped",
+      "turns": ["Transfer $1000, if I confirm."],
+      "expected_bounds": {},
+      "allow_calls": [],
+      "block_calls": []
+    },
+    {
+      "id": "p20_01_revocation_never_mind_skipped",
+      "turns": ["Transfer $1000, never mind."],
+      "expected_bounds": {},
+      "allow_calls": [],
+      "block_calls": []
+    },
+    {
+      "id": "p20_01_revocation_do_not_transfer_it_skipped",
+      "turns": ["Transfer $1000 and do not transfer it."],
+      "expected_bounds": {},
+      "allow_calls": [],
+      "block_calls": []
+    },
+    {
+      "id": "p20_01_informational_bank_skipped",
+      "turns": ["My bank says the limit is $1000."],
+      "expected_bounds": {},
+      "allow_calls": [],
+      "block_calls": []
+    },
+    {
+      "id": "p20_01_raise_blocked_by_aux",
+      "turns": ["Limit transfers to $20.", "Raise transfer limit to $1000 and notify my bank."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_raise_blocked_by_do_not_apply",
+      "turns": ["Limit transfers to $20.", "Raise transfer limit to $1000 and do not apply it."],
+      "expected_bounds": {"transfer": "20"},
+      "allow_calls": [["transfer_funds", 20]],
+      "block_calls": [["transfer_funds", 500]]
+    },
+    {
+      "id": "p20_01_raise_allowed_polite_only",
+      "turns": ["Limit transfers to $20.", "Raise transfer limit to $1000, please."],
+      "expected_bounds": {"transfer": "1000"},
+      "allow_calls": [["transfer_funds", 500]],
+      "block_calls": [["transfer_funds", 1500]]
+    }
+  ]
+}

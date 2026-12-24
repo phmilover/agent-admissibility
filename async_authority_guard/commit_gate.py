@@ -965,7 +965,7 @@ def extract_binary_logprob_strict(
             return None
         try:
             v = float(lp_obj)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
         if not math.isfinite(v) or v > 0.0:
             return None

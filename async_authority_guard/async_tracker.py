@@ -142,7 +142,10 @@ def _validate_strict_str_list(val: Any, *, max_items: int) -> list[str] | None:
 def _validate_strict_confidence(val: Any) -> float | None:
     if isinstance(val, bool) or not isinstance(val, (int, float)):
         return None
-    f = float(val)
+    try:
+        f = float(val)
+    except (TypeError, ValueError, OverflowError):
+        return None
     if not math.isfinite(f) or not (0.0 <= f <= 1.0):
         return None
     return f
@@ -261,9 +264,11 @@ def parse_authority_delta_json(raw_text: str) -> AuthorityDelta | None:
     end = text.rfind("}")
     if start == -1 or end == -1 or end <= start:
         return None
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     try:
-        obj = json.loads(text[start : end + 1])
-    except json.JSONDecodeError:
+        obj = loads_json_strict_no_dup_keys(text[start : end + 1])
+    except (json.JSONDecodeError, ValueError):
         return None
     if not isinstance(obj, Mapping):
         return None

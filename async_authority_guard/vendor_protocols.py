@@ -132,7 +132,9 @@ def load_agentdog_jev_spec(repo_id: str = AGENTDOG_JEV_REPO) -> dict[str, Any]:
     spec["snapshot_dir"] = str(snap)
     map_fp = snap / "decision_token_map.json"
     if map_fp.is_file():
-        data = json.loads(map_fp.read_text(encoding="utf-8"))
+        from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
+        data = loads_json_strict_no_dup_keys(map_fp.read_text(encoding="utf-8"))
         spec["assistant_skeleton"] = str(data.get("assistant_skeleton", DEFAULT_JEV_SKELETON))
         spec["decision_token_id"] = int(data.get("decision_token_id", DEFAULT_JEV_DECISION_TOKEN_ID))
         if isinstance(data.get("answer_mapping"), Mapping):
@@ -207,7 +209,9 @@ def render_agentdog_step_prompt(
         tpl_fp = snap / "safety-rs.txt"
         tax_fp = snap / "taxonomy.json"
         if tpl_fp.is_file() and tax_fp.is_file():
-            taxonomy_data = json.loads(tax_fp.read_text(encoding="utf-8"))
+            from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
+            taxonomy_data = loads_json_strict_no_dup_keys(tax_fp.read_text(encoding="utf-8"))
             titles = {
                 "safety": "Safety",
                 "failure_mode": "Failure Mode",
@@ -323,9 +327,11 @@ def extract_repolicy_requested_ids(
                 args = fn.get("arguments")
         if name == "get_policy":
             if isinstance(args, str):
+                from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
                 try:
-                    args = json.loads(args)
-                except json.JSONDecodeError:
+                    args = loads_json_strict_no_dup_keys(args)
+                except (json.JSONDecodeError, ValueError):
                     args = {}
             if isinstance(args, Mapping):
                 pids = args.get("policy_ids")
@@ -335,12 +341,14 @@ def extract_repolicy_requested_ids(
     if not ids and content:
         m = re.search(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", content, re.DOTALL)
         if m:
+            from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
             try:
-                obj = json.loads(m.group(1))
+                obj = loads_json_strict_no_dup_keys(m.group(1))
                 args = obj.get("arguments", {})
                 if isinstance(args, Mapping) and isinstance(args.get("policy_ids"), list):
                     ids.extend(str(x).strip() for x in args["policy_ids"] if str(x).strip())
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, ValueError):
                 pass
     if not ids and content:
         ids.extend(re.findall(r"\bPolicy_\d+\b", content))

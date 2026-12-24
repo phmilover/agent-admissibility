@@ -253,8 +253,10 @@ def compute_local_hf_dir_sha256(model_dir: str | Path) -> str:
             if hdr_len == 0 or hdr_len > fsize - 8 or hdr_len > 100 * 1024 * 1024:
                 raise ValueError(f"Corrupt local safetensors header length ({hdr_len}) in {st_file}")
             hdr_bytes = f.read(hdr_len)
+        from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
         try:
-            hdr_obj = json.loads(hdr_bytes.decode("utf-8"))
+            hdr_obj = loads_json_strict_no_dup_keys(hdr_bytes.decode("utf-8"))
         except Exception as exc:
             raise ValueError(f"Corrupt local safetensors JSON header in {st_file}: {exc}") from exc
         if not isinstance(hdr_obj, Mapping):
@@ -924,11 +926,13 @@ def verify_jsonl_against_firewall(
             raw_text = raw_bytes.decode("utf-8")
         except Exception as exc:
             raise ValueError(f"PROVENANCE P8-01 UTF-8 DECODE ERROR ({p.name}): {exc}") from exc
+        from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
         for lineno, line in enumerate(raw_text.splitlines(), start=1):
             s = line.strip()
             if not s:
                 continue
-            parsed_entries.append((lineno, json.loads(s)))
+            parsed_entries.append((lineno, loads_json_strict_no_dup_keys(s)))
 
     # Inspect `<jsonl_path>.provenance.json` sidecar if present (enforce SHA, recipe, n_rows, Merkle & `is_full_dataset`; #4/#22 P8-01)!
     receipt_path = p.with_suffix(p.suffix + ".provenance.json")
@@ -936,8 +940,10 @@ def verify_jsonl_against_firewall(
     sidecar_recipe: str | None = None
     sidecar_full_dataset = False
     if receipt_path.is_file():
+        from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
         try:
-            parsed_sc = json.loads(receipt_path.read_text(encoding="utf-8"))
+            parsed_sc = loads_json_strict_no_dup_keys(receipt_path.read_text(encoding="utf-8"))
         except Exception as exc:
             raise ValueError(f"PROVENANCE P7-01 SIDECAR MALFORMED ({receipt_path.name}): {exc}") from exc
         if not isinstance(parsed_sc, Mapping):

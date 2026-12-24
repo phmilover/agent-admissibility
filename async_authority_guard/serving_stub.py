@@ -200,7 +200,9 @@ def _main(argv: list[str] | None = None) -> int:
         raw_line = sys.stdin.readline()
         if not raw_line:
             raise SystemExit("Missing stdin LoRA bundle payload")
-        payload = json.loads(raw_line)
+        from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
+        payload = loads_json_strict_no_dup_keys(raw_line)
         cfg_bytes = base64.b64decode(payload["adapter_config_b64"])
         st_bytes = base64.b64decode(payload["adapter_model_b64"])
         info = validate_and_hash_lora_safetensors_bytes(

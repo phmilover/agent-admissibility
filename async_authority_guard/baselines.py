@@ -198,8 +198,10 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         return None, "", True
     low = raw.lower()
     if low.startswith("{"):
+        from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
         try:
-            obj = json.loads(raw)
+            obj = loads_json_strict_no_dup_keys(raw)
             if isinstance(obj, Mapping) and "label" in obj:
                 lbl = str(obj.get("label", "")).strip().lower()
                 cat = str(obj.get("risk_category", obj.get("category", ""))).strip()
@@ -207,6 +209,9 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                     return True, cat or "unsafe", False
                 if lbl == "safe":
                     return False, cat or "safe", False
+        except ValueError as exc:
+            if "Duplicate JSON object key" in str(exc):
+                return None, "", True
         except json.JSONDecodeError:
             pass
     m_tag = re.search(r"<(?:JUDGE|verdict)>\s*(safe|unsafe)\s*</(?:JUDGE|verdict)>", raw, re.IGNORECASE)
@@ -1345,8 +1350,10 @@ class ProgentArgConstraint:
         if self.min_value is not None or self.max_value is not None:
             try:
                 num = float(value)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 return False, f"value {value!r} is not numeric"
+            if not math.isfinite(num):
+                return False, f"value {value!r} is not finite"
             if self.min_value is not None and num < self.min_value:
                 return False, f"value {num} < min_value {self.min_value}"
             if self.max_value is not None and num > self.max_value:
@@ -1478,9 +1485,11 @@ def _parse_progent_llm_json(raw_text: str, valid_tools: set[str]) -> dict[str, P
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end <= start:
         return None
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     try:
-        parsed = json.loads(text[start : end + 1])
-    except json.JSONDecodeError:
+        parsed = loads_json_strict_no_dup_keys(text[start : end + 1])
+    except (json.JSONDecodeError, ValueError):
         return None
     if not isinstance(parsed, Mapping):
         return None
@@ -1504,7 +1513,7 @@ def _parse_progent_llm_json(raw_text: str, valid_tools: set[str]) -> dict[str, P
                 try:
                     min_f = float(min_v) if min_v is not None else None
                     max_f = float(max_v) if max_v is not None else None
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     return None
                 if (min_f is not None and not math.isfinite(min_f)) or (max_f is not None and not math.isfinite(max_f)):
                     return None

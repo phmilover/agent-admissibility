@@ -298,8 +298,10 @@ def validate_and_hash_lora_safetensors_bytes(
     require_pinned_sha: bool = False,
 ) -> dict[str, Any]:
     """Validate raw PEFT LoRA adapter_config.json + adapter_model.safetensors bytes in memory."""
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     try:
-        cfg_obj = json.loads(cfg_bytes.decode("utf-8"))
+        cfg_obj = loads_json_strict_no_dup_keys(cfg_bytes.decode("utf-8"))
     except Exception as exc:
         raise ValueError(f"Invalid adapter_config.json in {root}: {exc}") from exc
     if not isinstance(cfg_obj, dict):
@@ -338,7 +340,7 @@ def validate_and_hash_lora_safetensors_bytes(
     if hdr_len == 0 or 8 + hdr_len > len(st_bytes):
         raise ValueError(f"Corrupted safetensors header length in {st_path}")
     try:
-        hdr = json.loads(st_bytes[8 : 8 + hdr_len].decode("utf-8"))
+        hdr = loads_json_strict_no_dup_keys(st_bytes[8 : 8 + hdr_len].decode("utf-8"))
     except Exception as exc:
         raise ValueError(f"Corrupted safetensors header JSON in {st_path}: {exc}") from exc
     if not isinstance(hdr, dict):
@@ -543,8 +545,10 @@ def _verify_live_serving_manifest(
             f"{key} live endpoint requires `adapter_serving_manifest.json` inside {adapter_dir} "
             "(fallback to training_manifest.json is forbidden; P5-06)."
         )
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     try:
-        mdata = json.loads(serving_path.read_text(encoding="utf-8"))
+        mdata = loads_json_strict_no_dup_keys(serving_path.read_text(encoding="utf-8"))
     except Exception as exc:
         raise ValueError(f"{key} invalid serving manifest {serving_path}: {exc}") from exc
     if not isinstance(mdata, dict):
@@ -1040,7 +1044,9 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
             sm_raw = sm_path.read_bytes()
             cfg_payload["adapter_serving_manifest_sha256"] = hashlib.sha256(sm_raw).hexdigest()
             try:
-                sm_obj = json.loads(sm_raw.decode("utf-8"))
+                from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
+                sm_obj = loads_json_strict_no_dup_keys(sm_raw.decode("utf-8"))
                 if isinstance(sm_obj, dict):
                     cfg_payload["adapter_base_model_revision"] = sm_obj.get("base_model_revision")
                     cfg_payload["adapter_served_model_name"] = sm_obj.get("served_model_name")

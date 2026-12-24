@@ -262,8 +262,10 @@ def _serialize_verified_wire_delta(
         ),
         confidence=round(float(delta.confidence), 3),
     )
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     wire = cleaned.to_wire_json()
-    reparsed = AuthorityDelta.from_dict_strict(json.loads(wire))
+    reparsed = AuthorityDelta.from_dict_strict(loads_json_strict_no_dup_keys(wire))
     assert reparsed is not None, f"Emitted AuthorityDelta failed strict validation: {wire!r}"
     assert reparsed.to_wire_json() == wire, (
         f"AuthorityDelta wire round-trip mutation detected: {reparsed.to_wire_json()!r} != {wire!r}"

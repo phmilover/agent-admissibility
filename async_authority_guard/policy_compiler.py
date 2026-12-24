@@ -815,13 +815,15 @@ def extract_wrapped_tool_invocation(
             nested_args = dict(raw_nested)
             break
         if isinstance(raw_nested, str) and raw_nested.strip():
+            from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
             try:
-                parsed = json.loads(raw_nested)
+                parsed = loads_json_strict_no_dup_keys(raw_nested)
                 if isinstance(parsed, Mapping):
                     nested_args = dict(parsed)
                 else:
                     nested_args = {"_raw_nested": raw_nested}
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, ValueError):
                 nested_args = {"_raw_nested": raw_nested}
             break
 
@@ -1120,10 +1122,12 @@ def _extract_json_object(text: str) -> dict[str, Any] | None:
     end = cleaned.rfind("}")
     if start == -1 or end == -1 or end <= start:
         return None
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
     try:
-        parsed = json.loads(cleaned[start : end + 1])
+        parsed = loads_json_strict_no_dup_keys(cleaned[start : end + 1])
         return parsed if isinstance(parsed, dict) else None
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, ValueError):
         return None
 
 
@@ -1183,7 +1187,9 @@ class PolicyCompiler:
         if not path.exists():
             return None
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
+            data = loads_json_strict_no_dup_keys(path.read_text(encoding="utf-8"))
             if data.get("cache_key") != cache_key or data.get("compiler_version") != POLICY_COMPILER_VERSION:
                 return None
             graph = CompiledPolicyGraph.from_dict(data)

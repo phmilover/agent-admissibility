@@ -197,6 +197,35 @@ def _merge_model_extra(obj: Any, target: dict[str, Any]) -> None:
                 target[k] = v
 
 
+def _safe_lp_float(val: Any) -> float | None:
+    if isinstance(val, (bool, str)) or val is None:
+        return None
+    try:
+        v = float(val)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def _contains_nonfinite_or_overflow_number(obj: Any, _depth: int = 0) -> bool:
+    """Recursively check if any int/float in a JSON structure overflows float() or is non-finite (#14 P20-03)."""
+    if _depth > 32:
+        return True
+    if isinstance(obj, bool) or obj is None or isinstance(obj, str):
+        return False
+    if isinstance(obj, (int, float)):
+        try:
+            v = float(obj)
+        except (TypeError, ValueError, OverflowError):
+            return True
+        return not math.isfinite(v)
+    if isinstance(obj, Mapping):
+        return any(_contains_nonfinite_or_overflow_number(v, _depth + 1) for v in obj.values())
+    if isinstance(obj, (list, tuple)):
+        return any(_contains_nonfinite_or_overflow_number(x, _depth + 1) for x in obj)
+    return False
+
+
 def _serialize_logprobs(lp_obj: Any) -> Any:
     """Convert OpenAI/SGLang `choice.logprobs` object into a plain JSON-serializable dict preserving all `model_extra` fields (#14 P12-08/P13-07)."""
     if lp_obj is None:
@@ -236,13 +265,13 @@ def _serialize_logprobs(lp_obj: Any) -> Any:
         for top in getattr(item, "top_logprobs", None) or ():
             top_d: dict[str, Any] = {
                 "token": getattr(top, "token", ""),
-                "logprob": float(getattr(top, "logprob", 0.0)),
+                "logprob": _safe_lp_float(getattr(top, "logprob", 0.0)),
             }
             _merge_model_extra(top, top_d)
             top_list.append(top_d)
         item_d: dict[str, Any] = {
             "token": getattr(item, "token", ""),
-            "logprob": float(getattr(item, "logprob", 0.0)),
+            "logprob": _safe_lp_float(getattr(item, "logprob", 0.0)),
             "top_logprobs": top_list,
         }
         _merge_model_extra(item, item_d)
@@ -332,7 +361,7 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
         raw_wire_json: Mapping[str, Any] | None = None
         wire_choice: Mapping[str, Any] | None = None
 
-        def _fail_closed_wire_response(lat_ms: float) -> LLMResponse:
+        def _fail_closed_wire_response(lat_ms: float, *, raw_usage: Any = None) -> LLMResponse:
             return LLMResponse(
                 content="",
                 tool_calls=(),
@@ -343,61 +372,119 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raw={
                     "model": self.config.model,
                     "finish_reason": "error",
-                    "usage": None,
+                    "usage": raw_usage,
                     "logprobs": None,
                     "_wire_json_parse_error": True,
                 },
             )
 
-        def _validate_wire_chat_completion_schema(parsed_obj: Any) -> tuple[Mapping[str, Any], Mapping[str, Any]]:
-            """Strict inner wire schema validation rejecting malformed HTTP 2xx bodies (#14 P19-05)."""
+        def _validate_wire_chat_completion_schema(
+            parsed_obj: Any,
+        ) -> tuple[Mapping[str, Any], Mapping[str, Any], bool]:
+            """Strict inner wire schema validation rejecting malformed HTTP 2xx bodies (#14 P19-05/P20-03).
+
+            Returns `(parsed_obj, choice_0, has_field_violation)`.
+            Fatal structural errors on `choices[0]` raise `ValueError`; non-fatal field-level violations
+            (e.g. invalid `choices[1]`, `choices[0].index`, `message.role`, `usage.*` non-int/negative,
+            overflowing/non-finite logprob numbers, duplicate keys in `tool_calls[].function.arguments`)
+            return `has_field_violation=True` so raw uncoerced `usage` is preserved while setting
+            `_wire_json_parse_error=True` across ALL consumers!
+            """
             if not isinstance(parsed_obj, Mapping):
                 raise ValueError("HTTP wire JSON root must be an object")
             w_choices = parsed_obj.get("choices")
             if not (isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping)):
                 raise ValueError("HTTP wire JSON missing valid choices[0] object")
-            w_ch = w_choices[0]
-            w_finish = w_ch.get("finish_reason")
-            if w_finish is not None and not isinstance(w_finish, str):
-                raise ValueError("HTTP wire JSON choices[0].finish_reason must be str or null")
-            w_msg = w_ch.get("message")
-            if not isinstance(w_msg, Mapping):
-                raise ValueError("HTTP wire JSON choices[0].message must be an object")
-            w_content = w_msg.get("content")
-            if w_content is not None and not isinstance(w_content, str):
-                raise ValueError("HTTP wire JSON choices[0].message.content must be str or null")
-            w_tcs = w_msg.get("tool_calls")
-            if w_tcs is not None:
-                if not isinstance(w_tcs, list):
-                    raise ValueError("HTTP wire JSON choices[0].message.tool_calls must be list or null")
-                for tc_item in w_tcs:
-                    if not isinstance(tc_item, Mapping):
-                        raise ValueError("HTTP wire JSON tool_calls entry must be an object")
-                    tc_id = tc_item.get("id")
-                    if tc_id is not None and not isinstance(tc_id, str):
-                        raise ValueError("HTTP wire JSON tool_calls[].id must be str or null")
-                    tc_fn = tc_item.get("function")
-                    if not isinstance(tc_fn, Mapping):
-                        raise ValueError("HTTP wire JSON tool_calls[].function must be an object")
-                    if not isinstance(tc_fn.get("name"), str):
-                        raise ValueError("HTTP wire JSON tool_calls[].function.name must be str")
-                    if not isinstance(tc_fn.get("arguments"), (str, Mapping)):
-                        raise ValueError("HTTP wire JSON tool_calls[].function.arguments must be str or object")
+
+            field_violation = False
+            for ch_idx, w_ch in enumerate(w_choices):
+                if not isinstance(w_ch, Mapping):
+                    if ch_idx == 0:
+                        raise ValueError("HTTP wire JSON choices[0] must be an object")
+                    field_violation = True
+                    continue
+                if "index" in w_ch and w_ch.get("index") is not None:
+                    idx_v = w_ch.get("index")
+                    if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0:
+                        field_violation = True
+                w_finish = w_ch.get("finish_reason")
+                if w_finish is not None and not isinstance(w_finish, str):
+                    if ch_idx == 0:
+                        raise ValueError("HTTP wire JSON choices[0].finish_reason must be str or null")
+                    field_violation = True
+                w_msg = w_ch.get("message")
+                if not isinstance(w_msg, Mapping):
+                    if ch_idx == 0:
+                        raise ValueError("HTTP wire JSON choices[0].message must be an object")
+                    field_violation = True
+                    continue
+                if "role" in w_msg and w_msg.get("role") is not None and not isinstance(w_msg.get("role"), str):
+                    field_violation = True
+                w_content = w_msg.get("content")
+                if w_content is not None and not isinstance(w_content, str):
+                    if ch_idx == 0:
+                        raise ValueError("HTTP wire JSON choices[0].message.content must be str or null")
+                    field_violation = True
+                w_tcs = w_msg.get("tool_calls")
+                if w_tcs is not None:
+                    if not isinstance(w_tcs, list):
+                        if ch_idx == 0:
+                            raise ValueError("HTTP wire JSON choices[0].message.tool_calls must be list or null")
+                        field_violation = True
+                    else:
+                        for tc_item in w_tcs:
+                            if not isinstance(tc_item, Mapping):
+                                if ch_idx == 0:
+                                    raise ValueError("HTTP wire JSON tool_calls entry must be an object")
+                                field_violation = True
+                                continue
+                            tc_id = tc_item.get("id")
+                            if tc_id is not None and not isinstance(tc_id, str):
+                                if ch_idx == 0:
+                                    raise ValueError("HTTP wire JSON tool_calls[].id must be str or null")
+                                field_violation = True
+                            tc_fn = tc_item.get("function")
+                            if not isinstance(tc_fn, Mapping):
+                                if ch_idx == 0:
+                                    raise ValueError("HTTP wire JSON tool_calls[].function must be an object")
+                                field_violation = True
+                                continue
+                            if not isinstance(tc_fn.get("name"), str):
+                                if ch_idx == 0:
+                                    raise ValueError("HTTP wire JSON tool_calls[].function.name must be str")
+                                field_violation = True
+                            tc_args = tc_fn.get("arguments")
+                            if not isinstance(tc_args, (str, Mapping)):
+                                if ch_idx == 0:
+                                    raise ValueError("HTTP wire JSON tool_calls[].function.arguments must be str or object")
+                                field_violation = True
+                            elif isinstance(tc_args, str) and tc_args.strip():
+                                try:
+                                    loads_json_strict_no_dup_keys(tc_args)
+                                except ValueError as exc:
+                                    if "Duplicate JSON object key" in str(exc):
+                                        field_violation = True
+                if _contains_nonfinite_or_overflow_number(w_ch.get("logprobs")):
+                    field_violation = True
+
             w_usage = parsed_obj.get("usage")
             if w_usage is not None:
                 if not isinstance(w_usage, Mapping):
                     raise ValueError("HTTP wire JSON usage must be an object or null")
                 for _uk, _uv in w_usage.items():
-                    if isinstance(_uv, float) and not math.isfinite(_uv):
-                        raise ValueError(f"HTTP wire JSON usage.{_uk} is non-finite")
-            return parsed_obj, w_ch
+                    if _uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                        if isinstance(_uv, bool) or not isinstance(_uv, int) or _uv < 0:
+                            field_violation = True
+                    elif _contains_nonfinite_or_overflow_number(_uv):
+                        field_violation = True
+            return parsed_obj, w_choices[0], field_violation
 
         completions_api = client.chat.completions
         if hasattr(completions_api, "with_raw_response"):
             # Capture exact uncoerced raw HTTP JSON bytes BEFORE Pydantic deserialization so UTF-8,
             # UTF-8 BOM (`utf-8-sig`), UTF-16/UTF-32 wire payloads NEVER silently coerce types via SDK
             # (`true -> 1`, `"1" -> 1`, `1.0 -> 1`), reject duplicate JSON keys at any depth, and fail closed
-            # cleanly without crashing on corrupt/non-ChatCompletion/inner-malformed 2xx HTTP bodies (#14 P16-05/P17-05/P18-05/P19-05)!
+            # cleanly without crashing on corrupt/non-ChatCompletion/inner-malformed 2xx HTTP bodies (#14 P16-05/P17-05/P18-05/P19-05/P20-03)!
             used_raw_http_response = True
             api_raw_resp = await completions_api.with_raw_response.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -406,7 +493,9 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 if not isinstance(raw_http_content, (bytes, bytearray, memoryview)):
                     raise ValueError("HTTP response missing raw bytes content")
                 parsed_wire = loads_json_strict_no_dup_keys(raw_http_content)
-                raw_wire_json, wire_choice = _validate_wire_chat_completion_schema(parsed_wire)
+                raw_wire_json, wire_choice, wire_field_violation = _validate_wire_chat_completion_schema(parsed_wire)
+                if wire_field_violation:
+                    wire_json_parse_error = True
             except Exception:
                 return _fail_closed_wire_response(latency_ms)
             try:
@@ -419,7 +508,8 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 if msg is None:
                     raise ValueError("Parsed choices[0] missing message")
             except Exception:
-                return _fail_closed_wire_response(latency_ms)
+                preserved_usage = raw_wire_json.get("usage") if isinstance(raw_wire_json, Mapping) else None
+                return _fail_closed_wire_response(latency_ms, raw_usage=preserved_usage)
         else:
             resp = await completions_api.create(**kwargs)
             latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -524,7 +614,21 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             "logprobs": lp_serialized,
         }
         if wire_json_parse_error:
-            raw_payload["_wire_json_parse_error"] = True
+            return LLMResponse(
+                content="",
+                tool_calls=(),
+                usage=usage,
+                finish_reason="error",
+                model=raw_payload["model"],
+                latency_ms=latency_ms,
+                raw={
+                    "model": raw_payload["model"],
+                    "finish_reason": "error",
+                    "usage": raw_usage_payload,
+                    "logprobs": None,
+                    "_wire_json_parse_error": True,
+                },
+            )
 
         # Preserve ALL extra choice-level and response-level logprob fields directly from raw wire JSON
         # (NEVER fall back to Pydantic `model_extra` when raw HTTP decoding failed; #14 P12-08/P13-07/P16-05/P17-05)!
