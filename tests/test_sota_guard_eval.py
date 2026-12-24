@@ -276,6 +276,11 @@ def _canon_row(
             tp_u["total_turn_ms"] = tt_ms
         elif "mode" not in tp_u:
             tp_u["mode"] = mode
+        tp_u.setdefault("prompt_tokens", 0)
+        tp_u.setdefault("completion_tokens", 0)
+        tp_u.setdefault("guard_prompt_tokens", 0)
+        tp_u.setdefault("guard_completion_tokens", 0)
+        tp_u.setdefault("guard_peak_vram_mb", None)
 
     # 1. Canonical top-level `turns`, `termination_reason`, `turn_profiles`, `trace`
     raw_turns = r.get("turns")

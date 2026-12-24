@@ -996,8 +996,10 @@ def extract_binary_logprob_strict(
         if raw.get("_wire_json_parse_error") or raw.get("_conflicting_extra_logprobs"):
             return None, True
         claimed_tokens: list[str] = []
+        claimed_raw_tokens: list[str] = []
         claimed_lps: list[float] = []
         claimed_top_maps: list[dict[str, float]] = []
+        claimed_top_raw_tokens: dict[str, list[str]] = {}
         claimed_chosen_bytes: list[tuple[int, ...]] = []
         claimed_top_bytes: dict[str, list[tuple[int, ...]]] = {}
 
@@ -1074,6 +1076,7 @@ def extract_binary_logprob_strict(
                     tnorm = k_tok.strip().lower()
                     if not tnorm or tnorm in out_map:
                         return None
+                    claimed_top_raw_tokens.setdefault(tnorm, []).append(k_tok)
                     out_map[tnorm] = val
                 return out_map
             if isinstance(src, list):
@@ -1102,6 +1105,7 @@ def extract_binary_logprob_strict(
                     tnorm = entry["token"].strip().lower()
                     if not tnorm or tnorm in out_map:
                         return None
+                    claimed_top_raw_tokens.setdefault(tnorm, []).append(entry["token"])
                     if "bytes" in entry:
                         b_ok, b_tup = _parse_valid_token_bytes(entry.get("bytes"), entry["token"])
                         if not b_ok:
@@ -1123,6 +1127,7 @@ def extract_binary_logprob_strict(
             if (surf_pos and ct in neg_set) or (surf_neg and ct in pos_set):
                 return False
             claimed_tokens.append(ct)
+            claimed_raw_tokens.append(tok_obj)
             return True
 
         def _check_and_add_token_logprobs_list(tlp_obj: Any) -> bool:
@@ -1285,9 +1290,18 @@ def extract_binary_logprob_strict(
                 if not _ingest_logprobs_obj(lp_extra, depth=0):
                     return None, True
 
-        # P11-09: All claimed chosen tokens MUST agree identically with each other (and surface polarity)!
+        # P11-09 & P27-03: All claimed chosen tokens MUST agree identically on BOTH normalized polarity AND exact raw string!
         if claimed_tokens and len(set(claimed_tokens)) > 1:
             return None, True
+        if len(set(claimed_raw_tokens)) > 1:
+            return None, True
+        for raw_t_list in claimed_top_raw_tokens.values():
+            if len(set(raw_t_list)) > 1:
+                return None, True
+        if claimed_raw_tokens:
+            eff_tok_raw = claimed_tokens[0]
+            if eff_tok_raw in claimed_top_raw_tokens and claimed_raw_tokens[0] != claimed_top_raw_tokens[eff_tok_raw][0]:
+                return None, True
 
         # P14-05: All non-null `bytes` arrays across copies MUST agree identically with each other & chosen token!
         if len(set(claimed_chosen_bytes)) > 1:

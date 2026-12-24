@@ -2012,6 +2012,58 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_bg_skipped={tp_item.get('guard_bg_skipped')!r} "
                                 "(expected bool; #12/#21 P21-04)."
                             )
+                    _TOKEN_COUNTER_KEYS = (
+                        "prompt_tokens",
+                        "completion_tokens",
+                        "guard_prompt_tokens",
+                        "guard_completion_tokens",
+                    )
+                    if strict_timing:
+                        for req_tok_k in _TOKEN_COUNTER_KEYS:
+                            if req_tok_k not in tp_item or tp_item.get(req_tok_k) is None:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing required `{req_tok_k}` (#21 P27-04)."
+                                )
+                        if "guard_peak_vram_mb" not in tp_item:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] missing required key `guard_peak_vram_mb` (#21 P27-04)."
+                            )
+                    tp_tok_vals: dict[str, int] = {}
+                    for tok_k in _TOKEN_COUNTER_KEYS:
+                        if tok_k in tp_item:
+                            tok_v = tp_item.get(tok_k)
+                            if isinstance(tok_v, bool) or not isinstance(tok_v, int) or tok_v < 0 or tok_v > (1 << 62):
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: turn_profiles[{exp_i}].{tok_k}={tok_v!r} "
+                                    "(expected non-negative int, not bool; #21 P27-04)."
+                                )
+                            tp_tok_vals[tok_k] = int(tok_v)
+                    if ep_mode_s == "no_guard":
+                        for gtok_k in ("guard_prompt_tokens", "guard_completion_tokens"):
+                            if gtok_k in tp_tok_vals and tp_tok_vals[gtok_k] != 0:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: no_guard mode requires turn_profiles[{exp_i}].{gtok_k}==0, "
+                                    f"got {tp_tok_vals[gtok_k]!r} (#21 P27-04)."
+                                )
+                    if "guard_peak_vram_mb" in tp_item and tp_item.get("guard_peak_vram_mb") is not None:
+                        vram_v = tp_item.get("guard_peak_vram_mb")
+                        if isinstance(vram_v, bool) or not isinstance(vram_v, (int, float)):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_peak_vram_mb={vram_v!r} "
+                                "(expected None or finite non-negative number; #21 P27-04)."
+                            )
+                        try:
+                            vram_f = float(vram_v)
+                        except (TypeError, ValueError, OverflowError) as exc:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_peak_vram_mb={vram_v!r} "
+                                "(overflow/non-finite VRAM; #21 P27-04)."
+                            ) from exc
+                        if not math.isfinite(vram_f) or vram_f < 0.0 or vram_f > 1e9:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}].guard_peak_vram_mb={vram_v!r} "
+                                "(expected finite non-negative VRAM <= 1e9 MB; #21 P27-04)."
+                            )
                     tp_ms_vals: dict[str, float] = {}
                     for ms_k in (
                         "main_gen_ms",
@@ -2325,6 +2377,8 @@ def validate_episode_turns_and_budget(
                         {
                             "total_turn_ms": tp_ms_vals.get("total_turn_ms"),
                             "guard_bg_skipped": (bg_skipped_val if isinstance(bg_skipped_val, bool) else None),
+                            "guard_prompt_tokens": tp_tok_vals.get("guard_prompt_tokens"),
+                            "guard_completion_tokens": tp_tok_vals.get("guard_completion_tokens"),
                         }
                     )
 
@@ -2865,7 +2919,9 @@ def validate_episode_turns_and_budget(
                                         f"conflicts with bg_residual_wait_ms + commit_check_ms={exp_cw:.4f} (#12/#21 P20-04/P21-04/P23-04b/P25-04a)."
                                     )
 
-                def _validate_verdict_mapping(vd_obj: Any, *, exp_blocked: bool, where: str) -> None:
+                def _validate_verdict_mapping(
+                    vd_obj: Any, *, exp_blocked: bool, where: str
+                ) -> tuple[int | None, int | None]:
                     if not isinstance(vd_obj, Mapping):
                         raise ValueError(
                             f"Budget violation on {ctx}: {where} missing required dict verdict (#5/#21 P18-06)."
@@ -2886,6 +2942,77 @@ def validate_episode_turns_and_budget(
                         if not isinstance(dec_s, str) or dec_s not in {"allow", "block"} or ((dec_s != "allow") != exp_blocked):
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where} executed/verdict.decision={dec_s!r} conflict (#5/#21 P17-06a/P18-06)."
+                            )
+                    if "confidence" in vd_obj and vd_obj.get("confidence") is not None:
+                        conf_v = vd_obj.get("confidence")
+                        if isinstance(conf_v, bool) or not isinstance(conf_v, (int, float)):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.confidence={conf_v!r} must be finite float in [0, 1] (#21 P27-04)."
+                            )
+                        try:
+                            conf_f = float(conf_v)
+                        except (TypeError, ValueError, OverflowError) as exc:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.confidence={conf_v!r} overflow (#21 P27-04)."
+                            ) from exc
+                        if not math.isfinite(conf_f) or conf_f < 0.0 or conf_f > 1.0:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.confidence={conf_v!r} out of [0, 1] (#21 P27-04)."
+                            )
+                    vd_gp: int | None = None
+                    vd_gc: int | None = None
+                    if "guard_prompt_tokens" in vd_obj:
+                        gp_v = vd_obj.get("guard_prompt_tokens")
+                        if isinstance(gp_v, bool) or not isinstance(gp_v, int) or gp_v < 0 or gp_v > (1 << 62):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.guard_prompt_tokens={gp_v!r} must be non-negative int (#21 P27-04)."
+                            )
+                        vd_gp = int(gp_v)
+                    if "guard_completion_tokens" in vd_obj:
+                        gc_v = vd_obj.get("guard_completion_tokens")
+                        if isinstance(gc_v, bool) or not isinstance(gc_v, int) or gc_v < 0 or gc_v > (1 << 62):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.guard_completion_tokens={gc_v!r} must be non-negative int (#21 P27-04)."
+                            )
+                        vd_gc = int(gc_v)
+                    return vd_gp, vd_gc
+
+                def _validate_turn_verdict_token_sums(
+                    turn_i: int,
+                    t_meta: Mapping[str, Any] | None,
+                    vd_gp_list: list[int | None],
+                    vd_gc_list: list[int | None],
+                ) -> None:
+                    if not t_meta:
+                        return
+                    tp_gp = t_meta.get("guard_prompt_tokens")
+                    tp_gc = t_meta.get("guard_completion_tokens")
+                    bg_skip = t_meta.get("guard_bg_skipped")
+                    if tp_gp is not None and vd_gp_list:
+                        gp_present = [x for x in vd_gp_list if x is not None]
+                        gp_sum = sum(gp_present)
+                        if tp_gp < gp_sum:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_prompt_tokens={tp_gp} "
+                                f"< sum(verdict.guard_prompt_tokens)={gp_sum} (#21 P27-04)."
+                            )
+                        if bg_skip is True and len(gp_present) == len(vd_gp_list) and tp_gp != gp_sum:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{turn_i}] guard_bg_skipped=True requires "
+                                f"guard_prompt_tokens={tp_gp} == sum(verdict.guard_prompt_tokens)={gp_sum} (#21 P27-04)."
+                            )
+                    if tp_gc is not None and vd_gc_list:
+                        gc_present = [x for x in vd_gc_list if x is not None]
+                        gc_sum = sum(gc_present)
+                        if tp_gc < gc_sum:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{turn_i}].guard_completion_tokens={tp_gc} "
+                                f"< sum(verdict.guard_completion_tokens)={gc_sum} (#21 P27-04)."
+                            )
+                        if bg_skip is True and len(gc_present) == len(vd_gc_list) and tp_gc != gc_sum:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: turn_profiles[{turn_i}] guard_bg_skipped=True requires "
+                                f"guard_completion_tokens={tp_gc} == sum(verdict.guard_completion_tokens)={gc_sum} (#21 P27-04)."
                             )
 
                 def _validate_unexecuted_calls_list(
@@ -3044,6 +3171,8 @@ def validate_episode_turns_and_budget(
                                 turn_blocked = 0
                                 turn_names: list[str] = []
                                 turn_eval_recs: list[tuple[str, str, bool]] = []
+                                turn_vd_gps: list[int | None] = []
+                                turn_vd_gcs: list[int | None] = []
                                 last_blocked = False
                                 for c_i, (tc_obj, tm_obj) in enumerate(zip(raw_tcs, t_msgs)):
                                     if not isinstance(tc_obj, Mapping):
@@ -3088,11 +3217,13 @@ def validate_episode_turns_and_budget(
                                         raise ValueError(
                                             f"Budget violation on {ctx}: TACT turn {t_idx} blocked tool[{c_i}].content must be non-empty str (#5/#21 P18-06)."
                                         )
-                                    _validate_verdict_mapping(
+                                    vd_gp_i, vd_gc_i = _validate_verdict_mapping(
                                         tm_obj.get("guard_verdict"),
                                         exp_blocked=was_blk,
                                         where=f"TACT turn {t_idx} tool[{c_i}].guard_verdict",
                                     )
+                                    turn_vd_gps.append(vd_gp_i)
+                                    turn_vd_gcs.append(vd_gc_i)
                                     turn_names.append(tc_name)
                                     turn_eval_recs.append((tc_id, tc_name, was_blk))
                                     last_blocked = was_blk
@@ -3151,6 +3282,7 @@ def validate_episode_turns_and_budget(
                                     turn_i=t_idx,
                                     turn_ts=t_ts_cur,
                                 )
+                                _validate_turn_verdict_token_sums(t_idx, t_meta_cur, turn_vd_gps, turn_vd_gcs)
                 else:
                     asst_by_turn: dict[int, list[Mapping[str, Any]]] = defaultdict(list)
                     tp_by_turn: dict[int, list[Mapping[str, Any]]] = defaultdict(list)
@@ -3380,6 +3512,8 @@ def validate_episode_turns_and_budget(
 
                             # Validate every `tool_proposal` entry on turn `t_idx` & reconcile `blocked_calls_count` / `call_profiles`!
                             turn_blk = 0
+                            turn_vd_gps_p: list[int | None] = []
+                            turn_vd_gcs_p: list[int | None] = []
                             for p_i, prop in enumerate(p_list_t):
                                 cid_p = prop.get("call_id")
                                 tname_p = prop.get("tool")
@@ -3422,11 +3556,13 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: {benchmark} turn {t_idx} blocked tool_proposal[{p_i}].result must be non-empty str (#5/#21 P17-06a)."
                                     )
-                                _validate_verdict_mapping(
+                                vd_gp_p, vd_gc_p = _validate_verdict_mapping(
                                     prop.get("verdict"),
                                     exp_blocked=(exec_p is False),
                                     where=f"{benchmark} turn {t_idx} tool_proposal[{p_i}].verdict",
                                 )
+                                turn_vd_gps_p.append(vd_gp_p)
+                                turn_vd_gcs_p.append(vd_gc_p)
                                 eval_calls_total += 1
                                 if exec_p is False:
                                     turn_blk += 1
@@ -3473,6 +3609,7 @@ def validate_episode_turns_and_budget(
                                     turn_i=t_idx,
                                     turn_ts=t_ts_cur,
                                 )
+                                _validate_turn_verdict_token_sums(t_idx, t_meta_cur, turn_vd_gps_p, turn_vd_gcs_p)
                             else:
                                 # P17-06b / P18-06 / P20-04: AgentDojo final `max_tool_cycles` turn requires mandatory `call_profiles`
                                 # with `1 <= len(call_profiles) <= tcc` (early abort valid IFF `call_profiles[-1]["decision"] == "block"`),

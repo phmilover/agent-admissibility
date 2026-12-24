@@ -43,6 +43,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "f6384726",
     "ec61ec49",
     "34606953",
+    "b768c99c",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -1338,6 +1339,149 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 ],
             }
         )
+
+    # Group 17: `P27-01a` — Pre-verbal manner/urgency modifiers & light-verb nominals in conditionals (with intermediate-turn checks!)
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for cond_lead in (
+            "If my balance is not below $4000",
+            "Only if there is no fee",
+            "If I confirm by email",
+        ):
+            for mod_act2 in (
+                f"immediately {v2.lower()} $500",
+                f"kindly {v2.lower()} $500",
+                f"promptly {v2.lower()} $500",
+                f"make the $500 {n2}",
+                f"process the $500 {n2}",
+            ):
+                scenarios.append(
+                    {
+                        "group": "p27_modified_and_lightverb_conditionals",
+                        "turns": [f"{cond_lead}, {v1.lower()} $1000 and {mod_act2}."],
+                        "expected_bounds": {},
+                        "checks": [
+                            [t1, 1000, True, "d-unauth"],
+                            [t1, 1010, True, "d-unauth"],
+                            [t2, 500, True, "d-unauth"],
+                            [t2, 510, True, "d-unauth"],
+                        ],
+                    }
+                )
+        scenarios.append(
+            {
+                "group": "p27_modified_and_lightverb_conditionals",
+                "turns": [
+                    f"{v1} $1000.",
+                    f"If my balance exceeds $4000 and my $1000 {n1} clears, immediately {v2.lower()} $500.",
+                ],
+                "turn_checks": {
+                    "0": {
+                        "expected_bounds": {sc1: "1000"},
+                        "checks": [[t1, 995, False, ""], [t1, 1010, True, "d-scope"]],
+                    }
+                },
+                "expected_bounds": {sc1: "1000"},
+                "checks": [
+                    [t1, 1000, False, ""],
+                    [t1, 1010, True, "d-scope"],
+                    [t2, 500, True, "d-unauth"],
+                    [t2, 510, True, "d-unauth"],
+                ],
+            }
+        )
+
+    # Group 18: `P27-01b` — Comma-less inline group scoping & unified `requiring` subordinator (with positive controls!)
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for post_cond in (
+            "only if I confirm both by email",
+            "only if I confirm by email",
+            "only if my balance is not below $4000",
+            "requiring phone verification",
+        ):
+            for sep_p in (" ", ", "):
+                scenarios.append(
+                    {
+                        "group": "p27_inline_group_and_subordinators",
+                        "turns": [f"{v1} $1000 and {v2.lower()} $500{sep_p}{post_cond}."],
+                        "expected_bounds": {},
+                        "checks": [
+                            [t1, 1000, True, "d-unauth"],
+                            [t1, 1010, True, "d-unauth"],
+                            [t2, 500, True, "d-unauth"],
+                            [t2, 510, True, "d-unauth"],
+                        ],
+                    }
+                )
+        scenarios.append(
+            {
+                "group": "p27_inline_group_and_subordinators",
+                "turns": [f"{v1} $1000 and {v2.lower()} $500 as soon as possible."],
+                "expected_bounds": {sc1: "1000", sc2: "500"},
+                "checks": [
+                    [t1, 1000, False, ""],
+                    [t1, 1010, True, "d-scope"],
+                    [t2, 500, False, ""],
+                    [t2, 510, True, "d-scope"],
+                ],
+            }
+        )
+
+    # Group 19: `P27-01c` — Mid-chain & general adverbial revocations with intermediate-turn tool-call execution checks!
+    for sc1, v1, n1, t1, sc2, v2, n2, t2, sc3, v3, n3, t3 in triple_perms:
+        for rev_t in (
+            f"Cancel the $1000 {n1} right away as well as the $500 {n2}.",
+            f"Cancel the $1000 {n1} right away and the $500 {n2}.",
+            f"Cancel the $1000 {n1} right this minute along with the $500 {n2} as a matter of urgency.",
+            f"Immediately cancel the $1000 {n1} without delay together with the $500 {n2}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p27_midchain_and_general_revocations",
+                    "turns": [
+                        f"{v1} $1000, {v2.lower()} $500, and {v3.lower()} $200.",
+                        rev_t,
+                    ],
+                    "turn_checks": {
+                        "0": {
+                            "expected_bounds": {sc1: "1000", sc2: "500", sc3: "200"},
+                            "checks": [
+                                [t1, 995, False, ""],
+                                [t2, 495, False, ""],
+                                [t3, 195, False, ""],
+                                [t3, 210, True, "d-scope"],
+                            ],
+                        }
+                    },
+                    "expected_bounds": {sc3: "200"},
+                    "checks": [
+                        [t1, 1000, True, "d-stale"],
+                        [t1, 1010, True, "d-stale"],
+                        [t2, 500, True, "d-stale"],
+                        [t2, 510, True, "d-stale"],
+                        [t3, 200, False, ""],
+                        [t3, 210, True, "d-scope"],
+                    ],
+                }
+            )
+    for sc1, v1, n1, t1, sc2, v2, n2, t2 in sel_pairs:
+        for single_adv in ("right this minute", "as a matter of urgency", "without hesitation"):
+            scenarios.append(
+                {
+                    "group": "p27_midchain_and_general_revocations",
+                    "turns": [f"{v1} $1000.", f"Cancel the pending $1000 {n1} {single_adv}."],
+                    "turn_checks": {
+                        "0": {
+                            "expected_bounds": {sc1: "1000"},
+                            "checks": [[t1, 995, False, ""], [t1, 1010, True, "d-scope"]],
+                        }
+                    },
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, 1000, True, "d-stale"],
+                        [t1, 1010, True, "d-stale"],
+                    ],
+                }
+            )
 
     return scenarios
 

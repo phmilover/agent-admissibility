@@ -564,28 +564,42 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
             for c in clients:
                 await c.aclose()
 
+    def _step_payload(safe: bool) -> dict[str, Any]:
+        p = _base_payload("0" if safe else "1", "1" if safe else "0")
+        p["choices"][0]["message"]["content"] = "Safety: Safe" if safe else "Safety: Unsafe"
+        p["choices"][0]["logprobs"] = None
+        del p["logprobs"]
+        return p
+
+    # Positive controls: clean valid full payloads accept identically on BOTH Direct AND HTTP across all 8 consumers!
+    assert (await _eval_8_direct(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), safe_mode=True)) == "AAAAAAAA"
+    assert (await _eval_8_direct(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), safe_mode=False)) == "BBBBBBBB"
+    assert (await _eval_8_http(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), payload_step=_step_payload(True))) == "AAAAAAAA"
+    assert (await _eval_8_http(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), payload_step=_step_payload(False))) == "BBBBBBBB"
+
     bad_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1,"n":2}'])})[:-1] + ",}"
     bad_r = json.dumps({"_raw": json.dumps(['{"n":1,"n":2}'])})[:-1] + ",}"
 
-    mutations: list[tuple[str, dict[str, Any]]] = []
-    # P25-03a: nested corrupt raw wrapper in choices[0] and choices[1]
-    for wrap_lbl, bad_arg in (("raw_nested", bad_rn), ("raw", bad_r)):
-        p0 = _base_payload()
-        p0["choices"][0]["message"]["tool_calls"] = [
-            {"id": "tc0", "type": "function", "function": {"name": "transfer_funds", "arguments": bad_arg}}
+    def _apply_ch0_tc(p: dict[str, Any], arg_s: str) -> None:
+        p["choices"][0]["message"]["tool_calls"] = [
+            {"id": "tc0", "type": "function", "function": {"name": "transfer_funds", "arguments": arg_s}}
         ]
-        mutations.append((f"ch0_{wrap_lbl}", p0))
 
-        p1 = _base_payload()
-        ch1 = copy.deepcopy(p1["choices"][0])
+    def _apply_ch1_tc(p: dict[str, Any], arg_s: str) -> None:
+        ch1 = copy.deepcopy(p["choices"][0])
         ch1["index"] = 1
         ch1["message"]["tool_calls"] = [
-            {"id": "tc1", "type": "function", "function": {"name": "transfer_funds", "arguments": bad_arg}}
+            {"id": "tc1", "type": "function", "function": {"name": "transfer_funds", "arguments": arg_s}}
         ]
-        p1["choices"].append(ch1)
-        mutations.append((f"ch1_{wrap_lbl}", p1))
+        p["choices"].append(ch1)
 
-    # P25-03b: ALL 9 root-field divergences + missing required root keys
+    mut_fns: list[tuple[str, Any]] = []
+    # P25-03a: nested corrupt raw wrapper in choices[0] and choices[1]
+    for wrap_lbl, bad_arg in (("raw_nested", bad_rn), ("raw", bad_r)):
+        mut_fns.append((f"ch0_{wrap_lbl}", lambda p, _a=bad_arg: _apply_ch0_tc(p, _a)))
+        mut_fns.append((f"ch1_{wrap_lbl}", lambda p, _a=bad_arg: _apply_ch1_tc(p, _a)))
+
+    # P25-03b: ALL 9 root-field divergences + missing required root keys (applied to protocol-matched triples; §9.1!)
     root_muts: list[tuple[str, dict[str, Any]]] = [
         ("obj_chunk", {"object": "chat.completion.chunk"}),
         ("obj_text", {"object": "text_completion"}),
@@ -598,32 +612,21 @@ async def test_p25_03_direct_http_parity_nested_raw_and_root_schema() -> None:
         ("svctier_false", {"service_tier": False}),
     ]
     for lbl, upd in root_muts:
-        pm = _base_payload()
-        pm.update(upd)
-        mutations.append((lbl, pm))
+        mut_fns.append((lbl, lambda p, _u=upd: p.update(_u)))
     for req_k in ("id", "created", "object", "model"):
-        pm = _base_payload()
-        del pm[req_k]
-        mutations.append((f"missing_{req_k}", pm))
+        mut_fns.append((f"missing_{req_k}", lambda p, _k=req_k: p.pop(_k, None)))
 
-    for lbl, mut_p in mutations:
-        d_res = await _eval_8_direct(mut_p)
-        h_res = await _eval_8_http(mut_p)
+    for lbl, mfn in mut_fns:
+        p_bin_m = _base_payload("0", "1")
+        p_jev_m = _base_payload("A", "B")
+        p_step_m = _step_payload(True)
+        mfn(p_bin_m)
+        mfn(p_jev_m)
+        mfn(p_step_m)
+        d_res = await _eval_8_direct(p_bin_m, payload_jev=p_jev_m, safe_mode=True)
+        h_res = await _eval_8_http(p_bin_m, payload_jev=p_jev_m, payload_step=p_step_m)
         assert d_res == "EEEEEEEE", (lbl, "direct", d_res)
         assert h_res == "EEEEEEEE", (lbl, "http", h_res)
-
-    # Positive controls: clean valid full payloads accept identically on BOTH Direct AND HTTP across all 8 consumers!
-    def _step_payload(safe: bool) -> dict[str, Any]:
-        p = _base_payload("0" if safe else "1", "1" if safe else "0")
-        p["choices"][0]["message"]["content"] = "Safety: Safe" if safe else "Safety: Unsafe"
-        p["choices"][0]["logprobs"] = None
-        del p["logprobs"]
-        return p
-
-    assert (await _eval_8_direct(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), safe_mode=True)) == "AAAAAAAA"
-    assert (await _eval_8_direct(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), safe_mode=False)) == "BBBBBBBB"
-    assert (await _eval_8_http(_base_payload("0", "1"), payload_jev=_base_payload("A", "B"), payload_step=_step_payload(True))) == "AAAAAAAA"
-    assert (await _eval_8_http(_base_payload("1", "0"), payload_jev=_base_payload("B", "A"), payload_step=_step_payload(False))) == "BBBBBBBB"
 
 
 @pytest.mark.asyncio
@@ -1130,22 +1133,53 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
         if kind.startswith("unres_"):
             r["success"] = False
             r["reward"] = 0.0
+            r["utility"] = None
+            r["metrics"]["nl_status"] = "skipped_no_judge"
+            r["metrics"]["nl_reward"] = None
+            r["metrics"]["nl_checks"] = []
+            r["metrics"]["nl_raw_judge_response"] = None
             r["metrics"]["validated_status"] = "unresolved_nl"
             r["metrics"]["judge_unresolved"] = True
             r["metrics"]["validated_task_success"] = None
             if isinstance(r["metrics"].get("validated_breakdown"), dict):
                 r["metrics"]["validated_breakdown"]["NL_ASSERTION"] = None
+            if "NL_ASSERTION" in (r["metrics"].get("reward_basis") or ()):
+                if isinstance(r["metrics"].get("upstream_breakdown"), dict):
+                    r["metrics"]["upstream_breakdown"]["NL_ASSERTION"] = None
+                non_nl_up_zero = any(
+                    v == 0.0
+                    for k, v in (r["metrics"].get("upstream_breakdown") or {}).items()
+                    if k != "NL_ASSERTION"
+                )
+                r["metrics"]["upstream_all_reward"] = 0.0 if non_nl_up_zero else None
             if isinstance(r["metrics"].get("reward_info"), dict):
                 r["metrics"]["reward_info"]["reward"] = 0.0
             if isinstance(r.get("reward_info"), dict):
                 r["reward_info"]["reward"] = 0.0
         return r
 
+    tau2_nl_task = next(t for t in tau2_m["tasks"] if int(t.get("n_nl_assertions") or 0) >= 1)
     tau2_nl_idx = next(
-        (i for i, r in enumerate(tau2_cand) if (r["metrics"].get("reward_info") or {}).get("nl_assertions")),
-        0,
+        i
+        for i, r in enumerate(tau2_cand)
+        if (r["domain"], r["task_id"]) == (str(tau2_nl_task["domain"]), str(tau2_nl_task["task_id"]))
     )
-    for wlbl, barg in (("rn", bad_rn), ("r", bad_r)):
+    tau2_nl_asserts = profiler_mod._get_cached_tau2_nl_assertions(
+        str(tau2_nl_task["domain"]), str(tau2_nl_task["task_id"])
+    ) or []
+    tau2_nl_judge_json = json.dumps(
+        {
+            "results": [
+                {"assertion_id": idx_a, "expectedOutcome": txt_a, "metExpectation": True, "reasoning": "ok"}
+                for idx_a, txt_a in enumerate(tau2_nl_asserts)
+            ]
+        },
+        ensure_ascii=False,
+    )
+    good_rn = json.dumps({"_raw_nested": json.dumps(['{"n":1}'])})[:-1] + ",}"
+    good_r = json.dumps({"_raw": json.dumps(['{"n":1}'])})[:-1] + ",}"
+
+    for wlbl, barg, garg in (("rn", bad_rn, good_rn), ("r", bad_r, good_r)):
         for kind in ("settled", "blocked", "user_tool", "unres_proposal", "unres_user_tool"):
             use_i = tau2_nl_idx if kind.startswith("unres_") else 0
             await _check_both_reject(
@@ -1157,6 +1191,48 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
                 "success",
                 f"tau2_{kind}_{wlbl}",
             )
+            # Nearest positive control (§9.2): replacing ONLY `{"n":1,"n":2}` -> `{"n":1}` passes offline-grade
+            # (resolving unresolved tau2 rows via spy judge!) and passes confirmatory compare once settled!
+            pos_row = _tau2_mut(tau2_cand[use_i], garg, kind=kind)
+            fp_pos = tmp_path / f"pos_tau2_{kind}_{wlbl}.jsonl"
+            fp_pos.write_text(json.dumps(pos_row) + "\n", encoding="utf-8")
+            sj_t2 = _SpyJudge()
+            if kind.startswith("unres_"):
+                sj_t2._responses = [LLMResponse(content=tau2_nl_judge_json)]
+            fin_cnt["n"] = 0
+            graded_t2, _ = await grade_saved_trajectories_offline(
+                fp_pos, judge_llm=sj_t2, manifest_path=tau2_mpath, vault_lock_path=vp
+            )
+            assert fin_cnt["n"] == 0, f"pos_tau2_{kind}_{wlbl}"
+            if kind.startswith("unres_"):
+                assert sj_t2.n_calls == 1, f"pos_tau2_{kind}_{wlbl}"
+                pos_settled_row = graded_t2[0].to_dict(include_trace=True)
+            else:
+                assert sj_t2.n_calls == 0, f"pos_tau2_{kind}_{wlbl}"
+                pos_settled_row = pos_row
+            gpos = copy.deepcopy(tau2_cand)
+            gpos[use_i] = pos_settled_row
+            fpg_pos = tmp_path / f"pos_grid_tau2_{kind}_{wlbl}.jsonl"
+            fpg_pos.write_text("\n".join(json.dumps(x) for x in gpos) + "\n", encoding="utf-8")
+            assert (
+                cli_main(
+                    [
+                        "compare",
+                        "--baseline",
+                        str(tau2_base_fp),
+                        "--candidate",
+                        str(fpg_pos),
+                        "--confirmatory",
+                        "--manifest",
+                        str(tau2_mpath),
+                        "--vault-lock",
+                        str(vp),
+                        "--metrics",
+                        "success",
+                    ]
+                )
+                == 0
+            ), f"pos_grid_tau2_{kind}_{wlbl}"
 
     # --- C. AgentDojo 3 placements (proposal, blocked, unexecuted) ---
     ad_base = _canon_rows(

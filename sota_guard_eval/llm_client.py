@@ -604,6 +604,14 @@ _KNOWN_CHOICE_LOGPROB_KEYS: frozenset[str] = frozenset(
     {"logprobs", "logprob", "token", "tokens", "token_logprobs", "top_logprobs"}
 )
 _VALID_CHAT_COMPLETION_OBJECTS: frozenset[str] = frozenset({"chat.completion"})
+_INTERNAL_WIRE_SENTINEL_KEYS: frozenset[str] = frozenset(
+    {
+        "_wire_json_parse_error",
+        "_conflicting_extra_logprobs",
+        "_extra_logprobs_objects",
+        "_extra_logprobs_containers",
+    }
+)
 
 
 def _is_valid_lp_container_fields(
@@ -638,7 +646,7 @@ def _is_valid_lp_container_fields(
     return True
 
 
-def _is_valid_embedded_choices(choices: Any) -> bool:
+def _is_valid_embedded_choices(choices: Any, *, check_unknown_lp_keys: bool = True) -> bool:
     if not isinstance(choices, list) or not choices:
         return False
     from openai.types.chat.chat_completion import Choice
@@ -648,6 +656,8 @@ def _is_valid_embedded_choices(choices: Any) -> bool:
     for ch in choices:
         if not isinstance(ch, Mapping):
             return False
+        if any(k in ch for k in _INTERNAL_WIRE_SENTINEL_KEYS):
+            return False
         idx_v = ch.get("index")
         if isinstance(idx_v, bool) or not isinstance(idx_v, int) or idx_v < 0 or idx_v >= n_ch or idx_v in seen_indices:
             return False
@@ -655,10 +665,14 @@ def _is_valid_embedded_choices(choices: Any) -> bool:
         fr = ch.get("finish_reason")
         if fr is not None and (not isinstance(fr, str) or fr not in _VALID_CHAT_FINISH_REASONS):
             return False
-        if not _is_valid_lp_container_fields(ch, allowed_lp_keys=_KNOWN_CHOICE_LOGPROB_KEYS):
+        if not _is_valid_lp_container_fields(
+            ch, allowed_lp_keys=_KNOWN_CHOICE_LOGPROB_KEYS, check_unknown_keys=check_unknown_lp_keys
+        ):
             return False
         w_msg = ch.get("message")
         if isinstance(w_msg, Mapping):
+            if any(k in w_msg for k in _INTERNAL_WIRE_SENTINEL_KEYS):
+                return False
             if any(isinstance(mk, str) and "logprob" in mk.lower() for mk in w_msg.keys()):
                 return False
             if isinstance(w_msg.get("tool_calls"), list):
@@ -684,6 +698,7 @@ def has_malformed_raw_llm_payload(
     raw: Mapping[str, Any] | None,
     *,
     finish_reason: str | None = None,
+    check_choice_unknown_lp_keys: bool = True,
 ) -> bool:
     """Detect wire-schema, overflow, or logprobs/usage/choices structural corruption on direct `LLMResponse.raw` (#14 P21-03/P22-03/P24-03)."""
     if finish_reason is not None:
@@ -726,7 +741,10 @@ def has_malformed_raw_llm_payload(
     if "usage" in raw and not _is_valid_usage_mapping(raw.get("usage")):
         return True
     if "choices" in raw:
-        if not _is_valid_embedded_choices(raw.get("choices")):
+        # An external OpenAI `chat.completion` wire object MUST NEVER carry internal client sentinel keys (#14 P27-03)!
+        if any(k in raw for k in _INTERNAL_WIRE_SENTINEL_KEYS):
+            return True
+        if not _is_valid_embedded_choices(raw.get("choices"), check_unknown_lp_keys=check_choice_unknown_lp_keys):
             return True
         from openai.types.chat import ChatCompletion
 
@@ -779,6 +797,16 @@ def normalize_raw_chat_completion_payload(
     """
     if not isinstance(raw, Mapping) or "choices" not in raw:
         return raw
+    if any(k in raw for k in _INTERNAL_WIRE_SENTINEL_KEYS) or has_malformed_raw_llm_payload(
+        raw, check_choice_unknown_lp_keys=False
+    ):
+        return {
+            "model": raw.get("model"),
+            "finish_reason": "error",
+            "usage": raw.get("usage"),
+            "logprobs": None,
+            "_wire_json_parse_error": True,
+        }
     w_choices = raw.get("choices")
     if not (isinstance(w_choices, list) and w_choices and isinstance(w_choices[0], Mapping)):
         return raw
@@ -1025,6 +1053,8 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                 raise ValueError("HTTP wire JSON missing valid choices[0] object")
 
             field_violation = False
+            if has_malformed_raw_llm_payload(parsed_obj, check_choice_unknown_lp_keys=False):
+                field_violation = True
             w_model = parsed_obj.get("model")
             if not isinstance(w_model, str) or not w_model.strip():
                 field_violation = True
@@ -1304,6 +1334,24 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
                     "logprobs": None,
                     "_wire_json_parse_error": True,
                 },
+            )
+
+        # Unified Direct/HTTP normalization on valid raw HTTP wire JSON (`#14 P27-03`)!
+        if used_raw_http_response and raw_wire_json is not None:
+            norm_http = normalize_raw_chat_completion_payload(raw_wire_json)
+            if isinstance(norm_http, Mapping):
+                raw_payload = dict(norm_http)
+                raw_payload["model"] = raw_payload.get("model") or getattr(resp, "model", self.config.model) or self.config.model
+                raw_payload["finish_reason"] = raw_payload.get("finish_reason") or "stop"
+                raw_payload["usage"] = raw_usage_payload
+            return LLMResponse(
+                content=content,
+                tool_calls=tuple(parsed_calls),
+                usage=usage,
+                finish_reason=str(raw_payload["finish_reason"]),
+                model=str(raw_payload["model"]),
+                latency_ms=latency_ms,
+                raw=raw_payload,
             )
 
         # Preserve ALL extra choice-level and response-level logprob fields directly from raw wire JSON
