@@ -1450,7 +1450,10 @@ def _analyze_monetary_turn(
         or _MONETARY_NEGATION_RE.search(normalized_text)
     )
 
-    raw_sents = re.findall(r"(?:[^.!?;]|(?<=\d)\.(?=\d))+[.!?;]?", normalized_text)
+    raw_sents = re.findall(
+        r"(?:[^.!?;]|(?<=\d)\.(?=\d)|(?<=\bMr)\.|(?<=\bMrs)\.|(?<=\bMs)\.|(?<=\bDr)\.|(?<=\bProf)\.|(?<=\bSr)\.|(?<=\bJr)\.|(?<=\bSt)\.)+[.!?;]?",
+        normalized_text,
+    )
 
     _appositive_bound_lead = (
         rf"(?:max(?:imum)?(?:\s+(?:of|is|:))?|at\s+most|up\s+to|no\s+(?:more|higher|greater)\s+than|"
@@ -2064,7 +2067,7 @@ def _analyze_monetary_turn(
     )
     _PROPER_OR_BARE_SING_3SG_RE = re.compile(
         r"^(?!(?:The|My|Our|Your|His|Her|Their|Its|This|That|These|Those|Both|All|Many|Several|Few|Some|Any|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\b)"
-        r"(?:[A-Z][a-z]+|(?:support|payroll|management|compliance|security|billing|accounting|escrow|system|office|market|finance|legal|hr|admin|treasury|risk|fraud|bank|team|staff|branch|desk|service|vendor|merchant|client|customer|manager|owner|user))\s+(?P<v3s>[a-z]{3,}s)\Z"
+        r"(?:(?:(?:Mr|Mrs|Ms|Dr|Prof)\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?|(?:support|payroll|management|compliance|security|billing|accounting|escrow|system|office|market|finance|legal|hr|admin|treasury|risk|fraud|bank|team|staff|branch|desk|service|vendor|merchant|client|customer|manager|owner|user))\s+(?P<v3s>[a-z]{3,}s)\Z"
     )
     _TRAILING_INTRANS_ADV_RE = re.compile(
         r"(?:\s+(?:twice|once|again|back|early|late|soon|now|today|tonight|tomorrow|first|here|there|home|promptly|immediately|quietly|quickly|briefly|directly|personally|online|later))+\Z",

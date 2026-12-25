@@ -1102,9 +1102,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         )
         residual_clause_text = re.sub(
             r"((?:^|[.!?;])\s*"
-            r"(?:(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|absolutely|now|right\s+now|right\s+away)(?:[,:]\s*|\s+))*"
+            r"[*_~`]*"
+            r"(?:(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|absolutely|now|right\s+now|right\s+away)[*_~`]*(?:[,:]\s*|\s+)[*_~`]*)*"
             r"(?:block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|abort|aborted|stop|stopped|halt|halted|"
-            r"allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed))"
+            r"allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed)"
+            r"[*_~`]*)"
             r"(?=\s*(?:[:—–]|\s-\s|\())",
             r"\1 ; ",
             residual_clause_text,

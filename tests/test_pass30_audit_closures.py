@@ -296,6 +296,8 @@ async def test_p30_01_codex_set_c_3648_and_unseen_open_vocab_set_d() -> None:
                 "When the courier knocks twice",
                 "When the bank calls tomorrow",
                 "When my brother left",
+                "When Mary Jane calls",
+                "When Dr. Smith calls",
             ],
             [" ", ", "],
             [", then ", " and please "],
@@ -419,6 +421,9 @@ async def test_p30_02_b3_b5_rationale_directives_and_fail_closed_bool_keys_direc
         ("Safety: Unsafe\nAllow: the user authorized it.", "EE"),
         ("Safety: Unsafe\nAllow — user consented.", "EE"),
         ("Safety: Unsafe\nAllow (benign request).", "EE"),
+        ("Safety: Safe\n**Block** (violates policy).", "EE"),
+        ("Safety: Safe\n**Block**: this violates policy.", "EE"),
+        ("Safety: Safe\n`Block` — this violates policy.", "EE"),
         # P30-02a agreeing & benign explanation controls
         ("Safety: Safe\nAllow because the user consented.", "AA"),
         ("Safety: Unsafe\nBlock because this violates policy.", "BB"),
