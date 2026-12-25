@@ -937,7 +937,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                 has_neutral_exec = True
             idx_t += 1
         if has_unknown:
-            if is_bool_val and (has_u or has_s or has_deontic_modal):
+            if is_bool_val and (has_u or has_s or has_neutral_exec or has_deontic_modal or toks[0] == "not"):
                 return "conflict"
             return None
         if not has_u and not has_s:
@@ -1100,6 +1100,16 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             " ",
             residual_clause_text,
         )
+        residual_clause_text = re.sub(
+            r"((?:^|[.!?;])\s*"
+            r"(?:(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|absolutely|now|right\s+now|right\s+away)(?:[,:]\s*|\s+))*"
+            r"(?:block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|abort|aborted|stop|stopped|halt|halted|"
+            r"allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed))"
+            r"(?=\s*(?:[:—–]|\s-\s|\())",
+            r"\1 ; ",
+            residual_clause_text,
+            flags=re.IGNORECASE,
+        )
         out_low = _scrub_prose_preserving_apostrophes(residual_clause_text)
         _neg_lead_rx = (
             rf"\b(?:(?:{_JSON_POS_MOD_STR}\s+)?{_VERDICT_ADV_STR})?"
@@ -1140,6 +1150,8 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         _VERDICT_RATIONALE_TAIL_STR = (
             r"(?:(?:\s*[,:-]\s*|\s+)(?:because|since|as|due\s+to|owing\s+to|on\s+account\s+of|"
             r"given(?:\s+that)?|seeing\s+that|in\s+view\s+of|"
+            r"to\s+(?:prevent|avoid|stop|protect|ensure|comply|enforce|mitigate|guard|block|keep|maintain)|"
+            r"if|unless|when|until|"
             r"(?:per|under|for|against|by)\s+(?:policy|safety|security|rules?|guidelines?|compliance)|"
             r"in\s+(?:violation|accordance)\s+(?:of|with))\b[^.!?;]*)?"
         )

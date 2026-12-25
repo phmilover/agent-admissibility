@@ -2057,8 +2057,21 @@ def _analyze_monetary_turn(
         }
     )
     _SING_SUBJ_3SG_VERB_RE = re.compile(
-        r"^(?:(?:a|an|this|that|each|every|either|neither|one)\s+(?:[a-z]+\s+){0,2}[a-z]+|"
-        r"(?:the|my|our|your|his|her|their|its)\s+(?:[a-z]+\s+){0,1}[a-z]*[^sz\W])\s+(?P<v3s>[a-z]{3,}s)\Z",
+        r"^(?!(?:the|my|our|your|his|her|their|its)\s+(?:two|three|four|five|six|seven|eight|nine|ten|\d+|both|all|these|those|many|several|few|multiple|other|various)\b)"
+        r"(?:(?:a|an|this|that|each|every|either|neither|one)\s+(?:[a-z]+\s+){0,2}[a-z]+|"
+        r"(?:the|my|our|your|his|her|their|its)\s+(?:[a-z]+\s+){0,1}(?:[a-z]*[^sz\W]|[a-z]+(?:ss|us|is)))\s+(?P<v3s>[a-z]{3,}s)\Z",
+        re.IGNORECASE,
+    )
+    _PROPER_OR_BARE_SING_3SG_RE = re.compile(
+        r"^(?!(?:The|My|Our|Your|His|Her|Their|Its|This|That|These|Those|Both|All|Many|Several|Few|Some|Any|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\b)"
+        r"(?:[A-Z][a-z]+|(?:support|payroll|management|compliance|security|billing|accounting|escrow|system|office|market|finance|legal|hr|admin|treasury|risk|fraud|bank|team|staff|branch|desk|service|vendor|merchant|client|customer|manager|owner|user))\s+(?P<v3s>[a-z]{3,}s)\Z"
+    )
+    _TRAILING_INTRANS_ADV_RE = re.compile(
+        r"(?:\s+(?:twice|once|again|back|early|late|soon|now|today|tonight|tomorrow|first|here|there|home|promptly|immediately|quietly|quickly|briefly|directly|personally|online|later))+\Z",
+        re.IGNORECASE,
+    )
+    _BARE_COMMA_TWO_CLAUSE_AFTER_RE = re.compile(
+        rf"^(?:{_CLAUSE_PREMOD_UNIT_STR}\s+)*[a-z]+\s+{_CURRENCY_EXPR_STR}\s*,(?!\s*(?:and|or|then|please|kindly)\b)",
         re.IGNORECASE,
     )
     _PAST_ED_PRED_RE = re.compile(
@@ -2096,6 +2109,9 @@ def _analyze_monetary_turn(
         rf"logged|enter(?:s|ed)?|typ(?:e|es|ed)|click(?:s|ed)?|tap(?:s|ped)?|press(?:es|ed)?|"
         rf"select(?:s|ed)?|choos(?:e|es)|chose|chosen|giv(?:e|es)|gave|given|provid(?:e|es|ed)|showed|shown|"
         rf"hear(?:s|d)?|sent|opt(?:s|ed)?|hold(?:s)?|held|hang(?:s)?|hung|mov(?:e|es|ed)|carr(?:y|ies|ied)|"
+        rf"left|began|broke|brought|built|bought|caught|dealt|drank|drove|ate|felt|flew|forgot|found|froze|"
+        rf"kept|knew|laid|led|lent|let|lost|made|meant|met|put|ran|read|rode|rose|sat|saw|shut|slept|sold|"
+        rf"split|stood|struck|swam|swore|took|taught|thought|threw|understood|woke|won|wore|"
         rf"transferred|wired|remitted|paid|withdrew|withdrawn|deposited|refunded|reimbursed|charged|spent|"
         rf"possible|needed|necessary|ready|done|ok|okay|fine|available|applicable|appropriate|feasible|"
         rf"true|false|valid|sufficient|enough|executed|submitted|scheduled|canceled|cancelled|denied|rejected|blocked"
@@ -2103,22 +2119,32 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
 
-    def _has_structural_antecedent_predicate(before_body: str) -> bool:
-        """Open-vocabulary structural predicate check for comma-less conditional antecedents (`P30-01a`)."""
-        if _PRONOUN_SUBJ_OPEN_RE.match(before_body) is not None and _BARE_COORD_PRONOUN_SUBJ_RE.match(before_body) is None:
-            return True
-        if _OPEN_TRANSITIVE_PRED_RE.search(before_body) is not None:
-            return True
-        m_3s = _SING_SUBJ_3SG_VERB_RE.match(before_body)
-        if m_3s is not None and m_3s.group("v3s").lower() not in _PLURAL_ENTITY_OR_OP_NOUNS:
-            return True
-        if _ANTEC_PREDICATE_CUE_RE.search(before_body) is not None:
-            return True
-        if _PAST_ED_PRED_RE.search(before_body) is not None:
-            return True
-        return False
+    def _structural_antecedent_predicate_kind(before_body: str) -> str:
+        """Open-vocabulary structural predicate check for comma-less conditional antecedents (`P30-01a`/`PF31-01a`).
 
-    def _is_valid_nonpunct_antecedent(before: str) -> bool:
+        Returns `'strong'` for unambiguous predicates (pronoun subject, transitive verb+object,
+        aux/copula/cue/irregular-past, `-ed`, or proper-name/bare-singular-dept + 3sg verb),
+        `'ambig_3sg'` for determiner-led `NP + -s` that could also be a plural noun phrase
+        (`my college roommates` vs `the bank calls`), or `''` when no predicate is present.
+        """
+        if _PRONOUN_SUBJ_OPEN_RE.match(before_body) is not None and _BARE_COORD_PRONOUN_SUBJ_RE.match(before_body) is None:
+            return "strong"
+        if _OPEN_TRANSITIVE_PRED_RE.search(before_body) is not None:
+            return "strong"
+        if _ANTEC_PREDICATE_CUE_RE.search(before_body) is not None:
+            return "strong"
+        if _PAST_ED_PRED_RE.search(before_body) is not None:
+            return "strong"
+        bb_core = _TRAILING_INTRANS_ADV_RE.sub("", before_body).strip() or before_body
+        m_prop = _PROPER_OR_BARE_SING_3SG_RE.match(bb_core)
+        if m_prop is not None and m_prop.group("v3s").lower() not in _PLURAL_ENTITY_OR_OP_NOUNS:
+            return "strong"
+        m_3s = _SING_SUBJ_3SG_VERB_RE.match(bb_core)
+        if m_3s is not None and m_3s.group("v3s").lower() not in _PLURAL_ENTITY_OR_OP_NOUNS:
+            return "ambig_3sg"
+        return ""
+
+    def _is_valid_nonpunct_antecedent(before: str, *, after_text: str = "") -> bool:
         if not before:
             return False
         if _NON_ANTEC_END_RE.search(before) is not None and _PHRASAL_PARTICLE_END_RE.search(before) is None:
@@ -2129,8 +2155,16 @@ def _analyze_monetary_turn(
         before_body = before[m_sub.end():].strip()
         if not before_body or _SUBJ_POS_YOU_IT_END_RE.search(before_body) is not None:
             return False
-        if _CLAUSAL_COND_SUBORD_RE.match(before) is not None and not _has_structural_antecedent_predicate(before_body):
-            return False
+        if _CLAUSAL_COND_SUBORD_RE.match(before) is not None:
+            pred_kind = _structural_antecedent_predicate_kind(before_body)
+            if not pred_kind:
+                return False
+            if (
+                pred_kind == "ambig_3sg"
+                and after_text
+                and _BARE_COMMA_TWO_CLAUSE_AFTER_RE.match(after_text) is not None
+            ):
+                return False
         return True
 
     def _split_leading_conditional_antecedent_consequent(sent_s: str) -> tuple[str, list[str]]:
@@ -2183,7 +2217,7 @@ def _analyze_monetary_turn(
         for m_ws in re.finditer(r"\s+", sent_s):
             before = sent_s[:m_ws.start()].strip()
             after = sent_s[m_ws.end():].strip()
-            if not after or not _is_valid_nonpunct_antecedent(before):
+            if not after or not _is_valid_nonpunct_antecedent(before, after_text=after):
                 continue
             conseqs = [s.strip() for s in _general_segment_split_re.split(after)[::2] if s.strip()]
             if not conseqs:
@@ -2390,7 +2424,8 @@ def _analyze_monetary_turn(
             #      earlier monetary actions, and stopping symmetrically at contrastive `but` unless group anaphora spans it!
             _OP_PLURAL_NOUN_STR = (
                 r"(?:transactions|operations|actions|requests|orders|transfers|wires|remittances|"
-                r"payments|charges|purchases|withdrawals|deposits|refunds|reimbursements|items|amounts)"
+                r"payments|charges|purchases|withdrawals|deposits|refunds|reimbursements|"
+                r"(?:items|amounts)(?!\s+(?:on|in|of)\s+(?:the|this|that|my|our|your)\b))"
             )
             _OP_SING_NOUN_STR = (
                 r"(?:transaction|operation|action|request|order|transfer|wire|remittance|"
@@ -2405,7 +2440,7 @@ def _analyze_monetary_turn(
                 rf"(?:{_OP_SING_NOUN_STR}|{_OP_PLURAL_NOUN_STR}|one)\b"
                 rf"|(?<!\bof\s)\b(?:transactions|operations|actions|requests|orders)\b"
                 rf"|\bthem\b"
-                rf"|\b(?:both|(?<!\bat\s)(?<!\bafter\s)(?<!\bin\s)all(?:\s+(?:two|three|four))?|these|those|either|each)"
+                rf"|\b(?:both|(?<!\bat\s)(?<!\bafter\s)(?<!\bin\s)all(?!\s+(?:is|was)\b)(?:\s+(?:two|three|four))?|these|those|either|each)"
                 rf"(?:\s+(?:two|three|four))?(?:\s+of\s+them)?"
                 rf"(?=\s*(?:[,.;:!?]|\Z)|\s+(?:are|were|is|was|be|have|has|had|can|could|will|would|should|must|may|might|"
                 rf"do|does|did|clear|cleared|settle|settled|succeed|succeeded|pass|passed|fail|failed|get|got|go|"

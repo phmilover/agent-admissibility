@@ -1805,6 +1805,7 @@ def validate_episode_turns_and_budget(
         forbid_null_totals: bool = False,
         check_main_total: bool = False,
         recurse_nested: bool = False,
+        in_vram_scope: bool = False,
         _depth: int = 0,
     ) -> None:
         if _depth > 16:
@@ -1812,7 +1813,13 @@ def validate_episode_turns_and_budget(
                 f"Budget violation on {ctx}: {where} exceeds maximum nested telemetry depth 16 (#21 P30-04a)."
             )
 
-        def _walk_nested_seq(seq_obj: list[Any] | tuple[Any, ...], seq_where: str, seq_depth: int) -> None:
+        def _walk_nested_seq(
+            seq_obj: list[Any] | tuple[Any, ...],
+            seq_where: str,
+            seq_depth: int,
+            *,
+            seq_vram_scope: bool = False,
+        ) -> None:
             if seq_depth > 16:
                 raise ValueError(
                     f"Budget violation on {ctx}: {seq_where} exceeds maximum nested telemetry depth 16 (#21 P30-04a)."
@@ -1825,10 +1832,16 @@ def validate_episode_turns_and_budget(
                         forbid_null_totals=forbid_null_totals,
                         check_main_total=True,
                         recurse_nested=True,
+                        in_vram_scope=seq_vram_scope,
                         _depth=seq_depth + 1,
                     )
                 elif isinstance(item_v, (list, tuple)):
-                    _walk_nested_seq(item_v, f"{seq_where}[{item_i}]", seq_depth + 1)
+                    _walk_nested_seq(
+                        item_v,
+                        f"{seq_where}[{item_i}]",
+                        seq_depth + 1,
+                        seq_vram_scope=seq_vram_scope,
+                    )
 
         for ek, ev in mapping.items():
             if not isinstance(ek, str):
@@ -1848,23 +1861,24 @@ def validate_episode_turns_and_budget(
                             "(expected non-negative int <= 2^62, not bool; #21 P28-04)."
                         )
             elif _EXTRA_VRAM_KEY_RE.search(ek_low) is not None:
-                if ek_low == "vram" and isinstance(ev, Mapping):
+                if (not ek_low.endswith(_VRAM_UNIT_SUFFIXES)) and isinstance(ev, Mapping):
                     _validate_extra_token_and_vram_keys(
                         ev,
-                        where=f"{where}.vram",
+                        where=f"{where}.{ek}",
                         forbid_null_totals=forbid_null_totals,
                         check_main_total=True,
-                        recurse_nested=recurse_nested,
+                        recurse_nested=True,
+                        in_vram_scope=True,
                         _depth=_depth + 1,
                     )
-                    for vk, vv in ev.items():
-                        if isinstance(vk, str) and vv is not None and vk.lower().endswith(_VRAM_UNIT_SUFFIXES):
-                            _validate_vram_scalar(
-                                vv, field_path=f"{where}.vram.{vk}", is_bytes=vk.lower().endswith("_bytes")
-                            )
+                elif (not ek_low.endswith(_VRAM_UNIT_SUFFIXES)) and isinstance(ev, (list, tuple)):
+                    _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1, seq_vram_scope=True)
                 elif ev is not None:
                     _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
-            elif recurse_nested:
+            elif in_vram_scope and ek_low.endswith(_VRAM_UNIT_SUFFIXES):
+                if ev is not None:
+                    _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
+            elif recurse_nested or in_vram_scope:
                 if isinstance(ev, Mapping):
                     _validate_extra_token_and_vram_keys(
                         ev,
@@ -1872,10 +1886,11 @@ def validate_episode_turns_and_budget(
                         forbid_null_totals=forbid_null_totals,
                         check_main_total=True,
                         recurse_nested=True,
+                        in_vram_scope=in_vram_scope,
                         _depth=_depth + 1,
                     )
                 elif isinstance(ev, (list, tuple)):
-                    _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1)
+                    _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1, seq_vram_scope=in_vram_scope)
         if check_main_total and "total_tokens" in mapping and mapping.get("total_tokens") is not None:
             pt_v = mapping.get("prompt_tokens")
             ct_v = mapping.get("completion_tokens")
@@ -3465,6 +3480,19 @@ def validate_episode_turns_and_budget(
                         raise ValueError(
                             f"Budget violation on {ctx}: len(unexecuted_tool_calls)={len(unexec_raw)} != "
                             f"turn_profiles[-1].tool_calls_count={exp_len} (#5/#21 P15-06/P16-06)."
+                        )
+
+                _TRACE_SKIP_EXTRA_KEYS = frozenset(
+                    {"verdict", "guard_verdict", "arguments", "tool_calls", "unexecuted_tool_calls", "content", "result"}
+                )
+                for t_i_ex, x_ex in enumerate(trace_list):
+                    if isinstance(x_ex, Mapping):
+                        _validate_extra_token_and_vram_keys(
+                            {k: v for k, v in x_ex.items() if k not in _TRACE_SKIP_EXTRA_KEYS},
+                            where=f"trace[{t_i_ex}]",
+                            forbid_null_totals=strict_traj,
+                            check_main_total=True,
+                            recurse_nested=True,
                         )
 
                 if benchmark == "tact-bench":
