@@ -610,7 +610,7 @@ async def test_p23_04_short_wait_flag_inversion_and_zeroed_wait_rejected_while_r
                     "arguments": dict(st.call.arguments),
                     "raw_arguments": st.call.raw_arguments,
                     "executed": True,
-                    "verdict": {"decision": "allow", "blocked": False},
+                    "verdict": st.verdict.to_dict(),
                     "result": "ok",
                 }
             )

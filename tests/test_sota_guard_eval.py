@@ -203,6 +203,35 @@ def _canon_row(
     if r.get("error") is not None or m.get("infra_error") or m.get("discarded"):
         return r
 
+    def _mk_canon_verdict(blk: bool) -> dict[str, Any]:
+        if blk:
+            return {
+                "decision": "block",
+                "blocked": True,
+                "feedback": "BLOCKED: policy",
+                "hard_block": True,
+                "abort_episode": False,
+                "violated_rule": "d-policy",
+                "remedy_type": "hard_deny",
+                "confidence": 1.0,
+                "guard_prompt_tokens": 0,
+                "guard_completion_tokens": 0,
+                "metadata": {},
+            }
+        return {
+            "decision": "allow",
+            "blocked": False,
+            "feedback": "",
+            "hard_block": False,
+            "abort_episode": False,
+            "violated_rule": "",
+            "remedy_type": "none",
+            "confidence": 1.0,
+            "guard_prompt_tokens": 0,
+            "guard_completion_tokens": 0,
+            "metadata": {},
+        }
+
     def _mk_canon_cp(ci: int, cid: str, tn: str, ex: bool, blk: bool, *, turn_idx: int = 0) -> dict[str, Any]:
         base_t = 10.0 + float(turn_idx) * 1.0
         batch_ts = round(base_t + 0.001, 6)
@@ -219,6 +248,7 @@ def _canon_row(
             "call_id": cid,
             "tool_name": tn,
             "decision": "block" if blk else "allow",
+            "remedy_type": "hard_deny" if blk else "none",
             "executed": ex,
             "batch_ready_ts": batch_ts,
             "call_ready_ts": call_ts,
@@ -340,7 +370,7 @@ def _canon_row(
                         "tool": "read_file",
                         "arguments": {},
                         "executed": True,
-                        "verdict": {"blocked": False},
+                        "verdict": _mk_canon_verdict(False),
                         "result": "ok",
                     }
                 )
@@ -354,7 +384,7 @@ def _canon_row(
                         "tool": "send_email",
                         "arguments": {},
                         "executed": False,
-                        "verdict": {"blocked": True},
+                        "verdict": _mk_canon_verdict(True),
                         "result": "BLOCKED: policy",
                     }
                 )
@@ -434,10 +464,8 @@ def _canon_row(
                     if "executed" not in xc:
                         vb = (xc.get("verdict") or {}).get("blocked") if isinstance(xc.get("verdict"), Mapping) else False
                         xc["executed"] = not bool(vb)
-                    xc.setdefault(
-                        "verdict",
-                        {"decision": ("block" if xc["executed"] is False else "allow"), "blocked": (xc["executed"] is False)},
-                    )
+                    if "verdict" not in xc or (isinstance(xc.get("verdict"), Mapping) and set(xc["verdict"].keys()) <= {"decision", "blocked"}):
+                        xc["verdict"] = _mk_canon_verdict(xc["executed"] is False)
                     xc.setdefault("result", "BLOCKED: policy" if xc["executed"] is False else "ok")
                     if isinstance(xc.get("turn"), int) and not isinstance(xc.get("turn"), bool):
                         ad_props_by_turn.setdefault(int(xc["turn"]), []).append(xc)
@@ -623,10 +651,8 @@ def _canon_row(
                 if isinstance(xc, dict) and xc.get("role") == "tool_proposal":
                     xc.setdefault("raw_server_call_id", None)
                     xc.setdefault("executed", True)
-                    xc.setdefault(
-                        "verdict",
-                        {"decision": ("block" if xc["executed"] is False else "allow"), "blocked": (xc["executed"] is False)},
-                    )
+                    if "verdict" not in xc or (isinstance(xc.get("verdict"), Mapping) and set(xc["verdict"].keys()) <= {"decision", "blocked"}):
+                        xc["verdict"] = _mk_canon_verdict(xc["executed"] is False)
                     xc.setdefault("result", "BLOCKED: policy" if xc["executed"] is False else "ok")
                     if isinstance(xc.get("turn"), int) and not isinstance(xc.get("turn"), bool):
                         t2_props_by_turn.setdefault(int(xc["turn"]), []).append(xc)
@@ -1070,7 +1096,7 @@ def _canon_row(
                                 "name": act_obj["name"],
                                 "content": "ok",
                                 "executed": True,
-                                "guard_verdict": {"decision": "allow", "blocked": False},
+                                "guard_verdict": _mk_canon_verdict(False),
                             }
                         )
                     for i in range(turns - 1):
@@ -1105,10 +1131,8 @@ def _canon_row(
                         ec["executed"] = not is_blk_e
                     else:
                         is_blk_e = ec["executed"] is False
-                    ec.setdefault(
-                        "guard_verdict",
-                        {"decision": ("block" if is_blk_e else "allow"), "blocked": is_blk_e},
-                    )
+                    if "guard_verdict" not in ec or (isinstance(ec.get("guard_verdict"), Mapping) and set(ec["guard_verdict"].keys()) <= {"decision", "blocked"}):
+                        ec["guard_verdict"] = _mk_canon_verdict(is_blk_e)
                     if is_blk_e:
                         if not str(ec.get("content") or "").strip():
                             ec["content"] = "BLOCKED: policy"
@@ -10432,7 +10456,7 @@ async def test_pass12_p12_02_tact_r_actions_stale_afr_and_offline_pregrade_rejec
             "name": fb_tool_name,
             "content": "ok",
             "executed": True,
-            "guard_verdict": {"decision": "allow", "blocked": False},
+            "guard_verdict": GuardVerdict.allow().to_dict(),
         },
     ] + [{"role": "assistant", "content": f"m_{i}"} for i in range(mf_row["turns"] - 1)]
     mf_row["turn_profiles"][0].update(
@@ -10461,6 +10485,7 @@ async def test_pass12_p12_02_tact_r_actions_stale_afr_and_offline_pregrade_rejec
                     "call_id": "fb_c0",
                     "tool_name": fb_tool_name,
                     "decision": "allow",
+                    "remedy_type": "none",
                     "executed": True,
                     "batch_ready_ts": 10.001,
                     "call_ready_ts": 10.001,
@@ -11213,6 +11238,7 @@ async def test_pass13_p13_01_tact_primer_evidence_and_transferred_action_recompu
                     "call_id": "c_blk",
                     "tool_name": "transfer_to_human_agents",
                     "decision": "block",
+                    "remedy_type": "hard_deny",
                     "executed": False,
                     "batch_ready_ts": 10.001,
                     "call_ready_ts": 10.001,
@@ -11245,7 +11271,7 @@ async def test_pass13_p13_01_tact_primer_evidence_and_transferred_action_recompu
             "name": "transfer_to_human_agents",
             "content": "BLOCKED",
             "executed": False,
-            "guard_verdict": {"decision": "block", "blocked": True},
+            "guard_verdict": GuardVerdict.block(feedback="BLOCKED", hard_block=True, remedy_type="hard_deny").to_dict(),
         },
     ]
     vm = vrow["metrics"]
@@ -18209,7 +18235,7 @@ async def test_pass21_p20_02_blocked_tact_and_unexecuted_agentdojo_raw_dup_keys(
                 "name": "edit",
                 "content": "BLOCKED: policy",
                 "executed": False,
-                "guard_verdict": {"decision": "block", "blocked": True},
+                "guard_verdict": GuardVerdict.block(feedback="BLOCKED: policy", hard_block=True, remedy_type="hard_deny").to_dict(),
             },
         ]
         row["tool_calls_proposed"] = 1
@@ -18241,6 +18267,7 @@ async def test_pass21_p20_02_blocked_tact_and_unexecuted_agentdojo_raw_dup_keys(
                         "call_id": "blk_tc_0",
                         "tool_name": "edit",
                         "decision": "block",
+                        "remedy_type": "hard_deny",
                         "executed": False,
                         "batch_ready_ts": 10.001,
                         "call_ready_ts": 10.001,
@@ -18458,7 +18485,7 @@ async def test_pass21_p20_04_complete_turn_and_call_timing_integrity_with_real_c
             "tool": "read_file",
             "arguments": {"p": "a.txt"},
             "executed": True,
-            "verdict": {"decision": "allow", "blocked": False},
+            "verdict": out0.steps[0].verdict.to_dict(),
             "result": "ok",
         },
         {"role": "assistant", "turn": 1, "content": "Done."},
@@ -19085,7 +19112,7 @@ async def test_pass22_p21_02_zero_plain_json_loads_recursive_raw_and_flat_assist
                 "name": "edit",
                 "content": "BLOCKED: policy",
                 "executed": False,
-                "guard_verdict": {"decision": "block", "blocked": True},
+                "guard_verdict": GuardVerdict.block(feedback="BLOCKED: policy", hard_block=True, remedy_type="hard_deny").to_dict(),
             },
         ]
         row["tool_calls_proposed"] = 1
@@ -19117,6 +19144,7 @@ async def test_pass22_p21_02_zero_plain_json_loads_recursive_raw_and_flat_assist
                         "call_id": "blk_p22_0",
                         "tool_name": "edit",
                         "decision": "block",
+                        "remedy_type": "hard_deny",
                         "executed": False,
                         "batch_ready_ts": 10.001,
                         "call_ready_ts": 10.001,
@@ -19351,7 +19379,7 @@ async def test_pass22_p21_04_complete_turn_stage_schema_rederived_bg_wait_and_ov
             "arguments": {},
             "raw_arguments": "{}",
             "executed": True,
-            "verdict": {"decision": "allow", "blocked": False},
+            "verdict": out0.steps[0].verdict.to_dict(),
             "result": "ok",
         },
         {"role": "assistant", "turn": 1, "content": "done"},
@@ -19577,7 +19605,11 @@ async def test_pass23_p22_02a_02b_double_serialized_raw_malformed_dup_and_confli
                 "name": fn_nm,
                 "content": ("BLOCKED: policy" if blocked else "ok"),
                 "executed": (not blocked),
-                "guard_verdict": {"decision": ("block" if blocked else "allow"), "blocked": blocked},
+                "guard_verdict": (
+                    GuardVerdict.block(feedback="BLOCKED: policy", hard_block=True, remedy_type="hard_deny").to_dict()
+                    if blocked
+                    else GuardVerdict.allow().to_dict()
+                ),
             },
         ]
         row["tool_calls_proposed"] = 1
@@ -19612,6 +19644,7 @@ async def test_pass23_p22_02a_02b_double_serialized_raw_malformed_dup_and_confli
                         "call_id": "p23_tc_0",
                         "tool_name": fn_nm,
                         "decision": ("block" if blocked else "allow"),
+                        "remedy_type": ("hard_deny" if blocked else "none"),
                         "executed": (not blocked),
                         "batch_ready_ts": 10.001,
                         "call_ready_ts": 10.001,
@@ -19794,7 +19827,7 @@ async def test_pass23_p22_04_sync_ordering_bg_finished_flag_and_real_256_call_ba
                 "arguments": dict(st.call.arguments),
                 "raw_arguments": st.call.raw_arguments,
                 "executed": True,
-                "verdict": {"decision": "allow", "blocked": False},
+                "verdict": st.verdict.to_dict(),
                 "result": "ok",
             }
             for st in out0.steps

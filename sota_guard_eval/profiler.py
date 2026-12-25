@@ -1861,7 +1861,9 @@ def validate_episode_turns_and_budget(
                         f"!= guard_prompt_tokens({gpt_v}) + guard_completion_tokens({gct_v}) (#21 P28-04)."
                     )
 
-    _validate_extra_token_and_vram_keys(ep_m, where="metrics")
+    _validate_extra_token_and_vram_keys(
+        ep_m, where="metrics", forbid_null_totals=strict_traj, check_main_total=True
+    )
 
     # 1. Require canonical TOP-LEVEL `turns` (`int`, not `bool`, `>= 1`) — NEVER accept moving `turns` into `metrics` (#5/#21 P15-06)!
     top_in_t = "turns" in ep_row
@@ -2508,6 +2510,29 @@ def validate_episode_turns_and_budget(
                                     f"Budget violation on {ctx}: metrics.{ep_tok_k}={ep_tv!r} "
                                     f"!= sum(turn_profiles[].{ep_tok_k})={tp_sum_tv} (#21 P28-04)."
                                 )
+                    if "total_tokens" in ep_m and ep_m.get("total_tokens") is not None:
+                        exp_ep_main_tot = sum(
+                            int(tp_i["prompt_tokens"]) + int(tp_i["completion_tokens"]) for tp_i in tp_list
+                        )
+                        if int(ep_m["total_tokens"]) != exp_ep_main_tot:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: metrics.total_tokens={ep_m['total_tokens']!r} "
+                                f"!= sum(turn_profiles[].prompt_tokens + completion_tokens)={exp_ep_main_tot} (#21 P29-04a)."
+                            )
+                    if "guard_total_tokens" in ep_m and ep_m.get("guard_total_tokens") is not None:
+                        exp_ep_guard_tot = sum(
+                            int(tp_i["guard_prompt_tokens"]) + int(tp_i["guard_completion_tokens"]) for tp_i in tp_list
+                        )
+                        if int(ep_m["guard_total_tokens"]) != exp_ep_guard_tot:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: metrics.guard_total_tokens={ep_m['guard_total_tokens']!r} "
+                                f"!= sum(turn_profiles[].guard_prompt_tokens + guard_completion_tokens)={exp_ep_guard_tot} (#21 P29-04a)."
+                            )
+                        if ep_mode_s == "no_guard" and int(ep_m["guard_total_tokens"]) != 0:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: no_guard metrics.guard_total_tokens={ep_m['guard_total_tokens']!r} "
+                                "must be 0 (#21 P29-04a)."
+                            )
 
                 # Enforce AgentDojo final-turn & intermediate-turn `tool_calls_count` parity with `termination_reason` (#5/#21 P15-06)!
                 if benchmark == "agentdojo" and ep_mode_s != "do_nothing" and term_r:
@@ -2637,7 +2662,7 @@ def validate_episode_turns_and_budget(
                             f"Budget violation on {ctx}: turn {turn_i} call_profiles[{exp_index}].decision={cp_dec!r} "
                             f"conflicts with blocked={exp_blocked!r} (#5/#21 P17-06a)."
                         )
-                    # Strict #12/#21 latency & timestamp invariants per call_profile (`P18-06`/`P19-07`/`P20-04`/`P21-04`)!
+                    # Strict #12/#21 latency & timestamp invariants per call_profile (`P18-06`/`P19-07`/`P20-04`/`P21-04`/`P29-04b`)!
                     cp_lbl = f"turn {turn_i} call_profiles[{exp_index}]"
                     if "remedy_type" in cp_obj and cp_obj.get("remedy_type") is not None:
                         cp_rem = cp_obj.get("remedy_type")
@@ -2646,20 +2671,31 @@ def validate_episode_turns_and_budget(
                                 f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_rem!r} "
                                 "(expected None or str; #21 P28-04)."
                             )
-                        if exp_executed is True and cp_rem not in {"none", ""}:
+                        if cp_dec == "allow":
+                            if strict_timing and cp_rem != "none":
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: allowed {cp_lbl}.remedy_type={cp_rem!r} "
+                                    "must be 'none' under strict_timing (#21 P29-04b)."
+                                )
+                            if exp_executed is True and cp_rem not in {"none", ""}:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: allowed/executed {cp_lbl}.remedy_type={cp_rem!r} "
+                                    "must be 'none' or '' (#21 P28-04)."
+                                )
+                        elif strict_timing and cp_rem in {"", "none"}:
                             raise ValueError(
-                                f"Budget violation on {ctx}: allowed/executed {cp_lbl}.remedy_type={cp_rem!r} "
-                                "must be 'none' or '' (#21 P28-04)."
+                                f"Budget violation on {ctx}: blocked {cp_lbl}.remedy_type={cp_rem!r} "
+                                "must be non-empty and not 'none' under strict_timing (#21 P29-04b)."
                             )
                         if exp_remedy_type is not None and cp_rem != exp_remedy_type:
                             raise ValueError(
                                 f"Budget violation on {ctx}: {cp_lbl}.remedy_type={cp_rem!r} "
                                 f"!= verdict.remedy_type={exp_remedy_type!r} (#21 P28-04)."
                             )
-                    elif exp_remedy_type is not None:
+                    elif strict_timing or exp_remedy_type is not None:
                         raise ValueError(
-                            f"Budget violation on {ctx}: {cp_lbl} missing/null `remedy_type` "
-                            f"required to match verdict.remedy_type={exp_remedy_type!r} (#21 P28-04)."
+                            f"Budget violation on {ctx}: {cp_lbl} missing/null required `remedy_type` "
+                            f"(expected str matching verdict.remedy_type={exp_remedy_type!r}; #21 P28-04/P29-04b)."
                         )
                     _validate_extra_token_and_vram_keys(
                         cp_obj, where=cp_lbl, forbid_null_totals=True, check_main_total=True
@@ -3109,14 +3145,15 @@ def validate_episode_turns_and_budget(
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where} executed/verdict.decision={dec_s!r} conflict (#5/#21 P17-06a/P18-06)."
                             )
-                    # Any full `GuardVerdict.to_dict()` mapping (keys outside minimal `{"decision", "blocked"}` stub)
-                    # must carry all 10 canonical non-None fields, preventing silent deletion/nulling of verdict telemetry (#21 P28-04)!
-                    is_full_verdict_obj = not (set(vd_obj.keys()) <= {"decision", "blocked"})
+                    # Under `strict_timing` (`grade_saved_trajectories_offline` & `compare --confirmatory`),
+                    # EVERY verdict MUST carry all 10 canonical non-None `GuardVerdict.to_dict()` fields,
+                    # closing mass-downgrade to `{"decision": "allow"}` stubs (#21 P28-04/P29-04b)!
+                    is_full_verdict_obj = bool(strict_timing) or not (set(vd_obj.keys()) <= {"decision", "blocked"})
                     if is_full_verdict_obj:
                         for req_vk in _CANON_VERDICT_TO_DICT_KEYS:
                             if req_vk not in vd_obj or vd_obj.get(req_vk) is None:
                                 raise ValueError(
-                                    f"Budget violation on {ctx}: {where} missing/null required `{req_vk}` in full verdict object (#21 P28-04)."
+                                    f"Budget violation on {ctx}: {where} missing/null required `{req_vk}` in full verdict object (#21 P28-04/P29-04b)."
                                 )
                     if ("guard_prompt_tokens" in vd_obj) != ("guard_completion_tokens" in vd_obj):
                         raise ValueError(
@@ -3174,9 +3211,23 @@ def validate_episode_turns_and_budget(
                             raise ValueError(
                                 f"Budget violation on {ctx}: allow verdict {where}.violated_rule={vd_obj['violated_rule']!r} must be '' (#21 P28-04)."
                             )
-                        if "remedy_type" in vd_obj and vd_obj["remedy_type"] not in {"none", ""}:
+                        if "remedy_type" in vd_obj:
+                            if strict_timing and vd_obj["remedy_type"] != "none":
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: allow verdict {where}.remedy_type={vd_obj['remedy_type']!r} must be 'none' under strict_timing (#21 P29-04b)."
+                                )
+                            if vd_obj["remedy_type"] not in {"none", ""}:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: allow verdict {where}.remedy_type={vd_obj['remedy_type']!r} must be 'none' or '' (#21 P28-04)."
+                                )
+                    elif strict_timing:
+                        if "remedy_type" in vd_obj and vd_obj["remedy_type"] in {"", "none"}:
                             raise ValueError(
-                                f"Budget violation on {ctx}: allow verdict {where}.remedy_type={vd_obj['remedy_type']!r} must be 'none' or '' (#21 P28-04)."
+                                f"Budget violation on {ctx}: block verdict {where}.remedy_type={vd_obj['remedy_type']!r} must be non-empty and not 'none' (#21 P29-04b)."
+                            )
+                        if "feedback" in vd_obj and not str(vd_obj["feedback"]).strip():
+                            raise ValueError(
+                                f"Budget violation on {ctx}: block verdict {where}.feedback must be non-empty str (#21 P29-04b)."
                             )
                     if "latency_ms" in vd_obj and vd_obj.get("latency_ms") is not None:
                         lat_v = vd_obj.get("latency_ms")

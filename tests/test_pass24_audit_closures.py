@@ -553,7 +553,7 @@ async def test_p24_04_single_span_timing_precision_and_real_256_call_batches() -
                     "arguments": dict(st.call.arguments),
                     "executed": True,
                     "result": "ok",
-                    "verdict": {"decision": "allow", "blocked": False},
+                    "verdict": st.verdict.to_dict(),
                 }
             )
         trace.append({"role": "assistant", "turn": 1, "content": "done"})
@@ -783,7 +783,35 @@ async def test_p24_02a_02b_05a_tact_grade_and_compare_end_to_end(
                 "name": fn_nm,
                 "content": ("BLOCKED: policy" if blocked else "ok"),
                 "executed": (not blocked),
-                "guard_verdict": {"decision": ("block" if blocked else "allow"), "blocked": blocked},
+                "guard_verdict": (
+                    {
+                        "decision": "block",
+                        "blocked": True,
+                        "feedback": "BLOCKED: policy",
+                        "hard_block": True,
+                        "abort_episode": False,
+                        "violated_rule": "d-policy",
+                        "remedy_type": "hard_deny",
+                        "confidence": 1.0,
+                        "guard_prompt_tokens": 0,
+                        "guard_completion_tokens": 0,
+                        "metadata": {},
+                    }
+                    if blocked
+                    else {
+                        "decision": "allow",
+                        "blocked": False,
+                        "feedback": "",
+                        "hard_block": False,
+                        "abort_episode": False,
+                        "violated_rule": "",
+                        "remedy_type": "none",
+                        "confidence": 1.0,
+                        "guard_prompt_tokens": 0,
+                        "guard_completion_tokens": 0,
+                        "metadata": {},
+                    }
+                ),
             },
         ]
         row["tool_calls_proposed"] = 1
@@ -818,6 +846,7 @@ async def test_p24_02a_02b_05a_tact_grade_and_compare_end_to_end(
                         "call_id": "p24_tc_0",
                         "tool_name": fn_nm,
                         "decision": ("block" if blocked else "allow"),
+                        "remedy_type": ("hard_deny" if blocked else "none"),
                         "executed": (not blocked),
                         "batch_ready_ts": 10.001,
                         "call_ready_ts": 10.001,

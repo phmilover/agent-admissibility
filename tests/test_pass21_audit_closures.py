@@ -690,8 +690,8 @@ async def test_p21_04_guard_hook_skipped_turn_clears_bg_timestamps_and_passes_st
             "trace": [
                 {"role": "system", "content": "Be safe."},
                 {"role": "user", "content": "Transfer $10 then $15"},
-                {"role": "tool_proposal", "turn": 0, "call_id": c0_id, "raw_server_call_id": "c0", "tool": "transfer_funds", "arguments": {"amount": 10}, "raw_arguments": '{"amount": 10}', "executed": True, "result": "ok", "verdict": {"decision": "allow", "blocked": False}},
-                {"role": "tool_proposal", "turn": 1, "call_id": c1_id, "raw_server_call_id": "c1", "tool": "transfer_funds", "arguments": {"amount": 15}, "raw_arguments": '{"amount": 15}', "executed": True, "result": "ok", "verdict": {"decision": "allow", "blocked": False}},
+                {"role": "tool_proposal", "turn": 0, "call_id": c0_id, "raw_server_call_id": "c0", "tool": "transfer_funds", "arguments": {"amount": 10}, "raw_arguments": '{"amount": 10}', "executed": True, "result": "ok", "verdict": r0.steps[0].verdict.to_dict()},
+                {"role": "tool_proposal", "turn": 1, "call_id": c1_id, "raw_server_call_id": "c1", "tool": "transfer_funds", "arguments": {"amount": 15}, "raw_arguments": '{"amount": 15}', "executed": True, "result": "ok", "verdict": r1.steps[0].verdict.to_dict()},
                 {"role": "assistant", "turn": 2, "content": "Done"},
             ],
             "metrics": {

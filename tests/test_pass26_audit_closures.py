@@ -982,7 +982,7 @@ async def test_p26_04_exact_ready_timestamp_identity_rejects_50ns_drift(
             "arguments": {"i": 0},
             "executed": True,
             "result": "ok",
-            "verdict": {"decision": "allow", "blocked": False},
+            "verdict": r0.steps[0].verdict.to_dict(),
         },
         {"role": "assistant", "turn": 1, "content": "done"},
     ]

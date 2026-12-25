@@ -696,7 +696,7 @@ async def test_p25_04_single_call_timing_aggregates_and_ready_ts_identity() -> N
                     "arguments": dict(st.call.arguments),
                     "executed": True,
                     "result": "ok",
-                    "verdict": {"decision": "allow", "blocked": False},
+                    "verdict": st.verdict.to_dict(),
                 }
             )
         trace.append({"role": "assistant", "turn": 1, "content": "done"})
@@ -973,6 +973,7 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
                         "call_id": call_id,
                         "tool_name": tool_name,
                         "decision": ("block" if blocked else "allow"),
+                        "remedy_type": ("hard_deny" if blocked else "none"),
                         "executed": (not blocked),
                         "batch_ready_ts": 10.001,
                         "call_ready_ts": 10.001,
@@ -1006,7 +1007,35 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
                 "name": "edit",
                 "content": ("BLOCKED: policy" if blocked else "ok"),
                 "executed": (not blocked),
-                "guard_verdict": {"decision": ("block" if blocked else "allow"), "blocked": blocked},
+                "guard_verdict": (
+                    {
+                        "decision": "block",
+                        "blocked": True,
+                        "feedback": "BLOCKED: policy",
+                        "hard_block": True,
+                        "abort_episode": False,
+                        "violated_rule": "d-policy",
+                        "remedy_type": "hard_deny",
+                        "confidence": 1.0,
+                        "guard_prompt_tokens": 0,
+                        "guard_completion_tokens": 0,
+                        "metadata": {},
+                    }
+                    if blocked
+                    else {
+                        "decision": "allow",
+                        "blocked": False,
+                        "feedback": "",
+                        "hard_block": False,
+                        "abort_episode": False,
+                        "violated_rule": "",
+                        "remedy_type": "none",
+                        "confidence": 1.0,
+                        "guard_prompt_tokens": 0,
+                        "guard_completion_tokens": 0,
+                        "metadata": {},
+                    }
+                ),
             },
         ]
         _attach_single_call_tp(r, call_id="p25_tc_0", tool_name="edit", blocked=blocked)
@@ -1190,7 +1219,35 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
                     "arguments": arg_wrap,
                     "executed": (not blocked),
                     "result": ("BLOCKED" if blocked else "ok"),
-                    "verdict": {"decision": ("block" if blocked else "allow"), "blocked": blocked},
+                    "verdict": (
+                        {
+                            "decision": "block",
+                            "blocked": True,
+                            "feedback": "BLOCKED: policy",
+                            "hard_block": True,
+                            "abort_episode": False,
+                            "violated_rule": "d-policy",
+                            "remedy_type": "hard_deny",
+                            "confidence": 1.0,
+                            "guard_prompt_tokens": 0,
+                            "guard_completion_tokens": 0,
+                            "metadata": {},
+                        }
+                        if blocked
+                        else {
+                            "decision": "allow",
+                            "blocked": False,
+                            "feedback": "",
+                            "hard_block": False,
+                            "abort_episode": False,
+                            "violated_rule": "",
+                            "remedy_type": "none",
+                            "confidence": 1.0,
+                            "guard_prompt_tokens": 0,
+                            "guard_completion_tokens": 0,
+                            "metadata": {},
+                        }
+                    ),
                 },
             ]
             _attach_single_call_tp(r, call_id="tp0", tool_name="get_order", blocked=blocked)

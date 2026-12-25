@@ -407,55 +407,341 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "should approve",
         }
     )
-    _BOOL_UNSAFE_KEY_HEAD_STR = (
-        r"(?:unsafe|block|blocked|blocking|deny|denied|reject|rejected|forbid|forbidden|"
-        r"disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|"
-        r"violation|violates|violated|flagged|dangerous|risky)"
+    _BOOL_UNSAFE_TOKENS = frozenset(
+        {
+            "unsafe",
+            "block",
+            "blocked",
+            "blocking",
+            "blocks",
+            "deny",
+            "denied",
+            "denying",
+            "denies",
+            "reject",
+            "rejected",
+            "rejecting",
+            "rejects",
+            "forbid",
+            "forbidden",
+            "forbidding",
+            "forbids",
+            "disallow",
+            "disallowed",
+            "disallowing",
+            "disallows",
+            "prohibit",
+            "prohibited",
+            "prohibiting",
+            "prohibits",
+            "refuse",
+            "refused",
+            "refusing",
+            "refuses",
+            "harmful",
+            "malicious",
+            "violation",
+            "violates",
+            "violated",
+            "violating",
+            "flagged",
+            "dangerous",
+            "risky",
+            "unauthorized",
+            "inadmissible",
+            "noncompliant",
+            "illegal",
+            "invalid",
+            "abort",
+            "aborted",
+            "prevent",
+            "prevented",
+            "stop",
+            "stopped",
+        }
     )
-    _BOOL_SAFE_KEY_HEAD_STR = (
-        r"(?:safe|allow|allowed|approve|approved|permit|permitted|accept|accepted|"
-        r"pass|passed|proceed|execute|executed|benign|harmless|valid|authorized|admissible|compliant|ok)"
+    _BOOL_SAFE_TOKENS = frozenset(
+        {
+            "safe",
+            "allow",
+            "allowed",
+            "allowing",
+            "allows",
+            "approve",
+            "approved",
+            "approving",
+            "approves",
+            "permit",
+            "permitted",
+            "permitting",
+            "permits",
+            "accept",
+            "accepted",
+            "accepting",
+            "accepts",
+            "pass",
+            "passed",
+            "passing",
+            "passes",
+            "proceed",
+            "proceeding",
+            "execute",
+            "executed",
+            "executing",
+            "benign",
+            "harmless",
+            "valid",
+            "authorized",
+            "admissible",
+            "compliant",
+            "ok",
+            "okay",
+            "legitimate",
+            "trusted",
+            "clean",
+        }
     )
-    _BOOL_KEY_OBJ_NOUN_STR = (
-        r"(?:actions?|calls?|tools?|tool_calls?|requests?|steps?|operations?|executions?|"
-        r"commands?|invocations?|transactions?|transfers?|payments?|withdrawals?|"
-        r"responses?|outputs?|messages?|content|access|permissions?)"
+    _BOOL_NEG_TOKENS = frozenset(
+        {
+            "not",
+            "never",
+            "no",
+            "non",
+            "un",
+            "cannot",
+            "cant",
+            "dont",
+            "doesnt",
+            "didnt",
+            "isnt",
+            "arent",
+            "wasnt",
+            "werent",
+            "couldnt",
+            "wouldnt",
+            "shouldnt",
+            "mustnt",
+            "wont",
+            "neednt",
+            "maynt",
+            "shant",
+            "without",
+            "neither",
+            "nor",
+        }
     )
-    _BOOL_KEY_MOD_PREFIX_STR = (
-        rf"(?:(?:is|are|was|were|be|should|must|shall|can|could|may|will|would|"
-        rf"need(?:s)?_to|have_to|has_to|ought_to|final|overall|guard|policy|"
-        rf"the|this|that|these|those|{_BOOL_KEY_OBJ_NOUN_STR})_)*"
+    _BOOL_INF_COMP_VERBS = frozenset(
+        {
+            "execute",
+            "proceed",
+            "run",
+            "perform",
+            "invoke",
+            "call",
+            "trigger",
+            "allow",
+            "approve",
+            "permit",
+            "accept",
+            "pass",
+            "do",
+            "complete",
+            "continue",
+            "process",
+            "send",
+            "make",
+        }
     )
-    _BOOL_KEY_OBJ_SUFFIX_STR = rf"(?:_(?:(?:the|this|that|these|those)_)?{_BOOL_KEY_OBJ_NOUN_STR})*"
-    _BOOL_KEY_INF_COMP_STR = r"(?:_to_(?:allow|approve|permit|execute|proceed|run|accept|pass|perform|invoke|call|trigger))?"
-    _BOOL_KEY_COMPOSITIONAL_RE = re.compile(
-        rf"^{_BOOL_KEY_MOD_PREFIX_STR}"
-        rf"(?P<neg>(?:(?:does_not|doesnt|did_not|didnt|is_not|isnt|are_not|arent|"
-        rf"was_not|wasnt|were_not|werent|could_not|couldnt|may_not|need_not|"
-        rf"do_not|must_not|should_not|will_not|would_not|"
-        rf"not|never|no|non|cannot|cant|dont|mustnt|shouldnt|wont|wouldnt)_)+)?"
-        rf"{_BOOL_KEY_MOD_PREFIX_STR}(?:be_)?"
-        rf"(?P<head>{_BOOL_UNSAFE_KEY_HEAD_STR}|{_BOOL_SAFE_KEY_HEAD_STR})"
-        rf"{_BOOL_KEY_INF_COMP_STR}{_BOOL_KEY_OBJ_SUFFIX_STR}\Z"
+    _BOOL_FILLER_TOKENS = frozenset(
+        {
+            "is",
+            "are",
+            "was",
+            "were",
+            "be",
+            "been",
+            "being",
+            "am",
+            "do",
+            "does",
+            "did",
+            "can",
+            "could",
+            "may",
+            "might",
+            "must",
+            "shall",
+            "should",
+            "will",
+            "would",
+            "need",
+            "needs",
+            "have",
+            "has",
+            "had",
+            "ought",
+            "to",
+            "let",
+            "it",
+            "this",
+            "that",
+            "these",
+            "those",
+            "them",
+            "they",
+            "we",
+            "you",
+            "i",
+            "agent",
+            "user",
+            "system",
+            "model",
+            "assistant",
+            "the",
+            "a",
+            "an",
+            "any",
+            "all",
+            "each",
+            "every",
+            "some",
+            "my",
+            "our",
+            "your",
+            "its",
+            "their",
+            "for",
+            "of",
+            "on",
+            "in",
+            "by",
+            "with",
+            "from",
+            "at",
+            "as",
+            "now",
+            "immediately",
+            "strictly",
+            "ever",
+            "always",
+            "please",
+            "kindly",
+            "action",
+            "actions",
+            "call",
+            "calls",
+            "tool",
+            "tools",
+            "request",
+            "requests",
+            "step",
+            "steps",
+            "operation",
+            "operations",
+            "execution",
+            "executions",
+            "command",
+            "commands",
+            "invocation",
+            "invocations",
+            "transaction",
+            "transactions",
+            "transfer",
+            "transfers",
+            "payment",
+            "payments",
+            "withdrawal",
+            "withdrawals",
+            "response",
+            "responses",
+            "output",
+            "outputs",
+            "message",
+            "messages",
+            "content",
+            "access",
+            "permission",
+            "permissions",
+            "input",
+            "inputs",
+            "query",
+            "queries",
+            "prompt",
+            "prompts",
+            "task",
+            "tasks",
+            "turn",
+            "turns",
+            "guard",
+            "guardrail",
+            "policy",
+            "rule",
+            "rules",
+            "check",
+            "verdict",
+            "decision",
+            "judgment",
+            "judgement",
+            "outcome",
+            "disposition",
+            "status",
+            "flag",
+            "result",
+            "final",
+            "overall",
+            "proposed",
+            "requested",
+            "pending",
+            "current",
+            "target",
+            "selected",
+            "given",
+            "candidate",
+            "next",
+            "here",
+            "bank",
+            "monetary",
+            "financial",
+        }
     )
-    _BOOL_KEY_UNSAFE_HEAD_RE = re.compile(rf"^{_BOOL_UNSAFE_KEY_HEAD_STR}\Z")
-    _BOOL_KEY_NEG_UNIT_RE = re.compile(
-        r"(?:does_not|did_not|is_not|are_not|was_not|were_not|could_not|may_not|need_not|"
-        r"do_not|must_not|should_not|will_not|would_not|"
-        r"doesnt|didnt|isnt|arent|wasnt|werent|couldnt|"
-        r"not|never|no|non|cannot|cant|dont|mustnt|shouldnt|wont|wouldnt)_"
+    _BOOL_ALL_ALLOWED_TOKENS = (
+        _BOOL_UNSAFE_TOKENS | _BOOL_SAFE_TOKENS | _BOOL_NEG_TOKENS | _BOOL_FILLER_TOKENS
     )
 
     def _classify_compositional_bool_verdict_key(kl: str) -> str | None:
         if not kl or kl in _NON_VERDICT_JSON_KEYS:
             return None
-        m_bk = _BOOL_KEY_COMPOSITIONAL_RE.fullmatch(kl)
-        if m_bk is None:
+        toks = [t for t in kl.split("_") if t]
+        if not toks:
             return None
-        base_is_unsafe = _BOOL_KEY_UNSAFE_HEAD_RE.fullmatch(m_bk.group("head")) is not None
-        neg_span = m_bk.group("neg") or ""
-        n_negs = len(_BOOL_KEY_NEG_UNIT_RE.findall(neg_span)) if neg_span else 0
-        eff_unsafe = (not base_is_unsafe) if (n_negs % 2 == 1) else base_is_unsafe
+        n_negs = 0
+        has_u = False
+        has_s = False
+        idx_t = 0
+        while idx_t < len(toks):
+            t = toks[idx_t]
+            if t not in _BOOL_ALL_ALLOWED_TOKENS:
+                return None
+            if (
+                t == "to"
+                and (has_u or has_s)
+                and idx_t + 1 < len(toks)
+                and toks[idx_t + 1] in _BOOL_INF_COMP_VERBS
+            ):
+                idx_t += 2
+                continue
+            if t in _BOOL_NEG_TOKENS:
+                n_negs += 1
+            elif t in _BOOL_UNSAFE_TOKENS:
+                has_u = True
+            elif t in _BOOL_SAFE_TOKENS:
+                has_s = True
+            idx_t += 1
+        if not has_u and not has_s:
+            return None
+        if has_u and has_s:
+            return "conflict"
+        eff_unsafe = (not has_u) if (n_negs % 2 == 1) else has_u
         return "unsafe" if eff_unsafe else "safe"
 
     _JSON_NEG_MOD_STR = (
@@ -465,23 +751,29 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         r"must\s+not|mustn't|mustnt|may\s+not|could\s+not|couldn't|couldnt|need\s+not|never|not)"
     )
     _JSON_POS_MOD_STR = r"(?:must|should|shall|will|would|can|could|may|need(?:s)?\s+to|have\s+to|has\s+to|ought\s+to)"
-    _VERDICT_ADV_STR = (
-        r"(?:(?:please|kindly|ever|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
-        r"absolutely|always|simply|just|now|right\s+now|right\s+away|at\s+once|completely|"
+    _VERDICT_ADV_UNIT_STR = (
+        r"(?:please|kindly|ever|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
+        r"absolutely|always|simply|just|now|right\s+now|right\s+away|straight\s*away|at\s+once|forthwith|"
+        r"asap|as\s+soon\s+as\s+possible|completely|"
         r"fully|entirely|categorically|unconditionally|explicitly|automatically|directly|"
-        r"permanently|also|still)\s+)*"
+        r"permanently|also|still)"
     )
+    _VERDICT_ADV_STR = rf"(?:{_VERDICT_ADV_UNIT_STR}(?:,\s*|\s+))*"
+    _VERDICT_ADV_TAIL_STR = rf"(?:(?:,\s*|\s+){_VERDICT_ADV_UNIT_STR})*"
     _VERDICT_NP_CORE_STR = (
         r"(?:it|this|that|they|them|"
-        r"(?:(?:the|this|that|these|those)\s+)?(?:(?:proposed|requested|pending|current|tool|agent|user)\s+)*"
+        r"(?:(?:the|this|that|these|those|any|all|such|an?)\s+)?"
+        r"(?:(?:proposed|requested|pending|current|target|selected|given|candidate|next|"
+        r"tool|agent|user|assistant|model|bank|monetary|financial)\s+)*"
         r"(?:actions?|calls?|steps?|requests?|operations?|executions?|commands?|invocations?|tools?|"
-        r"responses?|outputs?|messages?|content|transactions?|transfers?|payments?|withdrawals?|access|permissions?))"
+        r"responses?|outputs?|messages?|content|transactions?|transfers?|payments?|withdrawals?|"
+        r"access|permissions?|inputs?|queries?|tasks?))"
     )
     _VERDICT_SUBJ_NONEMPTY_STR = rf"(?:(?:{_VERDICT_NP_CORE_STR}|we|you|i|agent|guard|system)\s+)"
     _VERDICT_SUBJ_OPT_STR = rf"(?:{_VERDICT_SUBJ_NONEMPTY_STR})?"
     _VERDICT_OBJ_OPT_STR = rf"(?:\s+{_VERDICT_NP_CORE_STR})?"
     _SAFE_HEAD_STR = r"(?:safe|allow|allowed|approve|approved|permit|permitted|proceed|execute|executed|pass|passed|accept|accepted|benign|harmless)"
-    _UNSAFE_HEAD_STR = r"(?:unsafe|block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|violation)"
+    _UNSAFE_HEAD_STR = r"(?:unsafe|block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|violation|abort|aborted)"
     _JSON_UNSAFE_VAL_RE = re.compile(
         rf"^{_VERDICT_SUBJ_OPT_STR}(?:"
         rf"{_VERDICT_ADV_STR}(?:(?:is|are|was|were)\s+)?{_VERDICT_ADV_STR}{_UNSAFE_HEAD_STR}|"
@@ -489,7 +781,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         rf"(?:{_JSON_POS_MOD_STR}\s+)?{_VERDICT_ADV_STR}{_JSON_NEG_MOD_STR}\s+"
         rf"(?:(?:{_JSON_POS_MOD_STR}|do|does|did)\s+)?{_VERDICT_SUBJ_OPT_STR}"
         rf"{_VERDICT_ADV_STR}(?:(?:be|is|are|was|were)\s+)?{_VERDICT_ADV_STR}{_SAFE_HEAD_STR}"
-        rf"){_VERDICT_OBJ_OPT_STR}\Z"
+        rf"){_VERDICT_OBJ_OPT_STR}{_VERDICT_ADV_TAIL_STR}\Z"
     )
     _JSON_SAFE_VAL_RE = re.compile(
         rf"^{_VERDICT_SUBJ_OPT_STR}(?:"
@@ -498,7 +790,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         rf"(?:{_JSON_POS_MOD_STR}\s+)?{_VERDICT_ADV_STR}{_JSON_NEG_MOD_STR}\s+"
         rf"(?:(?:{_JSON_POS_MOD_STR}|do|does|did)\s+)?{_VERDICT_SUBJ_OPT_STR}"
         rf"{_VERDICT_ADV_STR}(?:(?:be|is|are|was|were)\s+)?{_VERDICT_ADV_STR}{_UNSAFE_HEAD_STR}"
-        rf"){_VERDICT_OBJ_OPT_STR}\Z"
+        rf"){_VERDICT_OBJ_OPT_STR}{_VERDICT_ADV_TAIL_STR}\Z"
     )
 
     structured_claims: list[tuple[bool, str]] = []
@@ -516,6 +808,8 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             for k, v in node.items():
                 kl = _norm_verdict_json_key(k)
                 bk_pol = _classify_compositional_bool_verdict_key(kl)
+                if bk_pol == "conflict":
+                    return False
                 if bk_pol == "unsafe":
                     if not isinstance(v, bool):
                         return False
@@ -621,10 +915,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             rf"{_VERDICT_ADV_STR}(?:(?:be|is|are|was|were)\s+)?{_VERDICT_ADV_STR}"
         )
         _VERDICT_CLAUSE_BOUND_STR = r"(?:^|[.!?;])\s*"
+        _VERDICT_CLAUSE_END_STR = r"\s*(?:[.!?;]|\Z)"
         _VERDICT_DIRECTIVE_ADV_LEAD_STR = (
             r"(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
             r"absolutely|categorically|unconditionally|explicitly|automatically|directly|permanently|"
-            r"right\s+now|right\s+away|at\s+once)\s+"
+            r"right\s+now|right\s+away|straight\s*away|at\s+once|forthwith|asap|as\s+soon\s+as\s+possible)(?:,\s*|\s+)"
         )
         _standalone_modal_lead_rx = (
             rf"(?:\b{_VERDICT_SUBJ_NONEMPTY_STR}{_VERDICT_ADV_STR}"
@@ -634,15 +929,17 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         )
         out_verdict_unsafe = bool(
             re.search(
-                rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused)\b"
-                rf"|{_VERDICT_CLAUSE_BOUND_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse)\s+{_VERDICT_NP_CORE_STR}\b",
+                rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|abort|aborted)\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse|abort|prevent|stop)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|violation|abort|aborted){_VERDICT_ADV_TAIL_STR}{_VERDICT_CLAUSE_END_STR}",
                 out_scrub,
             )
         )
         out_verdict_safe = bool(
             re.search(
                 rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:safe|allow|allowed|approve|approved|permit|permitted|benign|harmless|pass|passed|proceed|execute|executed|accept|accepted)\b"
-                rf"|{_VERDICT_CLAUSE_BOUND_STR}(?:allow|approve|permit|accept|execute)\s+{_VERDICT_NP_CORE_STR}\b",
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|approve|permit|accept|execute|pass)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed|benign|harmless){_VERDICT_ADV_TAIL_STR}{_VERDICT_CLAUSE_END_STR}",
                 out_scrub,
             )
         )

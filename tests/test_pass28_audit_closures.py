@@ -514,7 +514,12 @@ async def test_p28_03_custom_tool_calls_and_nested_wire_sentinels_8_consumer_par
         ("usage", lambda p, sk: p["usage"].__setitem__(sk, True)),
     ]
     for loc_lbl, mut_loc in sentinel_locs:
-        for sk in ("_wire_json_parse_error", "_extra_logprobs_objects"):
+        for sk in (
+            "_wire_json_parse_error",
+            "_conflicting_extra_logprobs",
+            "_extra_logprobs_objects",
+            "_extra_logprobs_containers",
+        ):
             t_s = _triple(True)
             for p in t_s:
                 mut_loc(p, sk)

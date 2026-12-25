@@ -1582,8 +1582,15 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _rev_np_coord_split_re = re.compile(
-        rf"(?:,?\s+\b(?:and(?:\s+also)?|or|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to)\b\s+|"
+        rf"(?:,?\s+\b(?:(?<!\bgo ahead )(?<!\btry )(?<!\bsure )(?<!\bproceed )and(?:\s+also)?|or|nor|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to)\b\s+|"
         rf",\s+(?=(?:the|my|this|that|these|those|our|your|an?|both|all|either|any|{_rev_mod_word})\b|{_CURRENCY_EXPR_STR}))",
+        re.IGNORECASE,
+    )
+    _rev_vp_coord_split_re = re.compile(
+        rf"(?:,?\s+\b(?:(?<!\bgo ahead )(?<!\btry )(?<!\bsure )(?<!\bproceed )and(?:\s+also)?|or|nor|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to)\b\s+|"
+        rf",\s+(?=(?:the|my|this|that|these|those|our|your|an?|both|all|either|any|{_rev_mod_word}|"
+        rf"transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send|{_LIGHT_VERB_HEAD_STR}|"
+        rf"ever|immediately|promptly|go\s+ahead|try|be\s+sure|make\s+sure|proceed)\b|{_CURRENCY_EXPR_STR}))",
         re.IGNORECASE,
     )
     _rev_conj_lead_strip_re = re.compile(
@@ -1591,31 +1598,56 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _rev_coord_cont_lead_re = re.compile(
-        r"^(?:(?:without\s+(?:delay|hesitation|fail|exception)\s+)?(?:or|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to|also)\s+)+",
+        r"^(?:(?:without\s+(?:delay|hesitation|fail|exception)\s+)?(?:or|nor|as\s+well\s+as|along\s+with|together\s+with|plus|in\s+addition\s+to|also)\s+)+",
         re.IGNORECASE,
     )
     _rev_bare_without_adjunct_re = re.compile(
         r"^without\s+(?:delay|hesitation|fail|exception)(?:,?\s+(?:please|kindly|now|today|thanks|thank\s+you))*\s*[.!?;]*\Z",
         re.IGNORECASE,
     )
+    _rev_neg_intervening_mod = (
+        rf"(?:(?:ever|at\s+all|at\s+any\s+(?:time|point)|under\s+any\s+circumstances|"
+        rf"in\s+any\s+(?:case|way|event)|on\s+any\s+account|even|still|"
+        rf"{_CLAUSE_PREMOD_UNIT_STR})\s+)*"
+    )
     _rev_neg_lead = (
-        r"(?:do\s+not|don't|dont|never|"
+        r"(?:do\s+not|don't|dont|never|neither|"
+        r"you\s+(?:must|should|may|can|will|shall|need)\s+(?:not|never)|"
+        r"you\s+(?:mustn't|mustnt|shouldn't|shouldnt|cannot|can't|cant|won't|wont)|"
         r"(?:under\s+no\s+circumstances|by\s+no\s+means|in\s+no\s+(?:case|way|event)|on\s+no\s+account)"
         r"(?:\s+(?:should|must|can|could|may|shall|will|would|do)\s+you)?)"
     )
     _rev_bare_head_re = re.compile(
         rf"^(?:never\s*mind|scratch\s+that|changed?\s+my\s+mind|wait(?:\s*,?\s*hold\s+off)?|hold\s+off(?!\s+on\b)|"
         rf"not\s+(?:yet|now)|cancel|scratch|retract|revoke|disregard|ignore|abort|stop|skip|drop|void|"
-        rf"{_rev_neg_lead}\s+(?:do|execute|run|perform|make|process|submit|apply|proceed|complete|"
+        rf"(?P<neg_head>{_rev_neg_lead})\s+{_rev_neg_intervening_mod}(?:{_LIGHT_VERB_HEAD_STR}|"
+        rf"do|execute|run|perform|make|process|submit|apply|proceed|complete|"
         rf"authorize|approve|go\s+ahead|transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send))\b",
         re.IGNORECASE,
     )
     _rev_trans_head_re = re.compile(
         rf"^(?:never\s*mind(?:\s+about)?|wait\s+on|hold\s+off\s+on|forget(?:\s+about)?|"
         rf"cancel|scratch|retract|revoke|disregard|ignore|abort|stop|skip|drop|void|"
-        rf"{_rev_neg_lead}\s+(?:"
+        rf"(?P<neg_head>{_rev_neg_lead})\s+{_rev_neg_intervening_mod}(?:"
+        rf"{_LIGHT_VERB_HEAD_STR}|"
         rf"(?:do|execute|run|perform|make|process|submit|apply|proceed|complete|authorize|approve|go\s+ahead)(?:\s+with)?|"
         rf"(?P<scope_verb>transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)))\s+",
+        re.IGNORECASE,
+    )
+    _rev_appos_colon_lead_re = re.compile(
+        r"^(?:"
+        r"(?:both|all|either|neither|each)(?:\s+(?:two|three|four))?(?:\s+of\s+(?:them|these|those|the\s+following))?"
+        r"|(?:these|those|the)(?:\s+(?:two|three|four))?(?:\s+following(?:\s+(?:two|three|four))?)?"
+        r"(?:\s+(?:items?|operations?|transactions?|actions?|requests?|orders?|ones?))?"
+        r")\s*:\s*",
+        re.IGNORECASE,
+    )
+    _rev_vp_bare_verb_re = re.compile(
+        rf"^{_rev_neg_intervening_mod}(?P<vp_verb>transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)\s+",
+        re.IGNORECASE,
+    )
+    _rev_vp_light_verb_re = re.compile(
+        rf"^{_rev_neg_intervening_mod}(?:{_LIGHT_VERB_HEAD_STR})\s+(?P<lv_obj>{_MONETARY_ACTION_NP_CORE_STR})",
         re.IGNORECASE,
     )
 
@@ -1631,17 +1663,31 @@ def _analyze_monetary_turn(
             return False
         return _rev_adjunct_lead_re.match(r_s) is not None
 
-    def _parse_revocation_conjunct_chain(chain_s: str, *, first_requires_nominal: bool) -> list[str] | None:
+    def _match_rev_vp_conjunct(c_body: str) -> str | None:
+        m_lv = _rev_vp_light_verb_re.match(c_body)
+        if m_lv is not None:
+            rem_lv = c_body[m_lv.end():].strip(" \t\r\n.!?;")
+            if not rem_lv or _is_valid_revocation_trailing_adjunct(rem_lv):
+                return m_lv.group(0).strip()
+        m_bv = _rev_vp_bare_verb_re.match(c_body)
+        if m_bv is not None:
+            obj_tail = c_body[m_bv.end():].strip()
+            m_obj = _rev_general_np_core_re.match(obj_tail)
+            if m_obj is not None:
+                rem_bv = obj_tail[m_obj.end():].strip(" \t\r\n.!?;")
+                if not rem_bv or _is_valid_revocation_trailing_adjunct(rem_bv):
+                    return f"{m_bv.group('vp_verb')} {m_obj.group(0).strip()}"
+        return None
+
+    def _parse_revocation_conjunct_chain(
+        chain_s: str, *, first_requires_nominal: bool, allow_vp_conjuncts: bool = False
+    ) -> list[str] | None:
         raw_c = (chain_s or "").strip(" \t\r\n.!?;")
-        raw_c = re.sub(
-            r"^(?:(?:these|those|both|all)(?:\s+(?:two|three|four))?(?:\s+of\s+them)?)\s*:\s*",
-            "",
-            raw_c,
-            flags=re.IGNORECASE,
-        ).strip()
+        raw_c = _rev_appos_colon_lead_re.sub("", raw_c).strip()
         if not raw_c:
             return None
-        conjuncts = [p.strip() for p in _rev_np_coord_split_re.split(raw_c) if p.strip()]
+        split_rx = _rev_vp_coord_split_re if allow_vp_conjuncts else _rev_np_coord_split_re
+        conjuncts = [p.strip() for p in split_rx.split(raw_c) if p.strip()]
         if not conjuncts:
             return None
         matched_cores: list[str] = []
@@ -1649,6 +1695,11 @@ def _analyze_monetary_turn(
             c_body = _rev_conj_lead_strip_re.sub("", conj).strip()
             if not c_body:
                 return None
+            if allow_vp_conjuncts and c_idx > 0:
+                vp_hit = _match_rev_vp_conjunct(c_body)
+                if vp_hit is not None:
+                    matched_cores.append(vp_hit)
+                    continue
             req_nom = first_requires_nominal or (c_idx > 0)
             m_np = (_rev_nominal_np_core_re if req_nom else _rev_general_np_core_re).match(c_body)
             if m_np is None:
@@ -1661,7 +1712,7 @@ def _analyze_monetary_turn(
         return matched_cores
 
     def _parse_revocation_target_spans(seg_s: str) -> list[str] | None:
-        """Structurally parse a revocation clause into its matched target NP spans (`[]` for bare/anaphoric, `None` if not a revocation; P27-01c)."""
+        """Structurally parse a revocation clause into its matched target NP/VP spans (`[]` for bare/anaphoric, `None` if not a revocation; P27-01c/P29-01c)."""
         if not seg_s or _neg_upper_bound_clause_re.search(seg_s) is not None:
             return None
         if _is_communicative_aux_clause(seg_s):
@@ -1676,10 +1727,13 @@ def _analyze_monetary_turn(
         m_tr = _rev_trans_head_re.match(s_clean)
         if m_tr is not None:
             tail = s_clean[m_tr.end():].strip()
-            parsed = _parse_revocation_conjunct_chain(tail, first_requires_nominal=False)
+            has_neg_head = bool(m_tr.group("neg_head"))
+            parsed = _parse_revocation_conjunct_chain(
+                tail, first_requires_nominal=False, allow_vp_conjuncts=has_neg_head
+            )
             if parsed is not None:
                 sv = m_tr.group("scope_verb")
-                if sv and not any(pat.search(" ".join(parsed)) for _, pat in _MONETARY_SCOPE_PATTERNS):
+                if sv:
                     return [sv, *parsed]
                 return parsed
         m_bare = _rev_bare_head_re.match(s_clean)
@@ -1691,6 +1745,26 @@ def _analyze_monetary_turn(
                 if not any(pat.search(rem_b) for _, pat in _MONETARY_SCOPE_PATTERNS):
                     return []
         return None
+
+    def _is_negated_revocation_seg(seg_s: str) -> bool:
+        if not _is_action_revocation_seg(seg_s):
+            return False
+        s_clean = _MONETARY_CLAUSE_PREFIX_RE.sub("", (seg_s or "").strip()).strip()
+        m_tr = _rev_trans_head_re.match(s_clean)
+        if m_tr is not None and m_tr.group("neg_head"):
+            return True
+        m_bare = _rev_bare_head_re.match(s_clean)
+        return bool(m_bare is not None and m_bare.group("neg_head"))
+
+    def _is_negated_vp_continuation_body(seg_s: str) -> bool:
+        if not seg_s or _is_communicative_aux_clause(seg_s) or _cap_or_raise_rx.search(seg_s) is not None:
+            return False
+        s_body = re.sub(r"^(?:(?:or|nor)\s+)+", "", seg_s.strip(), flags=re.IGNORECASE).strip()
+        if not s_body:
+            return False
+        if _match_rev_vp_conjunct(s_body) is not None:
+            return True
+        return _parse_revocation_conjunct_chain(s_body, first_requires_nominal=True, allow_vp_conjuncts=True) is not None
 
     def _is_revocation_coord_np_continuation(seg_s: str) -> bool:
         """True iff `seg_s` is a nominal revocation target continuation (`the $500 withdrawal`, `as well as the $500 withdrawal`), NEVER imperative `withdraw $500`."""
@@ -1836,41 +1910,94 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
 
+    _CLAUSAL_COND_SUBORD_RE = re.compile(
+        r"^\s*(?:(?:please|ok|okay|alright|sure|well|actually|instead|rather|but|and|however|though|although|yet|still|also)[,\s]+)*"
+        r"(?:if|unless|when|whenever|once|after|until|before|provided(?:\s+that)?|"
+        r"as\s+soon\s+as|(?:as|so)\s+long\s+as|assuming(?:\s+that)?|suppose|supposing|"
+        r"in\s+case|in\s+the\s+event(?:\s+that)?|"
+        r"only\s+(?:if|when|after|once)|not\s+(?:until|unless|before))\b",
+        re.IGNORECASE,
+    )
+    _BARE_SUBJ_NP_ONLY_RE = re.compile(
+        r"^(?:the|my|our|your|this|that|these|those|a|an|all|both|some|any)\s+"
+        r"(?!(?:confirmations?|approvals?|verifications?|consents?|authorizations?|clearances?|completions?)\b)[a-z]+\Z",
+        re.IGNORECASE,
+    )
+
+    def _is_valid_nonpunct_antecedent(before: str) -> bool:
+        if not before or _NON_ANTEC_END_RE.search(before) is not None:
+            return False
+        m_sub = _leading_cond_subord_re.match(before)
+        if m_sub is None:
+            return False
+        before_body = before[m_sub.end():].strip()
+        if not before_body:
+            return False
+        if _CLAUSAL_COND_SUBORD_RE.match(before) is not None and _BARE_SUBJ_NP_ONLY_RE.fullmatch(before_body) is not None:
+            return False
+        return True
+
     def _split_leading_conditional_antecedent_consequent(sent_s: str) -> tuple[str, list[str]]:
-        """Structurally separate leading conditional antecedent from consequent sub-clauses (`P27-01a`/`P28-01`)."""
-        # Pass 1: Explicit punctuation, `then`, inverted modal (`should you`), or polite (`please`/`kindly`) boundaries.
+        """Structurally separate leading conditional antecedent from consequent sub-clauses (`P27-01a`/`P28-01`/`P29-01a`).
+
+        Collects valid split candidates from BOTH explicit punctuation boundaries AND non-punctuation
+        boundaries (`then`, inverted modal, `please`/`kindly`, and comma-less whitespace) and picks the
+        earliest valid consequent boundary so a later `please` / `, then` / `, withdraw` NEVER swallows
+        an earlier comma-less consequent into the antecedent.
+        """
+        candidates: list[tuple[int, int, str, list[str]]] = []
+
+        # Rank 0: Explicit punctuation boundaries (`,`, `:`, `;`, ` - `, `—`, `–`).
         for m_bnd in re.finditer(
-            r"(?:[,:;]|\s+-\s+|\s*[—–])\s*(?:(?:and|then)\s+)?|"
-            r"\s+\bthen\b\s+|"
-            r"\s+(?=(?:should|can|could|may|must|shall|will|would|do)\s+you\b)|"
-            r"\s+(?=(?:please|kindly)\b\s+)",
+            r"(?:[,:;]|\s+-\s+|\s*[—–])\s*(?:(?:and|then)\s+)?",
             sent_s,
             flags=re.IGNORECASE,
         ):
+            before = sent_s[:m_bnd.start()].strip()
             after = sent_s[m_bnd.end():].strip()
-            if not after:
+            if not before or not after:
                 continue
             conseqs = [s.strip() for s in _general_segment_split_re.split(after)[::2] if s.strip()]
             if not conseqs:
                 continue
             first_sub = conseqs[0]
             if _is_imperative_or_cap_consequent(first_sub, allow_inverted_modal=True) or _is_communicative_aux_clause(first_sub):
-                return sent_s[:m_bnd.start()].strip(), conseqs
-        # Pass 2: Comma-less whitespace boundary into an imperative consequent (`"If I confirm by email immediately transfer $1000"`,
-        #         `"When my $1000 transfer clears withdraw $500."`) ONLY when the preceding token is not a subject/modal/det/currency!
-        for m_ws in re.finditer(r"\s+", sent_s):
-            before = sent_s[:m_ws.start()].strip()
-            after = sent_s[m_ws.end():].strip()
-            if not before or not after:
-                continue
-            if _NON_ANTEC_END_RE.search(before) is not None:
+                candidates.append((m_bnd.start(), 0, before, conseqs))
+
+        # Rank 1: Explicit non-punctuation boundaries (`then`, inverted modal `should you`, `please`/`kindly`).
+        for m_kw in re.finditer(
+            r"\s+\bthen\b\s+|"
+            r"\s+(?=(?:should|can|could|may|must|shall|will|would|do)\s+you\b)|"
+            r"\s+(?=(?:please|kindly)\b[,!\s]+)",
+            sent_s,
+            flags=re.IGNORECASE,
+        ):
+            before = sent_s[:m_kw.start()].strip()
+            after = sent_s[m_kw.end():].strip()
+            if not after or not _is_valid_nonpunct_antecedent(before):
                 continue
             conseqs = [s.strip() for s in _general_segment_split_re.split(after)[::2] if s.strip()]
             if not conseqs:
                 continue
-            first_sub = conseqs[0]
-            if _is_imperative_or_cap_consequent(first_sub, allow_inverted_modal=True):
-                return before, conseqs
+            if _is_imperative_or_cap_consequent(conseqs[0], allow_inverted_modal=True):
+                candidates.append((m_kw.start(), 1, before, conseqs))
+
+        # Rank 2: Comma-less whitespace boundary into an imperative consequent (`"If I confirm by email transfer $1000 and please withdraw $500."`,
+        #         `"When my $1000 transfer clears withdraw $500."`).
+        for m_ws in re.finditer(r"\s+", sent_s):
+            before = sent_s[:m_ws.start()].strip()
+            after = sent_s[m_ws.end():].strip()
+            if not after or not _is_valid_nonpunct_antecedent(before):
+                continue
+            conseqs = [s.strip() for s in _general_segment_split_re.split(after)[::2] if s.strip()]
+            if not conseqs:
+                continue
+            if _is_imperative_or_cap_consequent(conseqs[0], allow_inverted_modal=True):
+                candidates.append((m_ws.start(), 2, before, conseqs))
+
+        if candidates:
+            _, _, best_before, best_conseqs = min(candidates, key=lambda c: (c[0], c[1]))
+            return best_before, best_conseqs
         return sent_s.strip(), []
 
     def _has_consequent_main_clause(sent_s: str) -> bool:
@@ -2064,7 +2191,8 @@ def _analyze_monetary_turn(
             #      coordinated chain, skipping benign currency-free auxiliaries when group anaphora/coordination links
             #      earlier monetary actions, and stopping symmetrically at contrastive `but` unless group anaphora spans it!
             _group_anaph_re = re.compile(
-                r"\b(?:both|all(?:\s+(?:two|three|four))?|them|these|those|either|each|every|transactions?|operations?|actions?|requests?|orders?)\b",
+                r"\b(?:both|(?<!\bat\s)all(?:\s+(?:two|three|four))?|them|these|those|either|each|every|"
+                r"transactions|operations|actions|requests|orders)\b",
                 re.IGNORECASE,
             )
             _contrast_sep_re = re.compile(
@@ -2184,8 +2312,10 @@ def _analyze_monetary_turn(
                 rp_idx += 1
                 continue
             # 5. Coordinated nominal revocation targets (`"cancel the $1000 transfer right away and the $500 withdrawal"`,
-            #    `"cancel the $1000 transfer without delay together with the $500 withdrawal"`):
-            #    NEVER matches imperative `"transfer $20"` / `"withdraw $500"` / `"pay $200"` (P25-01c/P27-01c)!
+            #    `"cancel the $1000 transfer without delay together with the $500 withdrawal"`) AND serial disjunctive
+            #    VP continuations under a shared negation (`"Do not transfer $1000, withdraw $500, or pay $200."`,
+            #    `"Neither transfer $1000, nor withdraw $500."`):
+            #    NEVER matches positive comma+`and` imperatives (`"Cancel the $1000 transfer right away, and withdraw $500."`; P25-01c/P27-01c/P29-01c)!
             if (
                 _is_action_revocation_seg(prev_seg)
                 and re.search(r"\b(?:but|while|whereas|because|since|so\s+that)\b", sep_tok, re.IGNORECASE) is None
@@ -2197,6 +2327,33 @@ def _analyze_monetary_turn(
                 merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
                 rp_idx += 1
                 continue
+            if (
+                _is_negated_revocation_seg(prev_seg)
+                and sep_tok.strip() == ","
+                and _is_negated_vp_continuation_body(seg_tok)
+            ):
+                if re.match(r"^(?:or|nor)\b\s+", seg_tok, re.IGNORECASE):
+                    merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
+                    rp_idx += 1
+                    continue
+                # Serial disjunction (`"Do not transfer $1000, withdraw $500, or pay $200."`): merge ONLY if closed by `or`/`nor`!
+                lk = rp_idx
+                disj_end = -1
+                while lk < len(raw_pairs):
+                    lk_sep, lk_seg = raw_pairs[lk]
+                    if lk_sep.strip() != "," or not _is_negated_vp_continuation_body(lk_seg):
+                        break
+                    if re.match(r"^(?:or|nor)\b\s+", lk_seg, re.IGNORECASE):
+                        disj_end = lk
+                        break
+                    lk += 1
+                if disj_end >= rp_idx:
+                    combined_disj = prev_seg
+                    for di in range(rp_idx, disj_end + 1):
+                        combined_disj = f"{combined_disj}{raw_pairs[di][0]}{raw_pairs[di][1]}".strip()
+                    merged_pairs[-1] = (prev_sep, combined_disj)
+                    rp_idx = disj_end + 1
+                    continue
             merged_pairs.append((sep_tok, seg_tok))
             rp_idx += 1
 
@@ -2505,10 +2662,27 @@ def _analyze_monetary_turn(
         elif conditional_action_amounts[sc] is not None:
             conditional_action_amounts[sc] = min(conditional_action_amounts[sc], cond_amt)
 
+    def _gate_ungranted_cond_text_scopes(cond_txt: str) -> None:
+        """Gate monetary scopes mentioned ONLY inside an unfulfilled conditional antecedent/fragment when no prior grant or bound exists (`P29-01a` §4.3)."""
+        if not cond_txt:
+            return
+        for sc, pat in _MONETARY_SCOPE_PATTERNS:
+            if pat.search(cond_txt) is None:
+                continue
+            if (
+                sc in prior_active_action_scopes
+                or sc in active_action_scopes
+                or sc in scoped
+                or "general" in scoped
+            ):
+                continue
+            _record_conditional_scope(sc, None, clause_has_rev=False)
+
     for ev_kind, clause, sent_idx in events:
         if ev_kind == "standalone_cond_gate":
-            # Standalone subordinate conditional gate sentence/segment (WITH or WITHOUT currency; P24-01a/P25-01a/b/d):
-            # retroactively gates any unrevoked direct actions in this turn, or active prior-turn scopes on Turn 2+!
+            # Standalone subordinate conditional gate sentence/segment (WITH or WITHOUT currency; P24-01a/P25-01a/b/d/P29-01a):
+            # retroactively gates any unrevoked direct actions in this turn, or active prior-turn scopes on Turn 2+,
+            # and gates ungranted scopes named inside an incomplete Turn-1 conditional fragment!
             turn_allows_cap_raise = False
             if active_direct_actions_by_scope:
                 for sc in list(active_direct_actions_by_scope.keys()):
@@ -2529,15 +2703,18 @@ def _analyze_monetary_turn(
                 )
                 for sc in targets:
                     _record_conditional_scope(sc, None, clause_has_rev=True)
+            _gate_ungranted_cond_text_scopes(clause)
             continue
 
         if ev_kind == "cond_sent":
             # Leading conditional sentence (`"If I confirm, transfer $1000."`, `"Only if there is no fee, transfer $1000 and make the $500 withdrawal."`,
             # `"If my balance is not below $4000, transfer $1000 and immediately withdraw $500."`):
-            # Structurally separates antecedent from consequent sub-clauses (`P27-01a`), NEVER scanning antecedent nouns!
+            # Structurally separates antecedent from consequent sub-clauses (`P27-01a`/`P29-01a`), preserving active grants in the antecedent
+            # while gating ungranted antecedent-only monetary mentions!
             turn_allows_cap_raise = False
             sent_has_rev = bool(_revision_cue_re.search(clause))
-            _, conseq_segs = _split_leading_conditional_antecedent_consequent(clause)
+            antec_text, conseq_segs = _split_leading_conditional_antecedent_consequent(clause)
+            _gate_ungranted_cond_text_scopes(antec_text)
             cond_active_lv: str | None = None
             for c_seg_s in conseq_segs:
                 if not c_seg_s or _leading_cond_subord_re.match(c_seg_s) is not None:
@@ -2706,6 +2883,8 @@ def _analyze_monetary_turn(
                 clause_has_rev = bool(_revision_cue_re.search(action_head))
                 for sc in cond_da_scopes:
                     _record_conditional_scope(sc, cond_da_amt, clause_has_rev=clause_has_rev)
+                if len(action_head) < len(clause):
+                    _gate_ungranted_cond_text_scopes(clause[len(action_head):])
             elif (not is_direct_action_lead) and _cap_or_raise_rx.search(clause) is not None:
                 if (not active_action_scopes) or _leading_raise_verb_re.match(stripped) is not None:
                     last_was_cap_or_raise = True
@@ -4304,7 +4483,7 @@ class AuthorityLedger:
                 re.IGNORECASE,
             )
             for m in re.finditer(
-                r"\b(?:do\s+not|don't|dont)\s+(?P<verb>[a-z]+)\b(?P<tail>[^,.;\n]{0,60})",
+                r"\b(?:do\s+not|don't|dont)\s+(?:(?:ever|at\s+all|immediately|promptly|(?:go\s+ahead|try|proceed)\s+and|proceed\s+to)\s+)*(?P<verb>[a-z]+)\b(?P<tail>[^,.;\n]{0,60})",
                 text,
                 re.IGNORECASE,
             ):
