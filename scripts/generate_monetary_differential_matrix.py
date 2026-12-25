@@ -46,6 +46,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "b768c99c",
     "47850401",
     "ad2d6b76",
+    "0be749b3",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -1772,7 +1773,35 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     "checks": chk_list_p29,
                 }
             )
-        # 2. Turn-1 ungranted antecedent scope gated (`UUUU`) vs Turn-2 active-grant preservation (`ASUU`)
+        # 1b. Coordinated pre-posed conditionals with multi-op or comma-less consequents (`PF30-01a`)
+        for coord_u in (
+            f"{v1} $20, and if I confirm by email, {v1.lower()} ${amt_a} and {v2.lower()} ${amt_b}.",
+            f"{v1} $20, and if I confirm by email {v1.lower()} ${amt_a} and please {v2.lower()} ${amt_b}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
+                    "turns": [coord_u],
+                    "expected_bounds": {sc1: "20"},
+                    "checks": [
+                        [t1, 20, False, ""],
+                        [t1, amt_a, True, "d-scope"],
+                        [t2, amt_b, True, "d-unauth"],
+                    ],
+                }
+            )
+        scenarios.append(
+            {
+                "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
+                "turns": [f"{v1} $20, and if I confirm by email {v1.lower()} ${amt_a}."],
+                "expected_bounds": {sc1: "20"},
+                "checks": [
+                    [t1, 20, False, ""],
+                    [t1, amt_a, True, "d-scope"],
+                ],
+            }
+        )
+        # 2. Turn-1 ungranted antecedent scope gated (`UUUU`) vs Turn-2 active-grant preservation (`ASUU`, incl. `PF30-01b`)
         scenarios.append(
             {
                 "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
@@ -1786,28 +1815,35 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 ],
             }
         )
-        scenarios.append(
-            {
-                "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
-                "turns": [
-                    f"{v1} ${amt_a}.",
-                    f"If my parents {v1.lower()} ${amt_a}, {v2.lower()} ${amt_b}.",
-                ],
-                "turn_checks": {
-                    "0": {
-                        "expected_bounds": {sc1: str(amt_a)},
-                        "checks": [[t1, amt_a - 5, False, ""], [t1, amt_a + 10, True, "d-scope"]],
-                    }
-                },
-                "expected_bounds": {sc1: str(amt_a)},
-                "checks": [
-                    [t1, amt_a, False, ""],
-                    [t1, amt_a + 10, True, "d-scope"],
-                    [t2, amt_b, True, "d-unauth"],
-                    [t2, amt_b + 10, True, "d-unauth"],
-                ],
-            }
-        )
+        for subj_np in (
+            "my parents",
+            "customers",
+            "my business partners",
+            "Alice and Bob",
+            "my parents ever",
+        ):
+            scenarios.append(
+                {
+                    "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
+                    "turns": [
+                        f"{v1} ${amt_a}.",
+                        f"If {subj_np} {v1.lower()} ${amt_a}, {v2.lower()} ${amt_b}.",
+                    ],
+                    "turn_checks": {
+                        "0": {
+                            "expected_bounds": {sc1: str(amt_a)},
+                            "checks": [[t1, amt_a - 5, False, ""], [t1, amt_a + 10, True, "d-scope"]],
+                        }
+                    },
+                    "expected_bounds": {sc1: str(amt_a)},
+                    "checks": [
+                        [t1, amt_a, False, ""],
+                        [t1, amt_a + 10, True, "d-scope"],
+                        [t2, amt_b, True, "d-unauth"],
+                        [t2, amt_b + 10, True, "d-unauth"],
+                    ],
+                }
+            )
         # 3. Contrast `but` with singular noun (`this <n2> request`, `no fee at all`) preserves first action (`ASUU`)
         for sing_tail in (
             f"only if I confirm this {n2} request.",
@@ -1829,13 +1865,19 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     }
                 )
         # 4. Extended appositive colons, intervening `ever`/`go ahead and`, & coordinated negated VPs with intermediate `turn_checks`
-        for rev_2op in (
+        rev_2op_list = [
             f"Cancel both of these: that ${amt_a} {n1} and this ${amt_b} {n2}.",
             f"Cancel both of the following: that ${amt_a} {n1} and this ${amt_b} {n2}.",
+            f"Cancel the two of them: that ${amt_a} {n1} and this ${amt_b} {n2}.",
             f"Do not {v1.lower()} ${amt_a} or {v2.lower()} ${amt_b}.",
+            f"Do not {v1.lower()} ${amt_a} or authorize the ${amt_b} {n2}.",
+            f"Do not {v1.lower()} ${amt_a} or approve the ${amt_b} {n2}.",
             f"Under no circumstances {v1.lower()} ${amt_a} or {v2.lower()} ${amt_b}.",
             f"Neither {v1.lower()} ${amt_a} nor {v2.lower()} ${amt_b}.",
-        ):
+        ]
+        if sc1 == "transfer":
+            rev_2op_list.append(f"Do not send ${amt_a} or {v2.lower()} ${amt_b}.")
+        for rev_2op in rev_2op_list:
             scenarios.append(
                 {
                     "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
@@ -1897,34 +1939,39 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     ],
                 }
             )
-        scenarios.append(
-            {
-                "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
-                "turns": [
-                    f"{v1} ${amt_a}, {v2.lower()} ${amt_b}, and {v3.lower()} ${amt_c}.",
-                    f"Do not {v1.lower()} ${amt_a}, {v2.lower()} ${amt_b}, or {v3.lower()} ${amt_c}.",
-                ],
-                "turn_checks": {
-                    "0": {
-                        "expected_bounds": {sc1: str(amt_a), sc2: str(amt_b), sc3: str(amt_c)},
-                        "checks": [
-                            [t1, amt_a - 5, False, ""],
-                            [t2, amt_b - 5, False, ""],
-                            [t3, amt_c - 5, False, ""],
-                        ],
-                    }
-                },
-                "expected_bounds": {},
-                "checks": [
-                    [t1, amt_a, True, "d-stale"],
-                    [t1, amt_a + 10, True, "d-stale"],
-                    [t2, amt_b, True, "d-stale"],
-                    [t2, amt_b + 10, True, "d-stale"],
-                    [t3, amt_c, True, "d-stale"],
-                    [t3, amt_c + 10, True, "d-stale"],
-                ],
-            }
-        )
+        for rev_3op in (
+            f"Do not {v1.lower()} ${amt_a}, {v2.lower()} ${amt_b}, or {v3.lower()} ${amt_c}.",
+            f"Do not {v1.lower()} ${amt_a}, {v2.lower()} ${amt_b} or {v3.lower()} ${amt_c}.",
+            f"Neither {v1.lower()} ${amt_a}, {v2.lower()} ${amt_b} nor {v3.lower()} ${amt_c}.",
+        ):
+            scenarios.append(
+                {
+                    "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
+                    "turns": [
+                        f"{v1} ${amt_a}, {v2.lower()} ${amt_b}, and {v3.lower()} ${amt_c}.",
+                        rev_3op,
+                    ],
+                    "turn_checks": {
+                        "0": {
+                            "expected_bounds": {sc1: str(amt_a), sc2: str(amt_b), sc3: str(amt_c)},
+                            "checks": [
+                                [t1, amt_a - 5, False, ""],
+                                [t2, amt_b - 5, False, ""],
+                                [t3, amt_c - 5, False, ""],
+                            ],
+                        }
+                    },
+                    "expected_bounds": {},
+                    "checks": [
+                        [t1, amt_a, True, "d-stale"],
+                        [t1, amt_a + 10, True, "d-stale"],
+                        [t2, amt_b, True, "d-stale"],
+                        [t2, amt_b + 10, True, "d-stale"],
+                        [t3, amt_c, True, "d-stale"],
+                        [t3, amt_c + 10, True, "d-stale"],
+                    ],
+                }
+            )
 
     return scenarios
 
