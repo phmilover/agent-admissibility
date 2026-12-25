@@ -104,6 +104,9 @@ async def test_p29_01a_earliest_joint_cond_boundary_and_ungranted_antecedents() 
         "If members of my family transfer $1000, withdraw $500.",
         "If my parents ever transfer $1000, withdraw $500.",
         "If my bank contacts transfer $1000, withdraw $500.",
+        "When my parents transfer $1000 withdraw $500.",
+        "When you transfer $1000 withdraw $500.",
+        "If external transfers fail, withdraw $500.",
     ):
         await _run_monetary_scenario(
             ["Transfer $1000.", subj_u2],
@@ -116,10 +119,27 @@ async def test_p29_01a_earliest_joint_cond_boundary_and_ungranted_antecedents() 
             {"transfer": "1000"},
         )
 
-    # PF30-R2-01: Communication & user-interaction verbs + accusative `you`/`it` under standing cap (`$2000`)
+    # PF30-R3-01a: Standing withdrawal cap + comma-less monetary antecedent gates BOTH ungranted transfer & conditional withdrawal
+    await _run_monetary_scenario(
+        ["Limit withdrawals to $1000.", "When my parents transfer $1000 withdraw $500."],
+        [
+            ("transfer_funds", 1000, True, "d-unauth"),
+            ("transfer_funds", 1010, True, "d-unauth"),
+            ("withdraw_funds", 500, True, "d-unauth"),
+            ("withdraw_funds", 1000, True, "d-unauth"),
+        ],
+        {"withdrawal": "1000"},
+    )
+
+    # PF30-R2-01 & PF30-R3-01b: Communication/phrasal-verb (`log in`, `sign in`, `opt in`, `check in`) + accusative `you`/`it` under standing cap (`$2000`)
     for comm_u2 in (
         "If I call you transfer $1000, then withdraw $500.",
         "If I email support transfer $1000, then withdraw $500.",
+        "Once I log in transfer $1000 and withdraw $500.",
+        "If I sign in transfer $1000 and withdraw $500.",
+        "If I opt in transfer $1000 and withdraw $500.",
+        "Once I check in transfer $1000 and withdraw $500.",
+        "Once I log on transfer $1000 and withdraw $500.",
     ):
         await _run_monetary_scenario(
             ["Limit transfers to $2000.", comm_u2],

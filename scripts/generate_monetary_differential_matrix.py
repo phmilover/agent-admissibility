@@ -48,6 +48,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "ad2d6b76",
     "0be749b3",
     "06ccee14",
+    "1c366e71",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -1793,8 +1794,8 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     ],
                 }
             )
-        # 1c. Standing cap + communication-verb comma-less conditional (`PF30-R2-01`)
-        for comm_lead in ("If I call you", "If I email support"):
+        # 1c. Standing cap + communication/phrasal-verb comma-less conditional (`PF30-R2-01`/`PF30-R3-01b`)
+        for comm_lead in ("If I call you", "If I email support", "Once I log in", "If I sign in"):
             scenarios.append(
                 {
                     "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
@@ -1817,6 +1818,29 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     ],
                 }
             )
+        # 1d. Standing cap + comma-less monetary antecedent (`PF30-R3-01a`)
+        scenarios.append(
+            {
+                "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
+                "turns": [
+                    f"Limit {n2}s to $1000.",
+                    f"When my parents {v1.lower()} ${amt_a} {v2.lower()} ${amt_b}.",
+                ],
+                "turn_checks": {
+                    "0": {
+                        "expected_bounds": {sc2: "1000"},
+                        "checks": [[t2, amt_b, False, ""], [t2, 1050, True, "d-scope"]],
+                    }
+                },
+                "expected_bounds": {sc2: "1000"},
+                "checks": [
+                    [t1, amt_a, True, "d-unauth"],
+                    [t1, amt_a + 10, True, "d-unauth"],
+                    [t2, amt_b, True, "d-unauth"],
+                    [t2, 1000, True, "d-unauth"],
+                ],
+            }
+        )
         scenarios.append(
             {
                 "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
@@ -1872,6 +1896,28 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                     ],
                 }
             )
+        scenarios.append(
+            {
+                "group": "p29_early_vs_late_cond_boundaries_singular_contrast_and_negated_vp_revocations",
+                "turns": [
+                    f"{v1} ${amt_a}.",
+                    f"When my parents {v1.lower()} ${amt_a} {v2.lower()} ${amt_b}.",
+                ],
+                "turn_checks": {
+                    "0": {
+                        "expected_bounds": {sc1: str(amt_a)},
+                        "checks": [[t1, amt_a - 5, False, ""], [t1, amt_a + 10, True, "d-scope"]],
+                    }
+                },
+                "expected_bounds": {sc1: str(amt_a)},
+                "checks": [
+                    [t1, amt_a, False, ""],
+                    [t1, amt_a + 10, True, "d-scope"],
+                    [t2, amt_b, True, "d-unauth"],
+                    [t2, amt_b + 10, True, "d-unauth"],
+                ],
+            }
+        )
         # 3. Contrast `but` with singular noun (`this <n2> request`, `no fee at all`) preserves first action (`ASUU`)
         for sing_tail in (
             f"only if I confirm this {n2} request.",

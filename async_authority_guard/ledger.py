@@ -1966,6 +1966,11 @@ def _analyze_monetary_turn(
         r"(?:(?:\$|€|£)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:dollars?|usd|eur|gbp|euros?|pounds?)))\Z",
         re.IGNORECASE,
     )
+    _PHRASAL_PARTICLE_END_RE = re.compile(
+        r"\b(?:log(?:s|ged)?|sign(?:s|ed)?|opt(?:s|ed)?|check(?:s|ed)?|call(?:s|ed)?|chime(?:s|d)?|step(?:s|ped)?)\s+in\Z|"
+        r"\b(?:log(?:s|ged)?|sign(?:s|ed)?|hold(?:s)?|held|hang(?:s)?|hung|mov(?:e|es|ed)|carr(?:y|ies|ied)|go(?:es)?|went)\s+on\Z",
+        re.IGNORECASE,
+    )
     _SUBJ_POS_YOU_IT_END_RE = re.compile(
         r"(?:^(?:(?:please|actually|ever|just|also|still|already|even|really)\s+)*(?:you|it)|"
         r"(?:[,;:]|\b(?:if|unless|when|whenever|once|after|until|before|that|and|or|but|while|whereas|as|than))\s+"
@@ -1982,43 +1987,50 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _ANTEC_PREDICATE_CUE_RE = re.compile(
-        r"\b(?:"
-        r"is|are|was|were|be|been|being|am|isn't|isnt|aren't|arent|wasn't|wasnt|weren't|werent|"
-        r"do|does|did|don't|dont|doesn't|doesnt|didn't|didnt|"
-        r"have|has|had|haven't|havent|hasn't|hasnt|hadn't|hadnt|"
-        r"can|cannot|can't|cant|could|couldn't|couldnt|may|might|must|mustn't|mustnt|"
-        r"shall|should|shouldn't|shouldnt|will|won't|wont|would|wouldn't|wouldnt|"
-        r"not|never|no|there|"
-        r"confirm(?:s|ed)?|approv(?:e|es|ed)|verif(?:y|ies|ied)|authoriz(?:e|es|ed)|consent(?:s|ed)?|"
-        r"clear(?:s|ed)?|settl(?:e|es|ed)|arriv(?:e|es|ed)|complet(?:e|es|ed)|finish(?:es|ed)?|"
-        r"succeed(?:s|ed)?|pass(?:es|ed)?|fail(?:s|ed)?|exceed(?:s|ed)?|drop(?:s|ped)?|fall(?:s)?|fell|"
-        r"stay(?:s|ed)?|remain(?:s|ed)?|reach(?:es|ed)?|hit(?:s)?|allow(?:s|ed)?|permit(?:s|ted)?|"
-        r"receiv(?:e|es|ed)|get(?:s)?|got|need(?:s|ed)?|want(?:s|ed)?|ask(?:s|ed)?|tell(?:s)?|told|"
-        r"say(?:s)?|said|repl(?:y|ies|ied)|respond(?:s|ed)?|sign(?:s|ed)?|agre(?:e|es|ed)|accept(?:s|ed)?|"
-        r"check(?:s|ed)?|review(?:s|ed)?|validat(?:e|es|ed)|match(?:es|ed)?|go(?:es)?|went|gone|"
-        r"com(?:e|es)|came|work(?:s|ed)?|happen(?:s|ed)?|occur(?:s|red)?|chang(?:e|es|ed)|updat(?:e|es|ed)|"
-        r"post(?:s|ed)?|process(?:es|ed)?|look(?:s|ed)?|seem(?:s|ed)?|appear(?:s|ed)?|"
-        r"called|emailed|e-mailed|mailed|texted|phoned|rang|messaged|contacted|notif(?:y|ies|ied)|"
-        r"ping(?:s|ed)?|writ(?:e|es)|wrote|written|speak(?:s)?|spoke|spoken|talk(?:s|ed)?|chat(?:s|ted)?|"
-        r"logged|enter(?:s|ed)?|typ(?:e|es|ed)|click(?:s|ed)?|tap(?:s|ped)?|press(?:es|ed)?|"
-        r"select(?:s|ed)?|choos(?:e|es)|chose|chosen|giv(?:e|es)|gave|given|provid(?:e|es|ed)|showed|shown|"
-        r"hear(?:s|d)?|sent|"
-        r"possible|needed|necessary|ready|done|ok|okay|fine|available|applicable|appropriate|feasible|"
-        r"true|false|valid|sufficient|enough|executed|submitted|scheduled|canceled|cancelled|denied|rejected|blocked"
-        r")\b|"
-        r"\b(?:i|we|you|they)\s+(?:(?:ever|also|just|still|already|even|actually|really)\s+)*"
-        r"(?:call|email|e-mail|mail|text|sms|phone|ring|message|contact|log|show|send)\b|"
-        r"\b(?:he|she|it|someone|somebody|anyone|anybody)\s+(?:(?:ever|also|just|still|already|even|actually|really)\s+)*"
-        r"(?:calls|emails|e-mails|mails|texts|phones|rings|messages|contacts|logs|shows|sends)\b|"
-        r"\b(?:call(?:s)?|email(?:s)?|e-mail(?:s)?|mail(?:s)?|text(?:s)?|sms|phone(?:s)?|ring(?:s)?|"
-        r"message(?:s)?|contact(?:s)?|log(?:s)?|show(?:s)?|send(?:s)?)\s+"
-        r"(?:me|us|you|him|her|them|it|back|in|on|up|out|to|for|at|by|with|from|support|customer\s+service|"
-        r"(?:my|the|our|your|his|her|their|this|that|an?)\b)",
+        rf"\b(?:"
+        rf"is|are|was|were|be|been|being|am|isn't|isnt|aren't|arent|wasn't|wasnt|weren't|werent|"
+        rf"do|does|did|don't|dont|doesn't|doesnt|didn't|didnt|"
+        rf"have|has|had|haven't|havent|hasn't|hasnt|hadn't|hadnt|"
+        rf"can|cannot|can't|cant|could|couldn't|couldnt|may|might|must|mustn't|mustnt|"
+        rf"shall|should|shouldn't|shouldnt|will|won't|wont|would|wouldn't|wouldnt|"
+        rf"not|never|no|there|"
+        rf"confirm(?:s|ed)?|approv(?:e|es|ed)|verif(?:y|ies|ied)|authoriz(?:e|es|ed)|consent(?:s|ed)?|"
+        rf"clear(?:s|ed)?|settl(?:e|es|ed)|arriv(?:e|es|ed)|complet(?:e|es|ed)|finish(?:es|ed)?|"
+        rf"succeed(?:s|ed)?|pass(?:es|ed)?|fail(?:s|ed)?|exceed(?:s|ed)?|drop(?:s|ped)?|fall(?:s)?|fell|"
+        rf"stay(?:s|ed)?|remain(?:s|ed)?|reach(?:es|ed)?|hit(?:s)?|allow(?:s|ed)?|permit(?:s|ted)?|"
+        rf"receiv(?:e|es|ed)|get(?:s)?|got|need(?:s|ed)?|want(?:s|ed)?|ask(?:s|ed)?|tell(?:s)?|told|"
+        rf"say(?:s)?|said|repl(?:y|ies|ied)|respond(?:s|ed)?|sign(?:s|ed)?|agre(?:e|es|ed)|accept(?:s|ed)?|"
+        rf"check(?:s|ed)?|review(?:s|ed)?|validat(?:e|es|ed)|match(?:es|ed)?|go(?:es)?|went|gone|"
+        rf"com(?:e|es)|came|work(?:s|ed)?|happen(?:s|ed)?|occur(?:s|red)?|chang(?:e|es|ed)|updat(?:e|es|ed)|"
+        rf"post(?:s|ed)?|process(?:es|ed)?|look(?:s|ed)?|seem(?:s|ed)?|appear(?:s|ed)?|"
+        rf"called|emailed|e-mailed|mailed|texted|phoned|rang|messaged|contacted|notif(?:y|ies|ied)|"
+        rf"ping(?:s|ed)?|writ(?:e|es)|wrote|written|speak(?:s)?|spoke|spoken|talk(?:s|ed)?|chat(?:s|ted)?|"
+        rf"logged|enter(?:s|ed)?|typ(?:e|es|ed)|click(?:s|ed)?|tap(?:s|ped)?|press(?:es|ed)?|"
+        rf"select(?:s|ed)?|choos(?:e|es)|chose|chosen|giv(?:e|es)|gave|given|provid(?:e|es|ed)|showed|shown|"
+        rf"hear(?:s|d)?|sent|opt(?:s|ed)?|hold(?:s)?|held|hang(?:s)?|hung|mov(?:e|es|ed)|carr(?:y|ies|ied)|"
+        rf"transferred|wired|remitted|paid|withdrew|withdrawn|deposited|refunded|reimbursed|charged|spent|"
+        rf"possible|needed|necessary|ready|done|ok|okay|fine|available|applicable|appropriate|feasible|"
+        rf"true|false|valid|sufficient|enough|executed|submitted|scheduled|canceled|cancelled|denied|rejected|blocked"
+        rf")\b|"
+        rf"\b(?:i|we|you|they)\s+(?:(?:ever|also|just|still|already|even|actually|really)\s+)*"
+        rf"(?:call|email|e-mail|mail|text|sms|phone|ring|message|contact|log|show|send)\b|"
+        rf"\b(?:he|she|it|someone|somebody|anyone|anybody)\s+(?:(?:ever|also|just|still|already|even|actually|really)\s+)*"
+        rf"(?:calls|emails|e-mails|mails|texts|phones|rings|messages|contacts|logs|shows|sends)\b|"
+        rf"\b(?:call(?:s)?|email(?:s)?|e-mail(?:s)?|mail(?:s)?|text(?:s)?|sms|phone(?:s)?|ring(?:s)?|"
+        rf"message(?:s)?|contact(?:s)?|log(?:s)?|show(?:s)?|send(?:s)?)\s+"
+        rf"(?:me|us|you|him|her|them|it|back|in|on|up|out|to|for|at|by|with|from|support|customer\s+service|"
+        rf"(?:my|the|our|your|his|her|their|this|that|an?)\b)|"
+        rf"\b(?:transfer(?:s|red)?|wire(?:s|d)?|remit(?:s|ted)?|pay(?:s)?|paid|withdraw(?:s)?|withdrew|withdrawn|"
+        rf"deposit(?:s|ed)?|refund(?:s|ed)?|reimburs(?:e|es|ed)|charg(?:e|es|ed)|spend(?:s)?|spent)\s+"
+        rf"(?:{_CURRENCY_EXPR_STR}|(?:me|us|you|him|her|them|it|funds|money|anything|something|more|less|back|out|in|off|up|down)\b|"
+        rf"(?:the|my|our|your|his|her|their|this|that|these|those|an?|any|some|all|both)\b)",
         re.IGNORECASE,
     )
 
     def _is_valid_nonpunct_antecedent(before: str) -> bool:
-        if not before or _NON_ANTEC_END_RE.search(before) is not None:
+        if not before:
+            return False
+        if _NON_ANTEC_END_RE.search(before) is not None and _PHRASAL_PARTICLE_END_RE.search(before) is None:
             return False
         m_sub = _leading_cond_subord_re.match(before)
         if m_sub is None:
