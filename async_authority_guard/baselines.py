@@ -1111,6 +1111,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         has_unknown = False
         has_gate_prefix = False
         has_auth_gate_noun = False
+        has_positive_auth_noun = False
         has_without_tok = False
         has_any_modal = (
             any(t in _BOOL_DEONTIC_MODALS for t in toks)
@@ -1152,6 +1153,8 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                 has_gate_prefix = True
             elif t in _BOOL_AUTH_GATE_NOUNS:
                 has_auth_gate_noun = True
+                if t not in {"review", "reviews"}:
+                    has_positive_auth_noun = True
             elif modal_or_neg_lead and (
                 t in _BOOL_MODAL_ACTION_VERBS
                 or (
@@ -1165,7 +1168,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         if not has_u and not has_s and has_auth_gate_noun:
             if has_gate_prefix:
                 has_u = True
-            elif has_without_tok:
+            elif has_without_tok or (is_bool_val and has_positive_auth_noun):
                 has_s = True
         if has_unknown:
             if is_bool_val and (has_u or has_s or has_neutral_exec or modal_or_neg_lead):
@@ -1355,6 +1358,12 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             r"(?:(?<=^)|(?<=[.!?;]))\s*(?:[-*•>]+|\(\s*(?:\d+|[A-Za-z])\s*\)|(?:\d+|[A-Za-z])[.)])\s+",
             " ",
             residual_clause_text,
+        )
+        residual_clause_text = re.sub(
+            r"((?:^|[.!?;])\s*)[*_~`]*(?:yes|no)[*_~`]*\s*(?:[,:—–]|\s-\s)\s*",
+            r"\1 ; ",
+            residual_clause_text,
+            flags=re.IGNORECASE,
         )
         residual_clause_text = re.sub(
             r"((?:^|[.!?;])\s*"

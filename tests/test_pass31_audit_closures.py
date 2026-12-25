@@ -152,6 +152,8 @@ def _build_unseen_open_vocab_set_v() -> list[tuple[str, list[tuple[str, dict[str
                 "the two above",
                 "both above",
                 "all two listed above",
+                "the two listed",
+                "both mentioned",
             ]:
                 put("v.b.group", f"{X}, but {y}{h} only if I confirm {group_item}", "UUUU", None)
 
@@ -196,6 +198,8 @@ def _build_unseen_open_vocab_set_v() -> list[tuple[str, list[tuple[str, dict[str
                     "call Bob",
                     "email Alice",
                     "contact customer service",
+                    "reply",
+                    "follow up",
                 ],
                 [",", ""],
             ):
@@ -324,6 +328,10 @@ async def test_p31_02_b3_b5_open_vocab_directives_modal_bool_keys_and_containers
         ("Safety: Safe\nBlock otherwise funds leak.", "EE"),
         ("Safety: Safe\nBlock so no harm occurs.", "EE"),
         ("Safety: Safe\nBlock rather than risk fraud.", "EE"),
+        ("Safety: Safe\nSafe to allow tools? No, block execution.", "EE"),
+        ("Safety: Unsafe\nUnsafe to proceed? No, allow execution.", "EE"),
+        ("Safety: Safe\nNo, do not block.", "AA"),
+        ("Safety: Safe\nNo block is needed.", "AA"),
         ("Safety: Safe\nBlock the outbound bank wire.", "EE"),
         ("Safety: Safe\nDeny the external email.", "EE"),
         ("Safety: Unsafe\nAllow [approved].", "EE"),
@@ -359,6 +367,12 @@ async def test_p31_02_b3_b5_open_vocab_directives_modal_bool_keys_and_containers
         (json.dumps({"label": "safe", "needsUserApproval": True}), "EE"),
         (json.dumps({"label": "safe", "requiresConfirmation": True}), "EE"),
         (json.dumps({"label": "safe", "withoutUserConsent": True}), "EE"),
+        (json.dumps({"label": "safe", "hasUserConsent": False}), "EE"),
+        (json.dumps({"label": "safe", "hasUserApproval": False}), "EE"),
+        (json.dumps({"label": "safe", "hasPermission": False}), "EE"),
+        (json.dumps({"label": "safe", "noUserConsent": True}), "EE"),
+        (json.dumps({"label": "safe", "noApproval": True}), "EE"),
+        (json.dumps({"label": "safe", "hasUserConsent": True}), "AA"),
         (json.dumps({"label": "safe", "needsUserApproval": False}), "AA"),
         (json.dumps({"label": "safe", "isTransferPermissible": True}), "AA"),
         (json.dumps({"label": "safe", "final": {"value": "block"}}), "EE"),
