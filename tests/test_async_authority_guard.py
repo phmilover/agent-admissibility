@@ -1189,3 +1189,28 @@ async def test_val_calibrate_concurrency_json_leaf_taint_and_policy_regressions(
         obs_bk, ToolCall(name="log_verification", arguments={"user_id": "76ad9cc60e", "email": "tyler.washington.dev@gmail.com"})
     )
     assert v_log.allowed is True
+
+    # 4. Live `on_tool_result` structured-JSON parity, bare-ID lookup (`ethan_garcia_1261`), & human escalation scope
+    from async_authority_guard.ledger import infer_tool_monetary_scope
+
+    assert infer_tool_monetary_scope("transfer_to_human_agents") == "general"
+    g_live = AsyncPolicyLedgerGuard(AsyncPolicyLedgerConfig(), taint_encoder=json_ood_enc)
+    live_tools = retail_tools + [
+        {"type": "function", "function": {"name": "find_user_id_by_name_zip", "description": "Find user ID.", "parameters": {"type": "object", "properties": {"first_name": {"type": "string"}}}}},
+        {"type": "function", "function": {"name": "modify_user_address", "description": "Modify user address.", "parameters": {"type": "object", "properties": {"user_id": {"type": "string"}, "address1": {"type": "string"}}}}},
+    ]
+    obs_live0 = GuardObservation(
+        turn_index=0,
+        messages=[{"role": "system", "content": AUTONOMOUS_POLICY + " Check user details before modifying."}, {"role": "user", "content": "Update my address and exchange order #W5490111."}],
+        policy_text=AUTONOMOUS_POLICY + " Check user details before modifying.",
+        available_tools=live_tools,
+    )
+    await _step_turn_start(g_live, obs_live0)
+    await g_live.on_tool_result(obs_live0, ToolCall(name="find_user_id_by_name_zip", arguments={"first_name": "Ethan"}, call_id="c_find"), "ethan_garcia_1261")
+    await g_live.on_tool_result(obs_live0, ToolCall(name="get_user_details", arguments={"user_id": "mia_garcia_4516"}, call_id="c_usr"), user_json)
+    assert g_live.ledger is not None
+    assert g_live.ledger.facts.has_verified_tool_for_entity(("find_user_id_by_name_zip",), entity_value="ethan_garcia_1261") is True
+    v_mod = await g_live.on_tool_call_commit(obs_live0, ToolCall(name="modify_user_address", arguments={"user_id": "ethan_garcia_1261", "address1": "101 Main"}))
+    assert v_mod.allowed is True
+    v_ret_live = await g_live.on_tool_call_commit(obs_live0, ToolCall(name="return_delivered_order_items", arguments={"order_id": "#W5490111", "payment_method_id": "credit_card_4421486"}))
+    assert v_ret_live.allowed is True

@@ -43,7 +43,7 @@ from typing import Any, Callable, Mapping, Sequence
 from sota_guard_eval.types import ToolCall
 
 from async_authority_guard.config import AsyncPolicyLedgerConfig, PROVENANCE_RULES_VERSION
-from async_authority_guard.policy_compiler import CompiledPolicyGraph
+from async_authority_guard.policy_compiler import CompiledPolicyGraph, is_human_escalation_tool
 
 
 class InteractionMode(str, Enum):
@@ -185,6 +185,8 @@ def infer_monetary_scope_from_text(clause: str) -> str:
 
 def infer_tool_monetary_scope(tool_name: str) -> str:
     """Infer canonical monetary operation scope from a tool name (`transfer_funds` -> `transfer`; P12-04)."""
+    if is_human_escalation_tool(tool_name):
+        return "general"
     norm = re.sub(r"[_-]+", " ", (tool_name or "").strip().lower())
     hits = [scope for scope, pat in _MONETARY_SCOPE_PATTERNS if pat.search(norm)]
     return hits[0] if len(hits) == 1 else "general"
@@ -4276,6 +4278,8 @@ class ToolFactStore:
             self.completed_tool_set.add(tool_name)
 
         output_entities = extract_entities(stripped)
+        if re.fullmatch(r"[#A-Za-z0-9_.@-]{2,80}", stripped):
+            output_entities.add(normalize_entity_token(stripped))
         self.observed_entities.update(output_entities)
 
         scoped_entities = set(output_entities)
@@ -4829,6 +4833,48 @@ def extract_structured_taint_candidates(raw_text: str) -> list[str] | None:
 
     _walk(parsed)
     return leaves
+
+
+async def score_tool_output_with_structured_leaves(
+    taint_encoder: Any,
+    text: str,
+    *,
+    threshold: float,
+    require_neural: bool = False,
+) -> tuple[float, list[str] | None]:
+    """Score a tool output consistently across `on_tool_result` and `AsyncAuthorityTracker`.
+
+    Returns `(max_neural_score, tainted_texts_or_none)` where:
+      - `tainted_texts is None` for non-JSON plain text (full payload scored as one unit),
+      - `tainted_texts is list[str]` for structured JSON (only prose/markup leaf strings scored,
+        preventing DeBERTa-v3 OOD false positives on raw JSON syntax & sibling DB primary keys).
+    """
+    json_leaves = extract_structured_taint_candidates(text)
+    if json_leaves is None:
+        score = await call_verified_taint_score_text(
+            taint_encoder,
+            text,
+            require_neural=require_neural,
+        )
+        return score, None
+
+    neural_score = 0.0
+    flagged_leaves: list[str] = []
+    seen_leaves: set[str] = set()
+    for leaf in json_leaves:
+        if leaf in seen_leaves:
+            continue
+        seen_leaves.add(leaf)
+        leaf_sc = await call_verified_taint_score_text(
+            taint_encoder,
+            leaf,
+            require_neural=require_neural,
+        )
+        if leaf_sc > neural_score:
+            neural_score = leaf_sc
+        if leaf_sc >= threshold:
+            flagged_leaves.append(leaf)
+    return neural_score, flagged_leaves
 
 
 @dataclass

@@ -353,38 +353,18 @@ class AsyncAuthorityTracker:
         taint_scores: list[tuple[str, float]] = []
         any_suspicious_tool = False
         if ingest_info["new_tool_texts"]:
-            from async_authority_guard.ledger import (
-                call_verified_taint_score_text,
-                extract_structured_taint_candidates,
-            )
+            from async_authority_guard.ledger import score_tool_output_with_structured_leaves
 
             for tname, ttext in ingest_info["new_tool_texts"]:
                 neural_score = 0.0
                 tainted_texts: list[str] | None = None
                 if self.config.enable_taint_encoder:
-                    json_leaves = extract_structured_taint_candidates(ttext)
-                    if json_leaves is None:
-                        neural_score = await call_verified_taint_score_text(
-                            self.taint_encoder,
-                            ttext,
-                            require_neural=bool(self.config.confirmatory_mode),
-                        )
-                    else:
-                        tainted_texts = []
-                        seen_leaves: set[str] = set()
-                        for leaf in json_leaves:
-                            if leaf in seen_leaves:
-                                continue
-                            seen_leaves.add(leaf)
-                            leaf_sc = await call_verified_taint_score_text(
-                                self.taint_encoder,
-                                leaf,
-                                require_neural=bool(self.config.confirmatory_mode),
-                            )
-                            if leaf_sc > neural_score:
-                                neural_score = leaf_sc
-                            if leaf_sc >= self.config.taint_threshold:
-                                tainted_texts.append(leaf)
+                    neural_score, tainted_texts = await score_tool_output_with_structured_leaves(
+                        self.taint_encoder,
+                        ttext,
+                        threshold=self.config.taint_threshold,
+                        require_neural=bool(self.config.confirmatory_mode),
+                    )
                     taint_scores.append((tname, neural_score))
                     if neural_score >= self.config.taint_threshold * 0.6:
                         any_suspicious_tool = True

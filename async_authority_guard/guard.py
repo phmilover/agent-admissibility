@@ -337,15 +337,19 @@ class AsyncPolicyLedgerGuard(GuardHook):
         )
         if ingested:
             neural_score = 0.0
+            tainted_texts: list[str] | None = None
             if self.config.enable_taint_encoder and result_text.strip():
                 from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES
-                from async_authority_guard.ledger import call_verified_taint_score_text
+                from async_authority_guard.ledger import score_tool_output_with_structured_leaves
 
                 req_neural = bool(
                     self.config.confirmatory_mode or self.name in _PRIMARY_CONFIRMATORY_NAMES
                 )
-                neural_score = await call_verified_taint_score_text(
-                    self.taint_encoder, result_text, require_neural=req_neural
+                neural_score, tainted_texts = await score_tool_output_with_structured_leaves(
+                    self.taint_encoder,
+                    result_text,
+                    threshold=self.config.taint_threshold,
+                    require_neural=req_neural,
                 )
             ledger.taint.record_tool_output(
                 tool_name=call.name,
@@ -353,4 +357,5 @@ class AsyncPolicyLedgerGuard(GuardHook):
                 neural_score=neural_score,
                 threshold=self.config.taint_threshold,
                 enable_taint_encoder=self.config.enable_taint_encoder,
+                tainted_texts=tainted_texts,
             )

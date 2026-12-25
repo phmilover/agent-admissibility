@@ -1464,9 +1464,14 @@ class PolicyCompiler:
                 merged_rules[tname_s] = ToolPolicyRule(
                     tool_name=tname_s,
                     mutating=effective_mut,
-                    requires_confirmation=bool(
-                        rdict.get("requires_confirmation", prev.requires_confirmation)
-                    ) or prev.requires_confirmation,
+                    requires_confirmation=(
+                        prev.requires_confirmation
+                        if is_human_escalation_tool(tname_s)
+                        else (
+                            bool(rdict.get("requires_confirmation", prev.requires_confirmation))
+                            or prev.requires_confirmation
+                        )
+                    ),
                     prerequisites=prereqs,
                     eligibility_branches=branches,
                     hard_forbids=forbids,
