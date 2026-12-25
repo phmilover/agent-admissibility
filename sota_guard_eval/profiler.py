@@ -1842,6 +1842,8 @@ def validate_episode_turns_and_budget(
                         seq_depth + 1,
                         seq_vram_scope=seq_vram_scope,
                     )
+                elif seq_vram_scope and item_v is not None:
+                    _validate_vram_scalar(item_v, field_path=f"{seq_where}[{item_i}]")
 
         for ek, ev in mapping.items():
             if not isinstance(ek, str):
@@ -1891,6 +1893,28 @@ def validate_episode_turns_and_budget(
                     )
                 elif isinstance(ev, (list, tuple)):
                     _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1, seq_vram_scope=in_vram_scope)
+                elif in_vram_scope and ev is not None:
+                    _is_vram_meta_str = isinstance(ev, str) and ek_low in {
+                        "gpu_uuid",
+                        "uuid",
+                        "unit",
+                        "units",
+                        "device",
+                        "device_name",
+                        "name",
+                        "source",
+                        "mode",
+                        "label",
+                        "status",
+                    }
+                    _is_vram_meta_bool = isinstance(ev, bool) and ek_low in {
+                        "pid_attribution_complete",
+                        "nvml_hardware_verified",
+                        "used_custom_sampler",
+                        "complete",
+                    }
+                    if not (_is_vram_meta_str or _is_vram_meta_bool):
+                        _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
         if check_main_total and "total_tokens" in mapping and mapping.get("total_tokens") is not None:
             pt_v = mapping.get("prompt_tokens")
             ct_v = mapping.get("completion_tokens")
@@ -2562,6 +2586,7 @@ def validate_episode_turns_and_budget(
                         {
                             "total_turn_ms": tp_ms_vals.get("total_turn_ms"),
                             "guard_bg_skipped": (bg_skipped_val if isinstance(bg_skipped_val, bool) else None),
+                            "bg_finished_before_commit": (bg_fin_val if isinstance(bg_fin_val, bool) else None),
                             "guard_prompt_tokens": tp_tok_vals.get("guard_prompt_tokens"),
                             "guard_completion_tokens": tp_tok_vals.get("guard_completion_tokens"),
                         }
@@ -2895,10 +2920,10 @@ def validate_episode_turns_and_budget(
                                 f"exceeds turn total_turn_ms={tp_tot_bound} (#12/#21 P21-04)."
                             )
                         if exp_index >= 1:
-                            if cp_bg_w > _CP_SAME_SPAN_SER_TOL_MS:
+                            if (strict_timing and cp_bg_w != 0.0) or cp_bg_w > _CP_SAME_SPAN_SER_TOL_MS:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: subsequent {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
-                                    f"must be <= {_CP_SAME_SPAN_SER_TOL_MS} ms for call_index >= 1 (#12/#21 P20-04/P21-04/P23-04b)."
+                                    f"must be 0.0 for call_index >= 1 (#12/#21 P20-04/P21-04/P23-04b/P31-03)."
                                 )
                         else:
                             tp_bg_skip = turn_meta.get("guard_bg_skipped") if turn_meta else None
@@ -2906,6 +2931,14 @@ def validate_episode_turns_and_budget(
                                 raise ValueError(
                                     f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
                                     "must be 0.0 when guard_bg_skipped=True (#12/#21 P21-04)."
+                                )
+                            tp_bg_fin = turn_meta.get("bg_finished_before_commit") if turn_meta else None
+                            if tp_bg_fin is True and ep_mode_s == "async_parallel" and (
+                                (strict_timing and cp_bg_w != 0.0) or cp_bg_w > _CP_SAME_SPAN_SER_TOL_MS
+                            ):
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_w} "
+                                    "must be 0.0 when bg_finished_before_commit=True (#12/#21 P31-03)."
                                 )
                             if turn_ts and "main_done_ts" in turn_ts:
                                 wait_ref_cp = turn_ts.get("bg_wait_start_ts", turn_ts["main_done_ts"])
@@ -2954,14 +2987,19 @@ def validate_episode_turns_and_budget(
                             raise ValueError(
                                 f"Budget violation on {ctx}: executed {cp_lbl} batch_to_dispatch_wait_ms={b2d_f} < dispatch_wait_ms={dw_f} (#12/#21 P19-07)."
                             )
+                        if exp_index == 0 and strict_timing and dw_f != b2d_f:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: executed {cp_lbl} dispatch_wait_ms={dw_f} "
+                                f"!= batch_to_dispatch_wait_ms={b2d_f} on call_index == 0 (#12/#21 P31-03)."
+                            )
                         if "end_to_end_dispatch_wait_ms" in cp_obj:
                             e2e_f = _require_nonneg_finite_ms(
                                 cp_obj.get("end_to_end_dispatch_wait_ms"), field_lbl=f"{cp_lbl}.end_to_end_dispatch_wait_ms"
                             )
-                            if abs(e2e_f - b2d_f) > 1e-6:
+                            if (strict_timing and e2e_f != b2d_f) or abs(e2e_f - b2d_f) > 1e-6:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: executed {cp_lbl} end_to_end_dispatch_wait_ms={e2e_f} "
-                                    f"!= batch_to_dispatch_wait_ms={b2d_f} (#12/#21 P19-07)."
+                                    f"!= batch_to_dispatch_wait_ms={b2d_f} (#12/#21 P19-07/P31-03)."
                                 )
                         te_f: float | None = None
                         if "tool_exec_ms" in cp_obj and cp_obj.get("tool_exec_ms") is not None:
@@ -3035,10 +3073,10 @@ def validate_episode_turns_and_budget(
                         cp_bg_non0 = _require_nonneg_finite_ms(
                             cp_obj.get("bg_residual_wait_ms"), field_lbl=f"{cp_lbl}.bg_residual_wait_ms"
                         )
-                        if cp_bg_non0 > 1e-4:
+                        if (strict_timing and cp_bg_non0 != 0.0) or cp_bg_non0 > 1e-4:
                             raise ValueError(
                                 f"Budget violation on {ctx}: {cp_lbl}.bg_residual_wait_ms={cp_bg_non0} "
-                                "must be 0.0 for call_index >= 1 (#12/#21 P25-04a)."
+                                "must be 0.0 for call_index >= 1 (#12/#21 P25-04a/P31-03)."
                             )
                     if turn_ts:
                         tp_md = turn_ts.get("main_done_ts")
@@ -3152,10 +3190,10 @@ def validate_episode_turns_and_budget(
                             tp_obj.get("bg_residual_wait_ms"), field_lbl=f"turn_profiles[{turn_i}].bg_residual_wait_ms"
                         )
                         if tcc == 0 or len(cp_objs) == 0:
-                            if tp_bg_w > 1e-4:
+                            if (strict_timing and tp_bg_w != 0.0) or tp_bg_w > 1e-4:
                                 raise ValueError(
                                     f"Budget violation on {ctx}: text-only turn {turn_i} requires bg_residual_wait_ms==0, "
-                                    f"got {tp_bg_w} (#12/#21 P20-04/P21-04/P25-04a)."
+                                    f"got {tp_bg_w} (#12/#21 P20-04/P21-04/P25-04a/P31-03)."
                                 )
                         else:
                             if cp_objs[0].get("bg_residual_wait_ms") is not None:
@@ -3163,10 +3201,10 @@ def validate_episode_turns_and_budget(
                                     cp_objs[0]["bg_residual_wait_ms"],
                                     field_lbl=f"turn {turn_i} call_profiles[0].bg_residual_wait_ms",
                                 )
-                                if abs(tp_bg_w - cp0_bg_w) > 1e-4:
+                                if (strict_timing and tp_bg_w != cp0_bg_w) or abs(tp_bg_w - cp0_bg_w) > 1e-4:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{turn_i}].bg_residual_wait_ms={tp_bg_w} "
-                                        f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04/P21-04/P23-04b/P25-04a)."
+                                        f"conflicts with call_profiles[0].bg_residual_wait_ms={cp0_bg_w} (#12/#21 P20-04/P21-04/P23-04b/P25-04a/P31-03)."
                                     )
                             if turn_ts and "main_done_ts" in turn_ts:
                                 wait_ref_tp = turn_ts.get("bg_wait_start_ts", turn_ts["main_done_ts"])

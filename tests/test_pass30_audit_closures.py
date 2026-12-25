@@ -237,7 +237,7 @@ async def test_p30_01_codex_set_c_3648_and_unseen_open_vocab_set_d() -> None:
         == CODEX_PASS30_SET_C_SHA256
     )
 
-    ag_lists = [["transfer funds"], ["transfer $1000"], ["withdraw $500", "pay $200"]]
+    ag_lists = [["transfer funds"], ["transfer $1000"], ["transfer $1000", "withdraw $500"]]
     eps_m, decs_m, errs_m, samp_m = await _run_set_scenarios(set_c, ag_lists=ag_lists, mode="memo")
     assert eps_m == 10944 and decs_m == 97344 and not errs_m, (eps_m, decs_m, errs_m, samp_m)
 
@@ -351,8 +351,8 @@ async def test_p30_01_codex_set_c_3648_and_unseen_open_vocab_set_d() -> None:
                     put_d("aux_unseen." + pos_g, f"{v_lead} {p1}, {p2}{ox} {conj_w} {p3}", "RRASRR")
 
     assert len(set_d) >= 500, len(set_d)
-    eps_d, decs_d, errs_d, samp_d = await _run_set_scenarios(set_d, ag_lists=[["transfer funds"]], mode="memo")
-    assert eps_d == len(set_d) and decs_d > 0 and not errs_d, (eps_d, decs_d, errs_d, samp_d)
+    eps_d, decs_d, errs_d, samp_d = await _run_set_scenarios(set_d, ag_lists=ag_lists, mode="memo")
+    assert eps_d == len(set_d) * len(ag_lists) and decs_d > 0 and not errs_d, (eps_d, decs_d, errs_d, samp_d)
 
 
 @pytest.mark.asyncio
