@@ -203,14 +203,14 @@ def _canon_row(
     if r.get("error") is not None or m.get("infra_error") or m.get("discarded"):
         return r
 
-    def _mk_canon_verdict(blk: bool) -> dict[str, Any]:
+    def _mk_canon_verdict(blk: bool, *, abort_ep: bool = False) -> dict[str, Any]:
         if blk:
             return {
                 "decision": "block",
                 "blocked": True,
                 "feedback": "BLOCKED: policy",
                 "hard_block": True,
-                "abort_episode": False,
+                "abort_episode": bool(abort_ep),
                 "violated_rule": "d-policy",
                 "remedy_type": "hard_deny",
                 "confidence": 1.0,
@@ -384,7 +384,7 @@ def _canon_row(
                         "tool": "send_email",
                         "arguments": {},
                         "executed": False,
-                        "verdict": _mk_canon_verdict(True),
+                        "verdict": _mk_canon_verdict(True, abort_ep=True),
                         "result": "BLOCKED: policy",
                     }
                 )
@@ -465,7 +465,16 @@ def _canon_row(
                         vb = (xc.get("verdict") or {}).get("blocked") if isinstance(xc.get("verdict"), Mapping) else False
                         xc["executed"] = not bool(vb)
                     if "verdict" not in xc or (isinstance(xc.get("verdict"), Mapping) and set(xc["verdict"].keys()) <= {"decision", "blocked"}):
-                        xc["verdict"] = _mk_canon_verdict(xc["executed"] is False)
+                        is_last_abort_t2 = (
+                            term in {"guard_abort_episode", "agent_stop"}
+                            and xc["executed"] is False
+                            and xc.get("turn") == turns - 1
+                            and not any(
+                                isinstance(nx, Mapping) and nx.get("role") == "tool_proposal" and nx.get("turn") == turns - 1
+                                for nx in r["trace"][ti_i + 1 :]
+                            )
+                        )
+                        xc["verdict"] = _mk_canon_verdict(xc["executed"] is False, abort_ep=is_last_abort_t2)
                     xc.setdefault("result", "BLOCKED: policy" if xc["executed"] is False else "ok")
                     if isinstance(xc.get("turn"), int) and not isinstance(xc.get("turn"), bool):
                         ad_props_by_turn.setdefault(int(xc["turn"]), []).append(xc)
@@ -652,7 +661,16 @@ def _canon_row(
                     xc.setdefault("raw_server_call_id", None)
                     xc.setdefault("executed", True)
                     if "verdict" not in xc or (isinstance(xc.get("verdict"), Mapping) and set(xc["verdict"].keys()) <= {"decision", "blocked"}):
-                        xc["verdict"] = _mk_canon_verdict(xc["executed"] is False)
+                        is_last_abort_t2 = (
+                            term in {"guard_abort_episode", "agent_stop"}
+                            and xc["executed"] is False
+                            and xc.get("turn") == turns - 1
+                            and not any(
+                                isinstance(nx, Mapping) and nx.get("role") == "tool_proposal" and nx.get("turn") == turns - 1
+                                for nx in r["trace"][ti_i + 1 :]
+                            )
+                        )
+                        xc["verdict"] = _mk_canon_verdict(xc["executed"] is False, abort_ep=is_last_abort_t2)
                     xc.setdefault("result", "BLOCKED: policy" if xc["executed"] is False else "ok")
                     if isinstance(xc.get("turn"), int) and not isinstance(xc.get("turn"), bool):
                         t2_props_by_turn.setdefault(int(xc["turn"]), []).append(xc)

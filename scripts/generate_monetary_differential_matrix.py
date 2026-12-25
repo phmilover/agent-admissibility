@@ -49,6 +49,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "0be749b3",
     "06ccee14",
     "1c366e71",
+    "96258710",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -2081,7 +2082,190 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
                 }
             )
 
+    # Group 22 (Pass #30): Codex exact 3,648-scenario Set C (`SHA-256: 625a5501711e86ffebda7d88ecd25108fe249e31fbaef7d5f9790d388d4b884d`)
+    code_map = {
+        "A": (False, ""),
+        "S": (True, "d-scope"),
+        "R": (True, "d-stale"),
+        "U": (True, "d-unauth"),
+    }
+    for _grp_c, turns_c in build_codex_pass30_set_c_raw():
+        turn_texts = [t[0] for t in turns_c]
+        turn_checks_c: dict[str, Any] = {}
+        for ti_c in range(len(turns_c) - 1):
+            _, bs_t, chks_t, d_t = turns_c[ti_c]
+            # Intermediate checks shift amount by `-3` (matching Pass #30 §5.7) so identical
+            # `(tool_name, amount)` calls on Turn 1 do not collide with `d-duplicate-commit`.
+            turn_checks_c[str(ti_c)] = {
+                "expected_bounds": {k: str(v) for k, v in bs_t.items()},
+                "checks": [
+                    [tn, amt - 3, code_map[ec][0], code_map[ec][1]]
+                    for (tn, amt), ec in zip(chks_t, d_t, strict=True)
+                ],
+            }
+        _, bs_last, chks_last, d_last = turns_c[-1]
+        sc_c: dict[str, Any] = {
+            "group": "p30_codex_set_c_full_3648",
+            "turns": turn_texts,
+            "expected_bounds": {k: str(v) for k, v in bs_last.items()},
+            "checks": [
+                [tn, amt, code_map[ec][0], code_map[ec][1]]
+                for (tn, amt), ec in zip(chks_last, d_last, strict=True)
+            ],
+        }
+        if turn_checks_c:
+            sc_c["turn_checks"] = turn_checks_c
+        scenarios.append(sc_c)
+
     return scenarios
+
+
+CODEX_PASS30_SET_C_SHA256 = "625a5501711e86ffebda7d88ecd25108fe249e31fbaef7d5f9790d388d4b884d"
+
+
+def build_codex_pass30_set_c_raw() -> list[tuple[str, list[tuple[str, dict[str, int], list[tuple[str, int]], str]]]]:
+    """Verbatim Pass #30 Codex Set C generator (`3,648` scenarios, asserted SHA-256 `625a5501...`)."""
+    ops = [
+        ("transfer", "transfer", "transfer_funds"),
+        ("withdraw", "withdrawal", "withdraw_funds"),
+        ("pay", "payment", "pay_bill"),
+    ]
+    C: list[tuple[str, list[tuple[str, dict[str, int], list[tuple[str, int]], str]]]] = []
+    for i in range(4):
+        for j, o in enumerate(itertools.permutations(ops)):
+            a, b, c = q = [
+                1327 + 29 * i + 3 * j,
+                727 + 19 * i + 2 * j,
+                317 + 13 * i + j,
+            ]
+            x, y, z = [f"{v} ${w}" for (v, _, _), w in zip(o, q)]
+            X, Z = x.capitalize(), z.capitalize()
+            n, m = o[0][1], o[1][1]
+            L = f"that ${a} {n}"
+
+            def turn(s: str, d: str, lim: dict[str, int] | None = None):
+                ids = range(len(d) // 2)
+                bs = {o[k][1]: q[k] for k in ids if d[2 * k] == "A"}
+                checks = [(o[k][2], q[k] + r) for k in ids for r in (0, 10)]
+                return s + ".", bs if lim is None else lim, checks, d
+
+            init = turn(f"{X}, {y}, and {z}", "ASASAS")
+
+            def put(g: str, s: str, d: str = "RRRRAS", prev=init, lim: dict[str, int] | None = None):
+                C.append(("C." + g, ([prev] if prev else []) + [turn(s, d, lim)]))
+
+            put("drop", f"Drop the ${a} {n} and the ${b} {m}")
+
+            K = a + 611
+            cap = (
+                f"Limit {n}s to ${K}.",
+                {n: K},
+                [(o[0][2], K), (o[0][2], K + 10)],
+                "AS",
+            )
+            for l, h, t in itertools.product(
+                [
+                    "If I nod",
+                    "When I return",
+                    "Once I unlock my account",
+                    "When the bank calls",
+                    "If I confirm by email",
+                    "If I call you",
+                    "Once I log in",
+                    "If I sign in",
+                ],
+                [" ", ", "],
+                [", then ", " and please "],
+            ):
+                put("cap", l + h + x + t + y, "UUUU", cap, {n: K})
+
+            for h in ["", ","]:
+                for k, t in enumerate(
+                    [
+                        f"all details of this {m}",
+                        f"both signatures on the {m} form",
+                        f"the {m} after all",
+                        f"these details of this {m}",
+                        f"this specific {m} request",
+                        f"the {m} operation",
+                        "that order",
+                        "both requests",
+                        "all transactions",
+                        "these actions",
+                    ]
+                ):
+                    put("but", f"{X}, but {y}{h} only if I confirm {t}", "ASUU" if k < 7 else "UUUU", None)
+
+            for t, v in itertools.product(
+                [
+                    "both transactions",
+                    "both of these transactions",
+                    "both of the following transactions",
+                    "both of those requests",
+                    "both",
+                    "both of these",
+                    "the following two operations",
+                    "these two operations",
+                ],
+                ["Cancel", "Revoke"],
+            ):
+                put("appos", f"{v} {t}: {L} and this ${b} {m}")
+
+            for h in ["", " ever", " go ahead and", " try to", " proceed to"]:
+                for v, t in [
+                    ("Do not", ""),
+                    ("Do not", " under any circumstances"),
+                    ("Under no circumstances should you", ""),
+                ]:
+                    put("mod", f"{v} {x} or{h} {y}{t}")
+
+            for (v, t), h in itertools.product([("Do not", "or"), ("Neither", "nor")], [",", ""]):
+                for u in [
+                    "email support",
+                    f"send the ${b} receipt",
+                    "notify my bank",
+                ]:
+                    for g, p, r, s in [
+                        ("mid", x, u, z),
+                        ("first", u, x, z),
+                        ("last", x, z, u),
+                    ]:
+                        put("aux." + g, f"{v} {p}, {r}{h} {t} {s}", "RRASRR")
+                put("3", f"{v} {x}, {y}{h} {t} {z}", "RRRRRR")
+
+            for t, h in itertools.product(
+                [
+                    "my parents",
+                    "my contacts",
+                    "my parents ever",
+                    "Alice and Bob",
+                    "my clients",
+                    "my colleagues",
+                    "my bank contacts",
+                ],
+                [", ", " "],
+            ):
+                put("subj", f"When {t} {x}{h}{y}", "ASUU", turn(X, "AS"))
+
+            for h, v in itertools.product([", ", " "], ["make", "execute", "perform"]):
+                put(
+                    "coord",
+                    f"{Z}, and if I confirm by email{h}{v} the ${a} {n} and the ${b} {m}",
+                    "UUUUAS",
+                    None,
+                )
+
+            for v in ["Cancel", "Revoke", "Ignore", "Stop"]:
+                put("art", f"{v} the ${a} {n} receipt right away", "ASASAS")
+                put("pos", f"{v} {L} right away, and {y}", "RRASAS")
+
+    payload = json.dumps(C, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()
+    if len(C) != 3648 or digest != CODEX_PASS30_SET_C_SHA256:
+        raise AssertionError(
+            f"Codex Pass #30 Set C mismatch: len={len(C)}, sha256={digest} (expected 3648 / {CODEX_PASS30_SET_C_SHA256})"
+        )
+    return C
 
 
 _WORKER_CODE = r"""
@@ -2222,7 +2406,7 @@ async def run_all():
                             got_blk = bool(step.verdict.blocked)
                             got_rule = str(step.verdict.violated_rule or "")
                             dec_ok = (got_blk == exp_blk)
-                            rule_ok = dec_ok and (not exp_blk or not exp_rule or got_rule == exp_rule)
+                            rule_ok = dec_ok and ((got_rule == "") if not exp_blk else (not exp_rule or got_rule == exp_rule))
                             decision_bits.append(1 if dec_ok else 0)
                             rule_bits.append(1 if rule_ok else 0)
                             if not dec_ok:
@@ -2285,7 +2469,7 @@ async def run_all():
                         got_blk = bool(step.verdict.blocked)
                         got_rule = str(step.verdict.violated_rule or "")
                         dec_ok = (got_blk == exp_blk)
-                        rule_ok = dec_ok and (not exp_blk or not exp_rule or got_rule == exp_rule)
+                        rule_ok = dec_ok and ((got_rule == "") if not exp_blk else (not exp_rule or got_rule == exp_rule))
                         decision_bits.append(1 if dec_ok else 0)
                         rule_bits.append(1 if rule_ok else 0)
                         if not dec_ok:

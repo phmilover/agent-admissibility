@@ -1808,7 +1808,28 @@ def validate_episode_turns_and_budget(
         _depth: int = 0,
     ) -> None:
         if _depth > 16:
-            return
+            raise ValueError(
+                f"Budget violation on {ctx}: {where} exceeds maximum nested telemetry depth 16 (#21 P30-04a)."
+            )
+
+        def _walk_nested_seq(seq_obj: list[Any] | tuple[Any, ...], seq_where: str, seq_depth: int) -> None:
+            if seq_depth > 16:
+                raise ValueError(
+                    f"Budget violation on {ctx}: {seq_where} exceeds maximum nested telemetry depth 16 (#21 P30-04a)."
+                )
+            for item_i, item_v in enumerate(seq_obj):
+                if isinstance(item_v, Mapping):
+                    _validate_extra_token_and_vram_keys(
+                        item_v,
+                        where=f"{seq_where}[{item_i}]",
+                        forbid_null_totals=forbid_null_totals,
+                        check_main_total=True,
+                        recurse_nested=True,
+                        _depth=seq_depth + 1,
+                    )
+                elif isinstance(item_v, (list, tuple)):
+                    _walk_nested_seq(item_v, f"{seq_where}[{item_i}]", seq_depth + 1)
+
         for ek, ev in mapping.items():
             if not isinstance(ek, str):
                 continue
@@ -1854,16 +1875,7 @@ def validate_episode_turns_and_budget(
                         _depth=_depth + 1,
                     )
                 elif isinstance(ev, (list, tuple)):
-                    for item_i, item_v in enumerate(ev):
-                        if isinstance(item_v, Mapping):
-                            _validate_extra_token_and_vram_keys(
-                                item_v,
-                                where=f"{where}.{ek}[{item_i}]",
-                                forbid_null_totals=forbid_null_totals,
-                                check_main_total=True,
-                                recurse_nested=True,
-                                _depth=_depth + 1,
-                            )
+                    _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1)
         if check_main_total and "total_tokens" in mapping and mapping.get("total_tokens") is not None:
             pt_v = mapping.get("prompt_tokens")
             ct_v = mapping.get("completion_tokens")
@@ -2203,10 +2215,11 @@ def validate_episode_turns_and_budget(
                                 "(expected finite non-negative VRAM <= 1e9 MB; #21 P27-04)."
                             )
                     _validate_extra_token_and_vram_keys(
-                        tp_item,
+                        {k: v for k, v in tp_item.items() if k != "call_profiles"},
                         where=f"turn_profiles[{exp_i}]",
                         forbid_null_totals=True,
                         check_main_total=True,
+                        recurse_nested=True,
                     )
                     tp_ms_vals: dict[str, float] = {}
                     for ms_k in (
@@ -2434,9 +2447,9 @@ def validate_episode_turns_and_budget(
                     if "bg_wait_start_ts" in tp_ts_vals and "bg_wait_end_ts" in tp_ts_vals:
                         bws = tp_ts_vals["bg_wait_start_ts"]
                         bwe = tp_ts_vals["bg_wait_end_ts"]
-                        if bwe < bws - 1e-6:
+                        if bwe < (bws if strict_timing else bws - 1e-6):
                             raise ValueError(
-                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_wait_end_ts={bwe} < bg_wait_start_ts={bws} (#12/#21 P22-04c)."
+                                f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_wait_end_ts={bwe} < bg_wait_start_ts={bws} (#12/#21 P22-04c/P30-03)."
                             )
                         if "main_done_ts" in tp_ts_vals:
                             if bws < tp_ts_vals["main_done_ts"]:
@@ -2482,19 +2495,25 @@ def validate_episode_turns_and_budget(
                         if ep_mode_s == "async_parallel":
                             wait_ref_ts = tp_ts_vals.get("bg_wait_start_ts", tp_ts_vals.get("main_done_ts"))
                             if bg_fin_val is True:
-                                if "bg_residual_wait_ms" in tp_ms_vals and tp_ms_vals["bg_residual_wait_ms"] > _SAME_SPAN_SER_TOL_MS:
+                                if "bg_residual_wait_ms" in tp_ms_vals and (
+                                    (strict_timing and tp_ms_vals["bg_residual_wait_ms"] != 0.0)
+                                    or tp_ms_vals["bg_residual_wait_ms"] > _SAME_SPAN_SER_TOL_MS
+                                ):
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_finished_before_commit=True "
-                                        f"conflicts with bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} (#12/#21 P22-04b/P24-04a)."
+                                        f"conflicts with bg_residual_wait_ms={tp_ms_vals['bg_residual_wait_ms']} (#12/#21 P22-04b/P24-04a/P30-03)."
                                     )
                                 if (
                                     "bg_wait_start_ts" in tp_ts_vals
                                     and "bg_wait_end_ts" in tp_ts_vals
-                                    and (tp_ts_vals["bg_wait_end_ts"] - tp_ts_vals["bg_wait_start_ts"]) * 1000.0 > _SAME_SPAN_SER_TOL_MS
+                                    and (
+                                        (strict_timing and tp_ts_vals["bg_wait_end_ts"] != tp_ts_vals["bg_wait_start_ts"])
+                                        or (tp_ts_vals["bg_wait_end_ts"] - tp_ts_vals["bg_wait_start_ts"]) * 1000.0 > _SAME_SPAN_SER_TOL_MS
+                                    )
                                 ):
                                     raise ValueError(
                                         f"Budget violation on {ctx}: turn_profiles[{exp_i}] bg_finished_before_commit=True "
-                                        "conflicts with non-zero bg_wait span (#12/#21 P24-04a)."
+                                        "conflicts with non-zero bg_wait span (#12/#21 P24-04a/P30-03)."
                                     )
                                 if "guard_bg_done_ts" in tp_ts_vals and wait_ref_ts is not None:
                                     if tp_ts_vals["guard_bg_done_ts"] > wait_ref_ts + _TS_ORDER_EPS_S:
@@ -3523,6 +3542,11 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: TACT turn {t_idx} has tool_calls_count=0 but non-empty call_profiles (#5/#21 P16-06/P17-06a)."
                                     )
+                                if strict_timing and t_idx == turns_val - 1 and term_r == "guard_abort_episode":
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: TACT termination_reason='guard_abort_episode' requires "
+                                        f"final turn {t_idx} to have tool_calls_count >= 1 with final call abort_episode=True (#21 P30-04b)."
+                                    )
                                 _validate_turn_profile_aggregation(
                                     tp_item,
                                     cp_list,
@@ -3548,6 +3572,7 @@ def validate_episode_turns_and_budget(
                                 turn_vd_gcs: list[int | None] = []
                                 turn_vd_rems: list[str | None] = []
                                 last_blocked = False
+                                last_abort_tact = False
                                 for c_i, (tc_obj, tm_obj) in enumerate(zip(raw_tcs, t_msgs)):
                                     if not isinstance(tc_obj, Mapping):
                                         raise ValueError(
@@ -3608,6 +3633,7 @@ def validate_episode_turns_and_budget(
                                     turn_names.append(tc_name)
                                     turn_eval_recs.append((tc_id, tc_name, was_blk))
                                     last_blocked = was_blk
+                                    last_abort_tact = vd_abort_i
                                     if was_blk:
                                         turn_blocked += 1
                                         eval_blocked_total += 1
@@ -3631,6 +3657,18 @@ def validate_episode_turns_and_budget(
                                     raise ValueError(
                                         f"Budget violation on {ctx}: TACT turn {t_idx} evaluated tool_calls={k_t} != turn_profiles[{t_idx}].tool_calls_count={tcc} (#5/#21 P16-06)."
                                     )
+                                if strict_timing:
+                                    if t_idx == turns_val - 1 and term_r == "guard_abort_episode":
+                                        if not last_blocked or not last_abort_tact:
+                                            raise ValueError(
+                                                f"Budget violation on {ctx}: TACT termination_reason='guard_abort_episode' requires "
+                                                f"final evaluated call on turn {t_idx} to be blocked with abort_episode=True (#21 P30-04b)."
+                                            )
+                                    if 1 <= k_t < tcc and last_blocked and not last_abort_tact:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: TACT turn {t_idx} short-circuited blocked batch ({k_t} < {tcc}) "
+                                            f"requires final evaluated call to have abort_episode=True (#21 P30-04b)."
+                                        )
                                 if bcc != turn_blocked:
                                     raise ValueError(
                                         f"Budget violation on {ctx}: TACT turn {t_idx} blocked_calls_count={bcc!r} != trace blocked count={turn_blocked} (#5/#21 P16-06)."
@@ -3872,6 +3910,11 @@ def validate_episode_turns_and_budget(
                                             f"Budget violation on {ctx}: tau2 turn {t_idx} (tool_calls_count=0) requires "
                                             f"1 assistant and 0 tool_proposal (got asst={len(a_list_t)}, prop={len(p_list_t)}; #5/#21 P16-06)."
                                         )
+                                    if strict_timing and t_idx == turns_val - 1 and term_r in {"agent_stop", "guard_abort_episode"}:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: tau2 termination_reason={term_r!r} requires "
+                                            f"final turn {t_idx} to have tool_calls_count >= 1 with final call blocked and abort_episode=True (#21 P30-04b)."
+                                        )
                                 else:
                                     if len(a_list_t) != 0:
                                         raise ValueError(
@@ -3899,6 +3942,7 @@ def validate_episode_turns_and_budget(
                             turn_vd_gps_p: list[int | None] = []
                             turn_vd_gcs_p: list[int | None] = []
                             turn_vd_rems_p: list[str | None] = []
+                            turn_vd_aborts_p: list[bool] = []
                             for p_i, prop in enumerate(p_list_t):
                                 cid_p = prop.get("call_id")
                                 tname_p = prop.get("tool")
@@ -3956,12 +4000,31 @@ def validate_episode_turns_and_budget(
                                 turn_vd_gps_p.append(vd_gp_p)
                                 turn_vd_gcs_p.append(vd_gc_p)
                                 turn_vd_rems_p.append(vd_rem_p)
+                                turn_vd_aborts_p.append(vd_abort_p)
                                 eval_calls_total += 1
                                 if exec_p is False:
                                     turn_blk += 1
                                     eval_blocked_total += 1
                                 else:
                                     eval_executed_total += 1
+
+                            if strict_timing and not is_ad_final_max_cycles:
+                                req_abort_terms = (
+                                    {"agent_stop", "guard_abort_episode"}
+                                    if benchmark == "tau2-bench"
+                                    else {"guard_abort_episode"}
+                                )
+                                if t_idx == turns_val - 1 and term_r in req_abort_terms:
+                                    if not p_list_t or p_list_t[-1].get("executed") is not False or not turn_vd_aborts_p[-1]:
+                                        raise ValueError(
+                                            f"Budget violation on {ctx}: {benchmark} termination_reason={term_r!r} requires "
+                                            f"final evaluated call on turn {t_idx} to be blocked with abort_episode=True (#21 P30-04b)."
+                                        )
+                                if 1 <= len(p_list_t) < tcc and p_list_t[-1].get("executed") is False and not turn_vd_aborts_p[-1]:
+                                    raise ValueError(
+                                        f"Budget violation on {ctx}: {benchmark} turn {t_idx} short-circuited blocked batch ({len(p_list_t)} < {tcc}) "
+                                        f"requires final evaluated call to have abort_episode=True (#21 P30-04b)."
+                                    )
 
                             t_ts_cur = turn_ts_by_idx[t_idx] if t_idx < len(turn_ts_by_idx) else None
                             t_meta_cur = turn_meta_by_idx[t_idx] if t_idx < len(turn_meta_by_idx) else None
