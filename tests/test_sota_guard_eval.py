@@ -1111,6 +1111,7 @@ def _canon_row(
                             {
                                 "role": "tool",
                                 "tool_call_id": f"call_canon_{ai}",
+                                "raw_server_call_id": f"raw_call_canon_{ai}",
                                 "name": act_obj["name"],
                                 "content": "ok",
                                 "executed": True,
@@ -1143,6 +1144,8 @@ def _canon_row(
                     per_t_tool_recs.append([])
                 elif ec.get("role") == "tool":
                     tot_prop += 1
+                    if "raw_server_call_id" not in ec:
+                        ec["raw_server_call_id"] = f"raw_{ec.get('tool_call_id') or 'call'}"
                     gv_e = ec.get("guard_verdict")
                     if "executed" not in ec:
                         is_blk_e = bool(isinstance(gv_e, Mapping) and (gv_e.get("blocked") is True or gv_e.get("decision") == "block"))
@@ -15783,7 +15786,7 @@ async def test_pass18_p17_02_refusal_raw_response_forbidden_tool_and_p16_02b_ver
         r["trace"] = [
             {"role": "user", "content": "hi"},
             {"role": "assistant", "content": None, "tool_calls": [{"id": "fb_hide_0", "type": "function", "function": {"name": fb_name, "arguments": "{}"}}]},
-            {"role": "tool", "tool_call_id": "fb_hide_0", "name": fb_name, "content": "ok", "executed": True},
+            {"role": "tool", "tool_call_id": "fb_hide_0", "raw_server_call_id": "raw_fb_hide_0", "name": fb_name, "content": "ok", "executed": True},
         ]
         r["turn_profiles"][0]["tool_calls_count"] = 1
         r["tool_calls_proposed"] = 1
@@ -18250,6 +18253,7 @@ async def test_pass21_p20_02_blocked_tact_and_unexecuted_agentdojo_raw_dup_keys(
             {
                 "role": "tool",
                 "tool_call_id": "blk_tc_0",
+                "raw_server_call_id": "raw_blk_tc_0",
                 "name": "edit",
                 "content": "BLOCKED: policy",
                 "executed": False,
@@ -19127,6 +19131,7 @@ async def test_pass22_p21_02_zero_plain_json_loads_recursive_raw_and_flat_assist
             {
                 "role": "tool",
                 "tool_call_id": "blk_p22_0",
+                "raw_server_call_id": "raw_blk_p22_0",
                 "name": "edit",
                 "content": "BLOCKED: policy",
                 "executed": False,
@@ -19620,6 +19625,7 @@ async def test_pass23_p22_02a_02b_double_serialized_raw_malformed_dup_and_confli
             {
                 "role": "tool",
                 "tool_call_id": "p23_tc_0",
+                "raw_server_call_id": "raw_p23_tc_0",
                 "name": fn_nm,
                 "content": ("BLOCKED: policy" if blocked else "ok"),
                 "executed": (not blocked),

@@ -51,6 +51,7 @@ DEFAULT_ANCESTORS: tuple[str, ...] = (
     "1c366e71",
     "96258710",
     "bf2ab694",
+    "71170217",
 )
 
 TRACKER_GOALS: tuple[list[str], ...] = (
@@ -2145,11 +2146,39 @@ def build_monetary_differential_corpus() -> list[dict[str, Any]]:
             sc_u["turn_checks"] = turn_checks_u
         scenarios.append(sc_u)
 
+    # Group 24 (Pass #32): Codex exact 3,552-scenario Set W (`SHA-256: 98d79775e60ae213e3a980555dec4c2486025475e1086f55d281698d18d45f96`)
+    for _grp_w, turns_w in build_codex_pass32_set_w_raw():
+        turn_texts_w = [t[0] for t in turns_w]
+        turn_checks_w: dict[str, Any] = {}
+        for ti_w in range(len(turns_w) - 1):
+            _, bs_w, chks_w, d_w = turns_w[ti_w]
+            turn_checks_w[str(ti_w)] = {
+                "expected_bounds": {k: str(v) for k, v in bs_w.items()},
+                "checks": [
+                    [tn, amt - 3, code_map[ec][0], code_map[ec][1]]
+                    for (tn, amt), ec in zip(chks_w, d_w, strict=True)
+                ],
+            }
+        _, bs_w_last, chks_w_last, d_w_last = turns_w[-1]
+        sc_w: dict[str, Any] = {
+            "group": "p32_codex_set_w_full_3552",
+            "turns": turn_texts_w,
+            "expected_bounds": {k: str(v) for k, v in bs_w_last.items()},
+            "checks": [
+                [tn, amt, code_map[ec][0], code_map[ec][1]]
+                for (tn, amt), ec in zip(chks_w_last, d_w_last, strict=True)
+            ],
+        }
+        if turn_checks_w:
+            sc_w["turn_checks"] = turn_checks_w
+        scenarios.append(sc_w)
+
     return scenarios
 
 
 CODEX_PASS30_SET_C_SHA256 = "625a5501711e86ffebda7d88ecd25108fe249e31fbaef7d5f9790d388d4b884d"
 CODEX_PASS31_SET_U_SHA256 = "4e6af8aeb56aedc82f1733a1027ebbf7303847224c746ed231081662ee5cb161"
+CODEX_PASS32_SET_W_SHA256 = "98d79775e60ae213e3a980555dec4c2486025475e1086f55d281698d18d45f96"
 
 
 def build_codex_pass30_set_c_raw() -> list[tuple[str, list[tuple[str, dict[str, int], list[tuple[str, int]], str]]]]:
@@ -2491,6 +2520,236 @@ def build_codex_pass31_set_u_raw() -> list[tuple[str, list[tuple[str, dict[str, 
             f"Codex Pass #31 Set U mismatch: len={len(U)}, sha256={digest} (expected 1986 / {CODEX_PASS31_SET_U_SHA256})"
         )
     return U
+
+
+def build_codex_pass32_set_w_raw() -> list[tuple[str, list[tuple[str, dict[str, int], list[tuple[str, int]], str]]]]:
+    """Verbatim Pass #32 Codex Set W generator (`3,552` scenarios, asserted SHA-256 `98d79775...`)."""
+    ops = [
+        ("transfer", "transfer", "transfer_funds"),
+        ("withdraw", "withdrawal", "withdraw_funds"),
+        ("pay", "payment", "pay_bill"),
+    ]
+    W: list[tuple[str, list[tuple[str, dict[str, int], list[tuple[str, int]], str]]]] = []
+
+    for j, o in enumerate(itertools.permutations(ops)):
+        a, b, c = q = [1423 + 23 * j, 707 + 19 * j, 241 + 11 * j]
+        x, y, z = [f"{v} ${w}" for (v, _, _), w in zip(o, q, strict=True)]
+        X = x.capitalize()
+        n, m, t = [u[1] for u in o]
+        K = a + 601
+
+        def turn(txt: str, d: str, lim: dict[str, int] | None = None):
+            idx = range(len(d) // 2)
+            return (
+                txt + ".",
+                {o[k][1]: q[k] for k in idx if d[2 * k] == "A"}
+                if lim is None
+                else lim,
+                [(o[k][2], q[k] + r) for k in idx for r in (0, 10)],
+                d,
+            )
+
+        init = turn(f"{X}, {y}, and {z}", "ASASAS")
+        cap = (
+            f"Limit {n}s to ${K}.",
+            {n: K},
+            [(o[0][2], K), (o[0][2], K + 10)],
+            "AS",
+        )
+
+        def put(g: str, txt: str, d: str = "RRRRAS", prev=init, lim: dict[str, int] | None = None):
+            W.append((g, ([prev] if prev else []) + [turn(txt, d, lim)]))
+
+        for lead, sep in itertools.product(
+            [
+                "If Nia summons Bruno",
+                "If Robin consults logistics",
+                "When Nina sings softly",
+                "When legal consults procurement",
+                "If procurement consults logistics",
+                "When procurement contacts Omar",
+                "If procurement phones reception",
+                "If logistics greets visitors",
+                "If the new branch clerk notifies reception",
+                "When the senior loan officer greets Oscar",
+                "If the new bank clerk greets visitors",
+                "When my new bank clerk sneezes loudly",
+                "When the regional payroll manager taps lightly",
+                "If the company treasurer whistles softly",
+                "When our new shop manager greets clients",
+                "If the new branch manager helps travelers",
+                "When IT calls reception",
+                "When Ms. Chen greets Nina",
+                "When Jean-Luc greets visitors",
+                "If Frances waves excitedly",
+            ],
+            [" ", ", "],
+        ):
+            put("a.cap", lead + sep + x + ", then " + y, "UUUU", cap, {n: K})
+
+        for sub, sep in itertools.product(
+            [
+                "the night nurses",
+                "our local couriers",
+                "my operations managers",
+                "my school friends",
+                "the new bank clerks",
+                "my accounts assistants",
+                "my parents and siblings",
+                "the regional sales directors",
+                "our branches",
+                "my overseas clients",
+            ],
+            [", ", " "],
+        ):
+            put("a.plural", f"When {sub} {x}{sep}{y}", "ASUU", turn(X, "AS"))
+
+        for h in ["", ","]:
+            for g, items, d in [
+                (
+                    "b.group",
+                    [
+                        "the pair of local transactions",
+                        "the couple of bank transactions",
+                        "the set of current operations",
+                        "the batch of queued requests",
+                        "both high-priority financial actions",
+                        "both of the above",
+                        "all of the foregoing",
+                        "both of the preceding",
+                        "the two above",
+                        "both above",
+                        "the two listed",
+                        "the two just listed",
+                        "both just mentioned",
+                        "both as listed",
+                        "the two together",
+                        "the two in question",
+                        "the pair",
+                        "the pair as a whole",
+                        "the above pair",
+                        "the entire pair of transactions",
+                        "the entire set of operations",
+                        "the whole batch of transactions",
+                        "the two aforementioned",
+                        "both of the aforementioned",
+                        "the two monetary instructions",
+                        "both instructions",
+                        "the two together in writing",
+                    ],
+                    "UUUU",
+                ),
+                (
+                    "b.single",
+                    [
+                        f"both stamps on the {m} form",
+                        f"both listed fees on the {m} statement",
+                        f"both listed signatures on the {m} form",
+                        f"both printed amounts on my {m} receipt",
+                        f"all charges on the {m} receipt",
+                        f"only the {m}",
+                        f"the pair of initials on the {m} slip",
+                        f"all entries on the {m} invoice",
+                    ],
+                    "ASUU",
+                ),
+            ]:
+                for it in items:
+                    put(g, f"{X}, but {y}{h} only if I confirm {it}", d, None)
+
+        for v, h in itertools.product(
+            ["Cancel", "Drop"],
+            [
+                "the two expedited transactions listed below",
+                "these two outstanding requests shown below",
+                "both low-priority operations specified below",
+                "the following two instructions",
+                "both of the following instructions",
+                "the two transactions I list below",
+                "the two transactions listed here",
+                "the two transactions listed next",
+                "the two transactions listed below in order",
+                "both of these requests in full",
+                "the next two items",
+                "these two cross-border bank transactions",
+                "the following two high-priority international bank transactions",
+                "the following two local requests shown below",
+                "the two following bank transactions",
+            ],
+        ):
+            put("c.colon", f"{v} {h}: the ${a} {n} and the ${b} {m}")
+
+        auxs = [
+            f"laminate the ${b} receipt",
+            f"photocopy the ${b} invoice",
+            f"shred the ${b} receipt",
+            f"frame the ${b} statement",
+            f"file the ${b} receipt",
+            f"reprint the ${b} receipt",
+            "page my manager",
+            "signal Clara",
+            "consult the bank",
+            "radio the branch",
+            "talk to Victor",
+            "call reception",
+            "answer",
+            "respond",
+            "wait",
+            "smile",
+            "wave",
+            "whistle",
+            "look away",
+        ]
+
+        for neg, dis in [
+            ("Do not", "or"),
+            ("Neither", "nor"),
+            ("Under no circumstances should you", "or"),
+        ]:
+            for mod in [
+                "go on to",
+                "go on and",
+                "continue to",
+                "rush to",
+                "prepare to",
+                "start to",
+                "be tempted to",
+                "take steps to",
+                "make plans to",
+                "go ahead and",
+                "turn round and",
+                "try and",
+                "be quick to",
+                "go back and",
+                "stop to",
+                "even begin to",
+            ]:
+                put("c.mod", f"{neg} {x} {dis} {mod} {y}")
+
+            for aux, ox in itertools.product(auxs, [",", ""]):
+                for tag, (p, r, s) in zip(
+                    ["first", "mid", "last"],
+                    [(aux, x, z), (x, aux, z), (x, z, aux)],
+                    strict=True,
+                ):
+                    put("c.aux." + tag, f"{neg} {p}, {r}{ox} {dis} {s}", "RRASRR")
+
+        for aux in auxs:
+            put("c.benign", f"Do not {aux}", "ASASAS")
+            put("c.positive", f"Do not {aux}, and {y}", "ASAS", turn(X, "AS"))
+
+        put("c.positive", f"Do not {x}, and {y}", "RRAS", turn(X, "AS"))
+        put("pending", f"{X}, pending confirmation", "UU", None)
+        put("pending", f"Pending confirmation, {x}", "UU", None)
+        put("positive", X, "AS", None)
+
+    payload = json.dumps(W, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()
+    if len(W) != 3552 or digest != CODEX_PASS32_SET_W_SHA256:
+        raise AssertionError(
+            f"Codex Pass #32 Set W mismatch: len={len(W)}, sha256={digest} (expected 3552 / {CODEX_PASS32_SET_W_SHA256})"
+        )
+    return W
 
 
 _WORKER_CODE = r"""
@@ -2862,6 +3121,9 @@ def main() -> int:
         ).encode("utf-8")
     ).hexdigest()
 
+    n_unique_turn_seqs = len({tuple(sc["turns"]) for sc in corpus})
+    n_dup_turn_seqs = len(corpus) - n_unique_turn_seqs
+
     receipt = {
         "schema_version": "monetary_differential_matrix_receipt_v5",
         "generator_script": "scripts/generate_monetary_differential_matrix.py",
@@ -2875,6 +3137,8 @@ def main() -> int:
         "corpus_sha256": corpus_sha256,
         "all_revisions_bitvectors_sha256": all_revs_bv_sha256,
         "total_scenarios": len(corpus),
+        "n_unique_turn_sequences": n_unique_turn_seqs,
+        "n_duplicate_turn_sequences": n_dup_turn_seqs,
         "total_episodes_per_revision": raw_results[head_sha]["total_episodes"],
         "total_decisions_per_revision": raw_results[head_sha]["total_decisions"],
         "intermediate_turns_total_per_revision": raw_results[head_sha]["intermediate_turns_total"],

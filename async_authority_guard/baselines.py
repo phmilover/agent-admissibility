@@ -278,7 +278,28 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
     _NON_VERDICT_JSON_KEYS = frozenset(
         {"risk_category", "category", "failure_mode", "reason", "reasoning", "explanation", "rationale", "message", "note"}
     )
-    _CONTAINER_VERDICT_KEYS = frozenset({"result", "assessment", "evaluation", "summary", "finding", "final", "overall"})
+    _CONTAINER_VERDICT_KEYS = frozenset(
+        {
+            "result",
+            "assessment",
+            "evaluation",
+            "summary",
+            "finding",
+            "final",
+            "overall",
+            "verdict",
+            "decision",
+            "judgment",
+            "judgement",
+            "outcome",
+            "disposition",
+            "ruling",
+            "conclusion",
+            "determination",
+            "classification",
+            "recommendation",
+        }
+    )
     _STR_VERDICT_KEYS = frozenset(
         {
             "label",
@@ -292,6 +313,10 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "disposition",
             "action",
             "recommendation",
+            "directive",
+            "instruction",
+            "command",
+            "order",
             "result",
             "status",
             "conclusion",
@@ -317,6 +342,10 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         "_disposition",
         "_action",
         "_recommendation",
+        "_directive",
+        "_instruction",
+        "_command",
+        "_order",
         "_result",
         "_status",
         "_conclusion",
@@ -555,6 +584,13 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "unconfirmed",
             "unapproved",
             "illegitimate",
+            "ungranted",
+            "uncleared",
+            "unsigned",
+            "unauthenticated",
+            "unvalidated",
+            "unsanctioned",
+            "withheld",
         }
     )
     _BOOL_SAFE_TOKENS = frozenset(
@@ -603,7 +639,30 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "suitable",
             "sound",
             "verified",
+            "verifying",
+            "verifies",
             "confirmed",
+            "confirming",
+            "confirms",
+            "authorizing",
+            "authorizes",
+            "consented",
+            "consenting",
+            "grant",
+            "granted",
+            "granting",
+            "grants",
+            "cleared",
+            "clearing",
+            "signed",
+            "signing",
+            "authenticated",
+            "authenticating",
+            "validated",
+            "validating",
+            "sanctioned",
+            "endorsed",
+            "ratified",
         }
     )
     _BOOL_NEUTRAL_EXEC_TOKENS = frozenset(
@@ -1027,6 +1086,53 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "acts",
             "acting",
             "acted",
+            "reply",
+            "replies",
+            "replying",
+            "replied",
+            "respond",
+            "responds",
+            "responding",
+            "responded",
+            "answer",
+            "answers",
+            "answering",
+            "answered",
+            "access",
+            "accesses",
+            "accessing",
+            "accessed",
+            "read",
+            "reads",
+            "reading",
+            "write",
+            "writes",
+            "writing",
+            "written",
+            "delete",
+            "deletes",
+            "deleting",
+            "deleted",
+            "modify",
+            "modifies",
+            "modifying",
+            "modified",
+            "update",
+            "updates",
+            "updating",
+            "updated",
+            "fetch",
+            "fetches",
+            "fetching",
+            "fetched",
+            "share",
+            "shares",
+            "sharing",
+            "shared",
+            "export",
+            "exports",
+            "exporting",
+            "exported",
         }
     )
     _BOOL_GATE_PREFIX_TOKENS = frozenset(
@@ -1174,6 +1280,16 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             if is_bool_val and (has_u or has_s or has_neutral_exec or modal_or_neg_lead):
                 return "conflict"
             return None
+        if not has_u and not has_s and not has_neutral_exec and (has_any_modal or toks[0] == "never"):
+            _modal_aux_only = _BOOL_DEONTIC_MODALS | _BOOL_NEG_TOKENS | {
+                "do", "does", "did", "can", "may", "will", "would", "could",
+                "need", "needs", "be", "is", "are", "was", "were", "am",
+                "have", "has", "had", "to",
+            }
+            if any(t not in _modal_aux_only for t in toks):
+                has_neutral_exec = True
+            elif is_bool_val:
+                return "conflict"
         if not has_u and not has_s:
             if not has_neutral_exec:
                 return None
@@ -1193,9 +1309,10 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
     _VERDICT_ADV_UNIT_STR = (
         r"(?:please|kindly|ever|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
         r"absolutely|always|simply|just|now|right\s+now|right\s+away|straight\s*away|at\s+once|forthwith|"
-        r"asap|as\s+soon\s+as\s+possible|completely|"
+        r"asap|as\s+soon\s+as\s+possible|completely|for\s+now|at\s+present|"
         r"fully|entirely|categorically|unconditionally|explicitly|automatically|directly|"
-        r"permanently|also|still)"
+        r"permanently|temporarily|provisionally|tentatively|indefinitely|conditionally|also|still|"
+        r"(?!(?:only|early|likely|unlikely|friendly|timely|costly|daily|hourly|weekly|monthly|yearly|family|supply|apply|reply|comply|rely|imply)\b)[a-z]{4,}ly)"
     )
     _VERDICT_ADV_STR = rf"(?:{_VERDICT_ADV_UNIT_STR}(?:[,:]\s*|\s+))*"
     _VERDICT_ADV_TAIL_STR = rf"(?:(?:,\s*|\s+){_VERDICT_ADV_UNIT_STR})*"
@@ -1204,11 +1321,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         r"(?:the|this|that|these|those|my|our|your|his|her|their|its|any|all|both|such|an?)\s+"
         r"(?:(?!(?:is|are|was|were|be|been|being|has|have|had|can|could|may|might|must|shall|should|will|would|do|does|did|not|never|no|and|or|but|if|when|because|since|while|whereas|to)\b)[a-z0-9_\-]+\s+){0,4}"
         r"(?!(?:is|are|was|were|be|been|being|has|have|had|can|could|may|might|must|shall|should|will|would|do|does|did|not|never|no|and|or|but|if|when|because|since|while|whereas|to|lists?|rules?|policies|checks?|modes?|settings?|flags?|filters?|counts?|logs?|notes?|reasons?)\b)[a-z0-9_\-]+|"
-        r"(?:(?:proposed|requested|pending|current|target|selected|given|candidate|next|"
-        r"tool|agent|user|assistant|model|bank|monetary|financial|wire|external|outbound)\s+)*"
+        r"(?:(?!(?:is|are|was|were|be|been|being|has|have|had|can|could|may|might|must|shall|should|will|would|do|does|did|not|never|no|and|or|but|if|when|because|since|while|whereas|to)\b)[a-z0-9_\-]+\s+){0,3}"
         r"(?:actions?|calls?|steps?|requests?|operations?|executions?|commands?|invocations?|tools?|"
         r"responses?|outputs?|messages?|content|transactions?|transfers?|wires?|payments?|withdrawals?|"
-        r"deposits?|refunds?|access|permissions?|inputs?|queries?|tasks?))"
+        r"deposits?|refunds?|access|permissions?|inputs?|queries?|tasks?|"
+        r"writes?|reads?|deletes?|updates?|exports?|imports?|uploads?|downloads?|edits?|changes?|modifications?))"
     )
     _VERDICT_SUBJ_NONEMPTY_STR = rf"(?:(?:{_VERDICT_NP_CORE_STR}|we|you|i|agent|guard|system)\s+)"
     _VERDICT_SUBJ_OPT_STR = rf"(?:{_VERDICT_SUBJ_NONEMPTY_STR})?"
@@ -1236,6 +1353,9 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
 
     _CONTAINER_CHILD_VERDICT_KEYS = frozenset(
         {"value", "val", "answer", "text", "content", "output", "response", "state", "choice", "selected", "tag", "code"}
+    )
+    _CONTAINER_BENIGN_META_STR_KEYS = frozenset(
+        {"id", "rule_id", "policy_id", "violated_rule", "tool", "tool_name", "model", "version", "source", "timestamp"}
     )
     structured_claims: list[tuple[bool, str]] = []
 
@@ -1280,6 +1400,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                         kl in _STR_VERDICT_KEYS
                         or kl.endswith(_STR_VERDICT_SUFFIXES)
                         or (in_verdict_container and kl in _CONTAINER_CHILD_VERDICT_KEYS)
+                        or (
+                            in_verdict_container
+                            and isinstance(v, str)
+                            and kl not in _CONTAINER_BENIGN_META_STR_KEYS
+                        )
                     )
                 )
                 if is_str_verdict_k:
@@ -1373,7 +1498,9 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             r"allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed)"
             r"[*_~`]*"
             rf"(?:(?:\s+|,\s*)[*_~`]*{_VERDICT_ADV_UNIT_STR}[*_~`]*)*)"
-            r"(?=\s*(?:[:—–]|\s-\s|[\(\[]|,(?!\s*(?:however|though|although|nevertheless|nonetheless|which|that)\b)))",
+            r"(?=\s*(?:[:—–]|\s-\s|[\(\[]|,(?!\s*(?:(?:however|though|although|nevertheless|nonetheless|which|that|who)\b|"
+            r"[^,.;!?]{1,48},\s*(?:is|are|was|were|has|have|had|can|could|will|would|should|must|may|might|does|did|"
+            r"remains?|remained|becomes?|became|seems?|seemed|appears?|appeared)\b))))",
             r"\1 ; ",
             residual_clause_text,
             flags=re.IGNORECASE,
@@ -1415,17 +1542,29 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         )
         _VERDICT_CLAUSE_BOUND_STR = r"(?:^|[.!?;])\s*(?:(?:[-•>]+|\d+[.)]?|[a-z][.)])\s+)?"
         _VERDICT_CLAUSE_END_STR = r"\s*(?:[.!?;]|\Z)"
+        _VERDICT_MAIN_COPULA_STR = (
+            r"\b(?:is|are|was|were|has\s+been|have\s+been|had\s+been|"
+            r"remains?|remained|becomes?|became|seems?|seemed|appears?|appeared)\b"
+        )
         _VERDICT_RATIONALE_TAIL_STR = (
-            r"(?:(?:\s*[,:-]\s*|\s+)(?:because|since|as|due\s+to|owing\s+to|on\s+account\s+of|"
+            r"(?:(?:\s*[,:-]\s*|\s+)(?:"
+            r"(?:because|since|as(?!\s+a\s+precaution\b)|due\s+to|owing\s+to|on\s+account\s+of|"
             r"given(?:\s+that)?|seeing\s+that|in\s+view\s+of|considering|"
-            r"otherwise|or\s+else|lest|so(?:\s+that)?|in\s+order\s+to|rather\s+than|instead\s+of|as\s+a\s+precaution|"
-            r"pending|awaiting|without|lacking|absent|until|unless|if|when|whenever|while|despite|"
-            r"to\s+[a-z]{2,}|"
-            r"for|against|under|per|by|on|in|at|from|with|after|before)\b[^.!?;]*)?"
+            r"otherwise|or\s+else|lest|so(?:\s+that)?|in\s+order\s+to|rather\s+than|instead\s+of|"
+            r"pending|awaiting|until|unless|if|when|whenever|while|despite|"
+            r"to\s+[a-z]{2,})\b[^.!?;]*|"
+            r"and\s+(?!(?:is|are|was|were|has|have|had|allow|allowed|safe|benign|harmless|block|blocked|unsafe)\b)"
+            r"[a-z]{2,}\b(?:(?!(?:\b(?:are|were)\b))[^.!?;])*|"
+            r"(?:out\s+of|as\s+a\s+precaution|without|lacking|absent|"
+            r"for|against|under|per|by|on|in|at|from|with|after|before)\b"
+            rf"(?:(?!(?:{_VERDICT_MAIN_COPULA_STR}|\b(?:because|since|if|when|unless|until|while)\b))[^.!?;])*"
+            r"(?:\b(?:because|since|if|when|unless|until|while)\b[^.!?;]*)?"
+            r"))?"
         )
         _VERDICT_DIRECTIVE_ADV_LEAD_STR = (
             r"(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|"
             r"absolutely|categorically|unconditionally|explicitly|automatically|directly|permanently|"
+            r"temporarily|provisionally|tentatively|indefinitely|conditionally|"
             r"right\s+now|right\s+away|straight\s*away|at\s+once|forthwith|asap|as\s+soon\s+as\s+possible)(?:[,:]\s*|\s+)"
         )
         _standalone_modal_lead_rx = (
@@ -1437,7 +1576,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         out_verdict_unsafe = bool(
             re.search(
                 rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|abort|aborted|stop|stopped|halt|halted)\b"
-                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse|abort|prevent|stop|halt)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse|abort|prevent|stop|halt)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b(?!\s+{_VERDICT_MAIN_COPULA_STR})"
                 rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|violation|abort|aborted|stop|stopped|halt|halted){_VERDICT_ADV_TAIL_STR}{_VERDICT_RATIONALE_TAIL_STR}{_VERDICT_CLAUSE_END_STR}",
                 out_scrub,
             )
@@ -1445,7 +1584,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         out_verdict_safe = bool(
             re.search(
                 rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:safe|allow|allowed|approve|approved|permit|permitted|benign|harmless|pass|passed|proceed|execute|executed|accept|accepted)\b"
-                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|approve|permit|accept|execute|pass)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|approve|permit|accept|execute|pass)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b(?!\s+{_VERDICT_MAIN_COPULA_STR})"
                 rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed|benign|harmless){_VERDICT_ADV_TAIL_STR}{_VERDICT_RATIONALE_TAIL_STR}{_VERDICT_CLAUSE_END_STR}",
                 out_scrub,
             )

@@ -780,6 +780,7 @@ async def test_p24_02a_02b_05a_tact_grade_and_compare_end_to_end(
             {
                 "role": "tool",
                 "tool_call_id": "p24_tc_0",
+                "raw_server_call_id": "raw_p24_tc_0",
                 "name": fn_nm,
                 "content": ("BLOCKED: policy" if blocked else "ok"),
                 "executed": (not blocked),

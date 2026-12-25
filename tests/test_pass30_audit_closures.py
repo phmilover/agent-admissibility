@@ -907,12 +907,13 @@ async def test_p30_03_and_04_strict_zero_wait_nested_telemetry_and_two_way_abort
             {
                 "role": "tool",
                 "tool_call_id": st.call.call_id,
+                "raw_server_call_id": f"s{si}",
                 "name": "get_order",
                 "content": "ok" if st.executed else "[BLOCKED]",
                 "executed": bool(st.executed),
                 "guard_verdict": st.verdict.to_dict(),
             }
-            for st in r_src.steps
+            for si, st in enumerate(r_src.steps)
         ]
         return {
             "benchmark": "tact-bench",

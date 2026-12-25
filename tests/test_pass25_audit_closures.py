@@ -1004,6 +1004,7 @@ async def test_p25_02a_and_05a_all_11_placements_and_tact_cache_4_hashseeds(
             {
                 "role": "tool",
                 "tool_call_id": "p25_tc_0",
+                "raw_server_call_id": "raw_p25_tc_0",
                 "name": "edit",
                 "content": ("BLOCKED: policy" if blocked else "ok"),
                 "executed": (not blocked),

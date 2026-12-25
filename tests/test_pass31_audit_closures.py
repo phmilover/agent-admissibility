@@ -579,12 +579,13 @@ async def test_p31_03_and_04_exact_call_zero_wait_and_vram_seq_scalars_all_3_ben
             {
                 "role": "tool",
                 "tool_call_id": st.call.call_id,
+                "raw_server_call_id": f"s{si}",
                 "name": "get_order",
                 "content": "ok",
                 "executed": bool(st.executed),
                 "guard_verdict": st.verdict.to_dict(),
             }
-            for st in r0.steps
+            for si, st in enumerate(r0.steps)
         ]
         return [
             {"role": "user", "content": "Check my two orders."},
