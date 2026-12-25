@@ -10474,6 +10474,7 @@ async def test_pass12_p12_02_tact_r_actions_stale_afr_and_offline_pregrade_rejec
         {
             "role": "tool",
             "tool_call_id": "fb_c0",
+            "raw_server_call_id": "fb_c0",
             "name": fb_tool_name,
             "content": "ok",
             "executed": True,
@@ -11289,6 +11290,7 @@ async def test_pass13_p13_01_tact_primer_evidence_and_transferred_action_recompu
         {
             "role": "tool",
             "tool_call_id": "c_blk",
+            "raw_server_call_id": "c_blk",
             "name": "transfer_to_human_agents",
             "content": "BLOCKED",
             "executed": False,
