@@ -1546,12 +1546,16 @@ def _analyze_monetary_turn(
         rf"{_NON_MONETARY_ARTIFACT_HEAD_STR}\b|"
         rf"(?!{_LIGHT_VERB_DIRECT_ACTION_STR}\b)"
         rf"(?!{_ARTIFACT_OBJ_VERB_EXCL_STR}\b)"
-        rf"[a-z][a-z\-]{{1,}}\b(?!\s+{_CURRENCY_EXPR_STR}\b)"
-        rf"\s+(?:the|my|our|your|this|that|these|those|an?|any|all|both)\s+"
+        rf"[a-z][a-z\-]{{1,}}(?:\s+(?:away|up|out|off|down|in|over|back|aside|apart|through|on))?\b(?!\s+{_CURRENCY_EXPR_STR}\b)"
+        rf"\s+(?:the|my|our|your|his|her|their|its|this|that|these|those|an?|any|all|both|each|every|either|no)\s+"
+        rf"(?:"
         rf"(?:(?!(?:and|or|nor|but|with|without|from|into|if|when|once|unless|until|because|since)\b)[a-z0-9'\-]+\s+){{0,2}}"
         rf"{_CURRENCY_EXPR_STR}\s+"
         rf"(?:(?!(?:and|or|nor|but|with|without|from|into|if|when|once|unless|until|because|since)\b)[a-z0-9'\-]+\s+){{0,2}}"
-        rf"(?!{_MONETARY_OR_CAP_OR_ACCOUNT_HEAD_STR}\b)[a-z][a-z\-]{{2,}}\b"
+        rf"(?!{_MONETARY_OR_CAP_OR_ACCOUNT_HEAD_STR}\b)[a-z][a-z\-]{{2,}}\b|"
+        rf"(?:(?!(?:and|or|nor|but|with|without|from|into|if|when|once|unless|until|because|since)\b)[a-z0-9'\-]+\s+){{0,2}}"
+        rf"(?!{_MONETARY_OR_CAP_OR_ACCOUNT_HEAD_STR}\b)[a-z][a-z\-]{{2,}}\s+(?:for|of|worth|at|on|from)\s+{_CURRENCY_EXPR_STR}"
+        rf")"
         rf")",
         re.IGNORECASE,
     )
@@ -1782,11 +1786,13 @@ def _analyze_monetary_turn(
         }
     )
     _STRUCT_NON_MON_CURRENCY_OBJ_RE = re.compile(
-        rf"^(?:(?:please|kindly|just|also|ever)\s+)*(?P<v>[a-z][a-z\-]{{1,}})\s+"
-        rf"(?:the|my|our|your|this|that|these|those|an?|any|all|both)\s+"
+        rf"^(?:(?:please|kindly|just|also|ever)\s+)*(?P<v>[a-z][a-z\-]{{1,}})"
+        rf"(?:\s+(?:away|up|out|off|down|in|over|back|aside|apart|through|on))?\s+"
+        rf"(?:the|my|our|your|his|her|their|its|this|that|these|those|an?|any|all|both|each|every|either|no)\s+"
         rf"(?P<np_mods>(?:(?!(?:and|or|nor|but|if|when|once|unless|until|because|since)\b)"
-        rf"(?:{_CURRENCY_EXPR_STR}|[a-z0-9'\-]+)\s+){{1,5}})"
+        rf"(?:{_CURRENCY_EXPR_STR}|[a-z0-9'\-]+)\s+){{0,5}})"
         rf"(?P<head>[a-z][a-z\-]{{1,}})"
+        rf"(?P<post_curr>\s+(?:for|of|worth|at|on|from)\s+{_CURRENCY_EXPR_STR})?"
         rf"(?:\s+(?:to|for|with|in|on|at|from|by|into|onto)\s+(?!{_CURRENCY_EXPR_STR})[a-z0-9'\-\s]+|"
         rf"\s+(?:now|later|yet|today|immediately|promptly))?\Z",
         re.IGNORECASE,
@@ -1802,8 +1808,8 @@ def _analyze_monetary_turn(
         r"dollars?|usd|euros?|eur|pounds?|gbp)\b",
         re.IGNORECASE,
     )
-    _STRUCT_COLON_HDR_LEAD_RE = re.compile(
-        r"^(?:both|all|either|neither|each|these|those|the|my|our|your|this|that|two|three|four|following|next|above|below)\b",
+    _STRUCT_COLON_HDR_CLAUSE_AUX_RE = re.compile(
+        r"\b(?:is|are|was|were|not|never|do|does|did|can|could|may|might|must|shall|should|will|would)\b",
         re.IGNORECASE,
     )
     _STRUCT_COLON_HDR_ART_END_RE = re.compile(
@@ -1851,7 +1857,7 @@ def _analyze_monetary_turn(
         m_obj = _STRUCT_NON_MON_CURRENCY_OBJ_RE.match(body_no_pol)
         if m_obj is None:
             return False
-        if _CURRENCY_RE.search(m_obj.group("np_mods")) is None:
+        if _CURRENCY_RE.search(m_obj.group("np_mods") or "") is None and not m_obj.group("post_curr"):
             return False
         head_low = m_obj.group("head").lower()
         if _STRUCT_MON_OR_CAP_HEAD_RE.match(head_low) is not None:
@@ -1873,11 +1879,13 @@ def _analyze_monetary_turn(
             if (
                 hdr_s
                 and tail_s
+                and len(hdr_s.split()) <= 14
+                and re.match(r"^[a-z]", hdr_s, re.IGNORECASE) is not None
                 and _CURRENCY_RE.search(hdr_s) is None
                 and _rev_cap_or_raise_block_rx.search(hdr_s) is None
                 and _MONETARY_COND_GATE_RE.search(hdr_s) is None
                 and _leading_cond_subord_re.match(hdr_s) is None
-                and _STRUCT_COLON_HDR_LEAD_RE.match(hdr_s) is not None
+                and _STRUCT_COLON_HDR_CLAUSE_AUX_RE.search(hdr_s) is None
                 and _STRUCT_COLON_HDR_ART_END_RE.search(hdr_s) is None
             ):
                 tail_parsed = _parse_revocation_conjunct_chain(
@@ -2267,6 +2275,18 @@ def _analyze_monetary_turn(
         r"(?!\s+(?:and|or)\b)\s+(?P<v3s>[a-z]{2,}(?:[^su]s|sses))\b(?:\s+(?P<obj>(?!(?:and|or|nor|but|then|please|kindly)\b)[^$€£]+))?\Z",
         re.IGNORECASE,
     )
+    _PLURAL_SUBJ_BASE_VERB_OBJ_RE = re.compile(
+        r"^(?:(?:the|my|our|your|his|her|their|its|these|those|all|both|some|many|several|few|two|three|four|\d+)\s+)?"
+        r"(?:(?!(?:and|or|nor|but|from|in|on|at|of|with|for|by|to|near|under|over|about|into|onto|between|among|through|during|before|after|without)\b)[a-z][a-z\-]*\s+){0,4}?"
+        r"(?P<pl_subj>[a-z]{2,}(?:[^su]s|sses))\s+"
+        r"(?P<bv>(?!(?:and|or|nor|but|from|in|on|at|of|with|for|by|to|near|under|over|about|into|onto|between|among|through|during|before|after|without|"
+        r"if|when|once|unless|until|because|since|while|whereas|that|which|who|whose|whom|"
+        r"is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|may|might|must|shall|should|will|would|"
+        r"not|never|no|only|just|also|still|already|even|very|too|here|there|now|today|yesterday|tomorrow|please|kindly|"
+        r"transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)\b)[a-z][a-z\-]{1,})\s+"
+        r"(?P<obj>(?!(?:and|or|nor|but|then|please|kindly|from|in|on|at|of|with|for|by|to)\b)[^$€£]+)\Z",
+        re.IGNORECASE,
+    )
     _TRAILING_INTRANS_ADV_RE = re.compile(
         rf"(?:\s+(?:twice|once|again|back|early|late|soon|now|today|tonight|tomorrow|first|here|there|home|"
         rf"promptly|immediately|quietly|quickly|briefly|directly|personally|online|later|"
@@ -2373,14 +2393,11 @@ def _analyze_monetary_turn(
         m_bare = _BARE_NP_3SG_VERB_RE.match(bb_core)
         if m_bare is not None:
             v3s_low = m_bare.group("v3s").lower()
-            subj_last = m_bare.group("subj").strip().split()[-1].lower()
             if had_trailing_adv and v3s_low not in _PLURAL_ENTITY_OR_OP_NOUNS:
                 return "strong"
             if m_bare.group("obj"):
                 return "ambig_3sg"
-            if v3s_low not in _PLURAL_ENTITY_OR_OP_NOUNS and (
-                not subj_last.endswith("s") or subj_last.endswith(("ss", "us", "is", "ics"))
-            ):
+            if v3s_low not in _PLURAL_ENTITY_OR_OP_NOUNS:
                 return "ambig_3sg"
         m_3s = _SING_SUBJ_3SG_VERB_RE.match(bb_core)
         if m_3s is not None:
@@ -2389,6 +2406,8 @@ def _analyze_monetary_turn(
             if m_3s.group("v3s").lower() not in _PLURAL_ENTITY_OR_OP_NOUNS:
                 return "ambig_3sg"
         if _SING_SUBJ_3SG_VERB_OBJ_RE.match(bb_core) is not None:
+            return "ambig_3sg"
+        if _PLURAL_SUBJ_BASE_VERB_OBJ_RE.match(bb_core) is not None:
             return "ambig_3sg"
         return ""
 
@@ -2625,6 +2644,23 @@ def _analyze_monetary_turn(
                 rp_idx += 1
                 continue
             prev_sep, prev_seg = merged_pairs[-1]
+            # 0b. Re-join comma-less `and` inside a revocation appositive colon header (`"Cancel items 1 and 2: the $1423 transfer..."`; PF33-01c-1)
+            if (
+                "," not in sep_tok
+                and re.fullmatch(r"\s*and\s*", sep_tok, re.IGNORECASE) is not None
+                and ":" in seg_tok
+                and ":" not in prev_seg
+                and _CURRENCY_RE.search(prev_seg) is None
+                and re.match(
+                    r"^(?:cancel|drop|scratch|retract|revoke|disregard|ignore|abort|stop|skip|void|forget)\b",
+                    _MONETARY_CLAUSE_PREFIX_RE.sub("", prev_seg.strip()).strip(),
+                    re.IGNORECASE,
+                )
+                is not None
+            ):
+                merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
+                rp_idx += 1
+                continue
             # 1. Bare polite/discourse opener at the START of the sentence (`"Please, transfer $1000"`, `"Actually, transfer $1000"`)
             if len(merged_pairs) == 1 and _bare_polite_opener_re.fullmatch(prev_seg) is not None:
                 merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
@@ -2673,7 +2709,7 @@ def _analyze_monetary_turn(
             _OP_PLURAL_NOUN_STR = (
                 r"(?:transactions|operations|actions|requests|orders|instructions|directives|"
                 r"transfers|wires|remittances|payments|purchases|withdrawals|deposits|refunds|reimbursements|"
-                r"(?:items|amounts|charges|entries)(?!\s+(?:on|in|of)\s+(?:the|this|that|my|our|your|an?)\b))"
+                r"(?:items|amounts|charges|entries)(?!\s+(?:on|in|of|for|from|under|at|per)\s+(?:(?:the|this|that|my|our|your|an?)\s+)?[a-z]))"
             )
             _OP_SING_NOUN_STR = (
                 r"(?:transaction|operation|action|request|order|instruction|directive|transfer|wire|remittance|"
@@ -2691,12 +2727,17 @@ def _analyze_monetary_turn(
             _GROUP_COLL_PREMOD_STR = (
                 r"(?:(?!(?:of|on|in|for|and|or|but|if|when|once|unless|until)\b)[a-z][a-z\-]*\s+){0,2}"
             )
+            _GROUP_SING_MOD_OPT_STR = (
+                r"(?:(?!(?:of|on|in|for|with|from|to|by|and|or|but|if|when|once|unless|until)\b)[a-z][a-z\-]*\s+){0,3}"
+            )
             _group_anaph_re = re.compile(
                 rf"\b(?:(?:the|my|our|your|these|those)\s+(?:two|three|four)|both|(?<!\bat\s)(?<!\bafter\s)(?<!\bin\s)all|these|those|two|three|four)"
                 rf"(?:\s+of)?(?:\s+(?:the|my|our|your|these|those))?"
                 rf"(?:\s+(?:two|three|four))?"
                 rf"{_GROUP_ADJP_MOD_STR}"
                 rf"\s+{_OP_PLURAL_NOUN_STR}\b"
+                rf"|\b(?:both\s+)?(?:the|my|our|your|this|that)\s+{_GROUP_SING_MOD_OPT_STR}{_OP_SING_NOUN_STR}\s+and\s+"
+                rf"(?:the|my|our|your|this|that)\s+{_GROUP_SING_MOD_OPT_STR}{_OP_SING_NOUN_STR}\b"
                 rf"|\b(?:(?:the|a|this|that|my|our|your)\s+{_GROUP_COLL_PREMOD_STR}(?:pair|couple|set|batch|group|bundle|duo|trio)|"
                 rf"(?:the|these|those)\s+(?:two|three|four))\s+of\s+"
                 rf"(?:(?:the|my|our|your|these|those)\s+)?(?:(?:two|three|four)\s+)?"
@@ -2787,6 +2828,15 @@ def _analyze_monetary_turn(
                         merged_pairs.append((sep_tok, comb))
                         rp_idx = nxt_i
                         continue
+                while (
+                    rp_idx + 1 < len(raw_pairs)
+                    and "," not in raw_pairs[rp_idx + 1][0]
+                    and re.fullmatch(r"\s*and\s*", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
+                    and _CURRENCY_RE.search(raw_pairs[rp_idx + 1][1]) is None
+                    and _bare_scope_cont_re.fullmatch(raw_pairs[rp_idx + 1][1]) is not None
+                ):
+                    seg_tok = f"{seg_tok}{raw_pairs[rp_idx + 1][0]}{raw_pairs[rp_idx + 1][1]}".strip()
+                    rp_idx += 1
                 r3_has_group = bool(_group_anaph_re.search(seg_tok))
                 if _CURRENCY_RE.search(prev_seg) is not None and _tightening_cap_protect_re.match(prev_seg) is not None:
                     if _coord_conj_sep_re.search(sep_tok) is None:
@@ -2840,6 +2890,17 @@ def _analyze_monetary_turn(
                         and not _is_action_revocation_seg(seg_head_in)
                         and _is_subordinate_cond_gate(cond_tail_in)
                     ):
+                        while (
+                            rp_idx + 1 < len(raw_pairs)
+                            and "," not in raw_pairs[rp_idx + 1][0]
+                            and re.fullmatch(r"\s*and\s*", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
+                            and _CURRENCY_RE.search(raw_pairs[rp_idx + 1][1]) is None
+                            and _bare_scope_cont_re.fullmatch(raw_pairs[rp_idx + 1][1]) is not None
+                        ):
+                            nxt_s, nxt_t = raw_pairs[rp_idx + 1]
+                            seg_tok = f"{seg_tok}{nxt_s}{nxt_t}".strip()
+                            cond_tail_in = f"{cond_tail_in}{nxt_s}{nxt_t}".strip()
+                            rp_idx += 1
                         has_group_anaph = bool(_group_anaph_re.search(cond_tail_in))
                         sep_is_contrast = bool(_contrast_sep_re.search(sep_tok))
                         head_scopes_in = {sc for sc, pat in _MONETARY_SCOPE_PATTERNS if pat.search(seg_head_in)}
@@ -2950,12 +3011,12 @@ def _analyze_monetary_turn(
                         rp_idx = disj_end + 1
                         continue
             # 5b. Re-join comma-less pseudo-coordinated `and` under a shared negation (`"Do not transfer $1423 or go back and withdraw $707."`,
-            #     `"Do not transfer $1423 or turn round and withdraw $707."`, `"Do not go back and transfer $1423."`; P32-01c-2):
+            #     `"Do not transfer $1423 or turn round and withdraw $707."`, `"Do not go back and transfer $1423 or withdraw $707."`; P32-01c-2/PF33-01c-2):
             #     NEVER triggers when a comma precedes `and` (`"Do not {aux}, and {y}"` / `"Do not {x}, and {y}"`).
             if (
                 "," not in sep_tok
                 and re.fullmatch(r"\s*and\s*", sep_tok, re.IGNORECASE) is not None
-                and _match_rev_vp_conjunct(seg_tok) is not None
+                and (_match_rev_vp_conjunct(seg_tok) is not None or _is_negated_vp_continuation_body(seg_tok))
             ):
                 _prev_clean_5b = _MONETARY_CLAUSE_PREFIX_RE.sub("", prev_seg.strip()).strip()
                 _m_neg_or_tail = re.match(
@@ -2964,8 +3025,7 @@ def _analyze_monetary_turn(
                     re.IGNORECASE,
                 )
                 _m_neg_first_pseudo = re.match(
-                    rf"^(?:{_rev_neg_lead})\s+(?:go|come|turn|run|rush|hurry|step|double|sneak|sit|stand|stay|try|proceed|be|make|get)"
-                    rf"(?:\s+{_NEG_INTERV_WORD_STR}){{0,2}}\Z",
+                    rf"^(?:{_rev_neg_lead})\s+(?P<p_first>(?:{_NEG_INTERV_WORD_STR}\s*){{1,4}})\Z",
                     _prev_clean_5b,
                     re.IGNORECASE,
                 )
@@ -2975,7 +3035,12 @@ def _analyze_monetary_turn(
                         and _CURRENCY_RE.search(_m_neg_or_tail.group("p_tail")) is None
                         and _match_rev_vp_conjunct(_m_neg_or_tail.group("p_tail")) is None
                     )
-                    or _m_neg_first_pseudo is not None
+                    or (
+                        _m_neg_first_pseudo is not None
+                        and _CURRENCY_RE.search(_m_neg_first_pseudo.group("p_first")) is None
+                        and _match_rev_vp_conjunct(_m_neg_first_pseudo.group("p_first")) is None
+                        and not _is_communicative_aux_clause(prev_seg)
+                    )
                 ):
                     cand_pseudo = f"{prev_seg}{sep_tok}{seg_tok}".strip()
                     if _is_action_revocation_seg(cand_pseudo):

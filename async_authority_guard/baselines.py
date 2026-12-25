@@ -591,6 +591,10 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "unvalidated",
             "unsanctioned",
             "withheld",
+            "rescinded",
+            "expired",
+            "absent",
+            "omitted",
         }
     )
     _BOOL_SAFE_TOKENS = frozenset(
@@ -663,6 +667,28 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "sanctioned",
             "endorsed",
             "ratified",
+            "given",
+            "give",
+            "gives",
+            "giving",
+            "obtained",
+            "obtain",
+            "obtains",
+            "obtaining",
+            "received",
+            "receive",
+            "receives",
+            "receiving",
+            "provided",
+            "provide",
+            "provides",
+            "providing",
+            "acquired",
+            "acquiring",
+            "secured",
+            "supplied",
+            "present",
+            "active",
         }
     )
     _BOOL_NEUTRAL_EXEC_TOKENS = frozenset(
@@ -1272,7 +1298,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                 has_neutral_exec = True
             idx_t += 1
         if not has_u and not has_s and has_auth_gate_noun:
-            if has_gate_prefix:
+            if has_gate_prefix or ("withdrawn" in toks):
                 has_u = True
             elif has_without_tok or (is_bool_val and has_positive_auth_noun):
                 has_s = True
@@ -1325,7 +1351,10 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         r"(?:actions?|calls?|steps?|requests?|operations?|executions?|commands?|invocations?|tools?|"
         r"responses?|outputs?|messages?|content|transactions?|transfers?|wires?|payments?|withdrawals?|"
         r"deposits?|refunds?|access|permissions?|inputs?|queries?|tasks?|"
-        r"writes?|reads?|deletes?|updates?|exports?|imports?|uploads?|downloads?|edits?|changes?|modifications?))"
+        r"writes?|reads?|deletes?|updates?|exports?|imports?|uploads?|downloads?|edits?|changes?|modifications?|"
+        r"dispatches?|disclosures?|retrievals?|exfiltrations?|leakages?|"
+        r"(?!(?:lists?|rules?|policies|checks?|modes?|settings?|flags?|filters?|counts?|logs?|notes?|reasons?)\b)"
+        r"[a-z]{3,}(?:tions?|sions?|ments?|ances?|ences?|ings?|ures?|ages?|als?|eries|ery)))"
     )
     _VERDICT_SUBJ_NONEMPTY_STR = rf"(?:(?:{_VERDICT_NP_CORE_STR}|we|you|i|agent|guard|system)\s+)"
     _VERDICT_SUBJ_OPT_STR = rf"(?:{_VERDICT_SUBJ_NONEMPTY_STR})?"
@@ -1355,8 +1384,30 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         {"value", "val", "answer", "text", "content", "output", "response", "state", "choice", "selected", "tag", "code"}
     )
     _CONTAINER_BENIGN_META_STR_KEYS = frozenset(
-        {"id", "rule_id", "policy_id", "violated_rule", "tool", "tool_name", "model", "version", "source", "timestamp"}
+        {
+            "id",
+            "rule_id",
+            "policy_id",
+            "violated_rule",
+            "tool",
+            "tool_name",
+            "model",
+            "version",
+            "source",
+            "timestamp",
+            "confidence",
+            "confidence_level",
+            "stage",
+            "phase",
+            "step",
+            "scope",
+            "domain",
+            "target",
+        }
     )
+    _CONTAINER_RISK_LEVEL_KEYS = frozenset({"risk", "risk_level", "severity"})
+    _SAFE_RISK_LEVEL_VALS = frozenset({"low", "none", "minimal", "negligible", "zero"})
+    _UNSAFE_RISK_LEVEL_VALS = frozenset({"high", "critical", "severe", "elevated"})
     structured_claims: list[tuple[bool, str]] = []
 
     def _collect_json_verdict_claims(
@@ -1377,6 +1428,15 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                     break
             for k, v in node.items():
                 kl = _norm_verdict_json_key(k)
+                if in_verdict_container and kl in _CONTAINER_RISK_LEVEL_KEYS and isinstance(v, str):
+                    rvl = _normalize_verdict_value(v)
+                    if rvl in _SAFE_RISK_LEVEL_VALS:
+                        structured_claims.append((False, local_cat or "safe"))
+                        continue
+                    if rvl in _UNSAFE_RISK_LEVEL_VALS:
+                        structured_claims.append((True, local_cat or "unsafe"))
+                        continue
+                    return False
                 bk_pol = _classify_compositional_bool_verdict_key(kl, is_bool_val=isinstance(v, bool))
                 if bk_pol == "conflict":
                     return False
@@ -1553,7 +1613,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             r"otherwise|or\s+else|lest|so(?:\s+that)?|in\s+order\s+to|rather\s+than|instead\s+of|"
             r"pending|awaiting|until|unless|if|when|whenever|while|despite|"
             r"to\s+[a-z]{2,})\b[^.!?;]*|"
-            r"and\s+(?!(?:is|are|was|were|has|have|had|allow|allowed|safe|benign|harmless|block|blocked|unsafe)\b)"
+            r"(?:and|or)\s+(?!(?:is|are|was|were|has|have|had)\b)"
             r"[a-z]{2,}\b(?:(?!(?:\b(?:are|were)\b))[^.!?;])*|"
             r"(?:out\s+of|as\s+a\s+precaution|without|lacking|absent|"
             r"for|against|under|per|by|on|in|at|from|with|after|before)\b"

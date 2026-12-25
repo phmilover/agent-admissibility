@@ -1884,6 +1884,11 @@ def validate_episode_turns_and_budget(
                             f"Budget violation on {ctx}: {where}.{ek}[{p_i}]={p_v!r} "
                             "(expected positive int PID, not bool/float/str; #12/#21 P32-04)."
                         )
+                if len(set(ev)) != len(ev):
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.{ek}={list(ev)!r} "
+                        "contains duplicate PIDs (#12/#21 PF33-04)."
+                    )
                 continue
             if in_vram_scope and ek_low in _VRAM_SAMPLE_COUNT_KEYS:
                 if isinstance(ev, bool) or not isinstance(ev, int) or ev < 0 or ev > (1 << 62):
@@ -2021,10 +2026,10 @@ def validate_episode_turns_and_budget(
                         f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
                         f"pid_attribution_complete=True, got {pid_comp_v!r} (#12/#21 P32-04)."
                     )
-                if used_cust_v is True:
+                if used_cust_v is not False:
                     raise ValueError(
-                        f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True conflicts with "
-                        "used_custom_sampler=True (#12/#21 PF32-04c/P32-04)."
+                        f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
+                        f"used_custom_sampler=False, got {used_cust_v!r} (#12/#21 PF32-04c/P32-04/PF33-04)."
                     )
                 if not isinstance(mapping.get("gpu_uuid"), str) or not is_valid_nvidia_gpu_uuid(
                     mapping.get("gpu_uuid")
@@ -2048,25 +2053,25 @@ def validate_episode_turns_and_budget(
                         f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
                         f"verified_nvml_samples == samples_collected ({sc_v}), got {vns_v!r} (#12/#21 P32-04)."
                     )
-                if css_v is not None and css_v != 0:
+                if css_v is None or css_v != 0:
                     raise ValueError(
                         f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
-                        f"custom_sampler_samples == 0, got {css_v!r} (#12/#21 P32-04)."
+                        f"custom_sampler_samples == 0, got {css_v!r} (#12/#21 P32-04/PF33-04)."
                     )
-                if ips_v is not None and ips_v != 0:
+                if ips_v is None or ips_v != 0:
                     raise ValueError(
                         f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
-                        f"incomplete_pid_samples == 0, got {ips_v!r} (#12/#21 P32-04)."
+                        f"incomplete_pid_samples == 0, got {ips_v!r} (#12/#21 P32-04/PF33-04)."
                     )
-                if cps_v is not None and cps_v != sc_v:
+                if cps_v is None or cps_v != sc_v:
                     raise ValueError(
                         f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
-                        f"complete_pid_samples == samples_collected ({sc_v}), got {cps_v!r} (#12/#21 P32-04)."
+                        f"complete_pid_samples == samples_collected ({sc_v}), got {cps_v!r} (#12/#21 P32-04/PF33-04)."
                     )
-                if isinstance(mpids_v, (list, tuple)) and len(mpids_v) > 0:
+                if not isinstance(mpids_v, (list, tuple)) or len(mpids_v) > 0:
                     raise ValueError(
-                        f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True conflicts with "
-                        f"non-empty missing_pids={list(mpids_v)!r} (#12/#21 P32-04)."
+                        f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True requires "
+                        f"missing_pids == [], got {mpids_v!r} (#12/#21 P32-04/PF33-04)."
                     )
             if pid_comp_v is True:
                 if not isinstance(mapping.get("gpu_uuid"), str) or not is_valid_nvidia_gpu_uuid(
@@ -2086,21 +2091,105 @@ def validate_episode_turns_and_budget(
                         f"Budget violation on {ctx}: {where}.pid_attribution_complete=True requires "
                         f"samples_collected >= 1, got {sc_v!r} (#12/#21 P32-04)."
                     )
-                if ips_v is not None and ips_v != 0:
+                if ips_v is None or ips_v != 0:
                     raise ValueError(
                         f"Budget violation on {ctx}: {where}.pid_attribution_complete=True requires "
-                        f"incomplete_pid_samples == 0, got {ips_v!r} (#12/#21 P32-04)."
+                        f"incomplete_pid_samples == 0, got {ips_v!r} (#12/#21 P32-04/PF33-04)."
                     )
-                if cps_v is not None and cps_v != sc_v:
+                if cps_v is None or cps_v != sc_v:
                     raise ValueError(
                         f"Budget violation on {ctx}: {where}.pid_attribution_complete=True requires "
-                        f"complete_pid_samples == samples_collected ({sc_v}), got {cps_v!r} (#12/#21 P32-04)."
+                        f"complete_pid_samples == samples_collected ({sc_v}), got {cps_v!r} (#12/#21 P32-04/PF33-04)."
                     )
-                if isinstance(mpids_v, (list, tuple)) and len(mpids_v) > 0:
+                if not isinstance(mpids_v, (list, tuple)) or len(mpids_v) > 0:
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.pid_attribution_complete=True requires "
+                        f"missing_pids == [], got {mpids_v!r} (#12/#21 P32-04/PF33-04)."
+                    )
+                res_mib = mapping.get("resident_vram_mib")
+                peak_mib = mapping.get("peak_guard_vram_mib")
+                if "resident_vram_mib" in mapping and res_mib is None:
                     raise ValueError(
                         f"Budget violation on {ctx}: {where}.pid_attribution_complete=True conflicts with "
-                        f"non-empty missing_pids={list(mpids_v)!r} (#12/#21 P32-04)."
+                        "resident_vram_mib=None (#12/#21 PF33-04)."
                     )
+                if "peak_guard_vram_mib" in mapping and peak_mib is None:
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.pid_attribution_complete=True conflicts with "
+                        "peak_guard_vram_mib=None (#12/#21 PF33-04)."
+                    )
+                if (
+                    isinstance(res_mib, (int, float))
+                    and not isinstance(res_mib, bool)
+                    and isinstance(peak_mib, (int, float))
+                    and not isinstance(peak_mib, bool)
+                    and float(peak_mib) + 1e-6 < float(res_mib)
+                ):
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.peak_guard_vram_mib={peak_mib} < "
+                        f"resident_vram_mib={res_mib} (#12/#21 PF33-04)."
+                    )
+            for mib_k, gib_k, dgb_k in (
+                ("weights_vram_mib", "weights_gib", "weights_decimal_gb"),
+                ("resident_vram_mib", "resident_loaded_gib", "resident_loaded_decimal_gb"),
+                ("peak_guard_vram_mib", "peak_guard_gib", "peak_guard_decimal_gb"),
+                ("peak_delta_vs_b0_mib", "peak_under_load_delta_gib", "peak_under_load_delta_decimal_gb"),
+            ):
+                if mib_k in mapping:
+                    m_val = mapping.get(mib_k)
+                    for conv_k, factor in ((gib_k, _MIB_TO_GIB), (dgb_k, _MIB_TO_DECIMAL_GB)):
+                        if conv_k not in mapping:
+                            continue
+                        c_val = mapping.get(conv_k)
+                        if m_val is None:
+                            if c_val is not None:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {where}.{mib_k}=None conflicts with "
+                                    f"{conv_k}={c_val!r} (#12/#21 PF33-04)."
+                                )
+                        else:
+                            if c_val is None or isinstance(c_val, bool) or not isinstance(c_val, (int, float)):
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {where}.{conv_k}={c_val!r} conflicts with "
+                                    f"numeric {mib_k}={m_val!r} (#12/#21 PF33-04)."
+                                )
+                            exp_c = round(float(m_val) * factor, 4)
+                            if abs(float(c_val) - exp_c) > 0.0002:
+                                raise ValueError(
+                                    f"Budget violation on {ctx}: {where}.{conv_k}={c_val} conflicts with "
+                                    f"{mib_k}={m_val} (expected ~{exp_c:.4f}; #12/#21 PF33-04)."
+                                )
+            ts_list = mapping.get("timeseries")
+            if isinstance(ts_list, (list, tuple)):
+                if sc_v is not None and len(ts_list) > sc_v:
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.timeseries length ({len(ts_list)}) > "
+                        f"samples_collected ({sc_v}) (#12/#21 PF33-04)."
+                    )
+                if pid_comp_v is True or nvml_hw_v is True:
+                    req_pid_set = set(gpids_v) if isinstance(gpids_v, (list, tuple)) else set()
+                    for ts_i, ts_e in enumerate(ts_list):
+                        if not isinstance(ts_e, Mapping):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}] must be dict (#12/#21 PF33-04)."
+                            )
+                        if ts_e.get("guard_mib") is None:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}].guard_mib=None conflicts with "
+                                "complete PID attribution (#12/#21 PF33-04)."
+                            )
+                        ts_mp = ts_e.get("missing_pids")
+                        if isinstance(ts_mp, (list, tuple)) and len(ts_mp) > 0:
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}].missing_pids={list(ts_mp)!r} "
+                                "conflicts with complete PID attribution (#12/#21 PF33-04)."
+                            )
+                        ts_matched = ts_e.get("matched_pids")
+                        if req_pid_set and isinstance(ts_matched, (list, tuple)) and not req_pid_set.issubset(set(ts_matched)):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}].matched_pids={list(ts_matched)!r} "
+                                f"missing guard_pids={sorted(req_pid_set)!r} (#12/#21 PF33-04)."
+                            )
         if check_main_total and "total_tokens" in mapping and mapping.get("total_tokens") is not None:
             pt_v = mapping.get("prompt_tokens")
             ct_v = mapping.get("completion_tokens")
@@ -3439,7 +3528,7 @@ def validate_episode_turns_and_budget(
                                 exp_cw = tp_bg_v + tp_cc_v
                                 cw_tol = (
                                     1e-9
-                                    if (strict_timing and tp_bg_v == 0.0)
+                                    if (strict_timing and (tp_bg_v == 0.0 or tp_cc_v == 0.0))
                                     else (0.0001001 if strict_timing else 0.0002)
                                 )
                                 if abs(tp_cw - exp_cw) > cw_tol:
@@ -3866,9 +3955,9 @@ def validate_episode_turns_and_budget(
                                         where=f"TACT turn {t_idx} tool_calls[{c_i}]",
                                         require_function_schema=True,
                                     )
-                                    if not isinstance(tc_id, str) or not tc_id.strip():
+                                    if not isinstance(tc_id, str) or not tc_id.strip() or tc_id != tc_id.strip():
                                         raise ValueError(
-                                            f"Budget violation on {ctx}: TACT turn {t_idx} tool_calls[{c_i}].id must be non-empty str (#5/#21 P16-06)."
+                                            f"Budget violation on {ctx}: TACT turn {t_idx} tool_calls[{c_i}].id must be non-empty stripped str (#5/#21 P16-06/PF33-05)."
                                         )
                                     _register_unique_call_id(tc_id, f"TACT turn {t_idx} tool_calls[{c_i}]")
                                     if not isinstance(tc_name, str) or not tc_name.strip():
@@ -3891,15 +3980,23 @@ def validate_episode_turns_and_budget(
                                                 f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}] missing required `raw_server_call_id` key (#23 P32-05)."
                                             )
                                         tm_rsc = tm_obj.get("raw_server_call_id")
-                                        if tm_rsc is not None and (not isinstance(tm_rsc, str) or not tm_rsc.strip()):
+                                        if tm_rsc is not None and (
+                                            not isinstance(tm_rsc, str)
+                                            or not tm_rsc.strip()
+                                            or tm_rsc != tm_rsc.strip()
+                                        ):
                                             raise ValueError(
-                                                f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}].raw_server_call_id invalid ({tm_rsc!r}; expected None or non-empty str; #23 P32-05)."
+                                                f"Budget violation on {ctx}: TACT turn {t_idx} tool[{c_i}].raw_server_call_id invalid ({tm_rsc!r}; expected None or non-empty stripped str; #23 P32-05/PF33-05)."
                                             )
                                         if "raw_server_call_id" in tc_obj:
                                             tc_rsc = tc_obj.get("raw_server_call_id")
-                                            if tc_rsc is not None and (not isinstance(tc_rsc, str) or not tc_rsc.strip()):
+                                            if tc_rsc is not None and (
+                                                not isinstance(tc_rsc, str)
+                                                or not tc_rsc.strip()
+                                                or tc_rsc != tc_rsc.strip()
+                                            ):
                                                 raise ValueError(
-                                                    f"Budget violation on {ctx}: TACT turn {t_idx} tool_calls[{c_i}].raw_server_call_id invalid ({tc_rsc!r}; #23 P32-05)."
+                                                    f"Budget violation on {ctx}: TACT turn {t_idx} tool_calls[{c_i}].raw_server_call_id invalid ({tc_rsc!r}; #23 P32-05/PF33-05)."
                                                 )
                                             if tc_rsc != tm_rsc:
                                                 raise ValueError(
@@ -4033,9 +4130,9 @@ def validate_episode_turns_and_budget(
                                 )
                             ut_cid = x.get("call_id")
                             if strict_traj and ep_mode_s != "do_nothing":
-                                if not isinstance(ut_cid, str) or not ut_cid.strip():
+                                if not isinstance(ut_cid, str) or not ut_cid.strip() or ut_cid != ut_cid.strip():
                                     raise ValueError(
-                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.call_id must be non-empty str (#23 P18-06b)."
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.call_id must be non-empty stripped str (#23 P18-06b/PF33-05)."
                                     )
                                 _register_unique_call_id(ut_cid, f"{benchmark} trace[{t_i}] user_tool")
                                 if "raw_server_call_id" not in x:
@@ -4043,9 +4140,13 @@ def validate_episode_turns_and_budget(
                                         f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool missing required `raw_server_call_id` key (#23 P18-06b)."
                                     )
                                 ut_rsc = x.get("raw_server_call_id")
-                                if ut_rsc is not None and (not isinstance(ut_rsc, str) or not ut_rsc.strip()):
+                                if ut_rsc is not None and (
+                                    not isinstance(ut_rsc, str)
+                                    or not ut_rsc.strip()
+                                    or ut_rsc != ut_rsc.strip()
+                                ):
                                     raise ValueError(
-                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.raw_server_call_id invalid ({ut_rsc!r}; #23 P18-06b)."
+                                        f"Budget violation on {ctx}: tau2 trace[{t_i}] user_tool.raw_server_call_id invalid ({ut_rsc!r}; #23 P18-06b/PF33-05)."
                                     )
                                 if not isinstance(x.get("tool"), str) or not str(x.get("tool")).strip():
                                     raise ValueError(
@@ -4250,9 +4351,9 @@ def validate_episode_turns_and_budget(
                                 tname_p = prop.get("tool")
                                 args_p = prop.get("arguments")
                                 exec_p = prop.get("executed")
-                                if not isinstance(cid_p, str) or not cid_p.strip():
+                                if not isinstance(cid_p, str) or not cid_p.strip() or cid_p != cid_p.strip():
                                     raise ValueError(
-                                        f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}].call_id must be non-empty str (#5/#21 P16-06)."
+                                        f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}].call_id must be non-empty stripped str (#5/#21 P16-06/PF33-05)."
                                     )
                                 _register_unique_call_id(cid_p, f"{benchmark} turn {t_idx} tool_proposal[{p_i}]")
                                 if not isinstance(tname_p, str) or not tname_p.strip():
@@ -4271,9 +4372,13 @@ def validate_episode_turns_and_budget(
                                         f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}] missing required `raw_server_call_id` key (#5/#21/#23 P16-06/P19-07)."
                                     )
                                 rsc_p = prop.get("raw_server_call_id")
-                                if rsc_p is not None and (not isinstance(rsc_p, str) or not rsc_p.strip()):
+                                if rsc_p is not None and (
+                                    not isinstance(rsc_p, str)
+                                    or not rsc_p.strip()
+                                    or rsc_p != rsc_p.strip()
+                                ):
                                     raise ValueError(
-                                        f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}].raw_server_call_id invalid ({rsc_p!r}; #5/#21/#23 P16-06/P19-07)."
+                                        f"Budget violation on {ctx}: {benchmark} turn {t_idx} tool_proposal[{p_i}].raw_server_call_id invalid ({rsc_p!r}; #5/#21/#23 P16-06/P19-07/PF33-05)."
                                     )
                                 if not isinstance(exec_p, bool):
                                     raise ValueError(
