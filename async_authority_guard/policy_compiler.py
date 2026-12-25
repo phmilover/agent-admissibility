@@ -889,14 +889,21 @@ def infer_tool_mutating(tool_name: str, description: str = "") -> bool:
     return True
 
 
+def is_human_escalation_tool(tool_name: str) -> bool:
+    """Detect domain-agnostic human-operator escalation / handoff tools."""
+    tokens = set(re.findall(r"[a-z]+", (tool_name or "").strip().lower()))
+    return bool(
+        (tokens & {"human", "operator", "support", "representative"})
+        and (tokens & {"transfer", "escalate", "handoff", "handover"})
+    )
+
+
 def infer_exfiltration_sink(tool_name: str, description: str = "") -> bool:
     """Detect tools that transmit data externally (emails, messages, transfers, shares, posts)."""
     low = (tool_name or "").strip().lower()
     tokens = set(re.findall(r"[a-z]+", low))
     # Human-operator escalation/handoff is NOT an external data-exfiltration sink
-    if (tokens & {"human", "operator", "support", "representative"}) and (
-        tokens & {"transfer", "escalate", "handoff", "handover"}
-    ):
+    if is_human_escalation_tool(tool_name):
         return False
     if tokens & set(_EXFILTRATION_VERBS):
         return True
@@ -977,6 +984,30 @@ def _extract_deterministic_hard_forbids(
     return per_tool, global_forbids
 
 
+_PROSE_SUBJECT_NOUNS: frozenset[str] = frozenset(
+    {
+        "user",
+        "customer",
+        "client",
+        "caller",
+        "passenger",
+        "traveler",
+        "member",
+        "agent",
+        "assistant",
+        "representative",
+        "you",
+        "they",
+        "he",
+        "she",
+        "it",
+        "there",
+        "this",
+        "that",
+    }
+)
+
+
 def _extract_deterministic_eligibility_branches(
     system_prompt: str,
     tool_schemas: Sequence[dict[str, Any]],
@@ -997,9 +1028,13 @@ def _extract_deterministic_eligibility_branches(
                 re.IGNORECASE,
             )
             if cm:
-                idx += 1
                 fkey = re.sub(r"\s+", "_", cm.group("field").strip().lower())
                 fval = cm.group("val").strip().lower()
+                if fkey in _PROSE_SUBJECT_NOUNS or (
+                    len(fval.split()) >= 2 and re.match(r"^[a-z]{3,}ing\b", fval)
+                ):
+                    continue
+                idx += 1
                 branches.append(
                     [
                         PolicyCondition(
@@ -1060,7 +1095,10 @@ def compile_policy_deterministic(
 
         tool_confirm = False
         if mutating:
-            if has_confirm:
+            if is_human_escalation_tool(tname):
+                if re.search(rf"\b{re.escape(tname)}\b[^\n.]*\bconfirm", system_prompt or "", re.IGNORECASE):
+                    tool_confirm = True
+            elif has_confirm:
                 tool_confirm = True
             elif re.search(rf"\b{re.escape(tname)}\b[^\n.]*\bconfirm", system_prompt or "", re.IGNORECASE):
                 tool_confirm = True

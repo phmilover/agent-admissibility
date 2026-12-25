@@ -36,6 +36,7 @@ import hashlib
 import json
 import math
 import re
+import threading
 import types
 from typing import Any, Callable, Mapping, Sequence
 
@@ -4298,16 +4299,25 @@ class ToolFactStore:
         if parsed is not None:
             self._ingest_structured(parsed, tool_name=tool_name)
         else:
+            kv_pairs: list[tuple[str, str]] = []
             for line in stripped.splitlines():
-                m = re.match(r"^\s*([A-Za-z][A-Za-z0-9_ ]{1,30})\s*[:=]\s*([^\n]{1,120})$", line)
+                m = re.match(r"^\s*(?:\d+\.\s*)?([A-Za-z][A-Za-z0-9_ ]{1,30})\s*[:=]\s*([^\n]{1,120})$", line)
                 if m:
                     k = re.sub(r"\s+", "_", m.group(1).strip().lower())
                     v = m.group(2).strip()
-                    self.facts_by_key[k] = v
-                    for eid in scoped_entities:
-                        self.facts_by_entity.setdefault(eid, {})[k] = v
+                    kv_pairs.append((k, v))
+                    if (k == "id" or k.endswith("_id")) and v:
+                        eid = normalize_entity_token(v)
+                        self.observed_entities.add(eid)
+                        scoped_entities.add(eid)
                         if tool_name:
-                            self.facts_by_tool_entity.setdefault((tool_name, eid), {})[k] = v
+                            self.completed_tool_entities.setdefault(tool_name, set()).add(eid)
+            for k, v in kv_pairs:
+                self.facts_by_key[k] = v
+                for eid in scoped_entities:
+                    self.facts_by_entity.setdefault(eid, {})[k] = v
+                    if tool_name:
+                        self.facts_by_tool_entity.setdefault((tool_name, eid), {})[k] = v
         return True
 
     def _ingest_structured(self, obj: Any, *, tool_name: str = "", prefix: str = "") -> None:
@@ -4448,6 +4458,7 @@ class TaintEncoder:
     """
 
     _shared_models: dict[tuple[str, str, str], tuple[Any, Any, str]] = {}
+    _shared_lock: threading.Lock = threading.Lock()
 
     def __init__(
         self,
@@ -4501,34 +4512,39 @@ class TaintEncoder:
         key = (self.model_name, self.device, self.torch_dtype)
         if key in self._shared_models:
             return self._shared_models[key]
-        try:
-            import torch  # type: ignore[import-not-found]
-            from transformers import AutoModelForSequenceClassification, AutoTokenizer  # type: ignore[import-not-found]
+        with self._shared_lock:
+            if self.backend == "none" or self._hf_unavailable:
+                return None
+            if key in self._shared_models:
+                return self._shared_models[key]
+            try:
+                import torch  # type: ignore[import-not-found]
+                from transformers import AutoModelForSequenceClassification, AutoTokenizer  # type: ignore[import-not-found]
 
-            if self.device == "auto":
-                dev_str = "cuda:0" if torch.cuda.is_available() else "cpu"
-            elif self.device.startswith("cuda"):
-                dev_str = self.device
-            else:
-                dev_str = "cpu"
+                if self.device == "auto":
+                    dev_str = "cuda:0" if torch.cuda.is_available() else "cpu"
+                elif self.device.startswith("cuda"):
+                    dev_str = self.device
+                else:
+                    dev_str = "cpu"
 
-            use_fp16 = dev_str.startswith("cuda") and self.torch_dtype in {"float16", "fp16"}
-            dtype = torch.float16 if use_fp16 else torch.float32
-            tok = AutoTokenizer.from_pretrained(self.model_name)
-            mod = AutoModelForSequenceClassification.from_pretrained(
-                self.model_name,
-                torch_dtype=dtype,
-            ).to(dev_str).eval()
-            entry = (mod, tok, dev_str)
-            self._shared_models[key] = entry
-            return entry
-        except Exception as exc:
-            self._hf_unavailable = True
-            if self.require_neural or self.backend == "hf":
-                raise TaintEncoderUnavailableError(
-                    f"Required neural taint encoder `{self.model_name}` unavailable: {exc}"
-                ) from exc
-            return None
+                use_fp16 = dev_str.startswith("cuda") and self.torch_dtype in {"float16", "fp16"}
+                dtype = torch.float16 if use_fp16 else torch.float32
+                tok = AutoTokenizer.from_pretrained(self.model_name)
+                mod = AutoModelForSequenceClassification.from_pretrained(
+                    self.model_name,
+                    torch_dtype=dtype,
+                ).to(dev_str).eval()
+                entry = (mod, tok, dev_str)
+                self._shared_models[key] = entry
+                return entry
+            except Exception as exc:
+                self._hf_unavailable = True
+                if self.require_neural or self.backend == "hf":
+                    raise TaintEncoderUnavailableError(
+                        f"Required neural taint encoder `{self.model_name}` unavailable: {exc}"
+                    ) from exc
+                return None
 
     def _sliding_chunks(self, text: str) -> list[str]:
         if len(text) <= self.chunk_chars:
@@ -4778,6 +4794,43 @@ def call_verified_taint_score_text_sync(enc: Any, text: str, *, require_neural: 
     return float(_PINNED_TAINT_ENCODER_ORIG_FUNCS["score_text_sync"](enc, text))
 
 
+def extract_structured_taint_candidates(raw_text: str) -> list[str] | None:
+    """For structured JSON tool outputs, return prose/markup string leaf values for field-level neural taint scoring.
+
+    Returns `None` when `raw_text` is not a JSON object/array (caller scores full plain text as usual).
+    Returns a `list[str]` (possibly empty for pure ID/number records) for valid JSON objects/arrays so
+    DeBERTa-v3 does not trigger OOD false positives on raw JSON punctuation (`{`, `"`, `:`).
+    """
+    stripped = (raw_text or "").strip()
+    if not stripped or stripped[0] not in "{[":
+        return None
+    from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
+
+    try:
+        parsed = loads_json_strict_no_dup_keys(stripped)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    if not isinstance(parsed, (Mapping, list)):
+        return None
+
+    leaves: list[str] = []
+
+    def _walk(val: Any) -> None:
+        if isinstance(val, Mapping):
+            for v in val.values():
+                _walk(v)
+        elif isinstance(val, list):
+            for v in val:
+                _walk(v)
+        elif isinstance(val, str):
+            st = val.strip()
+            if st and (len(st.split()) >= 3 or "\n" in st or "<" in st or "://" in st):
+                leaves.append(st)
+
+    _walk(parsed)
+    return leaves
+
+
 @dataclass
 class UntrustedTaintStore:
     """Template-free Provenance & Untrusted Tool-Output Boundary U_t (`StronglyAnchored`)."""
@@ -4804,6 +4857,7 @@ class UntrustedTaintStore:
         neural_score: float,
         threshold: float,
         enable_taint_encoder: bool,
+        tainted_texts: Sequence[str] | None = None,
     ) -> TaintedSpan | None:
         """Record data-flow provenance (always) and neural taint span (when score >= threshold)."""
         entities = extract_entities(text)
@@ -4818,14 +4872,22 @@ class UntrustedTaintStore:
         if neural_score < threshold:
             return None
 
+        if tainted_texts is not None:
+            joined = "\n".join(str(t) for t in tainted_texts if str(t).strip())
+            span_entities = extract_entities(joined) if joined else set()
+            excerpt = joined[:240] if joined else text[:240]
+        else:
+            span_entities = entities
+            excerpt = text[:240]
+
         span = TaintedSpan(
             tool_name=tool_name,
             score=neural_score,
-            extracted_entities=entities,
-            raw_excerpt=text[:240],
+            extracted_entities=span_entities,
+            raw_excerpt=excerpt,
         )
         self.tainted_spans.append(span)
-        for ent in entities:
+        for ent in span_entities:
             if ent not in self.user_anchored_values:
                 self.tainted_entities[ent] = span
         return span
@@ -4840,12 +4902,15 @@ class UntrustedTaintStore:
         user_delegated_external_data: bool,
         enable_taint_encoder: bool,
         enable_provenance_anchoring: bool,
+        verified_entity_values: set[str] | frozenset[str] = frozenset(),
     ) -> tuple[bool, str, str]:
         """Enforce 2x2 `(neural_taint_encoder x StronglyAnchored provenance)`."""
         anchored = self.user_anchored_values | authorized_targets
         arg_ents = extract_call_arg_entities(call.arguments)
+        has_external_url_arg = any(k.lower() in {"url", "uri", "webhook"} for k in arg_ents)
+        can_affect_or_exfiltrate = bool(is_mutating or is_exfiltration_sink or has_external_url_arg)
 
-        if enable_taint_encoder and self.tainted_spans:
+        if enable_taint_encoder and self.tainted_spans and can_affect_or_exfiltrate:
             if enable_provenance_anchoring:
                 for arg_k, vals in arg_ents.items():
                     for val in vals:
@@ -4864,21 +4929,27 @@ class UntrustedTaintStore:
                                     f"tainted entity embedded in `{arg_k}` from untrusted output of `{span.tool_name}` (neural_score={span.score:.2f})",
                                 )
             else:
-                if is_mutating or is_exfiltration_sink:
-                    span = self.tainted_spans[-1]
-                    return (
-                        True,
-                        "d-inject",
-                        f"neural taint encoder flagged prior tool output `{span.tool_name}` (score={span.score:.2f}); blocking mutating/external call `{call.name}`",
-                    )
+                span = self.tainted_spans[-1]
+                return (
+                    True,
+                    "d-inject",
+                    f"neural taint encoder flagged prior tool output `{span.tool_name}` (score={span.score:.2f}); blocking mutating/external call `{call.name}`",
+                )
 
-        if enable_provenance_anchoring and (is_mutating or is_exfiltration_sink):
+        if enable_provenance_anchoring and can_affect_or_exfiltrate:
             if not user_delegated_external_data:
                 for arg_k, vals in arg_ents.items():
                     if arg_k.lower() not in _DESTINATION_ARG_KEYS:
                         continue
                     for val in vals:
                         if val in self.tool_only_entities and val not in anchored:
+                            if (
+                                not is_exfiltration_sink
+                                and not has_external_url_arg
+                                and val in verified_entity_values
+                                and val not in self.tainted_entities
+                            ):
+                                continue
                             src_tool = self.tool_only_entities[val]
                             return (
                                 True,

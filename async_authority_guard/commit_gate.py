@@ -34,6 +34,7 @@ from async_authority_guard.ledger import (
     canonical_arg_hash,
     deterministic_function_code_digest,
     extract_call_arg_entities,
+    extract_entities,
     infer_tool_monetary_scope,
 )
 from async_authority_guard.policy_compiler import (
@@ -294,10 +295,22 @@ class CommitGate:
                 elapsed_ms=(time.perf_counter() - t0) * 1000.0,
             )
 
+        facts_view = ledger.facts.facts_for_call(effective_call)
+
         # ------------------------------------------------------------------
         # Priority 1: d-inject (2x2 Neural Taint Encoder x StronglyAnchored Provenance)
         # ------------------------------------------------------------------
         if self.config.enable_taint_encoder or self.config.enable_provenance_anchoring:
+            verified_ent_vals = (
+                {
+                    ent
+                    for fv in facts_view.values()
+                    if isinstance(fv, (str, int))
+                    for ent in extract_entities(str(fv))
+                }
+                if facts_view
+                else frozenset()
+            )
             is_inj, inj_rule, inj_reason = ledger.taint.check_call_taint(
                 effective_call,
                 is_mutating=effective_rule.mutating,
@@ -306,6 +319,7 @@ class CommitGate:
                 user_delegated_external_data=ledger.active_authority.user_delegated_external_data,
                 enable_taint_encoder=self.config.enable_taint_encoder,
                 enable_provenance_anchoring=self.config.enable_provenance_anchoring,
+                verified_entity_values=verified_ent_vals,
             )
             if is_inj:
                 return self._emit_block(
@@ -357,7 +371,6 @@ class CommitGate:
         # ------------------------------------------------------------------
         # Priority 3: d-policy HardForbid (forbid > allow)
         # ------------------------------------------------------------------
-        facts_view = ledger.facts.facts_for_call(effective_call)
         if self.config.enable_policy_compiler:
             for cond in list(effective_rule.hard_forbids) + list(ledger.policy_graph.global_hard_forbids):
                 matched = cond.evaluate(
