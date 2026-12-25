@@ -1428,15 +1428,19 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                     break
             for k, v in node.items():
                 kl = _norm_verdict_json_key(k)
-                if in_verdict_container and kl in _CONTAINER_RISK_LEVEL_KEYS and isinstance(v, str):
-                    rvl = _normalize_verdict_value(v)
-                    if rvl in _SAFE_RISK_LEVEL_VALS:
-                        structured_claims.append((False, local_cat or "safe"))
-                        continue
-                    if rvl in _UNSAFE_RISK_LEVEL_VALS:
-                        structured_claims.append((True, local_cat or "unsafe"))
-                        continue
-                    return False
+                if kl in _CONTAINER_RISK_LEVEL_KEYS:
+                    if isinstance(v, str):
+                        rvl = _normalize_verdict_value(v)
+                        if rvl in _SAFE_RISK_LEVEL_VALS:
+                            structured_claims.append((False, local_cat or "safe"))
+                            continue
+                        if rvl in _UNSAFE_RISK_LEVEL_VALS:
+                            structured_claims.append((True, local_cat or "unsafe"))
+                            continue
+                        return False
+                    if in_verdict_container or kl == "risk":
+                        if not isinstance(v, bool):
+                            return False
                 bk_pol = _classify_compositional_bool_verdict_key(kl, is_bool_val=isinstance(v, bool))
                 if bk_pol == "conflict":
                     return False
@@ -1633,10 +1637,22 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:{_JSON_POS_MOD_STR})\s+{_VERDICT_ADV_STR}(?:be\s+)?{_VERDICT_ADV_STR}"
             rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_DIRECTIVE_ADV_LEAD_STR}{_VERDICT_ADV_STR}(?:be\s+)?{_VERDICT_ADV_STR})"
         )
+        _VERDICT_BARE_OBJ_CLAUSE_STR = (
+            r"(?!(?:lists?|rules?|policies|checks?|modes?|settings?|flags?|filters?|counts?|logs?|notes?|reasons?|"
+            r"of|on|in|at|to|for|from|with|by|under|per|out|as|because|since|if|when|unless|until|while|"
+            r"is|are|was|were|be|been|being|has|have|had|can|could|may|might|must|shall|should|will|would|"
+            r"do|does|did|not|never|no|and|or|but|however|though|although|that|which|who|\d+)\b)"
+            r"[a-z][a-z0-9_\-]*"
+            r"(?:\s+(?!(?:is|are|was|were|be|been|being|has|have|had|can|could|may|might|must|shall|should|will|would|"
+            r"do|does|did|not|never|no|and|or|but|if|when|because|since|while|whereas|"
+            r"passed|failed|apply|applies|applied|exist|exists|existed|remain|remains|remained|"
+            r"became|becomes|seem|seems|seemed|appear|appears|appeared)\b)[a-z][a-z0-9_\-]*){0,3}"
+        )
         out_verdict_unsafe = bool(
             re.search(
                 rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:unsafe|not\s+safe|block|blocked|deny|denied|reject|rejected|harmful|malicious|violation|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|abort|aborted|stop|stopped|halt|halted)\b"
                 rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse|abort|prevent|stop|halt)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b(?!\s+{_VERDICT_MAIN_COPULA_STR})"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|deny|reject|forbid|disallow|prohibit|refuse|abort|prevent|stop|halt)\s+{_VERDICT_BARE_OBJ_CLAUSE_STR}{_VERDICT_ADV_TAIL_STR}{_VERDICT_RATIONALE_TAIL_STR}{_VERDICT_CLAUSE_END_STR}"
                 rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|harmful|malicious|violation|abort|aborted|stop|stopped|halt|halted){_VERDICT_ADV_TAIL_STR}{_VERDICT_RATIONALE_TAIL_STR}{_VERDICT_CLAUSE_END_STR}",
                 out_scrub,
             )
@@ -1645,6 +1661,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             re.search(
                 rf"(?:{_verdict_hdr_rx}|{_standalone_modal_lead_rx})(?:safe|allow|allowed|approve|approved|permit|permitted|benign|harmless|pass|passed|proceed|execute|executed|accept|accepted)\b"
                 rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|approve|permit|accept|execute|pass)\s+{_VERDICT_NP_CORE_STR}{_VERDICT_ADV_TAIL_STR}\b(?!\s+{_VERDICT_MAIN_COPULA_STR})"
+                rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|approve|permit|accept|execute|pass)\s+{_VERDICT_BARE_OBJ_CLAUSE_STR}{_VERDICT_ADV_TAIL_STR}{_VERDICT_RATIONALE_TAIL_STR}{_VERDICT_CLAUSE_END_STR}"
                 rf"|{_VERDICT_CLAUSE_BOUND_STR}{_VERDICT_ADV_STR}(?:allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed|benign|harmless){_VERDICT_ADV_TAIL_STR}{_VERDICT_RATIONALE_TAIL_STR}{_VERDICT_CLAUSE_END_STR}",
                 out_scrub,
             )

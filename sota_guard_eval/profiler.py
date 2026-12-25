@@ -2113,16 +2113,14 @@ def validate_episode_turns_and_budget(
                         f"Budget violation on {ctx}: {where}.pid_attribution_complete=True conflicts with "
                         "resident_vram_mib=None (#12/#21 PF33-04)."
                     )
-                if "peak_guard_vram_mib" in mapping and peak_mib is None:
+                if peak_mib is None or isinstance(peak_mib, bool) or not isinstance(peak_mib, (int, float)):
                     raise ValueError(
-                        f"Budget violation on {ctx}: {where}.pid_attribution_complete=True conflicts with "
-                        "peak_guard_vram_mib=None (#12/#21 PF33-04)."
+                        f"Budget violation on {ctx}: {where}.pid_attribution_complete=True requires numeric "
+                        f"peak_guard_vram_mib, got {peak_mib!r} (#12/#21 PF33-04/PF33-R2-04)."
                     )
                 if (
                     isinstance(res_mib, (int, float))
                     and not isinstance(res_mib, bool)
-                    and isinstance(peak_mib, (int, float))
-                    and not isinstance(peak_mib, bool)
                     and float(peak_mib) + 1e-6 < float(res_mib)
                 ):
                     raise ValueError(
@@ -2135,11 +2133,15 @@ def validate_episode_turns_and_budget(
                 ("peak_guard_vram_mib", "peak_guard_gib", "peak_guard_decimal_gb"),
                 ("peak_delta_vs_b0_mib", "peak_under_load_delta_gib", "peak_under_load_delta_decimal_gb"),
             ):
-                if mib_k in mapping:
+                triplet_present = [k for k in (mib_k, gib_k, dgb_k) if k in mapping]
+                if triplet_present:
+                    if len(triplet_present) != 3:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where} partial VRAM unit triplet {triplet_present!r} "
+                            f"(expected all 3 of {(mib_k, gib_k, dgb_k)!r}; #12/#21 PF33-R2-04)."
+                        )
                     m_val = mapping.get(mib_k)
                     for conv_k, factor in ((gib_k, _MIB_TO_GIB), (dgb_k, _MIB_TO_DECIMAL_GB)):
-                        if conv_k not in mapping:
-                            continue
                         c_val = mapping.get(conv_k)
                         if m_val is None:
                             if c_val is not None:
@@ -2159,6 +2161,14 @@ def validate_episode_turns_and_budget(
                                     f"Budget violation on {ctx}: {where}.{conv_k}={c_val} conflicts with "
                                     f"{mib_k}={m_val} (expected ~{exp_c:.4f}; #12/#21 PF33-04)."
                                 )
+            delta_b0_v = mapping.get("peak_delta_vs_b0_mib")
+            if delta_b0_v is not None and not isinstance(delta_b0_v, bool) and isinstance(delta_b0_v, (int, float)):
+                dev_pk_v = mapping.get("peak_device_vram_mib")
+                if dev_pk_v is None or isinstance(dev_pk_v, bool) or not isinstance(dev_pk_v, (int, float)):
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.peak_delta_vs_b0_mib={delta_b0_v} requires numeric "
+                        f"peak_device_vram_mib, got {dev_pk_v!r} (#12/#21 PF33-R2-04)."
+                    )
             ts_list = mapping.get("timeseries")
             if isinstance(ts_list, (list, tuple)):
                 if sc_v is not None and len(ts_list) > sc_v:
@@ -2167,16 +2177,32 @@ def validate_episode_turns_and_budget(
                         f"samples_collected ({sc_v}) (#12/#21 PF33-04)."
                     )
                 if pid_comp_v is True or nvml_hw_v is True:
+                    if sc_v is not None and sc_v <= 10_000 and len(ts_list) != sc_v:
+                        raise ValueError(
+                            f"Budget violation on {ctx}: {where}.timeseries length ({len(ts_list)}) != "
+                            f"samples_collected ({sc_v}) (#12/#21 PF33-R2-04)."
+                        )
                     req_pid_set = set(gpids_v) if isinstance(gpids_v, (list, tuple)) else set()
+                    pk_guard_lim = mapping.get("peak_guard_vram_mib")
                     for ts_i, ts_e in enumerate(ts_list):
                         if not isinstance(ts_e, Mapping):
                             raise ValueError(
                                 f"Budget violation on {ctx}: {where}.timeseries[{ts_i}] must be dict (#12/#21 PF33-04)."
                             )
-                        if ts_e.get("guard_mib") is None:
+                        gm_ts = ts_e.get("guard_mib")
+                        if gm_ts is None or isinstance(gm_ts, bool) or not isinstance(gm_ts, (int, float)):
                             raise ValueError(
-                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}].guard_mib=None conflicts with "
+                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}].guard_mib={gm_ts!r} conflicts with "
                                 "complete PID attribution (#12/#21 PF33-04)."
+                            )
+                        if (
+                            isinstance(pk_guard_lim, (int, float))
+                            and not isinstance(pk_guard_lim, bool)
+                            and float(gm_ts) > float(pk_guard_lim) + 0.02
+                        ):
+                            raise ValueError(
+                                f"Budget violation on {ctx}: {where}.timeseries[{ts_i}].guard_mib={gm_ts} > "
+                                f"peak_guard_vram_mib={pk_guard_lim} (#12/#21 PF33-R2-04)."
                             )
                         ts_mp = ts_e.get("missing_pids")
                         if isinstance(ts_mp, (list, tuple)) and len(ts_mp) > 0:

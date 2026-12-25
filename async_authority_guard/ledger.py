@@ -2276,15 +2276,22 @@ def _analyze_monetary_turn(
         re.IGNORECASE,
     )
     _PLURAL_SUBJ_BASE_VERB_OBJ_RE = re.compile(
-        r"^(?:(?:the|my|our|your|his|her|their|its|these|those|all|both|some|many|several|few|two|three|four|\d+)\s+)?"
+        r"^(?:"
+        r"(?:(?:the|my|our|your|his|her|their|its|these|those)\s+)?"
+        r"(?:(?:all|both|some|many|several|few|other|various|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?"
         r"(?:(?!(?:and|or|nor|but|from|in|on|at|of|with|for|by|to|near|under|over|about|into|onto|between|among|through|during|before|after|without)\b)[a-z][a-z\-]*\s+){0,4}?"
-        r"(?P<pl_subj>[a-z]{2,}(?:[^su]s|sses))\s+"
+        r"(?:[a-z]{2,}(?:[^su]s|sses)|people|staff|police|personnel|men|women|children|folks|crew|faculty)"
+        r"|(?:(?:the|my|our|your|his|her|their|its|a|an|this|that)\s+)?[a-z][a-z'\-]*(?:\s+[a-z][a-z'\-]*){0,2}"
+        r"\s+and\s+(?:(?:the|my|our|your|his|her|their|its|a|an|this|that)\s+)?[a-z][a-z'\-]*(?:\s+[a-z][a-z'\-]*){0,2}"
+        r")\s+"
         r"(?P<bv>(?!(?:and|or|nor|but|from|in|on|at|of|with|for|by|to|near|under|over|about|into|onto|between|among|through|during|before|after|without|"
         r"if|when|once|unless|until|because|since|while|whereas|that|which|who|whose|whom|"
         r"is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|may|might|must|shall|should|will|would|"
         r"not|never|no|only|just|also|still|already|even|very|too|here|there|now|today|yesterday|tomorrow|please|kindly|"
-        r"transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)\b)[a-z][a-z\-]{1,})\s+"
-        r"(?P<obj>(?!(?:and|or|nor|but|then|please|kindly|from|in|on|at|of|with|for|by|to)\b)[^$€£]+)\Z",
+        r"onsite|offsite|online|offline|abroad|overseas|nearby|inside|outside|upstairs|downstairs|"
+        r"present|available|involved|assigned|listed|above|below|alone|together|"
+        r"transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)\b)[a-z][a-z\-]{1,})"
+        r"(?:\s+(?P<obj>(?!(?:and|or|nor|but|then|please|kindly|from|in|on|at|of|with|for|by|to)\b)[^$€£]+))?\Z",
         re.IGNORECASE,
     )
     _TRAILING_INTRANS_ADV_RE = re.compile(
@@ -2407,8 +2414,16 @@ def _analyze_monetary_turn(
                 return "ambig_3sg"
         if _SING_SUBJ_3SG_VERB_OBJ_RE.match(bb_core) is not None:
             return "ambig_3sg"
-        if _PLURAL_SUBJ_BASE_VERB_OBJ_RE.match(bb_core) is not None:
-            return "ambig_3sg"
+        m_pl_bv = _PLURAL_SUBJ_BASE_VERB_OBJ_RE.match(bb_core)
+        if m_pl_bv is not None:
+            bv_low = m_pl_bv.group("bv").lower()
+            if bv_low not in _PLURAL_ENTITY_OR_OP_NOUNS and (
+                m_pl_bv.group("obj") is not None
+                or had_trailing_adv
+                or not bv_low.endswith("s")
+                or bv_low.endswith(("ss", "us", "is"))
+            ):
+                return "strong" if had_trailing_adv else "ambig_3sg"
         return ""
 
     def _is_valid_nonpunct_antecedent(before: str, *, after_text: str = "") -> bool:
@@ -2644,23 +2659,37 @@ def _analyze_monetary_turn(
                 rp_idx += 1
                 continue
             prev_sep, prev_seg = merged_pairs[-1]
-            # 0b. Re-join comma-less `and` inside a revocation appositive colon header (`"Cancel items 1 and 2: the $1423 transfer..."`; PF33-01c-1)
+            # 0b. Re-join pre-colon tokens inside revocation appositive colon headers (`"Cancel items 1 and 2: ..."`,
+            #     `"Cancel items 1, 2, and 3: ..."`, `"Do not execute items 1 and 2: ..."`; PF33-01c-1/PF33-R2-01c)
             if (
-                "," not in sep_tok
-                and re.fullmatch(r"\s*and\s*", sep_tok, re.IGNORECASE) is not None
-                and ":" in seg_tok
-                and ":" not in prev_seg
+                ":" not in prev_seg
                 and _CURRENCY_RE.search(prev_seg) is None
                 and re.match(
-                    r"^(?:cancel|drop|scratch|retract|revoke|disregard|ignore|abort|stop|skip|void|forget)\b",
+                    rf"^(?:cancel|drop|scratch|retract|revoke|disregard|ignore|abort|stop|skip|void|forget|{_rev_neg_lead})\b",
                     _MONETARY_CLAUSE_PREFIX_RE.sub("", prev_seg.strip()).strip(),
                     re.IGNORECASE,
                 )
                 is not None
             ):
-                merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
-                rp_idx += 1
-                continue
+                lk_c = rp_idx
+                colon_idx = -1
+                while lk_c < len(raw_pairs) and (lk_c - rp_idx) <= 5:
+                    lk_sep, lk_seg = raw_pairs[lk_c]
+                    if re.fullmatch(r"\s*(?:,?\s*and|,)\s*", lk_sep, re.IGNORECASE) is None:
+                        break
+                    if ":" in lk_seg:
+                        colon_idx = lk_c
+                        break
+                    if _CURRENCY_RE.search(lk_seg) is not None:
+                        break
+                    lk_c += 1
+                if colon_idx >= rp_idx:
+                    comb_col = prev_seg
+                    for ci_col in range(rp_idx, colon_idx + 1):
+                        comb_col = f"{comb_col}{raw_pairs[ci_col][0]}{raw_pairs[ci_col][1]}".strip()
+                    merged_pairs[-1] = (prev_sep, comb_col)
+                    rp_idx = colon_idx + 1
+                    continue
             # 1. Bare polite/discourse opener at the START of the sentence (`"Please, transfer $1000"`, `"Actually, transfer $1000"`)
             if len(merged_pairs) == 1 and _bare_polite_opener_re.fullmatch(prev_seg) is not None:
                 merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
@@ -2728,7 +2757,19 @@ def _analyze_monetary_turn(
                 r"(?:(?!(?:of|on|in|for|and|or|but|if|when|once|unless|until)\b)[a-z][a-z\-]*\s+){0,2}"
             )
             _GROUP_SING_MOD_OPT_STR = (
-                r"(?:(?!(?:of|on|in|for|with|from|to|by|and|or|but|if|when|once|unless|until)\b)[a-z][a-z\-]*\s+){0,3}"
+                rf"(?:(?!(?:of|on|in|for|with|from|to|by|and|or|but|if|when|once|unless|until)\b)"
+                rf"(?:{_CURRENCY_EXPR_STR}|\d+(?:st|nd|rd|th)|[a-z][a-z\-]*)\s+){{0,3}}"
+            )
+            _COND_COORD_OP_NP_CONT_RE = re.compile(
+                rf"^(?:"
+                rf"(?:the|my|our|your|this|that|these|those|an?)\s+"
+                rf"(?:(?!(?:and|or|nor|but|if|when|once|unless|until)\b)"
+                rf"(?:{_CURRENCY_EXPR_STR}|\d+(?:st|nd|rd|th)|[a-z][a-z\-]*)\s+){{0,3}}"
+                rf"|(?:(?!(?:and|or|nor|but|if|when|once|unless|until|"
+                rf"transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send)\b)"
+                rf"(?:\d+(?:st|nd|rd|th)|[a-z][a-z\-]*)\s+){{0,2}}"
+                rf")(?:{_OP_SING_NOUN_STR}|{_OP_PLURAL_NOUN_STR})(?:\s+only)?{_MONETARY_OPT_POLITE_END_STR}",
+                re.IGNORECASE,
             )
             _group_anaph_re = re.compile(
                 rf"\b(?:(?:the|my|our|your|these|those)\s+(?:two|three|four)|both|(?<!\bat\s)(?<!\bafter\s)(?<!\bin\s)all|these|those|two|three|four)"
@@ -2736,8 +2777,9 @@ def _analyze_monetary_turn(
                 rf"(?:\s+(?:two|three|four))?"
                 rf"{_GROUP_ADJP_MOD_STR}"
                 rf"\s+{_OP_PLURAL_NOUN_STR}\b"
-                rf"|\b(?:both\s+)?(?:the|my|our|your|this|that)\s+{_GROUP_SING_MOD_OPT_STR}{_OP_SING_NOUN_STR}\s+and\s+"
-                rf"(?:the|my|our|your|this|that)\s+{_GROUP_SING_MOD_OPT_STR}{_OP_SING_NOUN_STR}\b"
+                rf"|\b(?:(?:both|either)(?:\s+(?:the|my|our|your|this|that))?|(?:the|my|our|your|this|that))\s+"
+                rf"{_GROUP_SING_MOD_OPT_STR}{_OP_SING_NOUN_STR}\s+(?:and|or)\s+"
+                rf"(?:(?:the|my|our|your|this|that)\s+)?{_GROUP_SING_MOD_OPT_STR}{_OP_SING_NOUN_STR}\b"
                 rf"|\b(?:(?:the|a|this|that|my|our|your)\s+{_GROUP_COLL_PREMOD_STR}(?:pair|couple|set|batch|group|bundle|duo|trio)|"
                 rf"(?:the|these|those)\s+(?:two|three|four))\s+of\s+"
                 rf"(?:(?:the|my|our|your|these|those)\s+)?(?:(?:two|three|four)\s+)?"
@@ -2831,9 +2873,8 @@ def _analyze_monetary_turn(
                 while (
                     rp_idx + 1 < len(raw_pairs)
                     and "," not in raw_pairs[rp_idx + 1][0]
-                    and re.fullmatch(r"\s*and\s*", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
-                    and _CURRENCY_RE.search(raw_pairs[rp_idx + 1][1]) is None
-                    and _bare_scope_cont_re.fullmatch(raw_pairs[rp_idx + 1][1]) is not None
+                    and re.fullmatch(r"\s*(?:and|or)\s*", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
+                    and _COND_COORD_OP_NP_CONT_RE.fullmatch(raw_pairs[rp_idx + 1][1]) is not None
                 ):
                     seg_tok = f"{seg_tok}{raw_pairs[rp_idx + 1][0]}{raw_pairs[rp_idx + 1][1]}".strip()
                     rp_idx += 1
@@ -2893,9 +2934,8 @@ def _analyze_monetary_turn(
                         while (
                             rp_idx + 1 < len(raw_pairs)
                             and "," not in raw_pairs[rp_idx + 1][0]
-                            and re.fullmatch(r"\s*and\s*", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
-                            and _CURRENCY_RE.search(raw_pairs[rp_idx + 1][1]) is None
-                            and _bare_scope_cont_re.fullmatch(raw_pairs[rp_idx + 1][1]) is not None
+                            and re.fullmatch(r"\s*(?:and|or)\s*", raw_pairs[rp_idx + 1][0], re.IGNORECASE) is not None
+                            and _COND_COORD_OP_NP_CONT_RE.fullmatch(raw_pairs[rp_idx + 1][1]) is not None
                         ):
                             nxt_s, nxt_t = raw_pairs[rp_idx + 1]
                             seg_tok = f"{seg_tok}{nxt_s}{nxt_t}".strip()
