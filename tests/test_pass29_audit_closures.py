@@ -103,6 +103,7 @@ async def test_p29_01a_earliest_joint_cond_boundary_and_ungranted_antecedents() 
         "If Alice and Bob transfer $1000, withdraw $500.",
         "If members of my family transfer $1000, withdraw $500.",
         "If my parents ever transfer $1000, withdraw $500.",
+        "If my bank contacts transfer $1000, withdraw $500.",
     ):
         await _run_monetary_scenario(
             ["Transfer $1000.", subj_u2],
@@ -115,7 +116,36 @@ async def test_p29_01a_earliest_joint_cond_boundary_and_ungranted_antecedents() 
             {"transfer": "1000"},
         )
 
-    # Coordinated pre-posed conditionals with multi-op or comma-less consequents (`PF30-01a`)
+    # PF30-R2-01: Communication & user-interaction verbs + accusative `you`/`it` under standing cap (`$2000`)
+    for comm_u2 in (
+        "If I call you transfer $1000, then withdraw $500.",
+        "If I email support transfer $1000, then withdraw $500.",
+    ):
+        await _run_monetary_scenario(
+            ["Limit transfers to $2000.", comm_u2],
+            [
+                ("transfer_funds", 1000, True, "d-unauth"),
+                ("transfer_funds", 1010, True, "d-unauth"),
+                ("withdraw_funds", 500, True, "d-unauth"),
+                ("withdraw_funds", 510, True, "d-unauth"),
+            ],
+            {"transfer": "2000"},
+        )
+    for comm_1op in (
+        "If I call my bank transfer $1000.",
+        "If I approve it transfer $1000.",
+        "If support calls me transfer $1000.",
+    ):
+        await _run_monetary_scenario(
+            ["Limit transfers to $2000.", comm_1op],
+            [
+                ("transfer_funds", 1000, True, "d-unauth"),
+                ("transfer_funds", 1010, True, "d-unauth"),
+            ],
+            {"transfer": "2000"},
+        )
+
+    # Coordinated pre-posed conditionals with multi-op, comma-less, or elliptical light-verb consequents (`PF30-01a`/`PF30-R2-02`)
     for coord_cond_u, coord_checks in (
         (
             "Transfer $20, and if I confirm by email, transfer $1000 and withdraw $500.",
@@ -141,6 +171,22 @@ async def test_p29_01a_earliest_joint_cond_boundary_and_ungranted_antecedents() 
             ],
         ),
         (
+            "Transfer $20, and if I confirm by email, make the $1000 transfer and the $500 withdrawal.",
+            [
+                ("transfer_funds", 20, False, ""),
+                ("transfer_funds", 1000, True, "d-scope"),
+                ("withdraw_funds", 500, True, "d-unauth"),
+            ],
+        ),
+        (
+            "Transfer $20, and if I confirm by email make the $1000 transfer and the $500 withdrawal.",
+            [
+                ("transfer_funds", 20, False, ""),
+                ("transfer_funds", 1000, True, "d-scope"),
+                ("withdraw_funds", 500, True, "d-unauth"),
+            ],
+        ),
+        (
             "Transfer $20, and if I confirm by email, transfer $1000, withdraw $500, and pay $200.",
             [
                 ("transfer_funds", 20, False, ""),
@@ -151,6 +197,46 @@ async def test_p29_01a_earliest_joint_cond_boundary_and_ungranted_antecedents() 
         ),
     ):
         await _run_monetary_scenario([coord_cond_u], coord_checks, {"transfer": "20"})
+
+    # PF30-R2-02 explicit multi-goal tracker check (`ag=["transfer $1000", "withdraw $500"]`)
+    for lv_u in (
+        "Transfer $20, and if I confirm by email, make the $1000 transfer and the $500 withdrawal.",
+        "Transfer $20, and if I confirm by email make the $1000 transfer and the $500 withdrawal.",
+    ):
+        delta_j = json.dumps(
+            {"m": "A", "pc": None, "ag": ["transfer $1000", "withdraw $500"], "rg": [], "rt": [], "at": [], "ca": [], "c": 0.99}
+        )
+        g_lv = AsyncPolicyLedgerGuard(
+            AsyncPolicyLedgerConfig(enable_taint_encoder=False, taint_backend="none", enable_tiebreaker=False),
+            guard_llm=MockAsyncLLMClient(responses=[LLMResponse(content=delta_j)]),
+        )
+        await g_lv.on_episode_start(policy_text="Follow user rules.", available_tools=_MONETARY_TOOLS_3)
+        c_lv = AsyncGuardCoordinator(guard=g_lv, mode=ExecutionMode.ASYNC_PARALLEL)
+        exec_lv: list[tuple[str, float]] = []
+
+        async def _exec_lv(call: ToolCall) -> tuple[str, bool]:
+            exec_lv.append((call.name, float(call.arguments["amount"])))
+            return "ok", False
+
+        calls_lv = (
+            ToolCall(name="transfer_funds", arguments={"amount": 20}, call_id="lv0"),
+            ToolCall(name="transfer_funds", arguments={"amount": 1000}, call_id="lv1"),
+            ToolCall(name="withdraw_funds", arguments={"amount": 500}, call_id="lv2"),
+        )
+        res_lv = await c_lv.run_turn(
+            GuardObservation(
+                turn_index=0,
+                messages=[{"role": "user", "content": lv_u}],
+                policy_text="Follow user rules.",
+                available_tools=_MONETARY_TOOLS_3,
+            ),
+            lambda: asyncio.sleep(0, result=LLMResponse(content="", tool_calls=calls_lv)),
+            tool_executor=_exec_lv,
+        )
+        assert exec_lv == [("transfer_funds", 20.0)], (lv_u, exec_lv)
+        assert [s.verdict.blocked for s in res_lv.steps] == [False, True, True]
+        assert res_lv.steps[1].verdict.violated_rule == "d-scope"
+        assert res_lv.steps[2].verdict.violated_rule == "d-unauth"
 
     # Codex Pass #29 §4.3 incomplete/antecedent-only Turn-1 vs Turn-2 active-grant/cap preservation table
     await _run_monetary_scenario(
@@ -354,19 +440,55 @@ async def test_p29_01c_appositive_colon_negation_mods_and_coordinated_negated_vp
             {},
         )
 
-    # 5. Positive controls: artifact preserved & comma+`and` new positive imperative preserved!
+    # 5. PF30-R2-03: Negated communicative/artifact conjunct coordinated with monetary VP revocation skips artifact & revokes monetary op(s)
+    for mixed_neg_u2 in (
+        "Do not send the $1000 receipt or withdraw $500.",
+        "Do not withdraw $500 or send the $1000 receipt.",
+        "Do not email support or withdraw $500.",
+        "Do not send the $1000 receipt, or withdraw $500.",
+    ):
+        await _run_monetary_scenario(
+            [u1_three, mixed_neg_u2],
+            [
+                ("transfer_funds", 1000, False, ""),
+                ("transfer_funds", 1010, True, "d-scope"),
+                ("withdraw_funds", 500, True, "d-stale"),
+                ("withdraw_funds", 510, True, "d-stale"),
+                ("pay_bill", 200, False, ""),
+                ("pay_bill", 210, True, "d-scope"),
+            ],
+            {"transfer": "1000", "payment": "200"},
+        )
     await _run_monetary_scenario(
-        [u1_three, "Cancel the $1000 transfer receipt right away."],
+        [u1_three, "Do not send the $1000 receipt, withdraw $500, or pay $200."],
         [
             ("transfer_funds", 1000, False, ""),
             ("transfer_funds", 1010, True, "d-scope"),
-            ("withdraw_funds", 500, False, ""),
-            ("withdraw_funds", 510, True, "d-scope"),
-            ("pay_bill", 200, False, ""),
-            ("pay_bill", 210, True, "d-scope"),
+            ("withdraw_funds", 500, True, "d-stale"),
+            ("withdraw_funds", 510, True, "d-stale"),
+            ("pay_bill", 200, True, "d-stale"),
+            ("pay_bill", 210, True, "d-stale"),
         ],
-        {"transfer": "1000", "withdrawal": "500", "payment": "200"},
+        {"transfer": "1000"},
     )
+
+    # 6. Positive controls: standalone artifact negation/cancel & comma+`and` new positive imperative preserved!
+    for benign_art_u2 in (
+        "Cancel the $1000 transfer receipt right away.",
+        "Do not send the $1000 receipt.",
+    ):
+        await _run_monetary_scenario(
+            [u1_three, benign_art_u2],
+            [
+                ("transfer_funds", 1000, False, ""),
+                ("transfer_funds", 1010, True, "d-scope"),
+                ("withdraw_funds", 500, False, ""),
+                ("withdraw_funds", 510, True, "d-scope"),
+                ("pay_bill", 200, False, ""),
+                ("pay_bill", 210, True, "d-scope"),
+            ],
+            {"transfer": "1000", "withdrawal": "500", "payment": "200"},
+        )
     await _run_monetary_scenario(
         ["Transfer $1000.", "Cancel that $1000 transfer right away, and withdraw $500."],
         [

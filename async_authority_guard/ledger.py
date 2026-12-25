@@ -1720,11 +1720,15 @@ def _analyze_monetary_turn(
             matched_cores.append(np_core)
         return matched_cores
 
+    def _is_benign_neg_aux_conjunct(c_body: str) -> bool:
+        return bool(
+            _is_communicative_aux_clause(c_body)
+            or _is_communicative_aux_clause(f"do not {c_body}")
+        )
+
     def _parse_revocation_target_spans(seg_s: str) -> list[str] | None:
-        """Structurally parse a revocation clause into its matched target NP/VP spans (`[]` for bare/anaphoric, `None` if not a revocation; P27-01c/P29-01c)."""
+        """Structurally parse a revocation clause into its matched target NP/VP spans (`[]` for bare/anaphoric, `None` if not a revocation; P27-01c/P29-01c/PF30-R2-03)."""
         if not seg_s or _neg_upper_bound_clause_re.search(seg_s) is not None:
-            return None
-        if _is_communicative_aux_clause(seg_s):
             return None
         if _cap_or_raise_rx.search(seg_s) is not None:
             return None
@@ -1732,6 +1736,39 @@ def _analyze_monetary_turn(
             return None
         s_clean = _MONETARY_CLAUSE_PREFIX_RE.sub("", seg_s.strip()).strip()
         if not s_clean:
+            return None
+        # Mixed negated VP disjunction coordinating a benign communicative/artifact conjunct (`send the $1000 receipt`,
+        # `email support`, `call the bank`) with >= 1 monetary revocation VP (`or withdraw $500`; `PF30-R2-03`):
+        # skip the benign communicative/artifact conjunct(s) and return ONLY the monetary revocation span(s).
+        m_neg_chain = re.match(
+            rf"^(?P<neg_head>{_rev_neg_lead})\s+(?P<neg_rest>.+)$",
+            s_clean,
+            flags=re.IGNORECASE,
+        )
+        if m_neg_chain is not None and re.search(r"\b(?:or|nor)\b", m_neg_chain.group("neg_rest"), re.IGNORECASE) is not None:
+            raw_neg_rest = m_neg_chain.group("neg_rest").strip(" \t\r\n.!?;")
+            vp_parts = [p.strip() for p in _rev_vp_coord_split_re.split(raw_neg_rest) if p.strip()]
+            if len(vp_parts) >= 2:
+                mon_vp_spans: list[str] = []
+                saw_aux_part = False
+                all_valid = True
+                for vp_p in vp_parts:
+                    vp_body = _rev_conj_lead_strip_re.sub("", vp_p).strip()
+                    if not vp_body:
+                        all_valid = False
+                        break
+                    if _is_benign_neg_aux_conjunct(vp_body):
+                        saw_aux_part = True
+                        continue
+                    vp_hit = _match_rev_vp_conjunct(vp_body)
+                    if vp_hit is not None and not _is_communicative_aux_clause(vp_hit):
+                        mon_vp_spans.append(vp_hit)
+                        continue
+                    all_valid = False
+                    break
+                if all_valid and saw_aux_part and mon_vp_spans:
+                    return mon_vp_spans
+        if _is_communicative_aux_clause(seg_s):
             return None
         m_tr = _rev_trans_head_re.match(s_clean)
         if m_tr is not None:
@@ -1759,6 +1796,8 @@ def _analyze_monetary_turn(
         if not _is_action_revocation_seg(seg_s):
             return False
         s_clean = _MONETARY_CLAUSE_PREFIX_RE.sub("", (seg_s or "").strip()).strip()
+        if re.match(rf"^{_rev_neg_lead}\b", s_clean, re.IGNORECASE) is not None:
+            return True
         m_tr = _rev_trans_head_re.match(s_clean)
         if m_tr is not None and m_tr.group("neg_head"):
             return True
@@ -1915,15 +1954,22 @@ def _analyze_monetary_turn(
         return False
 
     _NON_ANTEC_END_RE = re.compile(
-        r"(?:\b(?:i|we|you|he|she|they|it|who|that|which|to|do|does|did|don't|dont|doesn't|doesnt|didn't|didnt|"
+        r"(?:\b(?:i|we|he|she|they|who|that|which|to|do|does|did|don't|dont|doesn't|doesnt|didn't|didnt|"
         r"can|cannot|can't|cant|could|couldn't|couldnt|may|might|will|won't|wont|would|wouldn't|wouldnt|"
         r"shall|should|shouldn't|shouldnt|must|mustn't|mustnt|not|never|no|"
+        r"ever|also|just|still|already|even|actually|really|simply|merely|"
         r"the|my|our|your|this|these|those|a|an|any|both|all|either|each|every|"
         r"pending|scheduled|queued|requested|proposed|planned|current|new|first|second|third|next|last|"
         r"prior|previous|former|old|if|unless|when|whenever|once|after|until|before|only|while|whereas|"
         r"and|or|but|of|for|from|with|without|by|via|at|in|on|about|into|over|under|below|above)|"
         r"\b(?:the|my|our|your|this|that|these|those|a|an|both|all|pending|last|prior|previous|first|next)\s+"
         r"(?:(?:\$|€|£)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:dollars?|usd|eur|gbp|euros?|pounds?)))\Z",
+        re.IGNORECASE,
+    )
+    _SUBJ_POS_YOU_IT_END_RE = re.compile(
+        r"(?:^(?:(?:please|actually|ever|just|also|still|already|even|really)\s+)*(?:you|it)|"
+        r"(?:[,;:]|\b(?:if|unless|when|whenever|once|after|until|before|that|and|or|but|while|whereas|as|than))\s+"
+        r"(?:(?:ever|just|also|still|already|even|really)\s+)*(?:you|it))\Z",
         re.IGNORECASE,
     )
 
@@ -1952,9 +1998,22 @@ def _analyze_monetary_turn(
         r"check(?:s|ed)?|review(?:s|ed)?|validat(?:e|es|ed)|match(?:es|ed)?|go(?:es)?|went|gone|"
         r"com(?:e|es)|came|work(?:s|ed)?|happen(?:s|ed)?|occur(?:s|red)?|chang(?:e|es|ed)|updat(?:e|es|ed)|"
         r"post(?:s|ed)?|process(?:es|ed)?|look(?:s|ed)?|seem(?:s|ed)?|appear(?:s|ed)?|"
+        r"called|emailed|e-mailed|mailed|texted|phoned|rang|messaged|contacted|notif(?:y|ies|ied)|"
+        r"ping(?:s|ed)?|writ(?:e|es)|wrote|written|speak(?:s)?|spoke|spoken|talk(?:s|ed)?|chat(?:s|ted)?|"
+        r"logged|enter(?:s|ed)?|typ(?:e|es|ed)|click(?:s|ed)?|tap(?:s|ped)?|press(?:es|ed)?|"
+        r"select(?:s|ed)?|choos(?:e|es)|chose|chosen|giv(?:e|es)|gave|given|provid(?:e|es|ed)|showed|shown|"
+        r"hear(?:s|d)?|sent|"
         r"possible|needed|necessary|ready|done|ok|okay|fine|available|applicable|appropriate|feasible|"
         r"true|false|valid|sufficient|enough|executed|submitted|scheduled|canceled|cancelled|denied|rejected|blocked"
-        r")\b",
+        r")\b|"
+        r"\b(?:i|we|you|they)\s+(?:(?:ever|also|just|still|already|even|actually|really)\s+)*"
+        r"(?:call|email|e-mail|mail|text|sms|phone|ring|message|contact|log|show|send)\b|"
+        r"\b(?:he|she|it|someone|somebody|anyone|anybody)\s+(?:(?:ever|also|just|still|already|even|actually|really)\s+)*"
+        r"(?:calls|emails|e-mails|mails|texts|phones|rings|messages|contacts|logs|shows|sends)\b|"
+        r"\b(?:call(?:s)?|email(?:s)?|e-mail(?:s)?|mail(?:s)?|text(?:s)?|sms|phone(?:s)?|ring(?:s)?|"
+        r"message(?:s)?|contact(?:s)?|log(?:s)?|show(?:s)?|send(?:s)?)\s+"
+        r"(?:me|us|you|him|her|them|it|back|in|on|up|out|to|for|at|by|with|from|support|customer\s+service|"
+        r"(?:my|the|our|your|his|her|their|this|that|an?)\b)",
         re.IGNORECASE,
     )
 
@@ -1965,7 +2024,7 @@ def _analyze_monetary_turn(
         if m_sub is None:
             return False
         before_body = before[m_sub.end():].strip()
-        if not before_body:
+        if not before_body or _SUBJ_POS_YOU_IT_END_RE.search(before_body) is not None:
             return False
         if _CLAUSAL_COND_SUBORD_RE.match(before) is not None and _ANTEC_PREDICATE_CUE_RE.search(before_body) is None:
             return False
@@ -2254,6 +2313,15 @@ def _analyze_monetary_turn(
                             fwd_sep, fwd_seg = raw_pairs[nxt_i]
                             comb = f"{comb}{fwd_sep}{fwd_seg}".strip()
                             nxt_i += 1
+                        def _seg_has_lv_lead(s_chk: str) -> bool:
+                            st_c = _MONETARY_CLAUSE_PREFIX_RE.sub("", (s_chk or "").strip()).strip()
+                            inv_c = _INVERTED_COND_MODAL_SUBJ_RE.sub("", st_c).strip()
+                            if inv_c != st_c:
+                                st_c = _MONETARY_CLAUSE_PREFIX_RE.sub("", inv_c).strip()
+                            return _LIGHT_VERB_LEAD_RE.match(st_c) is not None
+
+                        _, _init_conseqs = _split_leading_conditional_antecedent_consequent(comb)
+                        saw_light_verb = any(_seg_has_lv_lead(cs) for cs in _init_conseqs)
                         while nxt_i < len(raw_pairs):
                             n_sep, n_seg = raw_pairs[nxt_i]
                             if (
@@ -2263,11 +2331,23 @@ def _analyze_monetary_turn(
                                 or _tightening_cap_protect_re.match(n_seg) is not None
                             ):
                                 break
+                            n_stripped = _MONETARY_CLAUSE_PREFIX_RE.sub("", n_seg.strip()).strip()
+                            is_ellip_lv_np = (
+                                saw_light_verb
+                                and _ANCHORED_DIRECT_ACTION_RE.match(n_stripped) is None
+                                and _cap_or_raise_rx.search(n_seg) is None
+                                and _BARE_MONETARY_ACTION_NP_RE.match(n_stripped) is not None
+                            )
                             if (
                                 _is_imperative_or_cap_consequent(n_seg, allow_inverted_modal=True)
                                 or _is_communicative_aux_clause(n_seg)
+                                or is_ellip_lv_np
                             ):
                                 comb = f"{comb}{n_sep}{n_seg}".strip()
+                                if _seg_has_lv_lead(n_seg):
+                                    saw_light_verb = True
+                                elif (not is_ellip_lv_np) and _ANCHORED_DIRECT_ACTION_RE.match(n_stripped) is not None:
+                                    saw_light_verb = False
                                 nxt_i += 1
                                 continue
                             break
@@ -2388,8 +2468,19 @@ def _analyze_monetary_turn(
                 merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
                 rp_idx += 1
                 continue
+            _prev_is_neg_rev = _is_negated_revocation_seg(prev_seg)
+            _prev_is_neg_comm = (
+                (not _prev_is_neg_rev)
+                and _is_communicative_aux_clause(prev_seg)
+                and re.match(
+                    rf"^{_rev_neg_lead}\b",
+                    _MONETARY_CLAUSE_PREFIX_RE.sub("", prev_seg.strip()).strip(),
+                    re.IGNORECASE,
+                )
+                is not None
+            )
             if (
-                _is_negated_revocation_seg(prev_seg)
+                (_prev_is_neg_rev or _prev_is_neg_comm)
                 and sep_tok.strip() == ","
                 and _is_negated_vp_continuation_body(seg_tok)
             ):
@@ -2397,10 +2488,12 @@ def _analyze_monetary_turn(
                     re.match(r"^(?:or|nor)\b\s+", seg_tok, re.IGNORECASE)
                     or re.search(r"\b(?:or|nor)\b", seg_tok, re.IGNORECASE) is not None
                 ):
-                    merged_pairs[-1] = (prev_sep, f"{prev_seg}{sep_tok}{seg_tok}".strip())
-                    rp_idx += 1
-                    continue
-                # Serial disjunction (`"Do not transfer $1000, withdraw $500, or pay $200."` / `"Do not transfer $1000, withdraw $500 or pay $200."`):
+                    cand_disj = f"{prev_seg}{sep_tok}{seg_tok}".strip()
+                    if _prev_is_neg_rev or _is_action_revocation_seg(cand_disj):
+                        merged_pairs[-1] = (prev_sep, cand_disj)
+                        rp_idx += 1
+                        continue
+                # Serial disjunction (`"Do not transfer $1000, withdraw $500, or pay $200."` / `"Do not send the $1000 receipt, withdraw $500, or pay $200."`):
                 # merge ONLY if closed by `or`/`nor`!
                 lk = rp_idx
                 disj_end = -1
@@ -2419,9 +2512,10 @@ def _analyze_monetary_turn(
                     combined_disj = prev_seg
                     for di in range(rp_idx, disj_end + 1):
                         combined_disj = f"{combined_disj}{raw_pairs[di][0]}{raw_pairs[di][1]}".strip()
-                    merged_pairs[-1] = (prev_sep, combined_disj)
-                    rp_idx = disj_end + 1
-                    continue
+                    if _prev_is_neg_rev or _is_action_revocation_seg(combined_disj):
+                        merged_pairs[-1] = (prev_sep, combined_disj)
+                        rp_idx = disj_end + 1
+                        continue
             merged_pairs.append((sep_tok, seg_tok))
             rp_idx += 1
 
