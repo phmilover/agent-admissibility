@@ -1507,15 +1507,18 @@ def _analyze_monetary_turn(
     _COMM_VERB_RECIPIENT_STR = (
         r"(?:notify|email|e-mail|mail|call|phone|ring|text|sms|ping|alert|message|contact|inform|"
         r"reach\s+out\s+to|write\s+to|speak\s+(?:to|with)|talk\s+(?:to|with)|chat\s+with|reply\s+to|respond\s+to)\b"
-        r"(?:\s+(?:me|us|him|her|them|back|support|billing|payroll|accounting|compliance|security|finance|legal|management|"
-        r"(?:my|the|our|your|this|that|an?)\b))"
+        rf"\s+(?!(?:{_CURRENCY_EXPR_STR}|(?:transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|send|"
+        r"move|authorize|approve|cancel|revoke|and|or|nor|but|if|when|whenever|once|unless|until|then|please|kindly)\b))"
+        r"[a-z][a-z'\-]*"
     )
     _ARTIFACT_OBJ_VERB_EXCL_STR = (
         r"(?:transfer|wire|remit|pay|charge|spend|withdraw|deposit|refund|reimburse|credit|"
         r"limit|cap|restrict|raise|increase|lift|reduce|lower|decrease|cut|set|change|update|adjust|reset|keep|hold|"
         r"cancel|scratch|retract|revoke|disregard|ignore|abort|stop|skip|drop|void|forget|"
         r"confirm|approve|verify|authorize|consent|"
-        r"if|unless|when|whenever|once|after|until|before|provided|assuming|suppose|supposing|"
+        r"pending|awaiting|upon|requiring|subject|conditioned|contingent|except|without|with|"
+        r"if|unless|when|whenever|once|after|until|before|provided|assuming|suppose|supposing|only|"
+        r"in|on|at|for|from|to|by|via|as|so|"
         r"and|or|nor|but|not|never|neither|either|do|does|did|is|are|was|were|be|been|being|have|has|had|"
         r"can|could|may|might|must|shall|should|will|would)"
     )
@@ -2106,9 +2109,9 @@ def _analyze_monetary_turn(
     )
     _SING_SUBJ_3SG_VERB_OBJ_RE = re.compile(
         r"^(?!(?:the|my|our|your|his|her|their|its)\s+(?:two|three|four|five|six|seven|eight|nine|ten|\d+|both|all|these|those|many|several|few|multiple|other|various)\b)"
-        r"(?:(?:a|an|this|that|each|every|either|neither|one)\s+(?:[a-z]+\s+){0,1}[a-z]+|"
-        r"(?:the|my|our|your|his|her|their|its)\s+(?:[a-z]*[^sz\W]|[a-z]+(?:ss|us|is)))\s+"
-        r"(?P<v3s>[a-z]{2,}(?:[^su]s|sses))\s+(?P<obj>(?!(?:and|or|nor|but)\b)[^$€£]+)\Z",
+        r"(?:(?:a|an|this|that|each|every|either|neither|one)\s+(?:[a-z]+\s+){0,2}[a-z]+|"
+        r"(?:the|my|our|your|his|her|their|its)\s+(?:[a-z]+\s+){0,2}(?:[a-z]*[^sz\W]|[a-z]+(?:ss|us|is)))\s+"
+        r"(?P<v3s>[a-z]{2,}(?:[^su]s|sses))\s+(?P<obj>(?!(?:and|or|nor|but|then|please|kindly)\b)[^$€£]+)\Z",
         re.IGNORECASE,
     )
     _PROPER_SUBJ_3SG_RE = re.compile(
@@ -2539,6 +2542,10 @@ def _analyze_monetary_turn(
                 rf"(?:(?:the|my|our|your|these|those)\s+)?(?:(?:two|three|four)\s+)?"
                 rf"(?:them|these|those|(?:(?:the|these|those)\s+)?(?:above|foregoing|preceding|following)|"
                 rf"(?:(?!(?:of|on|in|for|with|from|to|by|and|or|but|if|when|once|unless|until)\b)[a-z][a-z\-]*\s+){{0,3}}{_OP_PLURAL_NOUN_STR})\b"
+                rf"|\b(?:(?:the|these|those|my|our|your)\s+(?:two|three|four|pair|couple|set|batch|group|bundle|duo|trio)|"
+                rf"both|(?<!\bat\s)(?<!\bafter\s)(?<!\bin\s)all(?:\s+(?:two|three|four))?|these|those|either|each)"
+                rf"\s+(?:(?:listed|shown|named|mentioned|noted|given|specified|described|referenced|outlined)\s+)?"
+                rf"(?:above|below|foregoing|preceding|following)\b"
                 rf"|\b(?:each|every|either)\s+(?:of\s+(?:the|these|those|my|our|your)\s+)?"
                 rf"(?:{_OP_SING_NOUN_STR}|{_OP_PLURAL_NOUN_STR}|one)\b"
                 rf"|(?<!\bof\s)\b(?:transactions|operations|actions|requests|orders)\b"

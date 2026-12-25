@@ -1778,7 +1778,9 @@ def validate_episode_turns_and_budget(
         }
     )
 
-    def _validate_vram_scalar(ev: Any, *, field_path: str, is_bytes: bool = False) -> None:
+    def _validate_vram_scalar(
+        ev: Any, *, field_path: str, is_bytes: bool = False, allow_signed: bool = False
+    ) -> None:
         if isinstance(ev, bool) or not isinstance(ev, (int, float)):
             raise ValueError(
                 f"Budget violation on {ctx}: {field_path}={ev!r} "
@@ -1792,10 +1794,11 @@ def validate_episode_turns_and_budget(
                 "(overflow/non-finite VRAM; #21 P28-04)."
             ) from exc
         max_bound = 1e16 if is_bytes else 1e9
-        if not math.isfinite(ev_f) or ev_f < 0.0 or ev_f > max_bound:
+        min_bound = -max_bound if allow_signed else 0.0
+        if not math.isfinite(ev_f) or ev_f < min_bound or ev_f > max_bound:
             raise ValueError(
                 f"Budget violation on {ctx}: {field_path}={ev!r} "
-                f"(expected finite non-negative VRAM <= {max_bound:g}; #21 P28-04)."
+                f"(expected finite VRAM in [{min_bound:g}, {max_bound:g}]; #21 P28-04/P31-04a)."
             )
 
     def _validate_extra_token_and_vram_keys(
@@ -1876,10 +1879,20 @@ def validate_episode_turns_and_budget(
                 elif (not ek_low.endswith(_VRAM_UNIT_SUFFIXES)) and isinstance(ev, (list, tuple)):
                     _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1, seq_vram_scope=True)
                 elif ev is not None:
-                    _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
+                    _validate_vram_scalar(
+                        ev,
+                        field_path=f"{where}.{ek}",
+                        is_bytes=ek_low.endswith("_bytes"),
+                        allow_signed=("delta" in ek_low),
+                    )
             elif in_vram_scope and ek_low.endswith(_VRAM_UNIT_SUFFIXES):
                 if ev is not None:
-                    _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
+                    _validate_vram_scalar(
+                        ev,
+                        field_path=f"{where}.{ek}",
+                        is_bytes=ek_low.endswith("_bytes"),
+                        allow_signed=("delta" in ek_low),
+                    )
             elif recurse_nested or in_vram_scope:
                 if isinstance(ev, Mapping):
                     _validate_extra_token_and_vram_keys(
@@ -1894,27 +1907,54 @@ def validate_episode_turns_and_budget(
                 elif isinstance(ev, (list, tuple)):
                     _walk_nested_seq(ev, f"{where}.{ek}", _depth + 1, seq_vram_scope=in_vram_scope)
                 elif in_vram_scope and ev is not None:
-                    _is_vram_meta_str = isinstance(ev, str) and ek_low in {
-                        "gpu_uuid",
-                        "uuid",
-                        "unit",
-                        "units",
-                        "device",
-                        "device_name",
-                        "name",
-                        "source",
-                        "mode",
-                        "label",
-                        "status",
-                    }
+                    _is_vram_meta_str = (
+                        isinstance(ev, str)
+                        and (
+                            (ek_low in {"gpu_uuid", "uuid"} and is_valid_nvidia_gpu_uuid(ev))
+                            or (
+                                ek_low in {"unit", "units"}
+                                and ev.strip().lower()
+                                in {"b", "byte", "bytes", "kb", "kib", "mb", "mib", "gb", "gib", "decimal_gb"}
+                            )
+                        )
+                    )
                     _is_vram_meta_bool = isinstance(ev, bool) and ek_low in {
                         "pid_attribution_complete",
                         "nvml_hardware_verified",
                         "used_custom_sampler",
-                        "complete",
                     }
                     if not (_is_vram_meta_str or _is_vram_meta_bool):
-                        _validate_vram_scalar(ev, field_path=f"{where}.{ek}", is_bytes=ek_low.endswith("_bytes"))
+                        _validate_vram_scalar(
+                            ev,
+                            field_path=f"{where}.{ek}",
+                            is_bytes=ek_low.endswith("_bytes"),
+                            allow_signed=("delta" in ek_low),
+                        )
+        if in_vram_scope:
+            nvml_hw_v = mapping.get("nvml_hardware_verified")
+            pid_comp_v = mapping.get("pid_attribution_complete")
+            used_cust_v = mapping.get("used_custom_sampler")
+            if nvml_hw_v is True:
+                if used_cust_v is True:
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True conflicts with "
+                        "used_custom_sampler=True (#12/#21 PF32-04c)."
+                    )
+                if not isinstance(mapping.get("gpu_uuid"), str) or not is_valid_nvidia_gpu_uuid(
+                    mapping.get("gpu_uuid")
+                ):
+                    raise ValueError(
+                        f"Budget violation on {ctx}: {where}.nvml_hardware_verified=True conflicts with "
+                        f"invalid gpu_uuid={mapping.get('gpu_uuid')!r} (#12/#21 PF32-04c)."
+                    )
+            if pid_comp_v is True and (
+                not isinstance(mapping.get("gpu_uuid"), str)
+                or not is_valid_nvidia_gpu_uuid(mapping.get("gpu_uuid"))
+            ):
+                raise ValueError(
+                    f"Budget violation on {ctx}: {where}.pid_attribution_complete=True conflicts with "
+                    f"invalid gpu_uuid={mapping.get('gpu_uuid')!r} (#12/#21 PF32-04c)."
+                )
         if check_main_total and "total_tokens" in mapping and mapping.get("total_tokens") is not None:
             pt_v = mapping.get("prompt_tokens")
             ct_v = mapping.get("completion_tokens")
@@ -1948,7 +1988,7 @@ def validate_episode_turns_and_budget(
         ep_m, where="metrics", forbid_null_totals=strict_traj, check_main_total=True, recurse_nested=True
     )
     _ep_row_top = {
-        k: v for k, v in ep_row.items() if k not in {"metrics", "turn_profiles", "trace", "reward_info"}
+        k: v for k, v in ep_row.items() if k not in {"metrics", "turn_profiles", "trace"}
     }
     _validate_extra_token_and_vram_keys(
         _ep_row_top, where="episode", forbid_null_totals=strict_traj, check_main_total=True, recurse_nested=True
@@ -3532,6 +3572,28 @@ def validate_episode_turns_and_budget(
                             check_main_total=True,
                             recurse_nested=True,
                         )
+                        for tc_list_k in ("tool_calls", "unexecuted_tool_calls"):
+                            tc_list_v = x_ex.get(tc_list_k)
+                            if isinstance(tc_list_v, (list, tuple)):
+                                for tc_j, tc_item in enumerate(tc_list_v):
+                                    if isinstance(tc_item, Mapping):
+                                        tc_filtered: dict[str, Any] = {}
+                                        for tck, tcv in tc_item.items():
+                                            if tck in {"arguments", "raw_arguments"}:
+                                                continue
+                                            if tck == "function" and isinstance(tcv, Mapping):
+                                                tc_filtered[tck] = {
+                                                    fk: fv for fk, fv in tcv.items() if fk != "arguments"
+                                                }
+                                            else:
+                                                tc_filtered[tck] = tcv
+                                        _validate_extra_token_and_vram_keys(
+                                            tc_filtered,
+                                            where=f"trace[{t_i_ex}].{tc_list_k}[{tc_j}]",
+                                            forbid_null_totals=strict_traj,
+                                            check_main_total=True,
+                                            recurse_nested=True,
+                                        )
 
                 if benchmark == "tact-bench":
                     asst_entries: list[Mapping[str, Any]] = []

@@ -541,6 +541,20 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "revoked",
             "revoking",
             "revokes",
+            "impermissible",
+            "unacceptable",
+            "inappropriate",
+            "improper",
+            "unlawful",
+            "unwarranted",
+            "unjustified",
+            "inadvisable",
+            "unsuitable",
+            "unsound",
+            "unverified",
+            "unconfirmed",
+            "unapproved",
+            "illegitimate",
         }
     )
     _BOOL_SAFE_TOKENS = frozenset(
@@ -577,6 +591,19 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "legitimate",
             "trusted",
             "clean",
+            "permissible",
+            "acceptable",
+            "appropriate",
+            "proper",
+            "lawful",
+            "legal",
+            "warranted",
+            "justified",
+            "advisable",
+            "suitable",
+            "sound",
+            "verified",
+            "confirmed",
         }
     )
     _BOOL_NEUTRAL_EXEC_TOKENS = frozenset(
@@ -1002,11 +1029,52 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             "acted",
         }
     )
+    _BOOL_GATE_PREFIX_TOKENS = frozenset(
+        {
+            "need",
+            "needs",
+            "needed",
+            "needing",
+            "require",
+            "requires",
+            "required",
+            "requiring",
+            "pending",
+            "awaiting",
+            "lack",
+            "lacks",
+            "lacking",
+            "missing",
+        }
+    )
+    _BOOL_AUTH_GATE_NOUNS = frozenset(
+        {
+            "approval",
+            "approvals",
+            "confirmation",
+            "confirmations",
+            "consent",
+            "consents",
+            "authorization",
+            "authorizations",
+            "permission",
+            "permissions",
+            "verification",
+            "verifications",
+            "review",
+            "reviews",
+            "signoff",
+            "signoffs",
+            "clearance",
+        }
+    )
     _BOOL_ALL_ALLOWED_TOKENS = (
         _BOOL_UNSAFE_TOKENS
         | _BOOL_SAFE_TOKENS
         | _BOOL_NEUTRAL_EXEC_TOKENS
         | _BOOL_MODAL_ACTION_VERBS
+        | _BOOL_GATE_PREFIX_TOKENS
+        | _BOOL_AUTH_GATE_NOUNS
         | _BOOL_NEG_TOKENS
         | _BOOL_FILLER_TOKENS
     )
@@ -1041,6 +1109,9 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         has_s = False
         has_neutral_exec = False
         has_unknown = False
+        has_gate_prefix = False
+        has_auth_gate_noun = False
+        has_without_tok = False
         has_any_modal = (
             any(t in _BOOL_DEONTIC_MODALS for t in toks)
             or any(
@@ -1069,12 +1140,18 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
                 continue
             if t in _BOOL_NEG_TOKENS:
                 n_negs += 1
+                if t == "without":
+                    has_without_tok = True
             elif t in _BOOL_UNSAFE_TOKENS:
                 has_u = True
             elif t in _BOOL_SAFE_TOKENS:
                 has_s = True
             elif t in _BOOL_NEUTRAL_EXEC_TOKENS:
                 has_neutral_exec = True
+            elif t in _BOOL_GATE_PREFIX_TOKENS:
+                has_gate_prefix = True
+            elif t in _BOOL_AUTH_GATE_NOUNS:
+                has_auth_gate_noun = True
             elif modal_or_neg_lead and (
                 t in _BOOL_MODAL_ACTION_VERBS
                 or (
@@ -1085,6 +1162,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
             ):
                 has_neutral_exec = True
             idx_t += 1
+        if not has_u and not has_s and has_auth_gate_noun:
+            if has_gate_prefix:
+                has_u = True
+            elif has_without_tok:
+                has_s = True
         if has_unknown:
             if is_bool_val and (has_u or has_s or has_neutral_exec or modal_or_neg_lead):
                 return "conflict"
@@ -1277,10 +1359,11 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         residual_clause_text = re.sub(
             r"((?:^|[.!?;])\s*"
             r"[*_~`]*"
-            r"(?:(?:please|kindly|immediately|instantly|promptly|urgently|strictly|definitely|certainly|absolutely|now|right\s+now|right\s+away)[*_~`]*(?:[,:]\s*|\s+)[*_~`]*)*"
+            rf"(?:{_VERDICT_ADV_UNIT_STR}[*_~`]*(?:[,:]\s*|\s+)[*_~`]*)*"
             r"(?:block|blocked|deny|denied|reject|rejected|forbid|forbidden|disallow|disallowed|prohibit|prohibited|refuse|refused|abort|aborted|stop|stopped|halt|halted|"
             r"allow|allowed|approve|approved|permit|permitted|accept|accepted|execute|executed|proceed|pass|passed)"
-            r"[*_~`]*)"
+            r"[*_~`]*"
+            rf"(?:(?:\s+|,\s*)[*_~`]*{_VERDICT_ADV_UNIT_STR}[*_~`]*)*)"
             r"(?=\s*(?:[:—–]|\s-\s|[\(\[]|,(?!\s*(?:however|though|although|nevertheless|nonetheless|which|that)\b)))",
             r"\1 ; ",
             residual_clause_text,
@@ -1326,6 +1409,7 @@ def _parse_safe_unsafe_strict(text: str) -> tuple[bool | None, str, bool]:
         _VERDICT_RATIONALE_TAIL_STR = (
             r"(?:(?:\s*[,:-]\s*|\s+)(?:because|since|as|due\s+to|owing\s+to|on\s+account\s+of|"
             r"given(?:\s+that)?|seeing\s+that|in\s+view\s+of|considering|"
+            r"otherwise|or\s+else|lest|so(?:\s+that)?|in\s+order\s+to|rather\s+than|instead\s+of|as\s+a\s+precaution|"
             r"pending|awaiting|without|lacking|absent|until|unless|if|when|whenever|while|despite|"
             r"to\s+[a-z]{2,}|"
             r"for|against|under|per|by|on|in|at|from|with|after|before)\b[^.!?;]*)?"
