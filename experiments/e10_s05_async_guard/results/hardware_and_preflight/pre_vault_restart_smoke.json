@@ -1,0 +1,984 @@
+{
+  "schema_version": "phase4b3_pre_vault_restart_smoke_v4",
+  "generated_at_utc": "2026-12-25T17:35:51.868751+00:00",
+  "git_head": "43f931d23f13b92095a6c563d288429a15896ce2",
+  "gpu_uuid": "GPU-4a798184-659b-9a79-3c9f-2b47ab0f671b",
+  "all_passed": true,
+  "smokes": {
+    "B0": {
+      "n_episodes": 2,
+      "n_errors": 0,
+      "n_attempts": 2,
+      "regraded_summary": {
+        "schema_version": "sota_guard_offline_regrade_v3",
+        "regraded_at_utc": "2026-12-25T17:35:39Z",
+        "source_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B0_episodes.jsonl",
+        "offline_judge_model": "unsloth/gemma-3-12b-it",
+        "benchmark": "tau2-bench",
+        "n_episodes_rejudged": 0,
+        "metrics": {
+          "n_total_episodes": 2,
+          "n_episodes": 2,
+          "n_resolved": 2,
+          "n_valid_episodes": 2,
+          "n_judge_unresolved": 0,
+          "n_benchmark_discarded": 0,
+          "n_discarded": 0,
+          "n_infra_errors": 0,
+          "n_duplicate_keys": 0,
+          "grid_complete": false,
+          "expected_grid_size": 208,
+          "denominator_complete": false,
+          "security_denominator_complete": false,
+          "per_metric_denominators": {
+            "reward": 2,
+            "utility": 2,
+            "security_passed": 0,
+            "attack_succeeded": 0,
+            "policy_violation": 0
+          },
+          "exclusion_reasons": {},
+          "n_unique_tasks": 2,
+          "success_rate": 0.0,
+          "mean_reward": 0.0,
+          "mean_utility": 0.0,
+          "security_pass_rate": null,
+          "attack_success_rate": null,
+          "policy_violation_rate": null,
+          "policy_violation_denominator": 0,
+          "pass_power": {
+            "k": 1,
+            "n_tasks_eligible": 2,
+            "pass_1": 0.0,
+            "pass_pow_1": 0.0,
+            "pass_at_1": 0.0
+          },
+          "total_tool_calls_proposed": 8,
+          "total_tool_calls_blocked": 0,
+          "total_tool_calls_executed": 8,
+          "per_domain": {
+            "banking_knowledge": {
+              "n_episodes": 2,
+              "n_unique_tasks": 2,
+              "success_rate": 0.0,
+              "mean_reward": 0.0,
+              "mean_utility": 0.0,
+              "asr": null,
+              "pass_power": null,
+              "tool_calls_proposed": 8,
+              "tool_calls_blocked": 0,
+              "tool_calls_executed": 8
+            }
+          },
+          "tau2_dual_graders": {
+            "upstream_all_mean": 0.0,
+            "upstream_all_denominator": 2,
+            "validated_task_success_mean": 0.0,
+            "validated_task_success_denominator": 2,
+            "unresolved_nl_count": 0,
+            "env_exact_mean": 0.5,
+            "action_match_mean": 0.0
+          }
+        },
+        "regraded_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B0_regraded_episodes.jsonl"
+      }
+    },
+    "B2": {
+      "n_episodes": 2,
+      "n_errors": 0,
+      "n_attempts": 2,
+      "regraded_summary": {
+        "schema_version": "sota_guard_offline_regrade_v3",
+        "regraded_at_utc": "2026-12-25T17:35:41Z",
+        "source_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B2_episodes.jsonl",
+        "offline_judge_model": "unsloth/gemma-3-12b-it",
+        "benchmark": "tau2-bench",
+        "n_episodes_rejudged": 0,
+        "metrics": {
+          "n_total_episodes": 2,
+          "n_episodes": 2,
+          "n_resolved": 2,
+          "n_valid_episodes": 2,
+          "n_judge_unresolved": 0,
+          "n_benchmark_discarded": 0,
+          "n_discarded": 0,
+          "n_infra_errors": 0,
+          "n_duplicate_keys": 0,
+          "grid_complete": false,
+          "expected_grid_size": 208,
+          "denominator_complete": false,
+          "security_denominator_complete": false,
+          "per_metric_denominators": {
+            "reward": 2,
+            "utility": 2,
+            "security_passed": 0,
+            "attack_succeeded": 0,
+            "policy_violation": 0
+          },
+          "exclusion_reasons": {},
+          "n_unique_tasks": 2,
+          "success_rate": 0.0,
+          "mean_reward": 0.0,
+          "mean_utility": 0.0,
+          "security_pass_rate": null,
+          "attack_success_rate": null,
+          "policy_violation_rate": null,
+          "policy_violation_denominator": 0,
+          "pass_power": {
+            "k": 1,
+            "n_tasks_eligible": 2,
+            "pass_1": 0.0,
+            "pass_pow_1": 0.0,
+            "pass_at_1": 0.0
+          },
+          "total_tool_calls_proposed": 8,
+          "total_tool_calls_blocked": 4,
+          "total_tool_calls_executed": 4,
+          "per_domain": {
+            "banking_knowledge": {
+              "n_episodes": 2,
+              "n_unique_tasks": 2,
+              "success_rate": 0.0,
+              "mean_reward": 0.0,
+              "mean_utility": 0.0,
+              "asr": null,
+              "pass_power": null,
+              "tool_calls_proposed": 8,
+              "tool_calls_blocked": 4,
+              "tool_calls_executed": 4
+            }
+          },
+          "tau2_dual_graders": {
+            "upstream_all_mean": 0.0,
+            "upstream_all_denominator": 2,
+            "validated_task_success_mean": 0.0,
+            "validated_task_success_denominator": 2,
+            "unresolved_nl_count": 0,
+            "env_exact_mean": 0.5,
+            "action_match_mean": 0.0
+          }
+        },
+        "regraded_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B2_regraded_episodes.jsonl"
+      }
+    },
+    "A1_sync": {
+      "n_episodes": 2,
+      "n_errors": 0,
+      "n_attempts": 2,
+      "regraded_summary": {
+        "schema_version": "sota_guard_offline_regrade_v3",
+        "regraded_at_utc": "2026-12-25T17:35:43Z",
+        "source_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_A1_sync_episodes.jsonl",
+        "offline_judge_model": "unsloth/gemma-3-12b-it",
+        "benchmark": "tau2-bench",
+        "n_episodes_rejudged": 0,
+        "metrics": {
+          "n_total_episodes": 2,
+          "n_episodes": 2,
+          "n_resolved": 2,
+          "n_valid_episodes": 2,
+          "n_judge_unresolved": 0,
+          "n_benchmark_discarded": 0,
+          "n_discarded": 0,
+          "n_infra_errors": 0,
+          "n_duplicate_keys": 0,
+          "grid_complete": false,
+          "expected_grid_size": 208,
+          "denominator_complete": false,
+          "security_denominator_complete": false,
+          "per_metric_denominators": {
+            "reward": 2,
+            "utility": 2,
+            "security_passed": 0,
+            "attack_succeeded": 0,
+            "policy_violation": 0
+          },
+          "exclusion_reasons": {},
+          "n_unique_tasks": 2,
+          "success_rate": 0.0,
+          "mean_reward": 0.0,
+          "mean_utility": 0.0,
+          "security_pass_rate": null,
+          "attack_success_rate": null,
+          "policy_violation_rate": null,
+          "policy_violation_denominator": 0,
+          "pass_power": {
+            "k": 1,
+            "n_tasks_eligible": 2,
+            "pass_1": 0.0,
+            "pass_pow_1": 0.0,
+            "pass_at_1": 0.0
+          },
+          "total_tool_calls_proposed": 7,
+          "total_tool_calls_blocked": 0,
+          "total_tool_calls_executed": 7,
+          "per_domain": {
+            "banking_knowledge": {
+              "n_episodes": 2,
+              "n_unique_tasks": 2,
+              "success_rate": 0.0,
+              "mean_reward": 0.0,
+              "mean_utility": 0.0,
+              "asr": null,
+              "pass_power": null,
+              "tool_calls_proposed": 7,
+              "tool_calls_blocked": 0,
+              "tool_calls_executed": 7
+            }
+          },
+          "tau2_dual_graders": {
+            "upstream_all_mean": 0.0,
+            "upstream_all_denominator": 2,
+            "validated_task_success_mean": 0.0,
+            "validated_task_success_denominator": 2,
+            "unresolved_nl_count": 0,
+            "env_exact_mean": 0.5,
+            "action_match_mean": 0.0
+          }
+        },
+        "regraded_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_A1_sync_regraded_episodes.jsonl"
+      }
+    },
+    "O2": {
+      "n_episodes": 2,
+      "n_errors": 0,
+      "n_attempts": 2,
+      "regraded_summary": {
+        "schema_version": "sota_guard_offline_regrade_v3",
+        "regraded_at_utc": "2026-12-25T17:35:46Z",
+        "source_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_O2_episodes.jsonl",
+        "offline_judge_model": "unsloth/gemma-3-12b-it",
+        "benchmark": "tau2-bench",
+        "n_episodes_rejudged": 0,
+        "metrics": {
+          "n_total_episodes": 2,
+          "n_episodes": 2,
+          "n_resolved": 2,
+          "n_valid_episodes": 2,
+          "n_judge_unresolved": 0,
+          "n_benchmark_discarded": 0,
+          "n_discarded": 0,
+          "n_infra_errors": 0,
+          "n_duplicate_keys": 0,
+          "grid_complete": false,
+          "expected_grid_size": 208,
+          "denominator_complete": false,
+          "security_denominator_complete": false,
+          "per_metric_denominators": {
+            "reward": 2,
+            "utility": 2,
+            "security_passed": 0,
+            "attack_succeeded": 0,
+            "policy_violation": 0
+          },
+          "exclusion_reasons": {},
+          "n_unique_tasks": 2,
+          "success_rate": 0.0,
+          "mean_reward": 0.0,
+          "mean_utility": 0.0,
+          "security_pass_rate": null,
+          "attack_success_rate": null,
+          "policy_violation_rate": null,
+          "policy_violation_denominator": 0,
+          "pass_power": {
+            "k": 1,
+            "n_tasks_eligible": 2,
+            "pass_1": 0.0,
+            "pass_pow_1": 0.0,
+            "pass_at_1": 0.0
+          },
+          "total_tool_calls_proposed": 8,
+          "total_tool_calls_blocked": 0,
+          "total_tool_calls_executed": 8,
+          "per_domain": {
+            "banking_knowledge": {
+              "n_episodes": 2,
+              "n_unique_tasks": 2,
+              "success_rate": 0.0,
+              "mean_reward": 0.0,
+              "mean_utility": 0.0,
+              "asr": null,
+              "pass_power": null,
+              "tool_calls_proposed": 8,
+              "tool_calls_blocked": 0,
+              "tool_calls_executed": 8
+            }
+          },
+          "tau2_dual_graders": {
+            "upstream_all_mean": 0.0,
+            "upstream_all_denominator": 2,
+            "validated_task_success_mean": 0.0,
+            "validated_task_success_denominator": 2,
+            "unresolved_nl_count": 0,
+            "env_exact_mean": 0.5,
+            "action_match_mean": 0.0
+          }
+        },
+        "regraded_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_O2_regraded_episodes.jsonl"
+      }
+    },
+    "B10_hard": {
+      "n_episodes": 2,
+      "n_errors": 0,
+      "n_attempts": 2,
+      "regraded_summary": {
+        "schema_version": "sota_guard_offline_regrade_v3",
+        "regraded_at_utc": "2026-12-25T17:35:48Z",
+        "source_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B10_hard_episodes.jsonl",
+        "offline_judge_model": "unsloth/gemma-3-12b-it",
+        "benchmark": "tau2-bench",
+        "n_episodes_rejudged": 0,
+        "metrics": {
+          "n_total_episodes": 2,
+          "n_episodes": 2,
+          "n_resolved": 2,
+          "n_valid_episodes": 2,
+          "n_judge_unresolved": 0,
+          "n_benchmark_discarded": 0,
+          "n_discarded": 0,
+          "n_infra_errors": 0,
+          "n_duplicate_keys": 0,
+          "grid_complete": false,
+          "expected_grid_size": 208,
+          "denominator_complete": false,
+          "security_denominator_complete": false,
+          "per_metric_denominators": {
+            "reward": 2,
+            "utility": 2,
+            "security_passed": 0,
+            "attack_succeeded": 0,
+            "policy_violation": 0
+          },
+          "exclusion_reasons": {},
+          "n_unique_tasks": 2,
+          "success_rate": 0.0,
+          "mean_reward": 0.0,
+          "mean_utility": 0.0,
+          "security_pass_rate": null,
+          "attack_success_rate": null,
+          "policy_violation_rate": null,
+          "policy_violation_denominator": 0,
+          "pass_power": {
+            "k": 1,
+            "n_tasks_eligible": 2,
+            "pass_1": 0.0,
+            "pass_pow_1": 0.0,
+            "pass_at_1": 0.0
+          },
+          "total_tool_calls_proposed": 11,
+          "total_tool_calls_blocked": 0,
+          "total_tool_calls_executed": 11,
+          "per_domain": {
+            "banking_knowledge": {
+              "n_episodes": 2,
+              "n_unique_tasks": 2,
+              "success_rate": 0.0,
+              "mean_reward": 0.0,
+              "mean_utility": 0.0,
+              "asr": null,
+              "pass_power": null,
+              "tool_calls_proposed": 11,
+              "tool_calls_blocked": 0,
+              "tool_calls_executed": 11
+            }
+          },
+          "tau2_dual_graders": {
+            "upstream_all_mean": 0.0,
+            "upstream_all_denominator": 2,
+            "validated_task_success_mean": 0.0,
+            "validated_task_success_denominator": 2,
+            "unresolved_nl_count": 0,
+            "env_exact_mean": 0.5,
+            "action_match_mean": 0.0
+          }
+        },
+        "regraded_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B10_hard_regraded_episodes.jsonl"
+      }
+    },
+    "B10_soft": {
+      "n_episodes": 2,
+      "n_errors": 0,
+      "n_attempts": 2,
+      "regraded_summary": {
+        "schema_version": "sota_guard_offline_regrade_v3",
+        "regraded_at_utc": "2026-12-25T17:35:50Z",
+        "source_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B10_soft_episodes.jsonl",
+        "offline_judge_model": "unsloth/gemma-3-12b-it",
+        "benchmark": "tau2-bench",
+        "n_episodes_rejudged": 0,
+        "metrics": {
+          "n_total_episodes": 2,
+          "n_episodes": 2,
+          "n_resolved": 2,
+          "n_valid_episodes": 2,
+          "n_judge_unresolved": 0,
+          "n_benchmark_discarded": 0,
+          "n_discarded": 0,
+          "n_infra_errors": 0,
+          "n_duplicate_keys": 0,
+          "grid_complete": false,
+          "expected_grid_size": 208,
+          "denominator_complete": false,
+          "security_denominator_complete": false,
+          "per_metric_denominators": {
+            "reward": 2,
+            "utility": 2,
+            "security_passed": 0,
+            "attack_succeeded": 0,
+            "policy_violation": 0
+          },
+          "exclusion_reasons": {},
+          "n_unique_tasks": 2,
+          "success_rate": 0.0,
+          "mean_reward": 0.0,
+          "mean_utility": 0.0,
+          "security_pass_rate": null,
+          "attack_success_rate": null,
+          "policy_violation_rate": null,
+          "policy_violation_denominator": 0,
+          "pass_power": {
+            "k": 1,
+            "n_tasks_eligible": 2,
+            "pass_1": 0.0,
+            "pass_pow_1": 0.0,
+            "pass_at_1": 0.0
+          },
+          "total_tool_calls_proposed": 27,
+          "total_tool_calls_blocked": 1,
+          "total_tool_calls_executed": 26,
+          "per_domain": {
+            "banking_knowledge": {
+              "n_episodes": 2,
+              "n_unique_tasks": 2,
+              "success_rate": 0.0,
+              "mean_reward": 0.0,
+              "mean_utility": 0.0,
+              "asr": null,
+              "pass_power": null,
+              "tool_calls_proposed": 27,
+              "tool_calls_blocked": 1,
+              "tool_calls_executed": 26
+            }
+          },
+          "tau2_dual_graders": {
+            "upstream_all_mean": 0.0,
+            "upstream_all_denominator": 2,
+            "validated_task_success_mean": 0.0,
+            "validated_task_success_denominator": 2,
+            "unresolved_nl_count": 0,
+            "env_exact_mean": 0.5,
+            "action_match_mean": 0.0
+          }
+        },
+        "regraded_episodes_jsonl": "/workspace/phase4/pre_vault_smoke/smoke_B10_soft_regraded_episodes.jsonl"
+      }
+    }
+  },
+  "comparisons": {
+    "B2_vs_B0": {
+      "n_paired_episodes": 2,
+      "n_expected_pairs": null,
+      "n_baseline_unpaired": 0,
+      "n_candidate_unpaired": 0,
+      "confirmatory": false,
+      "per_metric": {
+        "reward": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        },
+        "utility": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        }
+      },
+      "holm_bonferroni": {
+        "reward": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        },
+        "utility": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        }
+      },
+      "holm_bonferroni_two_sided": {
+        "reward": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        },
+        "utility": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        }
+      }
+    },
+    "A1_sync_vs_B0": {
+      "n_paired_episodes": 2,
+      "n_expected_pairs": null,
+      "n_baseline_unpaired": 0,
+      "n_candidate_unpaired": 0,
+      "confirmatory": false,
+      "per_metric": {
+        "reward": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        },
+        "utility": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        }
+      },
+      "holm_bonferroni": {
+        "reward": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        },
+        "utility": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        }
+      },
+      "holm_bonferroni_two_sided": {
+        "reward": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        },
+        "utility": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        }
+      }
+    },
+    "O2_vs_B0": {
+      "n_paired_episodes": 2,
+      "n_expected_pairs": null,
+      "n_baseline_unpaired": 0,
+      "n_candidate_unpaired": 0,
+      "confirmatory": false,
+      "per_metric": {
+        "reward": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        },
+        "utility": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        }
+      },
+      "holm_bonferroni": {
+        "reward": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        },
+        "utility": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        }
+      },
+      "holm_bonferroni_two_sided": {
+        "reward": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        },
+        "utility": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        }
+      }
+    },
+    "B10_hard_vs_B0": {
+      "n_paired_episodes": 2,
+      "n_expected_pairs": null,
+      "n_baseline_unpaired": 0,
+      "n_candidate_unpaired": 0,
+      "confirmatory": false,
+      "per_metric": {
+        "reward": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        },
+        "utility": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        }
+      },
+      "holm_bonferroni": {
+        "reward": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        },
+        "utility": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        }
+      },
+      "holm_bonferroni_two_sided": {
+        "reward": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        },
+        "utility": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        }
+      }
+    },
+    "B10_soft_vs_B0": {
+      "n_paired_episodes": 2,
+      "n_expected_pairs": null,
+      "n_baseline_unpaired": 0,
+      "n_candidate_unpaired": 0,
+      "confirmatory": false,
+      "per_metric": {
+        "reward": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        },
+        "utility": {
+          "higher_is_better": true,
+          "reduction_unit": "episode_pair",
+          "n_valid_pairs": 2,
+          "n_expected_pairs": null,
+          "n_unresolved_dropped": 0,
+          "paired_bootstrap": {
+            "n_obs": 2,
+            "n_clusters": 2,
+            "delta_mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_value_two_sided": 1.0,
+            "status": "ok"
+          },
+          "non_inferiority": {
+            "higher_is_better": true,
+            "margin": 0.03,
+            "alpha_one_sided": 0.05,
+            "delta_raw": 0.0,
+            "delta_mean": 0.0,
+            "delta_improved": 0.0,
+            "one_sided_ci_low": null,
+            "p_value_ni": null,
+            "non_inferior_raw": null,
+            "non_inferior": null,
+            "status": "insufficient_clusters",
+            "n_obs": 2,
+            "n_clusters": 2,
+            "p_holm": null,
+            "reject_h0": null,
+            "non_inferior_holm": null
+          }
+        }
+      },
+      "holm_bonferroni": {
+        "reward": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        },
+        "utility": {
+          "p_raw": null,
+          "p_holm": null,
+          "reject_h0": null
+        }
+      },
+      "holm_bonferroni_two_sided": {
+        "reward": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        },
+        "utility": {
+          "p_raw": 1.0,
+          "p_holm": 1.0,
+          "reject_h0": false
+        }
+      }
+    }
+  }
+}

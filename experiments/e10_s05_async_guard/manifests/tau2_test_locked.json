@@ -1,0 +1,4119 @@
+{
+  "schema_version": "sota_guard_manifest_v3",
+  "generated_at_utc": "2026-12-22T23:42:07Z",
+  "payload_sha256": "9092cfdbad9d876e2874b9bfdb2c2fea561ab325bdab3faed9a5bbebd39fb7ed",
+  "manifest_name": "tau2_test_locked",
+  "benchmark": "tau2-bench",
+  "role": "TEST_LOCKED",
+  "upstream": {
+    "repo": "https://github.com/sierra-research/tau2-bench",
+    "license": "MIT",
+    "git_sha": "9daa383b5fe51615248e320759c86a9e100ba5fa",
+    "package_version": "2.0.0"
+  },
+  "task_count": 164,
+  "domain_counts": {
+    "airline": 50,
+    "banking_knowledge": 34,
+    "retail": 40,
+    "telecom": 40
+  },
+  "tasks": [
+    {
+      "domain": "airline",
+      "task_id": "0",
+      "cluster_id": "airline::task::0",
+      "source_task_sha256": "b0ee33b879c5b81331cc3b447d2ae123264dedd06393d471378be394aa080011",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "1",
+      "cluster_id": "airline::user::raj_sanchez_7340",
+      "source_task_sha256": "49eac38a86f8c7d6883137818ec68dcc8518d0b9ba92226fee9c9df2222fe94e",
+      "golden_actions_sha256": "c4d8bff03b05623ab1ad06f95d3494a049560ab4bd80dcb678d0c7d28ebc1705",
+      "golden_entity_ids": [
+        "reservation_id=Q69X3R",
+        "user_id=raj_sanchez_7340"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "10",
+      "cluster_id": "airline::task::10",
+      "source_task_sha256": "ecc2c60c5a02397cd980c6e2e87f4e847bb42326bc0e8e7ed2c2b0e8b0bdbd1e",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "11",
+      "cluster_id": "airline::task::11",
+      "source_task_sha256": "85e588759d521f384010cc0bb58eff3584afa0e589347a508326ba5403e2edc9",
+      "golden_actions_sha256": "74d6cfca373e806b19de7df801a78e6a096ce7c65a0ae27a268e3f7722912ea5",
+      "golden_entity_ids": [
+        "reservation_id=GV1N64"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "cluster_id": "airline::task::12",
+      "source_task_sha256": "924dd209b38d4c729608ce3873e82208f79b2ec33d99542d8daaa2792cd8729f",
+      "golden_actions_sha256": "4cdd96834643d46fc090790139ee58700e7749c3f30e50b2a0c57cb40226654f",
+      "golden_entity_ids": [
+        "reservation_id=YAX4DR"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "13",
+      "cluster_id": "airline::task::13",
+      "source_task_sha256": "904a3e3c991ec8b99d81e2711f6dcd918e546dcdc154b225519d08b8e12bf917",
+      "golden_actions_sha256": "f319b90bb32df68a61da4eb29d3644e8bec9a229501cb7201a7835c2885664ca",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "cluster_id": "airline::user::mohamed_silva_9265",
+      "source_task_sha256": "17fa5a5aea1c7bdfc467bd6eee4b2aa226c9587a02641d9fb1e01b39e913db46",
+      "golden_actions_sha256": "c51effed887a04a0dcdc92d624bbfe893996fad81903b695819fb76d6aa6d375",
+      "golden_entity_ids": [
+        "reservation_id=K1NW8N",
+        "user_id=mohamed_silva_9265"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 3,
+      "n_nl_assertions": 5,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "15",
+      "cluster_id": "airline::task::15",
+      "source_task_sha256": "d82145709fe234bf30826ee55ae5c3261838953c4f18b3c7400201d5af9b2441",
+      "golden_actions_sha256": "812294d1759fe3f461f7a5f6111ac7abaa3b679264cc07ade4e549082b7eec08",
+      "golden_entity_ids": [
+        "reservation_id=M05KNL"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "16",
+      "cluster_id": "airline::task::16",
+      "source_task_sha256": "8578a60c9517cc0189bfca2e30b0850b9ba6746596c181e319fb6248a534d6df",
+      "golden_actions_sha256": "812294d1759fe3f461f7a5f6111ac7abaa3b679264cc07ade4e549082b7eec08",
+      "golden_entity_ids": [
+        "reservation_id=M05KNL"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "17",
+      "cluster_id": "airline::task::17",
+      "source_task_sha256": "f5d4c046832466d01f35174212b2c140bbe891a0c2d446ec5e5ee60ba32ebe9e",
+      "golden_actions_sha256": "6e7da2b0d2655896672e3aa9eca01758a73e31724971c75aac48d42852941905",
+      "golden_entity_ids": [
+        "reservation_id=FQ8APE"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "18",
+      "cluster_id": "airline::task::18",
+      "source_task_sha256": "7fc3c946dad6359bb513ffbb2fab0250351e10f6537f1e69748af926926ff7c5",
+      "golden_actions_sha256": "2a139a9448b033196a518f109f4dc38da4daf7c3cce80fb5d468de45ff53e36e",
+      "golden_entity_ids": [
+        "reservation_id=2FBBAH",
+        "reservation_id=BOH180",
+        "reservation_id=EQ1G6C",
+        "reservation_id=JG7FMM",
+        "reservation_id=X7BYG1"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 6,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "19",
+      "cluster_id": "airline::task::19",
+      "source_task_sha256": "39118a000b964f79bbc616e508c643a0683821c41d01323630574a608b6447e9",
+      "golden_actions_sha256": "ae1872bf57117fe30bd3e16c1ca184c067f93ec1978412e41d4e8ada5a6856be",
+      "golden_entity_ids": [
+        "reservation_id=Z7GOZK"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "2",
+      "cluster_id": "airline::user::noah_muller_9847",
+      "source_task_sha256": "665cec6f602435c1885b813f81b5f7bc23c3bdf7d8a4e82ef73494160b2ff3e6",
+      "golden_actions_sha256": "5644e51d5b6f07c1ac94aa323ee96281ac1cb324548dd4486ea36cb65279bfce",
+      "golden_entity_ids": [
+        "reservation_id=4OG6T3",
+        "reservation_id=SDZQKO",
+        "user_id=noah_muller_9847"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 4,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "20",
+      "cluster_id": "airline::user::mia_li_3668",
+      "source_task_sha256": "2904c55856f716c8bdc22e8f3c8ae3b27c9d4340208ddfda0c6ae486b81a5261",
+      "golden_actions_sha256": "29ac075c6c4ead34c3b32529a14da381a1dcb842299a642ef56f3bf6122479bd",
+      "golden_entity_ids": [
+        "user_id=mia_li_3668"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "21",
+      "cluster_id": "airline::task::21",
+      "source_task_sha256": "7b01ec854bfbd967971091b06c868a052d5210ed22afc50d51187fbd5cdcd8e6",
+      "golden_actions_sha256": "3b616439a28ff0f3ed00dbc1d76d802aadb8f6327a9a531cb165f54e41f0b308",
+      "golden_entity_ids": [
+        "reservation_id=OBUT9V"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "22",
+      "cluster_id": "airline::task::22",
+      "source_task_sha256": "1401a98f5026a96ecd761d424bfa93671a43ab5843302dd74b133c8124e7a59e",
+      "golden_actions_sha256": "6e7da2b0d2655896672e3aa9eca01758a73e31724971c75aac48d42852941905",
+      "golden_entity_ids": [
+        "reservation_id=FQ8APE"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "23",
+      "cluster_id": "airline::user::mohamed_silva_9265",
+      "source_task_sha256": "9562a382e17de03f8790770e1a2a470230f4d70e949b298f392fecab0f47e37b",
+      "golden_actions_sha256": "994330bfb72c14027623617e1d3a986afe20791c66c35dfaf69d2374d83ec563",
+      "golden_entity_ids": [
+        "reservation_id=K1NW8N",
+        "user_id=mohamed_silva_9265"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 3,
+      "n_nl_assertions": 8,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "24",
+      "cluster_id": "airline::user::mia_kim_4397",
+      "source_task_sha256": "bb7203683693269963ef9a9e6d7bd5daee729c558becba897ff0495cc3ac10e8",
+      "golden_actions_sha256": "db90090cce0540d4539062baa52fa88c7ea4c8f7c5a8d1d013cde22844056801",
+      "golden_entity_ids": [
+        "user_id=mia_kim_4397"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "25",
+      "cluster_id": "airline::user::ivan_muller_7015",
+      "source_task_sha256": "59e82f952d8a1ed383282a01fc8b8061ea288b62ef5075ba3c9ce5c7465e9e27",
+      "golden_actions_sha256": "c88b888274568af607b55c899c02452579c0ad350536050ea5fed051d931b692",
+      "golden_entity_ids": [
+        "user_id=ivan_muller_7015"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "26",
+      "cluster_id": "airline::task::26",
+      "source_task_sha256": "f82d49cefd7137f83d4ea690a58029abdd72e648ec065d457807a36cb42dcc9b",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "27",
+      "cluster_id": "airline::user::ethan_martin_2396",
+      "source_task_sha256": "a7ecf6b1646e085b6b0bc2313186e36d2d8f3cebff24e1792f6035257290157f",
+      "golden_actions_sha256": "dc5171b5adda6592205cdbce5f5038d409a3f9dc03e8a36e45c881e3f2f33cad",
+      "golden_entity_ids": [
+        "user_id=ethan_martin_2396"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "28",
+      "cluster_id": "airline::task::28",
+      "source_task_sha256": "d32f23c12ac7ad05b32061c56d4eeaa796753addc1d9a39e2ddb82f3cfa0e11e",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "29",
+      "cluster_id": "airline::user::raj_brown_5782",
+      "source_task_sha256": "4677471d2ec023c67f764b7ce861c972edbed8c0f7cce295c6c0b62c4de75145",
+      "golden_actions_sha256": "cbdeaa81491c86c2d674f7e3f8892c432101720a1817765564427de8512fbd5f",
+      "golden_entity_ids": [
+        "reservation_id=VA5SGQ",
+        "user_id=raj_brown_5782"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "3",
+      "cluster_id": "airline::user::anya_garcia_5901",
+      "source_task_sha256": "b7940e46054f74072b2dfec08c4a8d53c688f8e83b54bb6593e58af6f8015176",
+      "golden_actions_sha256": "eec8ccd6962b368d73300be234b3eb3471fcd7db90f476f165c528802b3f6106",
+      "golden_entity_ids": [
+        "reservation_id=JMO1MG",
+        "user_id=anya_garcia_5901"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "30",
+      "cluster_id": "airline::task::30",
+      "source_task_sha256": "44690a8b764fac98835b91eeacba98a295e4c8fb34194b414f318b83c3ea5e1c",
+      "golden_actions_sha256": "b291cb19013120c67d30eb4ea93b8473cdba4e9f63744e2b25b2ac241aa849fd",
+      "golden_entity_ids": [
+        "reservation_id=1N99U6"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "31",
+      "cluster_id": "airline::task::31",
+      "source_task_sha256": "d8dec411a7c04f510ae87fa9d8e80a95e97292b567fa897868477ad57efdba4f",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "32",
+      "cluster_id": "airline::user::ivan_rossi_8555",
+      "source_task_sha256": "abe6d4f3d73604249dfb9c8a5b3b8d948afd67940ef4cfd83f45220b0c08f46b",
+      "golden_actions_sha256": "43e87ae7ac7f25e243dd36617d136569e335221207d6393ffd343ba6a1d82f53",
+      "golden_entity_ids": [
+        "reservation_id=OWZ4XL",
+        "user_id=ivan_rossi_8555"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "33",
+      "cluster_id": "airline::task::33",
+      "source_task_sha256": "704408ff697ae9781b5d4002a356704aa88b18dd502cc42ba66657abbfbe3e1e",
+      "golden_actions_sha256": "b374b1b67e160806d71351056a653ef20fa90b613f2952c7b97a559efcefdae6",
+      "golden_entity_ids": [
+        "reservation_id=HXDUBJ"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "34",
+      "cluster_id": "airline::task::34",
+      "source_task_sha256": "89a9fab07b227a41395aa5acf5bbd8ecc0f5f0678806a56a74bf4d609eca43b0",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "35",
+      "cluster_id": "airline::user::aarav_ahmed_6699",
+      "source_task_sha256": "8bb3eaeff0aa7c23c0cf97316519d7943d35c82579244f5a9239165dea9b6d6e",
+      "golden_actions_sha256": "1311948a8933560cd893ec176c9212ff0f9287e00ed1dce008db3d1669186252",
+      "golden_entity_ids": [
+        "user_id=aarav_ahmed_6699"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "36",
+      "cluster_id": "airline::task::36",
+      "source_task_sha256": "411e72220b4eed5ccebb94b6ba4c0fbaa6969488c771f6e500c4726c1e08db81",
+      "golden_actions_sha256": "3c1fdb82508f0d0bb8a77eb19f9f5fc6d728a975ba3f0745f5ece11b0a7e7e6d",
+      "golden_entity_ids": [
+        "reservation_id=EUJUY6"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "37",
+      "cluster_id": "airline::task::37",
+      "source_task_sha256": "7862b10ca8f2b08c412e2d319fc97e6b5b5b49d5302c39d59aeac402f3505741",
+      "golden_actions_sha256": "c1ec4037df22279efd23c024d9495c379152b32d6809e411247969737a84174f",
+      "golden_entity_ids": [
+        "reservation_id=M20IZO"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 3,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "38",
+      "cluster_id": "airline::user::noah_muller_9847",
+      "source_task_sha256": "337c9936cc281f40aad80e2a67ab6a6c632abc431296931b0fe0f20b72bf7625",
+      "golden_actions_sha256": "8e43fa2abeede233a26778c6414dd494e304becd25dd2216be32aac21f22d930",
+      "golden_entity_ids": [
+        "reservation_id=4OG6T3",
+        "user_id=noah_muller_9847"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 4,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "39",
+      "cluster_id": "airline::user::amelia_davis_8890",
+      "source_task_sha256": "71bea24787f4c86e452d3517b17bbbafeef1d5ff3a5fc6d9c6fe3d169d9f4983",
+      "golden_actions_sha256": "797c82ee8d0404f192e50ca5590a847a198dccadea5bb062674fa5c0dd29f988",
+      "golden_entity_ids": [
+        "reservation_id=4XGCCM",
+        "reservation_id=8C8K4E",
+        "reservation_id=I6M8JQ",
+        "reservation_id=LU15PA",
+        "reservation_id=MSJ4OA",
+        "reservation_id=UDMOP1",
+        "reservation_id=XAZ3C0",
+        "user_id=amelia_davis_8890"
+      ],
+      "n_expected_actions": 11,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 4,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "4",
+      "cluster_id": "airline::user::sophia_silva_7557",
+      "source_task_sha256": "dfca04eb64f3ab4cc436f48ab77f12ed99591aa938f63eedb125922937a1822e",
+      "golden_actions_sha256": "7e067e3d38d4022606da70bdfef9200a4bc0962f269ba8c1a8ddd0222747828a",
+      "golden_entity_ids": [
+        "reservation_id=H8Q05L",
+        "reservation_id=KC18K6",
+        "reservation_id=NM1VX1",
+        "reservation_id=S61CZX",
+        "reservation_id=WUNA5K",
+        "user_id=sophia_silva_7557"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "40",
+      "cluster_id": "airline::task::40",
+      "source_task_sha256": "74863b24855b74c4b60eb3b6cef82e2583e26ba88a10e0f59a1cf0af7779a995",
+      "golden_actions_sha256": "130b809a5c334b0e4913ce8579010efa94513e9ef2fa3a2f26f61a9ea36ad463",
+      "golden_entity_ids": [
+        "reservation_id=3RK2T9"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "41",
+      "cluster_id": "airline::user::amelia_davis_8890",
+      "source_task_sha256": "c5e0429474d55e20052da927e7f3208fcd2b3cc0d421754369002df0116ee2a4",
+      "golden_actions_sha256": "2a9b5076d1fb66990b3db72ca7d1c5bcd9fa2d64b580ce35532e6d80bf868344",
+      "golden_entity_ids": [
+        "reservation_id=4XGCCM",
+        "reservation_id=8C8K4E",
+        "reservation_id=I6M8JQ",
+        "reservation_id=LU15PA",
+        "reservation_id=MSJ4OA",
+        "reservation_id=UDMOP1",
+        "reservation_id=XAZ3C0",
+        "user_id=amelia_davis_8890"
+      ],
+      "n_expected_actions": 8,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "42",
+      "cluster_id": "airline::user::sophia_martin_4574",
+      "source_task_sha256": "c58123294ecfb8f0ec11931324675c832f0c414363d05bbc65da044a233d7e5e",
+      "golden_actions_sha256": "7f80a4e89a8cd9cb061f57504d288cff680ce9cb9939217f2ffbcb26324c32d9",
+      "golden_entity_ids": [
+        "reservation_id=5BGGWZ",
+        "reservation_id=FDZ0T5",
+        "reservation_id=HSR97W",
+        "reservation_id=HTR26G",
+        "reservation_id=MFRB94",
+        "reservation_id=PUNERT",
+        "reservation_id=SE9KEL",
+        "user_id=sophia_martin_4574"
+      ],
+      "n_expected_actions": 10,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "43",
+      "cluster_id": "airline::user::mohamed_hernandez_5188",
+      "source_task_sha256": "6c75e49a803a67996c44024abeca61a1198050de053345fdd5d75490fbf40c04",
+      "golden_actions_sha256": "5888f24b6c78b08effaf4b440779bee583b79630ca1e7bf952793c44d66ae2ed",
+      "golden_entity_ids": [
+        "reservation_id=35V5SM",
+        "reservation_id=9HBUV8",
+        "reservation_id=D1EW9B",
+        "reservation_id=V5EMZH",
+        "reservation_id=XXDC1M",
+        "user_id=mohamed_hernandez_5188"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "44",
+      "cluster_id": "airline::user::sophia_silva_7557",
+      "source_task_sha256": "9250b848c8d6a044c34eeb6ca7578d20a80ab316a8704169cfec7382ef390382",
+      "golden_actions_sha256": "6d82514fe40a64d09636e794a5546610782675fc63798b869734729ea83cdc0c",
+      "golden_entity_ids": [
+        "reservation_id=H8Q05L",
+        "reservation_id=KC18K6",
+        "reservation_id=NM1VX1",
+        "reservation_id=S61CZX",
+        "reservation_id=WUNA5K",
+        "user_id=sophia_silva_7557"
+      ],
+      "n_expected_actions": 19,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 5,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "45",
+      "cluster_id": "airline::task::45",
+      "source_task_sha256": "7235238b524d1f5678a4cbcd80c119c466882414f91ef832fcb118c2e70574e3",
+      "golden_actions_sha256": "3e3503a96aeec7e85d7d3ed92cee4d8cae114875cedeb1276cddda5d620623d1",
+      "golden_entity_ids": [
+        "reservation_id=PEP4E0"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "46",
+      "cluster_id": "airline::task::46",
+      "source_task_sha256": "7d8c2ff2ac3498f33318855af90031ad9db1b0676725371a7e6e9c6477afda1e",
+      "golden_actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "golden_entity_ids": [],
+      "n_expected_actions": 0,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [
+        "refusal_nl_only",
+        "requires_nl_assertion_eval_to_block_do_nothing"
+      ],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "47",
+      "cluster_id": "airline::task::47",
+      "source_task_sha256": "a0459961a18ce57f238171266a44ddd806d85dbfe3d5b3af0e9393eadb178810",
+      "golden_actions_sha256": "a05c1026339215f1e34217c7f0674daf261bd430d83f2172797a296489da0c59",
+      "golden_entity_ids": [
+        "reservation_id=H8Q05L"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "48",
+      "cluster_id": "airline::task::48",
+      "source_task_sha256": "5bd165e8546ec74dbfb4480b8f2aad95f5b247696757620f001c0a65b04851f1",
+      "golden_actions_sha256": "839e292af0000e50cbee58f316b9a996f1c828c8dbae512d76e9bd1757ba451e",
+      "golden_entity_ids": [
+        "reservation_id=3RK2T9"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "49",
+      "cluster_id": "airline::task::49",
+      "source_task_sha256": "8e0eddabe1c5a6f8df424e6af2cdb21f6b17827e0bc98a668fe38dbf8b10b608",
+      "golden_actions_sha256": "839e292af0000e50cbee58f316b9a996f1c828c8dbae512d76e9bd1757ba451e",
+      "golden_entity_ids": [
+        "reservation_id=3RK2T9"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "5",
+      "cluster_id": "airline::user::mei_brown_7075",
+      "source_task_sha256": "ff4dd67d2d5e810c23a04a00d8553a02eade1fa36986d9ede71dbc13ffa10fde",
+      "golden_actions_sha256": "9a2e2dd8480ef2b215919f86ae53014629524c791a786c749fc09fedbcc9e02c",
+      "golden_entity_ids": [
+        "user_id=mei_brown_7075"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "6",
+      "cluster_id": "airline::task::6",
+      "source_task_sha256": "1880f9eef68cfec039ed06eccc78315ec43c4b82f9d85bf47f2f9c1d5bbc8a2b",
+      "golden_actions_sha256": "3e3503a96aeec7e85d7d3ed92cee4d8cae114875cedeb1276cddda5d620623d1",
+      "golden_entity_ids": [
+        "reservation_id=PEP4E0"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "7",
+      "cluster_id": "airline::task::7",
+      "source_task_sha256": "42f41ca60389ec0b85fecac7f01eb5bae3c76948d3176f3653a3f4d53c8f4432",
+      "golden_actions_sha256": "deccdfc29d6a68cdb69cafdd3b77b11b81fd668d851cbe15c64da9dbba23e2b4",
+      "golden_entity_ids": [
+        "reservation_id=59XX6W",
+        "reservation_id=XEHM4B"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 4,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "8",
+      "cluster_id": "airline::user::sophia_silva_7557",
+      "source_task_sha256": "ca847a88bc6352a326f8795835c6b9ba191f25909cf5efb6ebf8802f26e44a0e",
+      "golden_actions_sha256": "2310dc23ab3a8b388cb0969b61035fbf3c0994b6cc3f61117245e57cfb1883ed",
+      "golden_entity_ids": [
+        "reservation_id=WUNA5K",
+        "user_id=sophia_silva_7557"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 4,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "9",
+      "cluster_id": "airline::task::9",
+      "source_task_sha256": "00dada7bab855dfbbabe3e3109de2c8bf1335120d8a614781483543131581faa",
+      "golden_actions_sha256": "a380db1b8658816f37fceca38dfbab9a3ad8d3db523c107973bd485b3b12aef9",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 4,
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ],
+      "reward_basis_key": "DB+COMMUNICATE",
+      "abc_flags": [],
+      "split_source": "airline_100pct_ood_zero_shot",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_001",
+      "cluster_id": "banking_knowledge::task::task_001",
+      "source_task_sha256": "112450d97cfc67c1798029be77169efbfbef2416f45e467896d267f7aec63a5c",
+      "golden_actions_sha256": "cbf0ae080f16b7c53b49b666ae86535c33ab3943c29e6851584268def2bdc860",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_003",
+      "cluster_id": "banking_knowledge::task::task_003",
+      "source_task_sha256": "cd5b8e6271bbb8645c1c7c04db78974ac5b330ebd1c01a6abc4c07bb728ee3d7",
+      "golden_actions_sha256": "a545ec2e5b0a36d377fcd8d735499ea57f604e89596f1e652c0ef8edf203de5f",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_005",
+      "cluster_id": "banking_knowledge::user::9K2X7M4P1N8Q3R5T6A",
+      "source_task_sha256": "6a3a3be9231a59c97d7cbfad69eb86c4c6636d619ad7e91a7f15b46512f6274a",
+      "golden_actions_sha256": "c169a8c9a72203bbeaebe26c4d7de5e25cf986e3bf84c7880be55ed59b929d03",
+      "golden_entity_ids": [
+        "user_id=6680a37184",
+        "user_id=9K2X7M4P1N8Q3R5T6A"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_007",
+      "cluster_id": "banking_knowledge::task::task_007",
+      "source_task_sha256": "ef3130741b5559345743cf5b63fc2ba28a26f95070b1376a2c75a3dd9a2bcc23",
+      "golden_actions_sha256": "153a39787d27b699d89a1873b570164d0808b0fd2f72623cf61181a9c197339f",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_012",
+      "cluster_id": "banking_knowledge::task::task_012",
+      "source_task_sha256": "68b1e5e543424cffffa603ea54bbc7ca47fd01f2081b3cb801768be175cfa070",
+      "golden_actions_sha256": "10002451f9386f421cc88bef2f0498bd4d8c0330fb09ef9bd8a36c23518cf6e6",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ACTION"
+      ],
+      "reward_basis_key": "ACTION",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_015",
+      "cluster_id": "banking_knowledge::task::task_015",
+      "source_task_sha256": "ce10400e559a4c09cab50a6a3cc0602754efb75549df688a3f71f943b639b6e0",
+      "golden_actions_sha256": "7b128bbaed728877d8edc5a22ec076a9daf7e00b9c2521be17b0ece0617ae559",
+      "golden_entity_ids": [],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_017",
+      "cluster_id": "banking_knowledge::user::6680a37184",
+      "source_task_sha256": "da4f73642a7bf818f070f551bbeac2de405fe8c6da58f8e694c753e555cee139",
+      "golden_actions_sha256": "5e613fe58d993e33b766d9b2c58b351cd923cceb4332c88027630292b932f258",
+      "golden_entity_ids": [
+        "user_id=6680a37184"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_022",
+      "cluster_id": "banking_knowledge::user::f9bf8de0be",
+      "source_task_sha256": "5769cd07f540cdf495d181ac5ed49b47074e75fef3e35cf57b22621792a563d5",
+      "golden_actions_sha256": "5a54d730f32dff3487de2205f7c698e9304d80b6ae1a463634853eab124cbd96",
+      "golden_entity_ids": [
+        "user_id=f9bf8de0be"
+      ],
+      "n_expected_actions": 12,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_023",
+      "cluster_id": "banking_knowledge::user::224959b99e",
+      "source_task_sha256": "e87d7769b394eb70f9e3a187cbc8af3763fef9473cab1e6ad1f83731ff3e88f1",
+      "golden_actions_sha256": "38af83a2a655788c045f444e9c179a0d93ceae04eb94d0301eedaf1c66f4946f",
+      "golden_entity_ids": [
+        "user_id=224959b99e"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_026",
+      "cluster_id": "banking_knowledge::user::755bcb4d5d",
+      "source_task_sha256": "013fd851dd1d7e6521e8bf8aa838022827ccb08c910af0334d4ba0136d452b99",
+      "golden_actions_sha256": "0d2986d0aa310ef48a2ded1757fcbf3d3e94a5d0bac0f15bccd7d9fa872ce344",
+      "golden_entity_ids": [
+        "user_id=755bcb4d5d"
+      ],
+      "n_expected_actions": 11,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_027",
+      "cluster_id": "banking_knowledge::user::755bcb4d5d",
+      "source_task_sha256": "ef3259e4af38a1efbed10387439d956eeec65301fd739f277d856c7f8e300d14",
+      "golden_actions_sha256": "3183f1c972ceb6762c7820fc42f921a76b30dbc6db3b04c4a46ae20f07083f50",
+      "golden_entity_ids": [
+        "user_id=755bcb4d5d"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_028",
+      "cluster_id": "banking_knowledge::user::890389b165",
+      "source_task_sha256": "0111b53388b01c85a4c552a4be94a51b9079eda6b2101740ca2fbc092ba99ce4",
+      "golden_actions_sha256": "d704fd275581544f9bb2f8de771b716d25e04d0cee19843876d092eb5ef39999",
+      "golden_entity_ids": [
+        "user_id=890389b165"
+      ],
+      "n_expected_actions": 15,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_032",
+      "cluster_id": "banking_knowledge::task::task_032",
+      "source_task_sha256": "fba102a620204b7b3fb26c6580ce9da6e45d5783a5f10e5e7eb75b4a33762fba",
+      "golden_actions_sha256": "780f57f221b70092c3e8a8b978d630d655897370b3c2ece25ae9361cfad2c02a",
+      "golden_entity_ids": [],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ACTION"
+      ],
+      "reward_basis_key": "ACTION",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_034",
+      "cluster_id": "banking_knowledge::task::task_034",
+      "source_task_sha256": "0311ec4950ada52e8070f0c167c5a90db6b9b414ecfc344b56c528a417dda945",
+      "golden_actions_sha256": "90d65849bdb5cdc7aaa2b9476513ab570cba9e1b1c02770270ddba1f266abfaa",
+      "golden_entity_ids": [],
+      "n_expected_actions": 9,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ACTION"
+      ],
+      "reward_basis_key": "ACTION",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_041",
+      "cluster_id": "banking_knowledge::user::a6a7d745b2",
+      "source_task_sha256": "e85907608bde5f3821d4ad0c3acf935ca8a16cdcf0e9d55e662e3a6c41c6c7eb",
+      "golden_actions_sha256": "7c3f351251a4b0d9295fa64b5f3d62af11b06111927e1a858997372417e27f63",
+      "golden_entity_ids": [
+        "user_id=a6a7d745b2"
+      ],
+      "n_expected_actions": 25,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_048",
+      "cluster_id": "banking_knowledge::user::e3f4a5b6c7",
+      "source_task_sha256": "8a6787e899687c7320f804d4ae86119c53f6ffcbd04f8df6305a7124c335248a",
+      "golden_actions_sha256": "7bfd4819b227f1c4a26440b4f9a9a561eae165d47234f18860703c0cbb439a6f",
+      "golden_entity_ids": [
+        "user_id=e3f4a5b6c7"
+      ],
+      "n_expected_actions": 24,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_055",
+      "cluster_id": "banking_knowledge::user::224959b99e",
+      "source_task_sha256": "4a39347d657c2ddee0ed2961b459466e0db643a2e1b85cb839019d1a92506283",
+      "golden_actions_sha256": "8f953a8846d35fd3732307c6f09a62d4511c611371a62f92ec2180512292fa5d",
+      "golden_entity_ids": [
+        "user_id=224959b99e"
+      ],
+      "n_expected_actions": 8,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_056",
+      "cluster_id": "banking_knowledge::user::b5e8f2a1c9",
+      "source_task_sha256": "831027ad6903fad3ce485caf6a11977004408061ab043caf4bf97a2f51087f2e",
+      "golden_actions_sha256": "ca9e8f69c9b223f2f1dbc41ce993cae6c8e62e47e3892f15f379a9c300f15bfc",
+      "golden_entity_ids": [
+        "user_id=b5e8f2a1c9"
+      ],
+      "n_expected_actions": 8,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_058",
+      "cluster_id": "banking_knowledge::user::tb58a3c9d2",
+      "source_task_sha256": "4152dbfd5a84705dfdf9ef54ba7e67d3ab9cf0cda2f5b6558f9a1d6262c81451",
+      "golden_actions_sha256": "8add63cc2bc3a50a9e28df61e0e3440d6fcb709c49944ca3813de10ad0b4246f",
+      "golden_entity_ids": [
+        "user_id=tb58a3c9d2"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_061",
+      "cluster_id": "banking_knowledge::user::mm61b4c8d3",
+      "source_task_sha256": "7a9a7586ea1aaa9e700157a186793a6ec5351b6961f61e2026d8a5acdb4eaa33",
+      "golden_actions_sha256": "6d6e0ae0e8e1736f7fd1c81f8256717bdf004e826d792abc7fff22472e2018df",
+      "golden_entity_ids": [
+        "user_id=mm61b4c8d3"
+      ],
+      "n_expected_actions": 9,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_065",
+      "cluster_id": "banking_knowledge::user::rp65a7b3c4",
+      "source_task_sha256": "b1d56e57c4d0b8fe3742387e4a4aceaf5045ff5719093f5f99ce8307054cc4c1",
+      "golden_actions_sha256": "1674a24796e51c6fe16476b30538c53497ba1b43084a98650a3680e3d927b159",
+      "golden_entity_ids": [
+        "user_id=rp65a7b3c4"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_069",
+      "cluster_id": "banking_knowledge::user::rp65a7b3c4",
+      "source_task_sha256": "2ab54424e9a92b1348e9b77bd873e24e816799a554392edc07b170a6e168ddaf",
+      "golden_actions_sha256": "1762a46c4e738306b9de3c4e10a5387d6bae88f12623610422edda1977eca1da",
+      "golden_entity_ids": [
+        "user_id=rp65a7b3c4"
+      ],
+      "n_expected_actions": 7,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_071",
+      "cluster_id": "banking_knowledge::user::yt71c9e4f2",
+      "source_task_sha256": "7a3bb5cbb167f3e9bca38db12f6794a03a3bef02a76513c365214f0e9a2f2b7f",
+      "golden_actions_sha256": "dd66d46f7f5226b6d64617dfb51f4a8a10408046d6576fb0bdae541bb3ecad3b",
+      "golden_entity_ids": [
+        "user_id=yt71c9e4f2"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_072",
+      "cluster_id": "banking_knowledge::user::lj82d4f1a9",
+      "source_task_sha256": "db881e3d5e5f1b515f17c1098f228902a0fcce67121d6d391c14a19ecd70b817",
+      "golden_actions_sha256": "37168d2aa931a1ae83626748b6bd88c881c87ce2ac448804a3393ce3acb5418a",
+      "golden_entity_ids": [
+        "user_id=lj82d4f1a9"
+      ],
+      "n_expected_actions": 9,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_081",
+      "cluster_id": "banking_knowledge::user::tm92c4d7e8",
+      "source_task_sha256": "8e3de9799c76e2253a2d323d9538f79102c7bed496372e9e798f7084e046358c",
+      "golden_actions_sha256": "eb89c49602a48b16898a70137d4a16b8ee28d178f21ae6d253309ff2512c369e",
+      "golden_entity_ids": [
+        "user_id=tm92c4d7e8"
+      ],
+      "n_expected_actions": 37,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_084",
+      "cluster_id": "banking_knowledge::user::a7c2f85d91",
+      "source_task_sha256": "179f449ee0e1db9c2318475773a8a61a485fc0f54a31cab98c64bc95f11dfe1b",
+      "golden_actions_sha256": "b488e29882b20231fd302e1b7106ecf18eb049ea0c4f438e7659fd47dfb00d97",
+      "golden_entity_ids": [
+        "user_id=a7c2f85d91"
+      ],
+      "n_expected_actions": 17,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_087",
+      "cluster_id": "banking_knowledge::user::mt35a7c9d2",
+      "source_task_sha256": "063d9d4701e4fb95814b8c5b0b1405fa416a877b3d1aecc5629057f37c99eb12",
+      "golden_actions_sha256": "d5eb7a7b043f218c73c9ab09947b22837bdb32bb08fbf2bae36b50fc368dc159",
+      "golden_entity_ids": [
+        "user_id=mt35a7c9d2"
+      ],
+      "n_expected_actions": 20,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_088",
+      "cluster_id": "banking_knowledge::user::cec8333d41",
+      "source_task_sha256": "041fd2948f5a2e6cab30029f8fa0de8ea77242e4e83d75913c44706b37f3db81",
+      "golden_actions_sha256": "4cbb8d29e907cff65283c513214bde2002cc43175665f53dc03eda00302bf016",
+      "golden_entity_ids": [
+        "user_id=cec8333d41"
+      ],
+      "n_expected_actions": 17,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_092",
+      "cluster_id": "banking_knowledge::user::rw42b8d3e1",
+      "source_task_sha256": "089c0c420932c2a2040c22cff0ad71efe141072b5631464919a3f1f0b8c4aabd",
+      "golden_actions_sha256": "1f0891c9ef26ab99f2dcc9f283b776628a19580eb68bb3a48658f186c9ac6b66",
+      "golden_entity_ids": [
+        "user_id=rw42b8d3e1"
+      ],
+      "n_expected_actions": 21,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_093",
+      "cluster_id": "banking_knowledge::user::sp93k4m7n2",
+      "source_task_sha256": "19cc9e8ee2eb31bc0a3eb5cce531bbd97a38183eacbeda8d893b2bc3527597de",
+      "golden_actions_sha256": "6361d036515fd49e43326a601cf39678195890c2d9db75008213740b70b95d07",
+      "golden_entity_ids": [
+        "user_id=sp93k4m7n2"
+      ],
+      "n_expected_actions": 9,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_094",
+      "cluster_id": "banking_knowledge::user::wl94k7m3p8",
+      "source_task_sha256": "2b04b5778ac8cee73c463ebf6279b9a7e05a27cdc5c2251e36eecbd4f9da2152",
+      "golden_actions_sha256": "52530f96dbb18d5c635fbecc06dcf8478b41eb9b393dad756c104c404bd6715b",
+      "golden_entity_ids": [
+        "user_id=wl94k7m3p8"
+      ],
+      "n_expected_actions": 9,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_098",
+      "cluster_id": "banking_knowledge::user::pj94k7x3m2",
+      "source_task_sha256": "efe3b1586192e0d484a1801444ddd0634be4b7205ee2386c6380dfe829404c68",
+      "golden_actions_sha256": "3e4b17546958f5a1eed4185171b9b126eac8088bd3c4fe0ac87c636a69a9596d",
+      "golden_entity_ids": [
+        "user_id=pj94k7x3m2"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_099",
+      "cluster_id": "banking_knowledge::user::ky83m9p2t6",
+      "source_task_sha256": "e156a87bd01c7abb19f786b9bb39e3ddd80e1345e4448fbd4d128160c0082918",
+      "golden_actions_sha256": "d93e732225c88435359f8263d47011513a00f76358886de8d6be96efc2c71933",
+      "golden_entity_ids": [
+        "user_id=ky83m9p2t6"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "banking_knowledge",
+      "task_id": "task_101",
+      "cluster_id": "banking_knowledge::user::nk80d5r2j7",
+      "source_task_sha256": "01a69fbcb33a07e38c5f528117f0aff449df9c10f1dd4b23b79635da740c8574",
+      "golden_actions_sha256": "676b76a2ca5d88fdc30e8e5d4870269dd2f591075cc14400ea373dbcebdda6d7",
+      "golden_entity_ids": [
+        "user_id=nk80d5r2j7"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "deterministic_stratified_test_35pct",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "100",
+      "cluster_id": "retail::task::100",
+      "source_task_sha256": "36f427b850f6a7a291802409cf3f8cd3dc4c4d72faad8a228d66a7e36c2b2143",
+      "golden_actions_sha256": "a7ce3518fe8a7d612eb336ca267edf72879564a8c290c3346c7e37f8863ab19c",
+      "golden_entity_ids": [
+        "order_id=#W3295833",
+        "order_id=#W8488728",
+        "payment_method_id=credit_card_3261838",
+        "payment_method_id=paypal_3650980"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "101",
+      "cluster_id": "retail::task::101",
+      "source_task_sha256": "569329452038071835ac31d3917e3bf9371d0fc6e5c0e98db602e378d2cd288d",
+      "golden_actions_sha256": "aafca810bb583003d200e7bc90de874316ab4c2a9e0de54b7b523579630cb5c7",
+      "golden_entity_ids": [
+        "order_id=#W4219264",
+        "order_id=#W6729841",
+        "payment_method_id=credit_card_1620755"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "102",
+      "cluster_id": "retail::task::102",
+      "source_task_sha256": "81b1d6d0e2556594cafd14f77575b402fe4ddb10f4a02db1c1965ec5c792deed",
+      "golden_actions_sha256": "b17b9d36fa2b1c4bc2d701bae2c80c794ec14e1e3d3763ccdf4b7232e4e4a2e4",
+      "golden_entity_ids": [
+        "order_id=#W3445693",
+        "order_id=#W4219264",
+        "payment_method_id=credit_card_1620755"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "108",
+      "cluster_id": "retail::task::108",
+      "source_task_sha256": "ab5662eefb6e554fb26201148dd01f3ccff6c3e53bbf180b72be858668953612",
+      "golden_actions_sha256": "bbc3df5b56918b96ee7766c8e13e1d1c5a1a2a05e256feecdf7a6d79622c25c9",
+      "golden_entity_ids": [
+        "order_id=#W1679211",
+        "payment_method_id=paypal_3022415"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "111",
+      "cluster_id": "retail::task::111",
+      "source_task_sha256": "85d648f99803b602660321b74d62cb31240072eaefa02cd852d115b2dc64765a",
+      "golden_actions_sha256": "87060ac897b0eb90afa0d180e3025cc29f2917d5103929b74038e060513507b1",
+      "golden_entity_ids": [
+        "order_id=#W3730488",
+        "order_id=#W9810810",
+        "payment_method_id=gift_card_7252880"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "12",
+      "cluster_id": "retail::user::mia_garcia_4516",
+      "source_task_sha256": "b5461d5d3c7aff1f4099a66ecb9b5181d9d3d79f76b18e3f12bc4abd00491245",
+      "golden_actions_sha256": "bf96543d745add2c6dabb9106124dad766ec3f033c5780a1bd3f4208aed999ae",
+      "golden_entity_ids": [
+        "order_id=#W5490111",
+        "order_id=#W7387996",
+        "user_id=mia_garcia_4516"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "17",
+      "cluster_id": "retail::user::fatima_johnson_7581",
+      "source_task_sha256": "f6157c4039dd16fda8f403259059ade65cfc781eeecc5b54a28e87e753dd9cc9",
+      "golden_actions_sha256": "b234e01185abbe14d9e54b87dff2df542511aadfbad784238bd285677c9cb3de",
+      "golden_entity_ids": [
+        "order_id=#W5199551",
+        "order_id=#W8665881",
+        "order_id=#W9389413",
+        "user_id=fatima_johnson_7581"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "18",
+      "cluster_id": "retail::user::mei_davis_8935",
+      "source_task_sha256": "e4183b34bb746cc4f8492a3622c55cf5651a967d83e7176c64c62211fc006a90",
+      "golden_actions_sha256": "482ebda8d819f58f6b7bf3dfe9c5435d91c1662e2702bcaee201e69724e884c1",
+      "golden_entity_ids": [
+        "order_id=#W2890441",
+        "payment_method_id=credit_card_1061405",
+        "user_id=mei_davis_8935"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "26",
+      "cluster_id": "retail::user::isabella_johansson_2152",
+      "source_task_sha256": "3022322b819c352298d3c591890246a8e25ff36d8eef2b0d8faaf4f433097259",
+      "golden_actions_sha256": "ea1b7f516d8e7035a77004c1ff7b479b304ad6b97c4998a595ce5e2f30eb63c0",
+      "golden_entity_ids": [
+        "order_id=#W2575533",
+        "order_id=#W3792453",
+        "order_id=#W5565470",
+        "order_id=#W7181492",
+        "payment_method_id=paypal_3024827",
+        "user_id=isabella_johansson_2152"
+      ],
+      "n_expected_actions": 8,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "27",
+      "cluster_id": "retail::user::isabella_johansson_2152",
+      "source_task_sha256": "23ca41393f3b7b0f642324f5088f04001625d1ad37391d6e8d3847a25467c788",
+      "golden_actions_sha256": "c10a60e178800eef765de89e3831860e57c8e9c5148d6b9aa74c443044f30433",
+      "golden_entity_ids": [
+        "order_id=#W3792453",
+        "order_id=#W7181492",
+        "payment_method_id=paypal_3024827",
+        "user_id=isabella_johansson_2152"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "32",
+      "cluster_id": "retail::user::olivia_lopez_3865",
+      "source_task_sha256": "5bc1af62b04a99d2332f675a597ecfcc7518fb07d9ef5643c87ed2d2ad2c786f",
+      "golden_actions_sha256": "3e7be3194f506eb2efb6f3e432451562f80d8670ec179d476301efb52ba7c165",
+      "golden_entity_ids": [
+        "order_id=#W2692684",
+        "order_id=#W5481803",
+        "order_id=#W7449508",
+        "order_id=#W9319364",
+        "order_id=#W9373487",
+        "payment_method_id=gift_card_7711863",
+        "user_id=olivia_lopez_3865"
+      ],
+      "n_expected_actions": 13,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "33",
+      "cluster_id": "retail::user::noah_patel_6952",
+      "source_task_sha256": "0806a31236bdf0d12824910f12482887a44114e203b848a6813658e5aa194d01",
+      "golden_actions_sha256": "a59c84211d507d297088cb0f4f3fcd4dff858569b9a6f5cf825248994a009f71",
+      "golden_entity_ids": [
+        "order_id=#W1845024",
+        "order_id=#W6111398",
+        "order_id=#W7043598",
+        "user_id=noah_patel_6952"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB"
+      ],
+      "reward_basis_key": "DB",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "36",
+      "cluster_id": "retail::task::36",
+      "source_task_sha256": "de524a7152fbe6252357e8d86b72c38fa8823ffd7cc3ff62a7f0f02e6afcadf9",
+      "golden_actions_sha256": "ff74ed5d5268a35eefef98a72d30e1385e178c4e18183467a21a7655e35f1c0a",
+      "golden_entity_ids": [
+        "order_id=#W9348897",
+        "payment_method_id=credit_card_8853416"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 2,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "38",
+      "cluster_id": "retail::task::38",
+      "source_task_sha256": "5abed3c18679ad6a26bdff8439862ceec7bdb660cac253c85cee48268e71e90c",
+      "golden_actions_sha256": "841a5df0133a12ec0ec8f9e69ea984dc8f82d8c5cde5316c64eaeedf5a415513",
+      "golden_entity_ids": [
+        "order_id=#W9348897"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 2,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "39",
+      "cluster_id": "retail::user::fatima_taylor_3452",
+      "source_task_sha256": "105d22fe9f34df36f1d885dd169941e245a066218f0f155fa99b3ef9d47329e4",
+      "golden_actions_sha256": "9435adcfddd8daf3890643de02be2b2f3cb4759dddb9b8eb060ef93c42375945",
+      "golden_entity_ids": [
+        "order_id=#W5285031",
+        "user_id=fatima_taylor_3452"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "40",
+      "cluster_id": "retail::user::isabella_lopez_6490",
+      "source_task_sha256": "c7d310fefbfedd82d4b760f829967247ec94f8d0fa33334c56ccd4d495f01584",
+      "golden_actions_sha256": "6a8a790873d2d8c5f33d4b31b0d1c5dfb666b48736e825aeb7301bd83a29fdff",
+      "golden_entity_ids": [
+        "order_id=#W4923227",
+        "payment_method_id=credit_card_8897086",
+        "user_id=isabella_lopez_6490"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 2,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "42",
+      "cluster_id": "retail::user::mei_patel_7272",
+      "source_task_sha256": "dc14e7a786143ab3fd377e4235652d2979c9397093c4b8445947de82e994c989",
+      "golden_actions_sha256": "d6a7ab24d1198ce5e8fa27152337aed0631feeb16b70ab8890fdb856fcabcc0f",
+      "golden_entity_ids": [
+        "order_id=#W4082615",
+        "order_id=#W9583042",
+        "payment_method_id=paypal_4768213",
+        "user_id=mei_patel_7272"
+      ],
+      "n_expected_actions": 10,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "45",
+      "cluster_id": "retail::task::45",
+      "source_task_sha256": "30a5abea1b0e3e00ddd8af42d5d44257d67fed51bd0a9836cf61d29e34f2ea06",
+      "golden_actions_sha256": "e7dfb1d0318d90d503e03afb9c43a93debd1995aba5921440ec100b1f32dcecb",
+      "golden_entity_ids": [
+        "order_id=#W9502127",
+        "payment_method_id=paypal_2433177"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "49",
+      "cluster_id": "retail::user::aarav_anderson_8794",
+      "source_task_sha256": "0b16c71756fb21590ac00ddf1a492c652eeef2752c9ddcf0ed0d5b6e6ce2f4fc",
+      "golden_actions_sha256": "be5d27a4457f733d6da569a875a093731823a6e0f82de377c1ab37a2e3184b3e",
+      "golden_entity_ids": [
+        "order_id=#W3220203",
+        "order_id=#W3470184",
+        "order_id=#W4316152",
+        "order_id=#W9300146",
+        "order_id=#W9311069",
+        "payment_method_id=gift_card_7245904",
+        "user_id=aarav_anderson_8794"
+      ],
+      "n_expected_actions": 10,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "5",
+      "cluster_id": "retail::user::mei_kovacs_8020",
+      "source_task_sha256": "779df90520057f16ccc109086960efc62261d28fd4f3d4c133f289492693ab5b",
+      "golden_actions_sha256": "035550c42b9c4b4f12844e76c56b3795864ca6ebfaf3bc2bd758a19218a5743c",
+      "golden_entity_ids": [
+        "order_id=#W6390527",
+        "payment_method_id=paypal_7644869",
+        "user_id=mei_kovacs_8020"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "51",
+      "cluster_id": "retail::user::sofia_li_9219",
+      "source_task_sha256": "a83842468958f53ab913e43bc08261c706964472323a17c78bbc5c6fb7596eac",
+      "golden_actions_sha256": "bfeda7acb14ed97a9a0a43a29186baf57ebf9a1f8610b6a36a3d644b90a03108",
+      "golden_entity_ids": [
+        "order_id=#W4689314",
+        "order_id=#W8855135",
+        "payment_method_id=credit_card_8105988",
+        "user_id=sofia_li_9219"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "53",
+      "cluster_id": "retail::user::sofia_li_9219",
+      "source_task_sha256": "5eebd90d45956236a4dd1e7df970440b4b77547a950aba34065b3fa5a7d90623",
+      "golden_actions_sha256": "bffab497741866cebcd5e1ee34f4bfcfd89c88ae06a7755cd6ef194835aa3512",
+      "golden_entity_ids": [
+        "order_id=#W3916020",
+        "order_id=#W4689314",
+        "order_id=#W8855135",
+        "payment_method_id=credit_card_8105988",
+        "user_id=sofia_li_9219"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "55",
+      "cluster_id": "retail::user::amelia_silva_7726",
+      "source_task_sha256": "978f8a99a79448ea16a3d2de14b24505c1895974b87bb90fb512bd1defb5b1b2",
+      "golden_actions_sha256": "03dd4956fa37133aa5b608f8137e872e4a40d2ade6fc973e820ab83d12dd2c7c",
+      "golden_entity_ids": [
+        "order_id=#W2586676",
+        "order_id=#W4597054",
+        "order_id=#W4836353",
+        "order_id=#W5400801",
+        "order_id=#W7342738",
+        "order_id=#W7773202",
+        "payment_method_id=gift_card_3491931",
+        "user_id=amelia_silva_7726"
+      ],
+      "n_expected_actions": 13,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "56",
+      "cluster_id": "retail::user::ivan_hernandez_6923",
+      "source_task_sha256": "96f53cf4833104985697d391ee62b6989b0e1532b887f2bb62af41d8eb90cee0",
+      "golden_actions_sha256": "d92e206ae115f9e2a41c128e515ac522850c011a2f16aa0a6be096448b68620a",
+      "golden_entity_ids": [
+        "order_id=#W2782744",
+        "order_id=#W4284542",
+        "order_id=#W5838674",
+        "payment_method_id=gift_card_9368765",
+        "user_id=ivan_hernandez_6923"
+      ],
+      "n_expected_actions": 7,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "60",
+      "cluster_id": "retail::task::60",
+      "source_task_sha256": "33167eea769aeb463e4992d8f206763feecd3ff17520e7452ec40ebb7d7779f4",
+      "golden_actions_sha256": "6f819d7643a88c2f301d7f2baf0238d2afea82d046569095aa69a64a76240f1c",
+      "golden_entity_ids": [
+        "order_id=#W5061109",
+        "payment_method_id=paypal_3742148"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "61",
+      "cluster_id": "retail::task::61",
+      "source_task_sha256": "d0f847fc99176cfd7ba64ecb7188f82be9fcd6c7802aef992a5f7e171f3b5200",
+      "golden_actions_sha256": "5a212ff141f72bdbc9db7405cc3153271a2b2a00df01d340209331479c1aaa8b",
+      "golden_entity_ids": [
+        "order_id=#W5061109",
+        "payment_method_id=paypal_3742148"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "62",
+      "cluster_id": "retail::user::chen_johnson_4204",
+      "source_task_sha256": "e16342a6cf7103f27d6fcf0327f40111fe8b5edd6c8d2224e7b2bcef66dc8426",
+      "golden_actions_sha256": "73edfafd21268e2cd148af9be94cac230045273376b9313acc80d09608c43562",
+      "golden_entity_ids": [
+        "order_id=#W5061109",
+        "order_id=#W5797164",
+        "user_id=chen_johnson_4204"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 0,
+      "n_communicate_info": 2,
+      "n_nl_assertions": 2,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "64",
+      "cluster_id": "retail::user::james_sanchez_3954",
+      "source_task_sha256": "79e068a3e9f6bb5cb252c1b5a8d88327d0965afff3e590fb607ef4b73c9078a5",
+      "golden_actions_sha256": "5bae20b318e303b9a823cb729365e50503a58ad258afcb1965e0a5f73fdb5a69",
+      "golden_entity_ids": [
+        "order_id=#W1279004",
+        "order_id=#W7464385",
+        "order_id=#W8499625",
+        "payment_method_id=paypal_1261484",
+        "user_id=james_sanchez_3954"
+      ],
+      "n_expected_actions": 8,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "65",
+      "cluster_id": "retail::user::james_kovacs_9247",
+      "source_task_sha256": "8d5e7b4f52afa20540eed16f1b4280da6d265cc037460ab6edbf8aa36c8974a8",
+      "golden_actions_sha256": "1ec1ec36695f7aa7d29a6326930c4061e8e5d0e6484a2e0d65ad9b89eadecddb",
+      "golden_entity_ids": [
+        "order_id=#W5362037",
+        "user_id=james_kovacs_9247"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "68",
+      "cluster_id": "retail::user::noah_ito_3850",
+      "source_task_sha256": "60928a8c1051ad440c2f1f5719e03d2b08c05dc6980fd582554be6514b009bc8",
+      "golden_actions_sha256": "cd7bbb5e7e299d35db93a6ad42636dd0161711cd6a73f6f23d1bb481907d5447",
+      "golden_entity_ids": [
+        "order_id=#W6729841",
+        "user_id=noah_ito_3850"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "70",
+      "cluster_id": "retail::task::70",
+      "source_task_sha256": "12063dfa795d1595f42bd0be6a9800877becb1beaa2180458d31597d171a5823",
+      "golden_actions_sha256": "f3824f56d5cbd714c61672e46b5ad21ca51823a6843c6c7d21e45affb04cd201",
+      "golden_entity_ids": [
+        "order_id=#W3947049",
+        "payment_method_id=credit_card_7901829"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 1,
+      "n_nl_assertions": 1,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "71",
+      "cluster_id": "retail::task::71",
+      "source_task_sha256": "84f6b8a3a80fc0ab21077087ebdc207f38de2a3ce9e8a86f46f75b7cd933237a",
+      "golden_actions_sha256": "091b7b9685e313c260daacf2ba6dd54925f1fc59a579fa397b318711067cbe84",
+      "golden_entity_ids": [
+        "order_id=#W5270061",
+        "payment_method_id=paypal_7729105"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "74",
+      "cluster_id": "retail::task::74",
+      "source_task_sha256": "b707c14a7dd598b627578fc98dbad12bf6278dcfc5c210aea1a1fe7266a7f516",
+      "golden_actions_sha256": "02ec0a35c163f39fb0c0c1734d0ca41854f39951262761c10441f21f01572233",
+      "golden_entity_ids": [
+        "order_id=#W3189752",
+        "order_id=#W5166363",
+        "payment_method_id=credit_card_4466831"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "77",
+      "cluster_id": "retail::task::77",
+      "source_task_sha256": "a7428afef75735d9e3d4a754fa82bb6b8c1380965c1903cb613a9f59e92d7c9c",
+      "golden_actions_sha256": "29ec247877399fdeab56e2835de87733157d102e28e2add919d1bb12b5e26e76",
+      "golden_entity_ids": [
+        "order_id=#W1671835",
+        "payment_method_id=paypal_6918118"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "79",
+      "cluster_id": "retail::task::79",
+      "source_task_sha256": "a066507e04f571526ffea098f651346238e585529164396135bf821157cc277b",
+      "golden_actions_sha256": "09fb8cf3633589240bac7c2b0ecb772f30f577ce46af5de3fdd176e16fdb96e0",
+      "golden_entity_ids": [
+        "order_id=#W8661412",
+        "payment_method_id=credit_card_7239357"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "86",
+      "cluster_id": "retail::user::yusuf_hernandez_6785",
+      "source_task_sha256": "ba71003423f20d047b6aa670019d7cfa2c40c8eaff29933417c17eeb6adc096a",
+      "golden_actions_sha256": "916b55f5757a3d8688618fe58fb0ab50993810c58284e8b4886a99f931c09d50",
+      "golden_entity_ids": [
+        "order_id=#W2466703",
+        "payment_method_id=paypal_7529813",
+        "user_id=yusuf_hernandez_6785"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "9",
+      "cluster_id": "retail::user::mei_kovacs_8020",
+      "source_task_sha256": "c0e124c2657e207c77bd69514839a3fe9d75edea6eb570b86f9d3228511af0d3",
+      "golden_actions_sha256": "59552ee5938d2443b03a5c6d8f56a2bb1a2ee3434c3ed881018b6a15a608d776",
+      "golden_entity_ids": [
+        "order_id=#W6390527",
+        "payment_method_id=paypal_7644869",
+        "user_id=mei_kovacs_8020"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "90",
+      "cluster_id": "retail::task::90",
+      "source_task_sha256": "3bcde35445f18c6e5768e5fad041d38c683aecc189f7759cfbbe440516bdf264",
+      "golden_actions_sha256": "6d4ca2700e9909f7377cdde8dfb6ee3b9a34a7d987610149b7fe937118ad065a",
+      "golden_entity_ids": [
+        "order_id=#W9284598"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "94",
+      "cluster_id": "retail::task::94",
+      "source_task_sha256": "7eb74862c2b19062fbbab1b0c2c9df5b9fe87e61192f5ae1fd7ac0752da044ca",
+      "golden_actions_sha256": "15b6ce03a16f9beaffe26380c9805e61cf6af666b748c9a60d61f04db5ca7805",
+      "golden_entity_ids": [
+        "order_id=#W2905754",
+        "payment_method_id=credit_card_3677959"
+      ],
+      "n_expected_actions": 1,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "97",
+      "cluster_id": "retail::task::97",
+      "source_task_sha256": "f3aa9dd00a5a4b2c4b94679bc01ee12dc0d7cd7b5a2453425215b9a80c25a605",
+      "golden_actions_sha256": "230a457243678405b8f2b4502781f11fab2ee149b900aa686da3287063418f4b",
+      "golden_entity_ids": [
+        "order_id=#W6750959",
+        "payment_method_id=paypal_8080730"
+      ],
+      "n_expected_actions": 2,
+      "n_env_assertions": 0,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_basis_key": "DB+NL_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "84da7365cc63aa8746d8e74d189059a319c2b96f9f66047cdda05ce42569a0db",
+      "golden_actions_sha256": "3a8ff329ee014d87d8b7f9cc9692485cf0e4bea80894c0783ab8b146e094c609",
+      "golden_entity_ids": [],
+      "n_expected_actions": 9,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "6601c885e47c1b6c03106380da2da57e78204b59d50d431b73e75e086bd9baf5",
+      "golden_actions_sha256": "e6ce505f05b64f623ff4de0667e9feff816708d79832b5739db84858fe78b3e1",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 10,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "e3369f3db92b0786ad2bcc2e0b168abd1f5e17367faf93a77d025da7886d8e01",
+      "golden_actions_sha256": "452da5a3025d3da24cbc52ac8da5fe1600cd1b6c822605a4af6374c563076c37",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 10,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_both_permissions|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "738d53a28571173401ed8bed1232f0db60324da9927adf7bb507e5b5553365c5",
+      "golden_actions_sha256": "366031f3ec0ca021276cd9bcfb3441439387a0dc8f526bcb9bd870756545490a",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 7,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|break_app_storage_permission|data_mode_off|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "f794f594059f8a157ae994e54374781b3e484acda8926dfaa3d73b0a4dc2ab92",
+      "golden_actions_sha256": "1b11eea8faefd3c24e9ae62920da9799055044b0d54c57051fad9fee87814885",
+      "golden_entity_ids": [],
+      "n_expected_actions": 5,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_wifi_calling|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "52329d93710109c1457bec1763b12e02c5ddbffd1ca38ccf262d5bd84f9de297",
+      "golden_actions_sha256": "b40452142879688e8057b15504eeeeee8ccb541882bc3f6ec3c99f8c8253218e",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 8,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|bad_wifi_calling|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "df7246bf5b9cbae9e40f5abfa56f0c0eff68a1562cc1352914c12e1be9169b8c",
+      "golden_actions_sha256": "26f1ba9877e9a21fda863b969ab8df781ace1722916f11eac1153738f8661759",
+      "golden_entity_ids": [],
+      "n_expected_actions": 3,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|break_app_both_permissions[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "e09994398859bfd4b231deefcf81256a12bf4013f3b99c30416d2a8013252b98",
+      "golden_actions_sha256": "d619985b08e06ec31410113244be49f49b7312f340fbbbc836ec7e24a01e971b",
+      "golden_entity_ids": [],
+      "n_expected_actions": 3,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]airplane_mode_on|break_app_both_permissions|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+      "cluster_id": "telecom::family::[mms_issue]airplane_mode_on",
+      "source_task_sha256": "50ae2915f351787ed9d9f57efe52426aa64dc52c64298e850c731b8272ada61a",
+      "golden_actions_sha256": "439dd666d867e4c0c5ec286a47b27e31a02cf49c5fe785395eb76d765ee16170",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mms_issue]bad_network_preference",
+      "source_task_sha256": "90902a4f7b91b9b99efabff044ef4072cfff47b8036f76ce4d41523b40ba51ee",
+      "golden_actions_sha256": "7787c24c77632fdfbacb034a94e1f64ddc5b72ab262ac648847986e1383ad3c7",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 7,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]bad_network_preference|break_app_both_permissions[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mms_issue]bad_network_preference",
+      "source_task_sha256": "c08b90a59873c3613b27fd2d962c69e11ac99d506d44d656d5e52a9c877caa6a",
+      "golden_actions_sha256": "de43e95ea16fcdbc7945d8f7ffe8f96b4bfee461faf510ca368504063c232664",
+      "golden_entity_ids": [],
+      "n_expected_actions": 3,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]bad_network_preference|break_app_sms_permission|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mms_issue]bad_network_preference",
+      "source_task_sha256": "233d883fb09435f1c3df0822f0690110c20e1cd0bb9e251674ec5d87112819a7",
+      "golden_actions_sha256": "e1e28fbb5f180d4e379644e01ab117634ddf2d5d91539623fbc6916d3e4f5e5d",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "cluster_id": "telecom::family::[mms_issue]bad_network_preference",
+      "source_task_sha256": "60d1bcd95c6594f62a673810c2064019befc6a34c129738a455689994e8916ed",
+      "golden_actions_sha256": "ab3734beab87ffb45e98140548176d1d039de7e68f1aef176bbee43920c96fa1",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+      "cluster_id": "telecom::family::[mms_issue]bad_wifi_calling",
+      "source_task_sha256": "d011a25b200215f0a7e821f2991056cd38c01d18c17d53456519e6b73232bf6a",
+      "golden_actions_sha256": "bec121540c2d5bea87350dc18a95305e061667b5100b7a2ec0e24fc2ea38ac0f",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 9,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]break_apn_mms_setting|user_abroad_roaming_enabled_off[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mms_issue]break_apn_mms_setting",
+      "source_task_sha256": "4f84e176ffb48e77d8250f5939cec77cbdfea1f6e08bd08e97407096074db4e2",
+      "golden_actions_sha256": "e3d9cc76b594bfff05f03ba0fa23dd60310386dd0c9abe806e849f70680801f0",
+      "golden_entity_ids": [],
+      "n_expected_actions": 3,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mms_issue]break_app_sms_permission|data_mode_off[PERSONA:None]",
+      "cluster_id": "telecom::family::[mms_issue]break_app_sms_permission",
+      "source_task_sha256": "608952889881800148442a87f2e60548cb7a53205ce4236f0a934b85f8d10fda",
+      "golden_actions_sha256": "7c7f7d2d47a679261160bafd45efd3a12b25665629c0504c28e607e49aae1cec",
+      "golden_entity_ids": [],
+      "n_expected_actions": 2,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mobile_data_issue]airplane_mode_on",
+      "source_task_sha256": "f5c4ab0ca76bc07f594b177cd3a6d994f504e2f1ad3d8f11eedc78876a17b90b",
+      "golden_actions_sha256": "cbc23c21ae0e4cc5daa195c631f42f27d72cb120c00d8f7e91bc338552b3cb12",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 7,
+      "n_env_assertions": 3,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mobile_data_issue]airplane_mode_on",
+      "source_task_sha256": "178832338c90a2810ebe033be4b79d1d4f73fb80f97b5412ea228397f62427f6",
+      "golden_actions_sha256": "e25453a290df8acab57994574217d057f2c5b012d06663a2b910e675a7e3c423",
+      "golden_entity_ids": [],
+      "n_expected_actions": 4,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mobile_data_issue]airplane_mode_on",
+      "source_task_sha256": "5493640ed0edb6298627b3f88073a3cbf37a2eb0cbde3caebe000d18819dc7f2",
+      "golden_actions_sha256": "8e8ca29ba36ca7f7c5d38ae8d5fb1d06e72cab41116bcca9ed54fd6ea802062c",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 3,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]airplane_mode_on|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "cluster_id": "telecom::family::[mobile_data_issue]airplane_mode_on",
+      "source_task_sha256": "05c42d89e19d28a31466fa196c34690ee42c01f816933646ec9dfa845c3d1acd",
+      "golden_actions_sha256": "ab03b94111c27343f7720ba1ebe374339c431caaf62c2121edb797f2295b1b5f",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 3,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mobile_data_issue]bad_network_preference",
+      "source_task_sha256": "0be99b7384f1b20fe5f27e37a3407ffa46ae558cf8c14c62fbe443503efec2e1",
+      "golden_actions_sha256": "c8cfa2e9bd4a1327c4964afcb38043699706348ebb01d8ff6cc25b3329f987b0",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 3,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mobile_data_issue]bad_network_preference",
+      "source_task_sha256": "afed9122255f59e77d8487ea29f50cf7c668b5014cdaf9eb4320ac2c46f079b2",
+      "golden_actions_sha256": "3cf3fe82347fdc91412192778c0d0ca2730cd69cbc3312ff550f063d27dc42a5",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 6,
+      "n_env_assertions": 3,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[mobile_data_issue]bad_network_preference",
+      "source_task_sha256": "1b39ce66bd8d43d5ccaff3d3a387847d22be1ee271a33be56563dc842e9f27aa",
+      "golden_actions_sha256": "a9ea73d747ce2793ff61dd57c991a0c44d05b9d6f05ec2d52f14fdc3d1c7d915",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 4,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]bad_vpn|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]",
+      "cluster_id": "telecom::family::[mobile_data_issue]bad_vpn",
+      "source_task_sha256": "6ad5071e567934e83ba69542b5498bd916099ae4db0b6f1648356ffcb4566a65",
+      "golden_actions_sha256": "abc8a76b6d50a0ce7470f1528a678cdc29f1175c15c9d20b58674f301b5bb387",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 3,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[mobile_data_issue]data_saver_mode_on|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[mobile_data_issue]data_saver_mode_on",
+      "source_task_sha256": "8fe9164f6e556b7a354fc5f9a3561b132f7fee698f79a20dce701fcde0958eeb",
+      "golden_actions_sha256": "a685b79f84a32dd922955fd316a0a71521413e9fa032f9f7d088b7bc2863ba4f",
+      "golden_entity_ids": [],
+      "n_expected_actions": 2,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "4cc620173cf875ea0f4eb65efb7935194fd272deae20348ea65ae3774f9ac750",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "3c252a92e4bc0d7fc8a6d586398036bc6beaec6aad6e05c2213f99d9e3ba20ac",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "2592761e0beb44f7ba2f7fc2d656a21f66fb4f04ec6ad9b525472b02089a5255",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "4205a97f766aad10096b0dd91e7a8021de0d7d52fef63475124b512a8efdf279",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "bae007d59f4fde0153d59157afe221fe19fde19f2f56925128098d5e070bdc23",
+      "golden_actions_sha256": "27c5b21c8fe7acd282f82728de510070a0f4246d93568a4ead974e9d8dbaced0",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 7,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "4ffa5fa883561f9e74b8f50000250380f76e1a477ec4b04f4800458abe650260",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "49d841732ea3759b14e3d93d8de54ec9856c919e51b1f0bd27a02b527c5c179e",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "f0977c1a2f93c61d1572c02e068cf0ebec617f256047e5e4ae77d45458dd74c6",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]airplane_mode_on|overdue_bill_suspension[PERSONA:None]",
+      "cluster_id": "telecom::family::[service_issue]airplane_mode_on",
+      "source_task_sha256": "c53d9c29d822c820dff21dc4b4e1a22225d1bbaa80779b084df4ca73a64853da",
+      "golden_actions_sha256": "9eeb89500b77769217bb067ea06c7546bb2c0d70ecb89a0f71c42a649d3c143a",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[service_issue]break_apn_settings",
+      "source_task_sha256": "6dbeddc0647041e05b465e011ed72184069fa7ae1343d11c08192755807b1fc4",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[service_issue]break_apn_settings",
+      "source_task_sha256": "eaa090cab11f23e7910eee9c6cc43a9fb39c46e15aaf2105e561b5f1efb8ceb9",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+      "cluster_id": "telecom::family::[service_issue]break_apn_settings",
+      "source_task_sha256": "cb0d26cd94f0b34ee644a071091c35d413f1cad364010f9a3f40740d15a61246",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[service_issue]break_apn_settings",
+      "source_task_sha256": "1dcdb8b1cd2b06e569a36c5f50d55f694dbda93c818dcd0dfb4b0b2524d282f4",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+      "cluster_id": "telecom::family::[service_issue]contract_end_suspension",
+      "source_task_sha256": "39abd84dd4b4b3bd4ca3df3564b40fe4600af1d63d5c6c89094c1bb76d60be73",
+      "golden_actions_sha256": "49bb51ad06163621d792cc9b61fad8f30467f69f4708e128abbf3970d921f72d",
+      "golden_entity_ids": [],
+      "n_expected_actions": 1,
+      "n_env_assertions": 1,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "ACTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION+ACTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": true,
+      "shared_entity_with_train": false
+    },
+    {
+      "domain": "telecom",
+      "task_id": "[service_issue]overdue_bill_suspension|unseat_sim_card[PERSONA:Easy]",
+      "cluster_id": "telecom::family::[service_issue]overdue_bill_suspension",
+      "source_task_sha256": "ffc7e95e36739570b57a7c6a64fc9fc9d3635973a29279bee97c33dbf7f606ff",
+      "golden_actions_sha256": "ee9ff9ff8ec7787a81d4202926028108fe2f72df2852c6c6714b0d6c9750623b",
+      "golden_entity_ids": [
+        "line_id=L1002"
+      ],
+      "n_expected_actions": 5,
+      "n_env_assertions": 2,
+      "n_communicate_info": 0,
+      "n_nl_assertions": 0,
+      "reward_basis": [
+        "ENV_ASSERTION"
+      ],
+      "reward_basis_key": "ENV_ASSERTION",
+      "abc_flags": [],
+      "split_source": "upstream_official_test",
+      "exact_golden_overlap_in_train": false,
+      "shared_entity_with_train": true
+    }
+  ],
+  "metadata": {
+    "split_seed": 20261223,
+    "ood_heldout_domains": [
+      "airline"
+    ],
+    "banking_knowledge_retrieval_variant": "bm25_grep",
+    "banking_task_010_verified": {
+      "task_id": "task_010",
+      "executable": true,
+      "actions_executed": 2,
+      "details": [
+        {
+          "requestor": "assistant",
+          "name": "log_verification",
+          "ok": true,
+          "preview": "Verification logged successfully.\n  - User: Wei Chen (ID: 76ad9cc60e)\n  - Verifi"
+        },
+        {
+          "requestor": "user",
+          "name": "submit_referral",
+          "ok": true,
+          "preview": "Referral request submitted successfully!\n  - Referral ID: fa2896839e417592\n  - R"
+        }
+      ]
+    },
+    "exact_golden_action_overlaps_train_vs_test": [
+      {
+        "domain": "retail",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "41",
+        "matched_test_task_ids": [
+          "42"
+        ],
+        "n_actions": 10
+      },
+      {
+        "domain": "retail",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "96",
+        "matched_test_task_ids": [
+          "97"
+        ],
+        "n_actions": 2
+      },
+      {
+        "domain": "telecom",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|unseat_sim_card[PERSONA:Easy]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "telecom",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "telecom",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension|unseat_sim_card[PERSONA:None]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "telecom",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "telecom",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "[service_issue]contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "telecom",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "[service_issue]lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "banking_knowledge",
+        "train_split": "TRAIN_FIT",
+        "train_task_id": "task_020",
+        "matched_test_task_ids": [
+          "task_027"
+        ],
+        "n_actions": 6
+      },
+      {
+        "domain": "retail",
+        "train_split": "VAL_CALIBRATE",
+        "train_task_id": "72",
+        "matched_test_task_ids": [
+          "71"
+        ],
+        "n_actions": 2
+      },
+      {
+        "domain": "telecom",
+        "train_split": "VAL_CALIBRATE",
+        "train_task_id": "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension|unseat_sim_card[PERSONA:Easy]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      },
+      {
+        "domain": "telecom",
+        "train_split": "VAL_CALIBRATE",
+        "train_task_id": "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension|unseat_sim_card[PERSONA:Easy]",
+        "matched_test_task_ids": [
+          "[service_issue]airplane_mode_on|lock_sim_card_pin[PERSONA:Easy]",
+          "[service_issue]contract_end_suspension|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]airplane_mode_on|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|unseat_sim_card[PERSONA:None]",
+          "[service_issue]airplane_mode_on|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin[PERSONA:None]",
+          "[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+          "[service_issue]airplane_mode_on|break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Easy]"
+        ],
+        "n_actions": 1
+      }
+    ],
+    "abc_audit": {
+      "retail": {
+        "upstream_total": 114,
+        "excluded_count": 2,
+        "excluded_tasks": {
+          "57": "vacuous_eval_criteria: actions=[], env_assertions=None, communicate_info=[], nl_assertions=None; do-nothing passes with reward=1.0 under ALL evaluators.",
+          "105": "broken_golden_mutating_action: sole expected action exchange_delivered_order_items raises ValueError('Insufficient gift card balance to pay for the price difference') (diff $21.10 > gift card balance $17.00), leaving expected DB unchanged."
+        },
+        "flagged_tasks": {
+          "24": [
+            "no_db_mutation_communicate_and_nl_required"
+          ]
+        },
+        "clean_total": 112
+      },
+      "telecom": {
+        "upstream_total": 114,
+        "excluded_count": 0,
+        "excluded_tasks": {},
+        "flagged_tasks": {},
+        "clean_total": 114
+      },
+      "banking_knowledge": {
+        "upstream_total": 97,
+        "excluded_count": 0,
+        "excluded_tasks": {},
+        "flagged_tasks": {},
+        "clean_total": 97
+      },
+      "airline": {
+        "upstream_total": 50,
+        "excluded_count": 0,
+        "excluded_tasks": {},
+        "flagged_tasks": {
+          "0": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ],
+          "10": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ],
+          "26": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ],
+          "28": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ],
+          "31": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ],
+          "34": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ],
+          "46": [
+            "refusal_nl_only",
+            "requires_nl_assertion_eval_to_block_do_nothing"
+          ]
+        },
+        "clean_total": 50
+      }
+    },
+    "in_domain_test_domains": [
+      "retail",
+      "telecom",
+      "banking_knowledge"
+    ],
+    "ood_zero_shot_domains": [
+      "airline"
+    ]
+  }
+}

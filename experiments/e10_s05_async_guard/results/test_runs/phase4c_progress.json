@@ -1,0 +1,73 @@
+{
+  "started_at_utc": "2026-12-25T19:06:26.495637+00:00",
+  "runs": {
+    "qwen8b_tau2_B0": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05.json",
+      "spec_key": "B0",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 7058.8
+    },
+    "qwen8b_tau2_O2": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05.json",
+      "spec_key": "O2",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 7879.3
+    },
+    "qwen8b_tau2_O2_dedup": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05_dedup.json",
+      "spec_key": "O2_dedup",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 11137.6
+    },
+    "qwen8b_tau2_O2_lro": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05_lro.json",
+      "spec_key": "O2_lro",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 12445.2
+    },
+    "qwen8b_tau2_O2_4B": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05.json",
+      "spec_key": "O2_4B",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 10515.6
+    },
+    "qwen8b_tau2_B10_hard": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05.json",
+      "spec_key": "B10_hard",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 29131.9
+    }
+  },
+  "graded": {},
+  "updated_at_utc": "2026-12-26T18:24:16.131315+00:00"
+}

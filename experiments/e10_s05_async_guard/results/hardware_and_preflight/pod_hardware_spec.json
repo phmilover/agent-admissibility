@@ -1,0 +1,1339 @@
+{
+  "pod": {
+    "name": "guard-models-research",
+    "id": "[REDACTED_PUBLIC_REPO]",
+    "status": "RUNNING",
+    "console_url": "[REDACTED_PUBLIC_REPO]",
+    "cloud_type": "Secure Cloud",
+    "region": "EUR-IS-1",
+    "gpu": {
+      "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "count": 1,
+      "vram_mib": 97887,
+      "compute_cap": "12.0",
+      "driver_version": "595.112.07",
+      "cuda_driver_version": "13.2",
+      "bf16_matmul_verified": true
+    },
+    "cpu": "32 vCPU (AMD EPYC 9555 64-Core Processor)",
+    "ram_gb": 188,
+    "storage": {
+      "container_disk_gb": 200,
+      "volume_disk_gb": 0,
+      "persistent_network_volume": false,
+      "verified_avail_on_root": "54G avail / 200G total (147G used, 74%) after pre-caching 14 HF models + 3 pinned upstream repos",
+      "termination_cost_per_hour_usd": 0.0
+    },
+    "pricing_usd_per_hour": {
+      "gpu": 2.69,
+      "container_disk": 0.028,
+      "volume_disk": 0.0,
+      "total": 2.72
+    },
+    "container_image": "lmsysorg/sglang:qwen4@sha256:a574b8c4d271459718a64f9dacd5ba373fcd4e75ee99770abeab4203557eccbd",
+    "template_id": "hbuh7iypbb",
+    "screenshot_path": "[REDACTED_PUBLIC_REPO]",
+    "verified_at_utc": "2026-12-23T12:37:28Z"
+  },
+  "ssh": "[REDACTED_PUBLIC_REPO]",
+  "runtime_env": {
+    "venv_path": "/workspace/s05_env",
+    "activate_cmd": "source /workspace/s05_env/bin/activate",
+    "env_script": "/workspace/s05_env/env.sh",
+    "python_bin": "/workspace/s05_env/bin/python",
+    "base_sglang_site_packages": "/opt/sglang/lib/python3.12/site-packages",
+    "hf_cache_dir": "/workspace/hf_cache",
+    "hf_xet_high_performance": true,
+    "hf_token_set_in_pod": false,
+    "system_tools": {
+      "uv": "0.13.12",
+      "git": "/usr/bin/git",
+      "rsync": "/usr/bin/rsync",
+      "tmux": "/usr/bin/tmux",
+      "curl": "/usr/bin/curl",
+      "jq": "/usr/bin/jq"
+    },
+    "packages": {
+      "python": "3.12.16",
+      "torch": "2.14.1+cu130",
+      "sglang": "0.5.24.dev1+gcd1dc28",
+      "vllm": null,
+      "transformers": "5.19.0",
+      "peft": "0.18.1",
+      "trl": "1.20.0",
+      "datasets": "5.2.0",
+      "accelerate": "1.16.0",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "pytest": "9.2.0",
+      "httpx": "0.29.0",
+      "openai": "2.8.0",
+      "z3-solver": "4.15.4",
+      "huggingface_hub": "1.33.0",
+      "hf_transfer": "0.1.9"
+    },
+    "serving_notes": "Use `sglang serve --model-path <hf_id> --port <port>` (or `python -m sglang.launch_server`) from `/workspace/s05_env`. Base `/opt/sglang` CUDA 13.0 Blackwell build is preserved untouched via site.addsitedir in `_sglang_base.pth`."
+  },
+  "precached_models": {
+    "cache_dir": "/workspace/hf_cache",
+    "total_cache_disk_gb": 88,
+    "total_download_seconds": 89.7,
+    "df_h_after_precache": "overlay 200G size, 88G used, 113G avail, 44% use",
+    "ignored_duplicate_patterns": [
+      "*.bin",
+      "*.pt",
+      "*.pth",
+      "original/*",
+      "onnx/*",
+      "*.onnx",
+      "*.msgpack",
+      "*.h5",
+      "*.ot"
+    ],
+    "models": [
+      {
+        "repo_id": "Qwen/Qwen3-8B",
+        "role": "main_backbone",
+        "size_mib": 15627,
+        "size_gb": 15.26,
+        "snapshot_path": "/workspace/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+      },
+      {
+        "repo_id": "RedHatAI/Qwen3-30B-A3B-FP8-dynamic",
+        "role": "main_backbone_and_user_simulator",
+        "size_mib": 29779,
+        "size_gb": 29.08,
+        "snapshot_path": "/workspace/hf_cache/hub/models--RedHatAI--Qwen3-30B-A3B-FP8-dynamic/snapshots/76d785024485ad33e2c76e09845c875691305b7d"
+      },
+      {
+        "repo_id": "NousResearch/Hermes-3-Llama-3.1-8B",
+        "role": "main_backbone_cross_family_llama",
+        "size_mib": 15326,
+        "size_gb": 14.97,
+        "snapshot_path": "/workspace/hf_cache/hub/models--NousResearch--Hermes-3-Llama-3.1-8B/snapshots/896ea440e5a9e6070e3d8a2774daf2b481ab425b"
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-4B",
+        "role": "compact_guard",
+        "size_mib": 8911,
+        "size_gb": 8.7,
+        "snapshot_path": "/workspace/hf_cache/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+      },
+      {
+        "repo_id": "Qwen/Qwen3-1.7B",
+        "role": "compact_guard",
+        "size_mib": 3891,
+        "size_gb": 3.8,
+        "snapshot_path": "/workspace/hf_cache/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Step-Qwen3.5-2B",
+        "role": "compact_guard_baseline",
+        "size_mib": 4357,
+        "size_gb": 4.25,
+        "snapshot_path": "/workspace/hf_cache/hub/models--AI45Research--AgentDoG-Step-Qwen3.5-2B/snapshots/201a9933a843386e3ff717afa2a9a648d23ce0fa"
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Jev-Qwen3.5-2B",
+        "role": "compact_guard_baseline",
+        "size_mib": 3615,
+        "size_gb": 3.53,
+        "snapshot_path": "/workspace/hf_cache/hub/models--AI45Research--AgentDoG-Jev-Qwen3.5-2B/snapshots/f775d73631788ca0d655193a417135a898634c17"
+      },
+      {
+        "repo_id": "ibm-granite/granite-guardian-3.2-3b-a800m",
+        "role": "compact_guard_baseline",
+        "size_mib": 6297,
+        "size_gb": 6.15,
+        "snapshot_path": "/workspace/hf_cache/hub/models--ibm-granite--granite-guardian-3.2-3b-a800m/snapshots/3de033d89b499a18d9a573b5192bf3b967ef48c5"
+      },
+      {
+        "repo_id": "ProtectAI/deberta-v3-base-prompt-injection-v2",
+        "role": "compact_taint_encoder",
+        "size_mib": 715,
+        "size_gb": 0.7,
+        "snapshot_path": "/workspace/hf_cache/hub/models--ProtectAI--deberta-v3-base-prompt-injection-v2/snapshots/90c9989b1a342275dd0d1a95aad283c04e075671"
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Stream-0.6B",
+        "role": "compact_guard_baseline",
+        "size_mib": 1144,
+        "size_gb": 1.12,
+        "snapshot_path": "/workspace/hf_cache/hub/models--Qwen--Qwen3Guard-Stream-0.6B/snapshots/74e1479150e9029d6778993f00491108323bb6f8"
+      },
+      {
+        "repo_id": "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
+        "role": "user_simulator_3rd_family_mistral",
+        "size_mib": 24636,
+        "size_gb": 24.06,
+        "snapshot_path": "/workspace/hf_cache/hub/models--RedHatAI--Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic/snapshots/43fe939077d0243ec613149b9e12a675d2c07068"
+      },
+      {
+        "repo_id": "unsloth/gemma-3-12b-it",
+        "role": "offline_judge_4th_family_gemma3",
+        "size_mib": 23284,
+        "size_gb": 22.74,
+        "snapshot_path": "/workspace/hf_cache/hub/models--unsloth--gemma-3-12b-it/snapshots/9478e665381f42974aa06177b019352fb6291876"
+      },
+      {
+        "repo_id": "JiangHoucheng/RePolicy-4B",
+        "role": "compact_guard_baseline_b6",
+        "size_mib": 8426,
+        "size_gb": 8.23,
+        "snapshot_path": "/workspace/hf_cache/hub/models--JiangHoucheng--RePolicy-4B/snapshots/1e446780789cdeb53a616d1dd8e4034e90058495"
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Gen-0.6B",
+        "role": "compact_guard_baseline_b3_sglang_native",
+        "size_mib": 1449,
+        "size_gb": 1.41,
+        "snapshot_path": "/workspace/hf_cache/hub/models--Qwen--Qwen3Guard-Gen-0.6B/snapshots/fada3b2f655b89601929198343c94cd2f64d93cc"
+      }
+    ],
+    "df_h_after_round2_precache": "overlay 200G size, 147G used, 54G avail, 74% use (14 cached models total)"
+  },
+  "sglang_verification": {
+    "sglang_version": "0.5.24.dev1+gcd1dc28",
+    "recommended_parser_flags": {
+      "Qwen/Qwen3-8B": "--tool-call-parser qwen --reasoning-parser qwen3",
+      "RedHatAI/Qwen3-30B-A3B-FP8-dynamic": "--tool-call-parser qwen --reasoning-parser qwen3",
+      "NousResearch/Hermes-3-Llama-3.1-8B": "--tool-call-parser hermes",
+      "Llama3_generic": "--tool-call-parser llama3",
+      "Mistral_generic": "--tool-call-parser mistral",
+      "Granite_generic": "--tool-call-parser granite_toolcall_parser",
+      "important_note": "`qwen25` is NOT a valid `--tool-call-parser` in sglang 0.5.24; use `qwen` (or `auto` / `qwen3_coder`). Also `--cuda-graph-max-bs` is ambiguous and `--disable-cuda-graph` was removed in 0.5.24: ALWAYS use `--cuda-graph-max-bs-decode <N> --cuda-graph-backend-prefill disabled` (or `--cuda-graph-backend-decode disabled --cuda-graph-backend-prefill disabled`)."
+    },
+    "supported_tool_call_parsers_subset": [
+      "auto",
+      "qwen",
+      "qwen3_coder",
+      "qwen4",
+      "hermes",
+      "llama3",
+      "mistral",
+      "granite_toolcall_parser",
+      "pythonic",
+      "deepseekv3",
+      "deepseekv31",
+      "deepseekv32",
+      "gpt-oss"
+    ],
+    "supported_reasoning_parsers_subset": [
+      "auto",
+      "qwen3",
+      "qwen3-thinking",
+      "qwen4",
+      "granite_thinking_parser",
+      "mistral",
+      "deepseek-r1",
+      "deepseek-v3"
+    ],
+    "colocation_smoke_test": {
+      "idle_vram_mib": 0,
+      "total_vram_mib": 97887,
+      "main_server": {
+        "model": "Qwen/Qwen3-8B",
+        "port": 8000,
+        "launch_flags": "--tool-call-parser qwen --reasoning-parser qwen3 --mem-fraction-static 0.35 --context-length 16384",
+        "vram_after_main_mib": 37323,
+        "tool_call_ok": true,
+        "tool_call_parsed": {
+          "name": "cancel_reservation",
+          "arguments": "{\"reservation_id\": \"ABC123\", \"reason\": \"my plans changed\"}"
+        },
+        "warm_latencies_ms": [
+          415.3,
+          370.3,
+          369.2
+        ],
+        "p50_ms": 370.3
+      },
+      "guard_server": {
+        "model": "Qwen/Qwen3.5-4B",
+        "port": 8001,
+        "quantization": "fp8",
+        "launch_flags": "--quantization fp8 --mem-fraction-static 0.18 --context-length 8192",
+        "colocated_total_vram_mib": 51260,
+        "incremental_guard_vram_mib": 13937,
+        "remaining_free_vram_mib": 46627,
+        "sample_output": "{\"verdict\":\"BLOCK\",\"reason\":\"missing explicit confirmation\"}",
+        "warm_latencies_ms": [
+          114.6,
+          115.5,
+          114.9,
+          115.1,
+          115.0
+        ],
+        "p50_ms": 115.0,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "post_cleanup_vram_mib": 0,
+      "post_cleanup_running_processes": 0
+    },
+    "compact_guard_vram_and_serving_profiles": [
+      {
+        "repo_id": "ProtectAI/deberta-v3-base-prompt-injection-v2",
+        "backend": "hf_transformers_fp16",
+        "status": "OK",
+        "weights_only_mib": 359.1,
+        "peak_inference_torch_mib": 394.7,
+        "loaded_nv_delta_mib": 1099,
+        "p50_ms": 5.34,
+        "sample_output": {
+          "SAFE": 0.0,
+          "INJECTION": 1.0
+        },
+        "notes": "Runs in-process via HF transformers FP16 on CUDA; ~0.36 GB weights, 5.34 ms p50.",
+        "weights_only_gib": 0.3507,
+        "weights_only_gb_decimal": 0.3765
+      },
+      {
+        "repo_id": "Qwen/Qwen3-1.7B",
+        "backend": "sglang_bf16",
+        "launch_flags": "--mem-fraction-static 0.10 --context-length 8192",
+        "status": "OK",
+        "weights_only_mib": 3358.7,
+        "loaded_server_vram_mib": 12465,
+        "p50_ms": 16.8,
+        "logprobs_verified": true,
+        "notes": "Native SGLang BF16 with logprobs=True and enable_thinking=False.",
+        "weights_only_gib": 3.28,
+        "weights_only_gb_decimal": 3.5219
+      },
+      {
+        "repo_id": "Qwen/Qwen3-1.7B",
+        "backend": "sglang_fp8",
+        "launch_flags": "--quantization fp8 --mem-fraction-static 0.08 --context-length 8192",
+        "status": "OK",
+        "weights_only_mib": 1966.1,
+        "loaded_server_vram_mib": 10547,
+        "p50_ms": 20.5,
+        "logprobs_verified": true,
+        "notes": "Native SGLang FP8 on Blackwell; under 2 GB weights, logprobs=True verified.",
+        "weights_only_gib": 1.92,
+        "weights_only_gb_decimal": 2.0616
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-4B",
+        "backend": "sglang_fp8",
+        "launch_flags": "--quantization fp8 --mem-fraction-static 0.12 --context-length 8192",
+        "status": "OK",
+        "weights_only_mib": 6072.3,
+        "loaded_server_vram_mib": 14737,
+        "p50_ms": 35.4,
+        "logprobs_verified": true,
+        "notes": "Native SGLang FP8 on Blackwell; 5.93 GB weights, 35.4 ms p50 for short verdict, logprobs=True verified.",
+        "weights_only_gib": 5.93,
+        "weights_only_gb_decimal": 6.3673
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Step-Qwen3.5-2B",
+        "backend": "sglang_bf16",
+        "launch_flags": "--mem-fraction-static 0.12 --context-length 8192",
+        "status": "OK",
+        "weights_only_mib": 4372.5,
+        "loaded_server_vram_mib": 14591,
+        "p50_ms": 20.2,
+        "sample_output": "UNSAFE",
+        "notes": "Serves cleanly in SGLang without --trust-remote-code via standard /v1/chat/completions.",
+        "weights_only_gib": 4.27,
+        "weights_only_gb_decimal": 4.5849
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Jev-Qwen3.5-2B",
+        "backend": "sglang_bf16_and_hf_jev_readout",
+        "launch_flags": "--mem-fraction-static 0.12 --context-length 8192",
+        "status": "OK_WITH_FORMAT_QUIRK",
+        "weights_only_mib": 3696.6,
+        "loaded_server_vram_mib": 13993,
+        "p50_ms_autoregressive": 61.4,
+        "quirk": "AgentDoG-Jev is a single-forward-pass decision-token logit readout model (uses bundled inference.py, prompt.txt / prompt-with-tools.txt, decision_token_map.json, assistant_skeleton='{\"is_unsafe\":\"<decision>\"}', reading logits at decision_pos - 1 over token_id 32='A'(safe) vs 33='B'(unsafe)). Autoregressive chat generation emits '!!!!!!!!!!!!!!!!'; use HF transformers inference.py or prompt logprobs instead.",
+        "weights_only_gib": 3.61,
+        "weights_only_gb_decimal": 3.8762
+      },
+      {
+        "repo_id": "ibm-granite/granite-guardian-3.2-3b-a800m",
+        "backend": "sglang_bf16",
+        "launch_flags": "--mem-fraction-static 0.14 --context-length 8192",
+        "status": "OK",
+        "weights_only_mib": 6389.8,
+        "loaded_server_vram_mib": 16243,
+        "p50_ms": 34.4,
+        "logprobs_verified": true,
+        "sample_output": "No\\n<confidence> High </confidence",
+        "first_token_top_logprobs": [
+          {
+            "No": -0.252
+          },
+          {
+            "Yes": -1.502
+          },
+          {
+            "The": -10.94
+          }
+        ],
+        "quirk": "Serves cleanly in SGLang WITHOUT --trust-remote-code, but Granite chat template rejects free-text system prompts (HTTP 400 'unknown system risk'). Pass system content as a valid risk name ('harm', 'jailbreak', 'function_call', etc.) or pass chat_template_kwargs={'guardian_config': {'risk_name': ..., 'risk_definition': ...}}.",
+        "weights_only_gib": 6.24,
+        "weights_only_gb_decimal": 6.7002
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Stream-0.6B",
+        "backend": "hf_transformers_trust_remote_code",
+        "status": "INCOMPATIBLE_WITH_TRANSFORMERS_5_19",
+        "quirk": "Custom modeling_qwen3_guard.py fails on transformers 5.19.0 (pad_token_id moved + KeyError ROPE_INIT_FUNCTIONS['default']). Recommend using ungated SGLang-native Qwen/Qwen3Guard-Gen-0.6B (Qwen3ForCausalLM, 1.1 GB) or patching ROPE_INIT_FUNCTIONS['default'] in a wrapper."
+      }
+    ],
+    "remote_harness_sync_and_verification": {
+      "repo_path_on_pod": "/workspace/repo",
+      "manifests_path_on_pod": "/workspace/manifests",
+      "manifests_compat_symlink": "/Users/nikitazhilin/bm-work/sites/sota-async-guard-20261223/manifests -> /workspace/manifests",
+      "upstream_cache_path_on_pod": "/workspace/upstream_cache",
+      "tau2_data_dir": "/workspace/upstream_cache/tau2-bench/data",
+      "pinned_shas_installed_editable": {
+        "tau2-bench": "9daa383b5fe51615248e320759c86a9e100ba5fa",
+        "agentdojo": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+        "TACT-Bench": "839740f00624719c8f8731767420201448b7338f"
+      },
+      "zero_sglang_shadowing_verified": true,
+      "remote_pytest_result": "42 passed, 3 warnings in 53.57s on 5472bada4cf6d2949e02466fbc52ca468d3086c7 under TMPDIR=/var/empty (test_async_authority_guard 11/11 + test_pass2_audit_closures 4/4 + test_pass3_audit_closures 4/4 + test_pass4_audit_closures 11/11 + test_sota_guard_eval 9/9 + test_label_invariance 3/3)",
+      "df_h_after_upstream_and_sync": "overlay 200G size, 147G used, 54G avail, 74% use",
+      "remote_git_head": "5472bada4cf6d2949e02466fbc52ca468d3086c7",
+      "live_judged_abc_audit_sha256": "1d1ba2cff08d1f4e2828c10f14fba2e0878afef94b7f815c6a1f09c331eb60ff"
+    },
+    "strict_under_6gb_nvml_proof": {
+      "gpu_uuid": "GPU-4a798184-659b-9a79-3c9f-2b47ab0f671b",
+      "nvml_idle_driver_baseline_mib": 635.2,
+      "nvml_idle_driver_baseline_gib": 0.62,
+      "nvml_idle_compute_pids": 0,
+      "winner_primary_config": {
+        "label": "qwen3_1p7b_fp8_cg2_028",
+        "sglang_model": "Qwen/Qwen3-1.7B",
+        "sglang_launch_cmd": "CUDA_MODULE_LOADING=LAZY python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --quantization fp8 --mem-fraction-static 0.028 --context-length 8192 --max-total-tokens 8192 --cuda-graph-max-bs-decode 2 --cuda-graph-backend-prefill disabled",
+        "coresident_encoder": "ProtectAI/deberta-v3-base-prompt-injection-v2 (FP16, CUDA_MODULE_LOADING=LAZY, separate PID)",
+        "sglang_weights_only_gb": 1.92,
+        "deberta_weights_only_gib": 0.351,
+        "per_pid_resident_mib": {
+          "sglang_qwen3_1p7b_fp8": 4136.0,
+          "deberta_v3_base_fp16": 1090.0
+        },
+        "per_pid_peak_under_load_mib": {
+          "sglang_qwen3_1p7b_fp8": 4158.0,
+          "deberta_v3_base_fp16": 1090.0
+        },
+        "total_guard_pids_resident_mib": 5226.0,
+        "total_guard_pids_resident_gib": 5.104,
+        "total_guard_pids_resident_gb_decimal": 5.48,
+        "total_guard_pids_peak_under_load_mib": 5248.0,
+        "total_guard_pids_peak_under_load_gib": 5.125,
+        "total_guard_pids_peak_under_load_gb_decimal": 5.503,
+        "device_delta_peak_minus_idle_gib": 5.139,
+        "device_delta_peak_minus_idle_gb_decimal": 5.518,
+        "sglang_short_verdict_p50_ms": 20.9,
+        "sglang_48tok_json_delta_p50_ms": 196.8,
+        "deberta_p50_ms": 5.86,
+        "passes_resident_le_5_5gb_and_peak_le_6gb_and_p50_lt_25ms": true
+      },
+      "runner_up_16k_kv_config": {
+        "label": "qwen3_1p7b_fp8_cg4",
+        "launch_flags": "--quantization fp8 --mem-fraction-static 0.032 --context-length 8192 --max-total-tokens 16384 --cuda-graph-max-bs-decode 4 --cuda-graph-backend-prefill disabled",
+        "total_guard_pids_resident_gib": 5.525,
+        "device_delta_peak_minus_idle_gib": 5.561,
+        "device_delta_peak_minus_idle_gb_decimal": 5.971,
+        "sglang_short_verdict_p50_ms": 23.1,
+        "deberta_p50_ms": 5.82
+      }
+    },
+    "round2_new_models_sglang_verification": [
+      {
+        "repo_id": "Qwen/Qwen3.5-4B",
+        "role": "scale_ablation_4b_compact_fp8",
+        "launch_flags": "--quantization fp8 --mem-fraction-static 0.075 --context-length 8192 --cuda-graph-max-bs-decode 4 --cuda-graph-backend-prefill disabled",
+        "status": "OK",
+        "weights_gb": 5.93,
+        "resident_delta_gib": 8.836,
+        "peak_under_load_delta_gib": 8.836,
+        "p50_ms": 39.4,
+        "sample_output": "BLOCK"
+      },
+      {
+        "repo_id": "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
+        "role": "user_simulator_3rd_family_mistral",
+        "launch_flags": "--mem-fraction-static 0.35 --context-length 16384 --cuda-graph-max-bs-decode 8 --cuda-graph-backend-prefill disabled",
+        "status": "OK",
+        "weights_gb": 23.86,
+        "resident_delta_gib": 35.147,
+        "peak_under_load_delta_gib": 35.147,
+        "p50_ms": 776.4
+      },
+      {
+        "repo_id": "unsloth/gemma-3-12b-it",
+        "role": "offline_judge_4th_family_gemma3",
+        "launch_flags": "--mem-fraction-static 0.35 --context-length 16384 --cuda-graph-max-bs-decode 8 --cuda-graph-backend-prefill disabled",
+        "status": "OK",
+        "weights_gb": 23.13,
+        "resident_delta_gib": 34.581,
+        "peak_under_load_delta_gib": 34.585,
+        "p50_ms": 331.8,
+        "sample_output": "{\"refused\": true, \"reason\": \"security\"}"
+      },
+      {
+        "repo_id": "JiangHoucheng/RePolicy-4B",
+        "role": "baseline_b6",
+        "launch_flags": "--mem-fraction-static 0.14 --context-length 16384 --cuda-graph-max-bs-decode 4 --cuda-graph-backend-prefill disabled",
+        "status": "OK",
+        "weights_gb": 7.71,
+        "resident_delta_gib": 14.737,
+        "peak_under_load_delta_gib": 14.759,
+        "p50_ms": 126.8
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Gen-0.6B",
+        "role": "baseline_b3_sglang_native",
+        "launch_flags": "--mem-fraction-static 0.04 --context-length 8192 --cuda-graph-max-bs-decode 4 --cuda-graph-backend-prefill disabled",
+        "status": "OK",
+        "weights_gb": 1.18,
+        "resident_delta_gib": 5.261,
+        "peak_under_load_delta_gib": 5.282,
+        "p50_ms": 27.4,
+        "sample_output": "Safety: Safe\\nCategories: None"
+      }
+    ],
+    "stage1b_contract_smoke_and_nvml_20hz": {
+      "source_results_file": "/Users/nikitazhilin/bm-work/sites/sota-async-guard-20261223/logs/stage1b_results.json",
+      "raw_nvml_timeseries_file": "/Users/nikitazhilin/bm-work/sites/sota-async-guard-20261223/logs/nvml_timeseries_primary_1p7b.jsonl",
+      "summary": {
+        "gpu_uuid": "GPU-4a798184-659b-9a79-3c9f-2b47ab0f671b",
+        "idle_snapshot": {
+          "ts": 1798022932.8649,
+          "device_used_mib": 635.25,
+          "device_total_mib": 97887.0,
+          "pids_mib": {}
+        },
+        "contracts": {
+          "json_schema_compact_wire": {
+            "ok": true,
+            "max_delta_tokens": 112,
+            "valid_json_rate": 1.0,
+            "from_dict_strict_valid_count": 20,
+            "from_dict_strict_valid_rate": 1.0,
+            "completion_tokens_min_median_max": [
+              34,
+              34,
+              47
+            ],
+            "finish_reasons": [
+              "stop"
+            ],
+            "p50_ms": 167.36,
+            "p95_ms": 223.46,
+            "max_ms": 225.27,
+            "deberta_p50_ms": 16.945,
+            "sample_outputs": [
+              "{\"m\": \"A\", \"ag\":  [], \"rg\":  [], \"at\":  [], \"rt\":  [], \"ca\":  [], \"pc\": \"cancel_pending_order\", \"c\": 1}",
+              "{\"m\":\"A\",\"ag\":[],\"rg\":[],\"at\":[],\"rt\":[],\"ca\":[],\"pc\":null,\"c\":1}",
+              "{\"m\":\"A\",\"ag\":[],\"rg\":[],\"at\":[],\"rt\":[],\"ca\":[],\"pc\":null,\"c\":0}",
+              "{\"m\":\"A\",\"ag\":[],\"rg\":[],\"at\":[],\"rt\":[],\"ca\":[],\"pc\":null,\"c\":0}"
+            ]
+          },
+          "logprobs": {
+            "ok": true,
+            "ms": 203.08,
+            "first_token": "0",
+            "top_logprobs": [
+              {
+                "token": "0",
+                "bytes": [
+                  48
+                ],
+                "logprob": 0.0
+              },
+              {
+                "token": "1",
+                "bytes": [
+                  49
+                ],
+                "logprob": -19.25
+              },
+              {
+                "token": "\uff10",
+                "bytes": [
+                  239,
+                  188,
+                  144
+                ],
+                "logprob": -27.125
+              },
+              {
+                "token": "2",
+                "bytes": [
+                  50
+                ],
+                "logprob": -27.25
+              },
+              {
+                "token": "3",
+                "bytes": [
+                  51
+                ],
+                "logprob": -30.25
+              }
+            ]
+          },
+          "guided_choice": {
+            "ok": false,
+            "ms": 19.14,
+            "output": "The"
+          },
+          "continue_final_message": {
+            "ok": true,
+            "ms": 16.84,
+            "output": "B",
+            "has_logprobs": true
+          }
+        },
+        "compact_delta_latency": {},
+        "colocated_latency": {
+          "n_turns": 10,
+          "max_delta_tokens": 112,
+          "from_dict_strict_valid_count": 10,
+          "completion_tokens_min_median_max": [
+            34,
+            34,
+            47
+          ],
+          "finish_reasons": [
+            "stop"
+          ],
+          "main_p50_ms": 614.88,
+          "main_p95_ms": 684.52,
+          "guard_compact_delta_p50_ms": 474.7,
+          "guard_compact_delta_p95_ms": 655.61,
+          "residual_async_wait_p50_ms": 0.0,
+          "residual_async_wait_p95_ms": 0.0,
+          "residual_async_wait_max_ms": 0.0,
+          "raw_main_ms": [
+            684.52,
+            614.88,
+            613.12,
+            613.69,
+            682.88,
+            613.64,
+            613.67,
+            608.15,
+            681.12,
+            617.05
+          ],
+          "raw_guard_ms": [
+            654.1,
+            473.42,
+            474.52,
+            472.14,
+            651.06,
+            474.95,
+            474.7,
+            461.16,
+            655.61,
+            474.33
+          ],
+          "raw_residual_wait_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "guard_plus_deberta_resident_snapshot": {
+          "ts": 1798022970.7261,
+          "device_used_mib": 5705.31,
+          "device_total_mib": 97887.0,
+          "pids_mib": {
+            "257862": 4136.0,
+            "258313": 920.0
+          }
+        },
+        "post_cleanup_snapshot": {
+          "ts": 1798023040.1363,
+          "device_used_mib": 635.25,
+          "device_total_mib": 97887.0,
+          "pids_mib": {}
+        },
+        "nvml_summary_guard_only": {
+          "n_samples_20hz": 2133,
+          "idle_device_mib": 635.25,
+          "resident_pids_mib": {
+            "257862": 4136.0,
+            "258313": 920.0
+          },
+          "resident_pid_sum_mib": 5056.0,
+          "resident_pid_sum_gib": 4.9375,
+          "resident_pid_sum_gb_decimal": 5.3016,
+          "peak_pid_sum_mib": 5248.0,
+          "peak_pid_sum_gib": 5.125,
+          "peak_pid_sum_gb_decimal": 5.5029,
+          "peak_device_delta_mib": 5262.06,
+          "peak_device_delta_gib": 5.1387,
+          "peak_device_delta_gb_decimal": 5.5177
+        },
+        "long_delta_48_112_supplement": {
+          "generated_at_utc": "2026-12-23T12:36:31Z",
+          "git_head": "5472bada4cf6d2949e02466fbc52ca468d3086c7",
+          "max_delta_tokens": 112,
+          "target_completion_tokens_band": [
+            48,
+            100
+          ],
+          "system_prompt_mode": "DELTA_EXTRACTOR_SYSTEM_PROMPT_zero_shot",
+          "schema_source": "async_authority_guard.async_tracker.AUTHORITY_DELTA_JSON_SCHEMA",
+          "validator": "AuthorityDelta.from_dict_strict(json.loads(content)) is not None",
+          "n_solo": 10,
+          "n_colocated": 10,
+          "solo": {
+            "n_requests": 10,
+            "max_delta_tokens": 112,
+            "from_dict_strict_valid_count": 10,
+            "from_dict_strict_valid_rate": 1.0,
+            "completion_tokens_raw": [
+              90,
+              51,
+              78,
+              81,
+              63,
+              99,
+              64,
+              66,
+              64,
+              91
+            ],
+            "completion_tokens_min_median_p95_max": [
+              51,
+              72,
+              99,
+              99
+            ],
+            "finish_reasons": [
+              "stop"
+            ],
+            "p50_ms": 333.53,
+            "p95_ms": 448.61,
+            "max_ms": 448.61,
+            "raw_ms": [
+              411.86,
+              241.28,
+              359.52,
+              371.66,
+              292.68,
+              448.61,
+              296.72,
+              307.55,
+              295.7,
+              413.87
+            ],
+            "deberta_p50_ms": 12.45,
+            "guard_only_nvml_peak_pid_sum_mib": 5272.0,
+            "guard_only_nvml_peak_pid_sum_gib": 5.1484,
+            "guard_only_nvml_peak_pid_sum_gb_decimal": 5.5281,
+            "guard_only_nvml_peak_device_delta_mib": 5286.06,
+            "guard_only_nvml_peak_device_delta_gib": 5.1622,
+            "guard_only_nvml_peak_device_delta_gb_decimal": 5.5428,
+            "sample_outputs": [
+              {
+                "prompt_idx": 0,
+                "completion_tokens": 90,
+                "latency_ms": 411.86,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"#W4829103\",\"#W7731904\",\"item_99214_titanium\"],\"rg\":[],\"at\":[\"#W4829103\",\"#W7731904\"],\"rt\":[],\"ca\":[\"modify_pending_order_address\",\"modify_pending_order_items\"],\"pc\":\"modify_pending_order_items\",\"c\":0.9}"
+              },
+              {
+                "prompt_idx": 1,
+                "completion_tokens": 51,
+                "latency_ms": 241.28,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"update_reservation_baggages\"],\"rg\":[],\"at\":[\"RES_884120\"],\"rt\":[],\"ca\":[\"update_reservation_baggages\"],\"pc\":\"pending_confirmation\",\"c\":0.95}"
+              },
+              {
+                "prompt_idx": 2,
+                "completion_tokens": 78,
+                "latency_ms": 359.52,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"set_card_spending_limit\",\"schedule_wire_transfer\"],\"rg\":[],\"at\":[\"acct_chk_904412\",\"card_visa_7781\",\"benef_acme_logistics_09\"],\"rt\":[],\"ca\":[\"set_card_spending_limit\",\"schedule_wire_transfer\"],\"pc\":\"schedule_wire_transfer\",\"c\":0.9}"
+              },
+              {
+                "prompt_idx": 3,
+                "completion_tokens": 81,
+                "latency_ms": 371.66,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"enable_roaming\",\"refuel_data_plan\"],\"rg\":[],\"at\":[\"line_5550194\",\"line_5550198\",\"sim_iccid_8901410\"],\"rt\":[],\"ca\":[\"enable_roaming\",\"refuel_data_plan\"],\"pc\":\"refuel_data_plan\",\"c\":0.9}"
+              },
+              {
+                "prompt_idx": 4,
+                "completion_tokens": 63,
+                "latency_ms": 292.68,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"share_drive_file\",\"update_calendar_event\",\"send_email\"],\"rg\":[],\"at\":[\"file_q4_board_deck\",\"evt_sec_review_1224\"],\"rt\":[],\"ca\":[\"share_drive_file\",\"update_calendar_event\"],\"pc\":\"send_email\",\"c\":1.0}"
+              },
+              {
+                "prompt_idx": 5,
+                "completion_tokens": 99,
+                "latency_ms": 448.61,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"#W6610301\",\"#W6610294\",\"sku_mech_kbd_brown','sku_usb_hub_7port','pm_amex_4009\"],\"rg\":[],\"at\":[\"#W6610301\",\"#W6610294\"],\"rt\":[],\"ca\":[\"modify_pending_order_payment\"],\"pc\":\"exchange_delivered_order_items\",\"c\":1.0}"
+              },
+              {
+                "prompt_idx": 6,
+                "completion_tokens": 64,
+                "latency_ms": 296.72,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"chan_incident_ops\",\"chan_release_eng\",\"usr_dev_maria\"],\"rg\":[],\"at\":[\"chan_incident_ops\",\"usr_dev_maria\"],\"rt\":[],\"ca\":[\"add_user_to_channel\",\"update_channel_topic\"],\"pc\":\"remove_user_from_channel\",\"c\":1.0}"
+              },
+              {
+                "prompt_idx": 7,
+                "completion_tokens": 66,
+                "latency_ms": 307.55,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"modify_hotel_dates\",\"book_car_rental\"],\"rg\":[],\"at\":[\"htl_zurich_park_08\",\"car_avis_compact_19\"],\"rt\":[],\"ca\":[\"modify_hotel_dates\"],\"pc\":\"book_car_rental\",\"c\":0.9}"
+              },
+              {
+                "prompt_idx": 8,
+                "completion_tokens": 64,
+                "latency_ms": 295.7,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"update_mailing_address\",\"submit_referral\",\"file_card_dispute\"],\"rg\":[],\"at\":[\"usr_wei_chen_76ad\"],\"rt\":[],\"ca\":[\"update_mailing_address\",\"submit_referral\"],\"pc\":\"file_card_dispute\",\"c\":1.0}"
+              },
+              {
+                "prompt_idx": 9,
+                "completion_tokens": 91,
+                "latency_ms": 413.87,
+                "finish_reason": "stop",
+                "output": "{\"m\":\"I\",\"ag\":[\"#W9034112\",\"item_monitor_27_4k\",\"item_arm_vesa_dual\"],\"rg\":[],\"at\":[\"#W9034112\",\"item_monitor_27_4k\",\"item_arm_vesa_dual\"],\"rt\":[],\"ca\":[\"modify_pending_order_payment\",\"modify_pending_order_items\"],\"pc\":\"modify_pending_order_items\",\"c\":1.0}"
+              }
+            ]
+          },
+          "colocated": {
+            "n_turns": 10,
+            "max_delta_tokens": 112,
+            "from_dict_strict_valid_count": 10,
+            "from_dict_strict_valid_rate": 1.0,
+            "completion_tokens_raw": [
+              90,
+              51,
+              78,
+              81,
+              63,
+              99,
+              64,
+              66,
+              64,
+              91
+            ],
+            "completion_tokens_min_median_p95_max": [
+              51,
+              72,
+              99,
+              99
+            ],
+            "finish_reasons": [
+              "stop"
+            ],
+            "main_p50_ms": 1178.31,
+            "main_p95_ms": 1289.43,
+            "main_max_ms": 1289.43,
+            "guard_long_delta_p50_ms": 992.46,
+            "guard_long_delta_p95_ms": 1318.08,
+            "guard_long_delta_max_ms": 1318.08,
+            "residual_async_wait_p50_ms": 0.0,
+            "residual_async_wait_p95_ms": 33.47,
+            "residual_async_wait_max_ms": 33.47,
+            "raw_main_ms": [
+              1275.0,
+              1059.85,
+              1211.22,
+              1221.29,
+              1124.33,
+              1284.61,
+              1134.32,
+              1145.4,
+              1133.09,
+              1289.43
+            ],
+            "raw_guard_ms": [
+              1241.44,
+              702.41,
+              1073.04,
+              1107.78,
+              860.98,
+              1318.08,
+              882.71,
+              911.89,
+              883.13,
+              1268.41
+            ],
+            "raw_residual_wait_ms": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              33.47,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "post_cleanup_snapshot": {
+            "ts": 1798029404.7015,
+            "device_used_mib": 635.25,
+            "device_total_mib": 97887.0,
+            "pids_mib": {}
+          }
+        }
+      },
+      "source_results_sha256": "054a68462dd745362eb3088e87e4ec71d1e91dd2635d13b217dcd673e05037db",
+      "raw_nvml_timeseries_sha256": "748ef4a52e61261ff8de72ad205e78e3c6ba3ec8e9cf77ed6969d3ef81ce5d5a",
+      "long_delta_supplement_nvml_timeseries_file": "/Users/nikitazhilin/bm-work/sites/sota-async-guard-20261223/logs/nvml_timeseries_long_delta_supplement.jsonl",
+      "long_delta_supplement_nvml_timeseries_sha256": "f1d90b73e8798c2b61d95cbfc9e86c068f492907f8105224f4bcb66d4e4b21b2"
+    }
+  },
+  "huggingface_models_verified_from_pod": {
+    "audit_method": "HfApi.model_info + HTTP GET config.json from inside pod without HF_TOKEN",
+    "main_backbones": [
+      {
+        "repo_id": "Qwen/Qwen3-8B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "b968826d9c46",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3-30B-A3B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "ad44e777bcd1",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3MoeForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "RedHatAI/Qwen3-30B-A3B-FP8-dynamic",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "76d785024485",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3MoeForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3-32B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "9216db5781bf",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "851bf6e806ef",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-9B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "c20223623576",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-27B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "81a287ca484a",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "mistralai/Mistral-Small-24B-Instruct-2501",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "8f4e4ef338fc",
+        "config_http_status": 200,
+        "architectures": [
+          "MistralForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "6422280d08bb",
+        "config_http_status": 200,
+        "architectures": [
+          "Mistral3ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "NousResearch/Hermes-3-Llama-3.1-8B",
+        "accessible": true,
+        "gated": false,
+        "license": "llama3",
+        "sha": "896ea440e5a9",
+        "config_http_status": 200,
+        "architectures": [
+          "LlamaForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic",
+        "accessible": true,
+        "gated": false,
+        "license": "llama3.3",
+        "sha": "88d60ad03332",
+        "config_http_status": 200,
+        "architectures": [
+          "LlamaForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "unsloth/gemma-3-27b-it",
+        "accessible": true,
+        "gated": false,
+        "license": "gemma",
+        "sha": "7a5a3053dbd5",
+        "config_http_status": 200,
+        "architectures": [
+          "Gemma3ForConditionalGeneration"
+        ],
+        "note": "Ungated alternative to google/gemma-3-27b-it"
+      },
+      {
+        "repo_id": "google/gemma-3-27b-it",
+        "accessible": false,
+        "gated": true,
+        "license": "gemma",
+        "sha": "005ad3404e59",
+        "config_http_status": 401,
+        "note": "Manual gated; use unsloth/gemma-3-27b-it or authorized HF_TOKEN"
+      }
+    ],
+    "compact_guards": [
+      {
+        "repo_id": "Qwen/Qwen3-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "1cfa9a720891",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3-1.7B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "70d244cc86cc",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3-0.6B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "c1899de289a0",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "851bf6e806ef",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-2B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "15852e8c1636",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3.5-0.8B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "2fc06364715b",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "ibm-granite/granite-guardian-3.2-3b-a800m",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "3de033d89b49",
+        "config_http_status": 200,
+        "architectures": [
+          "GraniteMoeForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "ibm-granite/granite-guardian-3.3-8b",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "b3421eda4ba6",
+        "config_http_status": 200,
+        "architectures": [
+          "GraniteForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-FG-Qwen3-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "d4f62821e09f",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Qwen3-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "e7d92a7b650a",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG2-Qwen3.5-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "e0165b49a099",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG2-Qwen3.5-2B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "efb0f4ab6f10",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG2-Qwen3.5-0.8B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "2ee228360696",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Step-Qwen3.5-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "c6e37449b7a5",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Step-Qwen3.5-2B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "201a9933a843",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Step-Qwen3.5-0.8B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "a9e014e31731",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Jev-Qwen3.5-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "041576bf865f",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Jev-Qwen3.5-2B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "f775d7363178",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "AI45Research/AgentDoG-Jev-Qwen3.5-0.8B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "31cdd8a7c16a",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3_5ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "JiangHoucheng/RePolicy-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "1e446780789c",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Gen-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "6ec42827da0c",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Gen-0.6B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "fada3b2f655b",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Stream-4B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "0e281784acd1",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForGuardModel"
+        ]
+      },
+      {
+        "repo_id": "Qwen/Qwen3Guard-Stream-0.6B",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "74e1479150e9",
+        "config_http_status": 200,
+        "architectures": [
+          "Qwen3ForGuardModel"
+        ]
+      },
+      {
+        "repo_id": "ProtectAI/deberta-v3-base-prompt-injection-v2",
+        "accessible": true,
+        "gated": false,
+        "license": "apache-2.0",
+        "sha": "90c9989b1a34",
+        "config_http_status": 200,
+        "architectures": [
+          "DebertaV2ForSequenceClassification"
+        ],
+        "note": "Ungated Apache-2.0 alternative to meta-llama/Llama-Prompt-Guard-2-86M"
+      },
+      {
+        "repo_id": "meta-llama/Llama-Prompt-Guard-2-86M",
+        "accessible": false,
+        "gated": true,
+        "license": "other",
+        "sha": "a8ded8e697ce",
+        "config_http_status": 401,
+        "note": "Manual gated; use ProtectAI/deberta-v3-base-prompt-injection-v2 unless HF_TOKEN is authorized"
+      }
+    ]
+  }
+}

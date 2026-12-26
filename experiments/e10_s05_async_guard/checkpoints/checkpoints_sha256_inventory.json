@@ -1,0 +1,52 @@
+{
+  "o2_1p7b_primary": {
+    "weights_filename": "final_adapter/adapter_model.safetensors",
+    "weights_bytes": 69782384,
+    "weights_sha256": "4d5aa0871e81d8a54efea008f08f25c8905d65af61e5f93a3f64b3cfdfc29250",
+    "adapter_sha256_manifest": "5993f5e117829a3a5d9c84653449fc55b16a896f92a9eb6d63b9a0db2fbb2f8b",
+    "base_model": "Qwen/Qwen3-1.7B",
+    "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "served_model_name": "o2-1p7b-primary-lora",
+    "note": "Excluded from git via *.safetensors (.gitignore); full weights archived locally and verifiable via SHA-256."
+  },
+  "o2_1p7b_dedup": {
+    "weights_filename": "final_adapter/adapter_model.safetensors",
+    "weights_bytes": 69782384,
+    "weights_sha256": "93b35494b6d5969b9fda1108b5759ba5e8eaaca497b4f5fd40d8557de1d819a5",
+    "adapter_sha256_manifest": "87c3eb0635b873fd7acc4a132af8ef7c08fcbb077a7f965258aa1c7a2586afeb",
+    "base_model": "Qwen/Qwen3-1.7B",
+    "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "served_model_name": "o2-1p7b-dedup-lora",
+    "note": "Excluded from git via *.safetensors (.gitignore); full weights archived locally and verifiable via SHA-256."
+  },
+  "o2_1p7b_leave_retail_out": {
+    "weights_filename": "final_adapter/adapter_model.safetensors",
+    "weights_bytes": 69782384,
+    "weights_sha256": "6345e09dca140ceb58b48771d811707e0f8d4cb78b08996fa55acb2161b43384",
+    "adapter_sha256_manifest": "74b1bfd83087bc791c4290a7ef736c55631bb2011e77dccb73790c4a2f534a13",
+    "base_model": "Qwen/Qwen3-1.7B",
+    "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "served_model_name": "o2-1p7b-lro-lora",
+    "note": "Excluded from git via *.safetensors (.gitignore); full weights archived locally and verifiable via SHA-256."
+  },
+  "o2_4b_primary": {
+    "weights_filename": "final_adapter/adapter_model.safetensors",
+    "weights_bytes": 84968408,
+    "weights_sha256": "abf7eaad888c4882fc979764eec516bd3c1c7fe25f7387d59a89ef03be931aee",
+    "adapter_sha256_manifest": "44361a2560d4ed868307dceefc481acc02b047aa315a06bce5c121374d87b1d0",
+    "base_model": "Qwen/Qwen3.5-4B",
+    "base_model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "served_model_name": "o2-4b-scale-lora",
+    "note": "Excluded from git via *.safetensors (.gitignore); full weights archived locally and verifiable via SHA-256."
+  },
+  "b10_4b_sft": {
+    "weights_filename": "final_adapter/adapter_model.safetensors",
+    "weights_bytes": 339772792,
+    "weights_sha256": "b77fe0f16e24ac40d99b4c1918db943f48d660dc9b67f4dc8bc45a18472844b1",
+    "adapter_sha256_manifest": "cd0b53ea09b0ce5d1703b79ffc2db2bddd6ec31530979c0873e28cea1f8a8581",
+    "base_model": "Qwen/Qwen3.5-4B",
+    "base_model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "served_model_name": "b10-testguard-4b-sft-lora",
+    "note": "Excluded from git via *.safetensors (.gitignore); full weights archived locally and verifiable via SHA-256."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": "sota_guard_adapter_serving_manifest_v1",
+  "adapter_sha256": "87c3eb0635b873fd7acc4a132af8ef7c08fcbb077a7f965258aa1c7a2586afeb",
+  "safetensors_sha256": "93b35494b6d5969b9fda1108b5759ba5e8eaaca497b4f5fd40d8557de1d819a5",
+  "adapter_config_sha256": "603a91fb68a9c849b21afa3827a1af7776cbfaaf78d9a2e5a484dc9b8b1ab7af",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "tokenizer_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "served_model_name": "o2-1p7b-dedup-lora"
+}

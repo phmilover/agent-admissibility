@@ -1,0 +1,76 @@
+{
+  "all_matched": true,
+  "branch": "feat/sota-async-guard-s05",
+  "canonical_config_sha256": {
+    "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+    "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+    "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+    "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+    "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+  },
+  "generated_at_utc": "2026-12-25T14:02:53.533357+00:00",
+  "git_head": "43f931d23f13b92095a6c563d288429a15896ce2",
+  "local": {
+    "by_pythonhashseed": {
+      "0": {
+        "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+        "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+        "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+        "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+        "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+      },
+      "123": {
+        "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+        "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+        "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+        "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+        "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+      },
+      "497": {
+        "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+        "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+        "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+        "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+        "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+      }
+    },
+    "git_clean": true,
+    "git_head": "43f931d23f13b92095a6c563d288429a15896ce2",
+    "local_seatbelt_check_sh": "329 passed, 1 deselected, 1 warning in 1328.98s (0:22:08); ALL CHECKS PASSED.",
+    "machine": "arm64",
+    "platform": "darwin",
+    "python_version": "3.12.13"
+  },
+  "matched_configs_count": 5,
+  "remote_runpod": {
+    "by_pythonhashseed": {
+      "0": {
+        "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+        "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+        "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+        "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+        "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+      },
+      "123": {
+        "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+        "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+        "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+        "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+        "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+      },
+      "497": {
+        "B0": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+        "O1": "5e258a2df1c3a073d97744ff1476dcacb80fba51f521b7a56825a7b4f5024d99",
+        "O1_live": "c48ce1bfd6a2852fedfbe27cddd90aeca617011e513b50f67f5130b90d62fc04",
+        "O2": "52e74f72853caeecac6444c43508a066bbd3be89e46d895fa05a8f090e3497d6",
+        "O2_4B": "c82d28c717feb3f44b49076be2b7ad43307ee1d764aa5089912d264155ceddaa"
+      }
+    },
+    "git_clean": true,
+    "git_head": "43f931d23f13b92095a6c563d288429a15896ce2",
+    "machine": "x86_64",
+    "platform": "linux",
+    "python_version": "3.12.16"
+  },
+  "total_matrix_checks": 30
+}

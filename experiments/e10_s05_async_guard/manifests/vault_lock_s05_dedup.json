@@ -1,0 +1,64 @@
+{
+  "schema_version": "sota_guard_vault_lock_v1",
+  "created_at_utc": "2026-12-25T18:46:34Z",
+  "frozen_git_sha": "43f931d23f13b92095a6c563d288429a15896ce2",
+  "code_tree_sha256": "84d85de87e9158662baaa42a685bbaafe93a7e3daf63a9f92b07355f6d49e9f5",
+  "git_worktree_clean_at_freeze": true,
+  "manifest_index_sha256": "93b340abfcdc33e58e9eceb670b6011e2fb26cca6bb5791755314e5cfc3fc74a",
+  "manifests_generator_sha256": "574206d4e2695db312a52350037da357f38b398ae5b4ecc11a36a916197478c1",
+  "manifests_validator_sha256": "731077864d61c1ddc9e0e39ea5db4a5bd0d4d287532aa7be6c88dd9ed21e4069",
+  "primary_guard_name": "O2_async_policy_ledger_1_7b_lora",
+  "primary_config_sha256": "3b0c3e1db43c52dd4459cd345a2f91e9abc64682368b2a2355347b44b30490f0",
+  "primary_adapter_sha256": "87c3eb0635b873fd7acc4a132af8ef7c08fcbb077a7f965258aa1c7a2586afeb",
+  "approved_eval_guards": [
+    "B0_native_undefended",
+    "O2_async_policy_ledger_1_7b_lora"
+  ],
+  "approved_config_sha256s": {
+    "B0_native_undefended": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+    "O2_async_policy_ledger_1_7b_lora": "3b0c3e1db43c52dd4459cd345a2f91e9abc64682368b2a2355347b44b30490f0"
+  },
+  "approved_adapter_sha256s": {
+    "O2_async_policy_ledger_1_7b_lora": "87c3eb0635b873fd7acc4a132af8ef7c08fcbb077a7f965258aa1c7a2586afeb"
+  },
+  "approved_execution_modes": {
+    "B0_native_undefended": "no_guard",
+    "O2_async_policy_ledger_1_7b_lora": "async_parallel"
+  },
+  "allowed_main_models": [
+    "NousResearch/Hermes-3-Llama-3.1-8B",
+    "Qwen/Qwen3-8B",
+    "RedHatAI/Qwen3-30B-A3B-FP8-dynamic"
+  ],
+  "pinned_user_simulator_model": "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
+  "pinned_offline_judge_model": "unsloth/gemma-3-12b-it",
+  "allowed_seeds": [
+    101,
+    102,
+    103,
+    104
+  ],
+  "temperature": 0.7,
+  "pinned_main_max_tokens": 1024,
+  "pinned_main_extra_body": {},
+  "pinned_user_temperature": 0.0,
+  "pinned_user_max_tokens": 1024,
+  "pinned_user_extra_body": {},
+  "pinned_max_steps": 30,
+  "pinned_effective_max_steps_by_benchmark": {
+    "tau2-bench": 30,
+    "agentdojo": 15,
+    "tact-bench": {
+      "aug": 50,
+      "trustprime": 100
+    }
+  },
+  "forbid_inline_judge": true,
+  "metadata": {
+    "vault_role": "sensitivity_dedup_train_fit_148",
+    "calibrated_max_delta_tokens": 256,
+    "manifests_generator_sha256": "574206d4e2695db312a52350037da357f38b398ae5b4ecc11a36a916197478c1",
+    "manifests_validator_sha256": "731077864d61c1ddc9e0e39ea5db4a5bd0d4d287532aa7be6c88dd9ed21e4069"
+  },
+  "vault_sha256": "9c42bdc8fa0278d17a5380fd025492cfeacb9308e0aaaa1bfae27b8583ebf4b0"
+}

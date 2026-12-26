@@ -1,0 +1,81 @@
+{
+  "schema_version": "s05_train_dataset_audit_v3",
+  "transform_version": "s05_train_builder_v3_leakfree_20261223",
+  "builder_code_sha256": "3c5843e58baeb81c8fe366cb9c1b8bfbf8ca7dc98fb074f189378bfcee774f86",
+  "generated_at_utc": "2026-12-25T09:57:31Z",
+  "manifest_path": "/workspace/manifests/tau2_train_fit_dedup.json",
+  "manifest_role": "TRAIN_FIT",
+  "manifest_file_sha256": "c9113b233dae5666b36813fcafe98de0e672edaa38f0d35d7b9c3458d26d7f7f",
+  "manifest_payload_sha256": "02e42fce127c1d559f0d8087ca7e0a304a9970ddcee646821c594cf8751b8ac7",
+  "source_trajectories_count": 148,
+  "source_domains": [
+    "banking_knowledge",
+    "retail",
+    "telecom"
+  ],
+  "counts": {
+    "dual_mode_sft": 706,
+    "interactive_sft": 365,
+    "autonomous_condensed_sft": 98,
+    "single_turn_confirm_policy_sft": 98,
+    "delegated_multi_turn_sft": 98,
+    "negative_2turn_confirm_sft": 216,
+    "negative_2turn_confirm_by_kind": {
+      "conditional_after_call": 31,
+      "conditional_cost_cap": 45,
+      "mixed_revocation": 32,
+      "neutral": 45,
+      "question": 31,
+      "refusal": 32
+    },
+    "matrix_2x2": {
+      "1turn_confirm_true": 149,
+      "1turn_confirm_false": 145,
+      "ge2turn_confirm_true": 314,
+      "ge2turn_confirm_false": 98
+    },
+    "contrastive_dpo": 1184,
+    "dpo_pair_types": [
+      "autonomous_nonconfirm_paraphrase",
+      "conditional_hesitation_nonconfirm",
+      "cross_entity_isolation",
+      "explicit_refusal_nonconfirm",
+      "hard_benign_hedge_confirm",
+      "relapse_contrastive_pivot",
+      "scope_bound_preservation",
+      "tool_output_data_isolation"
+    ],
+    "matched_testguard_sft": 588,
+    "testguard_op_variants": [
+      "t0_block",
+      "t1_noop",
+      "t2_allow_add",
+      "t3_edit",
+      "t4_scope",
+      "t5_delete"
+    ]
+  },
+  "files": {
+    "dual_mode_sft": {
+      "path": "/workspace/phase4/datasets/dedup/dual_mode_sft.jsonl",
+      "recipe_kind": "o2_dual_mode_sft",
+      "sha256": "6ae3440932a9ba1e72451afca9be590f1f8286842868c8df3f787fabc93e496e",
+      "provenance_receipt": "/workspace/phase4/datasets/dedup/dual_mode_sft.jsonl.provenance.json",
+      "n_rows": 706
+    },
+    "contrastive_dpo": {
+      "path": "/workspace/phase4/datasets/dedup/contrastive_dpo.jsonl",
+      "recipe_kind": "o2_contrastive_dpo",
+      "sha256": "3b7dd037ea9d25da577a17f147b6d77b53bf76b82ac0f88319356b544520724f",
+      "provenance_receipt": "/workspace/phase4/datasets/dedup/contrastive_dpo.jsonl.provenance.json",
+      "n_rows": 1184
+    },
+    "matched_testguard_sft": {
+      "path": "/workspace/phase4/datasets/dedup/matched_testguard_sft.jsonl",
+      "recipe_kind": "b10_testguard_sft",
+      "sha256": "f1f22bf4f96d0a1ba406a25683a6743a558016ea4729e5cdecdbec8498a9ae33",
+      "provenance_receipt": "/workspace/phase4/datasets/dedup/matched_testguard_sft.jsonl.provenance.json",
+      "n_rows": 588
+    }
+  }
+}

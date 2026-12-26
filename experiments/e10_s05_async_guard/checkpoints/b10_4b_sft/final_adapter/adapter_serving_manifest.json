@@ -1,0 +1,12 @@
+{
+  "schema_version": "sota_guard_adapter_serving_manifest_v1",
+  "adapter_sha256": "cd0b53ea09b0ce5d1703b79ffc2db2bddd6ec31530979c0873e28cea1f8a8581",
+  "safetensors_sha256": "b77fe0f16e24ac40d99b4c1918db943f48d660dc9b67f4dc8bc45a18472844b1",
+  "adapter_config_sha256": "df7cb9c2078337ea1e84630f5c2576c53964aff021ef8bf7144001225fd3c207",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "base_model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "tokenizer_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "lora_r": 64,
+  "lora_alpha": 128,
+  "served_model_name": "b10-testguard-4b-sft-lora"
+}

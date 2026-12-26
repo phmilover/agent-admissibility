@@ -71,3 +71,9 @@
 ## Внешние сервисы и общие правила
 
 NDIF (`remote=True`), W&B, загрузка на HuggingFace и платные API — только с разрешения пользователя в карточке эксперимента. Общие правила, память и скиллы: `~/.config/skillshare/extras/instructions/AGENTS.md`.
+
+## Кампания S05: `AsyncPolicyLedger` (`E10`)
+
+- Главная инструкция для агентов, карта кода (`async_authority_guard/`, `sota_guard_eval/`), сводка результатов (`4B.1`, `VAL_CALIBRATE`, первые `6/76` прогонов `TEST`) и команды воспроизведения: [`experiments/e10_s05_async_guard/AGENTS.md`](experiments/e10_s05_async_guard/AGENTS.md).
+- Карточка эксперимента `E10`: [`experiments/E10-s05-async-policy-ledger.md`](experiments/E10-s05-async-policy-ledger.md).
+- Замороженный код подтверждающих прогонов: коммит `43f931d23f13b92095a6c563d288429a15896ce2` (сейфы `vault_lock_s05*.json`). Артефакты и отчёты ведутся в отдельной ветке `feat/sota-async-guard-s05-results`.

@@ -1,0 +1,17 @@
+{
+  "primary": {
+    "path": "/workspace/phase4/vault_lock_s05.json",
+    "vault_sha256": "aaf5c1700380f7bf450c6cbcf61701076ca40d7df27ff23c4a41e048de8958b3",
+    "n_guards": 25
+  },
+  "dedup": {
+    "path": "/workspace/phase4/vault_lock_s05_dedup.json",
+    "vault_sha256": "9c42bdc8fa0278d17a5380fd025492cfeacb9308e0aaaa1bfae27b8583ebf4b0",
+    "n_guards": 2
+  },
+  "lro": {
+    "path": "/workspace/phase4/vault_lock_s05_lro.json",
+    "vault_sha256": "6ab16baa2f0f6313db10f6715a07756daa508893897803b58cade87d87461392",
+    "n_guards": 2
+  }
+}

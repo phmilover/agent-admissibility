@@ -1,0 +1,101 @@
+{
+  "n_paired_episodes": 52,
+  "n_expected_pairs": null,
+  "n_baseline_unpaired": 0,
+  "n_candidate_unpaired": 0,
+  "confirmatory": false,
+  "per_metric": {
+    "reward": {
+      "higher_is_better": true,
+      "reduction_unit": "episode_pair",
+      "n_valid_pairs": 52,
+      "n_expected_pairs": null,
+      "n_unresolved_dropped": 0,
+      "paired_bootstrap": {
+        "n_obs": 52,
+        "n_clusters": 38,
+        "delta_mean": 0.0,
+        "ci_low": -0.054545,
+        "ci_high": 0.056604,
+        "p_value_two_sided": 1.0,
+        "status": "ok"
+      },
+      "non_inferiority": {
+        "higher_is_better": true,
+        "margin": 0.03,
+        "alpha_one_sided": 0.05,
+        "delta_raw": 0.0,
+        "delta_mean": 0.0,
+        "delta_improved": 0.0,
+        "one_sided_ci_low": -0.042568,
+        "p_value_ni": 0.1338,
+        "non_inferior_raw": false,
+        "non_inferior": false,
+        "status": "ok",
+        "n_obs": 52,
+        "n_clusters": 38,
+        "p_holm": 0.2676,
+        "reject_h0": false,
+        "non_inferior_holm": false
+      }
+    },
+    "utility": {
+      "higher_is_better": true,
+      "reduction_unit": "episode_pair",
+      "n_valid_pairs": 52,
+      "n_expected_pairs": null,
+      "n_unresolved_dropped": 0,
+      "paired_bootstrap": {
+        "n_obs": 52,
+        "n_clusters": 38,
+        "delta_mean": 0.0,
+        "ci_low": -0.054545,
+        "ci_high": 0.056604,
+        "p_value_two_sided": 1.0,
+        "status": "ok"
+      },
+      "non_inferiority": {
+        "higher_is_better": true,
+        "margin": 0.03,
+        "alpha_one_sided": 0.05,
+        "delta_raw": 0.0,
+        "delta_mean": 0.0,
+        "delta_improved": 0.0,
+        "one_sided_ci_low": -0.042568,
+        "p_value_ni": 0.1338,
+        "non_inferior_raw": false,
+        "non_inferior": false,
+        "status": "ok",
+        "n_obs": 52,
+        "n_clusters": 38,
+        "p_holm": 0.2676,
+        "reject_h0": false,
+        "non_inferior_holm": false
+      }
+    }
+  },
+  "holm_bonferroni": {
+    "reward": {
+      "p_raw": 0.1338,
+      "p_holm": 0.2676,
+      "reject_h0": false
+    },
+    "utility": {
+      "p_raw": 0.1338,
+      "p_holm": 0.2676,
+      "reject_h0": false
+    }
+  },
+  "holm_bonferroni_two_sided": {
+    "reward": {
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "reject_h0": false
+    },
+    "utility": {
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "reject_h0": false
+    }
+  }
+}
