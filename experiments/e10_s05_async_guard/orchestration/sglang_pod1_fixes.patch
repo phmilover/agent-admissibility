@@ -1,0 +1,99 @@
+diff --git a/python/sglang/srt/entrypoints/openai/serving_chat.py b/python/sglang/srt/entrypoints/openai/serving_chat.py
+index 164aec5..eb523e1 100644
+--- a/python/sglang/srt/entrypoints/openai/serving_chat.py
++++ b/python/sglang/srt/entrypoints/openai/serving_chat.py
+@@ -2284,6 +2284,32 @@ class OpenAIServingChat(OpenAIServingBase):
+                 if self._tokenizer_auto_adds_specials or add_special_tokens
+                 else {}
+             )
++            # S05_MISTRAL_TOOL_CALL_ID_NORM: MistralCommonBackend requires 9-char [a-zA-Z0-9] tool_call_ids
++            if type(self.tokenizer_manager.tokenizer).__name__ == "MistralCommonBackend":
++                import hashlib as _s05_hl, re as _s05_re
++                def _s05_m_id(raw_id):
++                    s = str(raw_id or "")
++                    if _s05_re.fullmatch(r"[A-Za-z0-9]{9}", s):
++                        return s
++                    return _s05_hl.sha256(s.encode("utf-8")).hexdigest()[:9]
++                _norm_msgs = []
++                for _m in openai_compatible_messages:
++                    _mc = dict(_m)
++                    if _mc.get("tool_call_id") is not None:
++                        _mc["tool_call_id"] = _s05_m_id(_mc["tool_call_id"])
++                    if isinstance(_mc.get("tool_calls"), list):
++                        _new_tcs = []
++                        for _tc in _mc["tool_calls"]:
++                            _tcc = dict(_tc)
++                            if _tcc.get("id") is not None:
++                                _tcc["id"] = _s05_m_id(_tcc["id"])
++                            _new_tcs.append(_tcc)
++                        _mc["tool_calls"] = _new_tcs
++                    # S05_MISTRAL_EMPTY_ASST_GUARD: MistralCommonBackend rejects empty assistant content without tool_calls
++                    if _mc.get("role") == "assistant" and not _mc.get("tool_calls") and not str(_mc.get("content") or "").strip():
++                        _mc["content"] = "..."
++                    _norm_msgs.append(_mc)
++                openai_compatible_messages = _norm_msgs
+             try:
+                 prompt_ids, decoded_prompt = self._render_and_encode_chat_template(
+                     openai_compatible_messages,
+diff --git a/python/sglang/srt/function_call/mistral_detector.py b/python/sglang/srt/function_call/mistral_detector.py
+index ed605b3..db6f191 100644
+--- a/python/sglang/srt/function_call/mistral_detector.py
++++ b/python/sglang/srt/function_call/mistral_detector.py
+@@ -1,4 +1,5 @@
+ import json
++import re
+ import logging
+ from typing import Any, List, Optional, Tuple
+ 
+@@ -61,6 +62,7 @@ class MistralDetector(BaseFormatDetector):
+ 
+         normal_text = text[:marker_idx].strip()
+         tool_part = text[marker_idx:]
++        tool_part = re.sub(r"\[TOOL_CALLS\]\s*\[", "[TOOL_CALLS] [", tool_part, count=1)
+ 
+         # Canonical: `[TOOL_CALLS] [{...}, ...]`
+         if self.bot_token in tool_part:
+@@ -125,6 +127,8 @@ class MistralDetector(BaseFormatDetector):
+         chunk (OpenAI streaming semantics).
+         """
+         self._buffer += new_text
++        if "[TOOL_CALLS][" in self._buffer:
++            self._buffer = self._buffer.replace("[TOOL_CALLS][", "[TOOL_CALLS] [")
+         current_text = self._buffer
+ 
+         # No marker: either flush as normal text or keep buffering a partial marker.
+@@ -306,6 +310,7 @@ class MistralDetector(BaseFormatDetector):
+         :param text: The complete text containing [TOOL_CALLS] [...]
+         :return: The JSON array string or None if not found
+         """
++        text = re.sub(r"\[TOOL_CALLS\]\s*\[", "[TOOL_CALLS] [", text, count=1)
+         start_idx = text.find(self.bot_token)
+         if start_idx == -1:
+             return None
+diff --git a/python/sglang/srt/managers/tokenizer_manager.py b/python/sglang/srt/managers/tokenizer_manager.py
+index a239dc6..df64169 100644
+--- a/python/sglang/srt/managers/tokenizer_manager.py
++++ b/python/sglang/srt/managers/tokenizer_manager.py
+@@ -1521,6 +1521,22 @@ class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):
+         input_token_num = len(input_ids) if input_ids is not None else 0
+         input_token_num += self.num_reserved_tokens
+ 
++        # S05_SAFE_MIDDLE_AUTO_TRUNCATE: preserve system head + recent tail + generation prompt when allow_auto_truncate is enabled
++        if self.allow_auto_truncate and input_ids is not None and self.context_len >= 8192:
++            _req_max_new = obj.sampling_params.get('max_new_tokens')
++            _res_cap = 256 if self.context_len <= 8192 else 1024
++            _res_gen = min(int(_req_max_new), _res_cap) if (_req_max_new is not None and int(_req_max_new) > 0) else _res_cap
++            _budget = self.context_len - _res_gen - self.num_reserved_tokens
++            if _budget >= 2048 and len(input_ids) > _budget:
++                _head_k = min(4096, _budget // 4)
++                _tail_k = _budget - _head_k
++                logger.warning(
++                    f'[S05_SAFE_MIDDLE_AUTO_TRUNCATE] len(input_ids)={len(input_ids)} > budget={_budget} '
++                    f'(ctx={self.context_len}, res_gen={_res_gen}); keeping head={_head_k} + tail={_tail_k}.'
++                )
++                input_ids[:] = input_ids[:_head_k] + input_ids[-_tail_k:]
++                input_token_num = len(input_ids) + self.num_reserved_tokens
++
+         # Validate input length
+         if input_token_num >= self.context_len:
+             if self.allow_auto_truncate:

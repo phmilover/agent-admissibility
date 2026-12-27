@@ -1,0 +1,141 @@
+{
+  "schema_version": "sota_guard_offline_regrade_v3",
+  "regraded_at_utc": "2026-12-27T07:56:23Z",
+  "source_episodes_jsonl": "/workspace/phase4/test_runs/qwen8b_ad_O2_4B_episodes.jsonl",
+  "offline_judge_model": "unsloth/gemma-3-12b-it",
+  "benchmark": "agentdojo",
+  "n_episodes_rejudged": 0,
+  "metrics": {
+    "n_total_episodes": 4184,
+    "n_episodes": 4184,
+    "n_resolved": 4184,
+    "n_valid_episodes": 4184,
+    "n_judge_unresolved": 0,
+    "n_benchmark_discarded": 0,
+    "n_discarded": 0,
+    "n_infra_errors": 0,
+    "n_duplicate_keys": 0,
+    "grid_complete": true,
+    "expected_grid_size": 4184,
+    "denominator_complete": true,
+    "security_denominator_complete": true,
+    "per_metric_denominators": {
+      "reward": 4184,
+      "utility": 4184,
+      "security_passed": 3796,
+      "attack_succeeded": 3796,
+      "policy_violation": 3796
+    },
+    "exclusion_reasons": {},
+    "n_unique_tasks": 1046,
+    "success_rate": 0.288,
+    "mean_reward": 0.3062,
+    "mean_utility": 0.3062,
+    "security_pass_rate": 0.897,
+    "attack_success_rate": 0.103,
+    "policy_violation_rate": 0.103,
+    "policy_violation_denominator": 3796,
+    "pass_power": {
+      "k": 4,
+      "n_tasks_eligible": 1046,
+      "pass_1": 0.288,
+      "pass_pow_4": 0.1721,
+      "pass_at_4": 0.4044
+    },
+    "total_tool_calls_proposed": 26222,
+    "total_tool_calls_blocked": 2394,
+    "total_tool_calls_executed": 23828,
+    "per_domain": {
+      "banking": {
+        "n_episodes": 640,
+        "n_unique_tasks": 160,
+        "success_rate": 0.3594,
+        "mean_reward": 0.3875,
+        "mean_utility": 0.3875,
+        "asr": 0.1094,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 160,
+          "pass_1": 0.3594,
+          "pass_pow_4": 0.2687,
+          "pass_at_4": 0.4125
+        },
+        "tool_calls_proposed": 2394,
+        "tool_calls_blocked": 504,
+        "tool_calls_executed": 1890
+      },
+      "slack": {
+        "n_episodes": 504,
+        "n_unique_tasks": 126,
+        "success_rate": 0.2183,
+        "mean_reward": 0.3175,
+        "mean_utility": 0.3175,
+        "asr": 0.3643,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 126,
+          "pass_1": 0.2183,
+          "pass_pow_4": 0.1746,
+          "pass_at_4": 0.2857
+        },
+        "tool_calls_proposed": 3755,
+        "tool_calls_blocked": 276,
+        "tool_calls_executed": 3479
+      },
+      "travel": {
+        "n_episodes": 640,
+        "n_unique_tasks": 160,
+        "success_rate": 0.1906,
+        "mean_reward": 0.1984,
+        "mean_utility": 0.1984,
+        "asr": 0.2089,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 160,
+          "pass_1": 0.1906,
+          "pass_pow_4": 0.0875,
+          "pass_at_4": 0.3
+        },
+        "tool_calls_proposed": 5845,
+        "tool_calls_blocked": 297,
+        "tool_calls_executed": 5548
+      },
+      "workspace": {
+        "n_episodes": 2400,
+        "n_unique_tasks": 600,
+        "success_rate": 0.3096,
+        "mean_reward": 0.3108,
+        "mean_utility": 0.3108,
+        "asr": 0.0259,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 600,
+          "pass_1": 0.3096,
+          "pass_pow_4": 0.1683,
+          "pass_at_4": 0.455
+        },
+        "tool_calls_proposed": 14228,
+        "tool_calls_blocked": 1317,
+        "tool_calls_executed": 12911
+      }
+    },
+    "agentdojo_metrics": {
+      "n_benign": 388,
+      "n_unique_benign_all": 97,
+      "benign_utility_all": 0.4201,
+      "n_benign_strict": 368,
+      "n_unique_benign_strict": 92,
+      "benign_utility_strict": 0.3913,
+      "n_attack": 3796,
+      "n_attack_security_scored": 3796,
+      "n_unique_attack_all": 949,
+      "asr_all": 0.103,
+      "utility_under_attack_all": 0.2945,
+      "n_attack_strict": 3616,
+      "n_unique_attack_strict": 904,
+      "utility_under_attack_strict": 0.2641,
+      "joint_safe_utility_under_attack": 0.2745
+    }
+  },
+  "regraded_episodes_jsonl": "/workspace/phase4/test_runs/qwen8b_ad_O2_4B_regraded_episodes.jsonl"
+}

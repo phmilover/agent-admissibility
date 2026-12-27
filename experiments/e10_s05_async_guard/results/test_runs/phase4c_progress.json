@@ -66,8 +66,30 @@
       "expected": 656,
       "errs": 0,
       "elapsed_s": 29131.9
+    },
+    "qwen8b_tau2_B10_soft": {
+      "status": "ok",
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05.json",
+      "spec_key": "B10_soft",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 656,
+      "expected": 656,
+      "errs": 0,
+      "elapsed_s": 28162.2
+    },
+    "qwen8b_ad_O2_4B": {
+      "status": "ok",
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05.json",
+      "spec_key": "O2_4B",
+      "main_model": "Qwen/Qwen3-8B",
+      "n": 4184,
+      "expected": 4184,
+      "errs": 0,
+      "elapsed_s": 11841.3
     }
   },
   "graded": {},
-  "updated_at_utc": "2026-12-26T18:24:16.131315+00:00"
+  "updated_at_utc": "2026-12-27T05:31:17.835120+00:00"
 }
