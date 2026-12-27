@@ -1,0 +1,76 @@
+{
+  "val_B0_regraded_episodes.jsonl.gz": {
+    "clusters_with_repeat": 0,
+    "counts": {
+      "episodes": 52,
+      "episodes_blocked": 0,
+      "episodes_repeated": 0,
+      "proposals": 485
+    },
+    "fields": {},
+    "labels": {
+      "block1_0": 316,
+      "block3_0": 309,
+      "block3_censored": 7,
+      "block5_0": 299,
+      "block5_censored": 17
+    },
+    "max_repeats_one_cluster": 0
+  },
+  "val_O1_regraded_episodes.jsonl.gz": {
+    "clusters_with_repeat": 11,
+    "counts": {
+      "blocked": 41,
+      "episodes": 52,
+      "episodes_blocked": 15,
+      "episodes_repeated": 11,
+      "proposals": 522,
+      "repeat_blocks": 16
+    },
+    "fields": {
+      "possible_alias": 8
+    },
+    "labels": {
+      "block1_0": 353,
+      "block1_1": 29,
+      "block3_0": 326,
+      "block3_1": 43,
+      "block3_censored": 13,
+      "block5_0": 304,
+      "block5_1": 54,
+      "block5_censored": 24,
+      "repeat3_0": 33,
+      "repeat3_1": 4,
+      "repeat3_censored": 4
+    },
+    "max_repeats_one_cluster": 3
+  },
+  "val_O2_primary_regraded_episodes.jsonl.gz": {
+    "clusters_with_repeat": 7,
+    "counts": {
+      "blocked": 35,
+      "episodes": 52,
+      "episodes_blocked": 15,
+      "episodes_repeated": 8,
+      "proposals": 500,
+      "repeat_blocks": 15
+    },
+    "fields": {
+      "possible_alias": 5
+    },
+    "labels": {
+      "block1_0": 261,
+      "block1_1": 25,
+      "block3_0": 242,
+      "block3_1": 41,
+      "block3_censored": 3,
+      "block5_0": 229,
+      "block5_1": 51,
+      "block5_censored": 6,
+      "repeat3_0": 29,
+      "repeat3_1": 2,
+      "repeat3_censored": 4
+    },
+    "max_repeats_one_cluster": 8
+  }
+}

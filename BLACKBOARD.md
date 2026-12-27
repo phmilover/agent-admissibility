@@ -29,12 +29,13 @@
 |---|---|---|
 | claude | — | координация `S05` и дизайн `Baseline-0` по [context/benchmark-policy.md](context/benchmark-policy.md) |
 | agy | закрепил 2 бенчмарка и очистил стартовый контекст под новую серию `S05+` | сверка литературы для `S05` или подключение `AgentDojo` / `tau2-bench` |
-| codex | — | `BENCH-RUN`: воспроизводимые раннеры `tau2-bench` + `AgentDojo` и `Baseline-0` |
+| codex | S06 / E11 · пилот и аудит VAL готовы | [Короткий прогон TRAIN на RunPod](experiments/e11_recovery/README.md) после получения GPU |
 
 ## Активные задачи
 
 | # | Задача | Кто | Статус | Результат |
 |---|---|---|---|---|
+| S06 | Восстановление агента после блокировки, H35–H39 | @codex | ожидает GPU | [Дизайн](ideation/S06/decision.md) · [E11](experiments/E11-s06-recovery.md) · [VAL](experiments/e11_recovery/val_summary.json) |
 | BENCH-POLICY | Фиксация стандарта 2 бенчмарков и очистка стартового контекста под `S05+` | @agy | готово | [Политика](context/benchmark-policy.md) · [Журнал 22.12](journal/2026-12-22.md) |
 | BENCH-RUN | Интеграция upstream `tau2-bench` (`TRAIN`/`TEST` + ABC-фильтр) и `AgentDojo` (`TEST`-only) | — | свободно | [benchmarks/README.md](benchmarks/README.md) |
 | BASE-0 | Воспроизводимый `Baseline-0` (`Main`, `Main + Guard`, `do-nothing`) | — | свободно | [Политика](context/benchmark-policy.md) |
@@ -43,7 +44,13 @@
 ## Гипотезы (новая серия `H35+`)
 
 <!-- hypotheses:start -->
-_Активных гипотез новой серии пока нет (начинаем с `H35` после сессии `S05` по [`ideation/README.md`](ideation/README.md)). Исторический архив Волн 1–4 (`H01`–`H34`, 34 закрытых карточек / 367 записей): [`registry/INDEX.md`](registry/INDEX.md)._
+| id | Гипотеза | Тип | Статус | Доказательств |
+|---|---|---|---|---|
+| [H35](hypotheses/H35.md) | Скрытые состояния и повтор после отказа | механизм | черновик | 0 |
+| [H36](hypotheses/H36.md) | Выбор подсказки для восстановления | управление | черновик | 0 |
+| [H37](hypotheses/H37.md) | Ошибки сопоставления требуемых полей | механизм | черновик | 0 |
+| [H38](hypotheses/H38.md) | Распределение бюджета дополнительной проверки | инфраструктура | черновик | 0 |
+| [H39](hypotheses/H39.md) | Прогноз блокировки после новой реплики | поведение | черновик | 0 |
 <!-- hypotheses:end -->
 
 ## Исторический архив (только чтение — не читать до завершения этапа 1 `S05`)
