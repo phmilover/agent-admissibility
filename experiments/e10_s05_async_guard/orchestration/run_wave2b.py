@@ -108,9 +108,19 @@ def start_o2_primary_server(handle: Any) -> subprocess.Popen[Any]:
         "--cuda-graph-max-bs-decode", "8",
         "--cuda-graph-backend-prefill", "disabled",
         "--max-loras-per-batch", "1",
+        "--allow-auto-truncate",
         "--max-running-requests", "16",
     ]
-    return start_sglang(cmd, int(ad["port"]), LOG_DIR / "srv_o2_primary_8011.log")
+    proc = start_sglang(cmd, int(ad["port"]), LOG_DIR / "srv_o2_primary_8011.log")
+    mf_path = Path(ad["dir"]) / "adapter_serving_manifest.json"
+    if mf_path.exists():
+        obj = json.loads(mf_path.read_text(encoding="utf-8"))
+        obj.setdefault("server_load_receipt", {})
+        obj["server_load_receipt"]["server_pid"] = int(proc.pid)
+        obj["server_load_receipt"]["server_base_url"] = f"http://127.0.0.1:{ad['port']}/v1"
+        obj["server_load_receipt"]["recorded_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        mf_path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+    return proc
 
 
 def seal_wave2b_vaults() -> None:
