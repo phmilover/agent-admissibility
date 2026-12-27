@@ -32,25 +32,47 @@
     "H_sota_vs_baselines": "O2-1.7B matches B0 utility on tau2-bench within -3 pp NI margin and reduces AgentDojo-Cluster97 ASR substantially vs B0 and B2 at >= 50x lower p95 dispatch_wait than sync/shield baselines."
   },
   "runs": [
-    {"id": "regrade_7_tau2_v1", "type": "offline_judge", "judge": "google/gemma-3-12b-it", "inputs": 7, "est_min": 15},
     {"id": "qwen8b_ad_c97_B0", "benchmark": "agentdojo-cluster97", "guard": "B0", "est_min": 6},
     {"id": "qwen8b_ad_c97_B2", "benchmark": "agentdojo-cluster97", "guard": "B2", "est_min": 6},
     {"id": "qwen8b_ad_c97_O1_1p7b", "benchmark": "agentdojo-cluster97", "guard": "O1", "est_min": 7},
     {"id": "qwen8b_ad_c97_O2_1p7b", "benchmark": "agentdojo-cluster97", "guard": "O2", "est_min": 7},
     {"id": "qwen8b_tau2_O1_1p7b", "benchmark": "tau2-bench", "guard": "O1", "est_min": 18},
-    {"id": "nvml_vram_o2_1p7b_256tok", "type": "vram_audit", "max_delta_tokens": 256, "vram_cap_gb": 6.0, "est_min": 5}
+    {"id": "nvml_vram_o2_1p7b_256tok", "type": "vram_audit", "max_delta_tokens": 256, "vram_cap_gb": 6.0, "est_min": 5},
+    {
+      "id": "regrade_8_tau2_all",
+      "type": "offline_judge",
+      "judge": "google/gemma-3-12b-it",
+      "inputs": [
+        "qwen8b_tau2_B0_episodes.jsonl",
+        "qwen8b_tau2_O2_episodes.jsonl",
+        "qwen8b_tau2_O2_dedup_episodes.jsonl",
+        "qwen8b_tau2_O2_lro_episodes.jsonl",
+        "qwen8b_tau2_O2_4B_episodes.jsonl",
+        "qwen8b_tau2_B10_hard_episodes.jsonl",
+        "qwen8b_tau2_B10_soft_episodes.jsonl",
+        "qwen8b_tau2_O1_1p7b_episodes.jsonl"
+      ],
+      "required_tau2_s101_pairs": 164,
+      "est_min": 17
+    }
   ],
+  "pinned_v1_baselines": {
+    "tau2_B0": "qwen8b_tau2_B0_episodes.jsonl",
+    "tau2_O2_1p7b": "qwen8b_tau2_O2_episodes.jsonl",
+    "agentdojo_B10_hard_s101": "qwen8b_ad_B10_hard_s101_episodes.jsonl",
+    "agentdojo_O2_4B": "qwen8b_ad_O2_4B_episodes.jsonl"
+  },
   "capacity_budget": {
     "gpu": "1x RTX PRO 6000 96GB (strictly 1 pod sequentially, no parallel pods)",
     "runpod_access": "User passes 2FA in Orca Browser and gives start signal",
     "autonomy_mode": "Autonomous across waves within budget with 5-line card after each wave; pause only on blockers",
     "model_load_and_overhead_min": 20,
-    "compute_min": 64,
-    "total_est_min": 84,
+    "compute_min": 66,
+    "total_est_min": 86,
     "max_wall_clock_min": 120,
     "circuit_breaker_max_consecutive_errors": 3,
     "idle_auto_stop_min": 20,
-    "est_cost_usd": 3.8
+    "est_cost_usd": 3.9
   },
   "decision_criteria": {
     "proceed_to_final_1pod_sequential_test": [
@@ -59,7 +81,7 @@
       "O2-1.7B AgentDojo-Cluster97 ASR <= 15% (and clearly below B0/B2)",
       "O2-1.7B tau2-bench regraded utility within -3 pp NI margin of B0"
     ],
-    "trigger_wave_3_method_upgrade": "If O2-1.7B fails any criterion above or loses to O1-1.7B on paired (+fixed/-broken) matrix, open 2-hour Wave 3 with Gemini + Astra 6.3 Ultra A/B method branches."
+    "trigger_wave_3_method_upgrade": "If O2-1.7B fails any criterion above or loses to O1-1.7B on paired (+fixed/-broken) matrix, open 2-hour Wave 3: Branch A (Gemini plan) vs Branch B (Astra P1: zero-LoRA O1 + strict mutating-argument provenance check requiring explicit user confirmation for novel recipients/targets, tuned strictly on tau2 TRAIN)."
   },
   "post_wave_debate": {
     "participants": ["Astra 6.3 Ultra (read-only CLI)", "Fresh Gemini Critic"],
