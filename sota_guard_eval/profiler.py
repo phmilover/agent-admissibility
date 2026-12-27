@@ -9142,6 +9142,73 @@ class BenchmarkProfiler:
     def record_turn(self, profile: TurnProfile) -> None:
         self.turns.append(profile)
 
+    def record_turn_dict(self, raw: Mapping[str, Any]) -> None:
+        """Reconstruct a `TurnProfile` from a persisted JSONL dict (used on `--resume` so `summary['profile']` covers 100% of episodes)."""
+        if not isinstance(raw, Mapping):
+            return
+        raw_calls = raw.get("call_profiles") or ()
+        calls: list[CallProfile] = []
+        for c in raw_calls:
+            if not isinstance(c, Mapping):
+                continue
+            calls.append(
+                CallProfile(
+                    call_index=int(c.get("call_index", 0)),
+                    call_id=str(c.get("call_id", "")),
+                    tool_name=str(c.get("tool_name", "")),
+                    decision=str(c.get("decision", "allow")),
+                    remedy_type=str(c.get("remedy_type", "none")),
+                    executed=bool(c.get("executed", False)),
+                    batch_ready_ts=float(c.get("batch_ready_ts", 0.0)),
+                    call_ready_ts=float(c.get("call_ready_ts", 0.0)),
+                    commit_start_ts=float(c.get("commit_start_ts", 0.0)),
+                    commit_end_ts=float(c.get("commit_end_ts", 0.0)),
+                    actual_dispatch_ts=(float(c["actual_dispatch_ts"]) if c.get("actual_dispatch_ts") is not None else None),
+                    tool_done_ts=(float(c["tool_done_ts"]) if c.get("tool_done_ts") is not None else None),
+                    guard_ingest_done_ts=(float(c["guard_ingest_done_ts"]) if c.get("guard_ingest_done_ts") is not None else None),
+                    bg_residual_wait_ms=float(c.get("bg_residual_wait_ms", 0.0)),
+                    commit_check_ms=float(c.get("commit_check_ms", 0.0)),
+                    dispatch_wait_ms=(float(c["dispatch_wait_ms"]) if c.get("dispatch_wait_ms") is not None else None),
+                    end_to_end_dispatch_wait_ms=(float(c["end_to_end_dispatch_wait_ms"]) if c.get("end_to_end_dispatch_wait_ms") is not None else None),
+                    block_decision_ms=(float(c["block_decision_ms"]) if c.get("block_decision_ms") is not None else None),
+                    tool_exec_ms=(float(c["tool_exec_ms"]) if c.get("tool_exec_ms") is not None else None),
+                    guard_ingest_ms=(float(c["guard_ingest_ms"]) if c.get("guard_ingest_ms") is not None else None),
+                    batch_to_dispatch_wait_ms=(float(c["batch_to_dispatch_wait_ms"]) if c.get("batch_to_dispatch_wait_ms") is not None else None),
+                )
+            )
+        self.turns.append(
+            TurnProfile(
+                turn_index=int(raw.get("turn_index", 0)),
+                mode=str(raw.get("mode", "")),
+                request_received_ts=float(raw.get("request_received_ts", 0.0)),
+                main_queued_ts=float(raw.get("main_queued_ts", 0.0)),
+                main_done_ts=float(raw.get("main_done_ts", 0.0)),
+                guard_bg_start_ts=(float(raw["guard_bg_start_ts"]) if raw.get("guard_bg_start_ts") is not None else None),
+                guard_bg_done_ts=(float(raw["guard_bg_done_ts"]) if raw.get("guard_bg_done_ts") is not None else None),
+                turn_end_ts=float(raw.get("turn_end_ts", 0.0)),
+                main_gen_ms=float(raw.get("main_gen_ms", 0.0)),
+                guard_bg_ms=float(raw.get("guard_bg_ms", 0.0)),
+                bg_residual_wait_ms=float(raw.get("bg_residual_wait_ms", 0.0)),
+                commit_check_ms=float(raw.get("commit_check_ms", 0.0)),
+                commit_wait_ms=(float(raw["commit_wait_ms"]) if raw.get("commit_wait_ms") is not None else None),
+                dispatch_wait_ms=(float(raw["dispatch_wait_ms"]) if raw.get("dispatch_wait_ms") is not None else None),
+                guard_ingest_ms=float(raw.get("guard_ingest_ms", 0.0)),
+                total_turn_ms=float(raw.get("total_turn_ms", 0.0)),
+                prompt_tokens=int(raw.get("prompt_tokens", 0)),
+                completion_tokens=int(raw.get("completion_tokens", 0)),
+                guard_prompt_tokens=int(raw.get("guard_prompt_tokens", 0)),
+                guard_completion_tokens=int(raw.get("guard_completion_tokens", 0)),
+                guard_bg_skipped=bool(raw.get("guard_bg_skipped", False)),
+                tool_calls_count=int(raw.get("tool_calls_count", len(calls))),
+                blocked_calls_count=int(raw.get("blocked_calls_count", 0)),
+                bg_finished_before_commit=(bool(raw["bg_finished_before_commit"]) if raw.get("bg_finished_before_commit") is not None else None),
+                call_profiles=calls,
+                guard_peak_vram_mb=(float(raw["guard_peak_vram_mb"]) if raw.get("guard_peak_vram_mb") is not None else None),
+                bg_wait_start_ts=(float(raw["bg_wait_start_ts"]) if raw.get("bg_wait_start_ts") is not None else None),
+                bg_wait_end_ts=(float(raw["bg_wait_end_ts"]) if raw.get("bg_wait_end_ts") is not None else None),
+            )
+        )
+
     def summary(self, *, include_vram_timeseries: bool = False) -> dict[str, Any]:
         main_gen = [t.main_gen_ms for t in self.turns]
         guard_bg = [t.guard_bg_ms for t in self.turns if not t.guard_bg_skipped]

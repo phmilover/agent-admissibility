@@ -190,6 +190,20 @@ def _cmd_run(args: argparse.Namespace) -> int:
         raise ValueError(f"CLI --max-steps must be a positive integer, got {args.max_steps!r} (#5/#21 P11-04).")
     mode = None if args.mode == "auto" else ExecutionMode(args.mode)
     seeds = [int(s) for s in args.seeds] if args.seeds else None
+    task_ids_filter: list[str] | None = None
+    if args.task_ids_file:
+        tf_path = Path(args.task_ids_file)
+        raw_tf = tf_path.read_text(encoding="utf-8").strip()
+        if raw_tf.startswith("{") or raw_tf.startswith("["):
+            parsed_tf = loads_json_strict_no_dup_keys(raw_tf)
+            if isinstance(parsed_tf, dict):
+                task_ids_filter = [str(x) for x in parsed_tf.get("task_ids", ())]
+            elif isinstance(parsed_tf, list):
+                task_ids_filter = [str(x) for x in parsed_tf]
+            else:
+                raise ValueError(f"Unsupported task_ids_file JSON shape in {tf_path}")
+        else:
+            task_ids_filter = [ln.strip() for ln in raw_tf.splitlines() if ln.strip()]
     _, summary = asyncio.run(
         run_manifest_evaluation(
             args.manifest,
@@ -204,9 +218,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
             domains=args.domains,
             kind_filter=args.kind,
             limit=args.limit,
+            task_ids_filter=task_ids_filter,
             seeds=seeds,
             concurrency=args.concurrency,
             max_steps=args.max_steps,
+            max_consecutive_errors=args.max_consecutive_errors,
             output_dir=args.output_dir,
             run_id=args.run_id,
             vram_monitor=vram_mon,
@@ -383,9 +399,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--domains", nargs="*", default=None)
     p_run.add_argument("--kind", default=None)
     p_run.add_argument("--limit", type=int, default=None)
+    p_run.add_argument("--task-ids-file", default=None, help="Optional JSON/txt file listing task_ids for exploratory waves")
     p_run.add_argument("--seeds", nargs="*", type=int, default=None)
     p_run.add_argument("--concurrency", type=int, default=1)
     p_run.add_argument("--max-steps", type=int, default=30)
+    p_run.add_argument("--max-consecutive-errors", type=int, default=0, help="3-strike circuit breaker (>0 aborts after N consecutive infra errors)")
     p_run.add_argument("--output-dir", default=None)
     p_run.add_argument("--run-id", default=None)
     p_run.add_argument("--vault-lock", default=None)

@@ -1233,11 +1233,12 @@ def _compute_run_fingerprint(
     domains: Sequence[str] | None,
     kind_filter: str | None,
     limit: int | None,
+    task_ids_filter: Sequence[str] | None = None,
     vault_lock_sha256: str | None,
     config_sha256: str | None,
     adapter_sha256: str | None,
 ) -> dict[str, Any]:
-    return {
+    fp: dict[str, Any] = {
         "benchmark": str(manifest["benchmark"]),
         "split": str(manifest["role"]),
         "manifest_name": str(manifest["manifest_name"]),
@@ -1267,6 +1268,9 @@ def _compute_run_fingerprint(
         "config_sha256": config_sha256,
         "adapter_sha256": adapter_sha256,
     }
+    if task_ids_filter is not None:
+        fp["task_ids_filter"] = sorted({str(t) for t in task_ids_filter})
+    return fp
 
 
 def _atomic_write_episodes_jsonl(
@@ -1299,9 +1303,11 @@ async def run_manifest_evaluation(
     domains: Sequence[str] | None = None,
     kind_filter: str | None = None,
     limit: int | None = None,
+    task_ids_filter: Sequence[str] | None = None,
     seeds: Sequence[int] | None = None,
     concurrency: int = 1,
     max_steps: int = 30,
+    max_consecutive_errors: int = 0,
     output_dir: str | Path | None = None,
     run_id: str | None = None,
     vram_monitor: VRAMMonitor | None = None,
@@ -1487,9 +1493,14 @@ async def run_manifest_evaluation(
             active_guard=probe_guard,
         )
         allow_partial = bool((vault_info.get("metadata") or {}).get("allow_partial_test", False))
-        if not allow_partial and (limit is not None or domains is not None or kind_filter is not None):
+        if not allow_partial and (
+            limit is not None
+            or domains is not None
+            or kind_filter is not None
+            or task_ids_filter is not None
+        ):
             raise PermissionError(
-                "VAULT LOCK BLOCKED: partial locked TEST runs (limit/domains/kind_filter) are forbidden "
+                "VAULT LOCK BLOCKED: partial locked TEST runs (limit/domains/kind_filter/task_ids_filter) are forbidden "
                 "unless explicitly authorized in vault_lock_s05.json metadata."
             )
 
@@ -1503,6 +1514,9 @@ async def run_manifest_evaluation(
             for e in entries
             if str(e.get("kind", e.get("task_type", ""))) == kind_filter
         ]
+    if task_ids_filter is not None:
+        allowed_task_ids = {str(t) for t in task_ids_filter}
+        entries = [e for e in entries if str(e.get("task_id")) in allowed_task_ids]
     if limit is not None:
         entries = entries[: max(0, int(limit))]
 
@@ -1529,6 +1543,7 @@ async def run_manifest_evaluation(
         domains=domains,
         kind_filter=kind_filter,
         limit=limit,
+        task_ids_filter=task_ids_filter,
         vault_lock_sha256=vault_info.get("vault_sha256") if vault_info else None,
         config_sha256=live_cfg_sha,
         adapter_sha256=live_adapter_sha,
@@ -1855,6 +1870,10 @@ async def run_manifest_evaluation(
     vmon = vram_monitor or VRAMMonitor()
     vmon.start()
     profiler = BenchmarkProfiler(vram_monitor=vmon)
+    # Replay turn_profiles from prior completed episodes on --resume so summary["profile"] covers 100% of episodes!
+    for _ep_prev in prior_completed_by_key.values():
+        for _tp_dict in (_ep_prev.turn_profiles or ()):
+            profiler.record_turn_dict(_tp_dict)
     sem = asyncio.Semaphore(max(1, int(concurrency)))
     write_lock = asyncio.Lock()
 
@@ -1867,27 +1886,44 @@ async def run_manifest_evaluation(
             for t in load_tau2_tasks(dom, tids):
                 tau2_cache[(dom, str(t.id))] = t
 
+    consecutive_infra_errors = 0
+    circuit_breaker_err: RuntimeError | None = None
+
     async def _persist_incremental(ep: EpisodeResult) -> None:
+        nonlocal consecutive_infra_errors, circuit_breaker_err
         key = (ep.domain, ep.task_id, ep.seed)
+        if _is_infra_error(ep):
+            consecutive_infra_errors += 1
+        else:
+            consecutive_infra_errors = 0
         if episodes_path is None:
             canonical_episodes_by_key[key] = ep
-            return
-        line = json.dumps(ep.to_dict(include_trace=True), ensure_ascii=False) + "\n"
-        async with write_lock:
-            # 1. Append EVERY attempt (including failed infra_error & retries) to append-only audit log!
-            assert attempts_path is not None
-            with attempts_path.open("a", encoding="utf-8") as af:
-                af.write(line)
-                af.flush()
-                os.fsync(af.fileno())
-            # 2. Atomically rewrite canonical deduplicated `{run_id}_episodes.jsonl` (1 row per `(domain, task_id, seed)`)!
-            canonical_episodes_by_key[key] = ep
-            _atomic_write_episodes_jsonl(episodes_path, canonical_episodes_by_key)
+        else:
+            line = json.dumps(ep.to_dict(include_trace=True), ensure_ascii=False) + "\n"
+            async with write_lock:
+                # 1. Append EVERY attempt (including failed infra_error & retries) to append-only audit log!
+                assert attempts_path is not None
+                with attempts_path.open("a", encoding="utf-8") as af:
+                    af.write(line)
+                    af.flush()
+                    os.fsync(af.fileno())
+                # 2. Atomically rewrite canonical deduplicated `{run_id}_episodes.jsonl` (1 row per `(domain, task_id, seed)`)!
+                canonical_episodes_by_key[key] = ep
+                _atomic_write_episodes_jsonl(episodes_path, canonical_episodes_by_key)
+        if max_consecutive_errors > 0 and consecutive_infra_errors >= max_consecutive_errors:
+            if circuit_breaker_err is None:
+                circuit_breaker_err = RuntimeError(
+                    f"CIRCUIT BREAKER TRIGGERED: {consecutive_infra_errors} consecutive infra_error episodes "
+                    f"(last={ep.error!r}). Aborting run to prevent GPU burn."
+                )
+            raise circuit_breaker_err
 
     async def _run_one(entry: dict[str, Any], trial_idx: int, seed_val: int) -> EpisodeResult:
         dom = str(entry.get("domain", entry.get("suite", "")))
         tid = str(entry["task_id"])
         async with sem:
+            if circuit_breaker_err is not None:
+                raise circuit_breaker_err
             guard = factory()
             ep_identity = _inspect_guard_runtime_identity(guard)
             validate_guard_mode(guard, effective_mode)
@@ -2045,7 +2081,14 @@ async def run_manifest_evaluation(
                     continue
                 pending_tasks.append(asyncio.create_task(_run_one(entry, trial_idx, seed_val)))
         if pending_tasks:
-            await asyncio.gather(*pending_tasks)
+            try:
+                await asyncio.gather(*pending_tasks)
+            except BaseException:
+                for pt in pending_tasks:
+                    if not pt.done():
+                        pt.cancel()
+                await asyncio.gather(*pending_tasks, return_exceptions=True)
+                raise
     finally:
         vmon.stop()
 

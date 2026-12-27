@@ -1042,7 +1042,6 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
         sm_path = Path(apath) / "adapter_serving_manifest.json"
         if sm_path.is_file():
             sm_raw = sm_path.read_bytes()
-            cfg_payload["adapter_serving_manifest_sha256"] = hashlib.sha256(sm_raw).hexdigest()
             try:
                 from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
 
@@ -1050,8 +1049,21 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
                 if isinstance(sm_obj, dict):
                     cfg_payload["adapter_base_model_revision"] = sm_obj.get("base_model_revision")
                     cfg_payload["adapter_served_model_name"] = sm_obj.get("served_model_name")
+                    # Content-only provenance (Research Protocol v2): strip ephemeral OS PID / timestamp / port from config hash
+                    # while keeping immutable model/adapter/revision bindings cryptographically sealed.
+                    canon_sm = dict(sm_obj)
+                    if isinstance(canon_sm.get("server_load_receipt"), dict):
+                        rc = dict(canon_sm["server_load_receipt"])
+                        rc.pop("server_pid", None)
+                        rc.pop("recorded_at_utc", None)
+                        rc.pop("server_base_url", None)
+                        canon_sm["server_load_receipt"] = rc
+                    canon_bytes = json.dumps(canon_sm, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                    cfg_payload["adapter_serving_manifest_sha256"] = hashlib.sha256(canon_bytes).hexdigest()
+                else:
+                    cfg_payload["adapter_serving_manifest_sha256"] = hashlib.sha256(sm_raw).hexdigest()
             except Exception:
-                pass
+                cfg_payload["adapter_serving_manifest_sha256"] = hashlib.sha256(sm_raw).hexdigest()
     cfg_payload["serving_verification_mode"] = serving_verification_mode
 
     # P6-03: Bind caller-injected precompiled_policy graph into config_sha256 so policy swaps NEVER share a SHA!

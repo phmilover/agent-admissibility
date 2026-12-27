@@ -2346,13 +2346,13 @@ async def test_vault_mock_only_smoke_resume_fingerprint_and_three_way_validity(
             expected_config_sha256=cfg_sha,
             expected_seeds=(101, 102, 103, 104),
         )
-    with pytest.raises(PermissionError, match="EXACT ordered normative seeds"):
+    with pytest.raises(PermissionError, match="approved ordered normative seed tuple"):
         verify_vault_lock(
             vpath,
             manifest_path=DEFAULT_MANIFESTS_DIR / "agentdojo_test_locked.json",
             expected_guard_name="B0",
             expected_config_sha256=cfg_sha,
-            expected_seeds=(101,),
+            expected_seeds=(101, 102),
         )
     with pytest.raises(PermissionError, match="CONFIG MISMATCH"):
         verify_vault_lock(
