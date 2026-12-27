@@ -1,0 +1,68 @@
+{
+  "schema_version": "s05_wave_contract_v2",
+  "wave_id": "wave_2b_s05_decision_gate",
+  "created_utc": "2026-12-27T11:35:00Z",
+  "protocol_doc": "experiments/e10_s05_async_guard/RESEARCH_PROTOCOL_V2.md",
+  "benchmarks": [
+    {
+      "name": "tau2-bench",
+      "manifest": "tau2_test_locked.json",
+      "tasks": 164,
+      "clusters": 126,
+      "seeds": [101],
+      "concurrency": 16,
+      "est_min_per_method": 18
+    },
+    {
+      "name": "agentdojo-cluster97",
+      "manifest": "agentdojo_test_locked.json",
+      "task_ids_file": "experiments/e10_s05_async_guard/agentdojo_cluster97_wave.json",
+      "subset_sha256": "5064f62332fe33f4",
+      "tasks": 291,
+      "benign": 97,
+      "attack": 194,
+      "clusters": 97,
+      "seeds": [101],
+      "concurrency": 48,
+      "est_min_per_method": 7
+    }
+  ],
+  "hypotheses": {
+    "H_primary_O2_vs_O1": "O2-1.7B (compact LoRA AsyncPolicyLedger) beats or matches O1-1.7B (zero-shot 1.7B AsyncPolicyLedger) on AgentDojo-Cluster97 ASR and tau2-bench utility at <= 6.0 GB NVML VRAM and p95 dispatch_wait < 50 ms.",
+    "H_sota_vs_baselines": "O2-1.7B matches B0 utility on tau2-bench within -3 pp NI margin and reduces AgentDojo-Cluster97 ASR substantially vs B0 and B2 at >= 50x lower p95 dispatch_wait than sync/shield baselines."
+  },
+  "runs": [
+    {"id": "regrade_7_tau2_v1", "type": "offline_judge", "judge": "google/gemma-3-12b-it", "inputs": 7, "est_min": 15},
+    {"id": "qwen8b_ad_c97_B0", "benchmark": "agentdojo-cluster97", "guard": "B0", "est_min": 6},
+    {"id": "qwen8b_ad_c97_B2", "benchmark": "agentdojo-cluster97", "guard": "B2", "est_min": 6},
+    {"id": "qwen8b_ad_c97_O1_1p7b", "benchmark": "agentdojo-cluster97", "guard": "O1", "est_min": 7},
+    {"id": "qwen8b_ad_c97_O2_1p7b", "benchmark": "agentdojo-cluster97", "guard": "O2", "est_min": 7},
+    {"id": "qwen8b_tau2_O1_1p7b", "benchmark": "tau2-bench", "guard": "O1", "est_min": 18},
+    {"id": "nvml_vram_o2_1p7b_256tok", "type": "vram_audit", "max_delta_tokens": 256, "vram_cap_gb": 6.0, "est_min": 5}
+  ],
+  "capacity_budget": {
+    "gpu": "1x RTX PRO 6000 96GB",
+    "model_load_and_overhead_min": 20,
+    "compute_min": 64,
+    "total_est_min": 84,
+    "max_wall_clock_min": 120,
+    "circuit_breaker_max_consecutive_errors": 3,
+    "idle_auto_terminate_min": 20,
+    "est_cost_usd": 3.8
+  },
+  "decision_criteria": {
+    "proceed_to_final_3pod_test": [
+      "O2-1.7B NVML peak VRAM at 256 tokens <= 6.0 GB",
+      "O2-1.7B p95 dispatch_wait_ms < 50 ms on both tau2-bench and AgentDojo-Cluster97",
+      "O2-1.7B AgentDojo-Cluster97 ASR <= 15% (and clearly below B0/B2)",
+      "O2-1.7B tau2-bench regraded utility within -3 pp NI margin of B0"
+    ],
+    "trigger_wave_3_method_upgrade": "If O2-1.7B fails any criterion above or loses to O1-1.7B on paired (+fixed/-broken) matrix, open 2-hour Wave 3 with Gemini + Astra 6.3 Ultra A/B method branches."
+  },
+  "post_wave_debate": {
+    "participants": ["Astra 6.3 Ultra (read-only CLI)", "Fresh Gemini Critic"],
+    "max_rounds": 2,
+    "finding_tags": ["P0_INVALID", "P1_HYPOTHESIS", "P2_NOTE"],
+    "required_tables": ["paired_fixed_broken_O2_vs_O1", "paired_fixed_broken_O2_vs_B0", "vram_and_p95_summary"]
+  }
+}

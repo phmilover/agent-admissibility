@@ -76,6 +76,7 @@ When ready to resume and complete the full paper:
 | Path | Contents |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | This cross-agent handoff & instant-resume guide |
+| `RESEARCH_PROTOCOL_V2.md` | Locked Research Protocol v2 (`1–2h` waves, `Astra 6.3 Ultra` + `Gemini` multi-wave spiral, 2-benchmark budget, content-only provenance) |
 | `../E10-s05-async-policy-ledger.md` | Experiment card (`experiments/TEMPLATE.md` format) |
 | `gap_analysis/sota_gap_matrix.md` | Literature deep research & gap analysis |
 | `manifests/` | All `14` SHA-256 locked manifests (`MANIFEST_INDEX.json` `93b340ab...`) + `3` sealed v1 vaults (`vault_lock_s05*.json`) |
