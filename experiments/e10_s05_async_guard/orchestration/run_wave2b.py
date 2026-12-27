@@ -403,30 +403,31 @@ def main() -> None:
     prog = load_prog()
     log("=== WAVE 2B START (Protocol v2, 1 GPU sequential, 3-strike circuit breaker) ===")
 
-    # 0. Seal vaults cleanly (content-only provenance does NOT need live server PID!)
-    seal_wave2b_vaults()
+    # 0. Start o2_primary first so _verify_live_serving_manifest passes during vault sealing,
+    #    then reuse that exact server directly for Step A!
+    o2_p = start_o2_primary_server(handle)
+    main_p = o1_p = None
+    try:
+        seal_wave2b_vaults()
 
-    # 1. Step A: AgentDojo-Cluster97 (291 tasks, c=48, seed=101)
-    ad_done = all(
-        check_run(rid, 291)[0]
-        for rid in ("qwen8b_ad_c97_B0", "qwen8b_ad_c97_B2", "qwen8b_ad_c97_O1_1p7b", "qwen8b_ad_c97_O2_1p7b")
-    )
-    if not ad_done:
-        log("=== STEP A: AGENTDOJO-CLUSTER97 (291 TASKS, B0/B2/O1/O2) ===")
-        main_p = o1_p = o2_p = None
-        try:
+        # 1. Step A: AgentDojo-Cluster97 (291 tasks, c=48, seed=101)
+        ad_done = all(
+            check_run(rid, 291)[0]
+            for rid in ("qwen8b_ad_c97_B0", "qwen8b_ad_c97_B2", "qwen8b_ad_c97_O1_1p7b", "qwen8b_ad_c97_O2_1p7b")
+        )
+        if not ad_done:
+            log("=== STEP A: AGENTDOJO-CLUSTER97 (291 TASKS, B0/B2/O1/O2) ===")
             main_p = start_main_server(handle, MAIN_QWEN8B, target_gib=48.0, max_running_requests=48)
             o1_p = start_swapin_guard(handle, "qwen1p7b")
-            o2_p = start_o2_primary_server(handle)
             run_job(prog, run_id="qwen8b_ad_c97_B0", manifest=MF_AD, spec_key="B0", vault_path=VAULT_WAVE2B, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
             run_job(prog, run_id="qwen8b_ad_c97_B2", manifest=MF_AD, spec_key="B2", vault_path=VAULT_WAVE2B, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
             run_job(prog, run_id="qwen8b_ad_c97_O1_1p7b", manifest=MF_AD, spec_key="O1", vault_path=VAULT_WAVE2B, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
             run_job(prog, run_id="qwen8b_ad_c97_O2_1p7b", manifest=MF_AD, spec_key="O2", vault_path=VAULT_WAVE2B, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
-        finally:
-            kill_pg(o2_p); kill_pg(o1_p); kill_pg(main_p)
-            time.sleep(3.0)
-    else:
-        log("SKIP STEP A: all 4 AgentDojo-Cluster97 runs already complete!")
+        else:
+            log("SKIP STEP A: all 4 AgentDojo-Cluster97 runs already complete!")
+    finally:
+        kill_pg(o1_p); kill_pg(main_p); kill_pg(o2_p)
+        time.sleep(3.0)
 
     # 2. Step B: tau2-bench (164 tasks, c=16, seed=101): O1-1.7B
     if not check_run("qwen8b_tau2_O1_1p7b", 164)[0]:
