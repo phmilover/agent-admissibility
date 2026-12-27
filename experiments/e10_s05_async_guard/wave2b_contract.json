@@ -63,7 +63,7 @@
     "agentdojo_O2_4B": "qwen8b_ad_O2_4B_episodes.jsonl"
   },
   "capacity_budget": {
-    "gpu": "1x RTX PRO 6000 96GB (strictly 1 pod sequentially, no parallel pods)",
+    "gpu": "Strictly 1 RunPod pod, cheapest available >=80GB VRAM (e.g. 1x A100 80GB, 1x H100 80GB, 1x RTX PRO 6000 96GB, or 2x L40S 48GB in 1 pod)",
     "runpod_access": "User passes 2FA in Orca Browser and gives start signal",
     "autonomy_mode": "Autonomous across waves within budget with 5-line card after each wave; pause only on blockers",
     "model_load_and_overhead_min": 20,
