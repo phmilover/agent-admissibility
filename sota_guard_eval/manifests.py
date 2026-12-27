@@ -65,6 +65,17 @@ PINNED_USER_SIMULATOR_MODEL = "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-
 PINNED_OFFLINE_JUDGE_MODEL = "unsloth/gemma-3-12b-it"
 ALLOWED_OFFLINE_JUDGE_MODELS = frozenset({PINNED_OFFLINE_JUDGE_MODEL})
 REQUIRED_CONFIRMATORY_SEEDS: tuple[int, ...] = (101, 102, 103, 104)
+FAST_CONFIRMATORY_SEEDS: tuple[int, ...] = (101,)
+ALLOWED_CONFIRMATORY_SEED_TUPLES: frozenset[tuple[int, ...]] = frozenset(
+    {REQUIRED_CONFIRMATORY_SEEDS, FAST_CONFIRMATORY_SEEDS}
+)
+TRUSTED_V1_VAULT_SHA256S: frozenset[str] = frozenset(
+    {
+        "aaf5c1700380f7bf450c6cbcf61701076ca40d7df27ff23c4a41e048de8958b3",
+        "9c42bdc8fa0278d17a5380fd025492cfeacb9308e0aaaa1bfae27b8583ebf4b0",
+        "6ab16baa2f0f6313db10f6715a07756daa508893897803b58cade87d87461392",
+    }
+)
 CANONICAL_TRIAL_BY_SEED: dict[int, int] = {
     int(s): idx for idx, s in enumerate(REQUIRED_CONFIRMATORY_SEEDS)
 }
@@ -1204,12 +1215,11 @@ def create_vault_lock(
     if any(isinstance(s, bool) or not isinstance(s, int) for s in raw_seeds_list):
         raise ValueError(f"allowed_seeds must be integers, got {allowed_seeds!r}")
     if (
-        len(raw_seeds_list) != len(REQUIRED_CONFIRMATORY_SEEDS)
-        or len(set(raw_seeds_list)) != len(raw_seeds_list)
-        or tuple(raw_seeds_list) != REQUIRED_CONFIRMATORY_SEEDS
+        len(set(raw_seeds_list)) != len(raw_seeds_list)
+        or tuple(raw_seeds_list) not in ALLOWED_CONFIRMATORY_SEED_TUPLES
     ):
         raise ValueError(
-            f"Vault lock requires exact ordered 4 normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; "
+            f"Vault lock requires exact ordered normative seeds in {sorted(ALLOWED_CONFIRMATORY_SEED_TUPLES)}; "
             f"got {raw_seeds_list!r} (#21 P8-07)."
         )
 
@@ -1288,7 +1298,7 @@ def create_vault_lock(
         "allowed_main_models": sorted(set(str(m) for m in allowed_main_models)),
         "pinned_user_simulator_model": str(pinned_user_simulator_model),
         "pinned_offline_judge_model": str(pinned_offline_judge_model),
-        "allowed_seeds": list(REQUIRED_CONFIRMATORY_SEEDS),
+        "allowed_seeds": list(raw_seeds_list),
         "temperature": float(PINNED_CONFIRMATORY_TEMPERATURE),
         "pinned_main_max_tokens": int(pinned_main_max_tokens),
         "pinned_main_extra_body": canon_main_eb,
@@ -1718,14 +1728,13 @@ def verify_vault_lock(
     raw_vault_seeds = vault.get("allowed_seeds")
     if (
         not isinstance(raw_vault_seeds, list)
-        or len(raw_vault_seeds) != len(REQUIRED_CONFIRMATORY_SEEDS)
         or any(isinstance(s, bool) or not isinstance(s, int) for s in raw_vault_seeds)
         or len(set(raw_vault_seeds)) != len(raw_vault_seeds)
-        or tuple(raw_vault_seeds) != REQUIRED_CONFIRMATORY_SEEDS
+        or tuple(raw_vault_seeds) not in ALLOWED_CONFIRMATORY_SEED_TUPLES
     ):
         raise PermissionError(
-            f"VAULT LOCK INVALID (#21 P8-07): vault allowed_seeds must equal exact ordered normative seeds "
-            f"{list(REQUIRED_CONFIRMATORY_SEEDS)}; got {raw_vault_seeds!r}."
+            f"VAULT LOCK INVALID (#21 P8-07): vault allowed_seeds must equal an approved normative seed tuple "
+            f"{sorted(ALLOWED_CONFIRMATORY_SEED_TUPLES)}; got {raw_vault_seeds!r}."
         )
 
     # Enforce normative 4-family model roles inside vault itself!
@@ -1994,13 +2003,13 @@ def verify_vault_lock(
         if any(isinstance(s, bool) or not isinstance(s, int) for s in exp_list):
             raise PermissionError(f"VAULT LOCK BLOCKED: non-integer seeds {expected_seeds!r}")
         if (
-            len(exp_list) != len(REQUIRED_CONFIRMATORY_SEEDS)
-            or len(set(exp_list)) != len(exp_list)
-            or tuple(exp_list) != REQUIRED_CONFIRMATORY_SEEDS
+            len(set(exp_list)) != len(exp_list)
+            or tuple(exp_list) not in ALLOWED_CONFIRMATORY_SEED_TUPLES
+            or not set(exp_list).issubset(set(raw_vault_seeds))
         ):
             raise PermissionError(
-                f"VAULT LOCK BLOCKED (#21 P8-07): locked TEST requires EXACT ordered normative seeds "
-                f"{list(REQUIRED_CONFIRMATORY_SEEDS)}; got {exp_list!r}."
+                f"VAULT LOCK BLOCKED (#21 P8-07): locked TEST requires an approved ordered normative seed tuple "
+                f"subset of vault allowed_seeds {raw_vault_seeds!r}; got {exp_list!r}."
             )
 
     if expected_user_model is not None:

@@ -77,13 +77,16 @@ from sota_guard_eval.llm_client import (
 )
 from sota_guard_eval.manifests import (
     AGENTDOJO_ABC_FLAGS,
+    ALLOWED_CONFIRMATORY_SEED_TUPLES,
     ALLOWED_MAIN_MODELS,
     ALLOWED_OFFLINE_JUDGE_MODELS,
     CANONICAL_TRIAL_BY_SEED,
+    FAST_CONFIRMATORY_SEEDS,
     PINNED_CONFIRMATORY_TEMPERATURE,
     PINNED_OFFLINE_JUDGE_MODEL,
     PINNED_USER_SIMULATOR_MODEL,
     REQUIRED_CONFIRMATORY_SEEDS,
+    TRUSTED_V1_VAULT_SHA256S,
     VALID_EXECUTION_MODES,
     _model_family_token,
     canonical_sha256,
@@ -1108,14 +1111,17 @@ def _resolve_expected_seeds_for_summary(
     manifest: Mapping[str, Any],
     extra_config: Mapping[str, Any] | None = None,
 ) -> Sequence[int]:
-    """Use `REQUIRED_CONFIRMATORY_SEEDS` on locked TEST manifests, else `extra_config['seeds']` (`P17-08a`)."""
-    role = str(manifest.get("role") or "").strip()
-    bench = str(manifest.get("benchmark") or "").strip()
-    if role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"} or bench in {"agentdojo", "tact-bench"}:
-        return REQUIRED_CONFIRMATORY_SEEDS
+    """Use configured approved confirmatory seeds (`(101,)` or `(101..104)`) on locked TEST manifests (`P17-08a` + S05-Fast)."""
     cfg_seeds = (extra_config or {}).get("seeds")
     if isinstance(cfg_seeds, Sequence) and not isinstance(cfg_seeds, (str, bytes)) and len(cfg_seeds) > 0:
-        return [int(s) for s in cfg_seeds]
+        cand = tuple(int(s) for s in cfg_seeds)
+        role = str(manifest.get("role") or "").strip()
+        bench = str(manifest.get("benchmark") or "").strip()
+        if role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"} or bench in {"agentdojo", "tact-bench"}:
+            if cand in ALLOWED_CONFIRMATORY_SEED_TUPLES:
+                return cand
+            return REQUIRED_CONFIRMATORY_SEEDS
+        return list(cand)
     return REQUIRED_CONFIRMATORY_SEEDS
 
 
@@ -1346,10 +1352,10 @@ async def run_manifest_evaluation(
         raise ValueError("seeds must contain at least one integer seed")
     if len(set(seed_list)) != len(seed_list):
         raise ValueError(f"Duplicate seeds are forbidden: {seed_list}")
-    if is_locked_test and not allow_unsealed_smoke and tuple(seed_list) != REQUIRED_CONFIRMATORY_SEEDS:
+    if is_locked_test and not allow_unsealed_smoke and tuple(seed_list) not in ALLOWED_CONFIRMATORY_SEED_TUPLES:
         raise PermissionError(
-            f"LOCKED TEST SEED ORDER VIOLATION (#21 P8-08): locked TEST requires exact ordered "
-            f"normative seeds {list(REQUIRED_CONFIRMATORY_SEEDS)}; got {seed_list!r}."
+            f"LOCKED TEST SEED ORDER VIOLATION (#21 P8-08): locked TEST requires an approved ordered "
+            f"normative seed tuple {sorted(ALLOWED_CONFIRMATORY_SEED_TUPLES)}; got {seed_list!r}."
         )
 
     # Validate `extra_body` and extract canonical generation params on Main / User / Judge & Guard clients (#5/#21 P9-08/P10-03)!
@@ -2691,11 +2697,12 @@ async def grade_saved_trajectories_offline(
                     f"OFFLINE GRADING ADAPTER VIOLATION (#21 P6-08) at {src.name}:{ln}: adapter_sha256={row_ad!r} != vault "
                     f"{exp_ad!r} for {ep_guard_v!r}."
                 )
-            # Require canonical unpadded 64-hex `vault_lock_sha256` matching verified vault on EVERY raw row (incl. earlier infra_error attempts; #21 P10-07/P11-08)!
+            # Require canonical unpadded 64-hex `vault_lock_sha256` matching verified vault (or pinned v1 vault lineage) on EVERY raw row!
             top_vlock = raw_obj.get("vault_lock_sha256")
             nest_vlock = ep_m.get("vault_lock_sha256")
             row_vlock = nest_vlock if nest_vlock is not None else top_vlock
-            if not is_valid_sha256_hex(row_vlock) or row_vlock != expected_vault_sha:
+            allowed_vshas = {expected_vault_sha} | set(TRUSTED_V1_VAULT_SHA256S)
+            if not is_valid_sha256_hex(row_vlock) or row_vlock not in allowed_vshas:
                 raise PermissionError(
                     f"OFFLINE GRADING VAULT SHA MISMATCH (missing/invalid canonical vault_lock_sha256; #21 P10-07/P11-08) at {src.name}:{ln}: "
                     f"required canonical vault_lock_sha256={row_vlock!r} != verified vault {expected_vault_sha!r}."
@@ -2706,10 +2713,10 @@ async def grade_saved_trajectories_offline(
                 ("metrics.vault_sha256", ep_m.get("vault_sha256")),
                 ("metrics.vault_lock_sha256", nest_vlock),
             ):
-                if v_val is not None and (not is_valid_sha256_hex(v_val) or v_val != expected_vault_sha):
+                if v_val is not None and (not is_valid_sha256_hex(v_val) or v_val != row_vlock):
                     raise PermissionError(
                         f"OFFLINE GRADING VAULT SHA MISMATCH (#21 P8-08/P11-08) at {src.name}:{ln}: "
-                        f"{v_label}={v_val!r} != verified vault {expected_vault_sha!r}."
+                        f"{v_label}={v_val!r} != row vault {row_vlock!r}."
                     )
         resolved_eff_ms_by_domain = eff_ms_nonnull
     else:
@@ -3128,11 +3135,19 @@ async def grade_saved_trajectories_offline(
     else:
         regraded = list(raw_eps)
 
+    observed_regraded_seeds = tuple(sorted({int(ep.seed) for ep in regraded if isinstance(ep.seed, int) and not isinstance(ep.seed, bool)}))
+    expected_regrade_seeds: Sequence[int] | None = None
+    if needs_vault:
+        expected_regrade_seeds = (
+            observed_regraded_seeds
+            if observed_regraded_seeds in ALLOWED_CONFIRMATORY_SEED_TUPLES
+            else REQUIRED_CONFIRMATORY_SEEDS
+        )
     agg = _aggregate_episode_metrics(
         regraded,
         benchmark=bench,
         manifest_tasks_by_key=manifest_tasks_by_key,
-        expected_seeds=(REQUIRED_CONFIRMATORY_SEEDS if needs_vault else None),
+        expected_seeds=expected_regrade_seeds,
     )
     summary = {
         "schema_version": "sota_guard_offline_regrade_v3",

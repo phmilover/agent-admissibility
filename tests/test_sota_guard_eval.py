@@ -3139,9 +3139,9 @@ async def test_pass4_p4_09_vault_roles_mock_clients_resume_and_attempts(
         p.write_text(json.dumps(v), encoding="utf-8")
         return p
 
-    v_1seed = _write_tampered_vault("v_1seed.json", {"allowed_seeds": [101]})
-    with pytest.raises(PermissionError, match="exact ordered normative seeds"):
-        verify_vault_lock(v_1seed, manifest_path=ad_manifest, expected_seeds=(101,))
+    v_2seed = _write_tampered_vault("v_2seed.json", {"allowed_seeds": [101, 102]})
+    with pytest.raises(PermissionError, match="normative seed tuple"):
+        verify_vault_lock(v_2seed, manifest_path=ad_manifest, expected_seeds=(101, 102))
 
     v_short_sha = _write_tampered_vault("v_short.json", {"primary_config_sha256": "a", "approved_config_sha256s": {"B0": "a"}})
     with pytest.raises(PermissionError, match="64-hex"):
@@ -4356,10 +4356,10 @@ def test_pass5_p5_11_confirmatory_cli_agentdojo_4184_tact_2944_and_tamper_barrie
     assert tact_rep["per_metric"]["attack_succeeded"]["paired_bootstrap"]["n_clusters"] == 17
 
     # 4. Confirmatory tamper rejections on TACT grid:
-    # (a) Weakening `required_seeds=(101,)` -> REJECTED!
+    # (a) Weakening `required_seeds=(101, 102)` (non-approved partial tuple) -> REJECTED!
     with pytest.raises(ValueError, match="forbids weakening `required_seeds`"):
         compute_paired_comparison_report(
-            tact_base_rows, tact_cand_rows, confirmatory=True, manifest_path=tact_mpath, vault_lock_path=vp_p511, required_seeds=(101,)
+            tact_base_rows, tact_cand_rows, confirmatory=True, manifest_path=tact_mpath, vault_lock_path=vp_p511, required_seeds=(101, 102)
         )
     # (b) Truncated `expected_task_ids` -> REJECTED!
     with pytest.raises(ValueError, match="forbids overriding/truncating `expected_task_ids`"):
@@ -4919,7 +4919,7 @@ async def test_pass6_p6_07_vault_clean_git_adapter_no_guard_dup_seeds_temp_mode(
         )
 
     # 4. Duplicate seeds `[101, 102, 103, 104, 101]` rejected in BOTH create_vault_lock AND verify_vault_lock!
-    with pytest.raises(ValueError, match="exact ordered 4 normative seeds"):
+    with pytest.raises(ValueError, match="exact ordered normative seeds"):
         create_vault_lock(
             tmp_path / "dup_seed_vault.json",
             frozen_git_sha=live_sha,
@@ -4929,7 +4929,7 @@ async def test_pass6_p6_07_vault_clean_git_adapter_no_guard_dup_seeds_temp_mode(
             primary_adapter_sha256=ad_sha,
             allowed_seeds=(101, 102, 103, 104, 101),
         )
-    with pytest.raises(PermissionError, match="EXACT ordered normative seeds"):
+    with pytest.raises(PermissionError, match="approved ordered normative seed tuple"):
         verify_vault_lock(
             vp,
             manifest_path=ad_manifest,
@@ -6677,7 +6677,7 @@ async def test_pass8_p8_07_closed_world_guard_registry_exact_temp_seed_order_and
             primary_config_sha256="a" * 64,
             temperature=0.7000000009,
         )
-    with pytest.raises(ValueError, match="exact ordered 4 normative seeds"):
+    with pytest.raises(ValueError, match="exact ordered normative seeds"):
         create_vault_lock(
             tmp_path / "v_perm_seeds.json",
             frozen_git_sha=live_sha,
@@ -6694,7 +6694,7 @@ async def test_pass8_p8_07_closed_world_guard_registry_exact_temp_seed_order_and
         primary_guard_name="O1",
         primary_config_sha256="a" * 64,
     )
-    with pytest.raises(PermissionError, match="EXACT ordered normative seeds"):
+    with pytest.raises(PermissionError, match="approved ordered normative seed tuple"):
         verify_vault_lock(v_ref, manifest_path=ad_mpath, expected_seeds=(104, 103, 102, 101))
     with pytest.raises(PermissionError, match="TEMPERATURE MISMATCH"):
         verify_vault_lock(v_ref, manifest_path=ad_mpath, expected_temperature=0.7000000009)

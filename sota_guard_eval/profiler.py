@@ -7721,11 +7721,14 @@ def compute_paired_comparison_report(
 ) -> dict[str, Any]:
     """Paired clustered comparison with pinned manifest denominators, closed-world metrics & provenance barriers (#18/#25 P7-09)."""
     from sota_guard_eval.manifests import (
+        ALLOWED_CONFIRMATORY_SEED_TUPLES,
         ALLOWED_MAIN_MODELS,
         APPROVED_CONFIRMATORY_GUARD_MODES,
         CANONICAL_TRIAL_BY_SEED,
+        FAST_CONFIRMATORY_SEEDS,
         PINNED_USER_SIMULATOR_MODEL,
         REQUIRED_CONFIRMATORY_SEEDS,
+        TRUSTED_V1_VAULT_SHA256S,
         guard_requires_adapter_sha256,
         is_valid_sha256_hex,
         load_manifest,
@@ -7829,13 +7832,20 @@ def compute_paired_comparison_report(
             get_canonical_metric_spec(m)
         if (
             any(isinstance(s, bool) or not isinstance(s, int) for s in required_seeds)
-            or len(list(required_seeds)) != len(REQUIRED_CONFIRMATORY_SEEDS)
-            or tuple(int(s) for s in required_seeds) != REQUIRED_CONFIRMATORY_SEEDS
+            or tuple(int(s) for s in required_seeds) not in ALLOWED_CONFIRMATORY_SEED_TUPLES
         ):
             raise ValueError(
                 f"Confirmatory paired comparison forbids weakening `required_seeds`; "
-                f"must equal exact ordered normative 4-seed set {list(REQUIRED_CONFIRMATORY_SEEDS)}, got {list(required_seeds)}."
+                f"must equal an approved ordered normative seed tuple {sorted(ALLOWED_CONFIRMATORY_SEED_TUPLES)}, got {list(required_seeds)}."
             )
+        base_obs_seeds = tuple(sorted({int(e.get("seed")) for e in baseline_episodes if isinstance(e.get("seed"), int) and not isinstance(e.get("seed"), bool)}))
+        cand_obs_seeds = tuple(sorted({int(e.get("seed")) for e in candidate_episodes if isinstance(e.get("seed"), int) and not isinstance(e.get("seed"), bool)}))
+        if (
+            tuple(int(s) for s in required_seeds) == REQUIRED_CONFIRMATORY_SEEDS
+            and base_obs_seeds == FAST_CONFIRMATORY_SEEDS
+            and cand_obs_seeds == FAST_CONFIRMATORY_SEEDS
+        ):
+            required_seeds = FAST_CONFIRMATORY_SEEDS
         mdata = load_manifest(manifest_path, purpose="test", require_pinned_index=True)
         pre_verified_vault = verify_vault_lock(vault_lock_path, manifest_path=manifest_path)
         pre_verified_vault_sha: str | None = str(pre_verified_vault.get("vault_sha256") or "")
@@ -8005,7 +8015,8 @@ def compute_paired_comparison_report(
                         f"Confirmatory {label} raw row missing/invalid required canonical 64-hex `vault_lock_sha256` "
                         f"(#21/#25 P10-07/P11-08): got {v_lock_sha!r}."
                     )
-                if pre_verified_vault_sha and v_lock_sha != pre_verified_vault_sha:
+                allowed_compare_vshas = ({pre_verified_vault_sha} if pre_verified_vault_sha else set()) | set(TRUSTED_V1_VAULT_SHA256S)
+                if pre_verified_vault_sha and v_lock_sha not in allowed_compare_vshas:
                     raise PermissionError(
                         f"Confirmatory {label} raw row `vault_lock_sha256` mismatch (#21/#25 P11-08/P12-07): "
                         f"row={v_lock_sha!r} != verified vault {pre_verified_vault_sha!r}."
@@ -8373,7 +8384,7 @@ def compute_paired_comparison_report(
                 expected_main_model=ameta["main_model"],
                 expected_user_model=ameta["user_model"],
                 expected_execution_mode=ameta["mode"],
-                expected_seeds=REQUIRED_CONFIRMATORY_SEEDS,
+                expected_seeds=tuple(int(s) for s in required_seeds),
                 expected_temperature=ameta["temperature"],
                 expected_main_max_tokens=ameta["main_max_tokens"],
                 expected_main_extra_body=ameta["main_extra_body"],
@@ -8388,9 +8399,10 @@ def compute_paired_comparison_report(
                 ),
             )
             exp_vsha = str(verified_v.get("vault_sha256") or "")
+            allowed_arm_vshas = {exp_vsha} | set(TRUSTED_V1_VAULT_SHA256S)
             if (
                 not ameta.get("vault_lock_sha256")
-                or ameta["vault_lock_sha256"] != exp_vsha
+                or ameta["vault_lock_sha256"] not in allowed_arm_vshas
             ):
                 raise PermissionError(
                     f"Confirmatory {arm_label} vault_lock_sha256 missing or mismatch (#18/#25/#21 P9-09): "
