@@ -92,31 +92,25 @@ def start_o2_primary_server(handle: Any) -> subprocess.Popen[Any]:
     ad = ADAPTERS["o2_primary"]
     mf = compute_mem_frac(handle, 4.5)
     cmd = [
-        PY, "-m", "sglang.launch_server",
-        "--model-path", ad["base"], "--revision", ad["rev"],
-        "--quantization", "fp8",
-        "--enable-lora",
+        PY, "-m", "async_authority_guard.serving_stub",
+        "--base-model", ad["base"],
+        "--base-model-revision", ad["rev"],
+        "--host", "127.0.0.1",
+        "--port", str(ad["port"]),
         "--lora-paths", f"{ad['served']}={ad['dir']}",
-        "--max-loras-per-batch", "1",
-        "--max-lora-rank", "16",
-        "--lora-target-modules", "all",
-        "--host", "127.0.0.1", "--port", str(ad["port"]),
+        "--expected-adapter-sha256", ad["sha"],
+        "--launch-sglang",
+        "--quantization", "fp8",
+        "--lora-backend", "csgmv",
         "--mem-fraction-static", mf,
-        "--context-length", "8192", "--max-total-tokens", "8192",
-        "--allow-auto-truncate",
-        "--cuda-graph-max-bs-decode", "16", "--cuda-graph-backend-prefill", "disabled",
+        "--context-length", "8192",
+        "--max-total-tokens", "8192",
+        "--cuda-graph-max-bs-decode", "8",
+        "--cuda-graph-backend-prefill", "disabled",
+        "--max-loras-per-batch", "1",
+        "--max-running-requests", "16",
     ]
-    proc = start_sglang(cmd, int(ad["port"]), LOG_DIR / "srv_o2_primary_8011.log")
-    # Update live receipt (ephemeral pid/timestamp stripped from config_sha256 in Protocol v2!)
-    mf_path = Path(ad["dir"]) / "adapter_serving_manifest.json"
-    if mf_path.exists():
-        obj = json.loads(mf_path.read_text(encoding="utf-8"))
-        obj.setdefault("server_load_receipt", {})
-        obj["server_load_receipt"]["server_pid"] = proc.pid
-        obj["server_load_receipt"]["server_base_url"] = f"http://127.0.0.1:{ad['port']}/v1"
-        obj["server_load_receipt"]["recorded_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        mf_path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
-    return proc
+    return start_sglang(cmd, int(ad["port"]), LOG_DIR / "srv_o2_primary_8011.log")
 
 
 def seal_wave2b_vaults() -> None:
