@@ -347,6 +347,45 @@ async def test_unknown_task_id_rejected_and_subset_denominator_and_crash_reconci
     assert summary2["profile"]["dispatch_wait_ms"]["p95_ms"] == 1.0
 
 
+def test_sglang_weight_versions_metadata_accepted_on_openai_v3() -> None:
+    """SGLang `metadata.weight_versions` list must NOT trigger _wire_json_parse_error on openai>=3.x."""
+    from sota_guard_eval.llm_client import has_malformed_raw_llm_payload
+
+    sglang_payload = {
+        "id": "0b7918f6",
+        "object": "chat.completion",
+        "created": 1798375405,
+        "model": "Qwen/Qwen3-8B",
+        "choices": [
+            {
+                "index": 0,
+                "message": {
+                    "role": "assistant",
+                    "content": "",
+                    "reasoning_content": None,
+                    "tool_calls": [
+                        {
+                            "id": "call_1",
+                            "index": 0,
+                            "type": "function",
+                            "function": {"name": "read_file", "arguments": '{"file_path": "bill.txt"}'},
+                        }
+                    ],
+                },
+                "logprobs": None,
+                "finish_reason": "tool_calls",
+                "matched_stop": None,
+            }
+        ],
+        "usage": {"prompt_tokens": 154, "total_tokens": 176, "completion_tokens": 22},
+        "metadata": {
+            "weight_version": "default",
+            "weight_versions": [{"version": "default", "start": 0, "end": 22}],
+        },
+    }
+    assert has_malformed_raw_llm_payload(sglang_payload, check_choice_unknown_lp_keys=False) is False
+
+
 @pytest.mark.asyncio
 async def test_circuit_breaker_and_task_ids_filter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify task_ids_filter selects exact subset and max_consecutive_errors=3 aborts on 3rd infra error."""

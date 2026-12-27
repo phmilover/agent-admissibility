@@ -794,6 +794,12 @@ def has_malformed_raw_llm_payload(
         from openai.types.chat import ChatCompletion
 
         strict_probe_d: dict[str, Any] = dict(raw)
+        if isinstance(strict_probe_d.get("metadata"), Mapping) and (
+            "weight_versions" in strict_probe_d["metadata"]
+            or "weight_version" in strict_probe_d["metadata"]
+        ):
+            # SGLang attaches non-string `metadata.weight_versions: list[dict]`, which breaks openai>=3.x `ChatCompletion.metadata: dict[str, str]`.
+            strict_probe_d.pop("metadata", None)
         w_usage_d = raw.get("usage")
         if isinstance(w_usage_d, Mapping):
             u_probe_d = dict(w_usage_d)
@@ -1217,6 +1223,12 @@ class OpenAICompatAsyncClient(AsyncLLMClient):
             # Validate full strict OpenAI ChatCompletion schema while still accepting legitimate
             # partial `usage` dicts (e.g. `{"prompt_tokens": 5}`) emitted by OpenAI-compatible servers (#14 P16-05/P21-03).
             strict_probe: dict[str, Any] = dict(parsed_obj)
+            if isinstance(strict_probe.get("metadata"), Mapping) and (
+                "weight_versions" in strict_probe["metadata"]
+                or "weight_version" in strict_probe["metadata"]
+            ):
+                # SGLang attaches non-string `metadata.weight_versions: list[dict]`, which breaks openai>=3.x `ChatCompletion.metadata: dict[str, str]`.
+                strict_probe.pop("metadata", None)
             if isinstance(w_usage, Mapping):
                 u_probe = dict(w_usage)
                 for _req_uk in ("prompt_tokens", "completion_tokens", "total_tokens"):
