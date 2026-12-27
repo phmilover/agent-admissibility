@@ -1185,10 +1185,11 @@ def compute_guard_runtime_identity(guard: Any) -> dict[str, Any]:
                 raise ValueError(
                     f"Guard client {role!r} extra_body forbids normative override keys {bad_eb_keys!r} (P9-08)."
                 )
+            # Content-only provenance (Protocol v2): omit ephemeral host/port `base_url` from hashed config_sha256
+            # while keeping model ID, class, decoding params, and verified adapter/revision SHA cryptographically sealed.
             client_roles[role] = {
                 "class": f"{obj.__class__.__module__}.{obj.__class__.__qualname__}",
                 "model": resolve_client_model_id(obj),
-                "base_url": str(burl or "").strip(),
                 "temperature": getattr(c_cfg, "temperature", None),
                 "max_tokens": getattr(c_cfg, "max_tokens", None),
                 "seed": getattr(c_cfg, "seed", None),

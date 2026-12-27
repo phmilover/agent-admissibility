@@ -1189,9 +1189,14 @@ def write_eval_artifacts(
             f.flush()
             os.fsync(f.fileno())
 
+    m_tasks_list = list(manifest.get("tasks") or ())
+    task_id_subset = (extra_config or {}).get("task_ids_filter")
+    if task_id_subset is not None:
+        allowed_subset = {str(x) for x in task_id_subset}
+        m_tasks_list = [t for t in m_tasks_list if str(t.get("task_id")) in allowed_subset]
     m_tasks_map: dict[tuple[str, str], Mapping[str, Any]] = {
         (str(t.get("domain", t.get("suite", ""))), str(t["task_id"])): t
-        for t in (manifest.get("tasks") or ())
+        for t in m_tasks_list
     }
     summary = {
         "run_id": run_id,
@@ -1229,6 +1234,7 @@ def _compute_run_fingerprint(
     user_max_tokens: int | None = None,
     user_extra_body: Mapping[str, Any] | None = None,
     max_steps: int,
+    concurrency: int | None = None,
     seeds: Sequence[int],
     domains: Sequence[str] | None,
     kind_filter: str | None,
@@ -1270,6 +1276,8 @@ def _compute_run_fingerprint(
     }
     if task_ids_filter is not None:
         fp["task_ids_filter"] = sorted({str(t) for t in task_ids_filter})
+    if concurrency is not None:
+        fp["concurrency"] = int(concurrency)
     return fp
 
 
@@ -1516,6 +1524,13 @@ async def run_manifest_evaluation(
         ]
     if task_ids_filter is not None:
         allowed_task_ids = {str(t) for t in task_ids_filter}
+        known_manifest_ids = {str(e.get("task_id")) for e in manifest["tasks"]}
+        unknown_task_ids = sorted(allowed_task_ids - known_manifest_ids)
+        if unknown_task_ids:
+            raise ValueError(
+                f"UNKNOWN TASK IDS in task_ids_filter ({len(unknown_task_ids)} unknown, "
+                f"sample={unknown_task_ids[:5]!r}); refusing silent drop."
+            )
         entries = [e for e in entries if str(e.get("task_id")) in allowed_task_ids]
     if limit is not None:
         entries = entries[: max(0, int(limit))]
@@ -1539,6 +1554,7 @@ async def run_manifest_evaluation(
         user_max_tokens=user_max_tokens,
         user_extra_body=user_extra_body,
         max_steps=max_steps,
+        concurrency=concurrency,
         seeds=seed_list,
         domains=domains,
         kind_filter=kind_filter,
@@ -1801,6 +1817,7 @@ async def run_manifest_evaluation(
                             f"vault_sha256={rec_vplain!r} != active vault {exp_vsha!r}."
                         )
 
+            recovered_from_attempts: dict[tuple[str, str, Any], EpisodeResult] = {}
             if attempts_path.exists():
                 with attempts_path.open("r", encoding="utf-8") as af:
                     for ln, line in enumerate(af, start=1):
@@ -1819,7 +1836,10 @@ async def run_manifest_evaluation(
                                 expected_trial=expected_trial_by_seed[raw_seed],
                                 exc_cls=ValueError,
                             )
-                        _validate_resumed_row(raw_obj, _episode_from_dict(raw_obj), attempts_path.name, ln)
+                        ep_att = _episode_from_dict(raw_obj)
+                        _validate_resumed_row(raw_obj, ep_att, attempts_path.name, ln)
+                        if not _is_infra_error(ep_att):
+                            recovered_from_attempts[(ep_att.domain, ep_att.task_id, ep_att.seed)] = ep_att
 
             if episodes_path.exists():
                 with episodes_path.open("r", encoding="utf-8") as f:
@@ -1850,6 +1870,16 @@ async def run_manifest_evaluation(
                         # NEVER mark infra_error episodes as completed so resume retries them cleanly (#21)!
                         if not _is_infra_error(ep_prev):
                             prior_completed_by_key[k] = ep_prev
+
+            # Reconcile crash window between attempts.jsonl fsync and canonical episodes.jsonl rename (Protocol v2 P0 #5)
+            reconciled_any = False
+            for k_rec, ep_rec in recovered_from_attempts.items():
+                if k_rec not in prior_completed_by_key:
+                    canonical_episodes_by_key[k_rec] = ep_rec
+                    prior_completed_by_key[k_rec] = ep_rec
+                    reconciled_any = True
+            if reconciled_any and episodes_path is not None:
+                _atomic_write_episodes_jsonl(episodes_path, canonical_episodes_by_key)
         else:
             run_manifest_path.write_text(
                 json.dumps(
@@ -2097,6 +2127,16 @@ async def run_manifest_evaluation(
         for k in sorted(canonical_episodes_by_key.keys(), key=lambda x: (x[0], x[1], str(x[2])))
     ]
 
+    # Rebuild summary profiler strictly from canonical non-infra episodes so crashed/retried partial turns
+    # NEVER contaminate summary["profile"] and live summary == recompute(episodes.jsonl) (Protocol v2 P0 #3).
+    canonical_profiler = BenchmarkProfiler(vram_monitor=vmon)
+    canonical_profiler._started_at = profiler._started_at
+    for _ep_can in episodes:
+        if _is_infra_error(_ep_can):
+            continue
+        for _tp_dict in (_ep_can.turn_profiles or ()):
+            canonical_profiler.record_turn_dict(_tp_dict)
+
     extra_cfg = {
         "guard_name": probe_guard.name,
         "guard_default_mode": probe_guard.default_mode.value,
@@ -2106,6 +2146,7 @@ async def run_manifest_evaluation(
         "domains": list(domains) if domains else None,
         "kind_filter": kind_filter,
         "limit": limit,
+        "task_ids_filter": sorted({str(t) for t in task_ids_filter}) if task_ids_filter is not None else None,
         "seeds": seed_list,
         "concurrency": concurrency,
         "max_steps": max_steps,
@@ -2132,14 +2173,18 @@ async def run_manifest_evaluation(
             run_id=rid,
             manifest=manifest,
             episodes=episodes,
-            profiler=profiler,
+            profiler=canonical_profiler,
             extra_config=extra_cfg,
             write_episodes_jsonl=False,  # Already persisted incrementally with fsync!
         )
     else:
+        m_tasks_list = list(manifest.get("tasks") or ())
+        if task_ids_filter is not None:
+            allowed_subset = {str(t) for t in task_ids_filter}
+            m_tasks_list = [t for t in m_tasks_list if str(t.get("task_id")) in allowed_subset]
         m_tasks_map = {
             (str(t.get("domain", t.get("suite", ""))), str(t["task_id"])): t
-            for t in (manifest.get("tasks") or ())
+            for t in m_tasks_list
         }
         summary = {
             "run_id": rid,
@@ -2154,7 +2199,7 @@ async def run_manifest_evaluation(
                 manifest_tasks_by_key=m_tasks_map,
                 expected_seeds=_resolve_expected_seeds_for_summary(manifest, extra_cfg),
             ),
-            "profile": profiler.summary(),
+            "profile": canonical_profiler.summary(),
         }
     return episodes, summary
 
