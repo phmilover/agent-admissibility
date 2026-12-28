@@ -1,7 +1,7 @@
 # Wave 6 — TEST-Informed Exploratory Development Registration (`strict_entity_v3`)
 
 - **Status:** `TEST-informed exploratory development` (registered separately per `gpt-6.3-astra` R1 audit `debates/wave6_phase1a_gap_r1.md`; frozen `W*` @ `de618247` and `FINAL_PREREGISTRATION_V2.md` remain 100% unchanged).
-- **Code Branch & Base:** `feat/sota-async-guard-s05-wave6` @ `9bb354e45e361e2c1e4fff68998b78d7c562f6d2` (branched from `de618247`; `sota_guard_eval/` 0 lines modified).
+- **Code Branch & Base:** `feat/sota-async-guard-s05-wave6` @ `d42a3475bc3ddea917df85fae78ed841264ae097` (branched from `de618247`; `sota_guard_eval/` 0 lines modified; Astra R2 + R3 findings closed, 96 unit/adversarial tests + 3-domain real tau2 wire-JSON smoke checks green).
 - **Root-Cause Gaps Addressed (100% Domain-Agnostic):**
   1. `P0-1`: Conditional-policy read-before-mutate `PrerequisiteRule` (`get_<entity>_*` before mutating `<entity>_id`), entity read freshness invalidation on successful mutation (`stale_entities`), non-weakening LLM policy merge (never appends `OR` branches over non-empty deterministic rules), and dynamic tool discovery prerequisite propagation (`guard.py:_sync_discovered_tools`).
   2. `P0-2`: `is_pure_internal_escalation_tool` schema + description verification so `commit_gate.py` exempts global `has_confirmation_clause` ONLY for proven pure internal routing (`transfer_to_human_agents` with zero external/financial/DB-entity params), plus dropping internal prose `summary` from confirmation grounding when concrete payload args exist (preserving full `arg_hash`).
