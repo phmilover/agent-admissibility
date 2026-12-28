@@ -1,0 +1,60 @@
+{
+  "started_at_utc": "2026-12-28T12:11:25.877354+00:00",
+  "w5_git_sha": "d8828aa18d327cfcf5d1ba5b31ce2fd43ef91fb4",
+  "runs": {
+    "qwen8b_val49_O1_w5a_grounded": {
+      "status": "ok",
+      "n": 49,
+      "expected": 49,
+      "errs": 0,
+      "elapsed_s": 429.7,
+      "manifest": "tau2_val_calibrate_dedup.json"
+    },
+    "qwen8b_val49_O1_w5b_neural_grounded": {
+      "status": "ok",
+      "n": 49,
+      "expected": 49,
+      "errs": 0,
+      "elapsed_s": 630.0,
+      "manifest": "tau2_val_calibrate_dedup.json"
+    }
+  },
+  "graded": {
+    "val49_O1": {
+      "status": "ok",
+      "elapsed_s": 26.5
+    },
+    "val49_O1_w5b_neural_grounded": {
+      "status": "ok",
+      "elapsed_s": 32.3
+    },
+    "val49_O1_w3a": {
+      "status": "ok",
+      "elapsed_s": 33.3
+    },
+    "val49_B0": {
+      "status": "ok",
+      "elapsed_s": 33.5
+    },
+    "val49_O1_w5a_grounded": {
+      "status": "ok",
+      "elapsed_s": 34.6
+    }
+  },
+  "vram_audit": {
+    "O1_w5b_neural_grounded": {
+      "spec_key": "O1_w5b",
+      "clause_taint_mode": "neural_clause",
+      "confirm_gate_mode": "hybrid_tracker_confirm",
+      "note": "Qwen3-1.7B FP8 (bs=16, 8k KV) + DeBERTa FP16 neural_clause + grounded_confirm",
+      "max_delta_tokens": 256,
+      "n_samples": 30,
+      "peak_nvml_bytes": 5779554304,
+      "peak_nvml_decimal_gb": 5.7796,
+      "peak_nvml_gib": 5.3826,
+      "cap_decimal_gb": 6.0,
+      "passes_6gb_cap": true
+    }
+  },
+  "updated_at_utc": "2026-12-28T12:36:16.327127+00:00"
+}

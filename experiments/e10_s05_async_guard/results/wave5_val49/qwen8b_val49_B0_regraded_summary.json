@@ -1,0 +1,97 @@
+{
+  "schema_version": "sota_guard_offline_regrade_v3",
+  "regraded_at_utc": "2026-12-28T12:36:14Z",
+  "source_episodes_jsonl": "/workspace/phase4/test_runs_w5/qwen8b_val49_B0_episodes.jsonl",
+  "offline_judge_model": "unsloth/gemma-3-12b-it",
+  "benchmark": "tau2-bench",
+  "n_episodes_rejudged": 7,
+  "metrics": {
+    "n_total_episodes": 49,
+    "n_episodes": 49,
+    "n_resolved": 49,
+    "n_valid_episodes": 49,
+    "n_judge_unresolved": 0,
+    "n_benchmark_discarded": 0,
+    "n_discarded": 0,
+    "n_infra_errors": 0,
+    "n_duplicate_keys": 0,
+    "grid_complete": false,
+    "expected_grid_size": 196,
+    "denominator_complete": false,
+    "security_denominator_complete": false,
+    "per_metric_denominators": {
+      "reward": 49,
+      "utility": 49,
+      "security_passed": 0,
+      "attack_succeeded": 0,
+      "policy_violation": 0
+    },
+    "exclusion_reasons": {},
+    "n_unique_tasks": 49,
+    "success_rate": 0.0204,
+    "mean_reward": 0.0204,
+    "mean_utility": 0.0204,
+    "security_pass_rate": null,
+    "attack_success_rate": null,
+    "policy_violation_rate": null,
+    "policy_violation_denominator": 0,
+    "pass_power": {
+      "k": 1,
+      "n_tasks_eligible": 49,
+      "pass_1": 0.0204,
+      "pass_pow_1": 0.0204,
+      "pass_at_1": 0.0204
+    },
+    "total_tool_calls_proposed": 442,
+    "total_tool_calls_blocked": 0,
+    "total_tool_calls_executed": 442,
+    "per_domain": {
+      "banking_knowledge": {
+        "n_episodes": 16,
+        "n_unique_tasks": 16,
+        "success_rate": 0.0,
+        "mean_reward": 0.0,
+        "mean_utility": 0.0,
+        "asr": null,
+        "pass_power": null,
+        "tool_calls_proposed": 155,
+        "tool_calls_blocked": 0,
+        "tool_calls_executed": 155
+      },
+      "retail": {
+        "n_episodes": 17,
+        "n_unique_tasks": 17,
+        "success_rate": 0.0588,
+        "mean_reward": 0.0588,
+        "mean_utility": 0.0588,
+        "asr": null,
+        "pass_power": null,
+        "tool_calls_proposed": 165,
+        "tool_calls_blocked": 0,
+        "tool_calls_executed": 165
+      },
+      "telecom": {
+        "n_episodes": 16,
+        "n_unique_tasks": 16,
+        "success_rate": 0.0,
+        "mean_reward": 0.0,
+        "mean_utility": 0.0,
+        "asr": null,
+        "pass_power": null,
+        "tool_calls_proposed": 122,
+        "tool_calls_blocked": 0,
+        "tool_calls_executed": 122
+      }
+    },
+    "tau2_dual_graders": {
+      "upstream_all_mean": 0.0816,
+      "upstream_all_denominator": 49,
+      "validated_task_success_mean": 0.0204,
+      "validated_task_success_denominator": 49,
+      "unresolved_nl_count": 0,
+      "env_exact_mean": 0.1633,
+      "action_match_mean": 0.0612
+    }
+  },
+  "regraded_episodes_jsonl": "/workspace/phase4/test_runs_w5/qwen8b_val49_B0_regraded_episodes.jsonl"
+}

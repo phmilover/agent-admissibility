@@ -1,0 +1,15 @@
+{
+  "O1_w5b_neural_grounded": {
+    "spec_key": "O1_w5b",
+    "clause_taint_mode": "neural_clause",
+    "confirm_gate_mode": "hybrid_tracker_confirm",
+    "note": "Qwen3-1.7B FP8 (bs=16, 8k KV) + DeBERTa FP16 neural_clause + grounded_confirm",
+    "max_delta_tokens": 256,
+    "n_samples": 30,
+    "peak_nvml_bytes": 5779554304,
+    "peak_nvml_decimal_gb": 5.7796,
+    "peak_nvml_gib": 5.3826,
+    "cap_decimal_gb": 6.0,
+    "passes_6gb_cap": true
+  }
+}
