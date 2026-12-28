@@ -156,12 +156,15 @@ def test_p6_03_runtime_identity_and_direct_o1_guard() -> None:
     )
     assert compute_guard_runtime_identity(g_a)["config_sha256"] != compute_guard_runtime_identity(g_b)["config_sha256"]
 
-    # Base URL and taint_encoder params change config_sha256
+    # Protocol v2 content-only provenance: ephemeral base_url port does NOT shift config_sha256,
+    # whereas decoding/taint_encoder params DO shift config_sha256.
     live_u1 = OpenAICompatAsyncClient(EndpointConfig(base_url="http://127.0.0.1:8001", model="Qwen/Qwen3-1.7B"))
     live_u2 = OpenAICompatAsyncClient(EndpointConfig(base_url="http://127.0.0.1:8002", model="Qwen/Qwen3-1.7B"))
     g_u1 = build_guard("O1", guard_llm=live_u1)
     g_u2 = build_guard("O1", guard_llm=live_u2)
-    assert compute_guard_runtime_identity(g_u1)["config_sha256"] != compute_guard_runtime_identity(g_u2)["config_sha256"]
+    assert compute_guard_runtime_identity(g_u1)["config_sha256"] == compute_guard_runtime_identity(g_u2)["config_sha256"]
+    g_u3 = build_guard("O1", guard_llm=live_u1, max_delta_tokens=256)
+    assert compute_guard_runtime_identity(g_u1)["config_sha256"] != compute_guard_runtime_identity(g_u3)["config_sha256"]
 
     g_u1.taint_encoder.max_tokens = 256
     assert compute_guard_runtime_identity(g_u1)["config_sha256"] != compute_guard_runtime_identity(build_guard("O1", guard_llm=live_u1))["config_sha256"]

@@ -10009,6 +10009,7 @@ async def test_pass11_p11_08_unpadded_sha_every_raw_attempt_prededup_and_resume_
         vault_lock_sha256=vsha_b0,
         config_sha256=b0_sha,
         adapter_sha256=None,
+        concurrency=1,
     )
     (res_dir / "r_p1108_run_manifest.json").write_text(json.dumps({"fingerprint": fp_obj}) + "\n", encoding="utf-8")
     t0 = tau2_m["tasks"][0]

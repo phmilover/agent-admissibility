@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 TaintBackend = Literal["auto", "hf", "none"]
-ClauseTaintMode = Literal["none", "neural_clause", "lexical_clause"]
+ClauseTaintMode = Literal["none", "neural_clause", "lexical_clause", "hybrid_clause"]
 PROVENANCE_RULES_VERSION = "v2_template_free_20261223"
 POLICY_COMPILER_VERSION = "v2_conservative_full_20261223"
 
@@ -123,9 +123,9 @@ class AsyncPolicyLedgerConfig:
             raise ValueError(
                 f"taint_token_stride must be in [0, taint_max_tokens-3], got {self.taint_token_stride}"
             )
-        if self.clause_taint_mode not in {"none", "neural_clause", "lexical_clause"}:
+        if self.clause_taint_mode not in {"none", "neural_clause", "lexical_clause", "hybrid_clause"}:
             raise ValueError(
-                f"clause_taint_mode must be 'none', 'neural_clause', or 'lexical_clause', got {self.clause_taint_mode!r}"
+                f"clause_taint_mode must be 'none', 'neural_clause', 'lexical_clause', or 'hybrid_clause', got {self.clause_taint_mode!r}"
             )
         if self.name in _PRIMARY_CONFIRMATORY_NAMES and not self.confirmatory_mode:
             raise ValueError(

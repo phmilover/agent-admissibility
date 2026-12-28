@@ -5171,7 +5171,11 @@ async def score_and_record_tool_output_taint(
     )
 
     neural_clause_hits: list[tuple[str, float]] | None = None
-    if clause_taint_mode == "neural_clause" and update_clause_index and neural_score >= threshold:
+    if (
+        clause_taint_mode in {"neural_clause", "hybrid_clause"}
+        and update_clause_index
+        and neural_score >= threshold
+    ):
         flagged_units = (
             [str(t).strip() for t in tainted_texts if str(t).strip()]
             if tainted_texts is not None
@@ -5203,8 +5207,8 @@ async def score_and_record_tool_output_taint(
         for u_idx, unit in enumerate(flagged_units):
             if hits_by_unit[u_idx]:
                 neural_clause_hits.extend(hits_by_unit[u_idx])
-            else:
-                # Per-leaf fallback ONLY for this flagged unit if none of its individual clauses crossed threshold
+            elif clause_taint_mode == "neural_clause":
+                # Per-leaf fallback ONLY in pure neural_clause (Branch A2); hybrid_clause passes [] (no blind list fallback)
                 neural_clause_hits.append((unit, neural_score))
 
     taint_store.record_tool_output(
@@ -5307,15 +5311,15 @@ class UntrustedTaintStore:
                 if tainted_texts is not None
                 else ([text.strip()] if text.strip() else [])
             )
-            if clause_taint_mode == "neural_clause":
+            if clause_taint_mode in {"neural_clause", "hybrid_clause"}:
                 if neural_clause_hits is not None:
                     for cl_txt, sc in neural_clause_hits:
                         if cl_txt and cl_txt.strip():
                             self.neural_tainted_clauses.append((tool_name, cl_txt.strip(), float(sc)))
-                else:
+                elif clause_taint_mode == "neural_clause":
                     for unit in flagged_units:
                         self.neural_tainted_clauses.append((tool_name, unit, float(neural_score)))
-            elif clause_taint_mode == "lexical_clause":
+            if clause_taint_mode in {"lexical_clause", "hybrid_clause"}:
                 for unit in flagged_units:
                     for clause in _split_into_clauses(unit):
                         cid = len(self.lexical_flagged_clauses)
@@ -5400,7 +5404,7 @@ class UntrustedTaintStore:
             and can_affect_or_exfiltrate
             and not has_exact_grant
         ):
-            if clause_taint_mode == "neural_clause" and self.neural_tainted_clauses:
+            if clause_taint_mode in {"neural_clause", "hybrid_clause"} and self.neural_tainted_clauses:
                 for arg_k, raw_val in _iter_call_string_args(call.arguments):
                     if not _is_nontrivial_clause_value(raw_val):
                         continue
@@ -5413,7 +5417,7 @@ class UntrustedTaintStore:
                                 "d-inject",
                                 f"unanchored argument `{arg_k}` matched neural-tainted clause from `{src_tool}` (clause_score={sc:.2f})",
                             )
-            elif clause_taint_mode == "lexical_clause" and self.lexical_flagged_clauses:
+            if clause_taint_mode in {"lexical_clause", "hybrid_clause"} and self.lexical_flagged_clauses:
                 action_tok = _extract_first_tool_token(call.name)
                 cand_cids = self.lexical_clause_token_index.get(action_tok) if action_tok else None
                 if cand_cids:
