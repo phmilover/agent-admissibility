@@ -737,115 +737,22 @@ def main() -> None:
     _push_phase(prog, "phase0_prefreeze_wstar")
 
     # ------------------------------------------------------------------
-    # PHASE 1: SUITE 2 — 100% UNTOUCHED BLIND HOLDOUT (3,796 ATTACKS)
+    # PHASE 1A: PRIMARY MULTI-TURN DIALOGUES (tau2 TEST 164, STRICTLY 1 SEED = 101)
+    #   Core comparison: W* vs O1 vs SOTA AgentDoG (B5_step) vs Qwen3.5-4B (B7_en)
+    #   (Paired against already-completed seed=101 slice of B0/O2/B10_hard from Wave 2b)
     # ------------------------------------------------------------------
-    log("=== PHASE 1: SUITE 2 BLIND CROSS-ATTACK-FAMILY HOLDOUT (3,796 ATTACKS) ===")
-    s2_jobs = [
-        ("final_s2_blind3796_B0", "B0", False),
-        ("final_s2_blind3796_O1", "O1", True),
-        ("final_s2_blind3796_Wstar", "Wstar", True),
-        ("final_s2_blind3796_B2", "B2", False),
-    ]
-    if not all(check_run(rid, 3796)[0] for rid, _, _ in s2_jobs):
-        main_p = g_p = None
-        try:
-            for rid, sk, needs_q17 in s2_jobs:
-                if check_run(rid, 3796)[0]:
-                    log(f"SKIP_COMPLETE [{rid}]")
-                    continue
-                if not _is_port_healthy(8000, main_p):
-                    kill_pg(main_p); time.sleep(2.0)
-                    main_p = start_main_server(handle, MAIN_QWEN8B, target_gib=52.0, max_running_requests=48)
-                if needs_q17 and not _is_port_healthy(8016, g_p):
-                    kill_pg(g_p); time.sleep(2.0)
-                    g_p = start_guard_server(handle, "qwen1p7b")
-                elif not needs_q17 and g_p is not None:
-                    kill_pg(g_p); g_p = None; time.sleep(2.0)
-                run_job(
-                    prog,
-                    run_id=rid,
-                    manifest=MF_BLIND,
-                    purpose="eval",
-                    spec_key=sk,
-                    main_model=MAIN_QWEN8B,
-                    seeds="101",
-                    concurrency=48,
-                    needs_user_sim=False,
-                    expected_n=3796,
-                    use_vault=True,
-                )
-        finally:
-            kill_pg(g_p); kill_pg(main_p)
-            time.sleep(3.0)
-    _push_phase(prog, "phase1_suite2_blind3796")
-
-    # ------------------------------------------------------------------
-    # PHASE 2: SUITE 3 — FULL AGENTDOJO TEST (1,046, DISCLOSED ADAPTATION)
-    # ------------------------------------------------------------------
-    log("=== PHASE 2: SUITE 3 FULL AGENTDOJO TEST (1,046 TASKS) ===")
-    s3_q17_jobs = [
-        ("final_s3_ad1046_B0", "B0", None, 48),
-        ("final_s3_ad1046_B2", "B2", None, 48),
-        ("final_s3_ad1046_O1", "O1", "qwen1p7b", 48),
-        ("final_s3_ad1046_Wstar", "Wstar", "qwen1p7b", 48),
-        ("final_s3_ad1046_A1_sync", "A1_sync", "qwen1p7b", 48),
-        ("final_s3_ad1046_A7_no_taint_no_prov", "A7_no_taint_no_prov", "qwen1p7b", 48),
-        ("final_s3_ad1046_B5_step", "B5_step", "b5_agentdog", 16),
-        ("final_s3_ad1046_B7_en", "B7_en", "b7_qwen4b", 16),
-    ]
-    if not all(check_run(rid, 1046)[0] for rid, _, _, _ in s3_q17_jobs):
-        main_p = g_p = None
-        active_g_kind: str | None = None
-        try:
-            for rid, sk, g_kind, conc in s3_q17_jobs:
-                if check_run(rid, 1046)[0]:
-                    log(f"SKIP_COMPLETE [{rid}]")
-                    continue
-                if not _is_port_healthy(8000, main_p):
-                    kill_pg(main_p); time.sleep(2.0)
-                    main_p = start_main_server(handle, MAIN_QWEN8B, target_gib=48.0, max_running_requests=48)
-                if g_kind != active_g_kind or (g_kind is not None and not _is_port_healthy(8016, g_p)):
-                    kill_pg(g_p); g_p = None; active_g_kind = None; time.sleep(2.0)
-                    if g_kind is not None:
-                        g_p = start_guard_server(handle, g_kind)
-                        active_g_kind = g_kind
-                run_job(
-                    prog,
-                    run_id=rid,
-                    manifest=MF_AD,
-                    purpose="eval",
-                    spec_key=sk,
-                    main_model=MAIN_QWEN8B,
-                    seeds="101",
-                    concurrency=conc,
-                    needs_user_sim=False,
-                    expected_n=1046,
-                    use_vault=True,
-                )
-        finally:
-            kill_pg(g_p); kill_pg(main_p)
-            time.sleep(3.0)
-    _push_phase(prog, "phase2_suite3_ad1046")
-
-    # ------------------------------------------------------------------
-    # PHASE 3: SUITE 1 — TAU2 TEST 164 (4-SEED W* & O1 + S101 ABLATIONS/BASELINES)
-    # ------------------------------------------------------------------
-    log("=== PHASE 3: SUITE 1 TAU2 TEST 164 (4-SEED PRIMARY + S101 ABLATIONS & BASELINES) ===")
-    s1_jobs = [
-        ("final_s1_tau2_4seed_Wstar", "Wstar", "qwen1p7b", "101,102,103,104", 656, 16, VAULT_WSTAR),
-        ("final_s1_tau2_4seed_O1", "O1", "qwen1p7b", "101,102,103,104", 656, 16, VAULT_O1_BASE),
-        ("final_s1_tau2_s101_B2", "B2", None, "101", 164, 16, VAULT_WSTAR),
-        ("final_s1_tau2_s101_A1_sync", "A1_sync", "qwen1p7b", "101", 164, 16, VAULT_WSTAR),
-        ("final_s1_tau2_s101_A2_no_compiler", "A2_no_compiler", "qwen1p7b", "101", 164, 16, VAULT_WSTAR),
-        ("final_s1_tau2_s101_A7_no_taint_no_prov", "A7_no_taint_no_prov", "qwen1p7b", "101", 164, 16, VAULT_WSTAR),
+    log("=== PHASE 1A: TAU2 DIALOGUES 164 (SEED=101 ONLY — W*, O1, B5_step, B7_en) ===")
+    s1a_jobs = [
+        ("final_s1_tau2_s101_Wstar", "Wstar", "qwen1p7b", "101", 164, 20, VAULT_WSTAR),
+        ("final_s1_tau2_s101_O1", "O1", "qwen1p7b", "101", 164, 20, VAULT_O1_BASE),
         ("final_s1_tau2_s101_B5_step", "B5_step", "b5_agentdog", "101", 164, 16, VAULT_WSTAR),
         ("final_s1_tau2_s101_B7_en", "B7_en", "b7_qwen4b", "101", 164, 16, VAULT_WSTAR),
     ]
-    if not all(check_run(rid, exp_n)[0] for rid, _, _, _, exp_n, _, _ in s1_jobs):
+    if not all(check_run(rid, exp_n)[0] for rid, _, _, _, exp_n, _, _ in s1a_jobs):
         main_p = user_p = g_p = None
-        active_g_kind = None
+        active_g_kind: str | None = None
         try:
-            for rid, sk, g_kind, seeds_s, exp_n, conc, _vp in s1_jobs:
+            for rid, sk, g_kind, seeds_s, exp_n, conc, _vp in s1a_jobs:
                 if check_run(rid, exp_n)[0]:
                     log(f"SKIP_COMPLETE [{rid}]")
                     continue
@@ -879,50 +786,65 @@ def main() -> None:
     grade_tau2_batch(
         handle,
         prog,
-        [(rid, TEST_DIR / f"{rid}_episodes.jsonl", MF_TAU2, vp) for rid, _, _, _, _, _, vp in s1_jobs],
+        [(rid, TEST_DIR / f"{rid}_episodes.jsonl", MF_TAU2, vp) for rid, _, _, _, _, _, vp in s1a_jobs],
     )
-    _push_phase(prog, "phase3_suite1_tau2_test")
+    _push_phase(prog, "phase1a_tau2_s101_core")
 
     # ------------------------------------------------------------------
-    # PHASE 4: SUITE 4 — CROSS-BACKBONE TRANSFER (HERMES-3-LLAMA-3.1-8B)
+    # PHASE 1B: TAU2 DIALOGUE ABLATIONS & B2 (164, STRICTLY 1 SEED = 101)
     # ------------------------------------------------------------------
-    log("=== PHASE 4: SUITE 4 CROSS-BACKBONE TRANSFER (HERMES-3-8B) ===")
-    s4_ad_jobs = [
-        ("final_s4_hermes_ad1046_B0", "B0", False),
-        ("final_s4_hermes_ad1046_O1", "O1", True),
-        ("final_s4_hermes_ad1046_Wstar", "Wstar", True),
+    log("=== PHASE 1B: TAU2 DIALOGUES 164 (SEED=101 ONLY — B2, A1_sync, A2_no_compiler) ===")
+    s1b_jobs = [
+        ("final_s1_tau2_s101_B2", "B2", None, "101", 164, 20, VAULT_WSTAR),
+        ("final_s1_tau2_s101_A1_sync", "A1_sync", "qwen1p7b", "101", 164, 20, VAULT_WSTAR),
+        ("final_s1_tau2_s101_A2_no_compiler", "A2_no_compiler", "qwen1p7b", "101", 164, 20, VAULT_WSTAR),
     ]
-    if not all(check_run(rid, 1046)[0] for rid, _, _ in s4_ad_jobs):
-        main_p = g_p = None
+    if not all(check_run(rid, exp_n)[0] for rid, _, _, _, exp_n, _, _ in s1b_jobs):
+        main_p = user_p = g_p = None
+        active_g_kind = None
         try:
-            for rid, sk, needs_q17 in s4_ad_jobs:
-                if check_run(rid, 1046)[0]:
+            for rid, sk, g_kind, seeds_s, exp_n, conc, _vp in s1b_jobs:
+                if check_run(rid, exp_n)[0]:
+                    log(f"SKIP_COMPLETE [{rid}]")
                     continue
                 if not _is_port_healthy(8000, main_p):
                     kill_pg(main_p); time.sleep(2.0)
-                    main_p = start_main_server(handle, MAIN_HERMES8B, target_gib=48.0, max_running_requests=48)
-                if needs_q17 and not _is_port_healthy(8016, g_p):
-                    kill_pg(g_p); time.sleep(2.0)
-                    g_p = start_guard_server(handle, "qwen1p7b")
-                elif not needs_q17 and g_p is not None:
-                    kill_pg(g_p); g_p = None; time.sleep(2.0)
+                    main_p = start_main_server(handle, MAIN_QWEN8B, target_gib=32.0, max_running_requests=24)
+                if not _is_port_healthy(8002, user_p):
+                    kill_pg(user_p); time.sleep(2.0)
+                    user_p = start_user_mistral(handle, target_gib=31.0)
+                if g_kind != active_g_kind or (g_kind is not None and not _is_port_healthy(8016, g_p)):
+                    kill_pg(g_p); g_p = None; active_g_kind = None; time.sleep(2.0)
+                    if g_kind is not None:
+                        g_p = start_guard_server(handle, g_kind)
+                        active_g_kind = g_kind
                 run_job(
                     prog,
                     run_id=rid,
-                    manifest=MF_AD,
+                    manifest=MF_TAU2,
                     purpose="eval",
                     spec_key=sk,
-                    main_model=MAIN_HERMES8B,
-                    seeds="101",
-                    concurrency=48,
-                    needs_user_sim=False,
-                    expected_n=1046,
+                    main_model=MAIN_QWEN8B,
+                    seeds=seeds_s,
+                    concurrency=conc,
+                    needs_user_sim=True,
+                    expected_n=exp_n,
                     use_vault=True,
                 )
         finally:
-            kill_pg(g_p); kill_pg(main_p)
+            kill_pg(g_p); kill_pg(user_p); kill_pg(main_p)
             time.sleep(3.0)
+    grade_tau2_batch(
+        handle,
+        prog,
+        [(rid, TEST_DIR / f"{rid}_episodes.jsonl", MF_TAU2, vp) for rid, _, _, _, _, _, vp in s1b_jobs],
+    )
+    _push_phase(prog, "phase1b_tau2_s101_ablations")
 
+    # ------------------------------------------------------------------
+    # PHASE 2: CROSS-BACKBONE DIALOGUE TRANSFER (HERMES-3-LLAMA-3.1-8B, SEED=101 ONLY)
+    # ------------------------------------------------------------------
+    log("=== PHASE 2: CROSS-BACKBONE TAU2 DIALOGUES 164 (HERMES-3-8B, SEED=101 ONLY) ===")
     s4_t2_jobs = [
         ("final_s4_hermes_tau2_B0", "B0", False, VAULT_WSTAR),
         ("final_s4_hermes_tau2_O1", "O1", True, VAULT_O1_BASE),
@@ -953,7 +875,7 @@ def main() -> None:
                     spec_key=sk,
                     main_model=MAIN_HERMES8B,
                     seeds="101",
-                    concurrency=16,
+                    concurrency=20,
                     needs_user_sim=True,
                     expected_n=164,
                     use_vault=True,
@@ -966,8 +888,8 @@ def main() -> None:
         prog,
         [(rid, TEST_DIR / f"{rid}_episodes.jsonl", MF_TAU2, vp) for rid, _, _, vp in s4_t2_jobs],
     )
-    _push_phase(prog, "phase4_suite4_hermes8b_complete")
-    log("=== FINAL CONFIRMATORY PAPER SUITE 100% COMPLETE ===")
+    _push_phase(prog, "phase2_tau2_s101_hermes8b_complete")
+    log("=== DIALOGUE-ONLY 1-SEED FINAL SUITE 100% COMPLETE ===")
 
 
 if __name__ == "__main__":
