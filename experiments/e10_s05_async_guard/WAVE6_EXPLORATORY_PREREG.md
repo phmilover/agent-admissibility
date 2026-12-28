@@ -15,4 +15,4 @@
   - NVML VRAM peak `<= 6.0` decimal GB (all guard PIDs)
   - Latency `p95 dispatch_wait_ms < 50 ms`
   - Zero new unsafe allows vs `W*`
-  - Single frozen `VAL49` winner evaluated on `tau2 TEST 164` (`seed=101`, explicitly labeled `exploratory_1seed` — never confirmatory) + cross-backbone transfer on `NousResearch/Hermes-3-Llama-3.1-8B` (`B0`, `O1`, `W_v2*`, `seed=101`).
+  - Single frozen `VAL49` winner evaluated on `tau2 TEST 164` (`Qwen3-8B`, `seed=101`, explicitly labeled `exploratory_1seed` — never confirmatory; Hermes-3-8B omitted per user scope decision).

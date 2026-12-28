@@ -849,34 +849,7 @@ def main() -> None:
             kill_pg(gp); kill_pg(up); kill_pg(mp); time.sleep(3.0)
     grade_sequential(handle, prog, [(t2_rid, OUT_DIR / f"{t2_rid}_episodes.jsonl", MF_TAU2, v_win, OUT_DIR)])
     push_wave6_checkpoint(prog, f"wave6_tau2_s101_{winner}")
-
-    # Step 4: Cross-Backbone Transfer on Hermes-3-Llama-3.1-8B (tau2 164, seed=101 ONLY)
-    log(f"=== STEP 4: HERMES-3-8B CROSS-BACKBONE TAU2 164 (B0, O1, {winner}, SEED=101) ===")
-    h_jobs = [
-        ("w6_hermes_tau2_s101_B0", "B0", False, v_win),
-        ("w6_hermes_tau2_s101_O1", "O1", True, v_o1),
-        (f"w6_hermes_tau2_s101_{winner}", winner, True, v_win),
-    ]
-    if not all(check_run(rid, 164)[0] for rid, _, _, _ in h_jobs):
-        mp = up = gp = None
-        try:
-            for rid, sk, needs_q17, vp in h_jobs:
-                if check_run(rid, 164)[0]:
-                    continue
-                if not _is_port_healthy(8000, mp):
-                    kill_pg(mp); time.sleep(2.0); mp = start_main(handle, MAIN_HERMES8B)
-                if not _is_port_healthy(8002, up):
-                    kill_pg(up); time.sleep(2.0); up = start_user(handle)
-                if needs_q17 and not _is_port_healthy(8016, gp):
-                    kill_pg(gp); time.sleep(2.0); gp = start_q17(handle)
-                elif not needs_q17 and gp is not None:
-                    kill_pg(gp); gp = None; time.sleep(2.0)
-                run_job(prog, run_id=rid, manifest=MF_TAU2, purpose="eval", spec_key=sk, main_model=MAIN_HERMES8B, expected_n=164, concurrency=20, vault_path=vp)
-        finally:
-            kill_pg(gp); kill_pg(up); kill_pg(mp); time.sleep(3.0)
-    grade_sequential(handle, prog, [(rid, OUT_DIR / f"{rid}_episodes.jsonl", MF_TAU2, vp, OUT_DIR) for rid, _, _, vp in h_jobs])
-    push_wave6_checkpoint(prog, "wave6_hermes8b_complete")
-    log("=== WAVE 6 FAST 1-SEED DIALOGUE SUITE 100% COMPLETE ===")
+    log("=== WAVE 6 FAST 1-SEED DIALOGUE SUITE (QWEN3-8B ONLY) 100% COMPLETE ===")
 
 
 if __name__ == "__main__":
