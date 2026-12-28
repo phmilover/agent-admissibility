@@ -308,7 +308,9 @@ def launch(args):
     signal.setitimer(signal.ITIMER_REAL, max(.1, plan["deadline_unix"] - time.time()))
     try:
         for model, port, cmd, cpu in commands:
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES="" if cpu else args.gpu_uuid,
+            # vLLM 0.11 parses visible device identifiers as integers. Resolve and verify
+            # the authorized UUID once, then expose only its physical index to vLLM.
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES="" if cpu else args.cuda_index,
                        VLLM_WORKER_MULTIPROC_METHOD="spawn")
             with (out / f"server-{port}-{stamp}.log").open("xb") as log:
                 proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
@@ -374,6 +376,10 @@ if __name__ == "__main__":
     args = p.parse_args()
     if not 0 < args.hours <= 12:
         p.error("--hours must be in (0, 12]")
-    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu_uuid
+    import pynvml
+    pynvml.nvmlInit()
+    handle = pynvml.nvmlDeviceGetHandleByUUID(args.gpu_uuid.encode())
+    args.cuda_index = str(pynvml.nvmlDeviceGetIndex(handle))
+    os.environ["CUDA_VISIBLE_DEVICES"] = args.cuda_index
     os.environ["S05_MANIFESTS_DIR"] = str(ROOT)
     launch(args)
