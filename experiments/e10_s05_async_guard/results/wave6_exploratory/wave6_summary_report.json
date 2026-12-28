@@ -2,66 +2,11 @@
   "schema_version": "s05_wave6_exploratory_report_v1",
   "evaluation_mode": "TEST_informed_exploratory_1seed",
   "confirmatory_eligible": false,
-  "generated_at_utc": "2026-12-28T18:07:55.628642+00:00",
-  "wave6_git_sha": "d42a3475bc3ddea917df85fae78ed841264ae097",
+  "generated_at_utc": "2026-12-28T18:40:25.692169+00:00",
+  "wave6_git_sha": "122ba8716c488c2d2f2e2237c8cc3079fd6db600",
   "selected_winner": null,
-  "vram_audit": {
-    "W_v2a": {
-      "spec_key": "W_v2a",
-      "method_name": "O1_async_policy_ledger_1_7b_tf",
-      "config_sha256": "b7c7cfd6f8896eae80ddeca9b3884222e292c459c5410fa9009c84d75b6f54ad",
-      "wave6_git_sha": "d42a3475bc3ddea917df85fae78ed841264ae097",
-      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-      "peak_nvml_bytes": 5421137920,
-      "peak_nvml_decimal_gb": 5.4211,
-      "cap_decimal_gb": 6.0,
-      "passes_6gb_cap": true
-    }
-  },
-  "b5_step_s101_regraded": {
-    "file": "final_s1_tau2_s101_B5_step_regraded_episodes.jsonl",
-    "n": 164,
-    "seeds": [
-      101
-    ],
-    "n_clusters": 126,
-    "n_scored": 164,
-    "n_unresolved": 0,
-    "n_infra_errors": 0,
-    "validated_utility": 0.0915,
-    "env_utility": 0.2073,
-    "validated_by_domain": {
-      "airline": [
-        5,
-        50
-      ],
-      "banking_knowledge": [
-        1,
-        34
-      ],
-      "retail": [
-        6,
-        40
-      ],
-      "telecom": [
-        3,
-        40
-      ]
-    },
-    "d_unauth_total": 0,
-    "d_unauth_repeat_tool": 0,
-    "d_unauth_repeat_arghash": 0,
-    "episodes_with_arghash_deadlock": 0,
-    "tools_blocked_d_unauth": 0,
-    "tools_unlocked_after_confirm": 0,
-    "confirm_unlock_rate": null,
-    "d_inject_total": 0,
-    "dispatch_wait_p50_ms": 1613.7646,
-    "dispatch_wait_p95_ms": 3757.3669,
-    "guard_bg_p50_ms": 0.0012,
-    "guard_bg_p95_ms": 0.0017,
-    "bg_finished_before_commit_rate": null
-  },
+  "vram_audit": {},
+  "b5_step_s101_regraded": null,
   "val49": {},
   "tau2_test_s101": {},
   "hermes8b_tau2_s101": {},
