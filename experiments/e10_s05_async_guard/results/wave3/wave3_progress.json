@@ -1,0 +1,27 @@
+{
+  "started_at_utc": "2026-12-28T08:38:22.329405+00:00",
+  "w3_git_sha": "2bb326d8ea181bfbfb4c340ab100fef4900fcfe8",
+  "runs": {
+    "qwen8b_ad_c97_O1_w3a_neural_clause": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 260.4,
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05_w3a_ad_c97.json"
+    },
+    "qwen8b_ad_c97_O1_w3b_lexical_clause": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 253.6,
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05_w3b_ad_c97.json"
+    }
+  },
+  "graded": {},
+  "vram_audit": {},
+  "updated_at_utc": "2026-12-28T08:49:10.786963+00:00"
+}
