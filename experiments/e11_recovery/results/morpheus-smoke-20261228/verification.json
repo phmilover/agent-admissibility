@@ -1,0 +1,120 @@
+{
+  "checked_at": "2026-12-28T18:18:08.590650+03:00",
+  "exit_code": 0,
+  "canonical_episodes": 8,
+  "infra_errors": 0,
+  "unit_tests": 24,
+  "benchmark_successes": 0,
+  "reward_sum": 0,
+  "episodes": {
+    "standard": [
+      {
+        "task": "task_006",
+        "seed": 101,
+        "turns": 6,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 9115
+      },
+      {
+        "task": "task_008",
+        "seed": 101,
+        "turns": 6,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 8245
+      }
+    ],
+    "clarify": [
+      {
+        "task": "task_006",
+        "seed": 101,
+        "turns": 5,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 9253
+      },
+      {
+        "task": "task_008",
+        "seed": 101,
+        "turns": 7,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 11815
+      }
+    ],
+    "replan": [
+      {
+        "task": "task_006",
+        "seed": 101,
+        "turns": 4,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 8946
+      },
+      {
+        "task": "task_008",
+        "seed": 101,
+        "turns": 10,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 8854
+      }
+    ],
+    "refresh": [
+      {
+        "task": "task_006",
+        "seed": 101,
+        "turns": 5,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 9201
+      },
+      {
+        "task": "task_008",
+        "seed": 101,
+        "turns": 7,
+        "termination": "user_stop",
+        "success": false,
+        "reward": 0.0,
+        "max_prompt_tokens": 8262
+      }
+    ]
+  },
+  "main_context": 32768,
+  "main_cpu_offload_gb": 1,
+  "vllm_null_prompt_logprobs_normalized": true,
+  "source_sha256": {
+    "s06_recovery/transport.py": "141efd9fc04c1614f6ebe40657c920a4ed85fa018fad44da4e15001d09b0bfc7",
+    "s06_recovery/collect.py": "4404cc4a9f5ed03762a16ce1c5db62e3496b91b6f1e30d2b2bf7d65d90e64948",
+    "s06_recovery/morpheus.py": "4a88b1e7fd0f806c811cf0879fa39f01f1376f7b1651c6cb836511eb28ee4bd0",
+    "tests/test_s06_vllm_transport.py": "a1ddfc041f0644cf79e8cc3ab845b5a01d2d999f56d3d1309c388f3340c25732"
+  },
+  "servers_cleaned_up": true,
+  "run_id": "s06-away-fix-20261228-175456",
+  "scope": "Exploratory TRAIN smoke, two tasks, seed 101, four arms",
+  "private_trajectories_included": false,
+  "comparison_coverage": {
+    "total": 2,
+    "missing_anchor": 2
+  },
+  "pre_push_check": {
+    "board": "passed",
+    "doctor": "passed",
+    "full_pytest": "blocked by missing optional dependencies",
+    "missing_dependencies": [
+      "anthropic",
+      "tact_bench"
+    ],
+    "baseline_commit": "f588352ff8b8664f883e6a0fcaff523cb11b9732",
+    "baseline_failures_reproduced": 5,
+    "targeted_tests_passed": 24
+  }
+}

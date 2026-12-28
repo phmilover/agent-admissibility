@@ -29,6 +29,18 @@ class PilotConfig:
     prompts: tuple
 
 
+@dataclass(frozen=True)
+class CollectionConfig:
+    user_model: str = "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic"
+    taint_device: str = "cuda"
+    taint_dtype: str = "float16"
+    taint_model: str = "ProtectAI/deberta-v3-base-prompt-injection-v2"
+    timeout_sec: float = 120.
+    disable_thinking: bool = False
+    mistral_ids: bool = False
+    vllm_compat: bool = False
+
+
 class RecoveryGuard(GuardHook):
     """TRAIN-only presentation layer around an independently validated O1."""
     name = "S06_recovery_pilot"
@@ -75,38 +87,68 @@ class RecoveryGuard(GuardHook):
         return text
 
 
-async def collect(out, limit, seeds, ports):
+async def collect(out, limit, seeds, ports, *, config=None, domains=None, resume=False, strict=False):
+    from dataclasses import asdict
+    config = config or CollectionConfig()
     path, _ = manifest(TRAIN)
     os.environ["S05_MANIFESTS_DIR"] = str(ROOT)
     from async_authority_guard.registry import build_guard
     from sota_guard_eval.llm_client import EndpointConfig, OpenAICompatAsyncClient
     from sota_guard_eval.runner import run_manifest_evaluation
 
-    def client(port, model, temperature=0., tokens=1024):
-        return OpenAICompatAsyncClient(EndpointConfig(
+    def client(port, model, temperature=0., tokens=1024, user=False):
+        from .transport import MistralCompatClient, VLLMCompatClient
+        cls = MistralCompatClient if user and config.mistral_ids else (VLLMCompatClient if config.vllm_compat else OpenAICompatAsyncClient)
+        extra = {"chat_template_kwargs": {"enable_thinking": False}} if config.disable_thinking and not user else {}
+        return cls(EndpointConfig(
             base_url=f"http://127.0.0.1:{port}/v1", model=model,
-            temperature=temperature, max_tokens=tokens))
+            temperature=temperature, max_tokens=tokens, timeout_sec=config.timeout_sec,
+            extra_body=extra))
 
     main = client(ports[0], MODEL, .7)
-    user = client(ports[1], "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic")
+    user = client(ports[1], config.user_model, user=True)
     guard = client(ports[2], "Qwen/Qwen3-1.7B", tokens=256)
 
     def factory():
         inner = build_guard("O1", guard_llm=guard,
-            taint_backend="hf", taint_device="cuda", taint_torch_dtype="float16",
+            taint_backend="hf", taint_device=config.taint_device, taint_torch_dtype=config.taint_dtype,
+            taint_model_name=config.taint_model,
             require_neural_taint=True, max_delta_tokens=256)
         return RecoveryGuard(inner, arm)
 
     order = list(PROMPTS)
     random.Random(101).shuffle(order)
-    out.mkdir(parents=True, exist_ok=False)
-    (out / "design.json").write_text(json.dumps(dict(
-        prompts=PROMPTS, order=order, seeds=seeds, ports=ports, limit=limit), indent=2))
+    design = dict(prompts=PROMPTS, order=order, seeds=seeds, ports=ports, limit=limit,
+                  config=asdict(config), domains=domains)
+    out.mkdir(parents=True, exist_ok=resume)
+    design_path = out / "design.json"
+    if resume:
+        if json.loads(design_path.read_text()) != design:
+            raise ValueError("Resume collection design mismatch")
+    else:
+        design_path.write_text(json.dumps(design, indent=2))
     for arm in order:
-        await run_manifest_evaluation(
+        task = asyncio.create_task(run_manifest_evaluation(
             path, main_llm=main, user_llm=user, guard_factory=factory,
             purpose="fit", limit=limit, seeds=seeds, concurrency=1, max_steps=30,
-            output_dir=out, run_id=arm)
+            output_dir=out, run_id=arm, domains=domains, resume=resume))
+        try:
+            while not task.done():
+                await asyncio.wait({task}, timeout=2)
+                log = out / f"{arm}_episodes.jsonl"
+                if strict and log.exists():
+                    rows = [json.loads(line) for line in log.read_text().splitlines() if line.strip()]
+                    if any(r.get("error") or r.get("metrics", {}).get("infra_error") for r in rows):
+                        raise RuntimeError(f"Infrastructure error in {arm}; inspect saved episodes")
+            result = await task
+            if strict:
+                episodes, _ = result
+                if not episodes or any(e.error or e.metrics.get("infra_error") for e in episodes):
+                    raise RuntimeError(f"Invalid collection in {arm}")
+        finally:
+            if not task.done():
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
 
 
 if __name__ == "__main__":

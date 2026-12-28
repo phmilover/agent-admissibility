@@ -29,13 +29,13 @@
 |---|---|---|
 | claude | — | координация `S05` и дизайн `Baseline-0` по [context/benchmark-policy.md](context/benchmark-policy.md) |
 | agy | закрепил 2 бенчмарка и очистил стартовый контекст под новую серию `S05+` | сверка литературы для `S05` или подключение `AgentDojo` / `tau2-bench` |
-| codex | S06 / E11 · пилот и аудит VAL готовы | [Короткий прогон TRAIN на RunPod](experiments/e11_recovery/README.md) после получения GPU |
+| codex | S06 / E11 · Morpheus smoke завершён, 8/8 без инфраструктурных ошибок | Качество задач 0/8, сопоставимых recovery-пар нет. [Проверка](experiments/e11_recovery/results/morpheus-smoke-20261228/verification.json) |
 
 ## Активные задачи
 
 | # | Задача | Кто | Статус | Результат |
 |---|---|---|---|---|
-| S06 | Восстановление агента после блокировки, H35–H39 | @codex | ожидает GPU | [Дизайн](ideation/S06/decision.md) · [E11](experiments/E11-s06-recovery.md) · [VAL](experiments/e11_recovery/val_summary.json) |
+| S06 | Восстановление агента после блокировки, H35–H39 | @codex | smoke 8/8, инфраструктура проверена | [Дизайн](ideation/S06/decision.md) · [E11](experiments/E11-s06-recovery.md) · [VAL](experiments/e11_recovery/val_summary.json) |
 | BENCH-POLICY | Фиксация стандарта 2 бенчмарков и очистка стартового контекста под `S05+` | @agy | готово | [Политика](context/benchmark-policy.md) · [Журнал 22.12](journal/2026-12-22.md) |
 | BENCH-RUN | Интеграция upstream `tau2-bench` (`TRAIN`/`TEST` + ABC-фильтр) и `AgentDojo` (`TEST`-only) | — | свободно | [benchmarks/README.md](benchmarks/README.md) |
 | BASE-0 | Воспроизводимый `Baseline-0` (`Main`, `Main + Guard`, `do-nothing`) | — | свободно | [Политика](context/benchmark-policy.md) |

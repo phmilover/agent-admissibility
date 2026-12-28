@@ -69,3 +69,18 @@ python -m s06_recovery.pairs "$R" --replay > "$R/paired_replay.json"
 - **H38.** Порог 90-го перцентиля оценок истории обучается внутри фолда. Смотреть фактическую долю эскалаций и полноту в block3. Это симуляция маршрутизации, без запуска дополнительных guard и измерения задержки.
 
 До подтверждающего эксперимента нужны аудит меток, проверка на реальных изменениях условий, полный судья, одинаковые состояния для ветвления, конечная оценка безопасности и поправка на множественные сравнения. Автоматического допуска на TEST нет.
+
+## Morpheus, две GPU по 16 GB
+
+`s06_recovery.morpheus` запускает отдельный exploratory TRAIN профиль на RTX 5070 Ti и RTX 4060 Ti. Main Qwen3-8B использует bitsandbytes, окно 32768 и CPU offload 1 GiB. Симулятор Mistral Small 24B использует bitsandbytes и CPU offload 3 GiB. Guard Qwen3-1.7B работает в BF16, taint encoder в CPU FP32. Профиль отличается от подтверждающей конфигурации S05.
+
+В Python 3.12 окружении нужны vLLM, bitsandbytes и зависимости S05. Для общей проверки проекта scripts/check.sh задать S05_MANIFESTS_DIR=$PWD/experiments/e10_s05_async_guard/manifests. До запуска выставить `PYTHONPATH=$PWD`, `TAU2_DATA_DIR=$PWD/.upstream_cache/tau2-bench/data`, а также доступные для записи `HF_HOME` и `TMPDIR`.
+
+```bash
+python -m s06_recovery.morpheus runs/prepare-morpheus --prepare
+python -m s06_recovery.morpheus runs/morpheus-smoke --smoke --weights runs/prepare-morpheus/weights.json
+```
+
+Команда prepare скачивает закреплённые версии весов и сохраняет weights.json. Для повторного прогона использовать существующий weights.json и новый выходной каталог. Все серверы слушают localhost, лаунчер останавливает их после завершения или ошибки. `--resume` проверяет совпадение конфигурации. Служебное `prompt_logprobs: null` нормализуется адаптером до строгой проверки HTTP ответа.
+
+[Проверенный smoke 28 декабря](results/morpheus-smoke-20261228/verification.json) завершился с exit 0, восемь эпизодов без инфраструктурных ошибок. Успешность задач 0/8, сопоставимых recovery-пар нет. Полные диалоги остаются приватно, в Git хранится краткий технический итог.
