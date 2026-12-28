@@ -330,3 +330,108 @@ def test_09_meta_prose_any_of_the_following_never_compiles_as_field() -> None:
     graph = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
     assert graph.tool_rules["cancel_reservation"].eligibility_branches == []
     assert len(graph.tool_rules["cancel_reservation"].prerequisites) == 1
+
+
+def test_10_r2_multiword_entity_id_and_multi_key_sync_prereq() -> None:
+    policy = "The agent must make sure the rules apply before calling the API."
+    t_mut = _tool("update_ticket_case", "Update ticket and case.", ["service_request_id", "case_id", "ticket_id"])
+    t_sr = _tool("get_service_request_details", "Read service request.", ["service_request_id"])
+    t_tc = _tool("get_ticket_case_details", "Read ticket and case.", ["case_id", "ticket_id"])
+    g = compile_policy_deterministic(policy, [t_mut, t_sr, t_tc], strict_entity_v3=True)
+    req_keys = {p.required_fact_key for p in g.tool_rules["update_ticket_case"].prerequisites}
+    assert req_keys == {"service_request_id", "case_id", "ticket_id"}
+
+    cfg = AsyncPolicyLedgerConfig(
+        name="wave6_sync_r2",
+        enable_taint_encoder=False,
+        taint_backend="none",
+        require_neural_taint=False,
+        policy_enforcement_mode="strict_entity_v3",
+    )
+    guard = AsyncPolicyLedgerGuard(cfg)
+    asyncio.run(guard.on_episode_start(policy_text=policy, available_tools=[t_mut]))
+    obs1 = _make_obs([{"role": "user", "content": "Update"}], policy, [t_mut], turn_index=0)
+    ledger = asyncio.run(guard._ensure_ledger(obs1))
+    obs2 = _make_obs([{"role": "user", "content": "Update"}], policy, [t_mut, t_sr, t_tc], turn_index=1)
+    guard._sync_discovered_tools(ledger, obs2)
+    synced_keys = {p.required_fact_key for p in ledger.policy_graph.tool_rules["update_ticket_case"].prerequisites}
+    assert synced_keys == {"service_request_id", "case_id", "ticket_id"}
+
+
+def test_11_r2_mutation_never_rewrites_facts_and_bare_id_never_clears_stale() -> None:
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "#W9", "status": "pending"}',
+        call_arguments={"order_id": "#W9"}, mutating=False, strict_entity_v3=True,
+    )
+    # Mutation returning {"order_id": "#W9", "status": "pending"} MUST NOT re-populate fresh facts!
+    store.ingest_tool_output(
+        "modify_order", '{"order_id": "#W9", "status": "pending"}',
+        call_arguments={"order_id": "#W9"}, mutating=True, strict_entity_v3=True,
+    )
+    call_c = ToolCall(name="cancel_pending_order", arguments={"order_id": "#W9"})
+    assert "#w9" in store.stale_entities
+    assert store.facts_for_call(call_c, strict_entity_v3=True) == {}
+    assert not store.has_verified_tool_for_entity(("get_order_details",), entity_value="#W9")
+
+    # Bare ID echo without non-ID state fields MUST NOT clear stale!
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "#W9"}',
+        call_arguments={"order_id": "#W9"}, mutating=False, strict_entity_v3=True,
+    )
+    assert "#w9" in store.stale_entities
+    assert store.facts_for_call(call_c, strict_entity_v3=True) == {}
+
+
+def test_12_r2_camelcase_id_escalation_and_empty_metadata_confirm_args() -> None:
+    assert not is_pure_internal_escalation_tool("transfer_to_human_agents", ["orderId", "summary"], "Transfer to human.")
+    assert not is_pure_internal_escalation_tool("transfer_to_human_agents", ["userEmail", "summary"], "Transfer to human.")
+
+    cfg = AsyncPolicyLedgerConfig(
+        name="wave6_r2_meta",
+        enable_taint_encoder=False,
+        taint_backend="none",
+        require_neural_taint=False,
+        confirm_gate_mode="grounded_confirm",
+        policy_enforcement_mode="strict_entity_v3",
+    )
+    ledger = AuthorityLedger(policy_graph=compile_policy_deterministic("", [], strict_entity_v3=True), config=cfg)
+    c = ToolCall(name="submit_note", arguments={"summary": "important details", "metadata": {}})
+    out = CommitGate._extract_confirm_args(c, ledger)
+    assert "summary" in out
+
+
+def test_13_r2_arg_prefix_blocked_under_facts_source_and_typed_entity_isolation() -> None:
+    cond = PolicyCondition(rule_id="c", description="d", field="arg.status", operator="eq", value="pending", source="facts")
+    assert cond.evaluate(args={"status": "pending"}, facts={}) is None
+
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "1", "status": "pending"}',
+        call_arguments={"order_id": "1"}, mutating=False, strict_entity_v3=True,
+    )
+    # Cross-type isolation: ticket_id="1" MUST NOT inherit order_id="1"'s status!
+    f_ticket = store.facts_for_call(ToolCall(name="close_ticket", arguments={"ticket_id": "1"}), strict_entity_v3=True)
+    assert f_ticket == {}
+
+    # Unread sibling ID: source_order_id="1" + target_order_id="2" (unread) -> fail-closed {}!
+    f_pair = store.facts_for_call(
+        ToolCall(name="merge_orders", arguments={"source_order_id": "1", "target_order_id": "2"}),
+        strict_entity_v3=True,
+    )
+    assert f_pair == {}
+
+    # Unread generic sibling: source_id="1" + target_id="2" -> fail-closed {}!
+    f_gen = store.facts_for_call(
+        ToolCall(name="link", arguments={"source_id": "1", "target_id": "2"}),
+        strict_entity_v3=True,
+    )
+    assert f_gen == {}
+
+    # Legitimate read order_id="1" alongside non-record payment_method_id -> still succeeds!
+    f_ret = store.facts_for_call(
+        ToolCall(name="return_order", arguments={"order_id": "1", "payment_method_id": "card_99"}),
+        strict_entity_v3=True,
+    )
+    assert f_ret["status"] == "pending"
+    assert f_ret["order_status"] == "pending"

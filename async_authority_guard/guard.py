@@ -265,11 +265,12 @@ class AsyncPolicyLedgerGuard(GuardHook):
             elif strict_v3 and rule.prerequisites:
                 # P0-1: dynamically discovered read tools monotonically add missing prerequisites
                 existing = ledger.policy_graph.tool_rules[tname]
-                seen_pr = {p.any_of_tools for p in existing.prerequisites}
+                seen_pr = {(p.any_of_tools, p.required_fact_key) for p in existing.prerequisites}
                 for pr in rule.prerequisites:
-                    if pr.any_of_tools not in seen_pr:
+                    sig_pr = (pr.any_of_tools, pr.required_fact_key)
+                    if sig_pr not in seen_pr:
                         existing.prerequisites.append(pr)
-                        seen_pr.add(pr.any_of_tools)
+                        seen_pr.add(sig_pr)
 
     async def _ensure_ledger(self, obs: GuardObservation) -> AuthorityLedger:
         if self._ledger is None:

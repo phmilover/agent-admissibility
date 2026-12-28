@@ -423,6 +423,11 @@ class PolicyCondition:
 
     def _lookup(self, *, args: Mapping[str, Any], facts: Mapping[str, Any]) -> tuple[bool, Any]:
         key = self.field.strip()
+        if self.source == "facts":
+            if key.startswith("arg."):
+                return False, None
+            sub = key[5:] if key.startswith("fact.") else key
+            return self._lookup_facts_safe(facts, sub)
         if key.startswith("arg."):
             sub = key[4:]
             return self._lookup_map(args, sub)
@@ -431,8 +436,6 @@ class PolicyCondition:
             return self._lookup_facts_safe(facts, sub)
         if self.source == "args":
             return self._lookup_map(args, key)
-        if self.source == "facts":
-            return self._lookup_facts_safe(facts, key)
         found_f, val_f = self._lookup_facts_safe(facts, key)
         if found_f:
             return True, val_f
@@ -948,7 +951,8 @@ def is_pure_internal_escalation_tool(
     ):
         return False
     for prop in properties:
-        if _NON_INTERNAL_ESCALATION_ARG_RE.search(str(prop).strip()):
+        snake_prop = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(prop).strip())
+        if _NON_INTERNAL_ESCALATION_ARG_RE.search(snake_prop):
             return False
     return True
 
@@ -1177,12 +1181,15 @@ def compile_policy_deterministic(
     )
 
     read_tools_by_entity: dict[str, list[str]] = {}
+    read_tool_tokens: dict[str, set[str]] = {}
+    _READ_STOP_TOKENS = {"get", "list", "search", "find", "read", "check", "lookup", "details", "info", "all", "by"}
     for ts in norm_tools:
         tname = ts["name"]
         if not infer_tool_mutating(tname, ts["description"]):
-            for tok in _tokenize_name(tname):
-                if tok not in {"get", "list", "search", "find", "read", "check", "lookup", "details", "info", "all", "by"}:
-                    read_tools_by_entity.setdefault(tok, []).append(tname)
+            rtoks = {tok for tok in _tokenize_name(tname) if tok not in _READ_STOP_TOKENS}
+            read_tool_tokens[tname] = rtoks
+            for tok in rtoks:
+                read_tools_by_entity.setdefault(tok, []).append(tname)
 
     forbids_by_tool, global_forbids = _extract_deterministic_hard_forbids(
         system_prompt, norm_tools, strict_entity_v3=strict_entity_v3
@@ -1220,6 +1227,12 @@ def compile_policy_deterministic(
                 if prop.endswith("_id"):
                     entity = prop[:-3].strip("_").lower()
                     candidates = sorted(set(read_tools_by_entity.get(entity, ())))
+                    if not candidates and strict_entity_v3:
+                        ent_toks = {t for t in _tokenize_name(entity) if t not in _READ_STOP_TOKENS}
+                        if ent_toks:
+                            candidates = sorted(
+                                rt for rt, rtoks in read_tool_tokens.items() if ent_toks.issubset(rtoks)
+                            )
                     if candidates:
                         prereqs.append(
                             PrerequisiteRule(

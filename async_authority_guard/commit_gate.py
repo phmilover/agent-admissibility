@@ -954,7 +954,10 @@ class CommitGate:
         if ledger.config.policy_enforcement_mode == "strict_entity_v3":
             prose_keys = [k for k in kept if str(k).lower().strip() in {"summary", "notes", "description"}]
             non_prose = [k for k in kept if k not in prose_keys]
-            if prose_keys and non_prose:
+            has_concrete_non_prose = any(
+                kept[k] not in (None, "", [], {}) for k in non_prose
+            )
+            if prose_keys and has_concrete_non_prose:
                 for pk in prose_keys:
                     kept.pop(pk, None)
 
