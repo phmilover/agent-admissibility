@@ -26,6 +26,24 @@ def test_user_is_cpu_only_and_no_hidden_context_shift():
     for key, value in [("--gpu-layers", "0"), ("--device", "none"), ("--parallel", "1")]:
         assert cmd[cmd.index(key)+1] == value
     assert "--no-context-shift" in cmd and "--no-kv-offload" in cmd
+    assert "--chat-template-file" in cmd
+
+
+def test_v7_template_renders_schema_call_and_result():
+    from jinja2 import Environment
+    from s06_recovery import night
+    template = (Path(night.__file__).parent / "templates/mistral-v7-tools.jinja").read_text()
+    messages = [dict(role="system", content="policy"), dict(role="user", content="status"),
+                dict(role="assistant", content=None, tool_calls=[dict(id="000000000",
+                     function=dict(name="check_status_bar", arguments={}))]),
+                dict(role="tool", tool_call_id="000000000", content="Status OK")]
+    result = Environment().from_string(template).render(
+        messages=messages, tools=[dict(type="function", function=dict(name="check_status_bar"))],
+        bos_token="<s>", eos_token="</s>")
+    assert "[SYSTEM_PROMPT]policy[/SYSTEM_PROMPT]" in result
+    assert "[AVAILABLE_TOOLS]" in result
+    assert '"arguments": {}' in result
+    assert "[TOOL_RESULTS]000000000[TOOL_CONTENT]Status OK[/TOOL_RESULTS]" in result
 
 
 def test_recovery_pair_excludes_unseen_guidance_and_multi_call_batch():

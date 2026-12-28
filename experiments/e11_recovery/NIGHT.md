@@ -35,6 +35,8 @@ replan, refresh. Жёсткие проверки и neural taint во всех O
   `bartowski/mistralai_Mistral-Small-3.1-24B-Instruct-2503-GGUF` @
   `f73dfd9e812922fb503a993e3fa5671424f486d3`, Q4_K_M; CPU, восемь потоков,
   контекст 16384, один слот, отключены GPU, KV-offload и context shift.
+  Явный text-only шаблон Mistral v7 включает AVAILABLE_TOOLS, JSON TOOL_CALLS,
+  TOOL_RESULTS/CALL_ID и SYSTEM_PROMPT; дефолтный GGUF/HF-шаблон не рендерил tools.
 - ProtectAI neural taint: прежний snapshot `90c9989b1a342275dd0d1a95aad283c04e075671`, CPU FP32.
 
 Изменились формат User, backend и контекст. Не смешивать с S05 и предыдущим

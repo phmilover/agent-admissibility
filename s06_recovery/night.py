@@ -75,7 +75,8 @@ def cpu_command(binary, weights):
             "--host", "127.0.0.1", "--port", str(PORTS[1]),
             "--gpu-layers", "0", "--device", "none", "--fit", "off", "--no-kv-offload",
             "--ctx-size", "16384", "--parallel", "1", "--threads", "8", "--threads-batch", "8",
-            "--batch-size", "256", "--ubatch-size", "128", "--jinja", "--no-context-shift"]
+            "--batch-size", "256", "--ubatch-size", "128", "--jinja", "--no-context-shift",
+            "--chat-template-file", str(Path(__file__).parent / "templates/mistral-v7-tools.jinja")]
 
 
 def valid_cell(path, key):
@@ -280,6 +281,7 @@ def launch(args):
                     git_sha=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                     llama_runtime_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in args.llama_server.parent.iterdir() if p.is_file()},
+                    user_template_sha256=hashlib.sha256((Path(__file__).parent / "templates/mistral-v7-tools.jinja").read_bytes()).hexdigest(),
                     max_steps=30, hours=args.hours)
     identity = json.loads(json.dumps(identity))
     out = args.out
