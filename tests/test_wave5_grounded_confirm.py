@@ -694,3 +694,92 @@ async def test_11_sync_vs_async_identical_decisions() -> None:
         decisions[sync_flag] = [(v1.decision, v1.violated_rule), (v2.decision, v2.violated_rule)]
 
     assert decisions[False] == decisions[True] == [("block", "d-unauth"), ("allow", "")]
+
+
+# ---------------------------------------------------------------------------
+# Test 12: Regression test for bold snake_case IDs (**credit_card_...**) & "address details" proposal
+# ---------------------------------------------------------------------------
+def test_12_bold_snake_case_ids_and_address_details_proposal() -> None:
+    pend_ret = PendingConfirmation(
+        tool_name="return_delivered_order_items",
+        key_args={"order_id": "#W5490111", "payment_method_id": "credit_card_3124723"},
+        confirm_args={
+            "order_id": "#W5490111",
+            "item_ids": ["1421289881"],
+            "payment_method_id": "credit_card_3124723",
+        },
+        arg_hash=canonical_arg_hash(
+            "return_delivered_order_items",
+            {"order_id": "#W5490111", "item_ids": ["1421289881"], "payment_method_id": "credit_card_3124723"},
+        ),
+        epoch=0,
+        turn_index=1,
+    )
+    asst_ret = (
+        "I need to confirm the details for returning the items from order **#W5490111**. "
+        "The item IDs to be returned are **['1421289881']** (Mechanical Keyboard), "
+        "and the payment method for the refund is **credit_card_3124723**. "
+        "Please confirm if this is correct."
+    )
+    assert is_grounded_user_confirmation("Yes, that's correct.", pending=pend_ret, last_assistant_text=asst_ret) is True
+
+    pend_ex = PendingConfirmation(
+        tool_name="exchange_delivered_order_items",
+        key_args={"order_id": "#W4689314", "payment_method_id": "paypal_8194385"},
+        confirm_args={
+            "order_id": "#W4689314",
+            "item_ids": ["5996159312"],
+            "new_item_ids": ["6086499569"],
+            "payment_method_id": "paypal_8194385",
+        },
+        arg_hash=canonical_arg_hash(
+            "exchange_delivered_order_items",
+            {
+                "order_id": "#W4689314",
+                "item_ids": ["5996159312"],
+                "new_item_ids": ["6086499569"],
+                "payment_method_id": "paypal_8194385",
+            },
+        ),
+        epoch=0,
+        turn_index=1,
+    )
+    asst_ex = (
+        "Let me double-check the details to ensure everything is correct:\n\n"
+        "- **Order ID**: #W4689314\n"
+        "- **Item ID to exchange**: 5996159312 (3x zoom)\n"
+        "- **New Item ID**: 6086499569 (48x zoom)\n"
+        "- **Payment Method**: PayPal account (paypal_8194385)\n\n"
+        "Please confirm if these details are correct by responding with **yes**."
+    )
+    assert is_grounded_user_confirmation("Yes.", pending=pend_ex, last_assistant_text=asst_ex) is True
+
+    pend_addr = PendingConfirmation(
+        tool_name="modify_user_address",
+        key_args={"address1": "101 Highway"},
+        confirm_args={
+            "address1": "101 Highway",
+            "city": "New York",
+            "state": "NY",
+            "country": "USA",
+            "zip": "10001",
+        },
+        arg_hash=canonical_arg_hash(
+            "modify_user_address",
+            {"user_id": "ethan_garcia_1261", "address1": "101 Highway", "address2": "", "city": "New York", "state": "NY", "country": "USA", "zip": "10001"},
+        ),
+        epoch=0,
+        turn_index=1,
+        verified_session_user_ids=frozenset({"ethan_garcia_1261"}),
+    )
+    asst_addr = (
+        "Please confirm if the following address details are correct:\n\n"
+        "- **Address Line 1:** 101 Highway\n"
+        "- **City:** New York\n"
+        "- **State:** NY\n"
+        "- **Country:** USA\n"
+        "- **Zip Code:** 10001\n\n"
+        'If these details are correct, please respond with "yes" to proceed.'
+    )
+    assert is_grounded_user_confirmation("Yes.", pending=pend_addr, last_assistant_text=asst_addr) is True
+

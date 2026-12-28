@@ -1431,7 +1431,7 @@ _GROUNDED_CONCRETE_ID_RE = re.compile(
 
 def _strip_benign_markdown(text: str) -> str:
     s = (text or "").replace("\r\n", "\n")
-    s = re.sub(r"[`*_~]+", "", s)
+    s = re.sub(r"__|[*`~]+", "", s)
     s = re.sub(r"^\s*[-•]\s+", "", s, flags=re.MULTILINE)
     s = re.sub(r"[ \t]+", " ", s)
     return s.strip()
@@ -1559,6 +1559,8 @@ def _has_conflicting_concrete_id(text: str, allowed_ents: set[str]) -> bool:
     found: set[str] = set(extract_entities(cleaned))
     for m in _GROUNDED_USER_ID_SHAPE_RE.finditer(cleaned):
         found.add(normalize_entity_token(m.group(0)))
+    for m in re.finditer(r"\b\d{7,}\b", cleaned):
+        found.add(m.group(0))
     # Also catch space-separated card/payment IDs like `credit card_9513926` normalized to `credit_card_9513926`
     allowed_compact = {re.sub(r"[\s_-]+", "", a.lstrip("#")) for a in allowed_ents if a}
     for ent in found:
@@ -1622,7 +1624,13 @@ def _proposal_matches_pending_grounded(
     if not has_action_grounding and (action_verbs & {"modify", "update", "change", "replace", "exchange"}):
         tname_l = str(getattr(pending, "tool_name", "") or "").lower()
         tparts = [p for p in re.findall(r"[a-z]{3,}", tname_l) if p not in {"modify", "update", "change", "user", "pending", "delivered", "order"}]
-        if any(re.search(rf"\bnew\s+(?:[a-z]+\s+){{0,2}}{re.escape(tp)}\b", cleaned_low) for tp in tparts):
+        if any(
+            re.search(
+                rf"\b(?:new\s+(?:[a-z]+\s+){{0,2}}{re.escape(tp)}|{re.escape(tp)}\s+(?:details?|info(?:rmation)?|update|change))\b",
+                cleaned_low,
+            )
+            for tp in tparts
+        ):
             has_action_grounding = True
     if not has_action_grounding:
         return False
