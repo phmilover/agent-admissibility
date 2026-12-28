@@ -571,18 +571,23 @@ def grade_tau2_batch(handle: Any, prog: dict[str, Any], items: list[tuple[str, P
             if vp is not None:
                 cmd.extend(["--vault-lock", str(vp)])
             log(f"GRADE [{label}] ({ep_p.name})")
-            proc = subprocess.run(cmd, env=FINAL_ENV, cwd=str(REPO_W3_DIR), capture_output=True, text=True)
-            dt = time.perf_counter() - t0
-            (LOG_DIR / f"grade_{label}.log").write_text(proc.stdout + "\n=== STDERR ===\n" + proc.stderr, encoding="utf-8")
-            if proc.returncode != 0:
-                raise RuntimeError(f"GRADE [{label}] FAILED rc={proc.returncode} ({dt:.1f}s):\n{proc.stderr[-1800:]}")
-            with PROG_LOCK:
-                prog["graded"][label] = {"status": "ok", "elapsed_s": round(dt, 1)}
-                save_prog(prog)
-            log(f"GRADE_OK [{label}] in {dt:.1f}s")
-            return label
+            last_err = ""
+            for att in range(1, 4):
+                proc = subprocess.run(cmd, env=FINAL_ENV, cwd=str(REPO_W3_DIR), capture_output=True, text=True)
+                dt = time.perf_counter() - t0
+                (LOG_DIR / f"grade_{label}.log").write_text(proc.stdout + "\n=== STDERR ===\n" + proc.stderr, encoding="utf-8")
+                if proc.returncode == 0:
+                    with PROG_LOCK:
+                        prog["graded"][label] = {"status": "ok", "elapsed_s": round(dt, 1), "attempts": att}
+                        save_prog(prog)
+                    log(f"GRADE_OK [{label}] in {dt:.1f}s (att={att})")
+                    return label
+                last_err = proc.stderr[-1800:]
+                log(f"GRADE_RETRY [{label}] att={att}/3 rc={proc.returncode}")
+                time.sleep(3.0)
+            raise RuntimeError(f"GRADE [{label}] FAILED after 3 attempts:\n{last_err}")
 
-        with ThreadPoolExecutor(max_workers=min(6, len(todo))) as pool:
+        with ThreadPoolExecutor(max_workers=min(2, len(todo))) as pool:
             futs = [pool.submit(_grade, it) for it in todo]
             for fut in as_completed(futs):
                 fut.result()

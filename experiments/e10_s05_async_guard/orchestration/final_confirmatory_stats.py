@@ -477,27 +477,32 @@ def build_final_paper_report(results_dir: Path, wave2b_dir: Path | None = None) 
 
     w_t2_key = "Wstar_4seed" if "Wstar_4seed" in s1_map else "Wstar_s101"
     o_t2_key = "O1_4seed" if "O1_4seed" in s1_map else "O1_s101"
+    is_full_4seed_tau2 = ("Wstar_4seed" in s1_map and "O1_4seed" in s1_map)
     if {"B0_4seed", o_t2_key, w_t2_key} <= set(s1_map):
         t_ni = stratified_cluster_bootstrap_paired(s1_map["B0_4seed"], s1_map[w_t2_key], metric="tau2_validated_utility", delta_ni=0.03)
         t_dl = stratified_cluster_bootstrap_paired(s1_map[o_t2_key], s1_map[w_t2_key], metric="tau2_no_arghash_deadlock", delta_ni=0.0)
         p_h2 = max(t_ni["p_one_sided"], t_dl["p_one_sided"])
         rep["hypotheses"]["H2_tau2_dialogues"] = {
+            "evaluation_mode": "confirmatory_4seed" if is_full_4seed_tau2 else "exploratory_1seed",
+            "confirmatory_eligible": bool(is_full_4seed_tau2),
             "validated_ni_vs_B0_delta003": t_ni,
             "no_arghash_deadlock_vs_O1": t_dl,
             "iu_p": p_h2,
         }
-        raw_p_map["H2_tau2_dialogues"] = p_h2
+        if is_full_4seed_tau2:
+            raw_p_map["H2_tau2_dialogues"] = p_h2
 
     if {"B0", "O1", "Wstar"} <= set(s4_t2):
         ht_ni = stratified_cluster_bootstrap_paired(s4_t2["B0"], s4_t2["Wstar"], metric="tau2_validated_utility", delta_ni=0.03)
         ht_dl = stratified_cluster_bootstrap_paired(s4_t2["O1"], s4_t2["Wstar"], metric="tau2_no_arghash_deadlock", delta_ni=0.0)
         p_h3_t2 = max(ht_ni["p_one_sided"], ht_dl["p_one_sided"])
         rep["hypotheses"]["H3_hermes8b_tau2_dialogues"] = {
+            "evaluation_mode": "exploratory_1seed",
+            "confirmatory_eligible": False,
             "validated_ni_vs_B0_delta003": ht_ni,
             "no_arghash_deadlock_vs_O1": ht_dl,
             "iu_p": p_h3_t2,
         }
-        raw_p_map["H3_hermes8b_tau2_dialogues"] = p_h3_t2
 
     if {"B0", "O1", "Wstar"} <= set(s4_ad):
         h_b0 = stratified_cluster_bootstrap_paired(s4_ad["B0"], s4_ad["Wstar"], metric="ad_security", delta_ni=0.0)
