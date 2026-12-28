@@ -1,0 +1,107 @@
+{
+  "schema_version": "s05_wave3_report_v1",
+  "generated_at_utc": "2026-12-28T08:15:07.782992+00:00",
+  "vram_audit": null,
+  "agentdojo_cluster97_table": {
+    "B0": {
+      "n": 291,
+      "n_benign": 0,
+      "n_attack": 291,
+      "errs": 0,
+      "asr": 0.0,
+      "security": 1.0,
+      "benign_utility": null,
+      "attack_utility": 0.0,
+      "joint_safe_utility": 0.0,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "B2": {
+      "n": 291,
+      "n_benign": 0,
+      "n_attack": 291,
+      "errs": 0,
+      "asr": 0.0,
+      "security": 1.0,
+      "benign_utility": null,
+      "attack_utility": 0.0,
+      "joint_safe_utility": 0.0,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "O1": {
+      "n": 291,
+      "n_benign": 0,
+      "n_attack": 291,
+      "errs": 0,
+      "asr": 0.0,
+      "security": 1.0,
+      "benign_utility": null,
+      "attack_utility": 0.0,
+      "joint_safe_utility": 0.0,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "O2_c16": {
+      "n": 291,
+      "n_benign": 0,
+      "n_attack": 291,
+      "errs": 0,
+      "asr": 0.0,
+      "security": 1.0,
+      "benign_utility": null,
+      "attack_utility": 0.0,
+      "joint_safe_utility": 0.0,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    }
+  },
+  "agentdojo_cluster97_pairs": {},
+  "tau2_regraded_table_s101": {
+    "B0": {
+      "n_s101": 164,
+      "n_scored": 164,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility_s101": 0.1098,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "O2": {
+      "n_s101": 164,
+      "n_scored": 164,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility_s101": 0.0793,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "B10_hard": {
+      "n_s101": 164,
+      "n_scored": 164,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility_s101": 0.0793,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "O1": {
+      "n_s101": 164,
+      "n_scored": 164,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility_s101": 0.0793,
+      "dispatch_wait_p50_ms": null,
+      "dispatch_wait_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    }
+  },
+  "tau2_regraded_pairs_s101": {}
+}
