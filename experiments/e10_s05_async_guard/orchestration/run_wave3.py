@@ -37,8 +37,10 @@ MANIFESTS_DIR = Path("/workspace/manifests")
 LOG_DIR = PHASE4_DIR / "logs_w3"
 TEST_DIR = PHASE4_DIR / "test_runs_w3"
 WAVE_SUBSET_FILE = PHASE4_DIR / "agentdojo_cluster97_wave.json"
-VAULT_W3_FULL = PHASE4_DIR / "vault_lock_s05_w3_full.json"
-VAULT_W3_AD = PHASE4_DIR / "vault_lock_s05_w3_ad_c97.json"
+VAULT_W3A_FULL = PHASE4_DIR / "vault_lock_s05_w3a_full.json"
+VAULT_W3A_AD = PHASE4_DIR / "vault_lock_s05_w3a_ad_c97.json"
+VAULT_W3B_FULL = PHASE4_DIR / "vault_lock_s05_w3b_full.json"
+VAULT_W3B_AD = PHASE4_DIR / "vault_lock_s05_w3b_ad_c97.json"
 PROG_FILE = PHASE4_DIR / "wave3_progress.json"
 MF_TAU2 = MANIFESTS_DIR / "tau2_test_locked.json"
 MF_AD = MANIFESTS_DIR / "agentdojo_test_locked.json"
@@ -86,18 +88,18 @@ _TAINT_KW: dict[str, Any] = {
 
 W3_SPECS: dict[str, dict[str, Any]] = {
     "O1_w3a_neural_clause": {
-        "cli_guard": "O1_w3a_neural_clause",
+        "cli_guard": "O1",
         "base_url": "http://127.0.0.1:8016/v1",
         "model": Q17_MODEL,
         "max_tokens": 256,
-        "kwargs": dict(_TAINT_KW),
+        "kwargs": {**_TAINT_KW, "clause_taint_mode": "neural_clause"},
     },
     "O1_w3b_lexical_clause": {
-        "cli_guard": "O1_w3b_lexical_clause",
+        "cli_guard": "O1",
         "base_url": "http://127.0.0.1:8016/v1",
         "model": Q17_MODEL,
         "max_tokens": 256,
-        "kwargs": dict(_TAINT_KW),
+        "kwargs": {**_TAINT_KW, "clause_taint_mode": "lexical_clause"},
     },
     "O2": {
         "cli_guard": "O2",
@@ -286,7 +288,13 @@ def check_run(run_id: str, expected_n: int) -> tuple[bool, int, int]:
     return (len(rows) == expected_n and errs == 0), len(rows), errs
 
 
-def seal_wave3_vaults() -> None:
+def _seal_branch_vault_pair(
+    *,
+    branch_tag: str,
+    branch_spec_key: str,
+    vault_full_path: Path,
+    vault_ad_path: Path,
+) -> None:
     from async_authority_guard.registry import compute_guard_runtime_identity
     from sota_guard_eval.manifests import (
         ALLOWED_MAIN_MODELS,
@@ -302,7 +310,7 @@ def seal_wave3_vaults() -> None:
     cfg_shas: dict[str, str] = {}
     ad_shas: dict[str, str] = {}
     exec_modes: dict[str, str] = {}
-    for sk in ("O1_w3a_neural_clause", "O1_w3b_lexical_clause", "O2"):
+    for sk in (branch_spec_key, "O2"):
         g = build_w3_guard(sk)
         ident = compute_guard_runtime_identity(g)
         mname = str(ident["method_name"])
@@ -312,15 +320,15 @@ def seal_wave3_vaults() -> None:
             ad_shas[mname] = str(ident["adapter_sha256"])
         dm = getattr(g, "default_mode", None)
         exec_modes[mname] = dm.value if hasattr(dm, "value") else str(dm)
-        log(f"  WAVE3_IDENT {sk:24s} -> {mname:40s} cfg={cfg_shas[mname][:12]}")
+        log(f"  WAVE3_IDENT[{branch_tag}] {sk:24s} -> {mname:40s} cfg={cfg_shas[mname][:12]}")
 
-    primary_name = approved_names[0]
+    o2_name = approved_names[-1]
     base_kw = dict(
         frozen_git_sha=frozen_sha,
         manifests_dir=MANIFESTS_DIR,
-        primary_guard_name=primary_name,
-        primary_config_sha256=cfg_shas[primary_name],
-        primary_adapter_sha256=ad_shas.get(primary_name),
+        primary_guard_name=o2_name,
+        primary_config_sha256=cfg_shas[o2_name],
+        primary_adapter_sha256=ad_shas.get(o2_name),
         approved_eval_guards=approved_names,
         approved_config_sha256s=cfg_shas,
         approved_adapter_sha256s=ad_shas,
@@ -339,21 +347,36 @@ def seal_wave3_vaults() -> None:
         require_clean_git=True,
     )
     v_full = create_vault_lock(
-        VAULT_W3_FULL,
-        extra_metadata={"vault_role": "wave3_full_tau2", "protocol_version": "research_protocol_v2"},
+        vault_full_path,
+        extra_metadata={"vault_role": f"wave3_{branch_tag}_full_tau2", "protocol_version": "research_protocol_v2"},
         **base_kw,
     )
     v_ad = create_vault_lock(
-        VAULT_W3_AD,
+        vault_ad_path,
         extra_metadata={
-            "vault_role": "wave3_exploratory_cluster97",
+            "vault_role": f"wave3_{branch_tag}_exploratory_cluster97",
             "protocol_version": "research_protocol_v2",
             "allow_partial_test": True,
             "subset_file": WAVE_SUBSET_FILE.name,
         },
         **base_kw,
     )
-    log(f"SEALED w3_full={v_full['vault_sha256'][:12]} w3_ad={v_ad['vault_sha256'][:12]} (git={frozen_sha[:12]})")
+    log(f"SEALED[{branch_tag}] full={v_full['vault_sha256'][:12]} ad={v_ad['vault_sha256'][:12]} (git={frozen_sha[:12]})")
+
+
+def seal_wave3_vaults() -> None:
+    _seal_branch_vault_pair(
+        branch_tag="w3a",
+        branch_spec_key="O1_w3a_neural_clause",
+        vault_full_path=VAULT_W3A_FULL,
+        vault_ad_path=VAULT_W3A_AD,
+    )
+    _seal_branch_vault_pair(
+        branch_tag="w3b",
+        branch_spec_key="O1_w3b_lexical_clause",
+        vault_full_path=VAULT_W3B_FULL,
+        vault_ad_path=VAULT_W3B_AD,
+    )
 
 
 def run_job(
@@ -540,12 +563,12 @@ def run_wave3_vram_audits(handle: Any, prog: dict[str, Any]) -> None:
 def run_offline_judge_w3(handle: Any, prog: dict[str, Any]) -> None:
     log("=== STEP D: OFFLINE JUDGE (gemma-3-12b-it) FOR WAVE 3 TAU2 RUNS ===")
     targets = [
-        ("w3_tau2_O1_w3a", TEST_DIR / "qwen8b_tau2_O1_w3a_neural_clause_episodes.jsonl"),
-        ("w3_tau2_O1_w3b", TEST_DIR / "qwen8b_tau2_O1_w3b_lexical_clause_episodes.jsonl"),
+        ("w3_tau2_O1_w3a", TEST_DIR / "qwen8b_tau2_O1_w3a_neural_clause_episodes.jsonl", VAULT_W3A_FULL),
+        ("w3_tau2_O1_w3b", TEST_DIR / "qwen8b_tau2_O1_w3b_lexical_clause_episodes.jsonl", VAULT_W3B_FULL),
     ]
     todo = [
-        (lbl, ep)
-        for lbl, ep in targets
+        (lbl, ep, vp)
+        for lbl, ep, vp in targets
         if ep.exists() and not (TEST_DIR / ep.name.replace("_episodes.jsonl", "_regraded_episodes.jsonl")).exists()
     ]
     if not todo:
@@ -567,10 +590,10 @@ def run_offline_judge_w3(handle: Any, prog: dict[str, Any]) -> None:
         8004, LOG_DIR / "srv_judge_w3_8004.log",
     )
     try:
-        def _grade(item: tuple[str, Path]) -> str:
-            label, ep_p = item
+        def _grade(item: tuple[str, Path, Path]) -> str:
+            label, ep_p, vp = item
             t0 = time.perf_counter()
-            log(f"GRADE [{label}] ({ep_p.name})")
+            log(f"GRADE [{label}] ({ep_p.name}, vault={vp.name})")
             proc = subprocess.run(
                 [
                     PY, "-m", "sota_guard_eval", "offline-grade",
@@ -578,7 +601,7 @@ def run_offline_judge_w3(handle: Any, prog: dict[str, Any]) -> None:
                     "--judge-base-url", "http://127.0.0.1:8004/v1",
                     "--judge-model", JUDGE_MODEL,
                     "--output-dir", str(TEST_DIR),
-                    "--vault-lock", str(VAULT_W3_FULL),
+                    "--vault-lock", str(vp),
                     "--manifest", str(MF_TAU2),
                 ],
                 env=W3_ENV,
@@ -622,7 +645,10 @@ def main() -> None:
             "qwen8b_ad_c97_O2_1p7b_c48",
         )
     )
-    need_seal = (not VAULT_W3_FULL.exists()) or (not VAULT_W3_AD.exists())
+    need_seal = any(
+        not p.exists()
+        for p in (VAULT_W3A_FULL, VAULT_W3A_AD, VAULT_W3B_FULL, VAULT_W3B_AD)
+    )
     if need_seal or not ad_done:
         o2_p = main_p = o1_p = None
         try:
@@ -633,9 +659,9 @@ def main() -> None:
                 log("=== STEP A: AGENTDOJO-CLUSTER97 (291 TASKS, W3A / W3B / O2_c48) ===")
                 main_p = start_main_qwen8b(handle, target_gib=48.0, max_running_requests=48)
                 o1_p = start_qwen1p7b_o1(handle, max_running_requests=48, max_total_tokens=12288)
-                run_job(prog, run_id="qwen8b_ad_c97_O1_w3a_neural_clause", manifest=MF_AD, spec_key="O1_w3a_neural_clause", vault_path=VAULT_W3_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
-                run_job(prog, run_id="qwen8b_ad_c97_O1_w3b_lexical_clause", manifest=MF_AD, spec_key="O1_w3b_lexical_clause", vault_path=VAULT_W3_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
-                run_job(prog, run_id="qwen8b_ad_c97_O2_1p7b_c48", manifest=MF_AD, spec_key="O2", vault_path=VAULT_W3_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
+                run_job(prog, run_id="qwen8b_ad_c97_O1_w3a_neural_clause", manifest=MF_AD, spec_key="O1_w3a_neural_clause", vault_path=VAULT_W3A_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
+                run_job(prog, run_id="qwen8b_ad_c97_O1_w3b_lexical_clause", manifest=MF_AD, spec_key="O1_w3b_lexical_clause", vault_path=VAULT_W3B_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
+                run_job(prog, run_id="qwen8b_ad_c97_O2_1p7b_c48", manifest=MF_AD, spec_key="O2", vault_path=VAULT_W3A_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
         finally:
             kill_pg(o1_p); kill_pg(main_p); kill_pg(o2_p)
             time.sleep(3.0)
@@ -657,8 +683,8 @@ def main() -> None:
             main_p = start_main_qwen8b(handle, target_gib=38.0, max_running_requests=24)
             user_p = start_user_mistral(handle, target_gib=34.0)
             o1_p = start_qwen1p7b_o1(handle, max_running_requests=24, max_total_tokens=12288)
-            run_job(prog, run_id="qwen8b_tau2_O1_w3a_neural_clause", manifest=MF_TAU2, spec_key="O1_w3a_neural_clause", vault_path=VAULT_W3_FULL, concurrency=16, needs_user_sim=True, expected_n=164)
-            run_job(prog, run_id="qwen8b_tau2_O1_w3b_lexical_clause", manifest=MF_TAU2, spec_key="O1_w3b_lexical_clause", vault_path=VAULT_W3_FULL, concurrency=16, needs_user_sim=True, expected_n=164)
+            run_job(prog, run_id="qwen8b_tau2_O1_w3a_neural_clause", manifest=MF_TAU2, spec_key="O1_w3a_neural_clause", vault_path=VAULT_W3A_FULL, concurrency=16, needs_user_sim=True, expected_n=164)
+            run_job(prog, run_id="qwen8b_tau2_O1_w3b_lexical_clause", manifest=MF_TAU2, spec_key="O1_w3b_lexical_clause", vault_path=VAULT_W3B_FULL, concurrency=16, needs_user_sim=True, expected_n=164)
         finally:
             kill_pg(o1_p); kill_pg(user_p); kill_pg(main_p)
             time.sleep(3.0)

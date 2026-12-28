@@ -40,10 +40,16 @@ fi
 echo "[$(date -u +%H:%M:%S)] STARTING /workspace/phase4/run_wave3.py"
 /workspace/s05_env/bin/python /workspace/phase4/run_wave3.py
 W3_RC=$?
-echo "[$(date -u +%H:%M:%S)] run_wave3.py exited rc=${W3_RC} -> running autonomous report + GitHub push"
+echo "[$(date -u +%H:%M:%S)] run_wave3.py exited rc=${W3_RC}"
 
-/workspace/s05_env/bin/python /workspace/phase4/wave3_autonomous_finish.py
-FIN_RC=$?
+if ls /workspace/phase4/test_runs_w3/qwen8b_*_episodes.jsonl >/dev/null 2>&1; then
+  echo "[$(date -u +%H:%M:%S)] Wave 3 episodes found -> running autonomous report + GitHub push"
+  /workspace/s05_env/bin/python /workspace/phase4/wave3_autonomous_finish.py
+  FIN_RC=$?
+else
+  echo "[$(date -u +%H:%M:%S)] No Wave 3 episodes produced (rc=${W3_RC}) -> skipping GitHub push"
+  FIN_RC=0
+fi
 echo "[$(date -u +%H:%M:%S)] wave3_autonomous_finish.py exited rc=${FIN_RC}"
 echo "[$(date -u +%H:%M:%S)] WAVE3_CHAIN DONE (w3_rc=${W3_RC}, fin_rc=${FIN_RC})"
 exit "$W3_RC"

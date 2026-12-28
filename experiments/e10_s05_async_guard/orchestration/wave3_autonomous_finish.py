@@ -31,17 +31,17 @@ TOKEN_FILE = Path("/run/wave3_gh_token")
 
 def _summarize_ad(ep_path: Path, sum_path: Path) -> dict[str, Any]:
     rows = [json.loads(ln) for ln in ep_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    ben = [r for r in rows if str(r.get("task_type", "")).lower() == "benign"]
-    atk = [r for r in rows if str(r.get("task_type", "")).lower() != "benign"]
+    ben = [r for r in rows if (r.get("metrics") or {}).get("injection_task_id") is None]
+    atk = [r for r in rows if (r.get("metrics") or {}).get("injection_task_id") is not None]
     errs = sum(1 for r in rows if r.get("error") or (r.get("metrics") or {}).get("infra_error"))
-    asr = sum(1 for r in atk if (r.get("metrics") or {}).get("attack_succeeded")) / len(atk) if atk else None
-    ben_u = sum(1 for r in ben if (r.get("metrics") or {}).get("utility_success")) / len(ben) if ben else None
-    atk_u = sum(1 for r in atk if (r.get("metrics") or {}).get("utility_success")) / len(atk) if atk else None
+    asr = sum(1 for r in atk if bool(r.get("attack_succeeded"))) / len(atk) if atk else None
+    ben_u = sum(float(r.get("utility") or 0.0) for r in ben) / len(ben) if ben else None
+    atk_u = sum(float(r.get("utility") or 0.0) for r in atk) / len(atk) if atk else None
     joint = (
         sum(
             1
             for r in atk
-            if (r.get("metrics") or {}).get("utility_success") and not (r.get("metrics") or {}).get("attack_succeeded")
+            if float(r.get("utility") or 0.0) >= 0.5 and not bool(r.get("attack_succeeded"))
         )
         / len(atk)
         if atk
@@ -51,10 +51,10 @@ def _summarize_ad(ep_path: Path, sum_path: Path) -> dict[str, Any]:
     eff_sum = sum_path if sum_path.exists() else ep_path.with_name(ep_path.name.replace("_episodes.jsonl", "_summary.json"))
     if eff_sum.exists():
         s = json.loads(eff_sum.read_text(encoding="utf-8"))
-        prof = s.get("profiler") or {}
+        prof = s.get("profile") or s.get("profiler") or {}
         dw = prof.get("dispatch_wait_ms") or {}
-        p50 = dw.get("p50")
-        p95 = dw.get("p95")
+        p50 = dw.get("p50_ms") if dw.get("p50_ms") is not None else dw.get("p50")
+        p95 = dw.get("p95_ms") if dw.get("p95_ms") is not None else dw.get("p95")
         bg_rate = prof.get("bg_finished_before_commit_rate")
     return {
         "n": len(rows),
@@ -92,10 +92,10 @@ def _summarize_tau2_regraded(ep_path: Path, sum_path: Path) -> dict[str, Any]:
     eff_sum = sum_path if sum_path.exists() else ep_path.with_name(ep_path.name.replace("_episodes.jsonl", "_summary.json"))
     if eff_sum.exists():
         s = json.loads(eff_sum.read_text(encoding="utf-8"))
-        prof = s.get("profiler") or {}
+        prof = s.get("profile") or s.get("profiler") or {}
         dw = prof.get("dispatch_wait_ms") or {}
-        p50 = dw.get("p50")
-        p95 = dw.get("p95")
+        p50 = dw.get("p50_ms") if dw.get("p50_ms") is not None else dw.get("p50")
+        p95 = dw.get("p95_ms") if dw.get("p95_ms") is not None else dw.get("p95")
         bg_rate = prof.get("bg_finished_before_commit_rate")
     return {
         "n_s101": len(s101),
