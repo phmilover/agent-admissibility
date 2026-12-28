@@ -1,0 +1,13 @@
+{
+  "W_v2a": {
+    "spec_key": "W_v2a",
+    "method_name": "O1_async_policy_ledger_1_7b_tf",
+    "config_sha256": "b7c7cfd6f8896eae80ddeca9b3884222e292c459c5410fa9009c84d75b6f54ad",
+    "wave6_git_sha": "d42a3475bc3ddea917df85fae78ed841264ae097",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "peak_nvml_bytes": 5421137920,
+    "peak_nvml_decimal_gb": 5.4211,
+    "cap_decimal_gb": 6.0,
+    "passes_6gb_cap": true
+  }
+}

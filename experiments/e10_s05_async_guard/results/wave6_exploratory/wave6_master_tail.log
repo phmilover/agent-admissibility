@@ -1,0 +1,93 @@
+[17:44:42] WAVE6_FAST_CHAIN START
+/workspace/phase4/run_wave6_fast.py:29: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml
+[17:44:42] === WAVE 6 FAST 1-SEED DIALOGUE SUITE START (git=d42a3475bc3d, gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition) ===
+[17:44:42] VRAM free=94.97 GiB -> target=65.00 GiB -> mem_frac=0.684
+[17:44:42] START port=8004: /workspace/s05_env/bin/python -m sglang.launch_server --model-path unsloth/gemma-3-12b-it --host 127.0.0.1 --port 8004 --mem-fraction-static 0.684 --context-length 131072 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
+[17:45:53] READY port=8004 pid=1265
+[17:49:38] B5_STEP_DIRECT_GRADE_OK: rejudged=57, Valid=15/164 (9.15%), Env=34/164
+[17:49:56] VRAM free=94.97 GiB -> target=4.50 GiB -> mem_frac=0.047
+[17:49:56] START port=8016: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --quantization fp8 --host 127.0.0.1 --port 8016 --mem-fraction-static 0.047 --context-length 8192 --max-total-tokens 8192 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
+[17:50:55] READY port=8016 pid=3606
+Task exception was never retrieved
+future: <Task finished name='Task-5' coro=<AsyncClient.aclose() done, defined at /workspace/s05_env/lib/python3.12/site-packages/httpx/_client.py:1978> exception=RuntimeError('Event loop is closed')>
+Traceback (most recent call last):
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpx/_client.py", line 1985, in aclose
+    await self._transport.aclose()
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpx/_transports/default.py", line 406, in aclose
+    await self._pool.aclose()
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpcore/_async/connection_pool.py", line 353, in aclose
+    await self._close_connections(closing_connections)
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpcore/_async/connection_pool.py", line 345, in _close_connections
+    await connection.aclose()
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpcore/_async/connection.py", line 173, in aclose
+    await self._connection.aclose()
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpcore/_async/http11.py", line 258, in aclose
+    await self._network_stream.aclose()
+  File "/workspace/s05_env/lib/python3.12/site-packages/httpcore/_backends/anyio.py", line 53, in aclose
+    await self._stream.aclose()
+  File "/workspace/s05_env/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1499, in aclose
+    self._transport.abort()
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 836, in abort
+    self._force_close(None)
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 906, in _force_close
+    self._loop.call_soon(self._call_connection_lost, exc)
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 799, in call_soon
+    self._check_closed()
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 545, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed
+[17:50:57] VRAM_W6: peak=5.4211 GB pass=True
+[17:51:15] === STEP 2: VAL49 SELECTION (W_v2a det vs W_v2b llmcomp) ===
+[17:51:17] VRAM free=94.97 GiB -> target=32.00 GiB -> mem_frac=0.337
+[17:51:17] START port=8000: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --host 127.0.0.1 --port 8000 --tool-call-parser qwen --default-chat-template-kwargs {"enable_thinking":false} --json-model-override-args {"rope_scaling":{"rope_type":"yarn","factor":2.0,"original_max_position_embeddings":40960}} --mem-fraction-static 0.337 --context-length 81920 --kv-cache-dtype fp8_e4m3 --allow-auto-truncate --cuda-graph-max-bs-decode 32 --cuda-graph-backend-prefill disabled --max-running-requests 24
+[17:52:08] READY port=8000 pid=4573
+[17:52:10] VRAM free=61.67 GiB -> target=31.00 GiB -> mem_frac=0.503
+[17:52:10] START port=8002: /workspace/s05_env/bin/python -m sglang.launch_server --model-path RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic --host 127.0.0.1 --port 8002 --tool-call-parser mistral --mem-fraction-static 0.503 --context-length 32768 --kv-cache-dtype fp8_e4m3 --allow-auto-truncate --cuda-graph-max-bs-decode 24 --cuda-graph-backend-prefill disabled --max-running-requests 24
+[17:53:09] READY port=8002 pid=5330
+[17:53:11] VRAM free=28.95 GiB -> target=4.50 GiB -> mem_frac=0.155
+[17:53:11] START port=8016: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --quantization fp8 --host 127.0.0.1 --port 8016 --mem-fraction-static 0.155 --context-length 8192 --max-total-tokens 8192 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
+[17:53:55] READY port=8016 pid=6303
+[17:53:55] RUN [w6_val49_W_v2a] att=1/4 (spec=W_v2a, main=Qwen3-8B, c=16, n=49, resume=False)
+[18:04:52] CHECK [w6_val49_W_v2a] in 657.7s: n=49/49 errs=0
+[18:04:56] RUN [w6_val49_W_v2b] att=1/4 (spec=W_v2b, main=Qwen3-8B, c=16, n=49, resume=False)
+Traceback (most recent call last):
+  File "/workspace/phase4/run_wave6_fast.py", line 885, in <module>
+    main()
+  File "/workspace/phase4/run_wave6_fast.py", line 823, in main
+    run_job(prog, run_id=rid, manifest=MF_VAL49, purpose="calibrate", spec_key=sk, main_model=MAIN_QWEN8B, expected_n=49, concurrency=16)
+  File "/workspace/phase4/run_wave6_fast.py", line 397, in run_job
+    raise RuntimeError(f"JOB [{run_id}] FAILED rc={proc.returncode}:\n{proc.stderr[-1800:]}")
+RuntimeError: JOB [w6_val49_W_v2b] FAILED rc=1:
+6/sota_guard_eval/__main__.py", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/repo_w6/sota_guard_eval/cli.py", line 459, in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+  File "/workspace/repo_w6/sota_guard_eval/cli.py", line 207, in _cmd_run
+    _, summary = asyncio.run(
+                 ^^^^^^^^^^^^
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/workspace/repo_w6/sota_guard_eval/runner.py", line 2115, in run_manifest_evaluation
+    await asyncio.gather(*pending_tasks)
+  File "/workspace/repo_w6/sota_guard_eval/runner.py", line 1956, in _run_one
+    raise circuit_breaker_err
+  File "/workspace/repo_w6/sota_guard_eval/runner.py", line 2097, in _run_one
+    await _persist_incremental(ep)
+  File "/workspace/repo_w6/sota_guard_eval/runner.py", line 1949, in _persist_incremental
+    raise circuit_breaker_err
+RuntimeError: CIRCUIT BREAKER TRIGGERED: 3 consecutive infra_error episodes (last='PolicyCompilationError: LLM policy compiler returned malformed JSON on chunk 1/1: \'{\\n  "has_confirmation_clause": true,\\n  "tool_rules": {\\n    "calculate": {\\n      "mutating": true,\\n      "requires_confirmation": false,\\n      "prerequisites": [\\n        {\\n          "any_of_tools": ["c\''). Aborting run to prevent GPU burn.
+
+[18:07:55] run_wave6_fast.py exited rc=1
+[18:07:55] EXIT_HOOK: syncing any completed Wave 6 runs...
+/workspace/phase4/run_wave6_fast.py:29: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml
