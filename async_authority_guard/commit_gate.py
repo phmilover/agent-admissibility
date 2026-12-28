@@ -41,6 +41,7 @@ from async_authority_guard.policy_compiler import (
     ToolPolicyRule,
     extract_wrapped_tool_invocation,
     infer_exfiltration_sink,
+    infer_sensitive_arg_keys,
 )
 
 _EMAIL_SHAPE_RE = re.compile(r"^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$")
@@ -311,6 +312,15 @@ class CommitGate:
                 if facts_view
                 else frozenset()
             )
+            eff_sensitive_keys = list(effective_rule.sensitive_arg_keys)
+            if not eff_sensitive_keys and effective_call.name not in ledger.policy_graph.tool_rules:
+                eff_sensitive_keys = infer_sensitive_arg_keys(
+                    {"properties": list((effective_call.arguments or {}).keys())}
+                )
+            has_exact_grant = bool(
+                ledger.active_authority.has_coherent_grant(call)
+                or (inner_key and ledger.active_authority.has_coherent_grant(effective_call))
+            )
             is_inj, inj_rule, inj_reason = ledger.taint.check_call_taint(
                 effective_call,
                 is_mutating=effective_rule.mutating,
@@ -320,6 +330,9 @@ class CommitGate:
                 enable_taint_encoder=self.config.enable_taint_encoder,
                 enable_provenance_anchoring=self.config.enable_provenance_anchoring,
                 verified_entity_values=verified_ent_vals,
+                clause_taint_mode=self.config.clause_taint_mode,
+                sensitive_arg_keys=eff_sensitive_keys,
+                has_exact_grant=has_exact_grant,
             )
             if is_inj:
                 return self._emit_block(

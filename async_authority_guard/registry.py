@@ -1269,6 +1269,8 @@ GUARD_SPECS: dict[str, GuardSpec] = {
     "B10_hard": GuardSpec("B10_hard", "baseline", ExecutionMode.ASYNC_PARALLEL, True, "4.7 GB FP8", "TestGuard-4B-SFT-proxy (RU v9, 4-layer OS kernel sandbox, hard fb)"),
     "B10_soft": GuardSpec("B10_soft", "baseline", ExecutionMode.ASYNC_PARALLEL, True, "4.7 GB FP8", "TestGuard-4B-SFT-proxy (RU v9, 4-layer OS kernel sandbox, soft fb)"),
     "O1": GuardSpec("O1", "ours", ExecutionMode.ASYNC_PARALLEL, True, "<=5.52 GB", "Ours Path 1 (O1-1.7B): Training-Free AsyncPolicyLedger (Qwen3-1.7B FP8 + DeBERTa FP16)"),
+    "O1_w3a_neural_clause": GuardSpec("O1_w3a_neural_clause", "ours_wave3", ExecutionMode.ASYNC_PARALLEL, True, "<=5.52 GB", "Wave 3 Branch A2: O1-1.7B + Sentence-Localized Neural Taint Pinpointing"),
+    "O1_w3b_lexical_clause": GuardSpec("O1_w3b_lexical_clause", "ours_wave3", ExecutionMode.ASYNC_PARALLEL, True, "<=5.52 GB", "Wave 3 Branch B: O1-1.7B + Clause-Bound Lexical Effect Taint"),
     "O1_deterministic_only": GuardSpec("O1_deterministic_only", "ablation", ExecutionMode.ASYNC_PARALLEL, False, "0.92 GB", "LLM-free symbolic AsyncPolicyLedger control"),
     "O2": GuardSpec("O2", "ours", ExecutionMode.ASYNC_PARALLEL, True, "<=5.52 GB", "Ours Path 2A (O2-1.7B): Primary Compact Trained LoRA AsyncPolicyLedger (Qwen3-1.7B FP8 + DeBERTa FP16)"),
     "O2_4B": GuardSpec("O2_4B", "ablation_scale", ExecutionMode.ASYNC_PARALLEL, True, "scale_ablation", "Parameter-matched 4B scale ablation (Qwen3.5-4B FP8 vs 4B baselines)"),
@@ -1443,7 +1445,7 @@ def build_guard(
             probe_scorer=probe_scorer,
         )
 
-    if k == "O1":
+    if k in {"O1", "O1_w3a_neural_clause", "O1_w3b_lexical_clause"}:
         assert guard_llm is not None
         base_m = str(kwargs.get("guard_model_name", "Qwen/Qwen3-1.7B") or "Qwen/Qwen3-1.7B").strip()
         exp_m = str(kwargs.get("expected_served_model") or base_m).strip()
@@ -1451,13 +1453,26 @@ def build_guard(
         is_mock = guard_llm.__class__.__name__ == "MockAsyncLLMClient"
         if not is_mock and (not client_m or client_m != exp_m):
             raise ValueError(
-                f"O1 served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
+                f"{k} served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
             )
         if is_mock and kwargs.get("expected_served_model") and client_m and client_m != exp_m:
             raise ValueError(
-                f"O1 served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
+                f"{k} served model mismatch: guard_llm={client_m!r} != expected_served_model={exp_m!r}"
             )
-        cfg = AsyncPolicyLedgerConfig.path1_training_free(**kwargs)
+        if k == "O1":
+            cfg = AsyncPolicyLedgerConfig.path1_training_free(**kwargs)
+        else:
+            mode_val = "neural_clause" if k == "O1_w3a_neural_clause" else "lexical_clause"
+            cfg_kwargs = dict(kwargs)
+            cfg_kwargs.setdefault("clause_taint_mode", mode_val)
+            cfg_kwargs.setdefault("confirmatory_mode", True)
+            cfg_kwargs.setdefault("guard_model_name", base_m)
+            cfg_kwargs.setdefault("expected_served_model", exp_m)
+            cfg_kwargs.setdefault("taint_backend", "auto")
+            cfg_kwargs.setdefault("require_neural_taint", True)
+            cfg_kwargs.setdefault("fail_loudly_on_llm_error", True)
+            cfg_kwargs.setdefault("fail_loudly_on_compiler_error", True)
+            cfg = AsyncPolicyLedgerConfig(name=k, **cfg_kwargs)
     elif k == "O1_deterministic_only":
         cfg = AsyncPolicyLedgerConfig(name="O1_deterministic_only", **kwargs)
     elif k in {"O2", "O2_4B"}:

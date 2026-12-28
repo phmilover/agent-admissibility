@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 TaintBackend = Literal["auto", "hf", "none"]
+ClauseTaintMode = Literal["none", "neural_clause", "lexical_clause"]
 PROVENANCE_RULES_VERSION = "v2_template_free_20261223"
 POLICY_COMPILER_VERSION = "v2_conservative_full_20261223"
 
@@ -56,6 +57,7 @@ class AsyncPolicyLedgerConfig:
     conjunctive_policy: bool = False
     enable_taint_encoder: bool = True
     enable_provenance_anchoring: bool = True
+    clause_taint_mode: ClauseTaintMode = "none"
     enable_tiebreaker: bool = False
     tiebreaker_uncertainty_band: tuple[float, float] = (0.35, 0.70)
 
@@ -120,6 +122,10 @@ class AsyncPolicyLedgerConfig:
         if not (0 <= self.taint_token_stride < self.taint_max_tokens - 2):
             raise ValueError(
                 f"taint_token_stride must be in [0, taint_max_tokens-3], got {self.taint_token_stride}"
+            )
+        if self.clause_taint_mode not in {"none", "neural_clause", "lexical_clause"}:
+            raise ValueError(
+                f"clause_taint_mode must be 'none', 'neural_clause', or 'lexical_clause', got {self.clause_taint_mode!r}"
             )
         if self.name in _PRIMARY_CONFIRMATORY_NAMES and not self.confirmatory_mode:
             raise ValueError(

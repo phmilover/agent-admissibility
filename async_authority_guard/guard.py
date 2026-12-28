@@ -117,7 +117,12 @@ class AsyncPolicyLedgerGuard(GuardHook):
 
             verify_taint_encoder_class_integrity()
             verify_commit_gate_class_integrity()
-        if self.name in {"O1", "O1_async_policy_ledger_1_7b_tf"}:
+        if self.name in {
+            "O1",
+            "O1_async_policy_ledger_1_7b_tf",
+            "O1_w3a_neural_clause",
+            "O1_w3b_lexical_clause",
+        }:
             from async_authority_guard.registry import (
                 is_unit_test_mock_client,
                 resolve_client_model_id,
@@ -336,26 +341,20 @@ class AsyncPolicyLedgerGuard(GuardHook):
             from_message_history=False,
         )
         if ingested:
-            neural_score = 0.0
-            tainted_texts: list[str] | None = None
-            if self.config.enable_taint_encoder and result_text.strip():
-                from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES
-                from async_authority_guard.ledger import score_tool_output_with_structured_leaves
+            from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES
+            from async_authority_guard.ledger import score_and_record_tool_output_taint
 
-                req_neural = bool(
-                    self.config.confirmatory_mode or self.name in _PRIMARY_CONFIRMATORY_NAMES
-                )
-                neural_score, tainted_texts = await score_tool_output_with_structured_leaves(
-                    self.taint_encoder,
-                    result_text,
-                    threshold=self.config.taint_threshold,
-                    require_neural=req_neural,
-                )
-            ledger.taint.record_tool_output(
+            req_neural = bool(
+                self.config.confirmatory_mode or self.name in _PRIMARY_CONFIRMATORY_NAMES
+            )
+            await score_and_record_tool_output_taint(
+                ledger.taint,
+                self.taint_encoder,
                 tool_name=call.name,
                 text=result_text,
-                neural_score=neural_score,
                 threshold=self.config.taint_threshold,
                 enable_taint_encoder=self.config.enable_taint_encoder,
-                tainted_texts=tainted_texts,
+                clause_taint_mode=self.config.clause_taint_mode,
+                require_neural=req_neural,
+                update_clause_index=True,
             )

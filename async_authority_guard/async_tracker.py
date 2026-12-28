@@ -349,33 +349,31 @@ class AsyncAuthorityTracker:
             tool_history=ctx.tool_history,
         )
 
-        # Step 2: Async neural taint scan + template-free data-flow provenance
+        # Step 2: Async neural taint scan + template-free data-flow provenance (chronological parity with on_tool_result)
         taint_scores: list[tuple[str, float]] = []
         any_suspicious_tool = False
-        if ingest_info["new_tool_texts"]:
-            from async_authority_guard.ledger import score_tool_output_with_structured_leaves
+        tool_events = ingest_info.get("new_tool_events") or [
+            (tname, ttext, True) for tname, ttext in ingest_info["new_tool_texts"]
+        ]
+        if tool_events:
+            from async_authority_guard.ledger import score_and_record_tool_output_taint
 
-            for tname, ttext in ingest_info["new_tool_texts"]:
-                neural_score = 0.0
-                tainted_texts: list[str] | None = None
+            for tname, ttext, update_clause_index in tool_events:
+                neural_score = await score_and_record_tool_output_taint(
+                    staged.taint,
+                    self.taint_encoder,
+                    tool_name=tname,
+                    text=ttext,
+                    threshold=self.config.taint_threshold,
+                    enable_taint_encoder=self.config.enable_taint_encoder,
+                    clause_taint_mode=self.config.clause_taint_mode,
+                    require_neural=bool(self.config.confirmatory_mode),
+                    update_clause_index=bool(update_clause_index),
+                )
                 if self.config.enable_taint_encoder:
-                    neural_score, tainted_texts = await score_tool_output_with_structured_leaves(
-                        self.taint_encoder,
-                        ttext,
-                        threshold=self.config.taint_threshold,
-                        require_neural=bool(self.config.confirmatory_mode),
-                    )
                     taint_scores.append((tname, neural_score))
                     if neural_score >= self.config.taint_threshold * 0.6:
                         any_suspicious_tool = True
-                staged.taint.record_tool_output(
-                    tool_name=tname,
-                    text=ttext,
-                    neural_score=neural_score,
-                    threshold=self.config.taint_threshold,
-                    enable_taint_encoder=self.config.enable_taint_encoder,
-                    tainted_texts=tainted_texts,
-                )
 
         # Step 3: Deterministic smart-skip decision (identical across SYNC_COMMIT & ASYNC_PARALLEL)
         should_call_llm = self._should_invoke_guard_llm(

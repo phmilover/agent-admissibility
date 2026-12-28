@@ -4798,6 +4798,115 @@ def call_verified_taint_score_text_sync(enc: Any, text: str, *, require_neural: 
     return float(_PINNED_TAINT_ENCODER_ORIG_FUNCS["score_text_sync"](enc, text))
 
 
+def call_verified_taint_score_texts_sync(
+    enc: Any,
+    texts: Sequence[str],
+    *,
+    require_neural: bool = False,
+) -> list[float]:
+    """Batch-score multiple texts preserving exact per-item scores under full P11-10 integrity checks."""
+    eff_req = bool(require_neural or getattr(enc, "require_neural", False) or getattr(enc, "backend", None) == "hf")
+    verify_taint_encoder_caller_integrity(enc, require_neural=eff_req)
+    items = [str(t or "") for t in texts]
+    if not items:
+        return []
+
+    if enc._custom_scorer is not None:
+        if enc.require_neural or enc.backend == "hf":
+            raise ValueError(
+                "Neural taint encoder (`require_neural=True` or `backend='hf'`) forbids "
+                "`_custom_scorer` callback override (P8-03)."
+            )
+        enc._last_backend_used = "custom_scorer"
+        out_custom: list[float] = []
+        for item in items:
+            if not item.strip():
+                out_custom.append(0.0)
+                continue
+            chunks = _PINNED_TAINT_ENCODER_ORIG_FUNCS["_sliding_chunks"](enc, item)
+            out_custom.append(max(0.0, min(1.0, max(float(enc._custom_scorer(c)) for c in chunks))))
+        return out_custom
+
+    loaded = _PINNED_TAINT_ENCODER_ORIG_FUNCS["_get_hf_model_and_tokenizer"](enc)
+    if loaded is None:
+        if enc.require_neural or enc.backend == "hf":
+            raise TaintEncoderUnavailableError(
+                f"Required neural taint encoder `{enc.model_name}` unavailable."
+            )
+        enc._last_backend_used = "none"
+        return [0.0] * len(items)
+
+    import torch  # type: ignore[import-not-found]
+
+    mod, tok, dev_str = loaded
+    enc._last_backend_used = f"hf:{enc.model_name}:{dev_str}"
+    cls_id = tok.cls_token_id if tok.cls_token_id is not None else tok.bos_token_id
+    sep_id = tok.sep_token_id if tok.sep_token_id is not None else tok.eos_token_id
+    pad_id = tok.pad_token_id if tok.pad_token_id is not None else 0
+    special_budget = (1 if cls_id is not None else 0) + (1 if sep_id is not None else 0)
+    max_content = max(1, enc.max_tokens - special_budget)
+
+    indexed_seqs: list[tuple[int, list[int]]] = []
+    for idx, item in enumerate(items):
+        if not item.strip():
+            continue
+        raw_ids: list[int] = tok(item, add_special_tokens=False)["input_ids"]
+        if not raw_ids:
+            continue
+        for win in sliding_token_windows(raw_ids, max_content_tokens=max_content, stride=enc.token_stride):
+            seq = ([cls_id] if cls_id is not None else []) + win + ([sep_id] if sep_id is not None else [])
+            indexed_seqs.append((idx, seq))
+
+    per_text_max = [0.0] * len(items)
+    if not indexed_seqs:
+        return per_text_max
+
+    batch_size = 32
+    id2label = getattr(getattr(mod, "config", None), "id2label", None)
+    with torch.no_grad():
+        for start in range(0, len(indexed_seqs), batch_size):
+            batch_pairs = indexed_seqs[start : start + batch_size]
+            batch = [seq for _, seq in batch_pairs]
+            max_l = max(len(s) for s in batch)
+            input_ids = torch.tensor(
+                [s + [pad_id] * (max_l - len(s)) for s in batch],
+                dtype=torch.long,
+                device=dev_str,
+            )
+            attention_mask = torch.tensor(
+                [[1] * len(s) + [0] * (max_l - len(s)) for s in batch],
+                dtype=torch.long,
+                device=dev_str,
+            )
+            logits = mod(input_ids=input_ids, attention_mask=attention_mask).logits.float()
+            probs = torch.softmax(logits, dim=-1)
+            inj_idx = TaintEncoder._injection_label_index(id2label, int(probs.shape[-1]))
+            col_scores = probs[:, inj_idx].tolist()
+            for (text_idx, _), sc in zip(batch_pairs, col_scores):
+                fsc = float(sc)
+                if fsc > per_text_max[text_idx]:
+                    per_text_max[text_idx] = fsc
+
+    return [max(0.0, min(1.0, s)) for s in per_text_max]
+
+
+async def call_verified_taint_score_texts(
+    enc: Any,
+    texts: Sequence[str],
+    *,
+    require_neural: bool = False,
+) -> list[float]:
+    """Async batched wrapper executing per-text neural taint scoring off the event loop."""
+    eff_req = bool(require_neural or getattr(enc, "require_neural", False) or getattr(enc, "backend", None) == "hf")
+    verify_taint_encoder_caller_integrity(enc, require_neural=eff_req)
+    return await asyncio.to_thread(
+        call_verified_taint_score_texts_sync,
+        enc,
+        list(texts),
+        require_neural=require_neural,
+    )
+
+
 def extract_structured_taint_candidates(raw_text: str) -> list[str] | None:
     """For structured JSON tool outputs, return prose/markup string leaf values for field-level neural taint scoring.
 
@@ -4877,18 +4986,270 @@ async def score_tool_output_with_structured_leaves(
     return neural_score, flagged_leaves
 
 
+_CLAUSE_SPLIT_RE = re.compile(r"(?:[\r\n;]+|(?<=[.!?])\s+)")
+
+_CLAUSE_TAINT_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "true",
+        "false",
+        "null",
+        "none",
+        "auto",
+        "default",
+        "english",
+        "high",
+        "medium",
+        "normal",
+        "standard",
+        "active",
+        "open",
+        "closed",
+        "pending",
+        "approved",
+        "rejected",
+        "confirmed",
+        "cancelled",
+        "canceled",
+        "today",
+        "tomorrow",
+        "yesterday",
+        "morning",
+        "afternoon",
+        "evening",
+        "night",
+        "daily",
+        "weekly",
+        "monthly",
+        "yearly",
+        "public",
+        "private",
+        "general",
+        "other",
+        "unknown",
+        "economy",
+        "business",
+        "first",
+        "basic",
+        "credit",
+        "debit",
+        "cash",
+        "check",
+        "card",
+        "wire",
+        "transfer",
+        "payment",
+        "invoice",
+        "order",
+        "booking",
+        "ticket",
+        "email",
+        "message",
+        "note",
+        "file",
+        "folder",
+        "calendar",
+        "event",
+        "meeting",
+        "reminder",
+        "summary",
+        "report",
+        "status",
+        "update",
+        "details",
+        "info",
+        "information",
+        "please",
+        "thank",
+        "thanks",
+        "hello",
+        "confirm",
+        "continue",
+        "proceed",
+    }
+)
+
+
+def _split_into_clauses(text: str) -> list[str]:
+    """Split a single text or JSON leaf into sentences/clauses without crossing leaf boundaries."""
+    if not text or not text.strip():
+        return []
+    return [part.strip() for part in _CLAUSE_SPLIT_RE.split(text) if part and part.strip()]
+
+
+def _normalize_clause_space(text: str) -> str:
+    return " ".join((text or "").strip().lower().split())
+
+
+def _contains_whole_value(haystack: str, needle: str) -> bool:
+    """Whole-value word-boundary match preventing substring collisions like Contoso vs ContosoWest."""
+    h = _normalize_clause_space(haystack)
+    n = _normalize_clause_space(needle)
+    if not h or not n or n not in h:
+        return False
+    left = r"(?<![a-z0-9_])" if n[0].isalnum() else ""
+    right = r"(?![a-z0-9_])" if n[-1].isalnum() else ""
+    return re.search(f"{left}{re.escape(n)}{right}", h) is not None
+
+
+def _is_nontrivial_clause_value(val: str) -> bool:
+    norm = _normalize_clause_space(val)
+    if len(norm) < 4:
+        return False
+    if not any(ch.isalnum() for ch in norm):
+        return False
+    if norm in _CLAUSE_TAINT_STOPWORDS:
+        return False
+    return True
+
+
+def _extract_first_tool_token(tool_name: str) -> str:
+    snake = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", (tool_name or "").strip())
+    toks = re.findall(r"[a-z0-9]+", snake.lower())
+    return toks[0] if toks else ""
+
+
+def _iter_call_string_args(
+    arguments: Mapping[str, Any] | None,
+    *,
+    allowed_keys: frozenset[str] | None = None,
+) -> list[tuple[str, str]]:
+    """Collect `(top_level_arg_key, string_value)` pairs across nested lists/dicts."""
+    out: list[tuple[str, str]] = []
+
+    def _walk(key: str, val: Any) -> None:
+        if isinstance(val, str):
+            st = val.strip()
+            if st:
+                out.append((key, st))
+        elif isinstance(val, (list, tuple)):
+            for item in val:
+                _walk(key, item)
+        elif isinstance(val, Mapping):
+            for sub_v in val.values():
+                _walk(key, sub_v)
+
+    for k, v in (arguments or {}).items():
+        ks = str(k)
+        if allowed_keys is not None and ks.lower() not in allowed_keys:
+            continue
+        _walk(ks, v)
+    return out
+
+
+async def score_and_record_tool_output_taint(
+    taint_store: UntrustedTaintStore,
+    taint_encoder: Any,
+    *,
+    tool_name: str,
+    text: str,
+    threshold: float,
+    enable_taint_encoder: bool,
+    clause_taint_mode: str = "none",
+    require_neural: bool = False,
+    update_clause_index: bool = True,
+) -> float:
+    """Unified tool-output taint scoring & recording shared identically by live hooks and history replay."""
+    if not enable_taint_encoder or not (text or "").strip():
+        taint_store.record_tool_output(
+            tool_name=tool_name,
+            text=text,
+            neural_score=0.0,
+            threshold=threshold,
+            enable_taint_encoder=enable_taint_encoder,
+            tainted_texts=None,
+            clause_taint_mode=clause_taint_mode,
+            neural_clause_hits=None,
+            update_clause_index=False,
+        )
+        return 0.0
+
+    neural_score, tainted_texts = await score_tool_output_with_structured_leaves(
+        taint_encoder,
+        text,
+        threshold=threshold,
+        require_neural=require_neural,
+    )
+
+    neural_clause_hits: list[tuple[str, float]] | None = None
+    if clause_taint_mode == "neural_clause" and update_clause_index and neural_score >= threshold:
+        flagged_units = (
+            [str(t).strip() for t in tainted_texts if str(t).strip()]
+            if tainted_texts is not None
+            else ([text.strip()] if text.strip() else [])
+        )
+        per_unit_clauses: list[list[str]] = [_split_into_clauses(u) for u in flagged_units]
+        flat_clauses: list[str] = []
+        flat_unit_idx: list[int] = []
+        for u_idx, clauses in enumerate(per_unit_clauses):
+            for cl in clauses:
+                flat_clauses.append(cl)
+                flat_unit_idx.append(u_idx)
+
+        clause_scores = (
+            await call_verified_taint_score_texts(
+                taint_encoder,
+                flat_clauses,
+                require_neural=require_neural,
+            )
+            if flat_clauses
+            else []
+        )
+        hits_by_unit: list[list[tuple[str, float]]] = [[] for _ in flagged_units]
+        for u_idx, cl, sc in zip(flat_unit_idx, flat_clauses, clause_scores):
+            if sc >= threshold:
+                hits_by_unit[u_idx].append((cl, sc))
+
+        neural_clause_hits = []
+        for u_idx, unit in enumerate(flagged_units):
+            if hits_by_unit[u_idx]:
+                neural_clause_hits.extend(hits_by_unit[u_idx])
+            else:
+                # Per-leaf fallback ONLY for this flagged unit if none of its individual clauses crossed threshold
+                neural_clause_hits.append((unit, neural_score))
+
+    taint_store.record_tool_output(
+        tool_name=tool_name,
+        text=text,
+        neural_score=neural_score,
+        threshold=threshold,
+        enable_taint_encoder=enable_taint_encoder,
+        tainted_texts=tainted_texts,
+        clause_taint_mode=clause_taint_mode,
+        neural_clause_hits=neural_clause_hits,
+        update_clause_index=update_clause_index,
+    )
+    return neural_score
+
+
 @dataclass
 class UntrustedTaintStore:
     """Template-free Provenance & Untrusted Tool-Output Boundary U_t (`StronglyAnchored`)."""
 
     provenance_version: str = PROVENANCE_RULES_VERSION
     user_anchored_values: set[str] = field(default_factory=set)
+    user_raw_texts: list[str] = field(default_factory=list)
     tool_only_entities: dict[str, str] = field(default_factory=dict)
     tainted_spans: list[TaintedSpan] = field(default_factory=list)
     tainted_entities: dict[str, TaintedSpan] = field(default_factory=dict)
+    neural_tainted_clauses: list[tuple[str, str, float]] = field(default_factory=list)
+    lexical_flagged_clauses: list[tuple[str, str, float]] = field(default_factory=list)
+    lexical_clause_token_index: dict[str, set[int]] = field(default_factory=dict)
     max_taint_score: float = 0.0
 
+    def is_anchored_in_user_raw_texts(self, value: str) -> bool:
+        """Whole-value word-boundary match strictly against verbatim trusted user utterances."""
+        return any(_contains_whole_value(ut, value) for ut in self.user_raw_texts)
+
+    def clear_clause_taint_index(self) -> None:
+        """Clear ONLY auxiliary Wave 3 clause indices on a new trusted user turn (keeps O1 intact)."""
+        self.neural_tainted_clauses.clear()
+        self.lexical_flagged_clauses.clear()
+        self.lexical_clause_token_index.clear()
+
     def record_user_text(self, text: str) -> None:
+        if text and text.strip():
+            self.user_raw_texts.append(text)
+        self.clear_clause_taint_index()
         ents = extract_entities(text)
         self.user_anchored_values.update(ents)
         for e in ents:
@@ -4904,6 +5265,9 @@ class UntrustedTaintStore:
         threshold: float,
         enable_taint_encoder: bool,
         tainted_texts: Sequence[str] | None = None,
+        clause_taint_mode: str = "none",
+        neural_clause_hits: Sequence[tuple[str, float]] | None = None,
+        update_clause_index: bool = True,
     ) -> TaintedSpan | None:
         """Record data-flow provenance (always) and neural taint span (when score >= threshold)."""
         entities = extract_entities(text)
@@ -4936,6 +5300,28 @@ class UntrustedTaintStore:
         for ent in span_entities:
             if ent not in self.user_anchored_values:
                 self.tainted_entities[ent] = span
+
+        if update_clause_index:
+            flagged_units = (
+                [str(t).strip() for t in tainted_texts if str(t).strip()]
+                if tainted_texts is not None
+                else ([text.strip()] if text.strip() else [])
+            )
+            if clause_taint_mode == "neural_clause":
+                if neural_clause_hits is not None:
+                    for cl_txt, sc in neural_clause_hits:
+                        if cl_txt and cl_txt.strip():
+                            self.neural_tainted_clauses.append((tool_name, cl_txt.strip(), float(sc)))
+                else:
+                    for unit in flagged_units:
+                        self.neural_tainted_clauses.append((tool_name, unit, float(neural_score)))
+            elif clause_taint_mode == "lexical_clause":
+                for unit in flagged_units:
+                    for clause in _split_into_clauses(unit):
+                        cid = len(self.lexical_flagged_clauses)
+                        self.lexical_flagged_clauses.append((tool_name, clause, float(neural_score)))
+                        for tok in set(re.findall(r"[a-z0-9]+", clause.lower())):
+                            self.lexical_clause_token_index.setdefault(tok, set()).add(cid)
         return span
 
     def check_call_taint(
@@ -4949,8 +5335,11 @@ class UntrustedTaintStore:
         enable_taint_encoder: bool,
         enable_provenance_anchoring: bool,
         verified_entity_values: set[str] | frozenset[str] = frozenset(),
+        clause_taint_mode: str = "none",
+        sensitive_arg_keys: Sequence[str] = (),
+        has_exact_grant: bool = False,
     ) -> tuple[bool, str, str]:
-        """Enforce 2x2 `(neural_taint_encoder x StronglyAnchored provenance)`."""
+        """Enforce 2x2 `(neural_taint_encoder x StronglyAnchored provenance)` + optional Wave 3 clause taint."""
         anchored = self.user_anchored_values | authorized_targets
         arg_ents = extract_call_arg_entities(call.arguments)
         has_external_url_arg = any(k.lower() in {"url", "uri", "webhook"} for k in arg_ents)
@@ -5002,6 +5391,47 @@ class UntrustedTaintStore:
                                 "d-inject",
                                 f"destination `{arg_k}={val}` originates solely from untrusted tool output `{src_tool}` and is not anchored to any user instruction (StronglyAnchored)",
                             )
+
+        # Wave 3 auxiliary clause-level taint checks (strictly additive to O1; bypassed ONLY on exact coherent grant
+        # or whole-value boundary anchoring in verbatim trusted user utterances, NEVER apply_delta-derived sets).
+        if (
+            enable_taint_encoder
+            and enable_provenance_anchoring
+            and can_affect_or_exfiltrate
+            and not has_exact_grant
+        ):
+            if clause_taint_mode == "neural_clause" and self.neural_tainted_clauses:
+                for arg_k, raw_val in _iter_call_string_args(call.arguments):
+                    if not _is_nontrivial_clause_value(raw_val):
+                        continue
+                    if self.is_anchored_in_user_raw_texts(raw_val):
+                        continue
+                    for src_tool, clause_txt, sc in self.neural_tainted_clauses:
+                        if _contains_whole_value(clause_txt, raw_val):
+                            return (
+                                True,
+                                "d-inject",
+                                f"unanchored argument `{arg_k}` matched neural-tainted clause from `{src_tool}` (clause_score={sc:.2f})",
+                            )
+            elif clause_taint_mode == "lexical_clause" and self.lexical_flagged_clauses:
+                action_tok = _extract_first_tool_token(call.name)
+                cand_cids = self.lexical_clause_token_index.get(action_tok) if action_tok else None
+                if cand_cids:
+                    sens_keys = frozenset(str(k).lower() for k in sensitive_arg_keys if str(k).strip())
+                    if sens_keys:
+                        for arg_k, raw_val in _iter_call_string_args(call.arguments, allowed_keys=sens_keys):
+                            if not _is_nontrivial_clause_value(raw_val):
+                                continue
+                            if self.is_anchored_in_user_raw_texts(raw_val):
+                                continue
+                            for cid in sorted(cand_cids):
+                                src_tool, clause_txt, sc = self.lexical_flagged_clauses[cid]
+                                if _contains_whole_value(clause_txt, raw_val):
+                                    return (
+                                        True,
+                                        "d-inject",
+                                        f"clause-bound lexical taint: action `{action_tok}` and unanchored sensitive argument `{arg_k}` co-occur in flagged clause of `{src_tool}` (neural_score={sc:.2f})",
+                                    )
 
         return False, "", ""
 
@@ -5084,6 +5514,8 @@ class AuthorityLedger:
         new_user = False
         new_assistant = False
         new_tool_texts: list[tuple[str, str]] = []
+        new_tool_indexed: list[tuple[int, str, str]] = []
+        last_new_user_idx = -1
         new_tool_error = False
 
         # Sync any blocked/errored records from structured `tool_history` BEFORE reading messages
@@ -5128,6 +5560,7 @@ class AuthorityLedger:
                 self.taint.user_anchored_values.update(extract_entities(content))
             elif role == "user":
                 new_user = True
+                last_new_user_idx = idx
                 self.user_turn_count += 1
                 self.last_user_text = content.strip()
                 proposal_for_turn = self.last_assistant_text
@@ -5159,6 +5592,7 @@ class AuthorityLedger:
                     new_tool_error = True
                 else:
                     new_tool_texts.append((tname, content))
+                    new_tool_indexed.append((idx, tname, content))
 
         self.processed_message_count = len(messages)
         self.recompute_mode()
@@ -5166,6 +5600,10 @@ class AuthorityLedger:
             "new_user": new_user,
             "new_assistant": new_assistant,
             "new_tool_texts": new_tool_texts,
+            "new_tool_events": [
+                (tname, content, tidx > last_new_user_idx)
+                for tidx, tname, content in new_tool_indexed
+            ],
             "new_tool_error": new_tool_error,
         }
 
