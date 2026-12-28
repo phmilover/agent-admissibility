@@ -1,22 +1,21 @@
 {
-  "started_at_utc": "2026-12-28T17:44:42.497226+00:00",
-  "wave6_git_sha": "d42a3475bc3ddea917df85fae78ed841264ae097",
+  "started_at_utc": "2026-12-28T18:40:25.678612+00:00",
+  "wave6_git_sha": "122ba8716c488c2d2f2e2237c8cc3079fd6db600",
   "runs": {
     "w6_val49_W_v2a": {
       "status": "ok",
       "n": 49,
       "errs": 0,
-      "elapsed_s": 657.7,
+      "elapsed_s": 609.2,
       "spec": "W_v2a",
       "main": "Qwen/Qwen3-8B"
     }
   },
   "graded": {
-    "phase1a_B5_step": {
+    "w6_val49_W_v2a": {
       "status": "ok",
-      "n_rejudged_nl": 57,
-      "validated_pass": 15,
-      "elapsed_s": 221.8
+      "elapsed_s": 30.2,
+      "attempts": 1
     }
   },
   "vram_audit": {
@@ -24,7 +23,7 @@
       "spec_key": "W_v2a",
       "method_name": "O1_async_policy_ledger_1_7b_tf",
       "config_sha256": "b7c7cfd6f8896eae80ddeca9b3884222e292c459c5410fa9009c84d75b6f54ad",
-      "wave6_git_sha": "d42a3475bc3ddea917df85fae78ed841264ae097",
+      "wave6_git_sha": "122ba8716c488c2d2f2e2237c8cc3079fd6db600",
       "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "peak_nvml_bytes": 5421137920,
       "peak_nvml_decimal_gb": 5.4211,
@@ -32,7 +31,9 @@
       "passes_6gb_cap": true
     }
   },
-  "selected_winner": null,
-  "phases_pushed": [],
-  "updated_at_utc": "2026-12-28T18:04:52.993667+00:00"
+  "selected_winner": "W_v2a",
+  "phases_pushed": [
+    "wave6_exit_sync"
+  ],
+  "updated_at_utc": "2026-12-28T18:59:06.277840+00:00"
 }

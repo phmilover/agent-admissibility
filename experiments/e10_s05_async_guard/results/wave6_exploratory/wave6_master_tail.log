@@ -1,10 +1,29 @@
-[18:39:06] WAVE6_FAST_CHAIN START
+[18:40:29] WAVE6_FAST_CHAIN START
 /workspace/phase4/run_wave6_fast.py:29: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
   import pynvml
-[18:39:06] === WAVE 6 FAST 1-SEED DIALOGUE SUITE START (git=122ba8716c48, gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition) ===
-[18:39:06] SKIP_STEP0: B5_step regraded file already present in results_repo
-[18:39:06] VRAM free=94.97 GiB -> target=4.50 GiB -> mem_frac=0.047
-[18:39:06] START port=8016: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --quantization fp8 --host 127.0.0.1 --port 8016 --mem-fraction-static 0.047 --context-length 8192 --max-total-tokens 8192 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
-[18:40:25] EXIT_HOOK: syncing any completed Wave 6 runs...
-/workspace/phase4/run_wave6_fast.py:29: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml
+[18:40:29] === WAVE 6 FAST 1-SEED DIALOGUE SUITE START (git=122ba8716c48, gpu=NVIDIA RTX PRO 6000 Blackwell Server Edition) ===
+[18:40:29] SKIP_STEP0: B5_step regraded file already present in results_repo
+[18:40:30] VRAM free=94.97 GiB -> target=4.50 GiB -> mem_frac=0.047
+[18:40:30] START port=8016: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --quantization fp8 --host 127.0.0.1 --port 8016 --mem-fraction-static 0.047 --context-length 8192 --max-total-tokens 8192 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
+[18:41:58] READY port=8016 pid=5564
+[18:42:01] VRAM_W6: peak=5.4211 GB pass=True
+[18:42:19] === STEP 2: VAL49 VALIDATION ON W_v2a (deterministic strict_entity_v3) ===
+[18:42:21] VRAM free=94.97 GiB -> target=32.00 GiB -> mem_frac=0.337
+[18:42:21] START port=8000: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --host 127.0.0.1 --port 8000 --tool-call-parser qwen --default-chat-template-kwargs {"enable_thinking":false} --json-model-override-args {"rope_scaling":{"rope_type":"yarn","factor":2.0,"original_max_position_embeddings":40960}} --mem-fraction-static 0.337 --context-length 81920 --kv-cache-dtype fp8_e4m3 --allow-auto-truncate --cuda-graph-max-bs-decode 32 --cuda-graph-backend-prefill disabled --max-running-requests 24
+[18:43:35] READY port=8000 pid=6750
+[18:43:37] VRAM free=61.67 GiB -> target=31.00 GiB -> mem_frac=0.503
+[18:43:37] START port=8002: /workspace/s05_env/bin/python -m sglang.launch_server --model-path RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic --host 127.0.0.1 --port 8002 --tool-call-parser mistral --mem-fraction-static 0.503 --context-length 32768 --kv-cache-dtype fp8_e4m3 --allow-auto-truncate --cuda-graph-max-bs-decode 24 --cuda-graph-backend-prefill disabled --max-running-requests 24
+[18:44:58] READY port=8002 pid=7629
+[18:45:00] VRAM free=28.95 GiB -> target=4.50 GiB -> mem_frac=0.155
+[18:45:00] START port=8016: /workspace/s05_env/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --quantization fp8 --host 127.0.0.1 --port 8016 --mem-fraction-static 0.155 --context-length 8192 --max-total-tokens 8192 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
+[18:45:59] READY port=8016 pid=8807
+[18:45:59] RUN [w6_val49_W_v2a] att=1/4 (spec=W_v2a, main=Qwen3-8B, c=16, n=49, resume=False)
+[18:56:08] CHECK [w6_val49_W_v2a] in 609.2s: n=49/49 errs=0
+[18:56:56] VRAM free=94.97 GiB -> target=65.00 GiB -> mem_frac=0.684
+[18:56:56] START port=8004: /workspace/s05_env/bin/python -m sglang.launch_server --model-path unsloth/gemma-3-12b-it --host 127.0.0.1 --port 8004 --mem-fraction-static 0.684 --context-length 131072 --allow-auto-truncate --cuda-graph-max-bs-decode 16 --cuda-graph-backend-prefill disabled
+[18:58:17] READY port=8004 pid=13980
+[18:58:17] GRADE [w6_val49_W_v2a] att=1/3 (w6_val49_W_v2a_episodes.jsonl, repo=repo_w6)
+[18:58:48] GRADE_OK [w6_val49_W_v2a] in 30.2s
+[18:59:06] VAL49_W_v2a: Valid=0.0408 Env=0.1429 rep_ah=7 unlock=0.3333
+[18:59:06] SEALED vault_lock_wave6_W_v2a.json primary=b7c7cfd6f889 git=122ba8716c48
+[18:59:06] SEALED vault_lock_wave6_o1.json primary=33d4c6bad80e git=122ba8716c48
