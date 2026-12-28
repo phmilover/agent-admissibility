@@ -1,0 +1,41 @@
+{
+  "started_at_utc": "2026-12-28T09:44:36.017816+00:00",
+  "w4_git_sha": "a4ab3484d606df0d1801aa9e19a5a19d1bfadaf4",
+  "runs": {
+    "qwen8b_ad_c97_O1_w4c_hybrid_clause": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 278.2,
+      "manifest": "agentdojo_test_locked.json"
+    },
+    "qwen8b_val49_B0": {
+      "status": "ok",
+      "n": 49,
+      "expected": 49,
+      "errs": 0,
+      "elapsed_s": 729.6,
+      "manifest": "tau2_val_calibrate_dedup.json"
+    },
+    "qwen8b_val49_O1": {
+      "status": "ok",
+      "n": 49,
+      "expected": 49,
+      "errs": 0,
+      "elapsed_s": 616.9,
+      "manifest": "tau2_val_calibrate_dedup.json"
+    },
+    "qwen8b_val49_O1_w3a": {
+      "status": "ok",
+      "n": 49,
+      "expected": 49,
+      "errs": 0,
+      "elapsed_s": 1080.7,
+      "manifest": "tau2_val_calibrate_dedup.json"
+    }
+  },
+  "graded": {},
+  "vram_audit": {},
+  "updated_at_utc": "2026-12-28T10:34:51.914708+00:00"
+}
