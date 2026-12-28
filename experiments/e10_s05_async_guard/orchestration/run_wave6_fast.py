@@ -29,6 +29,7 @@ from typing import Any
 import pynvml
 
 REPO_W6_DIR = Path("/workspace/repo_w6")
+REPO_WSTAR_DIR = Path("/workspace/repo_wstar")
 RESULTS_REPO = Path("/workspace/results_repo")
 PHASE4_DIR = Path("/workspace/phase4")
 MANIFESTS_DIR = Path("/workspace/manifests")
@@ -406,7 +407,13 @@ def run_job(
     raise RuntimeError(f"ABORT [{run_id}]: failed to reach {expected_n}/{expected_n} errs=0")
 
 
-def grade_sequential(handle: Any, prog: dict[str, Any], items: list[tuple[str, Path, Path, Path | None, Path]]) -> None:
+def grade_sequential(
+    handle: Any,
+    prog: dict[str, Any],
+    items: list[tuple[str, Path, Path, Path | None, Path]],
+    *,
+    repo_dir: Path = REPO_W6_DIR,
+) -> None:
     """Offline `unsloth/gemma-3-12b-it` regrading strictly 1 file at a time with 3 retries (zero timeout risk!)."""
     todo = [
         it for it in items
@@ -415,6 +422,7 @@ def grade_sequential(handle: Any, prog: dict[str, Any], items: list[tuple[str, P
     if not todo:
         log("SKIP_GRADE: all targets already regraded")
         return
+    grade_env = dict(W6_ENV, PYTHONPATH=str(repo_dir))
     j_mf = compute_mem_frac(handle, 65.0)
     jp = start_sglang(
         [
@@ -446,8 +454,8 @@ def grade_sequential(handle: Any, prog: dict[str, Any], items: list[tuple[str, P
             ok = False
             last_err = ""
             for att in range(1, 4):
-                log(f"GRADE [{label}] att={att}/3 ({ep_p.name})")
-                proc = subprocess.run(cmd, env=W6_ENV, cwd=str(REPO_W6_DIR), capture_output=True, text=True)
+                log(f"GRADE [{label}] att={att}/3 ({ep_p.name}, repo={repo_dir.name})")
+                proc = subprocess.run(cmd, env=grade_env, cwd=str(repo_dir), capture_output=True, text=True)
                 dt = time.perf_counter() - t0
                 (LOG_DIR / f"grade_{label}.log").write_text(proc.stdout + "\n=== STDERR ===\n" + proc.stderr, encoding="utf-8")
                 if proc.returncode == 0:
@@ -628,15 +636,23 @@ def main() -> None:
     prog = load_prog()
     log(f"=== WAVE 6 FAST 1-SEED DIALOGUE SUITE START (git={get_git_sha()[:12]}, gpu={pynvml.nvmlDeviceGetName(handle)}) ===")
 
-    # Step 0: Decompress & grade completed Phase 1A B5_step (AgentDoG-2B)
-    b5_gz = RESULTS_REPO / "experiments/e10_s05_async_guard/results/final_paper_suite/final_s1_tau2_s101_B5_step_episodes.jsonl.gz"
+    # Step 0: Decompress & grade completed Phase 1A B5_step (AgentDoG-2B) under its original frozen de618247 vault
+    b5_dir = RESULTS_REPO / "experiments/e10_s05_async_guard/results/final_paper_suite"
+    b5_gz = b5_dir / "final_s1_tau2_s101_B5_step_episodes.jsonl.gz"
+    b5_rm = b5_dir / "final_s1_tau2_s101_B5_step_run_manifest.json"
+    b5_vault = b5_dir / "vault_lock_final_wstar.json"
     b5_raw = OUT_DIR / "b5_regrade" / "final_s1_tau2_s101_B5_step_episodes.jsonl"
     if b5_gz.exists() and not (OUT_DIR / "b5_regrade/final_s1_tau2_s101_B5_step_regraded_episodes.jsonl").exists():
         b5_raw.parent.mkdir(parents=True, exist_ok=True)
         with gzip.open(b5_gz, "rb") as fin, b5_raw.open("wb") as fout:
             shutil.copyfileobj(fin, fout)
-        # Note: grade WITHOUT vault lock so repo_w6 SHA doesn't conflict with Phase 1A's de618247 vault
-        grade_sequential(handle, prog, [("phase1a_B5_step", b5_raw, MF_TAU2, None, b5_raw.parent)])
+        if b5_rm.exists():
+            shutil.copy2(b5_rm, b5_raw.parent / b5_rm.name)
+        grade_sequential(
+            handle, prog,
+            [("phase1a_B5_step", b5_raw, MF_TAU2, b5_vault, b5_raw.parent)],
+            repo_dir=REPO_WSTAR_DIR,
+        )
 
     # Step 1: Isolated NVML VRAM audit of W_v2a (<= 6.0 GB)
     run_vram_audit_w6(handle, prog)
