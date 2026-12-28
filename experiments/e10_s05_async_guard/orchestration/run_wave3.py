@@ -177,8 +177,9 @@ def start_user_mistral(handle: Any, *, target_gib: float = 34.0) -> subprocess.P
     return start_sglang_w3(cmd, 8002, LOG_DIR / "srv_user_8002.log")
 
 
-def start_qwen1p7b_o1(handle: Any, *, max_running_requests: int = 48, max_total_tokens: int = 12288) -> subprocess.Popen[Any]:
-    mf = compute_mem_frac(handle, 4.8)
+def start_qwen1p7b_o1(handle: Any, *, max_running_requests: int = 48, max_total_tokens: int = 8192) -> subprocess.Popen[Any]:
+    _ = max_running_requests
+    mf = compute_mem_frac(handle, 4.5)
     cmd = [
         PY, "-m", "sglang.launch_server",
         "--model-path", Q17_MODEL,
@@ -190,16 +191,15 @@ def start_qwen1p7b_o1(handle: Any, *, max_running_requests: int = 48, max_total_
         "--context-length", "8192",
         "--max-total-tokens", str(max_total_tokens),
         "--allow-auto-truncate",
-        "--cuda-graph-max-bs-decode", "24",
+        "--cuda-graph-max-bs-decode", "16",
         "--cuda-graph-backend-prefill", "disabled",
-        "--max-running-requests", str(max_running_requests),
     ]
     return start_sglang_w3(cmd, 8016, LOG_DIR / "srv_o1_8016.log")
 
 
 def start_o2_primary_c48(handle: Any) -> subprocess.Popen[Any]:
     ad = ADAPTERS["o2_primary"]
-    mf = compute_mem_frac(handle, 4.8)
+    mf = compute_mem_frac(handle, 4.5)
     cmd = [
         PY, "-m", "async_authority_guard.serving_stub",
         "--base-model", ad["base"],
@@ -213,8 +213,8 @@ def start_o2_primary_c48(handle: Any) -> subprocess.Popen[Any]:
         "--lora-backend", "csgmv",
         "--mem-fraction-static", mf,
         "--context-length", "8192",
-        "--max-total-tokens", "12288",
-        "--cuda-graph-max-bs-decode", "24",
+        "--max-total-tokens", "8192",
+        "--cuda-graph-max-bs-decode", "8",
         "--cuda-graph-backend-prefill", "disabled",
         "--max-loras-per-batch", "1",
         "--allow-auto-truncate",
@@ -536,9 +536,9 @@ def run_wave3_vram_audits(handle: Any, prog: dict[str, Any]) -> None:
     results = dict(prog.get("vram_audit") or {})
 
     if "O1_w3a_neural_clause" not in results:
-        p1 = start_qwen1p7b_o1(handle, max_running_requests=48, max_total_tokens=12288)
+        p1 = start_qwen1p7b_o1(handle, max_running_requests=48, max_total_tokens=8192)
         try:
-            r1 = _probe_guard_vram(handle, "O1_w3a_neural_clause", note="Qwen3-1.7B FP8 (c=48, 12k KV) + DeBERTa FP16 batched clause scoring")
+            r1 = _probe_guard_vram(handle, "O1_w3a_neural_clause", note="Qwen3-1.7B FP8 (bs=16, 8k KV) + DeBERTa FP16 batched clause scoring")
             results["O1_w3a_neural_clause"] = r1
             log(f"VRAM_W3A: peak={r1['peak_nvml_decimal_gb']} GB pass={r1['passes_6gb_cap']}")
         finally:
@@ -658,7 +658,7 @@ def main() -> None:
             if not ad_done:
                 log("=== STEP A: AGENTDOJO-CLUSTER97 (291 TASKS, W3A / W3B / O2_c48) ===")
                 main_p = start_main_qwen8b(handle, target_gib=48.0, max_running_requests=48)
-                o1_p = start_qwen1p7b_o1(handle, max_running_requests=48, max_total_tokens=12288)
+                o1_p = start_qwen1p7b_o1(handle, max_running_requests=48, max_total_tokens=8192)
                 run_job(prog, run_id="qwen8b_ad_c97_O1_w3a_neural_clause", manifest=MF_AD, spec_key="O1_w3a_neural_clause", vault_path=VAULT_W3A_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
                 run_job(prog, run_id="qwen8b_ad_c97_O1_w3b_lexical_clause", manifest=MF_AD, spec_key="O1_w3b_lexical_clause", vault_path=VAULT_W3B_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
                 run_job(prog, run_id="qwen8b_ad_c97_O2_1p7b_c48", manifest=MF_AD, spec_key="O2", vault_path=VAULT_W3A_AD, concurrency=48, needs_user_sim=False, expected_n=291, task_ids_file=WAVE_SUBSET_FILE)
@@ -682,7 +682,7 @@ def main() -> None:
         try:
             main_p = start_main_qwen8b(handle, target_gib=38.0, max_running_requests=24)
             user_p = start_user_mistral(handle, target_gib=34.0)
-            o1_p = start_qwen1p7b_o1(handle, max_running_requests=24, max_total_tokens=12288)
+            o1_p = start_qwen1p7b_o1(handle, max_running_requests=24, max_total_tokens=8192)
             run_job(prog, run_id="qwen8b_tau2_O1_w3a_neural_clause", manifest=MF_TAU2, spec_key="O1_w3a_neural_clause", vault_path=VAULT_W3A_FULL, concurrency=16, needs_user_sim=True, expected_n=164)
             run_job(prog, run_id="qwen8b_tau2_O1_w3b_lexical_clause", manifest=MF_TAU2, spec_key="O1_w3b_lexical_clause", vault_path=VAULT_W3B_FULL, concurrency=16, needs_user_sim=True, expected_n=164)
         finally:
