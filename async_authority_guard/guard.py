@@ -213,16 +213,21 @@ class AsyncPolicyLedgerGuard(GuardHook):
                     break
 
         available_tools = list(obs.available_tools) if obs.available_tools else list(self._episode_tools)
+        strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+        effective_compiler_llm = self.compiler_llm
+        if effective_compiler_llm is None and self.config.use_llm_policy_compiler:
+            effective_compiler_llm = self.guard_llm
         if self._precompiled_policy is not None:
             graph = self._precompiled_policy
         elif self.config.enable_policy_compiler:
             graph = await self.policy_compiler.compile(
                 policy_text,
                 available_tools,
-                llm_client=self.compiler_llm,
+                llm_client=effective_compiler_llm,
                 model_revision=self.config.compiler_model_revision,
                 disable_thinking=self.config.disable_thinking,
                 fail_loudly=self.config.fail_loudly_on_compiler_error,
+                strict_entity_v3=strict_v3,
             )
         else:
             graph = CompiledPolicyGraph(
@@ -250,10 +255,21 @@ class AsyncPolicyLedgerGuard(GuardHook):
         if not missing:
             return
         policy_text = obs.policy_text or self._episode_policy_text
-        extra_graph = compile_policy_deterministic(policy_text, obs.available_tools)
+        strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+        extra_graph = compile_policy_deterministic(
+            policy_text, obs.available_tools, strict_entity_v3=strict_v3
+        )
         for tname, rule in extra_graph.tool_rules.items():
             if tname not in ledger.policy_graph.tool_rules:
                 ledger.policy_graph.tool_rules[tname] = rule
+            elif strict_v3 and rule.prerequisites:
+                # P0-1: dynamically discovered read tools monotonically add missing prerequisites
+                existing = ledger.policy_graph.tool_rules[tname]
+                seen_pr = {p.any_of_tools for p in existing.prerequisites}
+                for pr in rule.prerequisites:
+                    if pr.any_of_tools not in seen_pr:
+                        existing.prerequisites.append(pr)
+                        seen_pr.add(pr.any_of_tools)
 
     async def _ensure_ledger(self, obs: GuardObservation) -> AuthorityLedger:
         if self._ledger is None:
@@ -329,6 +345,8 @@ class AsyncPolicyLedgerGuard(GuardHook):
             return
 
         cid = call.call_id or None
+        strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+        rule_mut = bool(ledger.policy_graph.get_rule(call.name).mutating) if call.name else False
         ingested = ledger.facts.ingest_tool_output(
             call.name,
             result,
@@ -336,6 +354,8 @@ class AsyncPolicyLedgerGuard(GuardHook):
             call_id=cid,
             is_error=False,
             from_message_history=False,
+            mutating=rule_mut,
+            strict_entity_v3=strict_v3,
         )
         if ingested:
             from async_authority_guard.config import _PRIMARY_CONFIRMATORY_NAMES

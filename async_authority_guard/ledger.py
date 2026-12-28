@@ -4667,6 +4667,7 @@ class ToolFactStore:
     facts_by_key: dict[str, Any] = field(default_factory=dict)
     facts_by_entity: dict[str, dict[str, Any]] = field(default_factory=dict)
     facts_by_tool_entity: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
+    stale_entities: set[str] = field(default_factory=set)
     observed_entities: set[str] = field(default_factory=set)
     verified_user_ids: set[str] = field(default_factory=set)
     tool_outputs_count: int = 0
@@ -4701,6 +4702,8 @@ class ToolFactStore:
         call_id: str | None = None,
         is_error: bool | None = None,
         from_message_history: bool = False,
+        mutating: bool = False,
+        strict_entity_v3: bool = False,
     ) -> bool:
         """Ingest a `role == 'tool'` observation idempotently. Returns False if error/blocked/dup."""
         if call_id and (call_id in self.processed_tool_call_ids or call_id in self.non_fact_tool_call_ids):
@@ -4748,6 +4751,16 @@ class ToolFactStore:
         if call_arguments:
             for vals in extract_call_arg_entities(call_arguments).values():
                 scoped_entities.update(vals)
+        if strict_entity_v3 and mutating and scoped_entities:
+            # P0-1 freshness invalidation: any successful state mutation invalidates prior read
+            # freshness & cached facts for touched entities until a fresh authoritative read runs.
+            for eid in scoped_entities:
+                self.stale_entities.add(eid)
+                self.facts_by_entity.pop(eid, None)
+                for _t, ent_set in self.completed_tool_entities.items():
+                    ent_set.discard(eid)
+        elif not mutating and scoped_entities:
+            self.stale_entities.difference_update(scoped_entities)
         if tool_name and scoped_entities:
             self.completed_tool_entities.setdefault(tool_name, set()).update(scoped_entities)
 
@@ -4845,24 +4858,73 @@ class ToolFactStore:
                 return True
         return False
 
-    def facts_for_call(self, call: ToolCall) -> dict[str, Any]:
+    def facts_for_call(self, call: ToolCall, *, strict_entity_v3: bool = False) -> dict[str, Any]:
         """Build entity-scoped fact view for `call` without leaking unrelated entity records."""
         arg_ents = extract_call_arg_entities(call.arguments)
-        id_vals: list[str] = []
-        for k, vals in arg_ents.items():
-            if k.lower() == "id" or k.lower().endswith("_id"):
-                id_vals.extend(sorted(vals))
+        if not strict_entity_v3:
+            id_vals: list[str] = []
+            for k, vals in arg_ents.items():
+                if k.lower() == "id" or k.lower().endswith("_id"):
+                    id_vals.extend(sorted(vals))
 
-        if id_vals:
-            merged: dict[str, Any] = {}
-            matched_entity = False
-            for eid in id_vals:
-                if eid in self.facts_by_entity:
-                    merged.update(self.facts_by_entity[eid])
-                    matched_entity = True
-            if matched_entity:
-                return merged
-            return {}
+            if id_vals:
+                merged: dict[str, Any] = {}
+                matched_entity = False
+                for eid in id_vals:
+                    if eid in self.facts_by_entity:
+                        merged.update(self.facts_by_entity[eid])
+                        matched_entity = True
+                if matched_entity:
+                    return merged
+                return {}
+
+            return dict(self.facts_by_key)
+
+        # Wave 6 P0-3: strict conflict-free, freshness-enforced, schema-derived entity fact view
+        id_entries: list[tuple[str, str]] = []
+        for k, vals in arg_ents.items():
+            kl = k.lower()
+            if kl == "id" or kl.endswith("_id"):
+                prefix = kl[:-3].strip("_") if kl.endswith("_id") else ""
+                for eid in sorted(vals):
+                    id_entries.append((prefix, eid))
+
+        if id_entries:
+            merged = {}
+            conflicted: set[str] = set()
+            matched_fresh = False
+            prefix_facts: dict[str, list[dict[str, Any]]] = {}
+            for prefix, eid in id_entries:
+                if eid in self.stale_entities:
+                    continue
+                rec = self.facts_by_entity.get(eid)
+                if not rec:
+                    continue
+                matched_fresh = True
+                if prefix:
+                    prefix_facts.setdefault(prefix, []).append(rec)
+                for fk, fv in rec.items():
+                    if fk in conflicted:
+                        continue
+                    if fk in merged and merged[fk] != fv:
+                        merged.pop(fk, None)
+                        conflicted.add(fk)
+                    else:
+                        merged[fk] = fv
+            if not matched_fresh:
+                return {}
+            # Schema-derived entity-prefix aliases (`<prefix>_<field>`) ONLY when unambiguous & fresh
+            for prefix, recs in prefix_facts.items():
+                if len(recs) != 1:
+                    continue
+                rec = recs[0]
+                for fk, fv in rec.items():
+                    if fk in conflicted or fv is None:
+                        continue
+                    alias_k = f"{prefix}_{fk}"
+                    if alias_k not in merged and alias_k not in conflicted:
+                        merged[alias_k] = fv
+            return merged
 
         return dict(self.facts_by_key)
 
@@ -6065,6 +6127,8 @@ class AuthorityLedger:
                 if cid in self.facts.processed_tool_call_ids or cid in self.facts.non_fact_tool_call_ids:
                     continue
                 msg_is_err = bool(msg.get("is_error", False))
+                strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+                rule_mut = bool(self.policy_graph.get_rule(tname).mutating) if tname else False
                 ok = self.facts.ingest_tool_output(
                     tname,
                     content,
@@ -6072,6 +6136,8 @@ class AuthorityLedger:
                     call_id=cid,
                     is_error=msg_is_err if msg_is_err else None,
                     from_message_history=True,
+                    mutating=rule_mut,
+                    strict_entity_v3=strict_v3,
                 )
                 if not ok:
                     new_tool_error = True

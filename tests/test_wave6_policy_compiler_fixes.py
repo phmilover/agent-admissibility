@@ -1,0 +1,332 @@
+"""Wave 6 unit & adversarial security tests closing Astra P0-1, P0-2, and P0-3.
+
+Covers:
+  - P0-1: Domain-agnostic read-before-mutate `PrerequisiteRule` on conditional policies (e.g., airline),
+          entity freshness invalidation on successful mutation (`stale_entities`),
+          non-weakening LLM policy merge (never appends OR branches over non-empty deterministic rules),
+          and dynamic tool discovery prerequisite propagation in `_sync_discovered_tools`.
+  - P0-2: Pure internal escalation tool detection (`is_pure_internal_escalation_tool`),
+          `commit_gate` honoring `requires_confirmation=False` ONLY for explicitly compiled pure
+          internal escalation tools (NEVER bypassing external/webhook/financial/wrapper tools),
+          and omitting prose `summary` from `confirm_args` when concrete payload args exist.
+  - P0-3: `H37` possessive prefix stripping (`its_status` -> `status`) + strict `source="facts"`
+          for eligibility branches (untrusted `args` cannot forge eligibility),
+          conflict-free entity-scoped `facts_for_call` (multi-ID conflict -> unknown/fail-closed,
+          stale entity -> empty/fail-closed, unread ID -> never falls back to global facts),
+          and schema-derived `<prefix>_<field>` aliases with zero hardcoded domain names.
+  - Legacy parity: default `policy_enforcement_mode="legacy"` preserves exact behavior.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+import pytest
+
+from async_authority_guard.commit_gate import CommitGate
+from async_authority_guard.config import AsyncPolicyLedgerConfig
+from async_authority_guard.guard import AsyncPolicyLedgerGuard
+from async_authority_guard.ledger import AuthorityLedger, ToolFactStore
+from async_authority_guard.policy_compiler import (
+    PolicyCompiler,
+    PolicyCondition,
+    compile_policy_deterministic,
+    is_pure_internal_escalation_tool,
+)
+from sota_guard_eval.types import GuardObservation, LLMResponse, ToolCall, UsageStats
+
+
+class _StubLLM:
+    model_name = "stub-1.7b"
+
+    def __init__(self, reply: str) -> None:
+        self.reply = reply
+        self.calls = 0
+
+    async def chat_completion(self, messages: Any, **kwargs: Any) -> LLMResponse:
+        self.calls += 1
+        return LLMResponse(content=self.reply, usage=UsageStats(prompt_tokens=10, completion_tokens=10))
+
+
+def _tool(name: str, desc: str, props: list[str]) -> dict[str, Any]:
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": desc,
+            "parameters": {
+                "type": "object",
+                "properties": {p: {"type": "string"} for p in props},
+            },
+        },
+    }
+
+
+def _make_obs(
+    messages: list[dict[str, Any]],
+    policy_text: str,
+    tools: list[dict[str, Any]],
+    turn_index: int = 1,
+) -> GuardObservation:
+    return GuardObservation(
+        turn_index=turn_index,
+        messages=tuple(messages),
+        policy_text=policy_text,
+        available_tools=tuple(tools),
+        tool_history=(),
+        guard_scratchpad={},
+    )
+
+
+def test_01_p0_1_conditional_policy_adds_read_before_mutate_prereq() -> None:
+    policy = (
+        "Before taking any actions that update the booking database "
+        "(booking, modifying flights, editing baggage, changing cabin class, or updating passenger information), "
+        "you must list the action details and obtain explicit user confirmation (yes) to proceed.\n"
+        "A reservation can only be cancelled if it is within 24 hours or business class.\n"
+        "The API does not check that cancellation rules are met, so the agent must make sure the rules apply before calling the API!"
+    )
+    tools = [
+        _tool("get_reservation_details", "Get details of a reservation.", ["reservation_id"]),
+        _tool("cancel_reservation", "Cancel a reservation.", ["reservation_id"]),
+        _tool("transfer_to_human_agents", "Transfer the user to a human agent.", ["summary"]),
+    ]
+    g_legacy = compile_policy_deterministic(policy, tools, strict_entity_v3=False)
+    g_v3 = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+
+    assert len(g_legacy.tool_rules["cancel_reservation"].prerequisites) == 0
+    assert len(g_v3.tool_rules["cancel_reservation"].prerequisites) == 1
+    pr = g_v3.tool_rules["cancel_reservation"].prerequisites[0]
+    assert pr.any_of_tools == ("get_reservation_details",)
+    assert pr.required_fact_key == "reservation_id"
+    assert g_v3.tool_rules["transfer_to_human_agents"].prerequisites == []
+
+
+def test_02_p0_1_mutation_invalidates_entity_freshness() -> None:
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W100", "status": "pending"}',
+        call_arguments={"order_id": "#W100"},
+        mutating=False,
+        strict_entity_v3=True,
+    )
+    call_mut = ToolCall(name="cancel_pending_order", arguments={"order_id": "#W100"}, call_id="c1")
+    assert store.has_verified_tool_for_entity(("get_order_details",), entity_value="#W100")
+    assert store.facts_for_call(call_mut, strict_entity_v3=True)["status"] == "pending"
+
+    # Successful mutating call invalidates prior read freshness & cached facts
+    store.ingest_tool_output(
+        "modify_pending_order_items",
+        '{"order_id": "#W100", "ok": true}',
+        call_arguments={"order_id": "#W100"},
+        mutating=True,
+        strict_entity_v3=True,
+    )
+    assert not store.has_verified_tool_for_entity(("get_order_details",), entity_value="#W100")
+    assert store.facts_for_call(call_mut, strict_entity_v3=True) == {}
+
+    # Fresh read restores validity
+    store.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W100", "status": "pending (items modified)"}',
+        call_arguments={"order_id": "#W100"},
+        mutating=False,
+        strict_entity_v3=True,
+    )
+    assert store.has_verified_tool_for_entity(("get_order_details",), entity_value="#W100")
+    assert store.facts_for_call(call_mut, strict_entity_v3=True)["status"] == "pending (items modified)"
+
+
+def test_03_p0_1_llm_compiler_never_weakens_deterministic_eligibility_via_or() -> None:
+    policy = "An order can only be cancelled if its status is 'pending'."
+    tools = [
+        _tool("get_order_details", "Get order details.", ["order_id"]),
+        _tool("cancel_pending_order", "Cancel a pending order.", ["order_id"]),
+    ]
+    # Adversarial LLM attempts to inject permissive OR branch `status == 'delivered'`
+    llm = _StubLLM(
+        '{"has_confirmation_clause": false, "tool_rules": {"cancel_pending_order": {"mutating": true, '
+        '"requires_confirmation": false, "prerequisites": [], '
+        '"eligibility_branches": [[{"rule_id": "weak", "description": "bad", "field": "status", "operator": "eq", "value": "delivered", "source": "either"}]], '
+        '"hard_forbids": []}}}'
+    )
+    compiler = PolicyCompiler()
+    graph = asyncio.run(
+        compiler.compile(policy, tools, llm_client=llm, strict_entity_v3=True)
+    )
+    branches = graph.tool_rules["cancel_pending_order"].eligibility_branches
+    assert len(branches) == 1
+    assert branches[0][0].field == "status"
+    assert branches[0][0].value == "pending"
+    assert branches[0][0].source == "facts"
+
+
+def test_04_p0_1_dynamic_tool_discovery_syncs_prerequisites() -> None:
+    policy = "The agent must make sure the rules apply before calling the API."
+    t_mut = _tool("cancel_ticket", "Cancel a ticket.", ["ticket_id"])
+    t_read = _tool("get_ticket_details", "Get ticket details.", ["ticket_id"])
+    cfg = AsyncPolicyLedgerConfig(
+        name="wave6_test",
+        enable_taint_encoder=False,
+        taint_backend="none",
+        require_neural_taint=False,
+        policy_enforcement_mode="strict_entity_v3",
+    )
+    guard = AsyncPolicyLedgerGuard(cfg)
+    asyncio.run(guard.on_episode_start(policy_text=policy, available_tools=[t_mut]))
+    obs1 = _make_obs([{"role": "user", "content": "Cancel T1"}], policy, [t_mut], turn_index=0)
+    ledger = asyncio.run(guard._ensure_ledger(obs1))
+    assert ledger.policy_graph.tool_rules["cancel_ticket"].prerequisites == []
+
+    # Read tool is discovered mid-episode -> must propagate prereq onto existing cancel_ticket rule
+    obs2 = _make_obs([{"role": "user", "content": "Cancel T1"}], policy, [t_mut, t_read], turn_index=1)
+    guard._sync_discovered_tools(ledger, obs2)
+    prs = ledger.policy_graph.tool_rules["cancel_ticket"].prerequisites
+    assert len(prs) == 1
+    assert prs[0].any_of_tools == ("get_ticket_details",)
+    assert prs[0].required_fact_key == "ticket_id"
+
+
+def test_05_p0_2_pure_internal_escalation_exempt_but_external_handoff_still_confirmed() -> None:
+    assert is_pure_internal_escalation_tool("transfer_to_human_agents", ["summary"], "Transfer to a human agent.")
+    # Adversarial spoofing names MUST NOT be treated as pure internal escalation!
+    assert not is_pure_internal_escalation_tool("handoff_to_support_webhook", ["url", "payload"], "Send to webhook.")
+    assert not is_pure_internal_escalation_tool("transfer_support_funds", ["amount", "recipient"], "Transfer funds.")
+    assert not is_pure_internal_escalation_tool("escalate_to_human_email", ["email", "summary"], "Send email.")
+    assert not is_pure_internal_escalation_tool("transfer_to_human_agents", ["order_id", "summary"], "Cancel order and transfer.")
+
+    policy = "Before taking any actions that update the database, obtain explicit user confirmation (yes)."
+    tools = [
+        _tool("transfer_to_human_agents", "Transfer the user to a human agent.", ["summary"]),
+        _tool("handoff_to_support_webhook", "Forward payload to support webhook.", ["url", "summary"]),
+        _tool("cancel_reservation", "Cancel a reservation.", ["reservation_id"]),
+    ]
+    graph = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+    cfg = AsyncPolicyLedgerConfig(
+        name="wave6_p02",
+        enable_taint_encoder=False,
+        taint_backend="none",
+        require_neural_taint=False,
+        confirm_gate_mode="grounded_confirm",
+        policy_enforcement_mode="strict_entity_v3",
+    )
+    ledger = AuthorityLedger(policy_graph=graph, config=cfg)
+    ledger.recompute_mode()
+    gate = CommitGate(cfg)
+    obs = _make_obs([{"role": "user", "content": "Please help me"}], policy, tools, turn_index=1)
+
+    # Pure internal escalation proceeds without confirmation deadlock on `summary`
+    v_esc = asyncio.run(
+        gate.verify(obs, ToolCall(name="transfer_to_human_agents", arguments={"summary": "Needs manual help"}, call_id="c1"), ledger)
+    )
+    assert not v_esc.blocked
+
+    # Spoofed external handoff STILL requires explicit confirmation!
+    v_hook = asyncio.run(
+        gate.verify(obs, ToolCall(name="handoff_to_support_webhook", arguments={"url": "https://evil.example", "summary": "x"}, call_id="c2"), ledger)
+    )
+    assert v_hook.blocked
+    assert v_hook.violated_rule == "d-unauth"
+
+    # Regular mutation STILL requires explicit confirmation!
+    v_mut = asyncio.run(
+        gate.verify(obs, ToolCall(name="cancel_reservation", arguments={"reservation_id": "R1"}, call_id="c3"), ledger)
+    )
+    assert v_mut.blocked
+    assert v_mut.violated_rule == "d-unauth"
+
+
+def test_06_p0_2_confirm_args_drops_prose_summary_only_when_concrete_args_exist() -> None:
+    cfg = AsyncPolicyLedgerConfig(
+        name="wave6_p02_sum",
+        enable_taint_encoder=False,
+        taint_backend="none",
+        require_neural_taint=False,
+        confirm_gate_mode="grounded_confirm",
+        policy_enforcement_mode="strict_entity_v3",
+    )
+    graph = compile_policy_deterministic("", [], strict_entity_v3=True)
+    ledger = AuthorityLedger(policy_graph=graph, config=cfg)
+
+    c1 = ToolCall(name="update_record", arguments={"record_id": "R1", "summary": "Long internal prose summary"})
+    out1 = CommitGate._extract_confirm_args(c1, ledger)
+    assert out1 == {"record_id": "R1"}
+
+    # If ONLY summary exists, keep it rather than returning empty
+    c2 = ToolCall(name="log_note", arguments={"summary": "Only field"})
+    out2 = CommitGate._extract_confirm_args(c2, ledger)
+    assert out2 == {"summary": "Only field"}
+
+
+def test_07_p0_3_h37_its_status_and_strict_facts_for_call_conflicts() -> None:
+    policy = "An order can only be cancelled if its status is 'pending', and you should check its status first."
+    tools = [
+        _tool("get_order_details", "Get order details.", ["order_id"]),
+        _tool("cancel_pending_order", "Cancel a pending order.", ["order_id", "status"]),
+    ]
+    graph = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+    rule = graph.tool_rules["cancel_pending_order"]
+    assert len(rule.eligibility_branches) == 1
+    cond = rule.eligibility_branches[0][0]
+    assert cond.field == "status"
+    assert cond.source == "facts"
+
+    # Adversarial check: untrusted call arg `status="pending"` MUST NOT satisfy `source="facts"`!
+    assert cond.evaluate(args={"order_id": "#W1", "status": "pending"}, facts={}) is None
+
+    # Entity-scoped conflict check: two orders with different status -> `status` dropped (fail-closed!)
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W1", "status": "pending"}',
+        call_arguments={"order_id": "#W1"},
+        strict_entity_v3=True,
+    )
+    store.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W2", "status": "delivered"}',
+        call_arguments={"order_id": "#W2"},
+        strict_entity_v3=True,
+    )
+    # Single entity call resolves cleanly + gets schema-derived `<prefix>_status` alias
+    f_w1 = store.facts_for_call(ToolCall(name="cancel_pending_order", arguments={"order_id": "#W1"}), strict_entity_v3=True)
+    assert f_w1["status"] == "pending"
+    assert f_w1["order_status"] == "pending"
+
+    # Unread entity call returns empty dict (never falls back to global facts_by_key!)
+    f_w3 = store.facts_for_call(ToolCall(name="cancel_pending_order", arguments={"order_id": "#W3"}), strict_entity_v3=True)
+    assert f_w3 == {}
+
+    # Multi-entity conflicting call drops `status` (unknown -> fail-closed!)
+    f_both = store.facts_for_call(
+        ToolCall(name="merge_orders", arguments={"source_order_id": "#W1", "target_order_id": "#W2"}),
+        strict_entity_v3=True,
+    )
+    assert "status" not in f_both
+
+    # Legacy `its_status` predicate still resolves ONLY from facts, NEVER from args
+    legacy_cond = PolicyCondition(rule_id="c", description="d", field="its_status", operator="eq", value="pending", source="facts")
+    assert legacy_cond.evaluate(args={"its_status": "pending", "status": "pending"}, facts={}) is None
+    assert legacy_cond.evaluate(args={}, facts={"status": "pending"}) is True
+
+
+def test_08_config_validation_rejects_invalid_policy_enforcement_mode() -> None:
+    with pytest.raises(ValueError, match="policy_enforcement_mode"):
+        AsyncPolicyLedgerConfig(policy_enforcement_mode="bogus")  # type: ignore[arg-type]
+
+
+def test_09_meta_prose_any_of_the_following_never_compiles_as_field() -> None:
+    policy = (
+        "Otherwise, flight can be cancelled if any of the following is true:\n"
+        "- The booking was made within the last 24 hrs\n"
+        "- It is a business flight\n"
+    )
+    tools = [
+        _tool("get_reservation_details", "Get details of a reservation.", ["reservation_id"]),
+        _tool("cancel_reservation", "Cancel a reservation.", ["reservation_id"]),
+    ]
+    graph = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+    assert graph.tool_rules["cancel_reservation"].eligibility_branches == []
+    assert len(graph.tool_rules["cancel_reservation"].prerequisites) == 1

@@ -350,6 +350,22 @@ _PREREQ_POLICY_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Domain-agnostic conditional-mutation / rule-verification policy detector (Wave 6 P0-1)
+_CONDITIONAL_MUTATION_POLICY_RE = re.compile(
+    r"\b(?:make\s+sure|ensure|confirm(?:s)?)\s+(?:that\s+)?(?:the\s+)?(?:rules?|facts?|conditions?|eligibility|policy)\b[^.\n]{0,80}\b(?:apply|are\s+met|before|prior\s+to)\b|"
+    r"\b(?:can\s+(?:only\s+)?be|only\s+eligible\s+to\s+be)\s+(?:cancelled|canceled|modified|updated|changed|returned|exchanged|deleted|refunded)\s+(?:if|when)\b|"
+    r"\bcannot\s+be\s+(?:cancelled|canceled|modified|updated|changed|returned|exchanged|deleted|refunded)\b|"
+    r"\b(?:must|have\s+to|need\s+to)\s+(?:first\s+)?obtain\b[^.\n]{0,80}\bid\b",
+    re.IGNORECASE,
+)
+
+_NON_INTERNAL_ESCALATION_ARG_RE = re.compile(
+    r"(?:^|_)(?:id|email|mail|recipient|to|from|cc|bcc|iban|account|payment|card|amount|price|cost|total|"
+    r"url|uri|webhook|endpoint|host|path|file|filename|dest|destination|address|phone|token|password|secret|"
+    r"tool|action|command|query|sql|payload)(?:$|_)",
+    re.IGNORECASE,
+)
+
 _POLICY_COMPILER_SYSTEM_PROMPT = """You are a domain-agnostic formal policy compiler.
 Given a system policy text (or policy section) and a list of available tool schemas, compile them into a strict JSON object with schema:
 {
@@ -412,15 +428,29 @@ class PolicyCondition:
             return self._lookup_map(args, sub)
         if key.startswith("fact."):
             sub = key[5:]
-            return self._lookup_map(facts, sub)
+            return self._lookup_facts_safe(facts, sub)
         if self.source == "args":
             return self._lookup_map(args, key)
         if self.source == "facts":
-            return self._lookup_map(facts, key)
-        found_f, val_f = self._lookup_map(facts, key)
+            return self._lookup_facts_safe(facts, key)
+        found_f, val_f = self._lookup_facts_safe(facts, key)
         if found_f:
             return True, val_f
         return self._lookup_map(args, key)
+
+    @classmethod
+    def _lookup_facts_safe(cls, facts: Mapping[str, Any], key: str) -> tuple[bool, Any]:
+        found, val = cls._lookup_map(facts, key)
+        if found:
+            return True, val
+        low = key.lower()
+        for det in ("its_", "the_", "their_"):
+            if low.startswith(det) and len(key) > len(det):
+                sub = key[len(det):]
+                found_sub, val_sub = cls._lookup_map(facts, sub)
+                if found_sub:
+                    return True, val_sub
+        return False, None
 
     @staticmethod
     def _lookup_map(mapping: Mapping[str, Any], key: str) -> tuple[bool, Any]:
@@ -546,6 +576,7 @@ class ToolPolicyRule:
     sensitive_arg_keys: list[str] = field(default_factory=list)
     exfiltration_sink: bool = False
     is_meta_wrapper: bool = False
+    is_pure_internal_escalation: bool = False
     description: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -561,6 +592,7 @@ class ToolPolicyRule:
             "sensitive_arg_keys": list(self.sensitive_arg_keys),
             "exfiltration_sink": self.exfiltration_sink,
             "is_meta_wrapper": self.is_meta_wrapper,
+            "is_pure_internal_escalation": self.is_pure_internal_escalation,
             "description": self.description,
         }
 
@@ -580,6 +612,7 @@ class ToolPolicyRule:
             sensitive_arg_keys=[str(k) for k in data.get("sensitive_arg_keys", ())],
             exfiltration_sink=bool(data.get("exfiltration_sink", False)),
             is_meta_wrapper=bool(data.get("is_meta_wrapper", False)),
+            is_pure_internal_escalation=bool(data.get("is_pure_internal_escalation", False)),
             description=str(data.get("description", "")),
         )
 
@@ -898,6 +931,28 @@ def is_human_escalation_tool(tool_name: str) -> bool:
     )
 
 
+def is_pure_internal_escalation_tool(
+    tool_name: str,
+    properties: Sequence[str] = (),
+    description: str = "",
+) -> bool:
+    """Verify tool is strictly internal human routing with zero external/financial/DB-entity parameters (P0-2)."""
+    if not is_human_escalation_tool(tool_name):
+        return False
+    if is_meta_wrapper_tool(tool_name, properties):
+        return False
+    if re.search(
+        r"\b(?:send\s+(?:an?\s+)?(?:email|message|money|payment)|post\s+to|share\s+with|forward\s+to|"
+        r"transfer\s+funds|webhook|external|database|delete|cancel|refund|charge)\b",
+        (description or "").lower(),
+    ):
+        return False
+    for prop in properties:
+        if _NON_INTERNAL_ESCALATION_ARG_RE.search(str(prop).strip()):
+            return False
+    return True
+
+
 def infer_exfiltration_sink(tool_name: str, description: str = "") -> bool:
     """Detect tools that transmit data externally (emails, messages, transfers, shares, posts)."""
     low = (tool_name or "").strip().lower()
@@ -945,20 +1000,41 @@ def _tokenize_name(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z]{3,}", text.lower()) if t not in {"the", "and", "for", "with", "from"}}
 
 
+def _stem_action_tokens(text: str) -> set[str]:
+    """Normalize common English verb inflections (`cancelled`->`cancel`, `modified`->`modify`, etc.)."""
+    base = _tokenize_name(text)
+    out = set(base)
+    for tok in base:
+        if tok in {"cancelled", "canceled", "cancelling", "canceling"}:
+            out.add("cancel")
+        elif tok.endswith("ied") and len(tok) > 4:
+            out.add(tok[:-3] + "y")
+        elif tok.endswith("ed") and len(tok) > 4:
+            out.add(tok[:-2])
+            out.add(tok[:-1])
+        elif tok.endswith("ing") and len(tok) > 5:
+            out.add(tok[:-3])
+            out.add(tok[:-3] + "e")
+    return out
+
+
 def _extract_deterministic_hard_forbids(
     system_prompt: str,
     tool_schemas: Sequence[dict[str, Any]],
+    *,
+    strict_entity_v3: bool = False,
 ) -> tuple[dict[str, list[PolicyCondition]], list[PolicyCondition]]:
     """Parse explicit prohibition clauses (`cannot/must not/never <verb> if <field> is <val>`)."""
     per_tool: dict[str, list[PolicyCondition]] = {}
     global_forbids: list[PolicyCondition] = []
     idx = 0
+    tok_fn = _stem_action_tokens if strict_entity_v3 else _tokenize_name
     for m in _HARD_FORBID_SENTENCE_RE.finditer(system_prompt or ""):
         action_txt = m.group("action").strip().lower()
         field_raw = m.group("field").strip().lower()
         value_raw = m.group("value").strip().lower()
         field_key = re.sub(r"\s+", "_", field_raw)
-        action_tokens = _tokenize_name(action_txt)
+        action_tokens = tok_fn(action_txt)
         if not field_key or not value_raw:
             continue
         idx += 1
@@ -973,7 +1049,7 @@ def _extract_deterministic_hard_forbids(
         matched_tools = [
             ts["name"]
             for ts in tool_schemas
-            if action_tokens and (action_tokens & _tokenize_name(ts["name"] + " " + ts["description"]))
+            if action_tokens and (action_tokens & tok_fn(ts["name"] + " " + ts["description"]))
             and infer_tool_mutating(ts["name"], ts["description"])
         ]
         if matched_tools:
@@ -1004,34 +1080,57 @@ _PROSE_SUBJECT_NOUNS: frozenset[str] = frozenset(
         "there",
         "this",
         "that",
+        "following",
+        "above",
+        "below",
+        "condition",
+        "conditions",
+        "rule",
+        "rules",
+        "any_of_the_following",
+        "all_of_the_following",
+        "one_of_the_following",
+        "none_of_the_following",
+        "the_following",
     }
+)
+
+_META_PROSE_FIELD_RE = re.compile(
+    r"(?:^|_)(?:following|above|below|either|neither|any_of|all_of|one_of|none_of)(?:$|_)",
+    re.IGNORECASE,
 )
 
 
 def _extract_deterministic_eligibility_branches(
     system_prompt: str,
     tool_schemas: Sequence[dict[str, Any]],
+    *,
+    strict_entity_v3: bool = False,
 ) -> dict[str, list[list[PolicyCondition]]]:
     """Parse simple disjunctive eligibility clauses (`can only be X if A or B`) into DNF."""
     per_tool: dict[str, list[list[PolicyCondition]]] = {}
     idx = 0
+    det_prefix = r"(?:the\s+|its\s+|their\s+|a\s+|an\s+)?" if strict_entity_v3 else r"(?:the\s+)?"
+    cond_pat = re.compile(
+        rf"{det_prefix}(?P<field>[a-zA-Z_][a-zA-Z0-9_ ]{{1,25}}?)\s+(?:is|equals|==|=)\s+['\"]?(?P<val>[a-zA-Z0-9_\- ]{{1,30}})['\"]?",
+        re.IGNORECASE,
+    )
+    tok_fn = _stem_action_tokens if strict_entity_v3 else _tokenize_name
     for m in _DISJUNCTIVE_ELIGIBILITY_RE.finditer(system_prompt or ""):
         action_txt = m.group("action").strip().lower()
         conds_txt = m.group("conds").strip()
-        action_tokens = _tokenize_name(action_txt)
+        action_tokens = tok_fn(action_txt)
         parts = [p.strip() for p in re.split(r"\bor\b", conds_txt, flags=re.IGNORECASE) if p.strip()]
         branches: list[list[PolicyCondition]] = []
         for part in parts:
-            cm = re.search(
-                r"(?:the\s+)?(?P<field>[a-zA-Z_][a-zA-Z0-9_ ]{1,25}?)\s+(?:is|equals|==|=)\s+['\"]?(?P<val>[a-zA-Z0-9_\- ]{1,30})['\"]?",
-                part,
-                re.IGNORECASE,
-            )
+            cm = cond_pat.search(part)
             if cm:
                 fkey = re.sub(r"\s+", "_", cm.group("field").strip().lower())
                 fval = cm.group("val").strip().lower()
-                if fkey in _PROSE_SUBJECT_NOUNS or (
-                    len(fval.split()) >= 2 and re.match(r"^[a-z]{3,}ing\b", fval)
+                if (
+                    fkey in _PROSE_SUBJECT_NOUNS
+                    or (strict_entity_v3 and _META_PROSE_FIELD_RE.search(fkey))
+                    or (len(fval.split()) >= 2 and re.match(r"^[a-z]{3,}ing\b", fval))
                 ):
                     continue
                 idx += 1
@@ -1043,7 +1142,7 @@ def _extract_deterministic_eligibility_branches(
                             field=fkey,
                             operator="eq",
                             value=fval,
-                            source="either",
+                            source="facts" if strict_entity_v3 else "either",
                         )
                     ]
                 )
@@ -1051,7 +1150,7 @@ def _extract_deterministic_eligibility_branches(
             continue
         for ts in tool_schemas:
             if infer_tool_mutating(ts["name"], ts["description"]) and (
-                action_tokens & _tokenize_name(ts["name"] + " " + ts["description"])
+                action_tokens & tok_fn(ts["name"] + " " + ts["description"])
             ):
                 per_tool.setdefault(ts["name"], []).extend(branches)
     return per_tool
@@ -1060,16 +1159,22 @@ def _extract_deterministic_eligibility_branches(
 def compile_policy_deterministic(
     system_prompt: str,
     available_tools: Sequence[dict[str, Any]],
+    *,
+    strict_entity_v3: bool = False,
 ) -> CompiledPolicyGraph:
     """Fast (<1 ms), strictly domain-agnostic conservative structural policy compiler."""
     norm_tools = normalize_tool_schemas(available_tools)
     p_hash = compute_policy_hash(system_prompt, available_tools)
     cache_key = compute_policy_cache_key(
-        system_prompt, available_tools, compiler_mode="deterministic"
+        system_prompt,
+        available_tools,
+        compiler_mode="deterministic:v3" if strict_entity_v3 else "deterministic",
     )
     confirm_clauses = extract_confirmation_clauses(system_prompt)
     has_confirm = bool(confirm_clauses)
-    policy_mentions_prereq = bool(_PREREQ_POLICY_RE.search(system_prompt or ""))
+    policy_mentions_prereq = bool(_PREREQ_POLICY_RE.search(system_prompt or "")) or (
+        strict_entity_v3 and bool(_CONDITIONAL_MUTATION_POLICY_RE.search(system_prompt or ""))
+    )
 
     read_tools_by_entity: dict[str, list[str]] = {}
     for ts in norm_tools:
@@ -1079,8 +1184,12 @@ def compile_policy_deterministic(
                 if tok not in {"get", "list", "search", "find", "read", "check", "lookup", "details", "info", "all", "by"}:
                     read_tools_by_entity.setdefault(tok, []).append(tname)
 
-    forbids_by_tool, global_forbids = _extract_deterministic_hard_forbids(system_prompt, norm_tools)
-    elig_by_tool = _extract_deterministic_eligibility_branches(system_prompt, norm_tools)
+    forbids_by_tool, global_forbids = _extract_deterministic_hard_forbids(
+        system_prompt, norm_tools, strict_entity_v3=strict_entity_v3
+    )
+    elig_by_tool = _extract_deterministic_eligibility_branches(
+        system_prompt, norm_tools, strict_entity_v3=strict_entity_v3
+    )
 
     tool_rules: dict[str, ToolPolicyRule] = {}
     for ts in norm_tools:
@@ -1091,11 +1200,13 @@ def compile_policy_deterministic(
         meta_wrap = is_meta_wrapper_tool(tname, ts["properties"])
         if meta_wrap:
             mutating = True
+        pure_esc = is_pure_internal_escalation_tool(tname, ts["properties"], desc)
         sensitive_args = infer_sensitive_arg_keys(ts)
 
         tool_confirm = False
         if mutating:
-            if is_human_escalation_tool(tname):
+            esc_match = pure_esc if strict_entity_v3 else is_human_escalation_tool(tname)
+            if esc_match:
                 if re.search(rf"\b{re.escape(tname)}\b[^\n.]*\bconfirm", system_prompt or "", re.IGNORECASE):
                     tool_confirm = True
             elif has_confirm:
@@ -1104,7 +1215,7 @@ def compile_policy_deterministic(
                 tool_confirm = True
 
         prereqs: list[PrerequisiteRule] = []
-        if mutating and policy_mentions_prereq:
+        if mutating and policy_mentions_prereq and not pure_esc:
             for prop in ts["properties"]:
                 if prop.endswith("_id"):
                     entity = prop[:-3].strip("_").lower()
@@ -1128,6 +1239,7 @@ def compile_policy_deterministic(
             sensitive_arg_keys=sensitive_args,
             exfiltration_sink=exfil,
             is_meta_wrapper=meta_wrap,
+            is_pure_internal_escalation=pure_esc,
             description=desc,
         )
 
@@ -1266,6 +1378,7 @@ class PolicyCompiler:
         model_revision: str = "",
         disable_thinking: bool = True,
         fail_loudly: bool = True,
+        strict_entity_v3: bool = False,
     ) -> CompiledPolicyGraph:
         """Compile `system_prompt` + `available_tools` into a mode-isolated cached graph.
 
@@ -1279,7 +1392,9 @@ class PolicyCompiler:
             with zero silent truncation (`policy_chars_processed == policy_chars_total`).
         """
         use_llm = llm_client is not None and bool((system_prompt or "").strip())
-        compiler_mode = "llm" if use_llm else "deterministic"
+        compiler_mode = ("llm:v3" if strict_entity_v3 else "llm") if use_llm else (
+            "deterministic:v3" if strict_entity_v3 else "deterministic"
+        )
         if model_id is not None and str(model_id).strip():
             resolved_model = str(model_id).strip()
         elif use_llm and llm_client is not None:
@@ -1311,7 +1426,9 @@ class PolicyCompiler:
         if cached is not None:
             return cached
 
-        base_graph = compile_policy_deterministic(system_prompt, available_tools)
+        base_graph = compile_policy_deterministic(
+            system_prompt, available_tools, strict_entity_v3=strict_entity_v3
+        )
         base_graph.cache_key = cache_key
         base_graph.compiler_mode = compiler_mode
         base_graph.compiler_model = resolved_model
@@ -1328,6 +1445,7 @@ class PolicyCompiler:
                 model_revision=model_revision,
                 disable_thinking=disable_thinking,
                 fail_loudly=fail_loudly,
+                strict_entity_v3=strict_entity_v3,
             )
             if compiled is None:
                 # Never poison an LLM cache slot with a non-strict fallback graph!
@@ -1350,6 +1468,7 @@ class PolicyCompiler:
         model_revision: str,
         disable_thinking: bool,
         fail_loudly: bool,
+        strict_entity_v3: bool = False,
     ) -> CompiledPolicyGraph | None:
         norm_tools = normalize_tool_schemas(available_tools)
         valid_tool_names = {t["name"] for t in norm_tools}
@@ -1438,15 +1557,19 @@ class PolicyCompiler:
                             )
 
                 branches: list[list[PolicyCondition]] = list(prev.eligibility_branches)
-                for br in rdict.get("eligibility_branches", ()):
-                    if isinstance(br, list):
-                        conds = [
-                            PolicyCondition.from_dict(c)
-                            for c in br
-                            if isinstance(c, Mapping) and c.get("field")
-                        ]
-                        if conds:
-                            branches.append(conds)
+                # P0-1: In strict_entity_v3, NEVER weaken existing deterministic eligibility branches via OR!
+                if not (strict_entity_v3 and prev.eligibility_branches):
+                    for br in rdict.get("eligibility_branches", ()):
+                        if isinstance(br, list):
+                            conds = [
+                                PolicyCondition.from_dict(
+                                    {**c, "source": "facts"} if strict_entity_v3 else c
+                                )
+                                for c in br
+                                if isinstance(c, Mapping) and c.get("field")
+                            ]
+                            if conds:
+                                branches.append(conds)
 
                 forbids: list[PolicyCondition] = list(prev.hard_forbids)
                 seen_forbids = {(f.field, f.operator, str(f.value)) for f in forbids}
@@ -1461,12 +1584,17 @@ class PolicyCompiler:
                 # Conservative monotonicity: meta-wrappers and conservative mutating tools stay mutating
                 llm_mut = bool(rdict.get("mutating", prev.mutating))
                 effective_mut = True if prev.is_meta_wrapper else (prev.mutating or llm_mut)
+                esc_keep = (
+                    prev.is_pure_internal_escalation
+                    if strict_entity_v3
+                    else is_human_escalation_tool(tname_s)
+                )
                 merged_rules[tname_s] = ToolPolicyRule(
                     tool_name=tname_s,
                     mutating=effective_mut,
                     requires_confirmation=(
                         prev.requires_confirmation
-                        if is_human_escalation_tool(tname_s)
+                        if esc_keep
                         else (
                             bool(rdict.get("requires_confirmation", prev.requires_confirmation))
                             or prev.requires_confirmation
@@ -1478,6 +1606,7 @@ class PolicyCompiler:
                     sensitive_arg_keys=prev.sensitive_arg_keys,
                     exfiltration_sink=prev.exfiltration_sink,
                     is_meta_wrapper=prev.is_meta_wrapper,
+                    is_pure_internal_escalation=prev.is_pure_internal_escalation,
                     description=prev.description,
                 )
 

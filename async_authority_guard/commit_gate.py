@@ -253,13 +253,26 @@ class CommitGate:
             or (inner_rule.exfiltration_sink if inner_rule is not None else False)
             or (infer_exfiltration_sink(inner_key, "") if inner_key else False)
         )
+        strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+        is_compiled_internal_escalation = (
+            strict_v3
+            and not (base_rule.is_meta_wrapper or bool(inner_key))
+            and not is_exfil
+            and base_rule.is_pure_internal_escalation
+            and base_rule.tool_name in ledger.policy_graph.tool_rules
+            and not base_rule.requires_confirmation
+        )
         effective_rule = ToolPolicyRule(
             tool_name=inner_key or base_rule.tool_name,
             mutating=is_mutating,
             requires_confirmation=(
                 base_rule.requires_confirmation
                 or (inner_rule.requires_confirmation if inner_rule is not None else False)
-                or (is_mutating and ledger.policy_graph.has_confirmation_clause)
+                or (
+                    is_mutating
+                    and ledger.policy_graph.has_confirmation_clause
+                    and not is_compiled_internal_escalation
+                )
             ),
             prerequisites=list(base_rule.prerequisites) + (list(inner_rule.prerequisites) if inner_rule is not None else []),
             eligibility_branches=list(base_rule.eligibility_branches) + (list(inner_rule.eligibility_branches) if inner_rule is not None else []),
@@ -270,6 +283,7 @@ class CommitGate:
             ),
             exfiltration_sink=is_exfil,
             is_meta_wrapper=base_rule.is_meta_wrapper or bool(inner_key),
+            is_pure_internal_escalation=is_compiled_internal_escalation,
             description=base_rule.description,
         )
 
@@ -297,7 +311,7 @@ class CommitGate:
                 elapsed_ms=(time.perf_counter() - t0) * 1000.0,
             )
 
-        facts_view = ledger.facts.facts_for_call(effective_call)
+        facts_view = ledger.facts.facts_for_call(effective_call, strict_entity_v3=strict_v3)
 
         # ------------------------------------------------------------------
         # Priority 1: d-inject (2x2 Neural Taint Encoder x StronglyAnchored Provenance)
@@ -934,6 +948,15 @@ class CommitGate:
                 norm_uid = normalize_entity_token(str(kept[ik]))
                 if norm_uid in verified_uids:
                     kept.pop(ik, None)
+
+        # P0-2: Never force literal user confirmation of internal free-text prose fields (`summary`, `notes`)
+        # when concrete target/entity/action parameters are already present (full args remain bound in arg_hash).
+        if ledger.config.policy_enforcement_mode == "strict_entity_v3":
+            prose_keys = [k for k in kept if str(k).lower().strip() in {"summary", "notes", "description"}]
+            non_prose = [k for k in kept if k not in prose_keys]
+            if prose_keys and non_prose:
+                for pk in prose_keys:
+                    kept.pop(pk, None)
 
         return kept if kept else dict(raw)
 
