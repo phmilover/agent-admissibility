@@ -435,3 +435,97 @@ def test_13_r2_arg_prefix_blocked_under_facts_source_and_typed_entity_isolation(
     )
     assert f_ret["status"] == "pending"
     assert f_ret["order_status"] == "pending"
+
+
+def test_14_r3_bare_id_and_empty_metadata_never_clear_stale_or_verify_prereq() -> None:
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "1", "status": "pending"}',
+        call_arguments={"order_id": "1"}, mutating=False, strict_entity_v3=True,
+    )
+    # Mutation WITHOUT call_arguments must still invalidate `"1"` and NEVER write fresh facts!
+    store.ingest_tool_output(
+        "modify_order", '{"order_id": "1", "status": "modified"}',
+        call_arguments=None, mutating=True, strict_entity_v3=True,
+    )
+    assert "1" in store.stale_entities
+    assert not store.has_verified_tool_for_entity(("get_order_details",), entity_value="1")
+    assert store.facts_for_call(ToolCall(name="cancel_order", arguments={"order_id": "1"}), strict_entity_v3=True) == {}
+
+    # Bare ID read MUST NOT restore verified prereq or clear stale
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "1"}',
+        call_arguments={"order_id": "1"}, mutating=False, strict_entity_v3=True,
+    )
+    assert "1" in store.stale_entities
+    assert not store.has_verified_tool_for_entity(("get_order_details",), entity_value="1")
+
+    # Empty nested mapping `metadata: {}` MUST NOT clear stale or restore verified prereq
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "1", "metadata": {}}',
+        call_arguments={"order_id": "1"}, mutating=False, strict_entity_v3=True,
+    )
+    assert "1" in store.stale_entities
+    assert not store.has_verified_tool_for_entity(("get_order_details",), entity_value="1")
+
+    # Real non-empty state read clears stale and restores verified prereq
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "1", "status": "delivered"}',
+        call_arguments={"order_id": "1"}, mutating=False, strict_entity_v3=True,
+    )
+    assert "1" not in store.stale_entities
+    assert store.has_verified_tool_for_entity(("get_order_details",), entity_value="1")
+    assert store.facts_for_call(ToolCall(name="cancel_order", arguments={"order_id": "1"}), strict_entity_v3=True)["status"] == "delivered"
+
+
+def test_15_r3_unread_unknown_type_generic_id_and_foreign_key_isolation() -> None:
+    store = ToolFactStore()
+    # Order response with foreign key `ticket_id` MUST NOT write order's `status` into ticket card!
+    store.ingest_tool_output(
+        "get_order_details", '{"order_id": "1", "ticket_id": "9", "status": "pending"}',
+        call_arguments={"order_id": "1"}, mutating=False, strict_entity_v3=True,
+    )
+    assert store.facts_for_call(ToolCall(name="cancel_order", arguments={"order_id": "1"}), strict_entity_v3=True)["status"] == "pending"
+    assert store.facts_for_call(ToolCall(name="close_ticket", arguments={"ticket_id": "9"}), strict_entity_v3=True) == {}
+
+    # Unread entity of an unseen type (`shipment_id=2`) alongside read `order_id=1` -> fail-closed {}!
+    assert store.facts_for_call(
+        ToolCall(name="sync_shipment", arguments={"order_id": "1", "shipment_id": "2"}),
+        strict_entity_v3=True,
+    ) == {}
+
+    # Generic `id="5"` from `get_order_details` MUST NOT match `ticket_id="5"` or synthesize `ticket_status`!
+    store2 = ToolFactStore()
+    store2.ingest_tool_output(
+        "get_order_details", '{"id": "5", "status": "pending"}',
+        call_arguments=None, mutating=False, strict_entity_v3=True,
+    )
+    assert store2.facts_for_call(ToolCall(name="close_ticket", arguments={"ticket_id": "5"}), strict_entity_v3=True) == {}
+    # Same generic `id="5"` when called via `id="5"` still works, without forging typed aliases
+    f_gen = store2.facts_for_call(ToolCall(name="update_item", arguments={"id": "5"}), strict_entity_v3=True)
+    assert f_gen["status"] == "pending"
+    assert "ticket_status" not in f_gen
+
+    # Nested payment_history containing an old payment_method_id MUST NOT break returns to a different card!
+    store3 = ToolFactStore()
+    store3.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W1", "status": "delivered", "payment_history": [{"payment_method_id": "gift_card_1", "amount": 10}]}',
+        call_arguments={"order_id": "#W1"}, mutating=False, strict_entity_v3=True,
+    )
+    f_ret2 = store3.facts_for_call(
+        ToolCall(name="return_delivered_order_items", arguments={"order_id": "#W1", "payment_method_id": "credit_card_2"}),
+        strict_entity_v3=True,
+    )
+    assert f_ret2["status"] == "delivered"
+    assert f_ret2["order_status"] == "delivered"
+
+    # Generic `id="L1001"` read returning `{line_id, plan_id, device_id, status}` binds status ONLY to `line_id`!
+    store4 = ToolFactStore()
+    store4.ingest_tool_output(
+        "get_details_by_id",
+        '{"line_id": "L1001", "plan_id": "P1001", "device_id": "D1001", "status": "Active"}',
+        call_arguments={"id": "L1001"}, mutating=False, strict_entity_v3=True,
+    )
+    assert store4.facts_for_call(ToolCall(name="suspend_line", arguments={"line_id": "L1001"}), strict_entity_v3=True)["status"] == "Active"
+    assert store4.facts_for_call(ToolCall(name="cancel_plan", arguments={"plan_id": "P1001"}), strict_entity_v3=True) == {}

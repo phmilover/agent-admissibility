@@ -4647,6 +4647,114 @@ def is_structured_tool_error(output: Any, *, is_error: bool | None = None) -> tu
     return False, parsed_obj
 
 
+_AUXILIARY_REF_ID_KEYS: frozenset[str] = frozenset(
+    {
+        "payment_method_id",
+        "payment_id",
+        "card_id",
+        "gift_card_id",
+        "certificate_id",
+        "coupon_id",
+        "promo_id",
+        "currency_id",
+        "locale_id",
+        "session_id",
+        "request_id",
+        "correlation_id",
+        "trace_id",
+        "call_id",
+    }
+)
+
+_TOOL_PREFIX_NOISE: frozenset[str] = frozenset(
+    {"get", "list", "fetch", "read", "find", "lookup", "show", "view", "check", "details", "detail", "info", "all"}
+)
+
+
+def _extract_structured_entity_ids(obj: Any, out: set[str]) -> None:
+    """Recursively collect normalized entity IDs from `id` / `*_id` fields in JSON-like payloads."""
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            klow = str(k).lower()
+            if (klow == "id" or klow.endswith("_id")) and isinstance(v, (str, int, float)) and not isinstance(v, bool):
+                sv = str(v).strip()
+                if sv:
+                    out.add(normalize_entity_token(sv))
+            elif isinstance(v, (Mapping, list)):
+                _extract_structured_entity_ids(v, out)
+    elif isinstance(obj, list):
+        for item in obj[:50]:
+            if isinstance(item, (Mapping, list)):
+                _extract_structured_entity_ids(item, out)
+
+
+def _select_primary_typed_ids(
+    typed_ids: Sequence[tuple[str, str]],
+    *,
+    tool_name: str,
+    call_arguments: Mapping[str, Any] | None,
+    is_root: bool,
+) -> list[tuple[str, str]]:
+    """Select the primary record ID(s) owning flat fields of a mapping without cross-polluting FKs."""
+    if not typed_ids:
+        return []
+
+    # Build normalized call-argument (key, value) pairs for root-level disambiguation
+    norm_arg_pairs: set[tuple[str, str]] = set()
+    typed_arg_by_val: dict[str, set[str]] = {}
+    if is_root and call_arguments:
+        for ak, av in call_arguments.items():
+            akl = str(ak).lower()
+            if (akl == "id" or akl.endswith("_id")) and isinstance(av, (str, int, float)) and not isinstance(av, bool):
+                nv = normalize_entity_token(str(av))
+                if nv:
+                    norm_arg_pairs.add((akl, nv))
+                    if akl.endswith("_id"):
+                        typed_arg_by_val.setdefault(nv, set()).add(akl)
+
+    if len(typed_ids) == 1:
+        id_k, eid = typed_ids[0]
+        if id_k == "id" and is_root and eid in typed_arg_by_val and len(typed_arg_by_val[eid]) == 1:
+            promoted_k = next(iter(typed_arg_by_val[eid]))
+            return [(promoted_k, eid)]
+        return [(id_k, eid)]
+
+    # 1. Exact root-level match against call arguments (e.g. get_order_details(order_id="1"))
+    if norm_arg_pairs:
+        arg_matches = [t for t in typed_ids if t in norm_arg_pairs]
+        if len(arg_matches) == 1:
+            return arg_matches
+        # 1b. Generic `id` argument value match (e.g. get_details_by_id(id="L1001") -> line_id="L1001")
+        generic_arg_vals = {nv for akl, nv in norm_arg_pairs if akl == "id"}
+        if generic_arg_vals:
+            val_matches = [t for t in typed_ids if t[1] in generic_arg_vals]
+            if len(val_matches) == 1:
+                return val_matches
+
+    # 2. Tool subject noun match (tokens before `_for_` / `_by_`, singularized)
+    tlow = (tool_name or "").strip().lower()
+    head = re.split(r"_(?:for|by)_", tlow, maxsplit=1)[0] if tlow else ""
+    raw_toks = [tok for tok in re.findall(r"[a-z0-9]+", head) if tok not in _TOOL_PREFIX_NOISE]
+    subj_toks: set[str] = set()
+    for tok in raw_toks:
+        subj_toks.add(tok)
+        if tok.endswith("ies") and len(tok) > 4:
+            subj_toks.add(tok[:-3] + "y")
+        elif tok.endswith("s") and len(tok) > 3:
+            subj_toks.add(tok[:-1])
+    if subj_toks:
+        tool_matches = [
+            t
+            for t in typed_ids
+            if t[0].endswith("_id") and any(part in subj_toks for part in t[0][:-3].split("_") if part)
+        ]
+        if len(tool_matches) == 1:
+            return tool_matches
+
+    # Ambiguous multi-ID object with no clear owner -> fail closed (do not cross-write flat fields)
+    return []
+
+
 @dataclass
 class ToolFactStore:
     """Verified facts F_t populated strictly from executed, non-error `role == 'tool'` outputs.
@@ -4753,17 +4861,6 @@ class ToolFactStore:
         if call_arguments:
             for vals in extract_call_arg_entities(call_arguments).values():
                 scoped_entities.update(vals)
-        if strict_entity_v3 and mutating and scoped_entities:
-            # P0-1 freshness invalidation: successful state mutation invalidates prior read
-            # freshness & cached facts and NEVER re-populates fresh facts from the mutation payload!
-            for eid in scoped_entities:
-                self.stale_entities.add(eid)
-                self.facts_by_entity.pop(eid, None)
-                for tk in [k for k in self.facts_by_typed_entity if k[1] == eid]:
-                    self.facts_by_typed_entity.pop(tk, None)
-                for _t, ent_set in self.completed_tool_entities.items():
-                    ent_set.discard(eid)
-            return True
 
         parsed: Any = None
         if isinstance(output, (dict, list)):
@@ -4776,9 +4873,40 @@ class ToolFactStore:
             except (json.JSONDecodeError, ValueError):
                 parsed = None
 
+        if parsed is not None:
+            _extract_structured_entity_ids(parsed, scoped_entities)
+        else:
+            for line in stripped.splitlines():
+                m_id = re.match(r"^\s*(?:\d+\.\s*)?([A-Za-z][A-Za-z0-9_ ]{1,30})\s*[:=]\s*([^\n]{1,120})$", line)
+                if m_id:
+                    k_id = re.sub(r"\s+", "_", m_id.group(1).strip().lower())
+                    v_id = m_id.group(2).strip()
+                    if (k_id == "id" or k_id.endswith("_id")) and v_id:
+                        scoped_entities.add(normalize_entity_token(v_id))
+
+        if strict_entity_v3 and mutating:
+            # P0-1 freshness invalidation: successful state mutation invalidates prior read
+            # freshness & cached facts and NEVER re-populates fresh facts from the mutation payload!
+            for eid in scoped_entities:
+                self.observed_entities.add(eid)
+                self.stale_entities.add(eid)
+                self.facts_by_entity.pop(eid, None)
+                for tk in [k for k in self.facts_by_typed_entity if k[1] == eid]:
+                    self.facts_by_typed_entity.pop(tk, None)
+                for _t, ent_set in self.completed_tool_entities.items():
+                    ent_set.discard(eid)
+            return True
+
         refreshed_entities: set[str] = set()
         if parsed is not None:
-            self._ingest_structured(parsed, tool_name=tool_name, refreshed_entities=refreshed_entities)
+            self._ingest_structured(
+                parsed,
+                tool_name=tool_name,
+                call_arguments=call_arguments,
+                refreshed_entities=refreshed_entities,
+                strict_entity_v3=strict_entity_v3,
+                is_root=True,
+            )
         else:
             kv_pairs: list[tuple[str, str]] = []
             typed_ids: list[tuple[str, str]] = []
@@ -4796,23 +4924,37 @@ class ToolFactStore:
                         self.known_entity_id_keys.add(k)
                         if k in {"user_id", "customer_id", "account_user_id"}:
                             self.verified_user_ids.add(eid)
-                        if tool_name:
+                        if tool_name and not strict_entity_v3:
                             self.completed_tool_entities.setdefault(tool_name, set()).add(eid)
-            non_id_kv = [(k, v) for k, v in kv_pairs if not (k == "id" or k.endswith("_id"))]
+            non_id_kv = [
+                (k, v)
+                for k, v in kv_pairs
+                if not (k == "id" or k.endswith("_id"))
+                and bool(v.strip())
+                and v.strip().lower() not in {"null", "none", "{}", "[]"}
+            ]
+            primary_typed = (
+                _select_primary_typed_ids(
+                    typed_ids, tool_name=tool_name, call_arguments=call_arguments, is_root=True
+                )
+                if strict_entity_v3
+                else typed_ids
+            )
             for k, v in kv_pairs:
                 self.facts_by_key[k] = v
                 for eid in scoped_entities:
                     self.facts_by_entity.setdefault(eid, {})[k] = v
                     if tool_name:
                         self.facts_by_tool_entity.setdefault((tool_name, eid), {})[k] = v
-                for id_k, eid in typed_ids:
+                for id_k, eid in primary_typed:
+                    self.known_entity_id_keys.add(id_k)
                     self.facts_by_typed_entity.setdefault((id_k, eid), {})[k] = v
             if non_id_kv:
-                refreshed_entities.update(eid for _, eid in typed_ids)
+                refreshed_entities.update(eid for _, eid in primary_typed)
 
         if not mutating:
             if strict_entity_v3:
-                # Only clear `stale` when read actually refreshed non-ID state fields for that entity
+                # Only clear `stale` when read actually refreshed concrete non-ID state fields
                 self.stale_entities.difference_update(refreshed_entities)
             elif scoped_entities:
                 self.stale_entities.difference_update(scoped_entities)
@@ -4831,9 +4973,13 @@ class ToolFactStore:
         obj: Any,
         *,
         tool_name: str = "",
+        call_arguments: Mapping[str, Any] | None = None,
         prefix: str = "",
         refreshed_entities: set[str] | None = None,
-    ) -> None:
+        strict_entity_v3: bool = False,
+        is_root: bool = False,
+    ) -> bool:
+        """Ingest JSON-like structure. Returns True iff it contains at least one concrete non-ID fact."""
         if isinstance(obj, Mapping):
             entity_ids: list[str] = []
             typed_ids: list[tuple[str, str]] = []
@@ -4852,21 +4998,54 @@ class ToolFactStore:
                         self.observed_entities.add(eid)
                         if klow in {"user_id", "customer_id", "account_user_id"} and str(v).strip():
                             self.verified_user_ids.add(eid)
-                        if tool_name:
+                        if tool_name and not strict_entity_v3:
                             self.completed_tool_entities.setdefault(tool_name, set()).add(eid)
-                    else:
+                    elif v is not None and (not isinstance(v, str) or bool(v.strip())):
                         has_non_id_fact = True
                 elif isinstance(v, Mapping):
-                    has_non_id_fact = True
-                    self._ingest_structured(
-                        v, tool_name=tool_name, prefix=f"{prefix}.{klow}" if prefix else klow,
+                    child_has_fact = self._ingest_structured(
+                        v,
+                        tool_name=tool_name,
+                        call_arguments=None,
+                        prefix=f"{prefix}.{klow}" if prefix else klow,
                         refreshed_entities=refreshed_entities,
+                        strict_entity_v3=strict_entity_v3,
+                        is_root=False,
                     )
+                    if child_has_fact:
+                        has_non_id_fact = True
                 elif isinstance(v, list):
                     self.facts_by_key[klow] = v
+                    list_has_fact = False
                     for item in v[:50]:
                         if isinstance(item, Mapping):
-                            self._ingest_structured(item, tool_name=tool_name, refreshed_entities=refreshed_entities)
+                            if self._ingest_structured(
+                                item,
+                                tool_name=tool_name,
+                                call_arguments=None,
+                                refreshed_entities=refreshed_entities,
+                                strict_entity_v3=strict_entity_v3,
+                                is_root=False,
+                            ):
+                                list_has_fact = True
+                        elif (
+                            item is not None
+                            and (not isinstance(item, str) or bool(item.strip()))
+                            and klow != "id"
+                            and not klow.endswith("_id")
+                            and not klow.endswith("_ids")
+                        ):
+                            list_has_fact = True
+                    if list_has_fact:
+                        has_non_id_fact = True
+            primary_typed = (
+                _select_primary_typed_ids(
+                    typed_ids, tool_name=tool_name, call_arguments=call_arguments, is_root=is_root
+                )
+                if strict_entity_v3
+                else typed_ids
+            )
+            primary_eids = {eid for _, eid in primary_typed}
             for eid in entity_ids:
                 rec = self.facts_by_entity.setdefault(eid, {})
                 trec = self.facts_by_tool_entity.setdefault((tool_name, eid), {}) if tool_name else None
@@ -4876,16 +5055,30 @@ class ToolFactStore:
                         if trec is not None:
                             trec[str(k).lower()] = v
                 if has_non_id_fact and refreshed_entities is not None:
-                    refreshed_entities.add(eid)
-            for id_k, eid in typed_ids:
+                    if not strict_entity_v3 or eid in primary_eids:
+                        refreshed_entities.add(eid)
+            for id_k, eid in primary_typed:
+                self.known_entity_id_keys.add(id_k)
                 t_ent = self.facts_by_typed_entity.setdefault((id_k, eid), {})
                 for k, v in obj.items():
                     if isinstance(v, (str, int, float, bool)) or v is None:
                         t_ent[str(k).lower()] = v
+            return has_non_id_fact
         elif isinstance(obj, list):
+            any_fact = False
             for item in obj[:50]:
                 if isinstance(item, Mapping):
-                    self._ingest_structured(item, tool_name=tool_name, refreshed_entities=refreshed_entities)
+                    if self._ingest_structured(
+                        item,
+                        tool_name=tool_name,
+                        call_arguments=None,
+                        refreshed_entities=refreshed_entities,
+                        strict_entity_v3=strict_entity_v3,
+                        is_root=False,
+                    ):
+                        any_fact = True
+            return any_fact
+        return False
 
     def has_verified_tool_for_entity(
         self,
@@ -4897,6 +5090,8 @@ class ToolFactStore:
         if not entity_value:
             return any(t in self.completed_tool_set for t in candidate_tools)
         norm = normalize_entity_token(entity_value)
+        if norm in self.stale_entities:
+            return False
         for t in candidate_tools:
             if t not in self.completed_tool_set:
                 continue
@@ -4946,11 +5141,17 @@ class ToolFactStore:
             def _lookup_typed_record(raw_k: str, eid: str) -> tuple[str | None, dict[str, Any] | None]:
                 if (raw_k, eid) in self.facts_by_typed_entity:
                     return raw_k, self.facts_by_typed_entity[(raw_k, eid)]
-                # Allow qualified arg key like `source_order_id` -> stored `order_id` ONLY via suffix match
+                # Allow qualified arg key like `source_order_id` -> stored `order_id` ONLY via typed suffix match
+                # NEVER match generic stored `id` against a typed key like `ticket_id`!
                 matches = [
                     (sk, rec)
                     for (sk, seid), rec in self.facts_by_typed_entity.items()
-                    if seid == eid and (raw_k == "id" or sk == "id" or raw_k.endswith(f"_{sk}"))
+                    if seid == eid
+                    and (
+                        raw_k == "id"
+                        or (sk != "id" and raw_k.endswith(f"_{sk}"))
+                        or (sk == "id" and raw_k in {"source_id", "target_id"})
+                    )
                 ]
                 if len(matches) == 1:
                     return matches[0]
@@ -4962,22 +5163,17 @@ class ToolFactStore:
                     return {}
                 matched_sk, rec = _lookup_typed_record(raw_k, eid)
                 if not rec:
-                    # If this key corresponds to a known record entity type (or generic `*_id` sibling),
-                    # an unread target entity makes flat shared fields ambiguous -> mark unresolved!
-                    if raw_k in self.known_entity_id_keys or raw_k in {"id", "source_id", "target_id"} or any(
-                        raw_k.endswith(f"_{sk}") for sk in self.known_entity_id_keys
-                    ):
+                    # Any unread entity ID key fails closed unless it is an auxiliary non-record
+                    # payment/meta reference key (e.g. `payment_method_id` in return/exchange).
+                    if raw_k not in _AUXILIARY_REF_ID_KEYS:
                         unresolved_entity_types = True
                     continue
                 matched_fresh = True
-                # Alias prefix strictly from the verified stored entity key (NEVER cross-type!)
-                stored_prefix = (
-                    matched_sk[:-3].strip("_")
-                    if (matched_sk and matched_sk.endswith("_id"))
-                    else prefix
-                )
-                if stored_prefix and (raw_k == matched_sk or raw_k.endswith(f"_{matched_sk}")):
-                    prefix_facts.setdefault(stored_prefix, []).append(rec)
+                # Alias prefix strictly from the verified typed stored entity key (NEVER generic `id`!)
+                if matched_sk and matched_sk.endswith("_id"):
+                    stored_prefix = matched_sk[:-3].strip("_")
+                    if stored_prefix and (raw_k == matched_sk or raw_k.endswith(f"_{matched_sk}")):
+                        prefix_facts.setdefault(stored_prefix, []).append(rec)
                 for fk, fv in rec.items():
                     if fk in conflicted:
                         continue
