@@ -9,12 +9,25 @@
       "elapsed_s": 609.2,
       "spec": "W_v2a",
       "main": "Qwen/Qwen3-8B"
+    },
+    "w6_tau2_s101_W_v2a": {
+      "status": "ok",
+      "n": 164,
+      "errs": 0,
+      "elapsed_s": 1831.8,
+      "spec": "W_v2a",
+      "main": "Qwen/Qwen3-8B"
     }
   },
   "graded": {
     "w6_val49_W_v2a": {
       "status": "ok",
       "elapsed_s": 30.2,
+      "attempts": 1
+    },
+    "w6_tau2_s101_W_v2a": {
+      "status": "ok",
+      "elapsed_s": 207.9,
       "attempts": 1
     }
   },
@@ -33,7 +46,8 @@
   },
   "selected_winner": "W_v2a",
   "phases_pushed": [
-    "wave6_exit_sync"
+    "wave6_exit_sync",
+    "wave6_val49_v2a_verified"
   ],
-  "updated_at_utc": "2026-12-28T18:59:06.277840+00:00"
+  "updated_at_utc": "2026-12-28T19:38:29.585164+00:00"
 }
