@@ -12,12 +12,68 @@
       "main_model": "Qwen/Qwen3-8B",
       "concurrency": 16,
       "seeds": "101"
+    },
+    "final_s1_tau2_s101_Wstar": {
+      "status": "ok",
+      "n": 164,
+      "expected": 164,
+      "errs": 0,
+      "elapsed_s": 1672.9,
+      "manifest": "tau2_test_locked.json",
+      "main_model": "Qwen/Qwen3-8B",
+      "concurrency": 20,
+      "seeds": "101"
+    },
+    "final_s1_tau2_s101_O1": {
+      "status": "ok",
+      "n": 164,
+      "expected": 164,
+      "errs": 0,
+      "elapsed_s": 1413.8,
+      "manifest": "tau2_test_locked.json",
+      "main_model": "Qwen/Qwen3-8B",
+      "concurrency": 20,
+      "seeds": "101"
+    },
+    "final_s1_tau2_s101_B5_step": {
+      "status": "ok",
+      "n": 164,
+      "expected": 164,
+      "errs": 0,
+      "elapsed_s": 1246.6,
+      "manifest": "tau2_test_locked.json",
+      "main_model": "Qwen/Qwen3-8B",
+      "concurrency": 16,
+      "seeds": "101"
+    },
+    "final_s1_tau2_s101_B7_en": {
+      "status": "ok",
+      "n": 164,
+      "expected": 164,
+      "errs": 0,
+      "elapsed_s": 815.4,
+      "manifest": "tau2_test_locked.json",
+      "main_model": "Qwen/Qwen3-8B",
+      "concurrency": 16,
+      "seeds": "101"
     }
   },
   "graded": {
     "p0_val49_Wstar": {
       "status": "ok",
       "elapsed_s": 12.0
+    },
+    "final_s1_tau2_s101_O1": {
+      "status": "ok",
+      "elapsed_s": 152.0
+    },
+    "final_s1_tau2_s101_Wstar": {
+      "status": "ok",
+      "elapsed_s": 158.8
+    },
+    "final_s1_tau2_s101_B7_en": {
+      "status": "ok",
+      "elapsed_s": 167.5
     }
   },
   "vram_audit": {
@@ -41,5 +97,5 @@
   "phases_pushed": [
     "phase0_prefreeze_wstar"
   ],
-  "updated_at_utc": "2026-12-28T13:25:47.780318+00:00"
+  "updated_at_utc": "2026-12-28T15:43:25.428217+00:00"
 }

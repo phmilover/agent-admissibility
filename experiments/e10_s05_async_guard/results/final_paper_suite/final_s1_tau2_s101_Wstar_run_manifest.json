@@ -1,0 +1,35 @@
+{
+  "schema_version": "sota_guard_run_manifest_v2",
+  "run_id": "final_s1_tau2_s101_Wstar",
+  "created_at_utc": "2026-12-28T14:09:50Z",
+  "fingerprint": {
+    "benchmark": "tau2-bench",
+    "split": "TEST_LOCKED",
+    "manifest_name": "tau2_test_locked",
+    "manifest_payload_sha256": "9092cfdbad9d876e2874b9bfdb2c2fea561ab325bdab3faed9a5bbebd39fb7ed",
+    "method_name": "O1_async_policy_ledger_1_7b_tf",
+    "guard_name": "O1_async_policy_ledger_1_7b_tf",
+    "effective_mode": "async_parallel",
+    "main_model": "Qwen/Qwen3-8B",
+    "user_sim_model": "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
+    "judge_model": null,
+    "temperature": 0.7,
+    "main_max_tokens": 1024,
+    "main_extra_body": {},
+    "user_temperature": 0.0,
+    "user_max_tokens": 1024,
+    "user_extra_body": {},
+    "max_steps": 30,
+    "seeds": [
+      101
+    ],
+    "domains": null,
+    "kind_filter": null,
+    "limit": null,
+    "vault_lock_sha256": "ae836a8e7c20fa2076a59a402035eb7cd5c806b705b51ad93fcbd4b480ff9e49",
+    "config_sha256": "548a46c6f0da1fc724ca3449a764f2cd186ccfeec44862218cf919899cce7da8",
+    "adapter_sha256": null,
+    "concurrency": 20
+  },
+  "fingerprint_sha256": "0a6c6d1615cbb551c563b4f984bcce9e979130f1b7b2c9ecc7f209fb04956465"
+}
