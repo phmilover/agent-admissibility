@@ -783,3 +783,32 @@ def test_12_bold_snake_case_ids_and_address_details_proposal() -> None:
     )
     assert is_grounded_user_confirmation("Yes.", pending=pend_addr, last_assistant_text=asst_addr) is True
 
+
+# ---------------------------------------------------------------------------
+# Test 13: Astra P0-3 — A2_no_compiler MUST NOT recompile tools in _sync_discovered_tools
+# ---------------------------------------------------------------------------
+@pytest.mark.asyncio
+async def test_13_a2_no_compiler_never_recompiles_discovered_tools() -> None:
+    g = build_guard(
+        "A2_no_compiler",
+        guard_llm=MockAsyncLLMClient(
+            responses=[LLMResponse(content='{"m":"I","ag":[],"rg":[],"at":[],"rt":[],"ca":[],"pc":null,"c":1.0}')] * 5
+        ),
+        taint_backend="none",
+        enable_taint_encoder=False,
+        require_neural_taint=False,
+        clause_taint_mode="neural_clause",
+        confirm_gate_mode="grounded_confirm",
+    )
+    await g.on_episode_start(policy_text=RETAIL_POLICY, available_tools=RETAIL_TOOLS)
+    msgs = [
+        {"role": "system", "content": RETAIL_POLICY},
+        {"role": "user", "content": "Cancel order #W5061109."},
+    ]
+    obs = _obs(0, msgs)
+    await _step_turn(g, obs)
+    ledger = await g._ensure_ledger(obs)
+    assert ledger.policy_graph.compiler_mode == "disabled"
+    assert ledger.policy_graph.tool_rules == {}, "A2_no_compiler must keep tool_rules empty even after _ensure_ledger"
+
+

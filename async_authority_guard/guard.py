@@ -239,7 +239,7 @@ class AsyncPolicyLedgerGuard(GuardHook):
 
     def _sync_discovered_tools(self, ledger: AuthorityLedger, obs: GuardObservation) -> None:
         """Merge newly discovered mid-episode tools into policy_graph without clobbering rules."""
-        if not obs.available_tools:
+        if not self.config.enable_policy_compiler or not obs.available_tools:
             return
         missing = []
         for raw in obs.available_tools:
