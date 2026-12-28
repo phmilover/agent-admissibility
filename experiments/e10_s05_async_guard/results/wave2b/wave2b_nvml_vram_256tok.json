@@ -1,0 +1,9 @@
+{
+  "max_delta_tokens": 256,
+  "n_samples": 24,
+  "peak_nvml_bytes": 5368709120,
+  "peak_nvml_decimal_gb": 5.3687,
+  "peak_nvml_gib": 5.0,
+  "cap_decimal_gb": 6.0,
+  "passes_6gb_cap": true
+}

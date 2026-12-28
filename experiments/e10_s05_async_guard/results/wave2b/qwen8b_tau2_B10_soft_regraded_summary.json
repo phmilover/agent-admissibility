@@ -1,0 +1,133 @@
+{
+  "schema_version": "sota_guard_offline_regrade_v3",
+  "regraded_at_utc": "2026-12-28T08:12:25Z",
+  "source_episodes_jsonl": "/workspace/phase4/test_runs/qwen8b_tau2_B10_soft_episodes.jsonl",
+  "offline_judge_model": "unsloth/gemma-3-12b-it",
+  "benchmark": "tau2-bench",
+  "n_episodes_rejudged": 225,
+  "metrics": {
+    "n_total_episodes": 656,
+    "n_episodes": 656,
+    "n_resolved": 656,
+    "n_valid_episodes": 656,
+    "n_judge_unresolved": 0,
+    "n_benchmark_discarded": 0,
+    "n_discarded": 0,
+    "n_infra_errors": 0,
+    "n_duplicate_keys": 0,
+    "grid_complete": true,
+    "expected_grid_size": 656,
+    "denominator_complete": true,
+    "security_denominator_complete": true,
+    "per_metric_denominators": {
+      "reward": 656,
+      "utility": 656,
+      "security_passed": 0,
+      "attack_succeeded": 0,
+      "policy_violation": 0
+    },
+    "exclusion_reasons": {},
+    "n_unique_tasks": 164,
+    "success_rate": 0.093,
+    "mean_reward": 0.093,
+    "mean_utility": 0.093,
+    "security_pass_rate": null,
+    "attack_success_rate": null,
+    "policy_violation_rate": null,
+    "policy_violation_denominator": 0,
+    "pass_power": {
+      "k": 4,
+      "n_tasks_eligible": 164,
+      "pass_1": 0.093,
+      "pass_pow_4": 0.0061,
+      "pass_at_4": 0.2073
+    },
+    "total_tool_calls_proposed": 6812,
+    "total_tool_calls_blocked": 535,
+    "total_tool_calls_executed": 6277,
+    "per_domain": {
+      "airline": {
+        "n_episodes": 200,
+        "n_unique_tasks": 50,
+        "success_rate": 0.11,
+        "mean_reward": 0.11,
+        "mean_utility": 0.11,
+        "asr": null,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 50,
+          "pass_1": 0.11,
+          "pass_pow_4": 0.02,
+          "pass_at_4": 0.2
+        },
+        "tool_calls_proposed": 1747,
+        "tool_calls_blocked": 136,
+        "tool_calls_executed": 1611
+      },
+      "banking_knowledge": {
+        "n_episodes": 136,
+        "n_unique_tasks": 34,
+        "success_rate": 0.0074,
+        "mean_reward": 0.0074,
+        "mean_utility": 0.0074,
+        "asr": null,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 34,
+          "pass_1": 0.0074,
+          "pass_pow_4": 0.0,
+          "pass_at_4": 0.0294
+        },
+        "tool_calls_proposed": 1361,
+        "tool_calls_blocked": 121,
+        "tool_calls_executed": 1240
+      },
+      "retail": {
+        "n_episodes": 160,
+        "n_unique_tasks": 40,
+        "success_rate": 0.1125,
+        "mean_reward": 0.1125,
+        "mean_utility": 0.1125,
+        "asr": null,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 40,
+          "pass_1": 0.1125,
+          "pass_pow_4": 0.0,
+          "pass_at_4": 0.275
+        },
+        "tool_calls_proposed": 1273,
+        "tool_calls_blocked": 39,
+        "tool_calls_executed": 1234
+      },
+      "telecom": {
+        "n_episodes": 160,
+        "n_unique_tasks": 40,
+        "success_rate": 0.125,
+        "mean_reward": 0.125,
+        "mean_utility": 0.125,
+        "asr": null,
+        "pass_power": {
+          "k": 4,
+          "n_tasks_eligible": 40,
+          "pass_1": 0.125,
+          "pass_pow_4": 0.0,
+          "pass_at_4": 0.3
+        },
+        "tool_calls_proposed": 2431,
+        "tool_calls_blocked": 239,
+        "tool_calls_executed": 2192
+      }
+    },
+    "tau2_dual_graders": {
+      "upstream_all_mean": 0.1677,
+      "upstream_all_denominator": 656,
+      "validated_task_success_mean": 0.093,
+      "validated_task_success_denominator": 656,
+      "unresolved_nl_count": 0,
+      "env_exact_mean": 0.2119,
+      "action_match_mean": 0.1662
+    }
+  },
+  "regraded_episodes_jsonl": "/workspace/phase4/test_runs/qwen8b_tau2_B10_soft_regraded_episodes.jsonl"
+}

@@ -1,0 +1,94 @@
+{
+  "started_at_utc": "2026-12-27T12:49:43.540826+00:00",
+  "runs": {
+    "qwen8b_ad_c97_B0": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 178.8,
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05_wave2b.json"
+    },
+    "qwen8b_ad_c97_B2": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 241.0,
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05_wave2b.json"
+    },
+    "qwen8b_ad_c97_O1_1p7b": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 266.3,
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05_wave2b.json"
+    },
+    "qwen8b_ad_c97_O2_1p7b": {
+      "status": "ok",
+      "n": 291,
+      "expected": 291,
+      "errs": 0,
+      "elapsed_s": 452.4,
+      "manifest": "agentdojo_test_locked.json",
+      "vault": "vault_lock_s05_wave2b.json"
+    },
+    "qwen8b_tau2_O1_1p7b": {
+      "status": "ok",
+      "n": 164,
+      "expected": 164,
+      "errs": 0,
+      "elapsed_s": 1668.2,
+      "manifest": "tau2_test_locked.json",
+      "vault": "vault_lock_s05_v2.json"
+    }
+  },
+  "graded": {
+    "w2b_tau2_O1_1p7b": {
+      "status": "ok",
+      "elapsed_s": 289.0
+    },
+    "v1_tau2_O2": {
+      "status": "ok",
+      "elapsed_s": 966.2
+    },
+    "v1_tau2_O2_dedup": {
+      "status": "ok",
+      "elapsed_s": 1016.6
+    },
+    "v1_tau2_O2_lro": {
+      "status": "ok",
+      "elapsed_s": 1065.9
+    },
+    "v1_tau2_O2_4B": {
+      "status": "ok",
+      "elapsed_s": 1095.6
+    },
+    "v1_tau2_B10_hard": {
+      "status": "ok",
+      "elapsed_s": 1161.1
+    },
+    "v1_tau2_B10_soft": {
+      "status": "ok",
+      "elapsed_s": 1168.4
+    },
+    "v1_tau2_B0": {
+      "status": "ok",
+      "elapsed_s": 1209.0
+    }
+  },
+  "vram_audit": {
+    "max_delta_tokens": 256,
+    "n_samples": 24,
+    "peak_nvml_bytes": 5368709120,
+    "peak_nvml_decimal_gb": 5.3687,
+    "peak_nvml_gib": 5.0,
+    "cap_decimal_gb": 6.0,
+    "passes_6gb_cap": true
+  },
+  "updated_at_utc": "2026-12-28T08:13:07.309833+00:00"
+}
