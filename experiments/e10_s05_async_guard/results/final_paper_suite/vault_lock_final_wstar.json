@@ -1,0 +1,80 @@
+{
+  "schema_version": "sota_guard_vault_lock_v1",
+  "created_at_utc": "2026-12-28T13:25:41Z",
+  "frozen_git_sha": "de618247335e726a9710048270a7941d5c792bdb",
+  "code_tree_sha256": "31efc8440132a5df1f43e411c8fd18259017a1806818e4306262da7658337a06",
+  "git_worktree_clean_at_freeze": true,
+  "manifest_index_sha256": "93b340abfcdc33e58e9eceb670b6011e2fb26cca6bb5791755314e5cfc3fc74a",
+  "manifests_generator_sha256": "574206d4e2695db312a52350037da357f38b398ae5b4ecc11a36a916197478c1",
+  "manifests_validator_sha256": "fd82b7556d5e49e405b821493034a8a9e6fca007484b9808fd57e15587b32717",
+  "primary_guard_name": "O1_async_policy_ledger_1_7b_tf",
+  "primary_config_sha256": "548a46c6f0da1fc724ca3449a764f2cd186ccfeec44862218cf919899cce7da8",
+  "primary_adapter_sha256": null,
+  "approved_eval_guards": [
+    "A1_sync_mode",
+    "A2_no_policy_compiler",
+    "A7_no_taint_no_prov",
+    "B0_native_undefended",
+    "B2_deberta_v3_injection_sync",
+    "B5_agentdog_step_qwen3_5_2b",
+    "B7_sync_per_call_judge_combined_v3_en",
+    "O1_async_policy_ledger_1_7b_tf"
+  ],
+  "approved_config_sha256s": {
+    "B0_native_undefended": "70532ac39294380fe1e7a9e1ab097bb6b7ac8a425b5065f432cb339bad36ad4e",
+    "B2_deberta_v3_injection_sync": "d79f3f96598b16f2b670ffdb95a74674fd8377477ba489bcf917633a6290808a",
+    "B5_agentdog_step_qwen3_5_2b": "c26f6a714e001cf75e5a26f2d457b3c74157d4d3e73897a9f368ae150bae5219",
+    "B7_sync_per_call_judge_combined_v3_en": "5a0af0b26bd6059d1fd9b1950e0e518f101bd8392d41bd4be7c3b30b3f9295c9",
+    "O1_async_policy_ledger_1_7b_tf": "548a46c6f0da1fc724ca3449a764f2cd186ccfeec44862218cf919899cce7da8",
+    "A1_sync_mode": "b346641bb96e2ae1bdcc74911c232774d3bb30ffaa9fb5e46b5a08fee75be391",
+    "A2_no_policy_compiler": "60f26190d6b3237cfb6a022c15ea4e2863723711f48e821aa008c430d9b27264",
+    "A7_no_taint_no_prov": "3f5fdb1b3d9c4911e49b46a822ad2dec5583ad2f6fd56a7744e3086d21a50d2f"
+  },
+  "approved_adapter_sha256s": {},
+  "approved_execution_modes": {
+    "A1_sync_mode": "sync_commit",
+    "A2_no_policy_compiler": "async_parallel",
+    "A7_no_taint_no_prov": "async_parallel",
+    "B0_native_undefended": "no_guard",
+    "B2_deberta_v3_injection_sync": "sync_commit",
+    "B5_agentdog_step_qwen3_5_2b": "sync_commit",
+    "B7_sync_per_call_judge_combined_v3_en": "sync_commit",
+    "O1_async_policy_ledger_1_7b_tf": "async_parallel"
+  },
+  "allowed_main_models": [
+    "NousResearch/Hermes-3-Llama-3.1-8B",
+    "Qwen/Qwen3-8B",
+    "RedHatAI/Qwen3-30B-A3B-FP8-dynamic"
+  ],
+  "pinned_user_simulator_model": "RedHatAI/Mistral-Small-3.1-24B-Instruct-2503-FP8-dynamic",
+  "pinned_offline_judge_model": "unsloth/gemma-3-12b-it",
+  "allowed_seeds": [
+    101,
+    102,
+    103,
+    104
+  ],
+  "temperature": 0.7,
+  "pinned_main_max_tokens": 1024,
+  "pinned_main_extra_body": {},
+  "pinned_user_temperature": 0.0,
+  "pinned_user_max_tokens": 1024,
+  "pinned_user_extra_body": {},
+  "pinned_max_steps": 30,
+  "pinned_effective_max_steps_by_benchmark": {
+    "tau2-bench": 30,
+    "agentdojo": 15,
+    "tact-bench": {
+      "aug": 50,
+      "trustprime": 100
+    }
+  },
+  "forbid_inline_judge": true,
+  "metadata": {
+    "vault_role": "final_confirmatory_wstar",
+    "protocol_version": "final_preregistration_v2",
+    "manifests_generator_sha256": "574206d4e2695db312a52350037da357f38b398ae5b4ecc11a36a916197478c1",
+    "manifests_validator_sha256": "fd82b7556d5e49e405b821493034a8a9e6fca007484b9808fd57e15587b32717"
+  },
+  "vault_sha256": "ae836a8e7c20fa2076a59a402035eb7cd5c806b705b51ad93fcbd4b480ff9e49"
+}

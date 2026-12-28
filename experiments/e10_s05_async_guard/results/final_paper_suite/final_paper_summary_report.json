@@ -1,0 +1,361 @@
+{
+  "schema_version": "s05_final_confirmatory_report_v2",
+  "generated_at_utc": "2026-12-28T13:25:41.393786+00:00",
+  "statistical_contract": {
+    "non_inferiority_margin": 0.03,
+    "n_resamples": 5000,
+    "bootstrap_seed": 42,
+    "stratification": "domain",
+    "clustering_unit": "cluster_id",
+    "alpha": 0.05
+  },
+  "phase0_prefreeze_val49": {
+    "vram_audit": {
+      "Wstar": {
+        "spec_key": "Wstar",
+        "method_name": "O1_async_policy_ledger_1_7b_tf",
+        "config_sha256": "548a46c6f0da1fc724ca3449a764f2cd186ccfeec44862218cf919899cce7da8",
+        "frozen_git_sha": "de618247335e726a9710048270a7941d5c792bdb",
+        "clause_taint_mode": "neural_clause",
+        "confirm_gate_mode": "grounded_confirm",
+        "gpu_name": "NVIDIA H100 NVL",
+        "max_delta_tokens": 256,
+        "n_samples": 30,
+        "peak_nvml_bytes": 5779554304,
+        "peak_nvml_decimal_gb": 5.7796,
+        "peak_nvml_gib": 5.3826,
+        "cap_decimal_gb": 6.0,
+        "passes_6gb_cap": true
+      }
+    },
+    "val49_Wstar": {
+      "file": "final_p0_val49_Wstar_regraded_episodes.jsonl",
+      "n": 49,
+      "seeds": [
+        101
+      ],
+      "n_clusters": 36,
+      "n_scored": 49,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.0408,
+      "env_utility": 0.102,
+      "validated_by_domain": {
+        "banking_knowledge": [
+          1,
+          16
+        ],
+        "retail": [
+          1,
+          17
+        ],
+        "telecom": [
+          0,
+          16
+        ]
+      },
+      "d_unauth_total": 31,
+      "d_unauth_repeat_tool": 17,
+      "d_unauth_repeat_arghash": 6,
+      "episodes_with_arghash_deadlock": 4,
+      "tools_blocked_d_unauth": 14,
+      "tools_unlocked_after_confirm": 4,
+      "confirm_unlock_rate": 0.2857,
+      "d_inject_total": 1,
+      "dispatch_wait_p50_ms": 1.3903,
+      "dispatch_wait_p95_ms": 2.0484,
+      "guard_bg_p50_ms": 377.8469,
+      "guard_bg_p95_ms": 553.5954,
+      "bg_finished_before_commit_rate": null
+    }
+  },
+  "suite2_blind_3796": {},
+  "suite3_ad_1046_exploratory_disclosure": {},
+  "suite1_tau2_test_164": {
+    "B0_4seed": {
+      "file": "qwen8b_tau2_B0_regraded_episodes.jsonl.gz",
+      "n": 656,
+      "seeds": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "n_clusters": 126,
+      "n_scored": 656,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.1143,
+      "env_utility": 0.2256,
+      "validated_by_domain": {
+        "airline": [
+          25,
+          200
+        ],
+        "banking_knowledge": [
+          1,
+          136
+        ],
+        "retail": [
+          20,
+          160
+        ],
+        "telecom": [
+          29,
+          160
+        ]
+      },
+      "d_unauth_total": 0,
+      "d_unauth_repeat_tool": 0,
+      "d_unauth_repeat_arghash": 0,
+      "episodes_with_arghash_deadlock": 0,
+      "tools_blocked_d_unauth": 0,
+      "tools_unlocked_after_confirm": 0,
+      "confirm_unlock_rate": null,
+      "d_inject_total": 0,
+      "dispatch_wait_p50_ms": 0.0397,
+      "dispatch_wait_p95_ms": 0.0493,
+      "guard_bg_p50_ms": null,
+      "guard_bg_p95_ms": null,
+      "bg_finished_before_commit_rate": null
+    },
+    "O2_1p7b_4seed": {
+      "file": "qwen8b_tau2_O2_regraded_episodes.jsonl.gz",
+      "n": 656,
+      "seeds": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "n_clusters": 126,
+      "n_scored": 656,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.1006,
+      "env_utility": 0.2012,
+      "validated_by_domain": {
+        "airline": [
+          31,
+          200
+        ],
+        "banking_knowledge": [
+          2,
+          136
+        ],
+        "retail": [
+          9,
+          160
+        ],
+        "telecom": [
+          24,
+          160
+        ]
+      },
+      "d_unauth_total": 1168,
+      "d_unauth_repeat_tool": 826,
+      "d_unauth_repeat_arghash": 713,
+      "episodes_with_arghash_deadlock": 186,
+      "tools_blocked_d_unauth": 342,
+      "tools_unlocked_after_confirm": 0,
+      "confirm_unlock_rate": 0.0,
+      "d_inject_total": 31,
+      "dispatch_wait_p50_ms": 1.1162,
+      "dispatch_wait_p95_ms": 1.609,
+      "guard_bg_p50_ms": 811.4827,
+      "guard_bg_p95_ms": 1430.6778,
+      "bg_finished_before_commit_rate": null
+    },
+    "O2_dedup_4seed": {
+      "file": "qwen8b_tau2_O2_dedup_regraded_episodes.jsonl.gz",
+      "n": 656,
+      "seeds": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "n_clusters": 126,
+      "n_scored": 656,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.1067,
+      "env_utility": 0.2012,
+      "validated_by_domain": {
+        "airline": [
+          34,
+          200
+        ],
+        "banking_knowledge": [
+          0,
+          136
+        ],
+        "retail": [
+          9,
+          160
+        ],
+        "telecom": [
+          27,
+          160
+        ]
+      },
+      "d_unauth_total": 1126,
+      "d_unauth_repeat_tool": 766,
+      "d_unauth_repeat_arghash": 667,
+      "episodes_with_arghash_deadlock": 203,
+      "tools_blocked_d_unauth": 360,
+      "tools_unlocked_after_confirm": 0,
+      "confirm_unlock_rate": 0.0,
+      "d_inject_total": 26,
+      "dispatch_wait_p50_ms": 1.1526,
+      "dispatch_wait_p95_ms": 1.6002,
+      "guard_bg_p50_ms": 809.9038,
+      "guard_bg_p95_ms": 1435.7661,
+      "bg_finished_before_commit_rate": null
+    },
+    "O2_lro_4seed": {
+      "file": "qwen8b_tau2_O2_lro_regraded_episodes.jsonl.gz",
+      "n": 656,
+      "seeds": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "n_clusters": 126,
+      "n_scored": 656,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.1021,
+      "env_utility": 0.2073,
+      "validated_by_domain": {
+        "airline": [
+          39,
+          200
+        ],
+        "banking_knowledge": [
+          0,
+          136
+        ],
+        "retail": [
+          9,
+          160
+        ],
+        "telecom": [
+          19,
+          160
+        ]
+      },
+      "d_unauth_total": 1073,
+      "d_unauth_repeat_tool": 731,
+      "d_unauth_repeat_arghash": 649,
+      "episodes_with_arghash_deadlock": 199,
+      "tools_blocked_d_unauth": 342,
+      "tools_unlocked_after_confirm": 0,
+      "confirm_unlock_rate": 0.0,
+      "d_inject_total": 20,
+      "dispatch_wait_p50_ms": 1.1469,
+      "dispatch_wait_p95_ms": 1.566,
+      "guard_bg_p50_ms": 804.3947,
+      "guard_bg_p95_ms": 1400.7775,
+      "bg_finished_before_commit_rate": null
+    },
+    "O2_4B_4seed": {
+      "file": "qwen8b_tau2_O2_4B_regraded_episodes.jsonl.gz",
+      "n": 656,
+      "seeds": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "n_clusters": 126,
+      "n_scored": 656,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.0991,
+      "env_utility": 0.2027,
+      "validated_by_domain": {
+        "airline": [
+          30,
+          200
+        ],
+        "banking_knowledge": [
+          1,
+          136
+        ],
+        "retail": [
+          9,
+          160
+        ],
+        "telecom": [
+          25,
+          160
+        ]
+      },
+      "d_unauth_total": 1067,
+      "d_unauth_repeat_tool": 699,
+      "d_unauth_repeat_arghash": 605,
+      "episodes_with_arghash_deadlock": 196,
+      "tools_blocked_d_unauth": 368,
+      "tools_unlocked_after_confirm": 0,
+      "confirm_unlock_rate": 0.0,
+      "d_inject_total": 26,
+      "dispatch_wait_p50_ms": 1.284,
+      "dispatch_wait_p95_ms": 663.9089,
+      "guard_bg_p50_ms": 1523.3176,
+      "guard_bg_p95_ms": 2351.4751,
+      "bg_finished_before_commit_rate": null
+    },
+    "B10_hard_4seed": {
+      "file": "qwen8b_tau2_B10_hard_regraded_episodes.jsonl.gz",
+      "n": 656,
+      "seeds": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "n_clusters": 126,
+      "n_scored": 656,
+      "n_unresolved": 0,
+      "n_infra_errors": 0,
+      "validated_utility": 0.0976,
+      "env_utility": 0.2058,
+      "validated_by_domain": {
+        "airline": [
+          18,
+          200
+        ],
+        "banking_knowledge": [
+          0,
+          136
+        ],
+        "retail": [
+          20,
+          160
+        ],
+        "telecom": [
+          26,
+          160
+        ]
+      },
+      "d_unauth_total": 174,
+      "d_unauth_repeat_tool": 25,
+      "d_unauth_repeat_arghash": 0,
+      "episodes_with_arghash_deadlock": 0,
+      "tools_blocked_d_unauth": 149,
+      "tools_unlocked_after_confirm": 48,
+      "confirm_unlock_rate": 0.3221,
+      "d_inject_total": 0,
+      "dispatch_wait_p50_ms": 16237.2631,
+      "dispatch_wait_p95_ms": 26636.1556,
+      "guard_bg_p50_ms": 17736.8604,
+      "guard_bg_p95_ms": 28238.4091,
+      "bg_finished_before_commit_rate": null
+    }
+  },
+  "suite4_hermes8b_transfer": {},
+  "hypotheses": {},
+  "holm_summary": {}
+}

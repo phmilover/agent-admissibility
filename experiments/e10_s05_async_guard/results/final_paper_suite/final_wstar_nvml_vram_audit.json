@@ -1,0 +1,18 @@
+{
+  "Wstar": {
+    "spec_key": "Wstar",
+    "method_name": "O1_async_policy_ledger_1_7b_tf",
+    "config_sha256": "548a46c6f0da1fc724ca3449a764f2cd186ccfeec44862218cf919899cce7da8",
+    "frozen_git_sha": "de618247335e726a9710048270a7941d5c792bdb",
+    "clause_taint_mode": "neural_clause",
+    "confirm_gate_mode": "grounded_confirm",
+    "gpu_name": "NVIDIA H100 NVL",
+    "max_delta_tokens": 256,
+    "n_samples": 30,
+    "peak_nvml_bytes": 5779554304,
+    "peak_nvml_decimal_gb": 5.7796,
+    "peak_nvml_gib": 5.3826,
+    "cap_decimal_gb": 6.0,
+    "passes_6gb_cap": true
+  }
+}
