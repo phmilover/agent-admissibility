@@ -1619,6 +1619,7 @@ asyncio.run(main())
             input=sub_payload,
             capture_output=True,
             text=True,
-            check=True,
+            check=False,
         )
+        assert proc.returncode == 0, (hs, proc.stdout, proc.stderr)
         assert "SUB_OK" in proc.stdout, (hs, proc.stdout, proc.stderr)

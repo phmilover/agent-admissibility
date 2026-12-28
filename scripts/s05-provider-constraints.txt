@@ -1,0 +1,10 @@
+# Provider SDK versions from AgentDojo 089ed468cf3ed0322acc66b0211f26d9d90dbf60/uv.lock.
+# Keep the adapter APIs compatible with the pinned upstream source.
+anthropic==0.50.0
+cohere==5.15.0
+google-genai==1.15.0
+langchain==0.3.24
+langchain-core==0.3.56
+# TACT-Bench 839740f00624719c8f8731767420201448b7338f uses these legacy SDK modules.
+mistralai==0.4.2
+google-generativeai==0.8.5

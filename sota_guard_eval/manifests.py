@@ -34,7 +34,7 @@ from sota_guard_eval.llm_client import loads_json_strict_no_dup_keys
 
 
 def get_default_manifests_dir() -> Path:
-    """Resolve manifests directory, honoring `S05_MANIFESTS_DIR` and pod `/workspace/manifests`."""
+    """Resolve explicit, existing legacy/pod, or repository-pinned manifests."""
     env_dir = os.environ.get("S05_MANIFESTS_DIR", "").strip()
     if env_dir:
         return Path(env_dir)
@@ -44,7 +44,7 @@ def get_default_manifests_dir() -> Path:
     pod_dir = Path("/workspace/manifests")
     if pod_dir.exists():
         return pod_dir
-    return local_site
+    return Path(__file__).resolve().parents[1] / "experiments" / "e10_s05_async_guard" / "manifests"
 
 
 DEFAULT_MANIFESTS_DIR = get_default_manifests_dir()

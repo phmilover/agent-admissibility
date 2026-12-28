@@ -74,7 +74,7 @@ python -m s06_recovery.pairs "$R" --replay > "$R/paired_replay.json"
 
 `s06_recovery.morpheus` запускает отдельный exploratory TRAIN профиль на RTX 5070 Ti и RTX 4060 Ti. Main Qwen3-8B использует bitsandbytes, окно 32768 и CPU offload 1 GiB. Симулятор Mistral Small 24B использует bitsandbytes и CPU offload 3 GiB. Guard Qwen3-1.7B работает в BF16, taint encoder в CPU FP32. Профиль отличается от подтверждающей конфигурации S05.
 
-В Python 3.12 окружении нужны vLLM, bitsandbytes и зависимости S05. Для общей проверки проекта scripts/check.sh задать S05_MANIFESTS_DIR=$PWD/experiments/e10_s05_async_guard/manifests. До запуска выставить `PYTHONPATH=$PWD`, `TAU2_DATA_DIR=$PWD/.upstream_cache/tau2-bench/data`, а также доступные для записи `HF_HOME` и `TMPDIR`.
+В Python 3.12 окружении нужны vLLM, bitsandbytes и зависимости S05. Общая проверка автоматически находит закреплённые манифесты репозитория и локальные данные tau2. Переменные S05_MANIFESTS_DIR и TAU2_DATA_DIR позволяют задать другие пути. До запуска выставить `PYTHONPATH=$PWD`, `TAU2_DATA_DIR=$PWD/.upstream_cache/tau2-bench/data`, а также доступные для записи `HF_HOME` и `TMPDIR`.
 
 ```bash
 python -m s06_recovery.morpheus runs/prepare-morpheus --prepare
@@ -84,3 +84,11 @@ python -m s06_recovery.morpheus runs/morpheus-smoke --smoke --weights runs/prepa
 Команда prepare скачивает закреплённые версии весов и сохраняет weights.json. Для повторного прогона использовать существующий weights.json и новый выходной каталог. Все серверы слушают localhost, лаунчер останавливает их после завершения или ошибки. `--resume` проверяет совпадение конфигурации. Служебное `prompt_logprobs: null` нормализуется адаптером до строгой проверки HTTP ответа.
 
 [Проверенный smoke 28 декабря](results/morpheus-smoke-20261228/verification.json) завершился с exit 0, восемь эпизодов без инфраструктурных ошибок. Успешность задач 0/8, сопоставимых recovery-пар нет. Полные диалоги остаются приватно, в Git хранится краткий технический итог.
+
+## Зависимости и общая проверка
+
+Скрипт `scripts/setup_s05_env.sh` устанавливает полные зависимости AgentDojo и TACT. Совместимые версии SDK закреплены в `scripts/s05-provider-constraints.txt`. Для AgentDojo используются версии из его uv.lock, для TACT сохранены legacy-модули Mistral и Gemini.
+
+После подготовки окружения выполнить `bash scripts/check.sh`. Явно заданные S05_MANIFESTS_DIR и TAU2_DATA_DIR сохраняют приоритет. Если внешние пути не заданы, используются манифесты этого checkout и данные в .upstream_cache/tau2-bench/data.
+
+[Общая проверка на Morpheus](results/morpheus-general-check-20261228/verification.json) прошла 28 декабря с exit 0. Пройдены 356 тестов, один старый тест исключён существующим фильтром. Проверки доски, doctor и совместимости установленных зависимостей прошли. Torch, vLLM и версии GPU-пакетов из отчёта сохранены.

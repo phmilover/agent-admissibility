@@ -29,7 +29,7 @@
 |---|---|---|
 | claude | — | координация `S05` и дизайн `Baseline-0` по [context/benchmark-policy.md](context/benchmark-policy.md) |
 | agy | закрепил 2 бенчмарка и очистил стартовый контекст под новую серию `S05+` | сверка литературы для `S05` или подключение `AgentDojo` / `tau2-bench` |
-| codex | S06 / E11 · Morpheus smoke завершён, 8/8 без инфраструктурных ошибок | Качество задач 0/8, сопоставимых recovery-пар нет. [Проверка](experiments/e11_recovery/results/morpheus-smoke-20261228/verification.json) |
+| codex | S06 / E11 · Morpheus smoke 8/8 и общая проверка 356 тестов прошли | Качество задач 0/8, recovery-пар нет. [Smoke](experiments/e11_recovery/results/morpheus-smoke-20261228/verification.json) · [Общая проверка](experiments/e11_recovery/results/morpheus-general-check-20261228/verification.json) |
 
 ## Активные задачи
 

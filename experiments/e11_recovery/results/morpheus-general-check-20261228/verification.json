@@ -1,0 +1,50 @@
+{
+  "checked_at": "2026-12-28T19:28:46.844350+03:00",
+  "command": "bash ./scripts/check.sh",
+  "exit_code": 0,
+  "passed": 356,
+  "deselected": 1,
+  "skipped": 0,
+  "warnings": 1,
+  "duration_seconds": 2056.39,
+  "board_check": "passed",
+  "doctor_check": "passed",
+  "dependency_check": "passed",
+  "python": "3.12.16",
+  "provider_packages": {
+    "anthropic": "0.50.0",
+    "tact-bench": "0.1.0",
+    "cohere": "5.15.0",
+    "google-genai": "1.15.0",
+    "langchain": "0.3.24",
+    "langchain-core": "0.3.56",
+    "mistralai": "0.4.2",
+    "google-generativeai": "0.8.5"
+  },
+  "gpu_packages_unchanged": {
+    "torch": "2.8.0",
+    "vllm": "0.11.0",
+    "numpy": "2.2.6",
+    "pydantic": "2.14.4",
+    "openai": "3.76.1",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "bitsandbytes": "0.48.2",
+    "httpx": "0.29.0"
+  },
+  "benchmark_commits": {
+    "tau2-bench": "9daa383b5fe51615248e320759c86a9e100ba5fa",
+    "agentdojo": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+    "TACTBench": "839740f00624719c8f8731767420201448b7338f"
+  },
+  "source_sha256": {
+    "scripts/check.sh": "880d3005b321d1475ee9eb756555d54eaa9b9613ffba10d61b4ff5d07ea11a75",
+    "scripts/setup_s05_env.sh": "07b87b7b923045bbeb1d8f2601853a83bf17f0256b0ef6b384e3ef0af081375a",
+    "scripts/s05-provider-constraints.txt": "19622cc04934447a409388b4ff7286271b94c960ed642b3b289ead8f7ab76e89",
+    "sota_guard_eval/manifests.py": "88cc8a08fa4921dad052421d26fcf95fce9eb45d9f71af5a4c6f4c7d4bb8cbf2",
+    "tests/test_manifest_paths.py": "737e8164bea3be05699bb35b43fd5cdf752b1036e0c1f15a29850575e5a532b9",
+    "tests/test_pass25_audit_closures.py": "7b85388d0ec09e9642279f28f898376cd0f59f885acb8ae66675fd91fd0cdbb4"
+  },
+  "check_log_sha256": "d2516912f777c725b8f4ec0a9aa17cd3976c3ffae828727cca39110e10baf8d9",
+  "default_data_paths": "Repository-pinned manifests and local tau2 cache"
+}

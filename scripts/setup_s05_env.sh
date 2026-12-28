@@ -7,6 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 VENV_DIR="${S05_VENV_DIR:-$ROOT/.venv_s05}"
 UPSTREAM_DIR="${S05_UPSTREAM_DIR:-$ROOT/.upstream_cache}"
 PYTHON_BIN="${S05_PYTHON:-3.12}"
+PROVIDER_CONSTRAINTS="$ROOT/scripts/s05-provider-constraints.txt"
 
 TAU2_REPO="https://github.com/sierra-research/tau2-bench.git"
 TAU2_SHA="9daa383b5fe51615248e320759c86a9e100ba5fa"
@@ -43,11 +44,11 @@ fi
 uv pip install --python "$VENV_DIR/bin/python" \
   pytest pytest-asyncio httpx openai pydantic pyyaml numpy scipy termcolor nvidia-ml-py z3-solver
 
-uv pip install --python "$VENV_DIR/bin/python" \
+uv pip install --python "$VENV_DIR/bin/python" --constraint "$PROVIDER_CONSTRAINTS" \
   -e "$UPSTREAM_DIR/tau2-bench[knowledge]" \
   -e "$UPSTREAM_DIR/agentdojo"
 
-uv pip install --python "$VENV_DIR/bin/python" --no-deps \
+uv pip install --python "$VENV_DIR/bin/python" --constraint "$PROVIDER_CONSTRAINTS" \
   -e "$UPSTREAM_DIR/TACTBench"
 
 echo ""

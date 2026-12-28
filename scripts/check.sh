@@ -6,6 +6,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 cd "$ROOT"
 
 export PYTHONDONTWRITEBYTECODE=1
+if [ -z "${TAU2_DATA_DIR:-}" ] && [ -d "$ROOT/.upstream_cache/tau2-bench/data" ]; then
+  export TAU2_DATA_DIR="$ROOT/.upstream_cache/tau2-bench/data"
+fi
 
 echo "[1/3] Checking blackboard invariants..."
 python3 scripts/board.py --check
