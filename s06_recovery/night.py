@@ -220,7 +220,8 @@ async def campaign(out, plan, config, gpu_uuid):
                         return NullGuard()
                     inner = build_guard("O1", guard_llm=guard, taint_backend="hf", taint_device="cpu",
                                         taint_torch_dtype="float32", taint_model_name=config.taint_model,
-                                        require_neural_taint=True, max_delta_tokens=256)
+                                        require_neural_taint=True, max_delta_tokens=256,
+                                        fail_loudly_on_llm_error=True)
                     return RecoveryGuard(inner, arm)
                 print(f"CELL {seed} {index+1}/{len(plan['tasks'])} {domain}/{tid} {arm}", flush=True)
                 # A single cell is persisted atomically by the existing upstream runner.
