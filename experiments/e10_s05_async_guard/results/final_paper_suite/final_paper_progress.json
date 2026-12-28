@@ -38,6 +38,8 @@
       "passes_6gb_cap": true
     }
   },
-  "phases_pushed": [],
-  "updated_at_utc": "2026-12-28T13:25:23.076834+00:00"
+  "phases_pushed": [
+    "phase0_prefreeze_wstar"
+  ],
+  "updated_at_utc": "2026-12-28T13:25:47.780318+00:00"
 }
