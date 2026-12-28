@@ -2,7 +2,7 @@
   "schema_version": "s05_wave6_exploratory_report_v1",
   "evaluation_mode": "TEST_informed_exploratory_1seed",
   "confirmatory_eligible": false,
-  "generated_at_utc": "2026-12-28T19:38:47.990913+00:00",
+  "generated_at_utc": "2026-12-28T19:38:52.541620+00:00",
   "wave6_git_sha": "122ba8716c488c2d2f2e2237c8cc3079fd6db600",
   "selected_winner": "W_v2a",
   "vram_audit": {
