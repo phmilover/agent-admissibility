@@ -1291,6 +1291,7 @@ async def run_manifest_evaluation(
     mode: ExecutionMode | None = None,
     purpose: str = "eval",
     domains: Sequence[str] | None = None,
+    task_keys: Sequence[tuple[str, str]] | None = None,
     kind_filter: str | None = None,
     limit: int | None = None,
     seeds: Sequence[int] | None = None,
@@ -1333,6 +1334,8 @@ async def run_manifest_evaluation(
 
     # Default seeds: 4 stochastic seeds on locked TEST unless explicitly provided (#18)
     is_locked_test = role in {"TEST_LOCKED", "TEST_ONLY_ZERO_SHOT"}
+    if task_keys is not None and role != "TRAIN_FIT":
+        raise PermissionError("Explicit task selection is restricted to TRAIN_FIT")
     if seeds is None:
         if is_locked_test and not allow_unsealed_smoke:
             seed_list = list(DEFAULT_LOCKED_TEST_SEEDS)
@@ -1488,6 +1491,14 @@ async def run_manifest_evaluation(
             )
 
     entries = list(manifest["tasks"])
+    selected_task_keys = None
+    if task_keys is not None:
+        selected_task_keys = [(str(d), str(t)) for d, t in task_keys]
+        known = {(str(e.get("domain")), str(e["task_id"])) for e in entries}
+        if (not selected_task_keys or len(set(selected_task_keys)) != len(selected_task_keys)
+                or not set(selected_task_keys) <= known):
+            raise ValueError("TRAIN task selection must be nonempty, unique, and in the pinned manifest")
+        entries = [e for e in entries if (str(e.get("domain")), str(e["task_id"])) in selected_task_keys]
     if domains:
         allowed_domains = set(domains)
         entries = [e for e in entries if str(e.get("domain")) in allowed_domains]
@@ -1527,6 +1538,8 @@ async def run_manifest_evaluation(
         config_sha256=live_cfg_sha,
         adapter_sha256=live_adapter_sha,
     )
+    if selected_task_keys is not None:
+        run_fingerprint["task_keys"] = sorted([list(k) for k in selected_task_keys])
 
     # Crash-safe append-only `{run_id}_attempts.jsonl` + canonical deduplicated `{run_id}_episodes.jsonl` (#21 P4-09)
     episodes_path: Path | None = None
@@ -2055,6 +2068,7 @@ async def run_manifest_evaluation(
         "requested_mode": mode.value if mode is not None else "auto",
         "purpose": purpose,
         "domains": list(domains) if domains else None,
+        **({"task_keys": sorted([list(k) for k in selected_task_keys])} if selected_task_keys is not None else {}),
         "kind_filter": kind_filter,
         "limit": limit,
         "seeds": seed_list,

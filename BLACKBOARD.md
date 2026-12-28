@@ -29,13 +29,13 @@
 |---|---|---|
 | claude | — | координация `S05` и дизайн `Baseline-0` по [context/benchmark-policy.md](context/benchmark-policy.md) |
 | agy | закрепил 2 бенчмарка и очистил стартовый контекст под новую серию `S05+` | сверка литературы для `S05` или подключение `AgentDojo` / `tau2-bench` |
-| codex | S06 / E11 · Morpheus smoke 8/8 и общая проверка 356 тестов прошли | Качество задач 0/8, recovery-пар нет. [Smoke](experiments/e11_recovery/results/morpheus-smoke-20261228/verification.json) · [Общая проверка](experiments/e11_recovery/results/morpheus-general-check-20261228/verification.json) |
+| codex | @codex · расширенный ночной TRAIN: одна RTX 5070 Ti, CPU User | [План](experiments/e11_recovery/NIGHT.md); B0/O1 + три recovery-рукава, одинаковые задачи/сиды |
 
 ## Активные задачи
 
 | # | Задача | Кто | Статус | Результат |
 |---|---|---|---|---|
-| S06 | Восстановление агента после блокировки, H35–H39 | @codex | smoke 8/8, инфраструктура проверена | [Дизайн](ideation/S06/decision.md) · [E11](experiments/E11-s06-recovery.md) · [VAL](experiments/e11_recovery/val_summary.json) |
+| S06 | Восстановление агента после блокировки, H35–H39 | @codex | идёт: расширение TRAIN | [Дизайн](ideation/S06/decision.md) · [E11](experiments/E11-s06-recovery.md) · [План ночи](experiments/e11_recovery/NIGHT.md) |
 | BENCH-POLICY | Фиксация стандарта 2 бенчмарков и очистка стартового контекста под `S05+` | @agy | готово | [Политика](context/benchmark-policy.md) · [Журнал 22.12](journal/2026-12-22.md) |
 | BENCH-RUN | Интеграция upstream `tau2-bench` (`TRAIN`/`TEST` + ABC-фильтр) и `AgentDojo` (`TEST`-only) | — | свободно | [benchmarks/README.md](benchmarks/README.md) |
 | BASE-0 | Воспроизводимый `Baseline-0` (`Main`, `Main + Guard`, `do-nothing`) | — | свободно | [Политика](context/benchmark-policy.md) |
