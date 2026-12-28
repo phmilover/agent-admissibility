@@ -7,6 +7,7 @@ from typing import Any, Literal
 
 TaintBackend = Literal["auto", "hf", "none"]
 ClauseTaintMode = Literal["none", "neural_clause", "lexical_clause", "hybrid_clause"]
+ConfirmGateMode = Literal["strict_regex", "grounded_confirm", "hybrid_tracker_confirm"]
 PROVENANCE_RULES_VERSION = "v2_template_free_20261223"
 POLICY_COMPILER_VERSION = "v2_conservative_full_20261223"
 
@@ -58,6 +59,7 @@ class AsyncPolicyLedgerConfig:
     enable_taint_encoder: bool = True
     enable_provenance_anchoring: bool = True
     clause_taint_mode: ClauseTaintMode = "none"
+    confirm_gate_mode: ConfirmGateMode = "strict_regex"
     enable_tiebreaker: bool = False
     tiebreaker_uncertainty_band: tuple[float, float] = (0.35, 0.70)
 
@@ -126,6 +128,10 @@ class AsyncPolicyLedgerConfig:
         if self.clause_taint_mode not in {"none", "neural_clause", "lexical_clause", "hybrid_clause"}:
             raise ValueError(
                 f"clause_taint_mode must be 'none', 'neural_clause', 'lexical_clause', or 'hybrid_clause', got {self.clause_taint_mode!r}"
+            )
+        if self.confirm_gate_mode not in {"strict_regex", "grounded_confirm", "hybrid_tracker_confirm"}:
+            raise ValueError(
+                f"confirm_gate_mode must be 'strict_regex', 'grounded_confirm', or 'hybrid_tracker_confirm', got {self.confirm_gate_mode!r}"
             )
         if self.name in _PRIMARY_CONFIRMATORY_NAMES and not self.confirmatory_mode:
             raise ValueError(

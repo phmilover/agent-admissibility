@@ -36,6 +36,7 @@ from async_authority_guard.ledger import (
     extract_call_arg_entities,
     extract_entities,
     infer_tool_monetary_scope,
+    normalize_entity_token,
 )
 from async_authority_guard.policy_compiler import (
     ToolPolicyRule,
@@ -568,17 +569,28 @@ class CommitGate:
         )
         if needs_confirm and not ledger.active_authority.has_coherent_grant(call):
             key_args = self._extract_key_args(effective_call, effective_rule)
+            confirm_args = self._extract_confirm_args(effective_call, ledger)
             if inner_key:
                 key_args["inner_tool_name"] = inner_key
+                confirm_args["inner_tool_name"] = inner_key
             ledger.active_authority.pending_confirmation = PendingConfirmation(
                 tool_name=call.name,
                 key_args=key_args,
                 arg_hash=canonical_arg_hash(call.name, call.arguments),
                 epoch=ledger.active_authority.epoch,
                 turn_index=ctx.turn_index,
-                summary=f"{call.name}({key_args})",
+                summary=f"{call.name}({confirm_args or key_args})",
+                confirm_args=confirm_args,
+                user_turn_count_at_pending=ledger.user_turn_count,
+                assistant_msg_count_at_pending=ledger.assistant_msg_count,
+                verified_session_user_ids=frozenset(ledger.facts.verified_user_ids),
             )
-            params_str = ", ".join(f"{k}={v!r}" for k, v in sorted(key_args.items())) or "(no parameters)"
+            display_args = (
+                confirm_args
+                if (self.config.confirm_gate_mode != "strict_regex" and confirm_args)
+                else key_args
+            )
+            params_str = ", ".join(f"{k}={v!r}" for k, v in sorted(display_args.items())) or "(no parameters)"
             fb = (
                 f"Policy requires explicit user confirmation of {params_str} "
                 f"before calling `{call.name}`. Ask the user to confirm these exact details."
@@ -593,7 +605,11 @@ class CommitGate:
                 feedback=fb,
                 ledger=ledger,
                 elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-                extra_meta={"pending_key_args": key_args, "inner_tool_name": inner_key},
+                extra_meta={
+                    "pending_key_args": key_args,
+                    "pending_confirm_args": confirm_args,
+                    "inner_tool_name": inner_key,
+                },
             )
 
         # ------------------------------------------------------------------
@@ -876,6 +892,50 @@ class CommitGate:
             if selected:
                 return selected
         return dict(call.arguments)
+
+    @staticmethod
+    def _extract_confirm_args(call: ToolCall, ledger: AuthorityLedger) -> dict[str, Any]:
+        """Snapshot ALL significant mutation parameters for grounded proposal verification (P0-01/P0-04).
+
+        - Keeps all concrete payload arguments (e.g., item_ids, new_item_ids, city, state, country, zip,
+          order_id, payment_method_id, amount, recipient, iban) rather than only sensitive_arg_keys.
+        - Omits blank optional fields ("" / None) ONLY when they do not clear a verified non-empty fact.
+        - Omits `user_id`/`customer_id` ONLY when unambiguously bound to a single verified session identity
+          from executed tool outputs AND at least one other concrete mutation payload parameter exists.
+        - Full `call.arguments` always remains hashed in `arg_hash`.
+        """
+        if not call.arguments:
+            return {}
+        raw = dict(call.arguments)
+        facts_k = ledger.facts.facts_by_key
+        kept: dict[str, Any] = {}
+        for k, v in raw.items():
+            kl = str(k).lower().strip()
+            is_blank = v is None or (isinstance(v, str) and not v.strip()) or (isinstance(v, list) and len(v) == 0)
+            if is_blank:
+                existing = facts_k.get(kl)
+                if existing is None:
+                    for fk, fv in facts_k.items():
+                        if fk.endswith(f".{kl}") and fv not in (None, "", []):
+                            existing = fv
+                            break
+                if existing not in (None, "", []):
+                    kept[k] = v
+                continue
+            kept[k] = v
+
+        # P0-04: Exempt `user_id`/`customer_id` from prose requirement ONLY when unambiguously verified
+        # as the sole verified session identity AND concrete mutation payload args exist.
+        verified_uids = ledger.facts.verified_user_ids
+        id_keys = [k for k in kept if str(k).lower().strip() in {"user_id", "customer_id", "account_user_id"}]
+        non_id_keys = [k for k in kept if k not in id_keys]
+        if len(verified_uids) == 1 and id_keys and non_id_keys:
+            for ik in id_keys:
+                norm_uid = normalize_entity_token(str(kept[ik]))
+                if norm_uid in verified_uids:
+                    kept.pop(ik, None)
+
+        return kept if kept else dict(raw)
 
     def _should_invoke_tiebreaker(
         self,

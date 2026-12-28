@@ -407,6 +407,7 @@ class AsyncAuthorityTracker:
             "taint_backend": self.taint_encoder.last_backend_used,
             "delta": parsed_delta.to_dict() if parsed_delta else None,
             "delta_wire": parsed_delta.to_wire_dict() if parsed_delta else None,
+            "confirm_shadow_stats": dict(staged.confirm_shadow_stats),
             "fallback_reason": fallback_reason,
             "finish_reason": finish_reason,
             "completion_tokens": usage.completion_tokens,
@@ -462,10 +463,15 @@ class AsyncAuthorityTracker:
         *,
         pre_ingest_pending: str | None = None,
     ) -> tuple[AuthorityDelta | None, UsageStats, str | None, str]:
-        _ = pre_ingest_pending
+        pend_override = (
+            pre_ingest_pending
+            if (self.config.confirm_gate_mode == "hybrid_tracker_confirm" and pre_ingest_pending)
+            else None
+        )
         user_msg = build_tracker_prompt_for_ledger(
             messages=ctx.messages,
             ledger=staged,
+            pending_confirmation_override=pend_override,
             max_messages=8,
         )
 

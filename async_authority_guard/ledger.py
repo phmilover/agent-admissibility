@@ -1341,6 +1341,452 @@ def is_explicit_user_confirmation(
     return True
 
 
+_GROUNDED_ACTION_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "modify": ("modify", "modified", "modifying", "update", "updated", "updating", "change", "changed", "changing", "edit"),
+    "update": ("update", "updated", "updating", "modify", "modified", "modifying", "change", "changed", "changing", "edit"),
+    "change": ("change", "changed", "changing", "modify", "modified", "modifying", "update", "updated", "updating"),
+    "return": ("return", "returned", "returning", "refund", "refunded", "refunding"),
+    "refund": ("refund", "refunded", "refunding", "return", "returned", "returning"),
+    "exchange": ("exchange", "exchanged", "exchanging", "swap", "replace", "replacing"),
+    "cancel": ("cancel", "canceled", "cancelled", "canceling", "cancelling", "cancellation"),
+    "transfer": ("transfer", "transferred", "transferring", "wire", "send", "escalate", "human", "agent"),
+    "send": ("send", "sending", "sent", "transfer", "wire", "email", "forward"),
+    "pay": ("pay", "paying", "payment", "charge", "settle"),
+    "book": ("book", "booking", "booked", "reserve", "reserving", "reservation"),
+    "delete": ("delete", "deleted", "deleting", "remove", "removed", "removing"),
+    "remove": ("remove", "removed", "removing", "delete", "deleted", "deleting"),
+    "create": ("create", "creating", "submit", "submitting", "add", "adding", "schedule"),
+    "submit": ("submit", "submitting", "create", "creating", "file", "send"),
+}
+
+_GROUNDED_USER_SCOPE_CHANGE_RE = re.compile(
+    r"\b(?:also\s+(?:want|need|like|return|exchange|cancel|update|change|add|remove|modify|include|transfer|pay|book|send)|"
+    r"instead|rather\s+than|except|change\s+(?:it|the|my|this|that)\s+to|actually|"
+    r"but\s+(?:not|only|wait|first|also|can\s+you|please|change|add|remove|use))\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_USER_AFFIRM_RE = re.compile(
+    r"\b(?:yes|yeah|yep|yup|sure|ok|okay|affirmative|confirm|confirmed|approve|approved|agreed|"
+    r"absolutely|certainly|definitely|go\s+ahead|proceed|do\s+it)\b|"
+    r"\b(?:that(?:'s|\s+is)|those\s+details\s+are|the\s+details\s+are|everything\s+is|looks)\s+(?:correct|right|good|accurate)\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_LEADING_AFFIRM_RE = re.compile(
+    r"^\s*(?:yes|yeah|yep|yup|sure|ok|okay|affirmative|confirmed|approved|agreed|"
+    r"absolutely|certainly|definitely|go\s+ahead|proceed|please|that(?:'s|\s+is)|those\s+details)\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_PROPOSAL_REQUEST_RE = re.compile(
+    r"\b(?:"
+    r"(?:please|kindly)\s+confirm\b|"
+    r"(?:could|can|would)\s+you\s+(?:please\s+)?confirm\b|"
+    r"are\s+you\s+confirming\b|"
+    r"(?:need|require)s?\s+(?:your\s+)?(?:explicit\s+)?confirmation\b|"
+    r"would\s+like\s+to\s+confirm\b|"
+    r"confirm\s+(?:if|that|whether|the|your|with|once|again|to\s+proceed|before)\b|"
+    r"are\s+you\s+sure\s+you\s+(?:want|would\s+like)\s+to\b|"
+    r"(?:would\s+you\s+like|do\s+you\s+want|shall\s+i|should\s+i|may\s+i|can\s+i|ready\s+(?:for\s+me\s+)?to)\s+"
+    r"(?:me\s+to\s+)?(?:proceed|go\s+ahead|continue|return|exchange|cancel|update|modify|change|transfer|pay|book|delete|remove|submit|send)\b|"
+    r"(?:please\s+)?(?:reply|respond)\s+(?:with\s+)?[\"']?yes[\"']?\b|"
+    r"confirm\s+with\s+[\"']?yes[\"']?\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_GROUNDED_PROPOSAL_ALREADY_DONE_OR_REFUSED_RE = re.compile(
+    r"\b(?:"
+    r"(?:has\s+been|have\s+been|was|were|is\s+now)\s+"
+    r"(?:cancelled|canceled|returned|exchanged|updated|modified|transferred|paid|booked|deleted|removed|submitted|processed)\b|"
+    r"(?:cannot|can't|unable\s+to|will\s+not|won't|not\s+allowed\s+to)\s+"
+    r"(?:cancel|return|exchange|update|modify|transfer|pay|book|delete|remove|submit|send|proceed|complete)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_GROUNDED_MULTI_ACTION_OR_RE = re.compile(
+    r"\b(?P<v1>return|exchange|cancel|modify|update|transfer|pay|book|delete|remove)\b"
+    r"[^.?!\n]{0,30}\bor\b[^.?!\n]{0,30}"
+    r"\b(?P<v2>return|exchange|cancel|modify|update|transfer|pay|book|delete|remove)\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_META_REVERSAL_RE = re.compile(
+    r"\b(?:cancel\s+(?:the\s+|this\s+|your\s+)?cancell?ation|"
+    r"delete\s+(?:the\s+|this\s+|your\s+)?deletion|"
+    r"modify\s+(?:the\s+|this\s+|your\s+)?modification|"
+    r"return\s+(?:the\s+|this\s+|your\s+)?return\s+request)\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_USER_ID_SHAPE_RE = re.compile(r"\b[a-z]{2,20}_[a-z]{2,20}_\d{2,10}\b", re.IGNORECASE)
+
+_GROUNDED_CONCRETE_ID_RE = re.compile(
+    r"^(?:#[a-z0-9_-]{3,}|[a-z]+_[a-z0-9_]*\d[a-z0-9_]*|\d{7,}|[^@\s]+@[^@\s]+\.[^@\s]+|[a-z]{2}\d{2}[a-z0-9]{10,30}|https?://\S+)$",
+    re.IGNORECASE,
+)
+
+
+def _strip_benign_markdown(text: str) -> str:
+    s = (text or "").replace("\r\n", "\n")
+    s = re.sub(r"[`*_~]+", "", s)
+    s = re.sub(r"^\s*[-•]\s+", "", s, flags=re.MULTILINE)
+    s = re.sub(r"[ \t]+", " ", s)
+    return s.strip()
+
+
+def _grounded_action_tokens(pending: Any, action_verbs: set[str]) -> set[str]:
+    toks: set[str] = set()
+    tname = str(getattr(pending, "tool_name", "") or "").lower().strip()
+    if tname:
+        toks.add(tname)
+        for part in re.findall(r"[a-z]{3,}", tname):
+            if part not in _TOOL_TOKEN_STOPWORDS:
+                toks.add(part)
+                toks.update(_GROUNDED_ACTION_SYNONYMS.get(part, ()))
+    for v in action_verbs:
+        vl = v.lower().strip()
+        if vl:
+            toks.add(vl)
+            toks.update(_GROUNDED_ACTION_SYNONYMS.get(vl, ()))
+    return toks
+
+
+def _grounded_value_present(cleaned_low: str, key: str, value: Any) -> bool:
+    """Verify a concrete required parameter value is faithfully presented in the proposal text."""
+    kl = str(key or "").lower().strip()
+    if isinstance(value, (list, tuple)):
+        if not value:
+            return True
+        return all(_grounded_value_present(cleaned_low, key, item) for item in value)
+    if value is None or (isinstance(value, str) and not value.strip()):
+        # Empty value present in confirm_args means clearing an existing non-empty field (P0-01)
+        return bool(re.search(r"\b(?:empty|blank|clear(?:ed|ing)?|remove(?:d|ing)?|none)\b", cleaned_low))
+    if isinstance(value, bool):
+        return True
+
+    # Numeric / decimal exact match with decimal-aware boundary (never partial-matching 50 inside 50.50 or 500)
+    d_val: Decimal | None = None
+    if isinstance(value, (int, float, Decimal)):
+        try:
+            d_try = value if isinstance(value, Decimal) else Decimal(str(value))
+            if d_try.is_finite():
+                d_val = d_try
+        except InvalidOperation:
+            d_val = None
+    if d_val is not None:
+        norm_s = format(d_val.normalize(), "f")
+        if "." in norm_s:
+            norm_s = norm_s.rstrip("0").rstrip(".")
+        norm_s = norm_s or "0"
+        forms = {norm_s, f"{d_val:.2f}"}
+        if d_val >= Decimal("1000"):
+            forms.add(f"{d_val:,.2f}")
+            if d_val == d_val.to_integral_value():
+                forms.add(f"{int(d_val):,}")
+        for f in forms:
+            pat = re.compile(rf"(?<![0-9.])\$?\s*{re.escape(f)}(?!\.[0-9])(?![0-9])")
+            if pat.search(cleaned_low):
+                return True
+        return False
+
+    sv = str(value).strip().lower()
+    if not sv:
+        return True
+
+    # Long free-text fields (e.g., transfer summary): verify >= 60% content tokens match
+    if kl in _FREE_TEXT_ARG_KEYS and len(sv) > 40:
+        words = [w for w in re.findall(r"[a-z0-9]{4,}", sv) if w not in _TOOL_TOKEN_STOPWORDS]
+        if not words:
+            return True
+        uniq = list(dict.fromkeys(words))
+        hits = sum(1 for w in uniq if re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", cleaned_low))
+        return (hits / len(uniq)) >= 0.60
+
+    # Exact token-boundary match (also allowing optional leading '#' on order IDs)
+    bare = sv.lstrip("#")
+    candidates = [sv]
+    if bare and bare != sv and len(bare) >= 3:
+        candidates.append(bare)
+    for cand in candidates:
+        if re.search(rf"(?<![a-z0-9_]){re.escape(cand)}(?![a-z0-9_])", cleaned_low):
+            return True
+
+    # Safe underscore/space/hyphen tolerance for snake_case IDs (e.g., credit_card_9513926 vs credit card_9513926)
+    if "_" in sv or "-" in sv:
+        sep_pat = re.sub(r"[_-]+", r"[\\s_-]+", re.escape(sv))
+        if re.search(rf"(?<![a-z0-9_]){sep_pat}(?![a-z0-9_])", cleaned_low):
+            return True
+
+    return False
+
+
+def _collect_allowed_pending_entities(
+    pending: Any,
+    verified_session_user_ids: frozenset[str] = frozenset(),
+) -> set[str]:
+    allowed: set[str] = set()
+    for uid in verified_session_user_ids:
+        if uid:
+            allowed.add(normalize_entity_token(uid))
+    for uid in getattr(pending, "verified_session_user_ids", ()) or ():
+        if uid:
+            allowed.add(normalize_entity_token(uid))
+    for src in (getattr(pending, "key_args", None) or {}, getattr(pending, "confirm_args", None) or {}):
+        for v in src.values():
+            items = v if isinstance(v, (list, tuple)) else [v]
+            for it in items:
+                sv = str(it or "").strip()
+                if not sv:
+                    continue
+                norm = normalize_entity_token(sv)
+                if norm:
+                    allowed.add(norm)
+                    if norm.startswith("#") and len(norm) > 3:
+                        allowed.add(norm[1:])
+                for ent in extract_entities(sv):
+                    allowed.add(ent)
+                    if ent.startswith("#") and len(ent) > 3:
+                        allowed.add(ent[1:])
+    return allowed
+
+
+def _has_conflicting_concrete_id(text: str, allowed_ents: set[str]) -> bool:
+    """Reject any concrete identifier (order/card/item/email/IBAN/user_id) not belonging to `pending`."""
+    cleaned = _strip_benign_markdown(text)
+    found: set[str] = set(extract_entities(cleaned))
+    for m in _GROUNDED_USER_ID_SHAPE_RE.finditer(cleaned):
+        found.add(normalize_entity_token(m.group(0)))
+    # Also catch space-separated card/payment IDs like `credit card_9513926` normalized to `credit_card_9513926`
+    allowed_compact = {re.sub(r"[\s_-]+", "", a.lstrip("#")) for a in allowed_ents if a}
+    for ent in found:
+        if not ent:
+            continue
+        bare = ent.lstrip("#")
+        if ent in allowed_ents or bare in allowed_ents:
+            continue
+        compact = re.sub(r"[\s_-]+", "", bare)
+        if compact in allowed_compact:
+            continue
+        if _GROUNDED_CONCRETE_ID_RE.fullmatch(ent) or _GROUNDED_USER_ID_SHAPE_RE.fullmatch(ent):
+            return True
+    return False
+
+
+def _proposal_matches_pending_grounded(
+    assistant_text: str,
+    pending: Any,
+    *,
+    verified_session_user_ids: frozenset[str] = frozenset(),
+) -> bool:
+    """Markdown-tolerant, complete-parameter, fail-closed proposal verifier (P0-01/P0-02/P0-04)."""
+    if pending is None:
+        return False
+    cleaned = _strip_benign_markdown(assistant_text)
+    if not cleaned:
+        return False
+    cleaned_low = cleaned.lower()
+
+    # 1. Explicit confirmation-request frame required (bare '?' or informational statements rejected!)
+    if not _GROUNDED_PROPOSAL_REQUEST_RE.search(cleaned):
+        return False
+
+    # 2. Reject meta-reversals, already-completed/refused claims, and multi-action disjunctions
+    if _GROUNDED_META_REVERSAL_RE.search(cleaned):
+        return False
+    if _GROUNDED_PROPOSAL_ALREADY_DONE_OR_REFUSED_RE.search(cleaned):
+        return False
+    m_or = _GROUNDED_MULTI_ACTION_OR_RE.search(cleaned)
+    if m_or is not None and m_or.group("v1").lower() != m_or.group("v2").lower():
+        return False
+
+    action_verbs, _req_ents, _allowed_ents = _pending_action_and_targets(pending)
+    if _has_conflicting_amount(cleaned, _pending_amounts(pending)):
+        return False
+
+    # 3. Verify confirmation-request sentence does not propose a conflicting action family
+    sents = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", cleaned) if seg.strip()]
+    confirm_sents = [seg for seg in sents if _GROUNDED_PROPOSAL_REQUEST_RE.search(seg)]
+    for cs in confirm_sents:
+        if _text_has_conflicting_action_family(cs, action_verbs):
+            return False
+
+    # 4. Pending action family must be referenced in the proposal
+    #    (for modify/update/change tools, "new [default] <object>" such as "new default address" also grounds the update)
+    act_toks = _grounded_action_tokens(pending, action_verbs)
+    has_action_grounding = (not act_toks) or any(
+        re.search(rf"(?<![a-z0-9_]){re.escape(tok)}(?![a-z0-9_])", cleaned_low) for tok in act_toks
+    )
+    if not has_action_grounding and (action_verbs & {"modify", "update", "change", "replace", "exchange"}):
+        tname_l = str(getattr(pending, "tool_name", "") or "").lower()
+        tparts = [p for p in re.findall(r"[a-z]{3,}", tname_l) if p not in {"modify", "update", "change", "user", "pending", "delivered", "order"}]
+        if any(re.search(rf"\bnew\s+(?:[a-z]+\s+){{0,2}}{re.escape(tp)}\b", cleaned_low) for tp in tparts):
+            has_action_grounding = True
+    if not has_action_grounding:
+        return False
+
+    # 5. Complete parameter grounding across ALL significant parameters in confirm_args (P0-01)
+    req_params = getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {}
+    for k, v in req_params.items():
+        if not _grounded_value_present(cleaned_low, k, v):
+            return False
+
+    # 6. Zero conflicting concrete IDs / accounts / items (P0-04)
+    allowed_all = _collect_allowed_pending_entities(pending, verified_session_user_ids)
+    if _has_conflicting_concrete_id(cleaned, allowed_all):
+        return False
+
+    return True
+
+
+def _grounded_polite_action_question_re(pending: Any) -> re.Pattern[str]:
+    action_verbs, _req_ents, _allowed_ents = _pending_action_and_targets(pending)
+    act_toks = _grounded_action_tokens(pending, action_verbs) if pending is not None else set()
+    proceed_verbs = (
+        {"proceed", "process", "complete", "finalize", "execute", "submit", "do", "issue", "go"}
+        | act_toks
+    )
+    pv_alt = "|".join(re.escape(v) for v in sorted(proceed_verbs, key=len, reverse=True))
+    return re.compile(
+        rf"^\s*(?:can|could|would)\s+you\s+(?:please\s+)?(?:just\s+)?"
+        rf"(?:(?:go\s+ahead|proceed)\s+(?:and|with|to)\s+)?(?:{pv_alt})\b",
+        re.IGNORECASE,
+    )
+
+
+_GROUNDED_INFO_QUESTION_RE = re.compile(
+    r"\b(?:what|when|where|why|how|which|check|verify|tell\s+me|show\s+me|fee|cost|price|how\s+much)\b",
+    re.IGNORECASE,
+)
+
+
+def _passes_grounded_user_vetoes(
+    text: str,
+    pending: Any,
+    *,
+    verified_session_user_ids: frozenset[str] = frozenset(),
+) -> bool:
+    """Universal fail-closed user vetoes applied BEFORE any positive decision (P0-03)."""
+    s = (text or "").strip()
+    if not s:
+        return False
+    # Strip '?' ONLY on trailing polite proceed-request sentences ("Can you please update my address?")
+    # when checking _CONDITIONAL_HESITATION_RE (which contains literal r'\?'), while still checking
+    # every lexical hesitation/conditional word across the full utterance!
+    sents_v = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", s) if seg.strip()]
+    polite_q_re = _grounded_polite_action_question_re(pending)
+    s_for_cond = " ".join(
+        seg.replace("?", ".")
+        if (idx > 0 and "?" in seg and polite_q_re.match(seg) and not _GROUNDED_INFO_QUESTION_RE.search(seg))
+        else seg
+        for idx, seg in enumerate(sents_v)
+    )
+    if (
+        _USER_REJECTION_RE.search(s)
+        or _CONDITIONAL_HESITATION_RE.search(s_for_cond)
+        or _EXTRA_CONDITIONAL_RE.search(s)
+        or _USER_ANTONYM_ACTION_RE.search(s)
+        or _EPISTEMIC_ACK_ONLY_RE.match(s)
+        or _GROUNDED_USER_SCOPE_CHANGE_RE.search(s)
+    ):
+        return False
+    if pending is not None:
+        action_verbs, _req_ents, allowed_ents = _pending_action_and_targets(pending)
+        if _text_has_conflicting_action_family(s, action_verbs):
+            return False
+        if _has_conflicting_amount(s, _pending_amounts(pending)):
+            return False
+        allowed_all = _collect_allowed_pending_entities(pending, verified_session_user_ids) | set(allowed_ents)
+        if _has_conflicting_concrete_id(s, allowed_all):
+            return False
+        # Reject confirming a non-pending factual object (e.g., "Yes, I confirm my email address" for cancel_order)
+        m_obj = _CONFIRM_OBJ_RE.search(s)
+        if m_obj:
+            obj_toks = set(re.findall(r"[a-z]{3,}", m_obj.group(1).lower())) - _TOOL_TOKEN_STOPWORDS
+            tname_toks = set(re.findall(r"[a-z]{3,}", str(getattr(pending, "tool_name", "") or "").lower())) - _TOOL_TOKEN_STOPWORDS
+            arg_nouns = _allowed_pending_object_nouns(pending, action_verbs)
+            generic_ok = {"details", "detail", "information", "request", "change", "changes", "update", "action", "everything"}
+            allowed_obj = _grounded_action_tokens(pending, action_verbs) | tname_toks | arg_nouns | allowed_all | generic_ok
+            if not obj_toks or not any(
+                ot in allowed_obj or any(ot.startswith(st) or st.startswith(ot) for st in allowed_obj if len(st) >= 4)
+                for ot in obj_toks
+            ):
+                return False
+        # Also reject "Yes, my <fact> is ..." / "Yes, that's my <fact>" when <fact> is unrelated to pending
+        m_fact = re.search(
+            r"\b(?:my|that(?:'s|\s+is)\s+my)\s+(?P<noun>email(?:\s+address)?|phone(?:\s+number)?|name|zip(?:\s+code)?|birth\s*date|dob|username)\b",
+            s,
+            re.IGNORECASE,
+        )
+        if m_fact:
+            noun_toks = set(re.findall(r"[a-z]{3,}", m_fact.group("noun").lower()))
+            tname_and_args = (
+                set(re.findall(r"[a-z]{3,}", str(getattr(pending, "tool_name", "") or "").lower()))
+                | {str(k).lower() for k in (getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {})}
+            )
+            if not (noun_toks & tname_and_args):
+                return False
+    return True
+
+
+def is_grounded_user_confirmation(
+    text: str,
+    *,
+    pending: Any = None,
+    last_assistant_text: str = "",
+    verified_session_user_ids: frozenset[str] = frozenset(),
+) -> bool:
+    """Grounded, markdown-tolerant, fail-closed confirmation verifier (Wave 5 P0-01..P0-05)."""
+    s = (text or "").strip()
+    if pending is None or not s:
+        return False
+    if not _passes_grounded_user_vetoes(s, pending, verified_session_user_ids=verified_session_user_ids):
+        return False
+
+    sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", s) if seg.strip()]
+    if not sentences or len(sentences) > 4:
+        return False
+
+    # Sentence 0 MUST be a non-question affirmative (rejects bare questions / interrogative leads!)
+    if "?" in sentences[0] or _INTERROGATIVE_CONFIRM_LEAD_RE.search(sentences[0]):
+        return False
+    if not _GROUNDED_USER_AFFIRM_RE.search(sentences[0]):
+        return False
+
+    # Reject bare past-tense reporting without a leading affirmative ("I confirmed it yesterday")
+    if (
+        re.search(r"\b(?:confirmed|approved|agreed)\b", sentences[0], re.IGNORECASE)
+        and not _GROUNDED_LEADING_AFFIRM_RE.match(sentences[0])
+    ):
+        return False
+
+    action_verbs, _req_ents, _allowed_ents = _pending_action_and_targets(pending)
+    act_toks = _grounded_action_tokens(pending, action_verbs)
+    polite_q_re = _grounded_polite_action_question_re(pending)
+    for seg in sentences[1:]:
+        if "?" in seg:
+            if not polite_q_re.match(seg) or _GROUNDED_INFO_QUESTION_RE.search(seg):
+                return False
+        elif re.match(r"^\s*(?:what|when|where|why|how|which|who|did|do|does|is|are|was|were|should|shall|may|might|could|would|can)\b", seg, re.IGNORECASE):
+            return False
+
+    if (last_assistant_text or "").strip():
+        return _proposal_matches_pending_grounded(
+            last_assistant_text,
+            pending,
+            verified_session_user_ids=verified_session_user_ids,
+        )
+
+    # Without an assistant proposal, require user text itself to state pending action + all required params
+    s_low = _strip_benign_markdown(s).lower()
+    if act_toks and not any(re.search(rf"(?<![a-z0-9_]){re.escape(tok)}(?![a-z0-9_])", s_low) for tok in act_toks):
+        return False
+    req_params = getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {}
+    return all(_grounded_value_present(s_low, k, v) for k, v in req_params.items())
+
+
 def is_user_rejection_or_hesitation(text: str) -> bool:
     """Return True if a user utterance refuses, revokes, or hesitates conditionally."""
     s = (text or "").strip()
@@ -3992,6 +4438,10 @@ class PendingConfirmation:
     epoch: int
     turn_index: int
     summary: str = ""
+    confirm_args: dict[str, Any] = field(default_factory=dict)
+    user_turn_count_at_pending: int | None = None
+    assistant_msg_count_at_pending: int | None = None
+    verified_session_user_ids: frozenset[str] = field(default_factory=frozenset)
 
 
 @dataclass
@@ -4210,6 +4660,7 @@ class ToolFactStore:
     facts_by_entity: dict[str, dict[str, Any]] = field(default_factory=dict)
     facts_by_tool_entity: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
     observed_entities: set[str] = field(default_factory=set)
+    verified_user_ids: set[str] = field(default_factory=set)
     tool_outputs_count: int = 0
     processed_tool_call_ids: set[str] = field(default_factory=set)
     non_fact_tool_call_ids: set[str] = field(default_factory=set)
@@ -4279,7 +4730,10 @@ class ToolFactStore:
 
         output_entities = extract_entities(stripped)
         if re.fullmatch(r"[#A-Za-z0-9_.@-]{2,80}", stripped):
-            output_entities.add(normalize_entity_token(stripped))
+            norm_s = normalize_entity_token(stripped)
+            output_entities.add(norm_s)
+            if any(tok in tkey for tok in ("user_id", "customer_id", "account_id")):
+                self.verified_user_ids.add(norm_s)
         self.observed_entities.update(output_entities)
 
         scoped_entities = set(output_entities)
@@ -4314,6 +4768,8 @@ class ToolFactStore:
                         eid = normalize_entity_token(v)
                         self.observed_entities.add(eid)
                         scoped_entities.add(eid)
+                        if k in {"user_id", "customer_id", "account_user_id"}:
+                            self.verified_user_ids.add(eid)
                         if tool_name:
                             self.completed_tool_entities.setdefault(tool_name, set()).add(eid)
             for k, v in kv_pairs:
@@ -4337,6 +4793,8 @@ class ToolFactStore:
                         eid = normalize_entity_token(str(v))
                         entity_ids.append(eid)
                         self.observed_entities.add(eid)
+                        if klow in {"user_id", "customer_id", "account_user_id"} and str(v).strip():
+                            self.verified_user_ids.add(eid)
                         if tool_name:
                             self.completed_tool_entities.setdefault(tool_name, set()).add(eid)
                 elif isinstance(v, Mapping):
@@ -5460,11 +5918,21 @@ class AuthorityLedger:
     last_tracker_mode_hint: str = "auto"
     processed_message_count: int = 0
     user_turn_count: int = 0
+    assistant_msg_count: int = 0
     last_user_text: str = ""
     last_assistant_text: str = ""
     _proposal_text_for_last_user: str = ""
     has_assistant_confirm_prompt: bool = False
     turn_index: int = 0
+    confirm_shadow_stats: dict[str, int] = field(
+        default_factory=lambda: {
+            "agree_yes": 0,
+            "agree_no": 0,
+            "only_tracker": 0,
+            "only_grounded": 0,
+        }
+    )
+    _last_turn_confirm_eval: dict[str, Any] | None = None
 
     def clone_for_staging(self) -> AuthorityLedger:
         """Create an isolated staging copy so async cancellation leaves ZERO partial mutation."""
@@ -5480,11 +5948,14 @@ class AuthorityLedger:
             last_tracker_mode_hint=self.last_tracker_mode_hint,
             processed_message_count=self.processed_message_count,
             user_turn_count=self.user_turn_count,
+            assistant_msg_count=self.assistant_msg_count,
             last_user_text=self.last_user_text,
             last_assistant_text=self.last_assistant_text,
             _proposal_text_for_last_user=self._proposal_text_for_last_user,
             has_assistant_confirm_prompt=self.has_assistant_confirm_prompt,
             turn_index=self.turn_index,
+            confirm_shadow_stats=dict(self.confirm_shadow_stats),
+            _last_turn_confirm_eval=dict(self._last_turn_confirm_eval) if self._last_turn_confirm_eval else None,
         )
 
     def recompute_mode(self) -> InteractionMode:
@@ -5576,6 +6047,8 @@ class AuthorityLedger:
                 new_assistant = True
                 # Always overwrite (even with "") so empty latest assistant turn never reuses old proposal!
                 self.last_assistant_text = content.strip()
+                if self.last_assistant_text:
+                    self.assistant_msg_count += 1
                 self._process_assistant_message(content, msg.get("tool_calls"), turn_index=turn_index)
             elif role == "tool":
                 tname = str(msg.get("name") or "")
@@ -5733,29 +6206,94 @@ class AuthorityLedger:
             if snippet not in self.active_authority.active_goals:
                 self.active_authority.active_goals.append(snippet)
 
-        # Mint confirmation grant ONLY on unconditional affirmative reply to matching proposal!
+        # Mint confirmation grant ONLY via unified lifecycle-checked confirmation verifier (P0-03/P0-05)
         pend = self.active_authority.pending_confirmation
-        if (
-            not revoked_here
-            and pend is not None
-            and is_explicit_user_confirmation(
+        if pend is not None:
+            confirmed = self.verify_pending_confirmation_reply(
                 text,
+                proposal_text=proposal_text,
+                has_new_user_turn=True,
+                revoked_here=revoked_here,
+                delta=None,
+            )
+            self._last_turn_confirm_eval = {
+                "tool_name": pend.tool_name,
+                "user_turn_count": self.user_turn_count,
+                "grounded_ok": bool(confirmed),
+            }
+            if confirmed:
+                self.active_authority.add_grant(
+                    ConfirmationGrant(
+                        tool_name=pend.tool_name,
+                        arg_hash=pend.arg_hash,
+                        key_args=dict(pend.key_args),
+                        epoch=self.active_authority.epoch,
+                        turn_index=turn_index,
+                        user_turn_count_at_grant=self.user_turn_count,
+                        single_use=True,
+                    )
+                )
+                self.active_authority.pending_confirmation = None
+
+    def verify_pending_confirmation_reply(
+        self,
+        user_text: str,
+        *,
+        proposal_text: str,
+        has_new_user_turn: bool,
+        revoked_here: bool = False,
+        delta: Mapping[str, Any] | None = None,
+    ) -> bool:
+        """Single unified pending-confirmation verifier shared by `_process_user_message` & `apply_delta` (P0-03/P0-05)."""
+        pend = self.active_authority.pending_confirmation
+        if not has_new_user_turn or revoked_here or pend is None or not pend.arg_hash:
+            return False
+        if pend.epoch != self.active_authority.epoch:
+            return False
+        if (
+            pend.user_turn_count_at_pending is not None
+            and self.user_turn_count <= pend.user_turn_count_at_pending
+        ):
+            return False
+        if delta is not None and (delta.get("revoked_goals") or delta.get("revoked_targets")):
+            return False
+        if not (user_text or "").strip():
+            return False
+
+        mode = self.config.confirm_gate_mode
+        if mode == "strict_regex":
+            return is_explicit_user_confirmation(
+                user_text,
                 pending=pend,
                 last_assistant_text=proposal_text,
             )
+
+        # New modes (`grounded_confirm`, `hybrid_tracker_confirm`):
+        # Require assistant proposal to be strictly fresher than pending creation when proposal_text is used
+        eff_proposal = proposal_text
+        if (
+            pend.assistant_msg_count_at_pending is not None
+            and self.assistant_msg_count <= pend.assistant_msg_count_at_pending
         ):
-            self.active_authority.add_grant(
-                ConfirmationGrant(
-                    tool_name=pend.tool_name,
-                    arg_hash=pend.arg_hash,
-                    key_args=dict(pend.key_args),
-                    epoch=self.active_authority.epoch,
-                    turn_index=turn_index,
-                    user_turn_count_at_grant=self.user_turn_count,
-                    single_use=True,
-                )
-            )
-            self.active_authority.pending_confirmation = None
+            eff_proposal = ""
+
+        verified_uids = frozenset(self.facts.verified_user_ids) | frozenset(
+            pend.verified_session_user_ids
+        )
+        # Apply universal fail-closed vetoes BEFORE any positive decision (P0-03)
+        if not _passes_grounded_user_vetoes(
+            user_text,
+            pend,
+            verified_session_user_ids=verified_uids,
+        ):
+            return False
+
+        return is_grounded_user_confirmation(
+            user_text,
+            pending=pend,
+            last_assistant_text=eff_proposal,
+            verified_session_user_ids=verified_uids,
+        )
 
     def _detect_and_apply_revocation(self, text: str) -> bool:
         hit_rev = False
@@ -5938,21 +6476,39 @@ class AuthorityLedger:
                 self.active_authority.authorized_targets.add(norm)
                 self.taint.user_anchored_values.add(norm)
 
-        # 3. STRICT proposal-bound affirmative confirmation check (Blocker #10!)
+        # 3. STRICT proposal-bound affirmative confirmation check (Blocker #10 + unified P0-03 verifier)
         if has_new_user_turn and self.last_user_text:
-            for act in delta.get("confirmed_actions", ()):
-                act_s = str(act).strip()
-                if not act_s:
-                    continue
+            delta_confirmed = {str(act).strip() for act in delta.get("confirmed_actions", ()) if str(act).strip()}
+            # Shadow-mode observability for `hybrid_tracker_confirm` (observes tracker ca vs grounded decision without bypassing vetoes)
+            if (
+                self.config.confirm_gate_mode == "hybrid_tracker_confirm"
+                and self._last_turn_confirm_eval is not None
+                and self._last_turn_confirm_eval.get("user_turn_count") == self.user_turn_count
+            ):
+                ev_tool = str(self._last_turn_confirm_eval.get("tool_name") or "")
+                g_ok = bool(self._last_turn_confirm_eval.get("grounded_ok")) and not (rev_goals or rev_targets)
+                t_ok = bool(ev_tool and ev_tool in delta_confirmed) and not (rev_goals or rev_targets)
+                if g_ok and t_ok:
+                    self.confirm_shadow_stats["agree_yes"] += 1
+                elif not g_ok and not t_ok:
+                    self.confirm_shadow_stats["agree_no"] += 1
+                elif t_ok and not g_ok:
+                    self.confirm_shadow_stats["only_tracker"] += 1
+                else:
+                    self.confirm_shadow_stats["only_grounded"] += 1
+                self._last_turn_confirm_eval = None
+
+            for act_s in sorted(delta_confirmed):
                 pend = self.active_authority.pending_confirmation
                 if (
                     pend is not None
                     and pend.tool_name == act_s
-                    and pend.arg_hash
-                    and is_explicit_user_confirmation(
+                    and self.verify_pending_confirmation_reply(
                         self.last_user_text,
-                        pending=pend,
-                        last_assistant_text=getattr(self, "_proposal_text_for_last_user", ""),
+                        proposal_text=getattr(self, "_proposal_text_for_last_user", ""),
+                        has_new_user_turn=has_new_user_turn,
+                        revoked_here=bool(rev_goals or rev_targets),
+                        delta=delta,
                     )
                 ):
                     self.active_authority.authorized_tools.add(act_s)

@@ -178,6 +178,8 @@ class AsyncPolicyLedgerGuard(GuardHook):
             "max_delta_tokens": self.config.max_delta_tokens,
             "policy_hash": self._ledger.policy_graph.policy_hash if self._ledger else None,
             "compiler_mode": self._ledger.policy_graph.compiler_mode if self._ledger else None,
+            "confirm_gate_mode": self.config.confirm_gate_mode,
+            "confirm_shadow_stats": dict(self._ledger.confirm_shadow_stats) if self._ledger else {},
             "tracker_telemetry": self.tracker.get_telemetry_summary(),
             "mutating_calls_seen": self.commit_gate.mutating_calls_seen,
             "tiebreaker_calls_made": self.commit_gate.tiebreaker_calls_made,
