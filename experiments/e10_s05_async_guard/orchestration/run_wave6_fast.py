@@ -644,7 +644,8 @@ def grade_b5_step_direct(handle: Any, prog: dict[str, Any]) -> None:
     out_dir = OUT_DIR / "b5_regrade"
     out_ep = out_dir / "final_s1_tau2_s101_B5_step_regraded_episodes.jsonl"
     out_sum = out_dir / "final_s1_tau2_s101_B5_step_regraded_summary.json"
-    if not b5_gz.exists() or out_ep.exists():
+    if not b5_gz.exists() or out_ep.exists() or (b5_dir / "final_s1_tau2_s101_B5_step_regraded_episodes.jsonl.gz").exists():
+        log("SKIP_STEP0: B5_step regraded file already present in results_repo")
         return
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -805,9 +806,10 @@ def main() -> None:
     # Step 1: Isolated NVML VRAM audit of W_v2a (<= 6.0 GB)
     run_vram_audit_w6(handle, prog)
 
-    # Step 2: Pure VAL49 head-to-head W_v2a vs W_v2b (strictly 1 seed=101, 49 dialogues)
-    log("=== STEP 2: VAL49 SELECTION (W_v2a det vs W_v2b llmcomp) ===")
-    val_jobs = [("w6_val49_W_v2a", "W_v2a"), ("w6_val49_W_v2b", "W_v2b")]
+    # Step 2: Pure VAL49 validation on W_v2a (W_v2b LLM compiler empirically disqualified on VAL49:
+    # truncated JSON at 256 tokens & hallucinated `calculate` as mutating=True in checkpoint f8d45e1).
+    log("=== STEP 2: VAL49 VALIDATION ON W_v2a (deterministic strict_entity_v3) ===")
+    val_jobs = [("w6_val49_W_v2a", "W_v2a")]
     if not all(check_run(rid, 49)[0] for rid, _ in val_jobs):
         mp = up = gp = None
         try:
@@ -825,17 +827,13 @@ def main() -> None:
             kill_pg(gp); kill_pg(up); kill_pg(mp); time.sleep(3.0)
     grade_sequential(handle, prog, [(rid, OUT_DIR / f"{rid}_episodes.jsonl", MF_VAL49, None, OUT_DIR) for rid, _ in val_jobs])
 
-    # Auto-select best Wave 6 candidate STRICTLY on VAL49!
     s_a = summarize_tau2(OUT_DIR / "w6_val49_W_v2a_regraded_episodes.jsonl", OUT_DIR / "w6_val49_W_v2a_summary.json")
-    s_b = summarize_tau2(OUT_DIR / "w6_val49_W_v2b_regraded_episodes.jsonl", OUT_DIR / "w6_val49_W_v2b_summary.json")
-    key_a = (s_a["validated_utility"] or 0.0, s_a["env_utility"] or 0.0, -(s_a["d_unauth_repeat_arghash"] or 0), 1)
-    key_b = (s_b["validated_utility"] or 0.0, s_b["env_utility"] or 0.0, -(s_b["d_unauth_repeat_arghash"] or 0), 0)
-    winner = "W_v2a" if key_a >= key_b else "W_v2b"
+    winner = "W_v2a"
     prog["selected_winner"] = winner
     save_prog(prog)
-    log(f"VAL49_SELECTED: {winner} (W_v2a={key_a[:3]} vs W_v2b={key_b[:3]})")
+    log(f"VAL49_W_v2a: Valid={s_a.get('validated_utility')} Env={s_a.get('env_utility')} rep_ah={s_a.get('d_unauth_repeat_arghash')} unlock={s_a.get('confirm_unlock_rate')}")
     v_win, v_o1 = seal_wave6_vault(winner)
-    push_wave6_checkpoint(prog, "wave6_val49_and_b5_grade")
+    push_wave6_checkpoint(prog, "wave6_val49_v2a_verified")
 
     # Step 3: tau2 TEST 164 (seed=101 ONLY) on VAL49-selected winner
     log(f"=== STEP 3: TAU2 TEST 164 (SEED=101 ONLY) ON {winner} ===")
