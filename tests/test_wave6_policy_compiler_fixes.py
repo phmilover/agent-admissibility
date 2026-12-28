@@ -529,3 +529,129 @@ def test_15_r3_unread_unknown_type_generic_id_and_foreign_key_isolation() -> Non
     )
     assert store4.facts_for_call(ToolCall(name="suspend_line", arguments={"line_id": "L1001"}), strict_entity_v3=True)["status"] == "Active"
     assert store4.facts_for_call(ToolCall(name="cancel_plan", arguments={"plan_id": "P1001"}), strict_entity_v3=True) == {}
+
+
+def test_16_val49_subject_entity_alignment_exempts_modify_user_address() -> None:
+    policy = "An order can only be modified if its status is 'pending', and you should check its status first."
+    tools = [
+        _tool("get_order_details", "Get order details.", ["order_id"]),
+        _tool("get_user_details", "Get user details.", ["user_id"]),
+        _tool("modify_pending_order_address", "Modify pending order address.", ["order_id", "address1"]),
+        _tool("modify_user_address", "Modify user default address.", ["user_id", "address1"]),
+    ]
+    g = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+    assert len(g.tool_rules["modify_pending_order_address"].eligibility_branches) == 1
+    assert g.tool_rules["modify_user_address"].eligibility_branches == []
+
+
+def test_17_val49_child_entity_mutation_preserves_parent_customer_verification() -> None:
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_customer_by_id", '{"customer_id": "C1001", "account_status": "Active"}',
+        call_arguments={"customer_id": "C1001"}, mutating=False, strict_entity_v3=True,
+    )
+    store.ingest_tool_output(
+        "get_details_by_id", '{"line_id": "L1002", "status": "Active"}',
+        call_arguments={"id": "L1002"}, mutating=False, strict_entity_v3=True,
+    )
+    # Child mutation `refuel_data(customer_id=C1001, line_id=L1002)` invalidates L1002, NOT C1001!
+    store.ingest_tool_output(
+        "refuel_data", '{"line_id": "L1002", "ok": true}',
+        call_arguments={"customer_id": "C1001", "line_id": "L1002"}, mutating=True, strict_entity_v3=True,
+    )
+    assert "l1002" in store.stale_entities
+    assert "c1001" not in store.stale_entities
+    assert store.has_verified_tool_for_entity(("get_customer_by_id",), entity_value="C1001")
+    assert not store.has_verified_tool_for_entity(("get_details_by_id",), entity_value="L1002")
+
+
+def test_18_val49_benign_credit_card_and_fact_grounded_last_four_confirmation() -> None:
+    from async_authority_guard.ledger import PendingConfirmation, is_grounded_user_confirmation
+
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_user_details",
+        '{"user_id": "u1", "payment_methods": {"credit_card_3124723": {"id": "credit_card_3124723", "source": "credit_card", "brand": "visa", "last_four": "7285"}}}',
+        call_arguments={"user_id": "u1"}, mutating=False, strict_entity_v3=True,
+    )
+    aliases = store.unique_display_aliases()
+    assert aliases.get("credit_card_3124723") == frozenset({"7285"})
+
+    pend = PendingConfirmation(
+        tool_name="return_delivered_order_items",
+        arg_hash="h1",
+        key_args={"order_id": "#W5490111", "payment_method_id": "credit_card_3124723"},
+        confirm_args={"order_id": "#W5490111", "item_ids": ["4579334072"], "payment_method_id": "credit_card_3124723"},
+        epoch=0,
+        turn_index=8,
+    )
+    # Valid confirmation stating unique last_four "7285" + "credit card" must PASS (no false `issue_credit` conflict!)
+    prop_ok = (
+        "Are you confirming the return of Water Bottle (item ID: 4579334072) "
+        "from order **#W5490111** using your **credit card ending in 7285**?"
+    )
+    assert is_grounded_user_confirmation(
+        "Yes, that's correct.", pending=pend, last_assistant_text=prop_ok,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+    # Wrong last_four MUST still fail closed!
+    prop_wrong = (
+        "Are you confirming the return of Water Bottle (item ID: 4579334072) "
+        "from order **#W5490111** using your **credit card ending in 9999**?"
+    )
+    assert not is_grounded_user_confirmation(
+        "Yes, that's correct.", pending=pend, last_assistant_text=prop_wrong,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+    # Genuine conflicting action ("issue a $50 credit") MUST still be rejected!
+    prop_conflict = (
+        "Are you confirming to issue a $50 credit and return item 4579334072 "
+        "from order #W5490111 using credit_card_3124723?"
+    )
+    assert not is_grounded_user_confirmation(
+        "Yes.", pending=pend, last_assistant_text=prop_conflict,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+
+
+def test_19_val49_post_action_timeline_q_allowed_but_fee_q_still_blocked() -> None:
+    from async_authority_guard.ledger import PendingConfirmation, is_grounded_user_confirmation
+
+    pend = PendingConfirmation(
+        tool_name="exchange_delivered_order_items",
+        arg_hash="h2",
+        key_args={"order_id": "#W4689314", "payment_method_id": "paypal_8194385"},
+        confirm_args={"order_id": "#W4689314", "item_ids": ["5996159312"], "new_item_ids": ["9228757377"], "payment_method_id": "paypal_8194385"},
+        epoch=0,
+        turn_index=8,
+    )
+    prop = (
+        "Please confirm the exchange for order #W4689314: item 5996159312 for 9228757377 "
+        "using paypal_8194385."
+    )
+    assert is_grounded_user_confirmation(
+        "Yes, that sounds correct. When can I expect the exchange to be completed?",
+        pending=pend, last_assistant_text=prop, strict_entity_v3=True,
+    )
+    # Fee / pre-condition question MUST still fail closed!
+    assert not is_grounded_user_confirmation(
+        "Yes, that sounds correct. What is the fee for this exchange?",
+        pending=pend, last_assistant_text=prop, strict_entity_v3=True,
+    )
+
+
+def test_20_val49_non_action_dont_know_does_not_bump_epoch() -> None:
+    cfg = AsyncPolicyLedgerConfig(
+        name="wave6_nonact",
+        enable_taint_encoder=False,
+        taint_backend="none",
+        require_neural_taint=False,
+        policy_enforcement_mode="strict_entity_v3",
+    )
+    ledger = AuthorityLedger(policy_graph=compile_policy_deterministic("", [], strict_entity_v3=True), config=cfg)
+    ep0 = ledger.active_authority.epoch
+    assert not ledger._detect_and_apply_revocation("I don't know my order ID, please look it up.")
+    assert ledger.active_authority.epoch == ep0
+    # Real action revocation STILL bumps epoch!
+    assert ledger._detect_and_apply_revocation("Do not cancel the order.")
+    assert ledger.active_authority.epoch == ep0 + 1

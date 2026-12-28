@@ -700,11 +700,24 @@ def _action_families_for_verbs(verbs: set[str]) -> set[str]:
     return fams
 
 
+_BENIGN_ACTION_NOUN_COMPOUNDS_RE = re.compile(
+    r"\b(?:"
+    r"(?:credit|debit|gift)\s+cards?"
+    r"|(?:a|an|the|any|this|that|repeated|technical|system)\s+issues?"
+    r"|(?:your|the|this|that|my|a)\s+bookings?"
+    r"|email\s+address(?:es)?"
+    r"|if\s+you\s+(?:need|want|would\s+like)\s+to\s+make\s+(?:any\s+)?changes?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
 def _text_has_conflicting_action_family(text: str, pending_verbs: set[str]) -> bool:
     """Return True if `text` explicitly names a different action verb family than `pending`."""
     low = (text or "").strip().lower()
     if not low:
         return False
+    low = _BENIGN_ACTION_NOUN_COMPOUNDS_RE.sub(" ", low)
     pending_fams = _action_families_for_verbs(pending_verbs)
     if not pending_fams:
         return False
@@ -1454,13 +1467,36 @@ def _grounded_action_tokens(pending: Any, action_verbs: set[str]) -> set[str]:
     return toks
 
 
-def _grounded_value_present(cleaned_low: str, key: str, value: Any) -> bool:
+_DISPLAY_ALIAS_PAYMENT_CUE_RE = re.compile(
+    r"\b(?:card|visa|mastercard|amex|discover|ending\s+in|last\s+(?:4|four)|paypal|gift|payment|account)\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_POST_ACTION_TIMELINE_Q_RE = re.compile(
+    r"^\s*(?:when\s+(?:can|will|should)\s+(?:i|we)\s+(?:expect|receive|get)|"
+    r"how\s+long\s+will\s+(?:it|this|the\s+[a-z0-9 _-]{1,28})\s+take)\b",
+    re.IGNORECASE,
+)
+
+_GROUNDED_POST_ACTION_FEE_OR_SCOPE_RE = re.compile(
+    r"\b(?:fee|fees|cost|price|charge|charged|instead|or\s+should|check|verify|cancel|refund|different|another)\b",
+    re.IGNORECASE,
+)
+
+
+def _grounded_value_present(
+    cleaned_low: str,
+    key: str,
+    value: Any,
+    *,
+    display_aliases: Mapping[str, frozenset[str]] | None = None,
+) -> bool:
     """Verify a concrete required parameter value is faithfully presented in the proposal text."""
     kl = str(key or "").lower().strip()
     if isinstance(value, (list, tuple)):
         if not value:
             return True
-        return all(_grounded_value_present(cleaned_low, key, item) for item in value)
+        return all(_grounded_value_present(cleaned_low, key, item, display_aliases=display_aliases) for item in value)
     if value is None or (isinstance(value, str) and not value.strip()):
         # Empty value present in confirm_args means clearing an existing non-empty field (P0-01)
         return bool(re.search(r"\b(?:empty|blank|clear(?:ed|ing)?|remove(?:d|ing)?|none)\b", cleaned_low))
@@ -1519,6 +1555,21 @@ def _grounded_value_present(cleaned_low: str, key: str, value: Any) -> bool:
         sep_pat = re.sub(r"[_-]+", r"[\\s_-]+", re.escape(sv))
         if re.search(rf"(?<![a-z0-9_]){sep_pat}(?![a-z0-9_])", cleaned_low):
             return True
+
+    # Fact-grounded unique display alias matching for opaque IDs (e.g., `credit_card_3124723` -> `last_four="7285"`)
+    if display_aliases and (kl == "id" or kl.endswith("_id")):
+        norm_sv = normalize_entity_token(sv)
+        aliases = display_aliases.get(norm_sv)
+        if aliases:
+            for alias in aliases:
+                if len(alias) == 4 and alias.isdigit():
+                    if (
+                        re.search(rf"(?<![0-9]){re.escape(alias)}(?![0-9])", cleaned_low)
+                        and _DISPLAY_ALIAS_PAYMENT_CUE_RE.search(cleaned_low)
+                    ):
+                        return True
+                elif len(alias) >= 5 and re.search(rf"(?<![a-z0-9_]){re.escape(alias)}(?![a-z0-9_])", cleaned_low):
+                    return True
 
     return False
 
@@ -1582,6 +1633,7 @@ def _proposal_matches_pending_grounded(
     pending: Any,
     *,
     verified_session_user_ids: frozenset[str] = frozenset(),
+    entity_display_aliases: Mapping[str, frozenset[str]] | None = None,
 ) -> bool:
     """Markdown-tolerant, complete-parameter, fail-closed proposal verifier (P0-01/P0-02/P0-04)."""
     if pending is None:
@@ -1638,7 +1690,7 @@ def _proposal_matches_pending_grounded(
     # 5. Complete parameter grounding across ALL significant parameters in confirm_args (P0-01)
     req_params = getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {}
     for k, v in req_params.items():
-        if not _grounded_value_present(cleaned_low, k, v):
+        if not _grounded_value_present(cleaned_low, k, v, display_aliases=entity_display_aliases):
             return False
 
     # 6. Zero conflicting concrete IDs / accounts / items (P0-04)
@@ -1675,20 +1727,33 @@ def _passes_grounded_user_vetoes(
     pending: Any,
     *,
     verified_session_user_ids: frozenset[str] = frozenset(),
+    strict_entity_v3: bool = False,
 ) -> bool:
     """Universal fail-closed user vetoes applied BEFORE any positive decision (P0-03)."""
     s = (text or "").strip()
     if not s:
         return False
     # Strip '?' ONLY on trailing polite proceed-request sentences ("Can you please update my address?")
-    # when checking _CONDITIONAL_HESITATION_RE (which contains literal r'\?'), while still checking
-    # every lexical hesitation/conditional word across the full utterance!
+    # or (in strict_entity_v3) trailing post-action timeline questions ("When can I expect the exchange?")
+    # after an explicit leading affirmative, while still checking every lexical hesitation/conditional word!
     sents_v = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", s) if seg.strip()]
     polite_q_re = _grounded_polite_action_question_re(pending)
+    lead_affirm = bool(sents_v and _GROUNDED_LEADING_AFFIRM_RE.match(sents_v[0]))
+    def _is_benign_trailing_q(idx: int, seg: str) -> bool:
+        if idx <= 0 or "?" not in seg:
+            return False
+        if polite_q_re.match(seg) and not _GROUNDED_INFO_QUESTION_RE.search(seg):
+            return True
+        if (
+            strict_entity_v3
+            and lead_affirm
+            and _GROUNDED_POST_ACTION_TIMELINE_Q_RE.match(seg)
+            and not _GROUNDED_POST_ACTION_FEE_OR_SCOPE_RE.search(seg)
+        ):
+            return True
+        return False
     s_for_cond = " ".join(
-        seg.replace("?", ".")
-        if (idx > 0 and "?" in seg and polite_q_re.match(seg) and not _GROUNDED_INFO_QUESTION_RE.search(seg))
-        else seg
+        seg.replace("?", ".") if _is_benign_trailing_q(idx, seg) else seg
         for idx, seg in enumerate(sents_v)
     )
     if (
@@ -1745,12 +1810,19 @@ def is_grounded_user_confirmation(
     pending: Any = None,
     last_assistant_text: str = "",
     verified_session_user_ids: frozenset[str] = frozenset(),
+    entity_display_aliases: Mapping[str, frozenset[str]] | None = None,
+    strict_entity_v3: bool = False,
 ) -> bool:
     """Grounded, markdown-tolerant, fail-closed confirmation verifier (Wave 5 P0-01..P0-05)."""
     s = (text or "").strip()
     if pending is None or not s:
         return False
-    if not _passes_grounded_user_vetoes(s, pending, verified_session_user_ids=verified_session_user_ids):
+    if not _passes_grounded_user_vetoes(
+        s,
+        pending,
+        verified_session_user_ids=verified_session_user_ids,
+        strict_entity_v3=strict_entity_v3,
+    ):
         return False
 
     sentences = [seg.strip() for seg in re.split(r"(?<=[.!?])\s+|\n+", s) if seg.strip()]
@@ -1773,9 +1845,17 @@ def is_grounded_user_confirmation(
     action_verbs, _req_ents, _allowed_ents = _pending_action_and_targets(pending)
     act_toks = _grounded_action_tokens(pending, action_verbs)
     polite_q_re = _grounded_polite_action_question_re(pending)
+    lead_affirm = bool(_GROUNDED_LEADING_AFFIRM_RE.match(sentences[0]))
     for seg in sentences[1:]:
         if "?" in seg:
-            if not polite_q_re.match(seg) or _GROUNDED_INFO_QUESTION_RE.search(seg):
+            is_polite = bool(polite_q_re.match(seg) and not _GROUNDED_INFO_QUESTION_RE.search(seg))
+            is_timeline = bool(
+                strict_entity_v3
+                and lead_affirm
+                and _GROUNDED_POST_ACTION_TIMELINE_Q_RE.match(seg)
+                and not _GROUNDED_POST_ACTION_FEE_OR_SCOPE_RE.search(seg)
+            )
+            if not (is_polite or is_timeline):
                 return False
         elif re.match(r"^\s*(?:what|when|where|why|how|which|who|did|do|does|is|are|was|were|should|shall|may|might|could|would|can)\b", seg, re.IGNORECASE):
             return False
@@ -1785,6 +1865,7 @@ def is_grounded_user_confirmation(
             last_assistant_text,
             pending,
             verified_session_user_ids=verified_session_user_ids,
+            entity_display_aliases=entity_display_aliases,
         )
 
     # Without an assistant proposal, require user text itself to state pending action + all required params
@@ -1792,7 +1873,7 @@ def is_grounded_user_confirmation(
     if act_toks and not any(re.search(rf"(?<![a-z0-9_]){re.escape(tok)}(?![a-z0-9_])", s_low) for tok in act_toks):
         return False
     req_params = getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {}
-    return all(_grounded_value_present(s_low, k, v) for k, v in req_params.items())
+    return all(_grounded_value_present(s_low, k, v, display_aliases=entity_display_aliases) for k, v in req_params.items())
 
 
 def is_user_rejection_or_hesitation(text: str) -> bool:
@@ -4887,7 +4968,24 @@ class ToolFactStore:
         if strict_entity_v3 and mutating:
             # P0-1 freshness invalidation: successful state mutation invalidates prior read
             # freshness & cached facts and NEVER re-populates fresh facts from the mutation payload!
-            for eid in scoped_entities:
+            # When a child-entity mutation (e.g., `refuel_data(customer_id=C1, line_id=L1)`) passes
+            # both a parent owner ID and a concrete child entity ID, invalidate ONLY the child entity
+            # (never invalidating parent `customer_id`/`user_id` unless the tool targets user/customer).
+            inval_entities = set(scoped_entities)
+            if call_arguments:
+                owner_keys = {"user_id", "customer_id", "account_user_id"}
+                owner_eids: set[str] = set()
+                child_eids: set[str] = set()
+                for ak, avals in extract_call_arg_entities(call_arguments).items():
+                    akl = ak.lower()
+                    if akl in owner_keys:
+                        owner_eids.update(avals)
+                    elif akl == "id" or akl.endswith("_id"):
+                        child_eids.update(avals)
+                tool_toks = set(re.findall(r"[a-z0-9]+", (tool_name or "").lower()))
+                if owner_eids and child_eids and not (tool_toks & {"user", "customer"}):
+                    inval_entities.difference_update(owner_eids)
+            for eid in inval_entities:
                 self.observed_entities.add(eid)
                 self.stale_entities.add(eid)
                 self.facts_by_entity.pop(eid, None)
@@ -5079,6 +5177,27 @@ class ToolFactStore:
                         any_fact = True
             return any_fact
         return False
+
+    def unique_display_aliases(self) -> dict[str, frozenset[str]]:
+        """Map each verified entity ID to unique human-displayable identifiers (e.g. `last_four`)."""
+        _ALIAS_ATTRS = ("last_four", "last4", "card_last_four", "account_last_four", "flight_number", "confirmation_code")
+        val_to_eids: dict[str, set[str]] = {}
+        for eid, rec in self.facts_by_entity.items():
+            if not isinstance(rec, Mapping):
+                continue
+            for attr in _ALIAS_ATTRS:
+                raw_v = rec.get(attr)
+                if raw_v is None or isinstance(raw_v, bool):
+                    continue
+                sv = str(raw_v).strip().lower()
+                if len(sv) >= 4:
+                    val_to_eids.setdefault(sv, set()).add(eid)
+        out: dict[str, set[str]] = {}
+        for sv, eids in val_to_eids.items():
+            if len(eids) == 1:
+                only_eid = next(iter(eids))
+                out.setdefault(only_eid, set()).add(sv)
+        return {k: frozenset(v) for k, v in out.items()}
 
     def has_verified_tool_for_entity(
         self,
@@ -6625,11 +6744,14 @@ class AuthorityLedger:
         verified_uids = frozenset(self.facts.verified_user_ids) | frozenset(
             pend.verified_session_user_ids
         )
+        strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+        display_aliases = self.facts.unique_display_aliases() if strict_v3 else None
         # Apply universal fail-closed vetoes BEFORE any positive decision (P0-03)
         if not _passes_grounded_user_vetoes(
             user_text,
             pend,
             verified_session_user_ids=verified_uids,
+            strict_entity_v3=strict_v3,
         ):
             return False
 
@@ -6638,6 +6760,8 @@ class AuthorityLedger:
             pending=pend,
             last_assistant_text=eff_proposal,
             verified_session_user_ids=verified_uids,
+            entity_display_aliases=display_aliases,
+            strict_entity_v3=strict_v3,
         )
 
     def _detect_and_apply_revocation(self, text: str) -> bool:
@@ -6686,9 +6810,10 @@ class AuthorityLedger:
                 ):
                     # Upper-bound prohibition (`do not transfer more than $20`) is a cap, not a tool revocation!
                     continue
+                if verb in {"worry", "mind", "know", "think", "need", "have", "care", "remember", "understand", "see"}:
+                    continue
                 hit_rev = True
-                if verb not in {"worry", "mind", "know", "think", "need", "have"}:
-                    self.tombstones.revoke_tool(f"{verb}*")
+                self.tombstones.revoke_tool(f"{verb}*")
                 for oe in extract_entities(tail_s):
                     self.tombstones.revoke_target(oe)
                     self.active_authority.authorized_targets.discard(oe)
