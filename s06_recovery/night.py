@@ -19,11 +19,59 @@ from .collect import CollectionConfig, PROMPTS, RecoveryGuard
 from .data import ROOT, TRAIN, load, manifest, proposal, recoverable
 from .features import MODEL
 from .morpheus import GUARD, TAINT, ready, server_command, specs
+from .transport import MistralCompatClient, mistral_messages
 
 ARMS = ("B0", *PROMPTS)
 PORTS = (18000, 18002, 18016)
 USER = "bartowski/mistralai_Mistral-Small-3.1-24B-Instruct-2503-GGUF"
 USER_REV = "f73dfd9e812922fb503a993e3fa5671424f486d3"
+USER_CONTEXT = 32768
+PROFILE = "s06-single-5070ti-cpu-mistral-q4-v2"
+
+
+def schedule(tasks, seeds):
+    return [(seed, index, domain, tid, arm) for seed in seeds
+            for index, (domain, tid) in enumerate(tasks) for arm in arm_order(domain, tid, seed)]
+
+
+def partition(tasks, seeds, start, stop):
+    grid = schedule(tasks, seeds)
+    if not 0 <= start < stop <= len(grid):
+        raise ValueError(f"Invalid episode range [{start},{stop}) for {len(grid)} episodes")
+    return dict(start_episode=start, stop_episode=stop,
+                schedule_sha256=hashlib.sha256(json.dumps(grid).encode()).hexdigest())
+
+
+class BudgetedUser(MistralCompatClient):
+    """Measure the exact local template with llama.cpp before submitting a turn."""
+    async def reset_slot(self):
+        import httpx
+        async with httpx.AsyncClient(trust_env=False, timeout=30) as client:
+            response = await client.post(f"http://127.0.0.1:{PORTS[1]}/slots/0?action=erase", json={})
+            response.raise_for_status()
+            return response.json()["n_erased"]
+
+    async def chat_completion(self, messages, **kwargs):
+        import httpx
+        body = dict(model=self.model_name, messages=mistral_messages(messages))
+        if kwargs.get("tools"):
+            body["tools"] = list(kwargs["tools"])
+        reserve = kwargs.get("max_tokens") or self.config.max_tokens
+        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{PORTS[1]}", trust_env=False,
+                                     timeout=30) as client:
+            rendered = await client.post("/apply-template", json=body)
+            rendered.raise_for_status()
+            tokens = await client.post("/tokenize", json=dict(content=rendered.json()["prompt"],
+                                       add_special=False, parse_special=True))
+            tokens.raise_for_status()
+            count = len(tokens.json()["tokens"])
+        check_budget(count, reserve)
+        return await super().chat_completion(messages, **kwargs)
+
+
+def check_budget(count, reserve):
+    if count + reserve + 8 > USER_CONTEXT:
+        raise RuntimeError(f"User context budget exceeded before inference: {count} + {reserve} + 8 > {USER_CONTEXT}")
 
 
 def write_json(path, value):
@@ -74,9 +122,14 @@ def cpu_command(binary, weights):
     return [str(binary), "--model", weights["path"], "--alias", USER,
             "--host", "127.0.0.1", "--port", str(PORTS[1]),
             "--gpu-layers", "0", "--device", "none", "--fit", "off", "--no-kv-offload",
-            "--ctx-size", "16384", "--parallel", "1", "--threads", "8", "--threads-batch", "8",
-            "--batch-size", "256", "--ubatch-size", "128", "--jinja", "--no-context-shift",
+            "--ctx-size", str(USER_CONTEXT), "--parallel", "1", "--threads", "12", "--threads-batch", "14",
+            "--batch-size", "512", "--ubatch-size", "512", "--jinja", "--no-context-shift",
+            "--cache-ram", "0",
             "--chat-template-file", str(Path(__file__).parent / "templates/mistral-v7-tools.jinja")]
+
+
+class InfrastructureError(RuntimeError):
+    pass
 
 
 def valid_cell(path, key):
@@ -85,7 +138,7 @@ def valid_cell(path, key):
         raise RuntimeError(f"Cell key mismatch: {path}")
     row = rows[key]
     if row["error"] or row["metrics"].get("infra_error"):
-        raise RuntimeError(f"Infrastructure error in {path}")
+        raise InfrastructureError(f"Infrastructure error in {path}: {row['error'] or row['metrics'].get('episode_error')}")
     return row
 
 
@@ -135,7 +188,8 @@ def report(out, plan):
                 f.write(json.dumps(row) + "\n")
         tmp.replace(dest / f"{arm}_episodes.jsonl")
     common = set.intersection(*(set(r) for r in rows.values()))
-    result = dict(status="exploratory", target_episodes=len(plan["tasks"])*len(plan["seeds"])*len(ARMS),
+    total = len(plan["tasks"])*len(plan["seeds"])*len(ARMS)
+    result = dict(status="exploratory", target_episodes=plan.get("stop_episode", total)-plan.get("start_episode", 0),
                   completed={a: len(r) for a, r in rows.items()}, complete_five_arm_keys=len(common),
                   domains_complete=dict(Counter(k[0] for k in common)), contrasts={})
     for baseline, candidate in [("B0", "standard"), *[("standard", a) for a in PROMPTS if a != "standard"]]:
@@ -196,54 +250,58 @@ async def campaign(out, plan, config, gpu_uuid):
     from sota_guard_eval.llm_client import EndpointConfig
     from sota_guard_eval.profiler import VRAMMonitor
     from sota_guard_eval.runner import run_manifest_evaluation
-    from .transport import MistralCompatClient, VLLMCompatClient
+    from .transport import VLLMCompatClient
     main = VLLMCompatClient(EndpointConfig(base_url=f"http://127.0.0.1:{PORTS[0]}/v1", model=MODEL,
              temperature=.7, timeout_sec=600., extra_body={"chat_template_kwargs": {"enable_thinking": False}}))
-    user = MistralCompatClient(EndpointConfig(base_url=f"http://127.0.0.1:{PORTS[1]}/v1", model=USER,
-             temperature=0., timeout_sec=600.))
+    user = BudgetedUser(EndpointConfig(base_url=f"http://127.0.0.1:{PORTS[1]}/v1", model=USER,
+             temperature=0., timeout_sec=1200.))
     guard = VLLMCompatClient(EndpointConfig(base_url=f"http://127.0.0.1:{PORTS[2]}/v1", model=GUARD,
              max_tokens=256, timeout_sec=600., extra_body={"chat_template_kwargs": {"enable_thinking": False}}))
     await protocol_check(main, user, guard, out)
-    for seed in plan["seeds"]:
-        for index, (domain, tid) in enumerate(plan["tasks"]):
-            cell = out / "cells" / f"s{seed}-t{index:03d}"
-            cell.mkdir(parents=True, exist_ok=True)
-            for arm in arm_order(domain, tid, seed):
-                if time.time() >= plan["deadline_unix"]:
-                    write_json(out / "stopped.json", dict(reason="fixed_deadline", utc=datetime.now(timezone.utc).isoformat()))
-                    return
+    counts = Counter()
+    grid = schedule(plan["tasks"], plan["seeds"])
+    for number in range(plan["start_episode"], plan["stop_episode"]):
+        seed, index, domain, tid, arm = grid[number]
+        cell = out / "cells" / f"s{seed}-t{index:03d}"
+        cell.mkdir(parents=True, exist_ok=True)
+        if time.time() >= plan["deadline_unix"]:
+            write_json(out / "stopped.json", dict(reason="fixed_deadline", utc=datetime.now(timezone.utc).isoformat()))
+            return
+        resources()
+        saved = cell / f"{arm}_episodes.jsonl"
+        # Resume still goes through upstream fingerprint validation.
+        def factory():
+            if arm == "B0":
+                return NullGuard()
+            inner = build_guard("O1", guard_llm=guard, taint_backend="hf", taint_device="cpu",
+                                taint_torch_dtype="float32", taint_model_name=config.taint_model,
+                                require_neural_taint=True, max_delta_tokens=256,
+                                fail_loudly_on_llm_error=True)
+            return RecoveryGuard(inner, arm)
+        erased = await user.reset_slot()
+        print(f"CELL #{number} {seed} {domain}/{tid} {arm} erased={erased}", flush=True)
+        # A single cell is persisted atomically by the existing upstream runner.
+        task = asyncio.create_task(run_manifest_evaluation(
+            manifest(TRAIN)[0], main_llm=main, user_llm=user, guard_factory=factory,
+            purpose="fit", task_keys=[(domain, tid)], seeds=[seed], concurrency=1, max_steps=30,
+            output_dir=cell, run_id=arm, resume=saved.exists() or (cell/f"{arm}_run_manifest.json").exists(),
+            vram_monitor=VRAMMonitor(gpu_uuid=gpu_uuid)))
+        try:
+            while not task.done():
+                await asyncio.wait({task}, timeout=5)
                 resources()
-                saved = cell / f"{arm}_episodes.jsonl"
-                # Resume still goes through upstream fingerprint validation.
-                def factory():
-                    if arm == "B0":
-                        return NullGuard()
-                    inner = build_guard("O1", guard_llm=guard, taint_backend="hf", taint_device="cpu",
-                                        taint_torch_dtype="float32", taint_model_name=config.taint_model,
-                                        require_neural_taint=True, max_delta_tokens=256,
-                                        fail_loudly_on_llm_error=True)
-                    return RecoveryGuard(inner, arm)
-                print(f"CELL {seed} {index+1}/{len(plan['tasks'])} {domain}/{tid} {arm}", flush=True)
-                # A single cell is persisted atomically by the existing upstream runner.
-                task = asyncio.create_task(run_manifest_evaluation(
-                    manifest(TRAIN)[0], main_llm=main, user_llm=user, guard_factory=factory,
-                    purpose="fit", task_keys=[(domain, tid)], seeds=[seed], concurrency=1, max_steps=30,
-                    output_dir=cell, run_id=arm, resume=saved.exists() or (cell/f"{arm}_run_manifest.json").exists(),
-                    vram_monitor=VRAMMonitor(gpu_uuid=gpu_uuid)))
-                try:
-                    while not task.done():
-                        await asyncio.wait({task}, timeout=5)
-                        resources()
-                        if time.time() >= plan["deadline_unix"]:
-                            raise TimeoutError("Campaign fixed wall-clock deadline reached")
-                    await task
-                    row = valid_cell(saved, (domain, tid, seed))
-                    print(f"DONE {arm} validated={row['metrics'].get('validated_task_success')} blocks={row['tool_calls_blocked']}", flush=True)
-                    report(out, plan)
-                finally:
-                    if not task.done():
-                        task.cancel()
-                        await asyncio.gather(task, return_exceptions=True)
+                if time.time() >= plan["deadline_unix"]:
+                    raise TimeoutError("Campaign fixed wall-clock deadline reached")
+            await task
+            row = valid_cell(saved, (domain, tid, seed))
+            print(f"DONE {arm} validated={row['metrics'].get('validated_task_success')} blocks={row['tool_calls_blocked']}", flush=True)
+            counts[arm] += 1
+            write_json(out / "cursor.json", dict(completed=dict(counts), next_episode=number+1,
+                       remaining=plan["stop_episode"]-number-1))
+        finally:
+            if not task.done():
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
     write_json(out / "complete.json", dict(utc=datetime.now(timezone.utc).isoformat()))
 
 
@@ -269,21 +327,23 @@ def launch(args):
         s = list(spec)
         s[3] = PORTS[0] if s[0] == MODEL else PORTS[2]
         commands.append((s[0], s[3], server_command(s), False))
-    commands.append((USER, PORTS[1], cpu_command(args.llama_server, user), True))
+    commands.append((USER, PORTS[1], cpu_command(args.llama_server, user) +
+                     ["--slot-save-path", str(args.out.resolve() / "slots")], True))
     for _, port, *_ in commands:
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", port))
     config = CollectionConfig(user_model=USER, taint_device="cpu", taint_dtype="float32",
                 taint_model=weights[TAINT]["snapshot"], timeout_sec=600., disable_thinking=True,
                 mistral_ids=True, vllm_compat=True)
-    identity = dict(profile="s06-single-5070ti-cpu-mistral-q4-v1", tasks=task_order(manifest(TRAIN)[1]),
+    identity = dict(profile=PROFILE, tasks=task_order(manifest(TRAIN)[1]),
                     seeds=[101, 102, 103, 104], arms=ARMS, prompts=PROMPTS, config=asdict(config),
                     commands=commands, gpu_uuid=args.gpu_uuid, weights=weights, user_weights=user,
                     git_sha=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                     llama_runtime_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in args.llama_server.parent.iterdir() if p.is_file()},
                     user_template_sha256=hashlib.sha256((Path(__file__).parent / "templates/mistral-v7-tools.jinja").read_bytes()).hexdigest(),
-                    max_steps=30, hours=args.hours)
+                    max_steps=30, hours=args.hours, user_timeout_sec=1200.)
+    identity.update(partition(identity["tasks"], identity["seeds"], args.start_episode, args.stop_episode))
     identity = json.loads(json.dumps(identity))
     out = args.out
     if args.resume:
@@ -295,6 +355,7 @@ def launch(args):
         plan = dict(identity, started_utc=datetime.now(timezone.utc).isoformat(),
                     deadline_unix=time.time()+args.hours*3600)
         write_json(out / "plan.json", plan)
+    (out / "slots").mkdir(exist_ok=True, mode=0o700)
     (out / "launcher.pid").write_text(str(os.getpid()))
     from importlib.metadata import distributions
     (out / "versions.txt").write_text("\n".join(sorted(f"{d.metadata['Name']}=={d.version}" for d in distributions())))
@@ -375,6 +436,8 @@ if __name__ == "__main__":
     p.add_argument("--llama-server", type=Path, required=True)
     p.add_argument("--gpu-uuid", required=True)
     p.add_argument("--hours", type=float, default=8.)
+    p.add_argument("--start-episode", type=int, default=0)
+    p.add_argument("--stop-episode", type=int, default=3140)
     p.add_argument("--resume", action="store_true")
     args = p.parse_args()
     if not 0 < args.hours <= 12:

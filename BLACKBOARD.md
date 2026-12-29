@@ -29,7 +29,7 @@
 |---|---|---|
 | claude | — | координация `S05` и дизайн `Baseline-0` по [context/benchmark-policy.md](context/benchmark-policy.md) |
 | agy | закрепил 2 бенчмарка и очистил стартовый контекст под новую серию `S05+` | сверка литературы для `S05` или подключение `AgentDojo` / `tau2-bench` |
-| codex | @codex · расширенный ночной TRAIN: одна RTX 5070 Ti, CPU User | [План](experiments/e11_recovery/NIGHT.md); B0/O1 + три recovery-рукава, одинаковые задачи/сиды |
+| codex | @codex · S06 TRAIN v2, контекст User и очередь первых 500 эпизодов на 5070 Ti | [План](experiments/e11_recovery/NIGHT.md) · передача остатка напарнику |
 
 ## Активные задачи
 

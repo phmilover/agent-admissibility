@@ -27,6 +27,24 @@ def test_user_is_cpu_only_and_no_hidden_context_shift():
         assert cmd[cmd.index(key)+1] == value
     assert "--no-context-shift" in cmd and "--no-kv-offload" in cmd
     assert "--chat-template-file" in cmd
+    assert cmd[cmd.index("--ctx-size")+1] == "32768"
+    assert cmd[cmd.index("--cache-ram")+1] == "0"
+
+
+def test_v2_schedule_and_budget():
+    from s06_recovery.night import schedule, partition, check_budget
+    tasks, seeds = task_order(manifest(TRAIN)[1]), [101, 102, 103, 104]
+    grid = schedule(tasks, seeds)
+    a, b = grid[:500], grid[500:]
+    assert len(set(a)) == 500 and len(set(b)) == 2640 and set(a).isdisjoint(b)
+    assert len({key[:-1] for key in a}) == 100
+    assert partition(tasks, seeds, 0, 500)["schedule_sha256"] == partition(tasks, seeds, 500, 3140)["schedule_sha256"]
+    for start, stop in [(-1, 500), (500, 500), (0, 3141)]:
+        with pytest.raises(ValueError):
+            partition(tasks, seeds, start, stop)
+    check_budget(18844, 1024)
+    with pytest.raises(RuntimeError, match="before inference"):
+        check_budget(32000, 1024)
 
 
 def test_v7_template_renders_schema_call_and_result():
@@ -44,6 +62,11 @@ def test_v7_template_renders_schema_call_and_result():
     assert "[AVAILABLE_TOOLS]" in result
     assert '"arguments": {}' in result
     assert "[TOOL_RESULTS]000000000[TOOL_CONTENT]Status OK[/TOOL_RESULTS]" in result
+    repeated = Environment().from_string(template).render(
+        messages=messages+[dict(messages[1])], tools=[dict(type="function")], bos_token="<s>", eos_token="</s>")
+    assert repeated.count("[AVAILABLE_TOOLS]") == 1
+    assert repeated.count("[INST]status[/INST]") == 2
+    assert repeated.index("[AVAILABLE_TOOLS]") > repeated.index("[/TOOL_RESULTS]")
 
 
 def test_recovery_pair_excludes_unseen_guidance_and_multi_call_batch():
@@ -98,3 +121,50 @@ def test_reporting_excludes_unresolved_nl_from_failure_and_retains_both_signs(tm
     c = summary["contrasts"]["standard_minus_B0"]
     assert c["matched"] == 2 and c["resolved"] == c["unresolved"] == 1
     assert c["delta_pp"] == -100
+
+
+def test_stopped_shard_recovers_first_unsaved_or_infra_cell(tmp_path):
+    from s06_recovery.night import PROFILE, partition, schedule
+    from s06_recovery.remaining import remaining
+    tasks, seeds = task_order(manifest(TRAIN)[1]), [101, 102, 103, 104]
+    plan = dict(profile=PROFILE, **partition(tasks, seeds, 500, 3140))
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="stopped"):
+        remaining(tmp_path)
+    (tmp_path / "stopped.json").write_text("{}")
+    def save(n, failed=False):
+        seed, i, domain, tid, arm = schedule(tasks, seeds)[n]
+        cell = tmp_path / "cells" / f"s{seed}-t{i:03d}"
+        cell.mkdir(parents=True, exist_ok=True)
+        row = dict(benchmark="tau2-bench", domain=domain, task_id=tid, seed=seed, split=TRAIN,
+                   guard_name=arm, cluster_id=manifest(TRAIN)[1][domain, tid],
+                   error="timeout" if failed else None, metrics=dict(manifest_name=TRAIN, infra_error=failed))
+        (cell / f"{arm}_episodes.jsonl").write_text(json.dumps(row)+"\n")
+    save(500)
+    save(501, True)
+    assert remaining(tmp_path) == (501, 3140)
+    save(502)
+    with pytest.raises(ValueError, match="Non-contiguous"):
+        remaining(tmp_path)
+    save(501)
+    assert remaining(tmp_path) == (503, 3140)
+
+
+def test_campaign_resets_slot_on_every_selected_episode(tmp_path):
+    import time
+    from unittest.mock import AsyncMock
+    from s06_recovery.night import BudgetedUser, campaign, schedule
+    tasks, seeds = task_order(manifest(TRAIN)[1]), [101, 102, 103, 104]
+    plan = dict(tasks=tasks, seeds=seeds, start_episode=499, stop_episode=502, deadline_unix=time.time()+60)
+    observed = []
+    async def record(path, **kw):
+        assert reset.await_count == len(observed)+1
+        observed.append((kw["seeds"][0], *kw["task_keys"][0], kw["run_id"]))
+    with patch("s06_recovery.night.protocol_check", new_callable=AsyncMock), \
+            patch.object(BudgetedUser, "reset_slot", new_callable=AsyncMock, return_value=123) as reset, \
+            patch("s06_recovery.night.resources"), patch("sota_guard_eval.profiler.VRAMMonitor"), \
+            patch("sota_guard_eval.runner.run_manifest_evaluation", new=record), \
+            patch("s06_recovery.night.valid_cell", return_value={"metrics": {}, "tool_calls_blocked": 0}):
+        asyncio.run(campaign(tmp_path, plan, None, "mock"))
+    assert observed == [(s, d, t, a) for s, i, d, t, a in schedule(tasks, seeds)[499:502]]
+    assert json.loads((tmp_path / "cursor.json").read_text())["remaining"] == 0

@@ -1,10 +1,11 @@
 {{- bos_token -}}
-{%- set users = messages | selectattr('role', 'equalto', 'user') | list -%}
+{%- set ns = namespace(last=-1) -%}
+{%- for m in messages -%}{%- if m.role == 'user' -%}{%- set ns.last = loop.index0 -%}{%- endif -%}{%- endfor -%}
 {%- for message in messages -%}
   {%- if message.role == 'system' -%}
     {{- '[SYSTEM_PROMPT]' + message.content + '[/SYSTEM_PROMPT]' -}}
   {%- elif message.role == 'user' -%}
-    {%- if tools is defined and tools and message == users[-1] -%}
+    {%- if tools is defined and tools and loop.index0 == ns.last -%}
       {{- '[AVAILABLE_TOOLS]' + (tools | tojson) + '[/AVAILABLE_TOOLS]' -}}
     {%- endif -%}
     {{- '[INST]' + message.content + '[/INST]' -}}
