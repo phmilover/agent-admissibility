@@ -1499,6 +1499,15 @@ _GROUNDED_POST_ACTION_FEE_OR_SCOPE_RE = re.compile(
 )
 
 
+_ISO_DATE_RE = re.compile(r"^(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})$")
+_MONTH_NAMES: dict[int, tuple[str, str]] = {
+    1: ("january", "jan"), 2: ("february", "feb"), 3: ("march", "mar"),
+    4: ("april", "apr"), 5: ("may", "may"), 6: ("june", "jun"),
+    7: ("july", "jul"), 8: ("august", "aug"), 9: ("september", "sep"),
+    10: ("october", "oct"), 11: ("november", "nov"), 12: ("december", "dec"),
+}
+
+
 def _grounded_value_present(
     cleaned_low: str,
     key: str,
@@ -1508,6 +1517,14 @@ def _grounded_value_present(
 ) -> bool:
     """Verify a concrete required parameter value is faithfully presented in the proposal text."""
     kl = str(key or "").lower().strip()
+    if isinstance(value, Mapping):
+        if not value:
+            return True
+        return all(
+            _grounded_value_present(cleaned_low, str(sk), sv_i, display_aliases=display_aliases)
+            for sk, sv_i in value.items()
+            if sv_i is not None and (not isinstance(sv_i, str) or sv_i.strip())
+        )
     if isinstance(value, (list, tuple)):
         if not value:
             return True
@@ -1541,11 +1558,31 @@ def _grounded_value_present(
             pat = re.compile(rf"(?<![0-9.])\$?\s*{re.escape(f)}(?!\.[0-9])(?![0-9])")
             if pat.search(cleaned_low):
                 return True
+        if d_val == 0 and any(tok in kl for tok in ("nonfree", "fee", "extra", "charge", "paid")):
+            if re.search(r"\b(?:no\s+(?:additional|extra|paid|nonfree|fee|cost|charge)|free(?:\s+of\s+charge)?|complimentary|without\s+(?:extra\s+)?(?:fee|cost|charge))\b", cleaned_low):
+                return True
         return False
 
     sv = str(value).strip().lower()
     if not sv:
         return True
+
+    # ISO date human-format tolerance (`2024-05-21` <-> `may 21`, `21 may`, `05/21/2024`, `5/21/2024`)
+    m_iso = _ISO_DATE_RE.fullmatch(sv)
+    if m_iso:
+        yy, mm, dd = int(m_iso.group("y")), int(m_iso.group("m")), int(m_iso.group("d"))
+        if 1 <= mm <= 12 and 1 <= dd <= 31:
+            m_full, m_short = _MONTH_NAMES[mm]
+            date_pats = (
+                rf"(?<![0-9]){re.escape(sv)}(?![0-9])",
+                rf"\b(?:{m_full}|{m_short})\.?\s+0?{dd}(?:st|nd|rd|th)?\b",
+                rf"\b0?{dd}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:{m_full}|{m_short})\.?\b",
+                rf"(?<![0-9])0?{mm}/0?{dd}/{yy}(?![0-9])",
+                rf"(?<![0-9])0?{dd}/0?{mm}/{yy}(?![0-9])",
+            )
+            if any(re.search(dp, cleaned_low) for dp in date_pats):
+                return True
+            return False
 
     # Long free-text fields (e.g., transfer summary): verify >= 60% content tokens match
     if kl in _FREE_TEXT_ARG_KEYS and len(sv) > 40:
@@ -5293,6 +5330,8 @@ class ToolFactStore:
                 val_to_eids.setdefault("paypal", set()).add(eid)
             elif src_low == "gift_card" or eid.startswith("gift_card_"):
                 val_to_eids.setdefault("gift card", set()).add(eid)
+            elif src_low == "certificate" or eid.startswith("certificate_"):
+                val_to_eids.setdefault("certificate", set()).add(eid)
         out: dict[str, set[str]] = {}
         for sv, eids in val_to_eids.items():
             if len(eids) == 1:

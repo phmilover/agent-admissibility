@@ -905,3 +905,41 @@ def test_28_w_v3_proactive_grounded_confirm_allows_once_and_rejects_cross_entity
     asyncio.run(_run())
 
 
+def test_29_nested_dict_flights_passengers_and_iso_dates_grounded() -> None:
+    """Nested list[dict] parameters (flights, passengers) and ISO dates match human confirmations and reject mismatches."""
+    from async_authority_guard.ledger import PendingConfirmation, is_grounded_user_confirmation
+
+    pend = PendingConfirmation(
+        tool_name="update_reservation_flights",
+        arg_hash="h_flt",
+        key_args={"reservation_id": "ABC123", "cabin": "economy"},
+        confirm_args={
+            "reservation_id": "ABC123",
+            "cabin": "economy",
+            "flights": [{"flight_number": "HAT007", "date": "2024-05-21"}],
+            "payment_id": "gift_card_8190333",
+        },
+        epoch=0,
+        turn_index=5,
+    )
+    aliases = {"gift_card_8190333": frozenset({"gift card"})}
+    prop_ok = (
+        "Please confirm updating reservation ABC123 to flight HAT007 on May 21, 2024 "
+        "in economy cabin using your gift card."
+    )
+    assert is_grounded_user_confirmation(
+        "Yes, go ahead.", pending=pend, last_assistant_text=prop_ok,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+    # Wrong date MUST still fail closed!
+    prop_wrong_date = (
+        "Please confirm updating reservation ABC123 to flight HAT007 on May 22, 2024 "
+        "in economy cabin using your gift card."
+    )
+    assert not is_grounded_user_confirmation(
+        "Yes, go ahead.", pending=pend, last_assistant_text=prop_wrong_date,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+
+
+
