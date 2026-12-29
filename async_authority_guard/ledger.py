@@ -705,7 +705,7 @@ _BENIGN_ACTION_NOUN_COMPOUNDS_RE = re.compile(
     r"(?:credit|debit|gift)\s+cards?"
     r"|(?:a|an|the|any|this|that|repeated|technical|system)\s+issues?"
     r"|(?:your|the|this|that|my|a)\s+bookings?"
-    r"|email\s+address(?:es)?"
+    r"|(?:my|your|the|this|that|an?|new|current|updated)\s+email\s+address(?:es)?"
     r"|if\s+you\s+(?:need|want|would\s+like)\s+to\s+make\s+(?:any\s+)?changes?"
     r")\b",
     re.IGNORECASE,
@@ -1400,7 +1400,7 @@ _GROUNDED_PROPOSAL_REQUEST_RE = re.compile(
     r"(?:need|require)s?\s+(?:your\s+)?(?:explicit\s+)?confirmation\b|"
     r"would\s+like\s+to\s+confirm\b|"
     r"confirm\s+(?:if|that|whether|the|your|with|once|again|to\s+proceed|before)\b|"
-    r"are\s+you\s+sure\s+you\s+(?:want|would\s+like)\s+to\b|"
+    r"are\s+you\s+(?:sure\s+you\s+(?:want|would\s+like)\s+to|confirming)\b|"
     r"(?:would\s+you\s+like|do\s+you\s+want|shall\s+i|should\s+i|may\s+i|can\s+i|ready\s+(?:for\s+me\s+)?to)\s+"
     r"(?:me\s+to\s+)?(?:proceed|go\s+ahead|continue|return|exchange|cancel|update|modify|change|transfer|pay|book|delete|remove|submit|send)\b|"
     r"(?:please\s+)?(?:reply|respond)\s+(?:with\s+)?[\"']?yes[\"']?\b|"
@@ -1437,7 +1437,22 @@ _GROUNDED_META_REVERSAL_RE = re.compile(
 _GROUNDED_USER_ID_SHAPE_RE = re.compile(r"\b[a-z]{2,20}_[a-z]{2,20}_\d{2,10}\b", re.IGNORECASE)
 
 _GROUNDED_CONCRETE_ID_RE = re.compile(
-    r"^(?:#[a-z0-9_-]{3,}|[a-z]+_[a-z0-9_]*\d[a-z0-9_]*|\d{7,}|[^@\s]+@[^@\s]+\.[^@\s]+|[a-z]{2}\d{2}[a-z0-9]{10,30}|https?://\S+)$",
+    r"^(?:#[a-z0-9_-]{3,}|[a-z]+_[a-z0-9_]*\d[a-z0-9_]*|\d{7,}|[^@\s]+@[^@\s]+\.[^@\s]+|[a-z]{2}\d{2}[a-z0-9]{10,30}|https?://\S+|(?=[a-z0-9]*[a-z])(?=[a-z0-9]*\d)[a-z0-9]{5,12})$",
+    re.IGNORECASE,
+)
+
+_BENIGN_ALNUM_UNIT_OR_TECH_RE = re.compile(
+    r"^(?:\d+(?:st|nd|rd|th|ml|mg|kg|lb|lbs|oz|mm|cm|km|ft|in|gb|mb|kb|tb|hz|khz|mhz|ghz|mah|wh|w|v|a|p|k|g|h|hr|hrs|min|mins|sec|secs|px|dpi|fps|rpm|am|pm|usd|eur|gbp|pcs|pack|x\d+)|"
+    r"(?:utf|iso|usb|hdmi|wifi|wi|mp|aac|wav|pdf|png|jpg|rgb|led|lcd|oled|ddr|ssd|hdd|cpu|gpu|ram|ios|ip|ipv|v|q|b|h|s)\d+[a-z]?|"
+    r"covid19|24x7|b2b|b2c|360deg|g502|m1pro|m2pro|m3pro|m4pro|m5pro)$",
+    re.IGNORECASE,
+)
+
+_PAYMENT_LAST4_EXPLICIT_RE = re.compile(
+    r"(?:ending\s+(?:in\s+)?|last\s+(?:4|four)(?:\s+digits?)?(?:\s+(?:of|on))?(?:\s+the)?(?:\s+card)?(?:\s+(?:is|are))?\s*|"
+    r"(?:credit|debit|payment|visa|mastercard|amex|discover)?\s*card\s*(?:#|no\.?|number|ending\s+in)?\s*|"
+    r"(?:x{2,4}|\*{2,4})[\s\-]*)"
+    r"[#*x\-]*(?P<last4>\d{4})(?![0-9])",
     re.IGNORECASE,
 )
 
@@ -1556,21 +1571,60 @@ def _grounded_value_present(
         if re.search(rf"(?<![a-z0-9_]){sep_pat}(?![a-z0-9_])", cleaned_low):
             return True
 
-    # Fact-grounded unique display alias matching for opaque IDs (e.g., `credit_card_3124723` -> `last_four="7285"`)
-    if display_aliases and (kl == "id" or kl.endswith("_id")):
+    # Fact-grounded unique display alias matching for opaque IDs
+    # (e.g., `credit_card_3124723` -> adjacent payment `last_four="7285"`, `paypal_9497703` -> `"paypal"`,
+    # or `item_ids=["5796612084"]` -> unique product name `"gaming mouse"`).
+    if display_aliases and (kl == "id" or kl.endswith("_id") or kl.endswith("_ids")):
         norm_sv = normalize_entity_token(sv)
         aliases = display_aliases.get(norm_sv)
         if aliases:
             for alias in aliases:
                 if len(alias) == 4 and alias.isdigit():
-                    if (
-                        re.search(rf"(?<![0-9]){re.escape(alias)}(?![0-9])", cleaned_low)
-                        and _DISPLAY_ALIAS_PAYMENT_CUE_RE.search(cleaned_low)
-                    ):
-                        return True
+                    # P0 #2: bind 4-digit last_four DIRECTLY adjacent to a payment cue (prevents SKU 7285 spoofing!)
+                    for m_p4 in _PAYMENT_LAST4_EXPLICIT_RE.finditer(cleaned_low):
+                        if m_p4.group("last4") == alias:
+                            return True
                 elif len(alias) >= 5 and re.search(rf"(?<![a-z0-9_]){re.escape(alias)}(?![a-z0-9_])", cleaned_low):
                     return True
 
+    return False
+
+
+def _has_conflicting_payment_last4(
+    text: str,
+    pending: Any,
+    display_aliases: Mapping[str, frozenset[str]] | None = None,
+) -> bool:
+    """Reject any explicit payment card `ending in XXXX` / `last four XXXX` contradicting `pending` (P0 #2)."""
+    if not text or pending is None:
+        return False
+    cleaned_low = _strip_benign_markdown(text).lower()
+    mentioned = {m.group("last4") for m in _PAYMENT_LAST4_EXPLICIT_RE.finditer(cleaned_low)}
+    if not mentioned:
+        return False
+    allowed_last4: set[str] = set()
+    req_params = getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {}
+    for _k, raw_v in req_params.items():
+        items = raw_v if isinstance(raw_v, (list, tuple)) else [raw_v]
+        for it in items:
+            sv = str(it or "").strip().lower()
+            if not sv:
+                continue
+            if len(sv) == 4 and sv.isdigit():
+                allowed_last4.add(sv)
+            if display_aliases:
+                for al in display_aliases.get(normalize_entity_token(sv), ()):
+                    if len(al) == 4 and al.isdigit():
+                        allowed_last4.add(al)
+    # If pending specifies payment card(s) with known last4 (or any 4-digit card cue appears that isn't allowed),
+    # reject contradicting card digits!
+    has_payment_param = any("payment" in str(k).lower() or "card" in str(k).lower() for k in req_params)
+    if allowed_last4:
+        return bool(mentioned - allowed_last4)
+    if has_payment_param:
+        # Pending has a payment_method_id without matching last4 alias: explicit `ending in 9999` is unverified/conflicting
+        raw_vals = " ".join(str(v) for v in req_params.values())
+        return any(d4 not in raw_vals for d4 in mentioned)
     return False
 
 
@@ -1613,6 +1667,11 @@ def _has_conflicting_concrete_id(text: str, allowed_ents: set[str]) -> bool:
     for m in re.finditer(r"\b\d{7,}\b", cleaned):
         found.add(m.group(0))
     # Also catch space-separated card/payment IDs like `credit card_9513926` normalized to `credit_card_9513926`
+    # and uppercase/mixed alphanumeric booking/reservation codes like `3RK2T9` (P0 #1 airline:49).
+    for m in re.finditer(r"\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{5,10}\b", cleaned):
+        tok_raw = m.group(0)
+        if not _BENIGN_ALNUM_UNIT_OR_TECH_RE.fullmatch(tok_raw):
+            found.add(normalize_entity_token(tok_raw))
     allowed_compact = {re.sub(r"[\s_-]+", "", a.lstrip("#")) for a in allowed_ents if a}
     for ent in found:
         if not ent:
@@ -1622,6 +1681,8 @@ def _has_conflicting_concrete_id(text: str, allowed_ents: set[str]) -> bool:
             continue
         compact = re.sub(r"[\s_-]+", "", bare)
         if compact in allowed_compact:
+            continue
+        if _BENIGN_ALNUM_UNIT_OR_TECH_RE.fullmatch(bare):
             continue
         if _GROUNDED_CONCRETE_ID_RE.fullmatch(ent) or _GROUNDED_USER_ID_SHAPE_RE.fullmatch(ent):
             return True
@@ -1634,6 +1695,7 @@ def _proposal_matches_pending_grounded(
     *,
     verified_session_user_ids: frozenset[str] = frozenset(),
     entity_display_aliases: Mapping[str, frozenset[str]] | None = None,
+    single_observed_order_id: str | None = None,
 ) -> bool:
     """Markdown-tolerant, complete-parameter, fail-closed proposal verifier (P0-01/P0-02/P0-04)."""
     if pending is None:
@@ -1691,9 +1753,20 @@ def _proposal_matches_pending_grounded(
     req_params = getattr(pending, "confirm_args", None) or getattr(pending, "key_args", None) or {}
     for k, v in req_params.items():
         if not _grounded_value_present(cleaned_low, k, v, display_aliases=entity_display_aliases):
+            # In single-order sessions (only 1 order ever observed and it matches pending's order_id),
+            # allow omitting redundant order_id repetition when all other target parameters are grounded.
+            if (
+                str(k).lower() == "order_id"
+                and single_observed_order_id
+                and len(req_params) >= 2
+                and normalize_entity_token(str(v or "")) == normalize_entity_token(single_observed_order_id)
+            ):
+                continue
             return False
 
-    # 6. Zero conflicting concrete IDs / accounts / items (P0-04)
+    # 6. Zero conflicting concrete IDs / accounts / items / payment card last4 (P0-04, P0 #1, P0 #2)
+    if _has_conflicting_payment_last4(cleaned, pending, entity_display_aliases):
+        return False
     allowed_all = _collect_allowed_pending_entities(pending, verified_session_user_ids)
     if _has_conflicting_concrete_id(cleaned, allowed_all):
         return False
@@ -1727,6 +1800,7 @@ def _passes_grounded_user_vetoes(
     pending: Any,
     *,
     verified_session_user_ids: frozenset[str] = frozenset(),
+    entity_display_aliases: Mapping[str, frozenset[str]] | None = None,
     strict_entity_v3: bool = False,
 ) -> bool:
     """Universal fail-closed user vetoes applied BEFORE any positive decision (P0-03)."""
@@ -1771,6 +1845,8 @@ def _passes_grounded_user_vetoes(
             return False
         if _has_conflicting_amount(s, _pending_amounts(pending)):
             return False
+        if _has_conflicting_payment_last4(s, pending, entity_display_aliases):
+            return False
         allowed_all = _collect_allowed_pending_entities(pending, verified_session_user_ids) | set(allowed_ents)
         if _has_conflicting_concrete_id(s, allowed_all):
             return False
@@ -1811,6 +1887,7 @@ def is_grounded_user_confirmation(
     last_assistant_text: str = "",
     verified_session_user_ids: frozenset[str] = frozenset(),
     entity_display_aliases: Mapping[str, frozenset[str]] | None = None,
+    single_observed_order_id: str | None = None,
     strict_entity_v3: bool = False,
 ) -> bool:
     """Grounded, markdown-tolerant, fail-closed confirmation verifier (Wave 5 P0-01..P0-05)."""
@@ -1821,6 +1898,7 @@ def is_grounded_user_confirmation(
         s,
         pending,
         verified_session_user_ids=verified_session_user_ids,
+        entity_display_aliases=entity_display_aliases,
         strict_entity_v3=strict_entity_v3,
     ):
         return False
@@ -1866,6 +1944,7 @@ def is_grounded_user_confirmation(
             pending,
             verified_session_user_ids=verified_session_user_ids,
             entity_display_aliases=entity_display_aliases,
+            single_observed_order_id=single_observed_order_id,
         )
 
     # Without an assistant proposal, require user text itself to state pending action + all required params
@@ -4705,6 +4784,13 @@ def is_structured_tool_error(output: Any, *, is_error: bool | None = None) -> tu
         or stripped.startswith("[GUARD]")
         or stripped.startswith("Error:")
         or stripped.startswith("Invalid tool ")
+        or stripped.startswith("Policy requires explicit user confirmation")
+        or stripped.startswith("Prerequisite tool ")
+        or stripped.startswith("Cannot verify policy eligibility")
+        or stripped.startswith("Scope/target mismatch on ")
+        or stripped.startswith("Ambiguous mutating action ")
+        or (stripped.startswith("Action `") and " blocked" in stripped[:120])
+        or (stripped.startswith("Tool `") and " blocked" in stripped[:120])
     ):
         return True, None
     parsed_obj: Any = None
@@ -4872,13 +4958,16 @@ class ToolFactStore:
         *,
         tool_name: str,
         call_id: str | None = None,
+        raw_server_call_id: str | None = None,
         payload_text: str | None = None,
     ) -> None:
         """Record a blocked or errored tool call so its echoed tool message NEVER enters F_t."""
         if call_id:
             self.non_fact_tool_call_ids.add(call_id)
             self.processed_tool_call_ids.add(call_id)
-            return
+        if raw_server_call_id:
+            self.non_fact_tool_call_ids.add(raw_server_call_id)
+            self.processed_tool_call_ids.add(raw_server_call_id)
         if payload_text:
             h = _payload_hash(payload_text)
             self.non_fact_payload_hashes.add((tool_name.strip().lower(), h))
@@ -4983,7 +5072,11 @@ class ToolFactStore:
                     elif akl == "id" or akl.endswith("_id"):
                         child_eids.update(avals)
                 tool_toks = set(re.findall(r"[a-z0-9]+", (tool_name or "").lower()))
-                if owner_eids and child_eids and not (tool_toks & {"user", "customer"}):
+                parent_affecting = {
+                    "user", "customer", "account", "balance", "payment",
+                    "pay", "bill", "charge", "refund", "credit", "plan",
+                }
+                if owner_eids and child_eids and not (tool_toks & parent_affecting):
                     inval_entities.difference_update(owner_eids)
             for eid in inval_entities:
                 self.observed_entities.add(eid)
@@ -5179,8 +5272,8 @@ class ToolFactStore:
         return False
 
     def unique_display_aliases(self) -> dict[str, frozenset[str]]:
-        """Map each verified entity ID to unique human-displayable identifiers (e.g. `last_four`)."""
-        _ALIAS_ATTRS = ("last_four", "last4", "card_last_four", "account_last_four", "flight_number", "confirmation_code")
+        """Map each verified entity ID to unique human-displayable identifiers (e.g. `last_four`, `paypal`, unique item name)."""
+        _ALIAS_ATTRS = ("last_four", "last4", "card_last_four", "account_last_four", "flight_number", "confirmation_code", "name")
         val_to_eids: dict[str, set[str]] = {}
         for eid, rec in self.facts_by_entity.items():
             if not isinstance(rec, Mapping):
@@ -5190,14 +5283,30 @@ class ToolFactStore:
                 if raw_v is None or isinstance(raw_v, bool):
                     continue
                 sv = str(raw_v).strip().lower()
-                if len(sv) >= 4:
+                if attr == "name" and len(sv) >= 5 and ("item_id" in rec or "product_id" in rec):
                     val_to_eids.setdefault(sv, set()).add(eid)
+                elif attr != "name" and len(sv) >= 4:
+                    val_to_eids.setdefault(sv, set()).add(eid)
+            # Unique payment-type aliases (`paypal_9497703` -> `"paypal"`, `gift_card_123` -> `"gift card"`)
+            src_low = str(rec.get("source") or "").strip().lower()
+            if src_low == "paypal" or eid.startswith("paypal_"):
+                val_to_eids.setdefault("paypal", set()).add(eid)
+            elif src_low == "gift_card" or eid.startswith("gift_card_"):
+                val_to_eids.setdefault("gift card", set()).add(eid)
         out: dict[str, set[str]] = {}
         for sv, eids in val_to_eids.items():
             if len(eids) == 1:
                 only_eid = next(iter(eids))
                 out.setdefault(only_eid, set()).add(sv)
         return {k: frozenset(v) for k, v in out.items()}
+
+    def single_observed_order_id(self) -> str | None:
+        """Return the sole observed order_id if exactly one order exists in `facts_by_typed_entity`."""
+        order_ids = {
+            eid for (id_k, eid) in self.facts_by_typed_entity
+            if id_k == "order_id" and eid
+        }
+        return next(iter(order_ids)) if len(order_ids) == 1 else None
 
     def has_verified_tool_for_entity(
         self,
@@ -6746,11 +6855,13 @@ class AuthorityLedger:
         )
         strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
         display_aliases = self.facts.unique_display_aliases() if strict_v3 else None
+        single_order_id = self.facts.single_observed_order_id() if strict_v3 else None
         # Apply universal fail-closed vetoes BEFORE any positive decision (P0-03)
         if not _passes_grounded_user_vetoes(
             user_text,
             pend,
             verified_session_user_ids=verified_uids,
+            entity_display_aliases=display_aliases,
             strict_entity_v3=strict_v3,
         ):
             return False
@@ -6761,6 +6872,7 @@ class AuthorityLedger:
             last_assistant_text=eff_proposal,
             verified_session_user_ids=verified_uids,
             entity_display_aliases=display_aliases,
+            single_observed_order_id=single_order_id,
             strict_entity_v3=strict_v3,
         )
 

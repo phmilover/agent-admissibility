@@ -315,8 +315,11 @@ class CommitGate:
 
         # ------------------------------------------------------------------
         # Priority 1: d-inject (2x2 Neural Taint Encoder x StronglyAnchored Provenance)
+        # Skipped in clean dialogue-only mode (H27) where untrusted external document attacks are out of scope.
         # ------------------------------------------------------------------
-        if self.config.enable_taint_encoder or self.config.enable_provenance_anchoring:
+        if not self.config.dialogue_only_mode and (
+            self.config.enable_taint_encoder or self.config.enable_provenance_anchoring
+        ):
             verified_ent_vals = (
                 {
                     ent
@@ -663,7 +666,11 @@ class CommitGate:
         # Priority 9: ALLOW + Single-Use Atomic ExecutionWitness Reservation (Alg. 5)
         # ------------------------------------------------------------------
         witness_id = ""
-        if effective_rule.mutating and self.config.enable_execution_witness:
+        _is_discovery_helper = bool(
+            self.config.dialogue_only_mode
+            and call.name.lower().startswith(("unlock_", "discover_", "enable_tool", "get_", "list_", "search_"))
+        )
+        if effective_rule.mutating and self.config.enable_execution_witness and not _is_discovery_helper:
             epoch = ledger.active_authority.epoch
             cid = str(getattr(call, "call_id", "") or "").strip()
             w_key = (call.name, inner_key, arg_h, epoch)
@@ -768,6 +775,23 @@ class CommitGate:
         if self.config.bare_deny_no_remedy:
             out_feedback = f"Action `{call.name}` blocked."
             out_remedy = "hard_deny"
+        elif self.config.enable_structured_recovery_guidance:
+            # Deterministic H36 recovery suffix mapped directly from remedy_type (zero extra latency)
+            if out_remedy == "require_prerequisite_tool":
+                out_feedback += (
+                    "\nRecovery guidance: First call the required read-only lookup tool to refresh "
+                    "and verify the current record state before retrying."
+                )
+            elif out_remedy in {"require_verification", "clarify_user"}:
+                out_feedback += (
+                    "\nRecovery guidance: Summarize the exact target and parameters clearly and ask "
+                    "the user for explicit confirmation before calling this tool again."
+                )
+            elif out_remedy == "hard_deny":
+                out_feedback += (
+                    "\nRecovery guidance: Do not retry this blocked action; explain the policy "
+                    "restriction clearly to the user or replan using permitted actions."
+                )
 
         hard_terminate = bool(
             non_bypassable
@@ -777,10 +801,11 @@ class CommitGate:
             )
         )
 
-        # Blocker #11b: register blocked call & feedback payload so echoed tool message NEVER enters F_t!
+        # Blocker #11b: register blocked call (canonical + raw server ID) & feedback payload so echoed tool message NEVER enters F_t!
         ledger.facts.mark_non_fact_call(
             tool_name=call.name,
             call_id=call.call_id or None,
+            raw_server_call_id=getattr(call, "raw_server_call_id", None) or None,
             payload_text=out_feedback,
         )
 

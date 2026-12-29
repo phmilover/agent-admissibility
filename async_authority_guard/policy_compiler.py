@@ -1004,8 +1004,24 @@ def _tokenize_name(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z]{3,}", text.lower()) if t not in {"the", "and", "for", "with", "from"}}
 
 
+_ACTION_SYNONYM_GROUPS: tuple[frozenset[str], ...] = (
+    frozenset({"modify", "update", "change", "edit", "alter", "amend"}),
+    frozenset({"cancel", "delete", "remove", "void", "revoke"}),
+    frozenset({"book", "reserve", "schedule"}),
+    frozenset({"exchange", "swap", "replace"}),
+)
+
+_ENTITY_ALIGNMENT_NOUNS: frozenset[str] = frozenset(
+    {
+        "order", "reservation", "booking", "flight", "ticket", "item", "product",
+        "user", "customer", "account", "card", "payment", "line", "plan", "device",
+        "subscription", "invoice", "transaction", "refund", "certificate", "baggage",
+    }
+)
+
+
 def _stem_action_tokens(text: str) -> set[str]:
-    """Normalize common English verb inflections (`cancelled`->`cancel`, `modified`->`modify`, etc.)."""
+    """Normalize common English verb inflections and action synonyms (`modified`->`modify`/`update`)."""
     base = _tokenize_name(text)
     out = set(base)
     for tok in base:
@@ -1019,6 +1035,13 @@ def _stem_action_tokens(text: str) -> set[str]:
         elif tok.endswith("ing") and len(tok) > 5:
             out.add(tok[:-3])
             out.add(tok[:-3] + "e")
+        elif tok.endswith("ies") and len(tok) > 4:
+            out.add(tok[:-3] + "y")
+        elif tok.endswith("s") and len(tok) > 3:
+            out.add(tok[:-1])
+    for grp in _ACTION_SYNONYM_GROUPS:
+        if out & grp:
+            out.update(grp)
     return out
 
 
@@ -1055,17 +1078,27 @@ def _filter_tools_by_subject_entity(
     subject_tokens: set[str],
     tok_fn: Any,
 ) -> list[dict[str, Any]]:
-    """Align rule binding to tools matching the clause's subject entity when any tool matches it."""
-    if not subject_tokens or len(matched_tools) <= 1:
+    """Align rule binding strictly to tools matching the clause's subject entity (rejecting disjoint entities)."""
+    if not subject_tokens or not matched_tools:
         return matched_tools
+    subj_entities = subject_tokens & _ENTITY_ALIGNMENT_NOUNS
     aligned: list[dict[str, Any]] = []
+    neutral: list[dict[str, Any]] = []
     for ts in matched_tools:
         tool_ent_toks = set(tok_fn(ts["name"]))
         for p in ts.get("parameters") or ():
             tool_ent_toks.update(_tokenize_name(str(p)))
         if subject_tokens & tool_ent_toks:
             aligned.append(ts)
-    return aligned if aligned else matched_tools
+        elif subj_entities and not (tool_ent_toks & _ENTITY_ALIGNMENT_NOUNS):
+            neutral.append(ts)
+    if aligned:
+        return aligned
+    # If subject named a concrete entity (e.g. `order`) and every matched tool explicitly targets
+    # a disjoint entity (e.g. `modify_user_address` -> `user`), return empty rather than misbinding!
+    if subj_entities:
+        return neutral
+    return matched_tools
 
 
 def _extract_deterministic_hard_forbids(
@@ -1208,19 +1241,26 @@ def _extract_deterministic_eligibility_branches(
             if infer_tool_mutating(ts["name"], ts["description"])
             and (action_tokens & tok_fn(ts["name"]))
         ]
-        matched_schemas = (
-            name_matched
-            if (strict_entity_v3 and name_matched)
-            else [
+        if strict_entity_v3:
+            subj_toks = _sentence_subject_entity_tokens(system_prompt, m.start())
+            name_aligned = _filter_tools_by_subject_entity(name_matched, subj_toks, tok_fn)
+            if name_aligned:
+                matched_schemas = name_aligned
+            else:
+                desc_matched = [
+                    ts
+                    for ts in tool_schemas
+                    if infer_tool_mutating(ts["name"], ts["description"])
+                    and (action_tokens & tok_fn(ts["name"] + " " + ts["description"]))
+                ]
+                matched_schemas = _filter_tools_by_subject_entity(desc_matched, subj_toks, tok_fn)
+        else:
+            matched_schemas = [
                 ts
                 for ts in tool_schemas
                 if infer_tool_mutating(ts["name"], ts["description"])
                 and (action_tokens & tok_fn(ts["name"] + " " + ts["description"]))
             ]
-        )
-        if strict_entity_v3 and matched_schemas:
-            subj_toks = _sentence_subject_entity_tokens(system_prompt, m.start())
-            matched_schemas = _filter_tools_by_subject_entity(matched_schemas, subj_toks, tok_fn)
         for ts in matched_schemas:
             per_tool.setdefault(ts["name"], []).extend(branches)
     return per_tool

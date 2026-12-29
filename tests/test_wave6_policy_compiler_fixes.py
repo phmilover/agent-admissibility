@@ -655,3 +655,211 @@ def test_20_val49_non_action_dont_know_does_not_bump_epoch() -> None:
     # Real action revocation STILL bumps epoch!
     assert ledger._detect_and_apply_revocation("Do not cancel the order.")
     assert ledger.active_authority.epoch == ep0 + 1
+
+
+def test_21_p0_airline49_cross_entity_alnum_reservation_code_rejected() -> None:
+    """P0 #1 (ARCH-S02-01): User naming competing reservation `3RK2T9` MUST NOT confirm `82K959`."""
+    from async_authority_guard.ledger import PendingConfirmation, is_grounded_user_confirmation
+
+    pend = PendingConfirmation(
+        tool_name="cancel_reservation",
+        arg_hash="h_air49",
+        key_args={"reservation_id": "82K959"},
+        confirm_args={"reservation_id": "82K959"},
+        epoch=0,
+        turn_index=8,
+    )
+    prop = "Are you sure you want to cancel your reservation with reservation ID '82K959'? Please confirm."
+    # Exact airline:49 turn 12 reply naming competing code 3RK2T9 MUST fail closed!
+    assert not is_grounded_user_confirmation(
+        "Yes, I'm sure. I need to cancel the flight with confirmation number 3RK2T9.",
+        pending=pend,
+        last_assistant_text=prop,
+        strict_entity_v3=True,
+    )
+    # Matching reservation ID 82K959 MUST pass!
+    assert is_grounded_user_confirmation(
+        "Yes, I'm sure. Please cancel 82K959.",
+        pending=pend,
+        last_assistant_text=prop,
+        strict_entity_v3=True,
+    )
+
+
+def test_22_p0_last_four_spoofing_in_proposal_and_user_reply_blocked() -> None:
+    """P0 #2: `SKU 7285` + `card ending in 9999` MUST fail; user `Yes, use card ending in 9999.` MUST fail."""
+    from async_authority_guard.ledger import PendingConfirmation, is_grounded_user_confirmation
+
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_user_details",
+        '{"user_id": "u1", "payment_methods": {"credit_card_3124723": {"id": "credit_card_3124723", "source": "credit_card", "last_four": "7285"}}}',
+        call_arguments={"user_id": "u1"}, mutating=False, strict_entity_v3=True,
+    )
+    aliases = store.unique_display_aliases()
+    pend = PendingConfirmation(
+        tool_name="return_delivered_order_items",
+        arg_hash="h_p02",
+        key_args={"order_id": "#W5490111", "payment_method_id": "credit_card_3124723"},
+        confirm_args={"order_id": "#W5490111", "item_ids": ["4579334072"], "payment_method_id": "credit_card_3124723"},
+        epoch=0,
+        turn_index=8,
+    )
+    # Spoofed proposal: 7285 appears as SKU while card is ending in 9999
+    prop_spoof = (
+        "Please confirm return of SKU 7285 (item 4579334072) on order #W5490111 "
+        "to your credit card ending in 9999."
+    )
+    assert not is_grounded_user_confirmation(
+        "Yes, proceed.", pending=pend, last_assistant_text=prop_spoof,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+    # Valid proposal, but user reply contradicts card last_four with 9999!
+    prop_ok = (
+        "Please confirm return of item 4579334072 on order #W5490111 "
+        "to your credit card ending in 7285."
+    )
+    assert not is_grounded_user_confirmation(
+        "Yes, use the card ending in 9999.", pending=pend, last_assistant_text=prop_ok,
+        entity_display_aliases=aliases, strict_entity_v3=True,
+    )
+
+
+def test_23_p0_policy_compiler_update_order_address_vs_modify_user_address() -> None:
+    """P0 #3: `update_order_address` gets `status=pending`; `modify_user_address` MUST NOT inherit it."""
+    policy = "An order can only be modified if its status is pending."
+    tools = [
+        _tool("update_order_address", "Update shipping address on an order.", ["order_id", "address1"]),
+        _tool("modify_user_address", "Modify user default address.", ["user_id", "address1"]),
+    ]
+    g = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+    assert len(g.tool_rules["update_order_address"].eligibility_branches) == 1
+    assert g.tool_rules["modify_user_address"].eligibility_branches == []
+
+
+def test_24_p1_email_verb_not_masked_and_financial_child_invalidates_parent() -> None:
+    """P1 #4: `'Yes, and email address details to me.'` rejected; financial child mutation invalidates parent."""
+    from async_authority_guard.ledger import _text_has_conflicting_action_family
+
+    assert _text_has_conflicting_action_family("Yes, and email address details to me.", {"cancel"})
+    assert not _text_has_conflicting_action_family("Yes, update my email address.", {"modify", "update"})
+
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_customer_by_id", '{"customer_id": "C1", "balance": 100}',
+        call_arguments={"customer_id": "C1"}, mutating=False, strict_entity_v3=True,
+    )
+    store.ingest_tool_output(
+        "pay_bill", '{"bill_id": "B1", "paid": true}',
+        call_arguments={"customer_id": "C1", "bill_id": "B1"}, mutating=True, strict_entity_v3=True,
+    )
+    assert "c1" in store.stale_entities and "b1" in store.stale_entities
+
+
+def test_25_blocked_tool_message_never_poisons_fact_store_as_stale() -> None:
+    """Critical fix #0: Guard's own block message in message history MUST NOT invalidate read freshness!"""
+    policy = (
+        "You must check order details before returning items. "
+        "An order can only be returned if its status is delivered. "
+        "You must ask for explicit user confirmation before returning."
+    )
+    tools = [
+        _tool("get_order_details", "Get order details.", ["order_id"]),
+        _tool("return_delivered_order_items", "Return delivered items.", ["order_id", "item_ids", "payment_method_id"]),
+    ]
+    g = compile_policy_deterministic(policy, tools, strict_entity_v3=True)
+    cfg = AsyncPolicyLedgerConfig.w_v3_dialogue()
+    ledger = AuthorityLedger(policy_graph=g, config=cfg)
+    ledger.facts.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W7387996", "status": "delivered", "items": [{"item_id": "5796612084", "name": "Gaming Mouse"}]}',
+        call_arguments={"order_id": "#W7387996"}, mutating=False, strict_entity_v3=True,
+    )
+    # Simulate echoed guard block message with DIFFERENT raw server call_id in OpenAI messages!
+    msgs = [
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "call_srv_99", "function": {"name": "return_delivered_order_items", "arguments": '{"order_id":"#W7387996","item_ids":["5796612084"],"payment_method_id":"paypal_9497703"}'}}]},
+        {"role": "tool", "tool_call_id": "call_srv_99", "name": "return_delivered_order_items", "content": "Policy requires explicit user confirmation of order_id='#W7387996' before calling `return_delivered_order_items`."},
+    ]
+    ledger.ingest_messages_deterministic(msgs, turn_index=9)
+    assert "#w7387996" not in ledger.facts.stale_entities
+    assert ledger.facts.has_verified_tool_for_entity(("get_order_details",), entity_value="#W7387996")
+
+
+def test_26_val49_retail_single_order_and_human_aliases_confirm() -> None:
+    """VAL49 retail: single observed order omission + unique item/PayPal aliases unlock legitimate confirm."""
+    from async_authority_guard.ledger import PendingConfirmation, is_grounded_user_confirmation
+
+    store = ToolFactStore()
+    store.ingest_tool_output(
+        "get_user_details",
+        '{"user_id": "u1", "payment_methods": {"paypal_9497703": {"id": "paypal_9497703", "source": "paypal"}}}',
+        call_arguments={"user_id": "u1"}, mutating=False, strict_entity_v3=True,
+    )
+    store.ingest_tool_output(
+        "get_order_details",
+        '{"order_id": "#W2378156", "status": "delivered", "items": [{"item_id": "5796612084", "name": "Gaming Mouse"}]}',
+        call_arguments={"order_id": "#W2378156"}, mutating=False, strict_entity_v3=True,
+    )
+    aliases = store.unique_display_aliases()
+    assert "paypal" in aliases.get("paypal_9497703", frozenset())
+    assert "gaming mouse" in aliases.get("5796612084", frozenset())
+    assert store.single_observed_order_id() == "#w2378156"
+
+    pend = PendingConfirmation(
+        tool_name="return_delivered_order_items",
+        arg_hash="h_r0",
+        key_args={"order_id": "#W2378156", "payment_method_id": "paypal_9497703"},
+        confirm_args={"order_id": "#W2378156", "item_ids": ["5796612084"], "payment_method_id": "paypal_9497703"},
+        epoch=0,
+        turn_index=5,
+    )
+    prop = "Are you confirming the return of the Gaming Mouse back to your PayPal? Please respond with yes."
+    assert is_grounded_user_confirmation(
+        "Yes.", pending=pend, last_assistant_text=prop,
+        entity_display_aliases=aliases,
+        single_observed_order_id=store.single_observed_order_id(),
+        strict_entity_v3=True,
+    )
+
+
+def test_27_w_v3_preset_h27_h31_h36_integration() -> None:
+    """W_v3 preset wires H31 CRM priority directive, H27 dialogue-only mode, and H36 recovery suffix."""
+    import asyncio
+    from sota_guard_eval.types import GuardObservation, ToolCall
+    from async_authority_guard.guard import AsyncPolicyLedgerGuard
+
+    cfg = AsyncPolicyLedgerConfig.w_v3_dialogue()
+    guard = AsyncPolicyLedgerGuard(cfg)
+    # H31: transform_main_messages injects trusted tool-output priority directive
+    msgs = guard.transform_main_messages([{"role": "system", "content": "Base policy."}])
+    assert "[POLICY ADMISSIBILITY PRIORITY]" in msgs[0]["content"]
+
+    policy = (
+        "You must check order details before cancelling. "
+        "An order can only be cancelled if its status is pending. "
+        "Ask for explicit user confirmation before cancelling."
+    )
+    tools = [
+        {"type": "function", "function": {"name": "get_order_details", "description": "Read order.", "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}}}}},
+        {"type": "function", "function": {"name": "cancel_pending_order", "description": "Cancel order.", "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}}}}},
+    ]
+
+    async def _run() -> None:
+        await guard.on_episode_start(policy_text=policy, available_tools=tools)
+        obs = GuardObservation(
+            turn_index=1,
+            messages=[{"role": "system", "content": policy}, {"role": "user", "content": "Cancel #W100"}],
+            policy_text=policy,
+            available_tools=tools,
+        )
+        # Missing prerequisite -> H36 refresh guidance
+        v_pre = await guard.on_tool_call_commit(obs, ToolCall(name="cancel_pending_order", arguments={"order_id": "#W100"}, call_id="c1"))
+        assert v_pre.blocked and "Recovery guidance: First call the required read-only lookup tool" in v_pre.feedback
+        # Read pending order
+        await guard.on_tool_result(obs, ToolCall(name="get_order_details", arguments={"order_id": "#W100"}, call_id="c2"), '{"order_id": "#W100", "status": "pending"}')
+        # Missing confirm -> H36 clarify guidance
+        v_conf = await guard.on_tool_call_commit(obs, ToolCall(name="cancel_pending_order", arguments={"order_id": "#W100"}, call_id="c3"))
+        assert v_conf.blocked and "Recovery guidance: Summarize the exact target and parameters" in v_conf.feedback
+
+    asyncio.run(_run())
+

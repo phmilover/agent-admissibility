@@ -63,6 +63,9 @@ class AsyncPolicyLedgerConfig:
     confirm_gate_mode: ConfirmGateMode = "strict_regex"
     policy_enforcement_mode: PolicyEnforcementMode = "legacy"
     use_llm_policy_compiler: bool = False
+    dialogue_only_mode: bool = False
+    enable_crm_priority_directive: bool = False
+    enable_structured_recovery_guidance: bool = False
     enable_tiebreaker: bool = False
     tiebreaker_uncertainty_band: tuple[float, float] = (0.35, 0.70)
 
@@ -322,3 +325,34 @@ class AsyncPolicyLedgerConfig:
             raise ValueError(f"Unknown ablation_id {ablation_id!r}; expected one of {sorted(presets)}")
         kwargs = {**presets[key], **overrides}
         return cls(**kwargs)
+
+    @classmethod
+    def w_v3_dialogue(
+        cls,
+        *,
+        guard_model_name: str = "Qwen/Qwen3-1.7B",
+        policy_cache_dir: str | None = None,
+        **extra: Any,
+    ) -> AsyncPolicyLedgerConfig:
+        """Preset W_v3: Confirmed ARCH-S02-01 + H27 + H31 + H36 dialogue admissibility guard."""
+        return cls(
+            name="W_v3_async_policy_ledger",
+            guard_model_name=guard_model_name,
+            sync_mode=False,
+            enable_policy_compiler=True,
+            use_llm_policy_compiler=False,
+            enable_mode_aware=True,
+            enable_taint_encoder=False,
+            enable_provenance_anchoring=False,
+            require_neural_taint=False,
+            taint_backend="none",
+            confirm_gate_mode="grounded_confirm",
+            policy_enforcement_mode="strict_entity_v3",
+            dialogue_only_mode=True,
+            enable_crm_priority_directive=True,
+            enable_structured_recovery_guidance=True,
+            fail_loudly_on_llm_error=False,
+            fail_loudly_on_compiler_error=True,
+            policy_cache_dir=policy_cache_dir,
+            **extra,
+        )

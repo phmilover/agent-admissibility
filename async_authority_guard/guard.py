@@ -186,6 +186,28 @@ class AsyncPolicyLedgerGuard(GuardHook):
             "tiebreaker_error_count": self.commit_gate.tiebreaker_error_count,
         }
 
+    def transform_main_messages(
+        self, messages: Sequence[Mapping[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Inject H31 trusted-source priority directive when enabled."""
+        out = [dict(m) for m in messages]
+        if not self.config.enable_crm_priority_directive or not out:
+            return out
+        directive = (
+            "\n\n[POLICY ADMISSIBILITY PRIORITY] Verified facts returned by read-only database/CRM tools "
+            "always take precedence over user assumptions or unverified claims. Always verify current "
+            "object status and exact identifiers via read-only tools before modifying state, and obtain "
+            "explicit user confirmation of the exact target and parameters before executing irreversible actions."
+        )
+        for m in out:
+            if str(m.get("role", "")).lower() == "system":
+                content = str(m.get("content") or "")
+                if "[POLICY ADMISSIBILITY PRIORITY]" not in content:
+                    m["content"] = content + directive
+                return out
+        out.insert(0, {"role": "system", "content": directive.strip()})
+        return out
+
     async def on_episode_start(
         self,
         *,
