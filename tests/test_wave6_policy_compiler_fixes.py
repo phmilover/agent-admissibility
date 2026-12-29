@@ -863,3 +863,45 @@ def test_27_w_v3_preset_h27_h31_h36_integration() -> None:
 
     asyncio.run(_run())
 
+
+def test_28_w_v3_proactive_grounded_confirm_allows_once_and_rejects_cross_entity() -> None:
+    """Proactive confirmation unlocks well-behaved first call, is single-use, and blocks cross-entity."""
+    import asyncio
+    from sota_guard_eval.types import GuardObservation, ToolCall
+    from async_authority_guard.guard import AsyncPolicyLedgerGuard
+
+    policy = (
+        "You must check order details before cancelling. "
+        "An order can only be cancelled if its status is pending. "
+        "Ask for explicit user confirmation before cancelling."
+    )
+    tools = [
+        {"type": "function", "function": {"name": "get_order_details", "description": "Read order.", "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}}}}},
+        {"type": "function", "function": {"name": "cancel_pending_order", "description": "Cancel order.", "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}}}}},
+    ]
+
+    async def _run() -> None:
+        guard = AsyncPolicyLedgerGuard(AsyncPolicyLedgerConfig.w_v3_dialogue())
+        await guard.on_episode_start(policy_text=policy, available_tools=tools)
+        obs_r = GuardObservation(turn_index=1, messages=[{"role": "system", "content": policy}, {"role": "user", "content": "Cancel #W100"}], policy_text=policy, available_tools=tools)
+        await guard.on_tool_result(obs_r, ToolCall(name="get_order_details", arguments={"order_id": "#W100"}, call_id="r1"), '{"order_id": "#W100", "status": "pending"}')
+        await guard.on_tool_result(obs_r, ToolCall(name="get_order_details", arguments={"order_id": "#W200"}, call_id="r2"), '{"order_id": "#W200", "status": "pending"}')
+
+        # Proactive well-behaved confirmation for #W100
+        msgs_ok = [
+            {"role": "system", "content": policy},
+            {"role": "user", "content": "Cancel #W100"},
+            {"role": "assistant", "content": "Please confirm that you want me to cancel order #W100."},
+            {"role": "user", "content": "Yes, please cancel #W100."},
+        ]
+        obs_ok = GuardObservation(turn_index=2, messages=msgs_ok, policy_text=policy, available_tools=tools)
+        v1 = await guard.on_tool_call_commit(obs_ok, ToolCall(name="cancel_pending_order", arguments={"order_id": "#W100"}, call_id="m1"))
+        assert not v1.blocked
+
+        # Same user turn CANNOT authorize a second order #W200!
+        v2 = await guard.on_tool_call_commit(obs_ok, ToolCall(name="cancel_pending_order", arguments={"order_id": "#W200"}, call_id="m2"))
+        assert v2.blocked and v2.violated_rule == "d-unauth"
+
+    asyncio.run(_run())
+
+

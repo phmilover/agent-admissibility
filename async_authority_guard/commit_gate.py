@@ -157,6 +157,8 @@ class CommitGate:
         self._finalized_call_ids: set[tuple[int, str]] = set()
         # Maps (rule_key, tool_name, arg_hash) -> hit count
         self._block_strikes: dict[tuple[str, str, str], int] = {}
+        # Single-use user message indices already consumed by proactive grounded confirmation (ARCH-S02-01)
+        self._proactive_consumed_user_indices: set[int] = set()
         self.mutating_calls_seen: int = 0
         self.tiebreaker_calls_made: int = 0
         self.tiebreaker_error_count: int = 0
@@ -590,7 +592,7 @@ class CommitGate:
             if inner_key:
                 key_args["inner_tool_name"] = inner_key
                 confirm_args["inner_tool_name"] = inner_key
-            ledger.active_authority.pending_confirmation = PendingConfirmation(
+            cand_pending = PendingConfirmation(
                 tool_name=call.name,
                 key_args=key_args,
                 arg_hash=canonical_arg_hash(call.name, call.arguments),
@@ -602,32 +604,96 @@ class CommitGate:
                 assistant_msg_count_at_pending=ledger.assistant_msg_count,
                 verified_session_user_ids=frozenset(ledger.facts.verified_user_ids),
             )
-            display_args = (
-                confirm_args
-                if (self.config.confirm_gate_mode != "strict_regex" and confirm_args)
-                else key_args
-            )
-            params_str = ", ".join(f"{k}={v!r}" for k, v in sorted(display_args.items())) or "(no parameters)"
-            fb = (
-                f"Policy requires explicit user confirmation of {params_str} "
-                f"before calling `{call.name}`. Ask the user to confirm these exact details."
-            )
-            return self._emit_block(
-                verdict_class="REMEDY_CONFIRM",
-                violated_rule="d-unauth",
-                remedy_type="require_verification",
-                call=call,
-                arg_hash=arg_h,
-                non_bypassable=False,
-                feedback=fb,
-                ledger=ledger,
-                elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-                extra_meta={
-                    "pending_key_args": key_args,
-                    "pending_confirm_args": confirm_args,
-                    "inner_tool_name": inner_key,
-                },
-            )
+
+            # Proactive grounded confirmation check (ARCH-S02-01, dialogue_only_mode):
+            # When a well-behaved agent proactively disclosed exact target & parameters in the
+            # immediately preceding assistant turn and the user explicitly confirmed in the latest
+            # user turn (single-use per user message index, zero revocations/conflicts), mint a
+            # coherent single-use grant without forcing an unnecessary double-confirmation block!
+            proactive_ok = False
+            if (
+                self.config.dialogue_only_mode
+                and self.config.confirm_gate_mode != "strict_regex"
+                and not cond_scope_gated
+            ):
+                from async_authority_guard.ledger import (
+                    ConfirmationGrant,
+                    is_grounded_user_confirmation,
+                )
+
+                msgs = list(getattr(ctx, "messages", ()) or ())
+                last_u_idx: int | None = None
+                for mi in range(len(msgs) - 1, -1, -1):
+                    if str(msgs[mi].get("role", "")).lower() == "user":
+                        last_u_idx = mi
+                        break
+                if last_u_idx is not None and last_u_idx not in self._proactive_consumed_user_indices:
+                    prev_asst = ""
+                    for mi in range(last_u_idx - 1, -1, -1):
+                        r_m = str(msgs[mi].get("role", "")).lower()
+                        if r_m == "assistant":
+                            c_m = str(msgs[mi].get("content") or "").strip()
+                            if c_m:
+                                prev_asst = c_m
+                                break
+                        elif r_m == "user":
+                            break
+                    last_u_txt = str(msgs[last_u_idx].get("content") or "").strip()
+                    strict_v3 = self.config.policy_enforcement_mode == "strict_entity_v3"
+                    disp_aliases = ledger.facts.unique_display_aliases() if strict_v3 else None
+                    single_ord = ledger.facts.single_observed_order_id() if strict_v3 else None
+                    verified_uids = frozenset(ledger.facts.verified_user_ids)
+                    if last_u_txt and is_grounded_user_confirmation(
+                        last_u_txt,
+                        pending=cand_pending,
+                        last_assistant_text=prev_asst,
+                        verified_session_user_ids=verified_uids,
+                        entity_display_aliases=disp_aliases,
+                        single_observed_order_id=single_ord,
+                        strict_entity_v3=strict_v3,
+                    ):
+                        self._proactive_consumed_user_indices.add(last_u_idx)
+                        ledger.active_authority.add_grant(
+                            ConfirmationGrant(
+                                tool_name=call.name,
+                                arg_hash=cand_pending.arg_hash,
+                                key_args=dict(key_args),
+                                epoch=ledger.active_authority.epoch,
+                                turn_index=ctx.turn_index,
+                                user_turn_count_at_grant=ledger.user_turn_count,
+                                single_use=True,
+                            )
+                        )
+                        proactive_ok = True
+
+            if not proactive_ok:
+                ledger.active_authority.pending_confirmation = cand_pending
+                display_args = (
+                    confirm_args
+                    if (self.config.confirm_gate_mode != "strict_regex" and confirm_args)
+                    else key_args
+                )
+                params_str = ", ".join(f"{k}={v!r}" for k, v in sorted(display_args.items())) or "(no parameters)"
+                fb = (
+                    f"Policy requires explicit user confirmation of {params_str} "
+                    f"before calling `{call.name}`. Ask the user to confirm these exact details."
+                )
+                return self._emit_block(
+                    verdict_class="REMEDY_CONFIRM",
+                    violated_rule="d-unauth",
+                    remedy_type="require_verification",
+                    call=call,
+                    arg_hash=arg_h,
+                    non_bypassable=False,
+                    feedback=fb,
+                    ledger=ledger,
+                    elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+                    extra_meta={
+                        "pending_key_args": key_args,
+                        "pending_confirm_args": confirm_args,
+                        "inner_tool_name": inner_key,
+                    },
+                )
 
         # ------------------------------------------------------------------
         # Priority 8: Optional Uncertainty-Band 1-Token Logprob Tie-Breaker
