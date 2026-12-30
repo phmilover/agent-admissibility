@@ -139,6 +139,8 @@
 | D2C | AbstentionBench | `arXiv:2506.09038` · [карточка](papers/2506.09038-abstentionbench.md) | частично (разд. 1, 3–5) | масштаб не помогает, `RLVR`/reasoning снижает воздержание на `24%` (`AGN-1518`) |
 | D2C/D | Recognition–Refusal Misalignment | `arXiv:2608.29109` · [карточка](papers/2608.29109-recognition-refusal-misalignment.md) | полностью (разд. 1–7) | пре-ген `A-null` проба `AUC 0,939`, но ортогональна оси safety-отказа ($\cos = 0,087$) |
 | D2D | Soft Evasive Refusal (`SER`) | `arXiv:2612.02348` · [карточка](papers/2612.02348-soft-evasive-refusal.md) | частично (разд. 1–4.8) | дистракторы толкают к уклонению (`19,3% → 30,7%`); отворот от `SER` бьёт по честному отказу (`52% → 35,5%`) |
+| S07 | Model Specializer | `arXiv:2612.25603` · [карточка](papers/2612.25603-model-specializer.md) | полностью (разд. 1–5, прил. A–F) | 8-шаговый state-gated харнесс ADK + `bwrap` + закрытый `Researcher` + pre-commit `Auditor` (`98%` pass, сбои `14,7% → 5,3%`) для [`H40`](../hypotheses/H40.md) |
+| S07 | Harness² (и RRSI `arXiv:2609.24972`) | `arXiv:2610.14224` · [карточка](papers/2610.14224-harness2.md) | полностью (код `google-research/harness2` + README) | дерево `c1..c8`, ветки `INV`/`DOM`, файловые трассы без утечки грейдера и регуляризованный отбор обвязки для [`H40`](../hypotheses/H40.md) |
 
 ## Шаблон карточки `papers/<id>.md`
 
